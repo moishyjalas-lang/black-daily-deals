@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="js/shared.js?v=20261122k" defer></script>
+<script src="js/shared.js?v=20261122m" defer></script>
 <style>
 :root{
   --bg:#0c0b0a;--surface:#141210;--panel:#171614;--card:#1a1613;--card-top:#241c13;
@@ -100,12 +100,12 @@ nav{position:sticky;top:0;z-index:100;background:linear-gradient(180deg,rgba(21,
 .search-page{max-width:1400px;margin:0 auto;padding:4px 32px 60px;display:flex;gap:28px;align-items:flex-start;}
 
 /* FILTER PANEL */
-.filter-panel{width:300px;flex-shrink:0;position:sticky;top:90px;border:1px solid var(--border);border-radius:18px;background:radial-gradient(ellipse at 2% 0%,rgba(200,136,51,.09),transparent 45%),linear-gradient(145deg,#231b13,#161513 70%);box-shadow:inset 0 1px rgba(255,255,255,.05),0 20px 55px rgba(0,0,0,.4);overflow:hidden;}
+.filter-panel{width:300px;flex-shrink:0;position:sticky;top:90px;border:1px solid var(--border);border-radius:18px;background:radial-gradient(ellipse at 2% 0%,rgba(200,136,51,.09),transparent 45%),linear-gradient(145deg,#231b13,#161513 70%);box-shadow:inset 0 1px rgba(255,255,255,.05),0 20px 55px rgba(0,0,0,.4);overflow:hidden;max-height:calc(100vh - 110px);display:flex;flex-direction:column;}
 .fp-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid rgba(139,99,47,.35);}
 .fp-head h2{font-family:'Playfair Display',Georgia,serif;font-size:20px;font-weight:600;color:var(--ivory);}
 .fp-close{background:none;border:none;color:var(--muted);cursor:pointer;font-size:20px;line-height:1;display:flex;}
 .fp-close:hover{color:var(--ivory);}
-.fp-body{padding:6px 20px 20px;}
+.fp-body{padding:6px 20px 20px;overflow-y:auto;flex:1 1 auto;overscroll-behavior:contain;}
 .fgroup{border-bottom:1px solid rgba(139,99,47,.25);padding:16px 0;}
 .fgroup:last-child{border-bottom:none;}
 .fg-head{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;}
@@ -155,7 +155,7 @@ nav{position:sticky;top:0;z-index:100;background:linear-gradient(180deg,rgba(21,
 
 /* RESULTS */
 .results-main{flex:1;min-width:0;}
-.deals-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+.deals-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;max-width:1180px;margin-inline:auto;}
 
 /* EBF deal card styling (champagne) */
 .deal-card{background:linear-gradient(140deg,#241c13,#171412 62%,#141210);border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:inset 0 1px rgba(255,255,255,.05),0 10px 26px rgba(0,0,0,.35);transition:border-color .2s,transform .15s,box-shadow .2s;position:relative;}
@@ -246,11 +246,11 @@ nav{position:sticky;top:0;z-index:100;background:linear-gradient(180deg,rgba(21,
 }
 @media(max-width:560px){.deals-grid{grid-template-columns:1fr;}.nav-search{display:none;}.toolbar,.results-hero-inner,.search-page{padding-left:16px;padding-right:16px;}}
 </style>
-<link rel="stylesheet" href="css/stage.css?v=20261122k">
-<link rel="stylesheet" href="css/showroom-pages.css?v=20261122k">
-<script src="js/hallway.js?v=20261122k" defer></script>
-<script src="js/supabase-config.js?v=20261122k"></script>
-<script src="js/supabase-client.js?v=20261122k"></script>
+<link rel="stylesheet" href="css/stage.css?v=20261122m">
+<link rel="stylesheet" href="css/showroom-pages.css?v=20261122m">
+<script src="js/hallway.js?v=20261122m" defer></script>
+<script src="js/supabase-config.js?v=20261122m"></script>
+<script src="js/supabase-client.js?v=20261122m"></script>
 </head>
 <body>
 
@@ -334,14 +334,7 @@ nav{position:sticky;top:0;z-index:100;background:linear-gradient(180deg,rgba(21,
     </div>
     <div class="fp-body">
       <!-- Category -->
-      <div class="fgroup" id="g-cat">
-        <div class="fg-head" onclick="toggleGroup('g-cat')">
-          <span class="fg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></span>
-          <h3>Category</h3>
-          <span class="chev"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg></span>
-        </div>
-        <div class="fg-body" id="cat-list"></div>
-      </div>
+      
       <!-- Price -->
       <div class="fgroup" id="g-price">
         <div class="fg-head" onclick="toggleGroup('g-price')">
@@ -376,6 +369,14 @@ nav{position:sticky;top:0;z-index:100;background:linear-gradient(180deg,rgba(21,
           <label class="crow"><input type="checkbox" class="cb disc-cb" value="25" onchange="pickDiscount(this)"><span>25% off or more</span></label>
           <label class="crow"><input type="checkbox" class="cb disc-cb" value="50" onchange="pickDiscount(this)"><span>50% off or more</span></label>
         </div>
+      </div>
+      <div class="fgroup" id="g-cat">
+        <div class="fg-head" onclick="toggleGroup('g-cat')">
+          <span class="fg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></span>
+          <h3>Category</h3>
+          <span class="chev"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg></span>
+        </div>
+        <div class="fg-body" id="cat-list"></div>
       </div>
       <!-- Rating -->
       <div class="fgroup" id="g-rate">
@@ -416,7 +417,7 @@ nav{position:sticky;top:0;z-index:100;background:linear-gradient(180deg,rgba(21,
   </div>
 </div>
 
-<script src="js/catalog.js?v=20261122k"></script>
+<script src="js/catalog.js?v=20261122m"></script>
 <script>
 /* ===== State ===== */
 let ALL_DEALS = [];
@@ -714,6 +715,6 @@ window.addEventListener('DOMContentLoaded',()=>{
   loadDeals();
 });
 </script>
-<script src="js/cookie-consent.js?v=20261122k"></script>
+<script src="js/cookie-consent.js?v=20261122m"></script>
 </body>
 </html>
