@@ -353,6 +353,54 @@ TITLE_SUBS = {
 }
 
 
+# The catalog has a third level under each subcategory - Fragrance splits
+# into Perfume & Cologne and Body Mist, and so on. search.html filters on
+# product.type, but the importer never wrote that field, so every one of
+# those tiles led to an empty page. Keys are (department, subcategory) and
+# the values are spelled exactly as the catalog spells them.
+TYPE_RULES = {
+    ("beauty", "Fragrance"): [
+        (r"body (mist|spray)|hair mist", "Body Mist"),
+        (r"perfume|cologne|eau de|\bedt\b|\bedp\b|parfum|toilette|gift set", "Perfume & Cologne"),
+    ],
+    ("beauty", "Skincare"): [
+        (r"sunscreen|\bspf\b|sun care|after ?sun", "Sun Care"),
+        (r"cleanser|face wash|micellar|makeup remover", "Cleansers"),
+        (r"serum|retinol|peel|acid|treatment|scar|spot|ampoule|essence", "Treatments"),
+        (r"moistur|cream|lotion|balm|hydrat|\bgel\b", "Moisturizers"),
+    ],
+    ("beauty", "Hair Care"): [
+        (r"dryer|blow.?dry", "Hair Dryers"),
+        (r"straighten|curling|flat iron|hot brush|wand", "Styling Tools"),
+        (r"shampoo|conditioner", "Shampoo & Conditioner"),
+        (r"gel|mousse|spray|wax|pomade|styling|serum|oil", "Styling Products"),
+    ],
+    ("beauty", "Makeup"): [
+        (r"brush|sponge|applicator|blender", "Brushes & Tools"),
+        (r"lipstick|lip gloss|lip liner|\blip\b", "Lip Makeup"),
+        (r"mascara|eyeliner|eye ?shadow|brow|\beye\b", "Eye Makeup"),
+        (r"foundation|concealer|powder|blush|bronzer|primer|\bface\b", "Face Makeup"),
+    ],
+    ("beauty", "Bath & Body"): [
+        (r"body wash|shower gel|\bsoap\b|bubble bath|bath", "Body Wash"),
+        (r"lotion|body cream|body butter|moistur|hand cream", "Body Lotions"),
+    ],
+    ("beauty", "Grooming & Beauty Tools"): [
+        (r"razor|shav|trimmer|clipper|beard", "Shaving & Trimming"),
+        (r"tweezer|mirror|file|clipper|tool|brush|sponge", "Beauty Tools"),
+    ],
+}
+
+
+def type_from_title(slug, sub, title):
+    """The third level: which kind of thing inside the subcategory."""
+    low = (title or "").lower()
+    for pattern, kind in TYPE_RULES.get((slug, sub), []):
+        if re.search(pattern, low):
+            return kind
+    return ""
+
+
 def sub_from_title(slug, title):
     """Work the subcategory out of the product name.
 
@@ -447,6 +495,15 @@ def main():
                 if only is not None:
                     if now < MIN_MARKETPLACE_PRICE:      continue
                     if not readable(title):              continue
+                # Which source to trust depends on the department. Beauty
+                # stores send "personal care" for everything, which put 105
+                # perfumes under Bath & Body, so there the title wins. Pets
+                # and electronics send useful categories, so there the feed
+                # wins - trusting titles everywhere cost those two accuracy.
+                if slug == "beauty":
+                    _sub = sub_from_title(slug, title) or sub_for(slug, gcat)
+                else:
+                    _sub = sub_for(slug, gcat) or sub_from_title(slug, title)
                 disc = x.get("discountPercentage")
                 out.append({
                     "id": stable_id(adv_id, x.get("gtin"), x.get("mpn"),
@@ -460,7 +517,8 @@ def main():
                     "original_price": was,
                     "discount": int(round(float(disc))) if disc else None,
                     "category": slug,
-                    "subcategory": sub_for(slug, gcat) or sub_from_title(slug, title),
+                    "subcategory": _sub,
+                    "type": type_from_title(slug, _sub, title),
                     "source": "cj",
                 })
                 kept += 1
