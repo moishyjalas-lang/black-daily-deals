@@ -10,7 +10,7 @@ build time and ship only the finished products - picture, price, tracked link.
 Run:  python3 scripts/import-cj.py
 Token: scripts/.cj-token  (gitignored, never committed)
 """
-import json, subprocess, sys, os, re, html
+import json, subprocess, sys, os, re, html, hashlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -143,10 +143,32 @@ QUERY = """{ products(companyId:"%s", partnerStatus:JOINED, partnerIds:["%s"],
   totalCount count
   resultList{ ... on Shopping {
     advertiserName advertiserId title imageLink brand availability
+    link gtin mpn
     googleProductCategory{name}
     price{amount currency} salePrice{amount currency} discountPercentage
     linkCode(pid:"%s"){clickUrl}
   } } } }"""
+
+def stable_id(adv_id, gtin, mpn, link):
+    """A product id that survives the next import.
+
+    The old id was the row's position in the file, so every refresh
+    reshuffled it and cj-42 became a different product. A permanent deal
+    page needs a key the merchant owns, not our loop counter.
+
+    Preference: the barcode, then the manufacturer part number, then a
+    hash of the merchant's own product URL. All three come straight from
+    CJ and stay put as long as the product does.
+    """
+    g = re.sub(r"[^0-9]", "", gtin or "")
+    if len(g) >= 8:
+        return "g" + g
+    m = re.sub(r"[^a-z0-9]+", "-", (mpn or "").strip().lower()).strip("-")
+    if m:
+        return "m%s-%s" % (adv_id, m[:40])
+    h = hashlib.sha1((link or "").strip().encode("utf-8")).hexdigest()[:12]
+    return "l%s-%s" % (adv_id, h)
+
 
 def dept_for(gcat, forced):
     if forced:
@@ -234,7 +256,8 @@ def main():
                     if not readable(title):              continue
                 disc = x.get("discountPercentage")
                 out.append({
-                    "id": "cj-%s-%d" % (adv_id, len(out)),
+                    "id": stable_id(adv_id, x.get("gtin"), x.get("mpn"),
+                                           x.get("link")),
                     "title": title,
                     "image": secure(img),
                     "affiliate_url": url,
@@ -255,8 +278,15 @@ def main():
 
     # discounted products first, so the best deals lead each department
     out.sort(key=lambda p: (-(p["discount"] or 0), p["title"]))
-    for i, p in enumerate(out):
-        p["id"] = "cj-%d" % i
+    # Ids come from the merchant now, so they are NOT reassigned here.
+    # Two listings can still share a barcode (same item, two sizes), so
+    # the duplicates get a suffix and the first one keeps the clean id.
+    seen = {}
+    for p in out:
+        base = p["id"]
+        seen[base] = seen.get(base, 0) + 1
+        if seen[base] > 1:
+            p["id"] = "%s-%d" % (base, seen[base])
 
     (ROOT / "data" / "products.json").write_text(
         json.dumps(out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
