@@ -1,0 +1,27 @@
+openapi: 3.0.1
+info:
+  title: EBF Daily Deals API
+  version: 1.0.0
+  description: Public read-only verified deal discovery for Everyday Black Friday.
+servers:
+  - url: https://blackfridaydealseveryday.com
+paths:
+  /api/v1/deals/page/{page}.json:
+    get:
+      operationId: getDealsPage
+      summary: Get a page of current EBF deals
+      parameters:
+        - name: page
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 9
+      responses:
+        '200':
+          description: Deal page
+          content:
+            application/json:
+              schema:
+                type: object
