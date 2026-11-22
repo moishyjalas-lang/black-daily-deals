@@ -132,7 +132,7 @@ CATMAP = [
 SUBMAP = {
     "pets": {
         "pet food":                "Pet Food",
-        "pet supplies":            "Pet Toys",
+        
     },
     "beauty": {
         "cosmetics":               "Fragrance",
@@ -140,9 +140,9 @@ SUBMAP = {
         "personal care":           "Bath & Body",
         "hair care":               "Hair Care",
         "bath & body":             "Bath & Body",
-        "skin care":               "Skin Care",
+        "skin care":               "Skincare",
         "oral care":               "Bath & Body",
-        "eye care":                "Skin Care",
+        "eye care":                "Skincare",
     },
     "electronics": {
         # Phones
@@ -225,10 +225,13 @@ SUBMAP = {
         "computers":               "Computers",
     },
     "videogames": {
-        "video game consoles":     "Gaming",
-        "video game software":     "Gaming",
-        "gaming":                  "Gaming",
-        "game":                    "Gaming",
+        # The catalog's video game subs are Consoles, Games, Accessories and
+        # PC Gaming. "Gaming" is an electronics sub, so tagging a game with
+        # it put those products in a bucket the filters never show.
+        "video game consoles":     "Consoles",
+        "video game software":     "Games",
+        "gaming":                  "Games",
+        "game":                    "Games",
     },
 }
 
@@ -284,6 +287,83 @@ def dept_for(gcat, forced):
         if g.startswith(prefix):
             return slug
     return None
+
+# Most stores send no Google product category at all, so sub_for had nothing
+# to match on and 692 of 970 products ended up with no subcategory - they
+# could not be filtered or browsed. These read the product title instead.
+# Every value below is spelled exactly as the catalog spells it; anything
+# else would be invisible in the filters, which is what "Pet Toys" was.
+TITLE_SUBS = {
+    "beauty": [
+        (r"shampoo|conditioner|hair (spray|oil|mask|serum)|scalp", "Hair Care"),
+        (r"lipstick|mascara|foundation|eyeliner|eye ?shadow|concealer|blush|lip gloss|nail polish", "Makeup"),
+        (r"brush|razor|trimmer|clipper|tweezer|hair ?dryer|straighten|curling", "Grooming & Beauty Tools"),
+        (r"cleanser|moisturiz|serum|retinol|sunscreen|\bspf\b|anti.?aging|face cream|facial|toner|scar", "Skincare"),
+        (r"deodorant|body wash|shower gel|\bsoap\b|bath|hand cream|body lotion|body butter", "Bath & Body"),
+        (r"perfume|cologne|eau de|\bedt\b|\bedp\b|fragrance|body (spray|mist)|gift set", "Fragrance"),
+    ],
+    "electronics": [
+        (r"switchbot|smart (home|plug|lock|bulb|humidifier)|hub mini|plug mini|meter|curtain|blind tilt|contact sensor|motion sensor|led strip", "Smart Home"),
+        (r"watch|band|tracker|wearable", "Wearables"),
+        (r"\bcam\b|camera|camcorder|lens|gopro|powershot", "Cameras"),
+        (r"headphone|earphone|earbud|speaker|microphone|soundbar|audio", "Audio"),
+        (r"toner|cartridge|printer|monitor|display|projector|\btv\b|television", "Displays & Printing"),
+        (r"\bssd\b|hard drive|\bnas\b|router|switch|ethernet|network|storage|\busb\b.*drive", "Storage & Networking"),
+        (r"cable|adapter|dock|keyboard|mouse|graphics card|\bgpu\b|memory|\bram\b|power supply|backplane", "Computer Accessories"),
+        (r"laptop|notebook|desktop|workstation|chromebook|\bpc\b|server", "Computers"),
+        (r"phone|voip|smartphone", "Phones"),
+        (r"tablet|ipad|e.?reader|kindle", "Tablets & Readers"),
+        (r"console|xbox|playstation|nintendo", "Gaming"),
+    ],
+    "pets": [
+        (r"\bdog|canine|puppy", "Dog"),
+        (r"\bcat\b|feline|kitten", "Cat"),
+        (r"\bbed\b|crate|kennel|carrier", "Beds & Crates"),
+        (r"food|treat|chew|kibble|supplement|vitamin", "Food & Treats"),
+    ],
+    "auto": [
+        (r"dash ?cam|body camera|mount|charger|charging|solar panel|tire|wiper|seat|mat|visor", "Car Accessories"),
+        (r"drill|saw|grinder|sander|impact", "Power Tools"),
+        (r"wrench|screwdriver|plier|hammer|socket|hand tool", "Hand Tools"),
+        (r"storage|toolbox|cabinet|bench", "Workshop & Storage"),
+        (r"glove|goggle|helmet|safety|bolt|screw|fastener", "Hardware & Safety"),
+    ],
+    "garden": [
+        (r"plant pod|seed|smart garden|grow|herb|tomato|basil|salad|flower", "Gardening"),
+        (r"mower|lawn|trimmer|edger", "Lawn Care"),
+        (r"grill|bbq|barbecue|smoker", "Grills & Outdoor Cooking"),
+        (r"patio|outdoor (chair|table|sofa)", "Patio Furniture"),
+        (r"outdoor light|string light|solar light|lantern", "Outdoor Lighting"),
+        (r"umbrella|awning|canopy|shade", "Shade & Décor"),
+    ],
+    "home": [
+        (r"quilt|duvet|sheet|pillow|bedding|towel|bath|tissue|shower", "Bedding & Bath"),
+        (r"faucet|sink|tap|tile|paint|fixture|knob|handle", "Home Improvement"),
+        (r"glass|mug|cup|plate|bowl|kitchen|cookware|teapot|drinking", "Kitchen & Dining"),
+        (r"storage|organiz|basket|bin|rack|holder|hook", "Cleaning & Organization"),
+        (r"lamp|light|candle|vase|mirror|decor|poster|frame", "Home Décor & Lighting"),
+        (r"chair|table|sofa|desk|shelf|cabinet|stool", "Furniture"),
+    ],
+    "videogames": [
+        (r"console|xbox|playstation|\bps[45]\b|nintendo|switch\b", "Consoles"),
+        (r"controller|headset|accessor|magnetic|collectible|statue|figure|vinyl", "Accessories"),
+        (r"\bpc\b|steam|windows", "PC Gaming"),
+        (r"edition|collection|remaster|bundle", "Games"),
+    ],
+}
+
+
+def sub_from_title(slug, title):
+    """Work the subcategory out of the product name.
+
+    Used only when the store sent no Google category, which is most of them.
+    """
+    low = (title or "").lower()
+    for pattern, sub in TITLE_SUBS.get(slug, []):
+        if re.search(pattern, low):
+            return sub
+    return ""
+
 
 def sub_for(slug, gcat):
     parts = [p.strip().lower() for p in (gcat or "").split(">")]
@@ -380,7 +460,7 @@ def main():
                     "original_price": was,
                     "discount": int(round(float(disc))) if disc else None,
                     "category": slug,
-                    "subcategory": sub_for(slug, gcat),
+                    "subcategory": sub_for(slug, gcat) or sub_from_title(slug, title),
                     "source": "cj",
                 })
                 kept += 1
