@@ -479,6 +479,65 @@ Object.assign(window.EBF, {
   },
 
   /* ---- Init (called on every page) ---- */
+  /* ── Our proud partners ──────────────────────────────────────────
+     A row of the stores we are actually approved with, at the bottom
+     of every page. Each box opens every deal we carry from that store.
+     The names are read from the live product file, so a store appears
+     here only once it really has products on the site - nothing is
+     hand-listed and nothing can go stale.                            */
+  partnersStrip() {
+    if (document.getElementById('ebf-partners')) return;
+    fetch('data/products.json')
+      .then(r => r.ok ? r.json() : [])
+      .catch(() => [])
+      .then(all => {
+        if (!all || !all.length) return;
+        const counts = {};
+        all.forEach(p => { if (p.store) counts[p.store] = (counts[p.store] || 0) + 1; });
+        const stores = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+        if (!stores.length) return;
+
+        if (!document.getElementById('ebf-partners-css')) {
+          const st = document.createElement('style');
+          st.id = 'ebf-partners-css';
+          st.textContent =
+            '#ebf-partners{border-top:1px solid rgba(139,99,47,.35);padding:30px 24px 34px;' +
+            'background:linear-gradient(180deg,rgba(26,21,16,.55),rgba(16,15,14,.9));}' +
+            '#ebf-partners .pt-inner{max-width:1180px;margin:0 auto;text-align:center;}' +
+            "#ebf-partners h2{font-family:'Playfair Display',Georgia,serif;font-size:19px;" +
+            'font-weight:600;color:#f3e6cf;margin:0 0 4px;letter-spacing:.01em;}' +
+            '#ebf-partners p{color:#9d9078;font-size:13px;margin:0 0 18px;}' +
+            '#ebf-partners .pt-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;}' +
+            '#ebf-partners a{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;' +
+            'border:1px solid rgba(139,99,47,.45);border-radius:11px;text-decoration:none;' +
+            'background:linear-gradient(145deg,#241c13,#171412 70%);color:#e9dcc6;font-size:13.5px;' +
+            'font-weight:600;transition:border-color .18s,transform .15s,box-shadow .18s;}' +
+            '#ebf-partners a:hover{border-color:rgba(226,176,92,.8);transform:translateY(-2px);' +
+            'box-shadow:0 10px 24px rgba(0,0,0,.45),0 0 18px rgba(213,151,59,.18);}' +
+            '#ebf-partners .pt-n{color:#9d9078;font-weight:500;font-size:12px;}';
+          document.head.appendChild(st);
+        }
+
+        const esc = v => String(v).replace(/[&<>"']/g,
+          c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+        const sec = document.createElement('section');
+        sec.id = 'ebf-partners';
+        sec.innerHTML =
+          '<div class="pt-inner"><h2>Our proud partners</h2>' +
+          '<p>Every store we work with directly. Open one to see all of its deals.</p>' +
+          '<div class="pt-row">' +
+          stores.map(s =>
+            '<a href="search.html?store=' + encodeURIComponent(s) + '">' +
+            esc(s) + '<span class="pt-n">' + counts[s] + '</span></a>').join('') +
+          '</div></div>';
+
+        const foot = document.querySelector('footer');
+        if (foot && foot.parentNode) foot.parentNode.insertBefore(sec, foot);
+        else document.body.appendChild(sec);
+      });
+  },
+
   init() {
     // show any cached user immediately for snappy UI
     this.updateAuthUI(this.getUser());
@@ -486,6 +545,8 @@ Object.assign(window.EBF, {
     this.handleAuthRedirect().then(handled => { if (!handled && this.getSession()) this.loadSbUser(); });
     // load announcement
     this.loadAnnouncement();
+    // the partner strip at the foot of every page
+    this.partnersStrip();
     // inject toast animation CSS
     if (!document.getElementById('ebf-anim-css')) {
       const s = document.createElement('style');

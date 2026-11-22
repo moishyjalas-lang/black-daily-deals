@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="js/shared.js?v=20261122m" defer></script>
+<script src="js/shared.js?v=20261122n" defer></script>
 <style>
 :root{
   --bg:#0c0b0a;--surface:#141210;--panel:#171614;--card:#1a1613;--card-top:#241c13;
@@ -246,11 +246,11 @@ nav{position:sticky;top:0;z-index:100;background:linear-gradient(180deg,rgba(21,
 }
 @media(max-width:560px){.deals-grid{grid-template-columns:1fr;}.nav-search{display:none;}.toolbar,.results-hero-inner,.search-page{padding-left:16px;padding-right:16px;}}
 </style>
-<link rel="stylesheet" href="css/stage.css?v=20261122m">
-<link rel="stylesheet" href="css/showroom-pages.css?v=20261122m">
-<script src="js/hallway.js?v=20261122m" defer></script>
-<script src="js/supabase-config.js?v=20261122m"></script>
-<script src="js/supabase-client.js?v=20261122m"></script>
+<link rel="stylesheet" href="css/stage.css?v=20261122n">
+<link rel="stylesheet" href="css/showroom-pages.css?v=20261122n">
+<script src="js/hallway.js?v=20261122n" defer></script>
+<script src="js/supabase-config.js?v=20261122n"></script>
+<script src="js/supabase-client.js?v=20261122n"></script>
 </head>
 <body>
 
@@ -417,7 +417,7 @@ nav{position:sticky;top:0;z-index:100;background:linear-gradient(180deg,rgba(21,
   </div>
 </div>
 
-<script src="js/catalog.js?v=20261122m"></script>
+<script src="js/catalog.js?v=20261122n"></script>
 <script>
 /* ===== State ===== */
 let ALL_DEALS = [];
@@ -430,6 +430,7 @@ let searchQuery = '';
 let currentPage = 1;
 let activeSub = '';
 let activeType = '';
+let pendingStore = '';
 let activeLevel = '';
 const PER_PAGE = 48;   // 16 rows of three. All products are already in
                        // memory, so a bigger page costs no extra download.
@@ -475,6 +476,12 @@ function buildRetailers(){
   const sel = document.getElementById('retailer-select');
   const stores = [...new Set(ALL_DEALS.map(d=>d.store))].sort();
   sel.innerHTML = '<option value="">All retailers</option>' + stores.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');
+  if (pendingStore && stores.includes(pendingStore)) {
+    sel.value = pendingStore;
+    const crumb = document.getElementById('results-crumb');
+    if (crumb) crumb.textContent = 'All deals from ' + pendingStore;
+  }
+  pendingStore = '';
 }
 
 /* ===== Controls ===== */
@@ -711,10 +718,14 @@ window.addEventListener('DOMContentLoaded',()=>{
   activeType=params.get('type')||'';
   const lvp=params.get('level'); if(['bf','big','light','regular'].includes(lvp)) activeLevel=lvp;
   if(q){ searchQuery=q; document.getElementById('main-search').value=q; }
+  // ?store=Zoro comes from the Our proud partners strip in the footer.
+  // The retailer dropdown is not built until the deals load, so it is
+  // held here and applied in buildRetailers().
+  pendingStore = params.get('store') || '';
   if(typeof EBF!=='undefined') EBF.init();
   loadDeals();
 });
 </script>
-<script src="js/cookie-consent.js?v=20261122m"></script>
+<script src="js/cookie-consent.js?v=20261122n"></script>
 </body>
 </html>
