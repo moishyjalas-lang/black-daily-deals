@@ -31,8 +31,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="js/shared.js?v=20261122f" defer></script>
-<script src="js/catalog.js?v=20261122f" defer></script>
+<script src="js/shared.js?v=20261122g" defer></script>
+<script src="js/catalog.js?v=20261122g" defer></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
 :root{
@@ -159,23 +159,12 @@ nav{
   width:100%;height:100%;object-fit:cover;background:#0c0b0a;
 }
 .hero-overlay{
-  /* The film carries its own titles and subtitles, so this is now only a light
-     vignette to seat it on the page — not a scrim to write over. */
   position:absolute;inset:0;z-index:1;pointer-events:none;
   background:
-    linear-gradient(0deg, rgba(10,9,8,0.55) 0%, transparent 26%),
-    linear-gradient(180deg, rgba(10,9,8,0.45) 0%, transparent 18%);
+    linear-gradient(90deg, rgba(10,9,8,0.88) 0%, rgba(10,9,8,0.55) 42%, rgba(10,9,8,0.18) 72%, rgba(10,9,8,0.35) 100%),
+    linear-gradient(0deg, rgba(10,9,8,0.7) 0%, transparent 42%),
+    radial-gradient(ellipse 60% 70% at 80% 45%, rgba(212,147,59,0.12), transparent 62%);
 }
-/* The headline band. It used to sit on top of the film, where the film's own
-   titles ran straight through it. It now sits directly underneath, so both are
-   readable and the H1 is still real text for search engines. */
-.hero-band{
-  background:linear-gradient(180deg,#0c0b0a 0%,#13100b 100%);
-  border-bottom:1px solid rgba(139,99,47,0.4);
-  padding:clamp(28px,4vw,46px) 0 clamp(30px,4.4vw,50px);
-}
-.hero-band .hero-content{max-width:1500px;margin:0 auto;padding:0 clamp(24px,5vw,64px);}
-.hero-band .hero-sub{max-width:640px;}
 .hero-content{
   position:relative;z-index:2;
   max-width:1500px;margin:0 auto;width:100%;
@@ -597,11 +586,11 @@ footer{
   .reveal{opacity:1 !important;transform:none !important;animation:none !important;}
 }
 </style>
-<link rel="stylesheet" href="css/stage.css?v=20261122f">
-<link rel="stylesheet" href="css/showroom-pages.css?v=20261122f">
-<script src="js/hallway.js?v=20261122f" defer></script>
-<script src="js/supabase-config.js?v=20261122f"></script>
-<script src="js/supabase-client.js?v=20261122f"></script>
+<link rel="stylesheet" href="css/stage.css?v=20261122g">
+<link rel="stylesheet" href="css/showroom-pages.css?v=20261122g">
+<script src="js/hallway.js?v=20261122g" defer></script>
+<script src="js/supabase-config.js?v=20261122g"></script>
+<script src="js/supabase-client.js?v=20261122g"></script>
 </head>
 <body>
 
@@ -646,36 +635,12 @@ footer{
 
 <!-- ══ HERO — welcome video (logo → categories) + flashing text ══ -->
 <section class="hero">
-  <video class="hero-vid" id="heroVideo" autoplay muted loop playsinline preload="none"
-         poster="assets/hero-loop-poster.jpg" aria-label="Everyday Black Friday welcome film"
-         data-src="assets/hero-full.mp4" data-src-mobile="assets/hero-full-mobile.mp4"></video>
+  <video class="hero-vid" id="heroVideo" autoplay muted loop playsinline preload="metadata"
+         poster="assets/hero-loop-poster.jpg" aria-label="Everyday Black Friday welcome">
+    <source src="assets/hero-loop-mobile.mp4" type="video/mp4" media="(max-width: 700px)">
+    <source src="assets/hero-loop.mp4" type="video/mp4">
+  </video>
   <div class="hero-overlay"></div>
-</section>
-<script>
-/* The film is 11MB, so none of it is attached until the page has finished
-   loading. The poster paints first and the page is usable immediately.
-   Reduced-motion and Save-Data visitors keep the still and download nothing. */
-(function () {
-  var v = document.getElementById('heroVideo');
-  if (!v) return;
-  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var save   = navigator.connection && navigator.connection.saveData;
-  if (reduce || save) return;
-  function attach() {
-    var small = window.matchMedia('(max-width: 700px)').matches;
-    var s = document.createElement('source');
-    s.src  = small ? v.dataset.srcMobile : v.dataset.src;
-    s.type = 'video/mp4';
-    v.appendChild(s);
-    v.load();
-    var p = v.play();
-    if (p && p.catch) p.catch(function () {});
-  }
-  if (document.readyState === 'complete') setTimeout(attach, 250);
-  else window.addEventListener('load', function () { setTimeout(attach, 250); });
-})();
-</script>
-<section class="hero-band">
   <div class="hero-content">
     <div class="hero-eyebrow">EBF Daily Deals</div>
     <h1><span class="hl">Black Friday prices.</span><span class="hl hl-gold">All year round.</span></h1>
@@ -1208,7 +1173,7 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 });
 </script>
-<script src="js/cookie-consent.js?v=20261122f"></script>
+<script src="js/cookie-consent.js?v=20261122g"></script>
 
 <script>
 /* Hide any deal section that has nothing real to show. Runs after the deal
