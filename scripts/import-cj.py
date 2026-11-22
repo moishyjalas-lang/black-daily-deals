@@ -295,12 +295,15 @@ def dept_for(gcat, forced):
 # else would be invisible in the filters, which is what "Pet Toys" was.
 TITLE_SUBS = {
     "beauty": [
+        # Fragrance is tested first: these stores are fragrance
+        # houses, and a title that says perfume or cologne is definitive.
+        # Tested last, "Peony And Blush Suede Perfume" matched Makeup.
+        (r"perfume|cologne|eau de|\bedt\b|\bedp\b|fragrance|body (spray|mist)|gift set", "Fragrance"),
         (r"shampoo|conditioner|hair (spray|oil|mask|serum)|scalp", "Hair Care"),
-        (r"lipstick|mascara|foundation|eyeliner|eye ?shadow|concealer|blush|lip gloss|nail polish", "Makeup"),
+        (r"lipstick|mascara|foundation|eyeliner|eye ?shadow|concealer|blusher|lip gloss|nail polish", "Makeup"),
         (r"brush|razor|trimmer|clipper|tweezer|hair ?dryer|straighten|curling", "Grooming & Beauty Tools"),
         (r"cleanser|moisturiz|serum|retinol|sunscreen|\bspf\b|anti.?aging|face cream|facial|toner|scar", "Skincare"),
         (r"deodorant|body wash|shower gel|\bsoap\b|bath|hand cream|body lotion|body butter", "Bath & Body"),
-        (r"perfume|cologne|eau de|\bedt\b|\bedp\b|fragrance|body (spray|mist)|gift set", "Fragrance"),
     ],
     "electronics": [
         (r"switchbot|smart (home|plug|lock|bulb|humidifier)|hub mini|plug mini|meter|curtain|blind tilt|contact sensor|motion sensor|led strip", "Smart Home"),
