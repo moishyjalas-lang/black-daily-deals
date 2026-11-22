@@ -425,18 +425,14 @@ window.EBF_CATALOG = {
     "Women's Clothing",
     "Kids' & Teens' Clothing",
     "Baby Clothing",
-    "Shoes",
-    "Bags & Accessories",
-    "Jewelry & Watches"
+    "Bags & Accessories"
    ],
    "subImg": {
     "Men's Clothing": "assets/categories/sub/fashion--mens-clothing.jpg",
     "Women's Clothing": "assets/categories/sub/fashion--womens-clothing.jpg",
     "Kids' & Teens' Clothing": "assets/categories/sub/fashion--kids-and-teens-clothing.jpg",
     "Baby Clothing": "assets/categories/sub/fashion--baby-clothing.jpg",
-    "Shoes": "assets/categories/sub/fashion--shoes.jpg",
-    "Bags & Accessories": "assets/categories/sub/fashion--bags-and-accessories.jpg",
-    "Jewelry & Watches": "assets/categories/sub/fashion--jewelry-and-watches.jpg"
+    "Bags & Accessories": "assets/categories/sub/fashion--bags-and-accessories.jpg"
    },
    "types": {
     "Men's Clothing": [
@@ -519,32 +515,6 @@ window.EBF_CATALOG = {
       "img": "assets/categories/type/baby-clothing--baby-sleepwear.jpg"
      }
     ],
-    "Shoes": [
-     {
-      "name": "Men's Shoes",
-      "img": "assets/categories/type/shoes--mens-shoes.jpg"
-     },
-     {
-      "name": "Women's Shoes",
-      "img": "assets/categories/type/shoes--womens-shoes.jpg"
-     },
-     {
-      "name": "Kids' Shoes",
-      "img": "assets/categories/type/shoes--kids-shoes.jpg"
-     },
-     {
-      "name": "Athletic Shoes",
-      "img": "assets/categories/type/shoes--athletic-shoes.jpg"
-     },
-     {
-      "name": "Boots",
-      "img": "assets/categories/type/shoes--boots.jpg"
-     },
-     {
-      "name": "Sandals",
-      "img": "assets/categories/type/shoes--sandals.jpg"
-     }
-    ],
     "Bags & Accessories": [
      {
       "name": "Handbags",
@@ -569,32 +539,6 @@ window.EBF_CATALOG = {
      {
       "name": "Sunglasses",
       "img": "assets/categories/type/bags-and-accessories--sunglasses.jpg"
-     }
-    ],
-    "Jewelry & Watches": [
-     {
-      "name": "Rings",
-      "img": "assets/categories/type/jewelry-and-watches--rings.jpg"
-     },
-     {
-      "name": "Necklaces",
-      "img": "assets/categories/type/jewelry-and-watches--necklaces.jpg"
-     },
-     {
-      "name": "Earrings",
-      "img": "assets/categories/type/jewelry-and-watches--earrings.jpg"
-     },
-     {
-      "name": "Bracelets",
-      "img": "assets/categories/type/jewelry-and-watches--bracelets.jpg"
-     },
-     {
-      "name": "Watches",
-      "img": "assets/categories/type/jewelry-and-watches--watches.jpg"
-     },
-     {
-      "name": "Jewelry Sets",
-      "img": "assets/categories/type/jewelry-and-watches--jewelry-sets.jpg"
      }
     ]
    }
@@ -708,131 +652,30 @@ window.EBF_CATALOG = {
    }
   },
   {
-   "slug": "family",
-   "name": "Family & Everyday",
-   "img": "assets/categories/dept/family.jpg",
+   "slug": "everyday",
+   "name": "Everyday Essentials",
+   "img": "assets/categories/dept/everyday.jpg",
    "ico": "<svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M23 21v-2a4 4 0 0 0-3-3.87\"/><path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/></svg>",
    "subs": [
-    "Toys & Games",
-    "Baby & Kids",
-    "Pet Supplies",
-    "Office & School",
-    "Everyday Essentials"
+    "Paper Goods & Disposables",
+    "Cleaning & Laundry",
+    "Kitchen Wraps & Storage",
+    "Batteries & Light Bulbs",
+    "Home Safety & Power"
    ],
    "subImg": {
-    "Toys & Games": "assets/categories/sub/family--toys-and-games.jpg",
-    "Baby & Kids": "assets/categories/sub/family--baby-and-kids.jpg",
-    "Pet Supplies": "assets/categories/sub/family--pet-supplies.jpg",
-    "Office & School": "assets/categories/sub/family--office-and-school.jpg",
-    "Everyday Essentials": "assets/categories/sub/family--everyday-essentials.jpg"
+    "Paper Goods & Disposables": "assets/categories/sub/everyday--paper-goods-and-disposables.jpg",
+    "Cleaning & Laundry": "assets/categories/sub/everyday--cleaning-and-laundry.jpg",
+    "Kitchen Wraps & Storage": "assets/categories/sub/everyday--kitchen-wraps-and-storage.jpg",
+    "Batteries & Light Bulbs": "assets/categories/sub/everyday--batteries-and-light-bulbs.jpg",
+    "Home Safety & Power": "assets/categories/sub/everyday--home-safety-and-power.jpg"
    },
    "types": {
-    "Toys & Games": [
-     {
-      "name": "Building Toys",
-      "img": "assets/categories/type/toys-and-games--building-toys.jpg"
-     },
-     {
-      "name": "Dolls",
-      "img": "assets/categories/type/toys-and-games--dolls.jpg"
-     },
-     {
-      "name": "Board Games",
-      "img": "assets/categories/type/toys-and-games--board-games.jpg"
-     },
-     {
-      "name": "Puzzles",
-      "img": "assets/categories/type/toys-and-games--puzzles.jpg"
-     },
-     {
-      "name": "Outdoor Toys",
-      "img": "assets/categories/type/toys-and-games--outdoor-toys.jpg"
-     },
-     {
-      "name": "Educational Toys",
-      "img": "assets/categories/type/toys-and-games--educational-toys.jpg"
-     }
-    ],
-    "Baby & Kids": [
-     {
-      "name": "Strollers",
-      "img": "assets/categories/type/baby-and-kids--strollers.jpg"
-     },
-     {
-      "name": "Car Seats",
-      "img": "assets/categories/type/baby-and-kids--car-seats.jpg"
-     },
-     {
-      "name": "Feeding",
-      "img": "assets/categories/type/baby-and-kids--feeding.jpg"
-     },
-     {
-      "name": "Nursery",
-      "img": "assets/categories/type/baby-and-kids--nursery.jpg"
-     },
-     {
-      "name": "Baby Monitors",
-      "img": "assets/categories/type/baby-and-kids--baby-monitors.jpg"
-     },
-     {
-      "name": "Baby Care",
-      "img": "assets/categories/type/baby-and-kids--baby-care.jpg"
-     }
-    ],
-    "Pet Supplies": [
-     {
-      "name": "Pet Food",
-      "img": "assets/categories/type/pet-supplies--pet-food.jpg"
-     },
-     {
-      "name": "Pet Toys",
-      "img": "assets/categories/type/pet-supplies--pet-toys.jpg"
-     },
-     {
-      "name": "Grooming",
-      "img": "assets/categories/type/pet-supplies--grooming.jpg"
-     },
-     {
-      "name": "Beds",
-      "img": "assets/categories/type/pet-supplies--beds.jpg"
-     },
-     {
-      "name": "Leashes & Harnesses",
-      "img": "assets/categories/type/pet-supplies--leashes-and-harnesses.jpg"
-     },
-     {
-      "name": "Litter & Cleanup",
-      "img": "assets/categories/type/pet-supplies--litter-and-cleanup.jpg"
-     }
-    ],
-    "Office & School": [
-     {
-      "name": "School Supplies",
-      "img": "assets/categories/type/office-and-school--school-supplies.jpg"
-     },
-     {
-      "name": "Paper & Stationery",
-      "img": "assets/categories/type/office-and-school--paper-and-stationery.jpg"
-     },
-     {
-      "name": "Office Furniture",
-      "img": "assets/categories/type/office-and-school--office-furniture.jpg"
-     },
-     {
-      "name": "School Backpacks",
-      "img": "assets/categories/type/office-and-school--school-backpacks.jpg"
-     }
-    ],
-    "Everyday Essentials": [
-     {
-      "name": "Household Basics",
-      "img": "assets/categories/type/everyday-essentials--household-basics.jpg"
-     },
-     {
-      "name": "Personal Essentials",
-      "img": "assets/categories/type/everyday-essentials--personal-essentials.jpg"
-     }
-    ]
+    "Paper Goods & Disposables": [],
+    "Cleaning & Laundry": [],
+    "Kitchen Wraps & Storage": [],
+    "Batteries & Light Bulbs": [],
+    "Home Safety & Power": []
    }
   },
   {
@@ -1465,12 +1308,15 @@ window.EBF_CATALOG = {
    "img": "assets/categories/dept/baby.jpg",
    "ico": "<svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M23 21v-2a4 4 0 0 0-3-3.87\"/><path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/></svg>",
    "subs": [
+    "Diapers & Wipes",
     "Baby Gear",
     "Nursery",
     "Feeding",
     "Kids Clothing"
    ],
-   "subImg": {}
+   "subImg": {
+    "Diapers & Wipes": "assets/categories/sub/baby--diapers-and-wipes.jpg"
+   }
   },
   {
    "slug": "pets",
@@ -1557,7 +1403,14 @@ window.EBF_CATALOG = {
    "name": "Shoes",
    "img": "assets/categories/dept/shoes.jpg",
    "ico": "<svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M3 17c3 0 5-1 7-4l2-3 3 3c1 1 3 2 6 2v4H3z\"/><path d=\"M9 13l-2-2\"/></svg>",
-   "subs": ["Men's", "Women's", "Kids'", "Athletic", "Boots", "Sandals"],
+   "subs": [
+    "Men's",
+    "Women's",
+    "Kids'",
+    "Athletic",
+    "Boots",
+    "Sandals"
+   ],
    "subImg": {}
   },
   {
@@ -1565,7 +1418,15 @@ window.EBF_CATALOG = {
    "name": "Toys & Games",
    "img": "assets/categories/dept/toys.jpg",
    "ico": "<svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M6 10h12a4 4 0 0 1 4 4v4a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-1H7v1a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-4a4 4 0 0 1 4-4z\"/><path d=\"M8 14h.01M16 14h.01M12 6v4M10 8h4\"/></svg>",
-   "subs": ["Action Figures", "Building Toys", "Board Games", "Puzzles", "Dolls", "Outdoor Toys", "Educational"],
+   "subs": [
+    "Action Figures",
+    "Building Toys",
+    "Board Games",
+    "Puzzles",
+    "Dolls",
+    "Outdoor Toys",
+    "Educational"
+   ],
    "subImg": {}
   },
   {
@@ -1573,7 +1434,14 @@ window.EBF_CATALOG = {
    "name": "Appliances",
    "img": "assets/categories/dept/appliances.jpg",
    "ico": "<svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><rect x=\"5\" y=\"2\" width=\"14\" height=\"20\" rx=\"2\"/><path d=\"M5 7h14M8 4h.01M11 4h.01M14 4h.01\"/></svg>",
-   "subs": ["Refrigerators", "Ovens & Ranges", "Dishwashers", "Washers & Dryers", "Microwaves", "Vacuums"],
+   "subs": [
+    "Refrigerators",
+    "Ovens & Ranges",
+    "Dishwashers",
+    "Washers & Dryers",
+    "Microwaves",
+    "Vacuums"
+   ],
    "subImg": {}
   },
   {
@@ -1581,7 +1449,14 @@ window.EBF_CATALOG = {
    "name": "Office & School",
    "img": "assets/categories/dept/office-school.jpg",
    "ico": "<svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M4 4h16v16H4z\"/><path d=\"M8 8h8M8 12h8M8 16h5\"/></svg>",
-   "subs": ["Desks & Chairs", "Printers & Ink", "Stationery", "School Supplies", "Backpacks", "Organization"],
+   "subs": [
+    "Desks & Chairs",
+    "Printers & Ink",
+    "Stationery",
+    "School Supplies",
+    "Backpacks",
+    "Organization"
+   ],
    "subImg": {}
   },
   {
@@ -1589,7 +1464,14 @@ window.EBF_CATALOG = {
    "name": "Jewelry & Watches",
    "img": "assets/categories/dept/jewelry-watches.jpg",
    "ico": "<svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"12\" cy=\"12\" r=\"7\"/><path d=\"M12 9v3l2 2M9 2h6M9 22h6\"/></svg>",
-   "subs": ["Rings", "Necklaces", "Earrings", "Bracelets", "Watches", "Smartwatches"],
+   "subs": [
+    "Rings",
+    "Necklaces",
+    "Earrings",
+    "Bracelets",
+    "Watches",
+    "Smartwatches"
+   ],
    "subImg": {}
   },
   {
@@ -1597,7 +1479,14 @@ window.EBF_CATALOG = {
    "name": "Collectibles & Art",
    "img": "assets/categories/dept/collectibles-art.jpg",
    "ico": "<svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><circle cx=\"8\" cy=\"9\" r=\"1.5\"/><path d=\"M4 17l5-5 3 3 2-2 6 5\"/></svg>",
-   "subs": ["Trading Cards", "Coins & Currency", "Antiques", "Fine Art", "Memorabilia", "Collectible Figures"],
+   "subs": [
+    "Trading Cards",
+    "Coins & Currency",
+    "Antiques",
+    "Fine Art",
+    "Memorabilia",
+    "Collectible Figures"
+   ],
    "subImg": {}
   },
   {
@@ -1605,7 +1494,14 @@ window.EBF_CATALOG = {
    "name": "Business & Industrial",
    "img": "assets/categories/dept/business-industrial.jpg",
    "ico": "<svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M3 21V6h18v15M7 6V3h10v3M7 10h3M14 10h3M7 14h3M14 14h3M7 18h3M14 18h3\"/></svg>",
-   "subs": ["Warehouse Equipment", "Safety Gear", "Restaurant Equipment", "Electrical", "Material Handling", "Office Equipment"],
+   "subs": [
+    "Warehouse Equipment",
+    "Safety Gear",
+    "Restaurant Equipment",
+    "Electrical",
+    "Material Handling",
+    "Office Equipment"
+   ],
    "subImg": {}
   },
   {
@@ -1613,7 +1509,14 @@ window.EBF_CATALOG = {
    "name": "Tickets & Experiences",
    "img": "assets/categories/dept/tickets-experiences.jpg",
    "ico": "<svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M4 5h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4z\"/><path d=\"M12 7v2M12 15v2\"/></svg>",
-   "subs": ["Travel", "Concerts", "Theater", "Attractions", "Activities", "Tours"],
+   "subs": [
+    "Travel",
+    "Concerts",
+    "Theater",
+    "Attractions",
+    "Activities",
+    "Tours"
+   ],
    "subImg": {}
   },
   {
@@ -1621,7 +1524,14 @@ window.EBF_CATALOG = {
    "name": "Gift Cards & Coupons",
    "img": "assets/categories/dept/gift-cards-coupons.jpg",
    "ico": "<svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><rect x=\"3\" y=\"7\" width=\"18\" height=\"13\" rx=\"2\"/><path d=\"M12 7v13M3 11h18M12 7H8a2 2 0 1 1 2-2c1 0 2 2 2 2zM12 7h4a2 2 0 1 0-2-2c-1 0-2 2-2 2z\"/></svg>",
-   "subs": ["Digital Gift Cards", "Retailer Gift Cards", "Coupons", "Memberships", "Gift Certificates", "Gift Sets"],
+   "subs": [
+    "Digital Gift Cards",
+    "Retailer Gift Cards",
+    "Coupons",
+    "Memberships",
+    "Gift Certificates",
+    "Gift Sets"
+   ],
    "subImg": {}
   }
  ],
@@ -1633,8 +1543,8 @@ window.EBF_CATALOG = {
   "toys": "toys",
   "office": "office-school",
   "patio": "garden",
-  "grocery": "food"
- 
+  "grocery": "food",
+  "family": "everyday"
  },
  "levels": [
   "bf",
