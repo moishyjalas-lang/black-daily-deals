@@ -12,8 +12,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="js/supabase-config.js?v=20261121a"></script>
-<script src="js/shared.js?v=20261121a" defer></script>
+<script src="js/supabase-config.js?v=20261122s"></script>
+<script src="js/shared.js?v=20261122s" defer></script>
 <style>
 :root{
   --bg:#0c0b0a;--surface:#141210;--panel:#171614;--card:#1a1613;--card-top:#241c13;
@@ -67,9 +67,9 @@ nav{position:sticky;top:0;z-index:100;background:linear-gradient(180deg,rgba(21,
 /* GRID */
 .cat-wrap{max-width:1200px;margin:0 auto;padding:28px 24px 64px;}
 .cat-grid{display:flex;flex-wrap:wrap;gap:22px;justify-content:center;}.cat-card{flex:1 1 440px;min-width:0;}
-.cat-card{border:1px solid var(--border);border-radius:18px;overflow:hidden;background:linear-gradient(150deg,#241c13,#171412 70%);box-shadow:inset 0 1px rgba(255,255,255,.05),0 14px 34px rgba(0,0,0,.4);transition:border-color .2s,transform .18s,box-shadow .2s;display:flex;flex-direction:column;}
+.cat-card{border:1px solid var(--border);border-radius:18px;background:linear-gradient(150deg,#241c13,#171412 70%);box-shadow:inset 0 1px rgba(255,255,255,.05),0 14px 34px rgba(0,0,0,.4);transition:border-color .2s,transform .18s,box-shadow .2s;display:flex;flex-direction:column;}
 .cat-card:hover{border-color:var(--border-hover);transform:translateY(-4px);box-shadow:inset 0 1px rgba(255,255,255,.08),0 20px 46px rgba(0,0,0,.55),0 0 28px rgba(213,151,59,.22);}
-.cat-photo{height:190px;overflow:hidden;position:relative;}
+.cat-photo{height:190px;overflow:hidden;position:relative;border-radius:18px 18px 0 0;}
 .cat-photo img{width:100%;height:100%;object-fit:cover;object-position:center 58%;transition:transform .4s;}
 .cat-card:hover .cat-photo img{transform:scale(1.05);}
 .cat-photo::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(16,13,10,.55));}
@@ -136,9 +136,9 @@ footer{background:linear-gradient(180deg,transparent,rgba(23,18,12,.55)),#0a0908
 }
 @media(max-width:560px){.nav-search{display:none;}}
 </style>
-<link rel="stylesheet" href="css/stage.css?v=20261121a">
-<link rel="stylesheet" href="css/showroom-pages.css?v=20261121a">
-<script src="js/hallway.js?v=20261121a" defer></script>
+<link rel="stylesheet" href="css/stage.css?v=20261122s">
+<link rel="stylesheet" href="css/showroom-pages.css?v=20261122s">
+<script src="js/hallway.js?v=20261122s" defer></script>
 </head>
 <body>
 
@@ -182,9 +182,169 @@ footer{background:linear-gradient(180deg,transparent,rgba(23,18,12,.55)),#0a0908
 <!-- GRID -->
 <div class="cat-wrap">
   <div class="sec-head"><h2>Shop by department</h2><span id="catTotal"></span></div>
-  <div class="cat-grid" id="catGrid"></div>
-  <div class="sec-gap all-cats"></div>
-  <div class="sec-head all-cats"><h2>All categories</h2><span>Every department, A to Z of savings</span></div>
+  <div class="cat-grid" id="catGrid">
+    <!-- BEGIN generated department cards - scripts/build-category-html.py -->
+    <div class="cat-card">
+      <a class="cat-photo" href="search.html?cat=electronics"><img src="/assets/categories/dept/electronics.jpg" alt="Electronics &amp; Tech" loading="lazy" onerror="this.remove()"></a>
+      <div class="cat-body">
+        <a class="cat-name" href="search.html?cat=electronics">
+          <span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></span>
+          <h2>Electronics &amp; Tech</h2>
+        </a>
+        <div class="chips">
+          <a class="chip all" href="search.html?cat=electronics">Shop all</a>
+          <a class="chip" href="search.html?cat=electronics&amp;sub=Phones">Phones</a>
+          <a class="chip" href="search.html?cat=electronics&amp;sub=Tablets%20%26%20Readers">Tablets &amp; Readers</a>
+          <a class="chip" href="search.html?cat=electronics&amp;sub=Computers">Computers</a>
+          <a class="chip" href="search.html?cat=electronics&amp;sub=Displays%20%26%20Printing">Displays &amp; Printing</a>
+          <a class="chip" href="search.html?cat=electronics&amp;sub=Computer%20Accessories">Computer Accessories</a>
+          <a class="chip" href="search.html?cat=electronics&amp;sub=Storage%20%26%20Networking">Storage &amp; Networking</a>
+          <a class="chip" href="search.html?cat=electronics&amp;sub=Audio">Audio</a>
+          <a class="chip" href="search.html?cat=electronics&amp;sub=Gaming">Gaming</a>
+          <a class="chip" href="search.html?cat=electronics&amp;sub=Cameras">Cameras</a>
+          <a class="chip" href="search.html?cat=electronics&amp;sub=Smart%20Home">Smart Home</a>
+          <a class="chip" href="search.html?cat=electronics&amp;sub=Wearables">Wearables</a>
+        </div>
+      </div>
+    </div>
+    <div class="cat-card">
+      <a class="cat-photo" href="search.html?cat=home"><img src="/assets/categories/dept/home.jpg" alt="Home &amp; Living" loading="lazy" onerror="this.remove()"></a>
+      <div class="cat-body">
+        <a class="cat-name" href="search.html?cat=home">
+          <span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>
+          <h2>Home &amp; Living</h2>
+        </a>
+        <div class="chips">
+          <a class="chip all" href="search.html?cat=home">Shop all</a>
+          <a class="chip" href="search.html?cat=home&amp;sub=Furniture">Furniture</a>
+          <a class="chip" href="search.html?cat=home&amp;sub=Home%20Décor%20%26%20Lighting">Home Décor &amp; Lighting</a>
+          <a class="chip" href="search.html?cat=home&amp;sub=Kitchen%20%26%20Dining">Kitchen &amp; Dining</a>
+          <a class="chip" href="search.html?cat=home&amp;sub=Bedding%20%26%20Bath">Bedding &amp; Bath</a>
+          <a class="chip" href="search.html?cat=home&amp;sub=Cleaning%20%26%20Organization">Cleaning &amp; Organization</a>
+        </div>
+      </div>
+    </div>
+    <div class="cat-card">
+      <a class="cat-photo" href="search.html?cat=beauty"><img src="/assets/categories/dept/beauty.jpg" alt="Beauty &amp; Personal Care" loading="lazy" onerror="this.remove()"></a>
+      <div class="cat-body">
+        <a class="cat-name" href="search.html?cat=beauty">
+          <span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span>
+          <h2>Beauty &amp; Personal Care</h2>
+        </a>
+        <div class="chips">
+          <a class="chip all" href="search.html?cat=beauty">Shop all</a>
+          <a class="chip" href="search.html?cat=beauty&amp;sub=Skincare">Skincare</a>
+          <a class="chip" href="search.html?cat=beauty&amp;sub=Hair%20Care">Hair Care</a>
+          <a class="chip" href="search.html?cat=beauty&amp;sub=Makeup">Makeup</a>
+          <a class="chip" href="search.html?cat=beauty&amp;sub=Fragrance">Fragrance</a>
+          <a class="chip" href="search.html?cat=beauty&amp;sub=Bath%20%26%20Body">Bath &amp; Body</a>
+        </div>
+      </div>
+    </div>
+    <div class="cat-card">
+      <a class="cat-photo" href="search.html?cat=auto"><img src="/assets/categories/dept/auto.jpg" alt="Auto &amp; Tools" loading="lazy" onerror="this.remove()"></a>
+      <div class="cat-body">
+        <a class="cat-name" href="search.html?cat=auto">
+          <span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17h14M5 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0zm18 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0z"/><path d="M5 17l1.5-5h11L19 17M6.5 12l1-3h9l1 3"/></svg></span>
+          <h2>Auto &amp; Tools</h2>
+        </a>
+        <div class="chips">
+          <a class="chip all" href="search.html?cat=auto">Shop all</a>
+          <a class="chip" href="search.html?cat=auto&amp;sub=Automotive%20Parts">Automotive Parts</a>
+          <a class="chip" href="search.html?cat=auto&amp;sub=Car%20Accessories">Car Accessories</a>
+          <a class="chip" href="search.html?cat=auto&amp;sub=Hand%20Tools">Hand Tools</a>
+          <a class="chip" href="search.html?cat=auto&amp;sub=Power%20Tools">Power Tools</a>
+          <a class="chip" href="search.html?cat=auto&amp;sub=Workshop%20%26%20Storage">Workshop &amp; Storage</a>
+        </div>
+      </div>
+    </div>
+    <div class="cat-card">
+      <a class="cat-photo" href="search.html?cat=garden"><img src="/assets/categories/dept/garden.jpg" alt="Garden &amp; Outdoor Living" loading="lazy" onerror="this.remove()"></a>
+      <div class="cat-body">
+        <a class="cat-name" href="search.html?cat=garden">
+          <span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 4 13c0-5 4-9 16-10-1 12-5 16-9 17z"/><path d="M4 21c3-4 6-7 10-9"/></svg></span>
+          <h2>Garden &amp; Outdoor Living</h2>
+        </a>
+        <div class="chips">
+          <a class="chip all" href="search.html?cat=garden">Shop all</a>
+          <a class="chip" href="search.html?cat=garden&amp;sub=Gardening">Gardening</a>
+          <a class="chip" href="search.html?cat=garden&amp;sub=Lawn%20Care">Lawn Care</a>
+          <a class="chip" href="search.html?cat=garden&amp;sub=Patio%20Furniture">Patio Furniture</a>
+          <a class="chip" href="search.html?cat=garden&amp;sub=Grills%20%26%20Outdoor%20Cooking">Grills &amp; Outdoor Cooking</a>
+          <a class="chip" href="search.html?cat=garden&amp;sub=Outdoor%20Lighting">Outdoor Lighting</a>
+        </div>
+      </div>
+    </div>
+    <div class="cat-card">
+      <a class="cat-photo" href="search.html?cat=food"><img src="/assets/categories/dept/food.jpg" alt="Food &amp; Beverage" loading="lazy" onerror="this.remove()"></a>
+      <div class="cat-body">
+        <a class="cat-name" href="search.html?cat=food">
+          <span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg></span>
+          <h2>Food &amp; Beverage</h2>
+        </a>
+        <div class="chips">
+          <a class="chip all" href="search.html?cat=food">Shop all</a>
+          <a class="chip" href="search.html?cat=food&amp;sub=Pantry%20%26%20Groceries">Pantry &amp; Groceries</a>
+          <a class="chip" href="search.html?cat=food&amp;sub=Snacks%20%26%20Candy">Snacks &amp; Candy</a>
+          <a class="chip" href="search.html?cat=food&amp;sub=Coffee%20%26%20Tea">Coffee &amp; Tea</a>
+          <a class="chip" href="search.html?cat=food&amp;sub=Beverages">Beverages</a>
+          <a class="chip" href="search.html?cat=food&amp;sub=Specialty%20Foods">Specialty Foods</a>
+        </div>
+      </div>
+    </div>
+    <div class="cat-card">
+      <a class="cat-photo" href="search.html?cat=services"><img src="/assets/categories/dept/services.jpg" alt="Services &amp; Digital" loading="lazy" onerror="this.remove()"></a>
+      <div class="cat-body">
+        <a class="cat-name" href="search.html?cat=services">
+          <span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><path d="M10 8l4 2-4 2z"/></svg></span>
+          <h2>Services &amp; Digital</h2>
+        </a>
+        <div class="chips">
+          <a class="chip all" href="search.html?cat=services">Shop all</a>
+          <a class="chip" href="search.html?cat=services&amp;sub=Software%20%26%20Apps">Software &amp; Apps</a>
+          <a class="chip" href="search.html?cat=services&amp;sub=Online%20Learning">Online Learning</a>
+          <a class="chip" href="search.html?cat=services&amp;sub=Subscriptions">Subscriptions</a>
+          <a class="chip" href="search.html?cat=services&amp;sub=Travel%20Services">Travel Services</a>
+          <a class="chip" href="search.html?cat=services&amp;sub=Home%20Services">Home Services</a>
+        </div>
+      </div>
+    </div>
+    <div class="cat-card">
+      <a class="cat-photo" href="search.html?cat=videogames"><img src="/assets/categories/dept/videogames.jpg" alt="Video Games" loading="lazy" onerror="this.remove()"></a>
+      <div class="cat-body">
+        <a class="cat-name" href="search.html?cat=videogames">
+          <span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></span>
+          <h2>Video Games</h2>
+        </a>
+        <div class="chips">
+          <a class="chip all" href="search.html?cat=videogames">Shop all</a>
+          <a class="chip" href="search.html?cat=videogames&amp;sub=Consoles">Consoles</a>
+          <a class="chip" href="search.html?cat=videogames&amp;sub=Games">Games</a>
+          <a class="chip" href="search.html?cat=videogames&amp;sub=Accessories">Accessories</a>
+          <a class="chip" href="search.html?cat=videogames&amp;sub=PC%20Gaming">PC Gaming</a>
+        </div>
+      </div>
+    </div>
+    <div class="cat-card">
+      <a class="cat-photo" href="search.html?cat=pets"><img src="/assets/categories/dept/pets.jpg" alt="Pet Supplies" loading="lazy" onerror="this.remove()"></a>
+      <div class="cat-body">
+        <a class="cat-name" href="search.html?cat=pets">
+          <span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+          <h2>Pet Supplies</h2>
+        </a>
+        <div class="chips">
+          <a class="chip all" href="search.html?cat=pets">Shop all</a>
+          <a class="chip" href="search.html?cat=pets&amp;sub=Dog">Dog</a>
+          <a class="chip" href="search.html?cat=pets&amp;sub=Cat">Cat</a>
+          <a class="chip" href="search.html?cat=pets&amp;sub=Food%20%26%20Treats">Food &amp; Treats</a>
+          <a class="chip" href="search.html?cat=pets&amp;sub=Beds%20%26%20Crates">Beds &amp; Crates</a>
+        </div>
+      </div>
+    </div>
+    <!-- END generated department cards -->
+  </div>
+  <div class="sec-gap all-cats" hidden></div>
+  <div class="sec-head all-cats" hidden><h2>All categories</h2><span>Every department, A to Z of savings</span></div>
   <div class="cat-grid compact" id="catGridAll"></div>
 </div>
 
@@ -246,7 +406,7 @@ footer{background:linear-gradient(180deg,transparent,rgba(23,18,12,.55)),#0a0908
   </div>
 </div>
 
-<script src="js/catalog.js?v=20261121a"></script>
+<script src="js/catalog.js?v=20261122s"></script>
 <script>
 // Full category directory: one shared list in js/catalog.js
 const CAT = window.EBF_CATALOG;
@@ -259,10 +419,14 @@ const HAS = new Set();
 const toAmazon = c => !HAS.has(c.slug) && AMZ[c.slug];
 const subHref = (c,sub) => toAmazon(c) || (`search.html?cat=${c.slug}` + (sub ? `&sub=${encodeURIComponent(sub)}` : ''));
 const extAttrs = c => toAmazon(c) ? ' target="_blank" rel="noopener sponsored"' : '';
+// A department we stock always offers Shop all, even when none of its products
+// carry a subcategory yet. It used to key off subs.length, which sent shoppers
+// out to Amazon from departments holding 141 of our own products.
 // pick a real product photo for a category or subcategory: the biggest deal that has a photo
 function coverOf(list){ return (list||[]).filter(d => d.image).sort((a,b) => (b.discount||0)-(a.discount||0))[0]; }
 const esc = t => String(t).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
-const imgTag = (src, alt, cls) => `<img${cls ? ` class="${cls}"` : ''} src="${esc(src)}" alt="${esc(alt)}" loading="lazy" onerror="this.remove()">`;
+const assetSrc = src => String(src || '').replace(/^\/?/, '/');
+const imgTag = (src, alt, cls) => `<img${cls ? ` class="${cls}"` : ''} src="${esc(assetSrc(src))}" alt="${esc(alt)}" loading="lazy" onerror="this.remove()">`;
 function cardHTML(c, groups){
   const g = groups[c.slug] || {};
   const total = Object.values(g).reduce((a,b)=>a+b.length,0);
@@ -279,7 +443,7 @@ function cardHTML(c, groups){
           <h2>${c.name}</h2>
         </a>
         <div class="chips">
-          ${subs.length ? `<a class="chip all" href="${subHref(c)}"${extAttrs(c)}>Shop all</a>` + subs.map(s => { const t = coverOf(g[s]); const pic = (c.subImg||{})[s]; return `<a class="chip${pic||t ? ' th' : ''}" href="${subHref(c,s)}">${pic ? imgTag(pic, '', 'th-img pic') : t ? imgTag(t.image, '', 'th-img') : ''}${esc(s)}</a>`; }).join('')
+          ${HAS.has(c.slug) ? `<a class="chip all" href="${subHref(c)}"${extAttrs(c)}>Shop all</a>` + subs.map(s => { const t = coverOf(g[s]); const pic = (c.subImg||{})[s]; return `<a class="chip${pic||t ? ' th' : ''}" href="${subHref(c,s)}">${pic ? imgTag(pic, '', 'th-img pic') : t ? imgTag(t.image, '', 'th-img') : ''}${esc(s)}</a>`; }).join('')
                         : (AMZ[c.slug] ? `<a class="chip all" href="${AMZ[c.slug]}" target="_blank" rel="noopener sponsored">See today\u2019s Amazon deals</a>` : `<span class="cat-soon">New deals are being added to this category.</span>`)}
         </div>
       </div>
@@ -311,11 +475,10 @@ function doSearch(){
 }
 
 window.addEventListener('DOMContentLoaded', () => {
-  renderCats([]);
   loadCats();
   if(typeof EBF !== 'undefined') EBF.init();
 });
 </script>
-<script src="js/cookie-consent.js?v=20261121a"></script>
+<script src="js/cookie-consent.js?v=20261122s"></script>
 </body>
 </html>

@@ -24,3 +24,11 @@
 
 /sw.js
   Cache-Control: no-cache
+
+# Category photographs get replaced whenever a department is redesigned.
+# Without a rule here they are cached indefinitely and a returning
+# visitor keeps the old picture - that happened on 22 Nov 2026 with the
+# Everyday Essentials photo. Ten minutes matches the css and js rules.
+
+/assets/categories/*
+  Cache-Control: public, max-age=600, must-revalidate

@@ -10,7 +10,7 @@ build time and ship only the finished products - picture, price, tracked link.
 Run:  python3 scripts/import-cj.py
 Token: scripts/.cj-token  (gitignored, never committed)
 """
-import json, subprocess, sys, os, re, html
+import json, subprocess, sys, os, re, html, hashlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -40,6 +40,16 @@ STORES = [
     # Crafts only yielded four tin signs, which reads as an abandoned
     # department. Home only until there is enough to fill a page properly.
     ("DHGate",               "3992613",    200,  None, {"home"}, 6000),
+    # Approved since launch but never imported, so the site showed nothing
+    # from them. Perfumania sends no Google category at all, so beauty is
+    # forced the same way Tech For Less forces electronics.
+    ("Perfumania.com",       "904674",     140,  "beauty"),
+    # SwitchBot's feed is mostly the European store: of the first 100 rows
+    # only 19 are priced in dollars. The currency guard above drops the rest,
+    # so the scan budget is raised to find the US ones.
+    ("SwitchBot",            "5661292",     40,  "electronics", None, 400),
+    # zChocolat is joined but its CJ feed returns totalCount 0 - there are no
+    # products to import. Nothing to add until they publish a feed.
 ]
 
 # DHGate carries a lot of "Designer"/"Luxury" branded goods at pocket-money
@@ -117,13 +127,112 @@ CATMAP = [
 ]
 
 # Second level of the Google category -> a subcategory name our catalog knows.
+# Keys are lowercased substrings of the Google product category path.
+# The first matching key wins, so put more specific strings before broader ones.
 SUBMAP = {
-    "pets":       {"pet food": "Pet Food", "pet supplies": "Pet Toys"},
-    "beauty":     {"cosmetics": "Fragrance", "personal care": "Bath & Body",
-                   "hair care": "Hair Care"},
-    "electronics": {"audio": "Audio & Headphones", "video": "TVs & Home Theater",
-                    "communications": "Phones & Tablets"},
-    "computers":  {"computers": "Computers & Accessories"},
+    "pets": {
+        "pet food":                "Pet Food",
+        
+    },
+    "beauty": {
+        "cosmetics":               "Fragrance",
+        "fragrances":              "Fragrance",
+        "personal care":           "Bath & Body",
+        "hair care":               "Hair Care",
+        "bath & body":             "Bath & Body",
+        "skin care":               "Skincare",
+        "oral care":               "Bath & Body",
+        "eye care":                "Skincare",
+    },
+    "electronics": {
+        # Phones
+        "mobile phones":           "Phones",
+        "cell phones":             "Phones",
+        "smartphones":             "Phones",
+        "phone accessories":       "Phones",
+        "mobile phone accessories":"Phones",
+        "communications":          "Phones",
+        # Tablets & Readers
+        "tablets":                 "Tablets & Readers",
+        "e-readers":               "Tablets & Readers",
+        "ereaders":                "Tablets & Readers",
+        # Audio
+        "audio":                   "Audio",
+        "headphones":              "Audio",
+        "earphones":               "Audio",
+        "speakers":                "Audio",
+        "sound":                   "Audio",
+        "microphone":              "Audio",
+        # Displays & Printing
+        "video":                   "Displays & Printing",
+        "televisions":             "Displays & Printing",
+        "monitors":                "Displays & Printing",
+        "projectors":              "Displays & Printing",
+        "printers":                "Displays & Printing",
+        "print":                   "Displays & Printing",
+        # Gaming
+        "video game consoles":     "Gaming",
+        "gaming":                  "Gaming",
+        "game controllers":        "Gaming",
+        # Cameras
+        "cameras":                 "Cameras",
+        "optics":                  "Cameras",
+        "drones":                  "Cameras",
+        # Smart Home
+        "smart home":              "Smart Home",
+        "home automation":         "Smart Home",
+        "security systems":        "Smart Home",
+        "surveillance":            "Smart Home",
+        # Wearables
+        "wearable":                "Wearables",
+        "smartwatch":              "Wearables",
+        "fitness tracker":         "Wearables",
+        "activity tracker":        "Wearables",
+        # Storage & Networking
+        "data storage":            "Storage & Networking",
+        "storage":                 "Storage & Networking",
+        "networking":              "Storage & Networking",
+        "routers":                 "Storage & Networking",
+        "memory":                  "Storage & Networking",
+        # Computer Accessories (broad catch — below specific ones)
+        "computer":                "Computer Accessories",
+    },
+    "computers": {
+        # Laptops & desktops come before generic "computer"
+        "laptop":                  "Computers",
+        "laptops":                 "Computers",
+        "desktop":                 "Computers",
+        "desktops":                "Computers",
+        "notebook":                "Computers",
+        "chromebook":              "Computers",
+        # Storage
+        "data storage":            "Storage & Networking",
+        "storage":                 "Storage & Networking",
+        "memory":                  "Storage & Networking",
+        # Networking
+        "networking":              "Storage & Networking",
+        # Printers land here sometimes
+        "printers":                "Displays & Printing",
+        "print":                   "Displays & Printing",
+        # Monitors
+        "monitor":                 "Displays & Printing",
+        "display":                 "Displays & Printing",
+        # Accessories catch-all
+        "keyboards":               "Computer Accessories",
+        "mice":                    "Computer Accessories",
+        "webcam":                  "Computer Accessories",
+        "computer accessories":    "Computer Accessories",
+        "computers":               "Computers",
+    },
+    "videogames": {
+        # The catalog's video game subs are Consoles, Games, Accessories and
+        # PC Gaming. "Gaming" is an electronics sub, so tagging a game with
+        # it put those products in a bucket the filters never show.
+        "video game consoles":     "Consoles",
+        "video game software":     "Games",
+        "gaming":                  "Games",
+        "game":                    "Games",
+    },
 }
 
 def gql(query):
@@ -143,10 +252,32 @@ QUERY = """{ products(companyId:"%s", partnerStatus:JOINED, partnerIds:["%s"],
   totalCount count
   resultList{ ... on Shopping {
     advertiserName advertiserId title imageLink brand availability
+    link gtin mpn
     googleProductCategory{name}
     price{amount currency} salePrice{amount currency} discountPercentage
     linkCode(pid:"%s"){clickUrl}
   } } } }"""
+
+def stable_id(adv_id, gtin, mpn, link):
+    """A product id that survives the next import.
+
+    The old id was the row's position in the file, so every refresh
+    reshuffled it and cj-42 became a different product. A permanent deal
+    page needs a key the merchant owns, not our loop counter.
+
+    Preference: the barcode, then the manufacturer part number, then a
+    hash of the merchant's own product URL. All three come straight from
+    CJ and stay put as long as the product does.
+    """
+    g = re.sub(r"[^0-9]", "", gtin or "")
+    if len(g) >= 8:
+        return "g" + g
+    m = re.sub(r"[^a-z0-9]+", "-", (mpn or "").strip().lower()).strip("-")
+    if m:
+        return "m%s-%s" % (adv_id, m[:40])
+    h = hashlib.sha1((link or "").strip().encode("utf-8")).hexdigest()[:12]
+    return "l%s-%s" % (adv_id, h)
+
 
 def dept_for(gcat, forced):
     if forced:
@@ -156,6 +287,83 @@ def dept_for(gcat, forced):
         if g.startswith(prefix):
             return slug
     return None
+
+# Most stores send no Google product category at all, so sub_for had nothing
+# to match on and 692 of 970 products ended up with no subcategory - they
+# could not be filtered or browsed. These read the product title instead.
+# Every value below is spelled exactly as the catalog spells it; anything
+# else would be invisible in the filters, which is what "Pet Toys" was.
+TITLE_SUBS = {
+    "beauty": [
+        (r"shampoo|conditioner|hair (spray|oil|mask|serum)|scalp", "Hair Care"),
+        (r"lipstick|mascara|foundation|eyeliner|eye ?shadow|concealer|blush|lip gloss|nail polish", "Makeup"),
+        (r"brush|razor|trimmer|clipper|tweezer|hair ?dryer|straighten|curling", "Grooming & Beauty Tools"),
+        (r"cleanser|moisturiz|serum|retinol|sunscreen|\bspf\b|anti.?aging|face cream|facial|toner|scar", "Skincare"),
+        (r"deodorant|body wash|shower gel|\bsoap\b|bath|hand cream|body lotion|body butter", "Bath & Body"),
+        (r"perfume|cologne|eau de|\bedt\b|\bedp\b|fragrance|body (spray|mist)|gift set", "Fragrance"),
+    ],
+    "electronics": [
+        (r"switchbot|smart (home|plug|lock|bulb|humidifier)|hub mini|plug mini|meter|curtain|blind tilt|contact sensor|motion sensor|led strip", "Smart Home"),
+        (r"watch|band|tracker|wearable", "Wearables"),
+        (r"\bcam\b|camera|camcorder|lens|gopro|powershot", "Cameras"),
+        (r"headphone|earphone|earbud|speaker|microphone|soundbar|audio", "Audio"),
+        (r"toner|cartridge|printer|monitor|display|projector|\btv\b|television", "Displays & Printing"),
+        (r"\bssd\b|hard drive|\bnas\b|router|switch|ethernet|network|storage|\busb\b.*drive", "Storage & Networking"),
+        (r"cable|adapter|dock|keyboard|mouse|graphics card|\bgpu\b|memory|\bram\b|power supply|backplane", "Computer Accessories"),
+        (r"laptop|notebook|desktop|workstation|chromebook|\bpc\b|server", "Computers"),
+        (r"phone|voip|smartphone", "Phones"),
+        (r"tablet|ipad|e.?reader|kindle", "Tablets & Readers"),
+        (r"console|xbox|playstation|nintendo", "Gaming"),
+    ],
+    "pets": [
+        (r"\bdog|canine|puppy", "Dog"),
+        (r"\bcat\b|feline|kitten", "Cat"),
+        (r"\bbed\b|crate|kennel|carrier", "Beds & Crates"),
+        (r"food|treat|chew|kibble|supplement|vitamin", "Food & Treats"),
+    ],
+    "auto": [
+        (r"dash ?cam|body camera|mount|charger|charging|solar panel|tire|wiper|seat|mat|visor", "Car Accessories"),
+        (r"drill|saw|grinder|sander|impact", "Power Tools"),
+        (r"wrench|screwdriver|plier|hammer|socket|hand tool", "Hand Tools"),
+        (r"storage|toolbox|cabinet|bench", "Workshop & Storage"),
+        (r"glove|goggle|helmet|safety|bolt|screw|fastener", "Hardware & Safety"),
+    ],
+    "garden": [
+        (r"plant pod|seed|smart garden|grow|herb|tomato|basil|salad|flower", "Gardening"),
+        (r"mower|lawn|trimmer|edger", "Lawn Care"),
+        (r"grill|bbq|barbecue|smoker", "Grills & Outdoor Cooking"),
+        (r"patio|outdoor (chair|table|sofa)", "Patio Furniture"),
+        (r"outdoor light|string light|solar light|lantern", "Outdoor Lighting"),
+        (r"umbrella|awning|canopy|shade", "Shade & Décor"),
+    ],
+    "home": [
+        (r"quilt|duvet|sheet|pillow|bedding|towel|bath|tissue|shower", "Bedding & Bath"),
+        (r"faucet|sink|tap|tile|paint|fixture|knob|handle", "Home Improvement"),
+        (r"glass|mug|cup|plate|bowl|kitchen|cookware|teapot|drinking", "Kitchen & Dining"),
+        (r"storage|organiz|basket|bin|rack|holder|hook", "Cleaning & Organization"),
+        (r"lamp|light|candle|vase|mirror|decor|poster|frame", "Home Décor & Lighting"),
+        (r"chair|table|sofa|desk|shelf|cabinet|stool", "Furniture"),
+    ],
+    "videogames": [
+        (r"console|xbox|playstation|\bps[45]\b|nintendo|switch\b", "Consoles"),
+        (r"controller|headset|accessor|magnetic|collectible|statue|figure|vinyl", "Accessories"),
+        (r"\bpc\b|steam|windows", "PC Gaming"),
+        (r"edition|collection|remaster|bundle", "Games"),
+    ],
+}
+
+
+def sub_from_title(slug, title):
+    """Work the subcategory out of the product name.
+
+    Used only when the store sent no Google category, which is most of them.
+    """
+    low = (title or "").lower()
+    for pattern, sub in TITLE_SUBS.get(slug, []):
+        if re.search(pattern, low):
+            return sub
+    return ""
+
 
 def sub_for(slug, gcat):
     parts = [p.strip().lower() for p in (gcat or "").split(">")]
@@ -209,6 +417,13 @@ def main():
                 url   = (x.get("linkCode") or {}).get("clickUrl")
                 # stores spell it differently: "in stock", "in_stock", "InStock"
                 avail = (x.get("availability") or "").lower().replace("_", " ")
+                # Every price on the site is shown as dollars, with no symbol
+                # from the feed. A euro price would therefore be displayed as
+                # if it were USD. SwitchBot sends mostly EUR, so anything that
+                # is not US dollars is dropped rather than mislabelled.
+                cur = ((x.get("price") or {}).get("currency")
+                       or (x.get("salePrice") or {}).get("currency") or "USD")
+                if cur.upper() != "USD":                 continue
                 price = money((x.get("price") or {}).get("amount"))
                 sale  = money((x.get("salePrice") or {}).get("amount"))
                 # every one of these is a reason the card would look broken
@@ -234,7 +449,8 @@ def main():
                     if not readable(title):              continue
                 disc = x.get("discountPercentage")
                 out.append({
-                    "id": "cj-%s-%d" % (adv_id, len(out)),
+                    "id": stable_id(adv_id, x.get("gtin"), x.get("mpn"),
+                                           x.get("link")),
                     "title": title,
                     "image": secure(img),
                     "affiliate_url": url,
@@ -244,7 +460,7 @@ def main():
                     "original_price": was,
                     "discount": int(round(float(disc))) if disc else None,
                     "category": slug,
-                    "subcategory": sub_for(slug, gcat),
+                    "subcategory": sub_for(slug, gcat) or sub_from_title(slug, title),
                     "source": "cj",
                 })
                 kept += 1
@@ -255,8 +471,15 @@ def main():
 
     # discounted products first, so the best deals lead each department
     out.sort(key=lambda p: (-(p["discount"] or 0), p["title"]))
-    for i, p in enumerate(out):
-        p["id"] = "cj-%d" % i
+    # Ids come from the merchant now, so they are NOT reassigned here.
+    # Two listings can still share a barcode (same item, two sizes), so
+    # the duplicates get a suffix and the first one keeps the clean id.
+    seen = {}
+    for p in out:
+        base = p["id"]
+        seen[base] = seen.get(base, 0) + 1
+        if seen[base] > 1:
+            p["id"] = "%s-%d" % (base, seen[base])
 
     (ROOT / "data" / "products.json").write_text(
         json.dumps(out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")

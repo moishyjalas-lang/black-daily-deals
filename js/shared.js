@@ -160,9 +160,61 @@ Object.assign(window.EBF, {
     this.setSession({ access_token, refresh_token: p.get('refresh_token') || '', at: Date.now() });
     history.replaceState(null, '', window.location.pathname + window.location.search);
     const user = await this.loadSbUser();
-    if (user) this.showToast('Welcome, ' + (user.name || 'there').split(' ')[0] + '!', 'success');
+    if (user) {
+      this.showToast('Welcome, ' + (user.name || 'there').split(' ')[0] + '!', 'success');
+      if (user.is_admin) this.ownerChoice(user);
+    }
     const m = document.getElementById('signInModal'); if (m) m.style.display = 'none';
     return true;
+  },
+
+  /* Owner landing choice.
+     Google sign-in drops you back on whatever page you were on, which meant an
+     owner signing in had no way through to HQ without typing the URL. This asks,
+     once, right after a fresh sign-in, and only for accounts whose profile row
+     has is_admin. Everyone else never sees it and lands on the site as before.
+     Styles are inline on purpose: nothing here can reach the rest of the site. */
+  ownerChoice(user) {
+    if (document.getElementById('ebfOwnerChoice')) return;
+    const first = (user.name || 'Owner').split(' ')[0];
+    const wrap = document.createElement('div');
+    wrap.id = 'ebfOwnerChoice';
+    wrap.setAttribute('role', 'dialog');
+    wrap.setAttribute('aria-modal', 'true');
+    wrap.setAttribute('aria-label', 'Where would you like to go?');
+    wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;' +
+      'justify-content:center;background:rgba(8,7,6,0.72);backdrop-filter:blur(3px);padding:20px;';
+    wrap.innerHTML =
+      '<div style="max-width:420px;width:100%;background:linear-gradient(180deg,#15110b,#0f0c08);' +
+        'border:1px solid rgba(216,169,79,0.45);border-radius:18px;padding:28px 26px;' +
+        'box-shadow:0 18px 60px rgba(0,0,0,0.6);text-align:center;">' +
+        '<div style="color:#e8b352;letter-spacing:0.18em;text-transform:uppercase;font-size:11px;' +
+          'font-weight:700;margin-bottom:10px;">Signed in as owner</div>' +
+        '<div style="color:#f3e6cf;font-size:21px;font-weight:600;margin-bottom:6px;">Welcome back, ' +
+          '<span data-name></span>.</div>' +
+        '<div style="color:#9c8d77;font-size:14px;line-height:1.6;margin-bottom:22px;">' +
+          'Where do you want to go?</div>' +
+        '<button type="button" data-go="hq" style="display:block;width:100%;padding:14px 20px;' +
+          'margin-bottom:10px;border:none;border-radius:999px;cursor:pointer;font-size:15px;' +
+          'font-weight:700;color:#17120b;background:linear-gradient(110deg,#c78b36,#f7d891 48%,#d39a42);">' +
+          'Owner HQ</button>' +
+        '<button type="button" data-go="site" style="display:block;width:100%;padding:13px 20px;' +
+          'border:1px solid rgba(216,169,79,0.4);border-radius:999px;cursor:pointer;font-size:15px;' +
+          'font-weight:600;color:#e7ddce;background:transparent;">Continue to the site</button>' +
+      '</div>';
+    const close = () => { try { wrap.remove(); } catch (e) {} };
+    wrap.addEventListener('click', (ev) => {
+      const btn = ev.target.closest('button[data-go]');
+      if (btn) { if (btn.dataset.go === 'hq') window.location.href = 'hq.html'; else close(); return; }
+      if (ev.target === wrap) close();
+    });
+    document.addEventListener('keydown', function esc(ev) {
+      if (ev.key === 'Escape') { close(); document.removeEventListener('keydown', esc); }
+    });
+    // The name goes in as text, never as markup, so nothing in it can be parsed.
+    const slot = wrap.querySelector('[data-name]'); if (slot) slot.textContent = first;
+    document.body.appendChild(wrap);
+    const b = wrap.querySelector('button[data-go="hq"]'); if (b) b.focus();
   },
 
   /* Load the signed-in user (+ their profile row) and cache it */
