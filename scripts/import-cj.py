@@ -117,13 +117,109 @@ CATMAP = [
 ]
 
 # Second level of the Google category -> a subcategory name our catalog knows.
+# Keys are lowercased substrings of the Google product category path.
+# The first matching key wins, so put more specific strings before broader ones.
 SUBMAP = {
-    "pets":       {"pet food": "Pet Food", "pet supplies": "Pet Toys"},
-    "beauty":     {"cosmetics": "Fragrance", "personal care": "Bath & Body",
-                   "hair care": "Hair Care"},
-    "electronics": {"audio": "Audio & Headphones", "video": "TVs & Home Theater",
-                    "communications": "Phones & Tablets"},
-    "computers":  {"computers": "Computers & Accessories"},
+    "pets": {
+        "pet food":                "Pet Food",
+        "pet supplies":            "Pet Toys",
+    },
+    "beauty": {
+        "cosmetics":               "Fragrance",
+        "fragrances":              "Fragrance",
+        "personal care":           "Bath & Body",
+        "hair care":               "Hair Care",
+        "bath & body":             "Bath & Body",
+        "skin care":               "Skin Care",
+        "oral care":               "Bath & Body",
+        "eye care":                "Skin Care",
+    },
+    "electronics": {
+        # Phones
+        "mobile phones":           "Phones",
+        "cell phones":             "Phones",
+        "smartphones":             "Phones",
+        "phone accessories":       "Phones",
+        "mobile phone accessories":"Phones",
+        "communications":          "Phones",
+        # Tablets & Readers
+        "tablets":                 "Tablets & Readers",
+        "e-readers":               "Tablets & Readers",
+        "ereaders":                "Tablets & Readers",
+        # Audio
+        "audio":                   "Audio",
+        "headphones":              "Audio",
+        "earphones":               "Audio",
+        "speakers":                "Audio",
+        "sound":                   "Audio",
+        "microphone":              "Audio",
+        # Displays & Printing
+        "video":                   "Displays & Printing",
+        "televisions":             "Displays & Printing",
+        "monitors":                "Displays & Printing",
+        "projectors":              "Displays & Printing",
+        "printers":                "Displays & Printing",
+        "print":                   "Displays & Printing",
+        # Gaming
+        "video game consoles":     "Gaming",
+        "gaming":                  "Gaming",
+        "game controllers":        "Gaming",
+        # Cameras
+        "cameras":                 "Cameras",
+        "optics":                  "Cameras",
+        "drones":                  "Cameras",
+        # Smart Home
+        "smart home":              "Smart Home",
+        "home automation":         "Smart Home",
+        "security systems":        "Smart Home",
+        "surveillance":            "Smart Home",
+        # Wearables
+        "wearable":                "Wearables",
+        "smartwatch":              "Wearables",
+        "fitness tracker":         "Wearables",
+        "activity tracker":        "Wearables",
+        # Storage & Networking
+        "data storage":            "Storage & Networking",
+        "storage":                 "Storage & Networking",
+        "networking":              "Storage & Networking",
+        "routers":                 "Storage & Networking",
+        "memory":                  "Storage & Networking",
+        # Computer Accessories (broad catch — below specific ones)
+        "computer":                "Computer Accessories",
+    },
+    "computers": {
+        # Laptops & desktops come before generic "computer"
+        "laptop":                  "Computers",
+        "laptops":                 "Computers",
+        "desktop":                 "Computers",
+        "desktops":                "Computers",
+        "notebook":                "Computers",
+        "chromebook":              "Computers",
+        # Storage
+        "data storage":            "Storage & Networking",
+        "storage":                 "Storage & Networking",
+        "memory":                  "Storage & Networking",
+        # Networking
+        "networking":              "Storage & Networking",
+        # Printers land here sometimes
+        "printers":                "Displays & Printing",
+        "print":                   "Displays & Printing",
+        # Monitors
+        "monitor":                 "Displays & Printing",
+        "display":                 "Displays & Printing",
+        # Accessories catch-all
+        "keyboards":               "Computer Accessories",
+        "mice":                    "Computer Accessories",
+        "webcam":                  "Computer Accessories",
+        "computer accessories":    "Computer Accessories",
+        "computers":               "Computers",
+    },
+    "videogames": {
+        "video game consoles":     "Gaming",
+        "video game software":     "Gaming",
+        "gaming":                  "Gaming",
+        "game":                    "Gaming",
+    },
 }
 
 def gql(query):

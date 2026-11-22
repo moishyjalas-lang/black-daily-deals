@@ -9,174 +9,196 @@ window.EBF_CATALOG = {
    "img": "assets/categories/dept/electronics.jpg",
    "ico": "<svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><rect x=\"2\" y=\"3\" width=\"20\" height=\"14\" rx=\"2\"/><line x1=\"8\" y1=\"21\" x2=\"16\" y2=\"21\"/><line x1=\"12\" y1=\"17\" x2=\"12\" y2=\"21\"/></svg>",
    "subs": [
-    "Phones & Tablets",
-    "Computers & Accessories",
-    "Audio & Headphones",
-    "TVs & Home Theater",
+    "Phones",
+    "Tablets & Readers",
+    "Computers",
+    "Displays & Printing",
+    "Computer Accessories",
+    "Storage & Networking",
+    "Audio",
     "Gaming",
-    "Cameras & Photography",
-    "Smart Home & Wearables"
+    "Cameras",
+    "Smart Home",
+    "Wearables"
    ],
    "subImg": {
-    "Phones & Tablets": "assets/categories/sub/electronics--phones-and-tablets.jpg",
-    "Computers & Accessories": "assets/categories/sub/electronics--computers-and-accessories.jpg",
-    "Audio & Headphones": "assets/categories/sub/electronics--audio-and-headphones.jpg",
-    "TVs & Home Theater": "assets/categories/sub/electronics--tvs-and-home-theater.jpg",
+    "Phones": "assets/categories/sub/electronics--phones.jpg",
+    "Tablets & Readers": "assets/categories/sub/electronics--tablets-and-readers.jpg",
+    "Computers": "assets/categories/sub/electronics--computers.jpg",
+    "Displays & Printing": "assets/categories/sub/electronics--displays-and-printing.jpg",
+    "Computer Accessories": "assets/categories/sub/electronics--computer-accessories.jpg",
+    "Storage & Networking": "assets/categories/sub/electronics--storage-and-networking.jpg",
+    "Audio": "assets/categories/sub/electronics--audio.jpg",
     "Gaming": "assets/categories/sub/electronics--gaming.jpg",
-    "Cameras & Photography": "assets/categories/sub/electronics--cameras-and-photography.jpg",
-    "Smart Home & Wearables": "assets/categories/sub/electronics--smart-home-and-wearables.jpg"
+    "Cameras": "assets/categories/sub/electronics--cameras.jpg",
+    "Smart Home": "assets/categories/sub/electronics--smart-home.jpg",
+    "Wearables": "assets/categories/sub/electronics--wearables.jpg"
    },
    "types": {
-    "Phones & Tablets": [
+    "Phones": [
      {
-      "name": "Smartphones",
-      "img": "assets/categories/type/phones-and-tablets--smartphones.jpg"
+      "name": "Android Phones",
+      "img": "assets/categories/type/phones--android-phones.jpg"
      },
      {
-      "name": "Tablets",
-      "img": "assets/categories/type/phones-and-tablets--tablets.jpg"
+      "name": "iPhones",
+      "img": "assets/categories/type/phones--iphones.jpg"
      },
      {
-      "name": "E-readers",
-      "img": "assets/categories/type/phones-and-tablets--e-readers.jpg"
+      "name": "Unlocked & Prepaid",
+      "img": "assets/categories/type/phones--unlocked-and-prepaid.jpg"
      },
      {
       "name": "Cases",
-      "img": "assets/categories/type/phones-and-tablets--cases.jpg"
-     },
-     {
-      "name": "Chargers",
-      "img": "assets/categories/type/phones-and-tablets--chargers.jpg"
+      "img": "assets/categories/type/phones--cases.jpg"
      },
      {
       "name": "Screen Protectors",
-      "img": "assets/categories/type/phones-and-tablets--screen-protectors.jpg"
+      "img": "assets/categories/type/phones--screen-protectors.jpg"
+     },
+     {
+      "name": "Chargers & Power Banks",
+      "img": "assets/categories/type/phones--chargers-and-power-banks.jpg"
      }
     ],
-    "Computers & Accessories": [
+    "Tablets & Readers": [
+     {
+      "name": "Tablets",
+      "img": "assets/categories/type/tablets-and-readers--tablets.jpg"
+     },
+     {
+      "name": "E-Readers",
+      "img": "assets/categories/type/tablets-and-readers--e-readers.jpg"
+     },
+     {
+      "name": "Styluses",
+      "img": "assets/categories/type/tablets-and-readers--styluses.jpg"
+     },
+     {
+      "name": "Keyboards & Covers",
+      "img": "assets/categories/type/tablets-and-readers--keyboards-and-covers.jpg"
+     }
+    ],
+    "Computers": [
      {
       "name": "Laptops",
-      "img": "assets/categories/type/computers-and-accessories--laptops.jpg"
+      "img": "assets/categories/type/computers--laptops.jpg"
+     },
+     {
+      "name": "Gaming Laptops",
+      "img": "assets/categories/type/computers--gaming-laptops.jpg"
+     },
+     {
+      "name": "Chromebooks",
+      "img": "assets/categories/type/computers--chromebooks.jpg"
      },
      {
       "name": "Desktops",
-      "img": "assets/categories/type/computers-and-accessories--desktops.jpg"
+      "img": "assets/categories/type/computers--desktops.jpg"
      },
+     {
+      "name": "Mini PCs",
+      "img": "assets/categories/type/computers--mini-pcs.jpg"
+     },
+     {
+      "name": "Gaming PCs",
+      "img": "assets/categories/type/computers--gaming-pcs.jpg"
+     }
+    ],
+    "Displays & Printing": [
      {
       "name": "Monitors",
-      "img": "assets/categories/type/computers-and-accessories--monitors.jpg"
+      "img": "assets/categories/type/displays-and-printing--monitors.jpg"
      },
      {
-      "name": "Printers",
-      "img": "assets/categories/type/computers-and-accessories--printers.jpg"
-     },
-     {
-      "name": "Computer Parts",
-      "img": "assets/categories/type/computers-and-accessories--computer-parts.jpg"
-     },
-     {
-      "name": "Networking",
-      "img": "assets/categories/type/computers-and-accessories--networking.jpg"
-     },
-     {
-      "name": "Keyboards & Mice",
-      "img": "assets/categories/type/computers-and-accessories--keyboards-and-mice.jpg"
-     },
-     {
-      "name": "External Storage",
-      "img": "assets/categories/type/computers-and-accessories--external-storage.jpg"
-     },
-     {
-      "name": "USB Hubs & Docks",
-      "img": "assets/categories/type/computers-and-accessories--usb-hubs-and-docks.jpg"
-     },
-     {
-      "name": "Webcams",
-      "img": "assets/categories/type/computers-and-accessories--webcams.jpg"
-     },
-     {
-      "name": "Laptop Stands",
-      "img": "assets/categories/type/computers-and-accessories--laptop-stands.jpg"
-     },
-     {
-      "name": "Cables & Adapters",
-      "img": "assets/categories/type/computers-and-accessories--cables-and-adapters.jpg"
-     }
-    ],
-    "Audio & Headphones": [
-     {
-      "name": "True Wireless Earbuds",
-      "img": "assets/categories/type/audio-and-headphones--true-wireless-earbuds.jpg"
-     },
-     {
-      "name": "Noise-Canceling Headphones",
-      "img": "assets/categories/type/audio-and-headphones--noise-canceling-headphones.jpg"
-     },
-     {
-      "name": "Over-Ear Headphones",
-      "img": "assets/categories/type/audio-and-headphones--over-ear-headphones.jpg"
-     },
-     {
-      "name": "Wired Earbuds",
-      "img": "assets/categories/type/audio-and-headphones--wired-earbuds.jpg"
-     },
-     {
-      "name": "Sports Earbuds",
-      "img": "assets/categories/type/audio-and-headphones--sports-earbuds.jpg"
-     },
-     {
-      "name": "Headphone Accessories",
-      "img": "assets/categories/type/audio-and-headphones--headphone-accessories.jpg"
-     },
-     {
-      "name": "Bluetooth Speakers",
-      "img": "assets/categories/type/audio-and-headphones--bluetooth-speakers.jpg"
-     },
-     {
-      "name": "Smart Speakers",
-      "img": "assets/categories/type/audio-and-headphones--smart-speakers.jpg"
-     },
-     {
-      "name": "Bookshelf Speakers",
-      "img": "assets/categories/type/audio-and-headphones--bookshelf-speakers.jpg"
-     },
-     {
-      "name": "Soundbars",
-      "img": "assets/categories/type/audio-and-headphones--soundbars.jpg"
-     },
-     {
-      "name": "Microphones",
-      "img": "assets/categories/type/audio-and-headphones--microphones.jpg"
-     },
-     {
-      "name": "Audio Accessories",
-      "img": "assets/categories/type/audio-and-headphones--audio-accessories.jpg"
-     }
-    ],
-    "TVs & Home Theater": [
-     {
-      "name": "Televisions",
-      "img": "assets/categories/type/tvs-and-home-theater--televisions.jpg"
+      "name": "TVs",
+      "img": "assets/categories/type/displays-and-printing--tvs.jpg"
      },
      {
       "name": "Projectors",
-      "img": "assets/categories/type/tvs-and-home-theater--projectors.jpg"
+      "img": "assets/categories/type/displays-and-printing--projectors.jpg"
      },
      {
-      "name": "Streaming Devices",
-      "img": "assets/categories/type/tvs-and-home-theater--streaming-devices.jpg"
+      "name": "Printers",
+      "img": "assets/categories/type/displays-and-printing--printers.jpg"
      },
      {
-      "name": "Receivers",
-      "img": "assets/categories/type/tvs-and-home-theater--receivers.jpg"
+      "name": "Scanners",
+      "img": "assets/categories/type/displays-and-printing--scanners.jpg"
+     }
+    ],
+    "Computer Accessories": [
+     {
+      "name": "Keyboards",
+      "img": "assets/categories/type/computer-accessories--keyboards.jpg"
      },
      {
-      "name": "TV Mounts",
-      "img": "assets/categories/type/tvs-and-home-theater--tv-mounts.jpg"
+      "name": "Mice",
+      "img": "assets/categories/type/computer-accessories--mice.jpg"
      },
      {
-      "name": "Home Theater Accessories",
-      "img": "assets/categories/type/tvs-and-home-theater--home-theater-accessories.jpg"
+      "name": "Webcams",
+      "img": "assets/categories/type/computer-accessories--webcams.jpg"
+     },
+     {
+      "name": "Docks & Hubs",
+      "img": "assets/categories/type/computer-accessories--docks-and-hubs.jpg"
+     },
+     {
+      "name": "Stands & Mounts",
+      "img": "assets/categories/type/computer-accessories--stands-and-mounts.jpg"
+     },
+     {
+      "name": "Cables & Adapters",
+      "img": "assets/categories/type/computer-accessories--cables-and-adapters.jpg"
+     }
+    ],
+    "Storage & Networking": [
+     {
+      "name": "SSDs",
+      "img": "assets/categories/type/storage-and-networking--ssds.jpg"
+     },
+     {
+      "name": "Hard Drives",
+      "img": "assets/categories/type/storage-and-networking--hard-drives.jpg"
+     },
+     {
+      "name": "Memory Cards & Flash",
+      "img": "assets/categories/type/storage-and-networking--memory-cards-and-flash.jpg"
+     },
+     {
+      "name": "Routers",
+      "img": "assets/categories/type/storage-and-networking--routers.jpg"
+     },
+     {
+      "name": "Mesh Wi-Fi",
+      "img": "assets/categories/type/storage-and-networking--mesh-wifi.jpg"
+     }
+    ],
+    "Audio": [
+     {
+      "name": "AirPods & Earbuds",
+      "img": "assets/categories/type/audio--airpods-and-earbuds.jpg"
+     },
+     {
+      "name": "Headphones",
+      "img": "assets/categories/type/audio--headphones.jpg"
+     },
+     {
+      "name": "Bluetooth Speakers",
+      "img": "assets/categories/type/audio--bluetooth-speakers.jpg"
+     },
+     {
+      "name": "Soundbars",
+      "img": "assets/categories/type/audio--soundbars.jpg"
+     },
+     {
+      "name": "Microphones",
+      "img": "assets/categories/type/audio--microphones.jpg"
+     },
+     {
+      "name": "Audio Accessories",
+      "img": "assets/categories/type/audio--audio-accessories.jpg"
      }
     ],
     "Gaming": [
@@ -193,44 +215,70 @@ window.EBF_CATALOG = {
       "img": "assets/categories/type/gaming--controllers.jpg"
      },
      {
-      "name": "Gaming PCs",
-      "img": "assets/categories/type/gaming--gaming-pcs.jpg"
-     },
-     {
       "name": "VR Headsets",
       "img": "assets/categories/type/gaming--vr-headsets.jpg"
+     },
+     {
+      "name": "Gaming Headsets",
+      "img": "assets/categories/type/gaming--gaming-headsets.jpg"
+     },
+     {
+      "name": "Gaming Chairs",
+      "img": "assets/categories/type/gaming--gaming-chairs.jpg"
      },
      {
       "name": "Gaming Accessories",
       "img": "assets/categories/type/gaming--gaming-accessories.jpg"
      }
     ],
-    "Cameras & Photography": [
+    "Cameras": [
      {
       "name": "Cameras & Lenses",
-      "img": "assets/categories/type/cameras-and-photography--cameras-and-lenses.jpg"
+      "img": "assets/categories/type/cameras--cameras-and-lenses.jpg"
      },
      {
       "name": "Drones",
-      "img": "assets/categories/type/cameras-and-photography--drones.jpg"
+      "img": "assets/categories/type/cameras--drones.jpg"
      },
      {
       "name": "Tripods & Lighting",
-      "img": "assets/categories/type/cameras-and-photography--tripods-and-lighting.jpg"
+      "img": "assets/categories/type/cameras--tripods-and-lighting.jpg"
+     },
+     {
+      "name": "Security Cameras",
+      "img": "assets/categories/type/cameras--security-cameras.jpg"
      }
     ],
-    "Smart Home & Wearables": [
+    "Smart Home": [
      {
-      "name": "Smart Security",
-      "img": "assets/categories/type/smart-home-and-wearables--smart-security.jpg"
+      "name": "Smart Lights",
+      "img": "assets/categories/type/smart-home--smart-lights.jpg"
      },
      {
-      "name": "Smart Lighting",
-      "img": "assets/categories/type/smart-home-and-wearables--smart-lighting.jpg"
+      "name": "Smart Plugs",
+      "img": "assets/categories/type/smart-home--smart-plugs.jpg"
      },
      {
-      "name": "Watches & Fitness Trackers",
-      "img": "assets/categories/type/smart-home-and-wearables--watches-and-fitness-trackers.jpg"
+      "name": "Smart Locks & Doorbells",
+      "img": "assets/categories/type/smart-home--smart-locks-and-doorbells.jpg"
+     },
+     {
+      "name": "Sensors & Hubs",
+      "img": "assets/categories/type/smart-home--sensors-and-hubs.jpg"
+     }
+    ],
+    "Wearables": [
+     {
+      "name": "Smartwatches",
+      "img": "assets/categories/type/wearables--smartwatches.jpg"
+     },
+     {
+      "name": "Fitness Trackers",
+      "img": "assets/categories/type/wearables--fitness-trackers.jpg"
+     },
+     {
+      "name": "Wearable Accessories",
+      "img": "assets/categories/type/wearables--wearable-accessories.jpg"
      }
     ]
    }
