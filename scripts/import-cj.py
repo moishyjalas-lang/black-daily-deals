@@ -40,6 +40,16 @@ STORES = [
     # Crafts only yielded four tin signs, which reads as an abandoned
     # department. Home only until there is enough to fill a page properly.
     ("DHGate",               "3992613",    200,  None, {"home"}, 6000),
+    # Approved since launch but never imported, so the site showed nothing
+    # from them. Perfumania sends no Google category at all, so beauty is
+    # forced the same way Tech For Less forces electronics.
+    ("Perfumania.com",       "904674",     140,  "beauty"),
+    # SwitchBot's feed is mostly the European store: of the first 100 rows
+    # only 19 are priced in dollars. The currency guard above drops the rest,
+    # so the scan budget is raised to find the US ones.
+    ("SwitchBot",            "5661292",     40,  "electronics", None, 400),
+    # zChocolat is joined but its CJ feed returns totalCount 0 - there are no
+    # products to import. Nothing to add until they publish a feed.
 ]
 
 # DHGate carries a lot of "Designer"/"Luxury" branded goods at pocket-money
@@ -327,6 +337,13 @@ def main():
                 url   = (x.get("linkCode") or {}).get("clickUrl")
                 # stores spell it differently: "in stock", "in_stock", "InStock"
                 avail = (x.get("availability") or "").lower().replace("_", " ")
+                # Every price on the site is shown as dollars, with no symbol
+                # from the feed. A euro price would therefore be displayed as
+                # if it were USD. SwitchBot sends mostly EUR, so anything that
+                # is not US dollars is dropped rather than mislabelled.
+                cur = ((x.get("price") or {}).get("currency")
+                       or (x.get("salePrice") or {}).get("currency") or "USD")
+                if cur.upper() != "USD":                 continue
                 price = money((x.get("price") or {}).get("amount"))
                 sale  = money((x.get("salePrice") or {}).get("amount"))
                 # every one of these is a reason the card would look broken
