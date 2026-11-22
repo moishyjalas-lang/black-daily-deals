@@ -854,9 +854,80 @@ function handleStripeCheckout() {
     EBF.showToast('Please agree to the automatic renewal terms first', 'error');
     return;
   }
+
+  // Carry who is paying into the Stripe checkout.
+  //
+  // client_reference_id is this person's account id. Stripe hands it straight
+  // back to us on the webhook, so the payment lands on the right account with
+  // no guessing. Without it we would be matching on email, and an email typed
+  // differently at checkout means a paid member left on the free plan.
+  // prefilled_email saves them typing it and keeps the two addresses the same.
+  const user = EBF.getUser();
+  let url = EBF.STRIPE_LINK;
+  if (user && user.id) {
+    const sep = url.indexOf('?') === -1 ? '?' : '&';
+    url += sep + 'client_reference_id=' + encodeURIComponent(user.id);
+    if (user.email) url += '&prefilled_email=' + encodeURIComponent(user.email);
+  }
+
   closeStripeModal();
-  window.open(EBF.STRIPE_LINK, '_blank');
+  // Remember that we sent them to pay, so when they come back we know to look
+  // for the membership instead of making them work out why nothing changed.
+  try { sessionStorage.setItem('ebf_awaiting_pro', String(Date.now())); } catch (e) { /* private mode */ }
+  window.open(url, '_blank');
 }
+
+// Picking the membership up when they return
+//
+// Payment happens in a Stripe tab. Stripe tells our server, our server writes
+// is_pro, and the browser knows none of it. So when this tab is looked at again
+// we re-read the account from the database. A card can take a few seconds to
+// settle, so we check a handful of times and then stop -- no endless polling.
+(function watchForMembership() {
+  var checks = 0;
+  var timer = null;
+
+  function stop() { if (timer) { clearInterval(timer); timer = null; } }
+
+  async function check() {
+    checks++;
+    if (checks > 10) { stop(); return; }
+    var user = null;
+    try { user = await EBF.loadSbUser(); } catch (e) { return; }
+    if (user && user.pro) {
+      stop();
+      try { sessionStorage.removeItem('ebf_awaiting_pro'); } catch (e) { /* ignore */ }
+      EBF.showToast('You are on Everyday Plus. Unlimited alerts are open.', 'success');
+      var cta = document.getElementById('btn-pro-cta');
+      if (cta) { cta.textContent = 'Everyday Plus is active'; cta.disabled = true; }
+    }
+  }
+
+  function begin() {
+    var waiting = null;
+    try { waiting = sessionStorage.getItem('ebf_awaiting_pro'); } catch (e) { /* ignore */ }
+    if (!waiting) return;
+    // Give up on a stale flag rather than polling for a payment from last week.
+    if (Date.now() - Number(waiting) > 30 * 60 * 1000) {
+      try { sessionStorage.removeItem('ebf_awaiting_pro'); } catch (e) { /* ignore */ }
+      return;
+    }
+    if (timer) return;
+    checks = 0;
+    check();
+    timer = setInterval(check, 3000);
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') begin();
+  });
+  window.addEventListener('focus', begin);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', begin);
+  } else {
+    begin();
+  }
+})();
 
 // ── FAQ ──
 function toggleFaq(btn) {
