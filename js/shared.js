@@ -110,6 +110,17 @@ Object.assign(window.EBF, {
     /* deal level from the store's shown was/now prices (js/catalog.js) */
     const lv = (window.EBF_CATALOG && window.EBF_CATALOG.level(d)) || { key: d.discount ? 'big' : 'regular' };
     const hasWas = d.original_price && d.original_price > d.price;
+    /* How much money this saves, in dollars.
+       The percentage alone undersells the good deals: a $230 saving at 35% off
+       is a better reason to click than a $3 saving at 60% off. Until now the
+       figure only appeared on 50%-and-over cards, so most real savings on the
+       site were invisible.
+       Floor: at least $1 off AND at least 5% off. Both are needed -- a one-cent
+       saving looks cheap, and $2 off a $500 item is noise. Every figure here is
+       the store's own was-price minus its own now-price. Nothing is estimated. */
+    const saving = hasWas ? (d.original_price - d.price) : 0;
+    const pctOff = hasWas ? Math.round((1 - d.price / d.original_price) * 100) : 0;
+    const showSave = hasWas && saving >= 1 && pctOff >= 5;
     const badge = lv.key === 'regular' || !d.discount ? ''
       : lv.key === 'bf' ? `<span class="badge-off badge-door"><b>Doorbuster</b>${d.discount}% OFF</span>`
       : `<span class="badge-off">${d.discount}% OFF</span>`;
@@ -129,7 +140,7 @@ Object.assign(window.EBF, {
     <div class="card-price">
       <span class="price-now">${d.price_from ? '<small>From </small>' : ''}${this.fmt(d.price)}</span>
       ${hasWas ? `<span class="price-was">${this.fmt(d.original_price)}</span>` : ''}
-      ${lv.key === 'bf' && hasWas ? `<span class="price-save">Save ${this.fmt(d.original_price - d.price)}</span>` : ''}
+      ${showSave ? `<span class="price-save${lv.key === 'bf' ? ' loud' : ''}">Save ${this.fmt(saving)}</span>` : ''}
     </div>
     <a href="${d.affiliate_url}" target="_blank" rel="noopener noreferrer sponsored" class="btn-view">${lv.key === 'regular' ? 'View Product' : 'View Deal'} →</a>
   </div>

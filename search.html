@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="js/shared.js?v=20261122n" defer></script>
+<script src="js/shared.js?v=20261122p" defer></script>
 <style>
 :root{
   --bg:#0c0b0a;--surface:#141210;--panel:#171614;--card:#1a1613;--card-top:#241c13;
@@ -186,7 +186,18 @@ nav{position:sticky;top:0;z-index:100;background:linear-gradient(180deg,rgba(21,
 .badge-door b{font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:800;}
 .lvl-bf .price-now{font-size:27px;}
 .lvl-bf .price-was{font-size:16px;color:#c9b8a0;text-decoration-color:var(--red);text-decoration-thickness:2px;}
-.price-save{font-size:12px;font-weight:700;color:var(--green);margin-left:auto;}
+.price-save{
+  font-size:12px;font-weight:800;color:var(--green);margin-left:auto;
+  background:rgba(74,222,128,.10);border:1px solid rgba(74,222,128,.26);
+  border-radius:999px;padding:3px 9px;white-space:nowrap;letter-spacing:.01em;
+}
+/* Doorbusters carry the biggest cuts, so their figure is allowed to shout. */
+.price-save.loud{
+  font-size:13px;color:#eafff1;
+  background:linear-gradient(135deg,rgba(74,222,128,.30),rgba(34,160,94,.22));
+  border-color:rgba(74,222,128,.5);
+  box-shadow:0 0 14px rgba(74,222,128,.18);
+}
 .price-now small{font-size:13px;font-weight:600;color:var(--muted);}
 .lvl-tag{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;border:1px solid var(--gold-deep);color:var(--gold2);font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;}
 .lvl-tag.soft{border-color:var(--border);color:var(--muted);}
@@ -246,11 +257,11 @@ nav{position:sticky;top:0;z-index:100;background:linear-gradient(180deg,rgba(21,
 }
 @media(max-width:560px){.deals-grid{grid-template-columns:1fr;}.nav-search{display:none;}.toolbar,.results-hero-inner,.search-page{padding-left:16px;padding-right:16px;}}
 </style>
-<link rel="stylesheet" href="css/stage.css?v=20261122n">
-<link rel="stylesheet" href="css/showroom-pages.css?v=20261122n">
-<script src="js/hallway.js?v=20261122n" defer></script>
-<script src="js/supabase-config.js?v=20261122n"></script>
-<script src="js/supabase-client.js?v=20261122n"></script>
+<link rel="stylesheet" href="css/stage.css?v=20261122p">
+<link rel="stylesheet" href="css/showroom-pages.css?v=20261122p">
+<script src="js/hallway.js?v=20261122p" defer></script>
+<script src="js/supabase-config.js?v=20261122p"></script>
+<script src="js/supabase-client.js?v=20261122p"></script>
 </head>
 <body>
 
@@ -417,7 +428,7 @@ nav{position:sticky;top:0;z-index:100;background:linear-gradient(180deg,rgba(21,
   </div>
 </div>
 
-<script src="js/catalog.js?v=20261122n"></script>
+<script src="js/catalog.js?v=20261122p"></script>
 <script>
 /* ===== State ===== */
 let ALL_DEALS = [];
@@ -726,6 +737,6 @@ window.addEventListener('DOMContentLoaded',()=>{
   loadDeals();
 });
 </script>
-<script src="js/cookie-consent.js?v=20261122n"></script>
+<script src="js/cookie-consent.js?v=20261122p"></script>
 </body>
 </html>
