@@ -262,7 +262,8 @@ const extAttrs = c => toAmazon(c) ? ' target="_blank" rel="noopener sponsored"' 
 // pick a real product photo for a category or subcategory: the biggest deal that has a photo
 function coverOf(list){ return (list||[]).filter(d => d.image).sort((a,b) => (b.discount||0)-(a.discount||0))[0]; }
 const esc = t => String(t).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
-const imgTag = (src, alt, cls) => `<img${cls ? ` class="${cls}"` : ''} src="${esc(src)}" alt="${esc(alt)}" loading="lazy" onerror="this.remove()">`;
+const assetSrc = src => String(src || '').replace(/^\/?/, '/');
+const imgTag = (src, alt, cls) => `<img${cls ? ` class="${cls}"` : ''} src="${esc(assetSrc(src))}" alt="${esc(alt)}" loading="lazy" onerror="this.remove()">`;
 function cardHTML(c, groups){
   const g = groups[c.slug] || {};
   const total = Object.values(g).reduce((a,b)=>a+b.length,0);
