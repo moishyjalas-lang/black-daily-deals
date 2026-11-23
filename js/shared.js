@@ -509,8 +509,11 @@ Object.assign(window.EBF, {
    */
   comingSoonLinks() {
     if (document.getElementById('ebf-follow')) return;
+    // search.html and alerts.html have no <footer> element, so requiring one
+    // meant the bar silently never appeared on two of the seven public pages.
     const footer = document.querySelector('footer');
-    if (!footer) return;
+    const partners = document.getElementById('ebf-partners');
+    const anchor = footer || partners || null;
 
     const wrap = document.createElement('div');
     wrap.id = 'ebf-follow';
@@ -548,7 +551,11 @@ Object.assign(window.EBF, {
       this.showToast(b.dataset.soon + ' is coming next week — not connected yet.', 'success');
     });
 
-    footer.parentNode.insertBefore(wrap, footer);
+    if (anchor && anchor.parentNode) {
+      anchor.parentNode.insertBefore(wrap, anchor);
+    } else {
+      document.body.appendChild(wrap);
+    }
   },
 
   partnersStrip() {
