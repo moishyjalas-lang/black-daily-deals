@@ -50,11 +50,41 @@ STORES = [
     ("SwitchBot",            "5661292",     40,  "electronics", None, 400),
     # zChocolat is joined but its CJ feed returns totalCount 0 - there are no
     # products to import. Nothing to add until they publish a feed.
+    # Approved since launch and never imported. Corel sends a real Google
+    # category ("Software") but ships German and French editions of the same
+    # product in the same feed, which english_only() drops. Department is
+    # forced because "Software" maps nowhere on its own.
+    ("Corel Corporation",    "998086",     120,  "computers"),
+    # Three subscription rows and no Google category at all, so services is
+    # forced. This is the whole feed, not a sample.
+    ("NordVPN",              "4837117",     10,  "services"),
+    # Trinity Road Websites (2871603) is joined and has 38,974 products, but
+    # the feed is Catholic devotional goods - rosaries, crucifixes, chasubles,
+    # clergy shirts. CJ files those under Apparel & Accessories, so importing
+    # it would fill the fashion department with rosary beads. Left out on
+    # MJ's call, not for lack of volume.
 ]
 
 # DHGate carries a lot of "Designer"/"Luxury" branded goods at pocket-money
 # prices. We are not putting likely counterfeits on the site: it is a legal
 # risk for MJ and the kind of thing that gets an affiliate account closed.
+# Some advertisers ship one feed for every locale they sell in, so the same
+# product appears in German, French and Spanish alongside the English row.
+# readable() only rejects non-ASCII, and "Bildbearbeitungssoftware" is pure
+# ASCII, so those rows sail through and the card is unreadable to a US
+# shopper. These are words that only appear in the non-English editions.
+NON_EN = (
+    "logiciel", "bildbearbeitung", "bearbeitungssoftware", "videobearbeitung",
+    "fotobearbeitung", "grafikdesign-software", "programa", "fotoeditor",
+    "software de", "logiciels", " und ", " fur windows", " pour ",
+    " et mac", "vollversion", "francais", "deutsch", "espanol",
+)
+
+def english_only(title):
+    """True when the title is the English edition of the product."""
+    low = " " + title.lower() + " "
+    return not any(w in low for w in NON_EN)
+
 BLOCK = ("designer", "luxury", "replica", "aaa quality", "mirror quality",
          "1:1", "gucci", "chanel", "rolex", "nike", "adidas", "prada",
          "dior", "hermes", "balenciaga", "versace", "louis vuitton",
@@ -494,6 +524,7 @@ def main():
                 low = title.lower()
                 if any(w in low for w in BLOCK):         continue
                 if any(w in low for w in UNFIT):         continue
+                if not english_only(title):              continue
                 # marketplace stores get a quality gate; real retailers do not
                 if only is not None:
                     if now < MIN_MARKETPLACE_PRICE:      continue
