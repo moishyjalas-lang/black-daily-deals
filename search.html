@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="js/shared.js?v=20261123d" defer></script>
+<script src="js/shared.js?v=20261123e" defer></script>
 <style>
 :root{
   --bg:#0c0b0a;--surface:#141210;--panel:#171614;--card:#1a1613;--card-top:#241c13;
@@ -257,11 +257,11 @@ nav{position:sticky;top:0;z-index:100;background:linear-gradient(180deg,rgba(21,
 }
 @media(max-width:560px){.deals-grid{grid-template-columns:1fr;}.nav-search{display:none;}.toolbar,.results-hero-inner,.search-page{padding-left:16px;padding-right:16px;}}
 </style>
-<link rel="stylesheet" href="css/stage.css?v=20261123d">
-<link rel="stylesheet" href="css/showroom-pages.css?v=20261123d">
-<script src="js/hallway.js?v=20261123d" defer></script>
-<script src="js/supabase-config.js?v=20261123d"></script>
-<script src="js/supabase-client.js?v=20261123d"></script>
+<link rel="stylesheet" href="css/stage.css?v=20261123e">
+<link rel="stylesheet" href="css/showroom-pages.css?v=20261123e">
+<script src="js/hallway.js?v=20261123e" defer></script>
+<script src="js/supabase-config.js?v=20261123e"></script>
+<script src="js/supabase-client.js?v=20261123e"></script>
 </head>
 <body>
 
@@ -428,12 +428,25 @@ nav{position:sticky;top:0;z-index:100;background:linear-gradient(180deg,rgba(21,
   </div>
 </div>
 
-<script src="js/catalog.js?v=20261123d"></script>
+<script src="js/catalog.js?v=20261123e"></script>
 <script>
 /* ===== State ===== */
 let ALL_DEALS = [];
 let loaded = false;
 let activeCats = new Set();
+
+/* Amazon picks, for departments where we have no partner store yet.
+   These carry a product NAME and a tracked LINK only -- never a price and
+   never a photo, because Amazon's terms only allow those through the Product
+   Advertising API, which needs sales history we do not have. A named product
+   someone can click is still far better than "no matching deals yet". */
+let AMZ_PICKS = [], AMZ_CATS = {};
+(function loadAmazonFallback(){
+  fetch('data/amazon-picks.json').then(r=>r.ok?r.json():[]).catch(()=>[])
+    .then(j=>{ AMZ_PICKS = Array.isArray(j)?j:[]; if(typeof renderDeals==='function') renderDeals(); });
+  fetch('data/amazon-categories.json').then(r=>r.ok?r.json():[]).catch(()=>[])
+    .then(j=>{ (Array.isArray(j)?j:[]).forEach(a=>{ if(a&&a.category&&a.url) AMZ_CATS[a.category]=a.url; }); });
+})();
 let priceMin = 0, priceMax = 999999;
 let minDiscount = 0;
 let minRating = 0;
@@ -631,6 +644,46 @@ function renderDeals(){
   renderSubNav(); renderLevelTabs();
 
   if(!deals.length){
+    /* A department with no stock of ours is the single worst thing a visitor
+       can land on -- it reads as a broken site. Show real Amazon products for
+       that department instead, clearly labelled as Amazon and clearly not
+       priced here. */
+    const onlyCat = (activeCats.size===1 && !searchQuery.trim() && !activeSub && !activeType)
+      ? [...activeCats][0] : null;
+    if (onlyCat) {
+      const alias = {everyday:'family'};           // catalog slug -> picks slug
+      const key = alias[onlyCat] || onlyCat;
+      const picks = AMZ_PICKS.filter(p => p && p.category === key && p.name && p.url);
+      const browse = AMZ_CATS[key] || AMZ_CATS[onlyCat];
+      if (picks.length || browse) {
+        const label = catLabel[onlyCat] || onlyCat;
+        grid.innerHTML =
+          `<div class="amz-note">
+             <h3>No partner store in ${esc(label)} yet</h3>
+             <p>We only list a product here once a store we're approved with actually stocks it &mdash;
+                we don't invent prices. In the meantime, here's what's worth a look on Amazon.</p>
+           </div>` +
+          picks.map(p => `
+            <a class="amz-card" href="${p.url}" target="_blank" rel="noopener sponsored">
+              ${p.badge ? `<span class="amz-badge">${esc(p.badge)}</span>` : ''}
+              <div class="amz-name">${esc(p.name)}</div>
+              <div class="amz-store">${esc(p.store || 'Amazon')}</div>
+              <span class="amz-go">See today's price on Amazon
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </span>
+            </a>`).join('') +
+          (browse ? `
+            <a class="amz-card amz-browse" href="${browse}" target="_blank" rel="noopener sponsored">
+              <div class="amz-name">All ${esc(label)} deals</div>
+              <div class="amz-store">Browse on Amazon</div>
+              <span class="amz-go">Open Amazon
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </span>
+            </a>` : '');
+        document.getElementById('pagination').innerHTML='';
+        return;
+      }
+    }
     grid.innerHTML=`<div class="empty">
       <div class="ico"><svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/><path d="M15.5 4.5l2 2M18 3l1.5 1.5" stroke-width="1.2"/></svg></div>
       <h3>No matching deals yet</h3>
@@ -737,6 +790,6 @@ window.addEventListener('DOMContentLoaded',()=>{
   loadDeals();
 });
 </script>
-<script src="js/cookie-consent.js?v=20261123d"></script>
+<script src="js/cookie-consent.js?v=20261123e"></script>
 </body>
 </html>
