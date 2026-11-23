@@ -102,6 +102,41 @@ UNFIT = ("banger", "dab rig", "dabber", "bong", "vape", "e-cig", "hookah",
 # listing, and it makes the whole page look cheap.
 MIN_MARKETPLACE_PRICE = 12.0
 
+# Products whose category the STORES forced-department gets wrong.
+# Key = stable product ID, value = correct department slug.
+# Use this sparingly — only when the store-level forced dept is wrong for
+# a specific SKU and there is no clean per-store rule that fixes it.
+ID_CATEGORY_OVERRIDES = {
+    # Rexing forced to "auto" for dash cams, but these are electronics:
+    # Projectors
+    "g810046606216": "electronics",   # PV6 Smart DLP Projector
+    "g810046604885": "electronics",   # PRD615 Smart Home Projector
+    "g810046606223": "electronics",   # PV7 Pro Smart DLP Projector
+    # Action / body cameras
+    "g810046604809": "electronics",   # A1 Two Way Action Camera
+    "m5357356-p3-mini-b5pcs": "electronics",  # P3 Mini FHD Body Camera (5-pack)
+    "m5357356-p3-mini-b3pcs": "electronics",  # P3 Mini FHD Body Camera (3-pack)
+    "g810046601396": "electronics",   # Mount for P1 & P2 Body Camera
+    # Doorbell camera
+    "g810046604861": "electronics",   # SDB1 Smart Wireless Video Doorbell Camera
+    # Night vision / binoculars
+    "g810046604762": "electronics",   # B1 Night Vision Goggles Binoculars
+    "g810046606582": "electronics",   # B1 Mini 1080p Night Vision Digital Binoculars
+    # Trail cameras & accessories
+    "g810046604700": "electronics",   # H3 Electronic Animal Caller Trail Cam
+    "g810046604717": "electronics",   # Woodlens H6 Dual Camera Trail Cam
+    "g810046604977": "electronics",   # Universal Solar Panel For Trail Cameras
+    "g850012807667": "electronics",   # Woodlens H2 4K Wi-Fi Trail Camera
+    "g810046604687": "electronics",   # H1 Blackhawk Night Vision Trail Camera
+}
+
+# Products that must never appear on the site, regardless of category.
+# DHGate smoking paraphernalia confirmed in the feed.
+ID_BLOCKLIST = {
+    "l3992613-3f97574d1efb",   # Pyrex Glass Bowl / smoking pipe
+    "l3992613-6d405c13a25d",   # Glass water pipe / bong
+}
+
 def readable(title):
     """Marketplace feeds are full of keyword soup and half-translated titles.
     A card the shopper cannot read is worse than no card."""
@@ -517,10 +552,18 @@ def main():
                 key = (name, title, now)
                 if key in seen:                          continue
                 seen.add(key)
+                pid  = stable_id(adv_id, x.get("gtin"), x.get("mpn"),
+                                        x.get("link"))
+                # Drop products that must never appear, whatever their category.
+                if pid in ID_BLOCKLIST:                  continue
                 gcat = (x.get("googleProductCategory") or {}).get("name")
                 slug = dept_for(gcat, forced)
                 if not slug:                             continue
                 if only and slug not in only:            continue
+                # Per-product category override: applies after the store-level
+                # forced dept, so individual SKUs can be corrected without
+                # changing the whole store's mapping.
+                slug = ID_CATEGORY_OVERRIDES.get(pid, slug)
                 low = title.lower()
                 if any(w in low for w in BLOCK):         continue
                 if any(w in low for w in UNFIT):         continue
@@ -540,8 +583,7 @@ def main():
                     _sub = sub_for(slug, gcat) or sub_from_title(slug, title)
                 disc = x.get("discountPercentage")
                 out.append({
-                    "id": stable_id(adv_id, x.get("gtin"), x.get("mpn"),
-                                           x.get("link")),
+                    "id": pid,
                     "title": title,
                     "image": secure(img),
                     "affiliate_url": url,
