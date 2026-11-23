@@ -194,3 +194,64 @@ body > main,
     scroll-behavior: auto;
   }
 }
+
+/* ============================================================
+   Warm finish pass — 23 Nov 2026
+   MJ: "a golden thing going around all cards", and whites that have
+   "a certain tinge ... nice and white but not too bright".
+   ============================================================ */
+
+/* 1. The white behind product photos.
+   Every card sat a product on a pure #fff tile, which glares against a dark
+   warm site and is the brightest thing on the page by a long way. This is
+   still clearly white -- photos shot on white still sit cleanly on it -- but
+   it is warmed so it belongs to the same room as everything else. */
+.card-img-wrap,
+.bf-imgwrap,
+.deal-img,
+.th-img {
+  background: #f6efe3;
+}
+
+/* 2. A gold edge around every card.
+   Only the border colour changes, so each card keeps the inner highlight and
+   drop shadow it already had. */
+.deal-card,
+.bf-card,
+.cat-tile,
+.plan-card,
+.ptile {
+  border-color: rgba(213, 160, 71, 0.38);
+}
+.deal-card:hover,
+.bf-card:hover,
+.cat-tile:hover,
+.ptile:hover {
+  border-color: rgba(244, 209, 139, 0.72);
+}
+/* The Doorbuster card already carries its own brighter gold. Leave it alone
+   rather than flattening the thing that is meant to stand out. */
+.deal-card.lvl-bf {
+  border-color: #c99a4c;
+}
+
+/* 3. Scrollbars in the site's own palette.
+   The filter panel scrolls on its own now, so its bar is visible furniture --
+   a default grey one looks borrowed from another website. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #8a6c3d transparent;
+}
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.03); }
+*::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #a37a3c, #6b5328);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #c89548, #86682f);
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-corner { background: transparent; }

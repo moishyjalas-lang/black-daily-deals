@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-<script src="js/supabase-config.js?v=20261123a"></script>
-<script src="js/shared.js?v=20261123a" defer></script>
+<script src="js/supabase-config.js?v=20261123b"></script>
+<script src="js/shared.js?v=20261123b" defer></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;}
@@ -454,9 +454,9 @@
     .nav-countdown{display:none;}
   }
 </style>
-<link rel="stylesheet" href="css/stage.css?v=20261123a">
-<link rel="stylesheet" href="css/showroom-pages.css?v=20261123a">
-<script src="js/hallway.js?v=20261123a" defer></script>
+<link rel="stylesheet" href="css/stage.css?v=20261123b">
+<link rel="stylesheet" href="css/showroom-pages.css?v=20261123b">
+<script src="js/hallway.js?v=20261123b" defer></script>
 </head>
 <body>
 
@@ -622,6 +622,10 @@
         <li>
           <span class="feat-icon check"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span>
           <span class="feat-text"><span class="feat-highlight">Search every store</span>, including ones we're not partnered with</span>
+        </li>
+        <li>
+          <span class="feat-icon check"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span>
+          <span class="feat-text"><span class="feat-highlight">Members' Telegram channel</span> &mdash; the best deals and our coupon codes, posted first. Private, invite only.</span>
         </li>
       </ul>
       <button class="plan-cta soon" id="btn-pro16-cta" onclick="handleProSoon()">Coming soon &mdash; next week</button>
@@ -898,7 +902,7 @@ function toggleRenewConsent(cb) {
    see what is coming; it must never start a payment, because there is no
    $16 price in Stripe for it to charge against. */
 function handleProSoon() {
-  EBF.showToast('Everyday Pro launches next week — side-by-side comparison and search across every store. Nothing is charged today.', 'success');
+  EBF.showToast('Everyday Pro launches next week — comparison, all-store search and the members\u2019 Telegram channel. Nothing is charged today.', 'success');
 }
 
 function handleStripeCheckout() {
@@ -1034,6 +1038,6 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 });
 </script>
-<script src="js/cookie-consent.js?v=20261123a"></script>
+<script src="js/cookie-consent.js?v=20261123b"></script>
 </body>
 </html>

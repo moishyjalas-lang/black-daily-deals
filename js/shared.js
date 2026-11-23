@@ -496,11 +496,11 @@ Object.assign(window.EBF, {
      The names are read from the live product file, so a store appears
      here only once it really has products on the site - nothing is
      hand-listed and nothing can go stale.                            */
-  /* Follow buttons for channels that exist but aren't connected yet.
+  /* Follow button for a channel that exists as a plan but isn't connected yet.
    *
-   * X and Telegram are both real plans, not decoration. Putting them up now
-   * with an honest "coming next week" is better than a silent gap, and better
-   * than a dead link to an account that isn't there.
+   * X is public, so it belongs here. Telegram deliberately does NOT: it is a
+   * members' channel sold with Everyday Pro, so advertising it as a public
+   * follow button would promise the wrong thing. It lives on the $16 card.
    *
    * NOTE ON THE X MARK: this deliberately does NOT draw X's logo. Reproducing
    * a company's wordmark isn't something to do from memory. The button is set
@@ -521,10 +521,7 @@ Object.assign(window.EBF, {
           '<img src="assets/x-logo.svg" alt="" class="ebf-follow-ico" ' +
                'onerror="this.remove()"><span>X</span>' +
         '</button>' +
-        '<button type="button" class="ebf-follow-btn" data-soon="our Telegram channel">' +
-          '<span>Telegram</span>' +
-        '</button>' +
-        '<span class="ebf-follow-note">Both go live next week.</span>' +
+        '<span class="ebf-follow-note">Goes live next week.</span>' +
       '</div>';
 
     if (!document.getElementById('ebf-follow-css')) {
@@ -555,7 +552,10 @@ Object.assign(window.EBF, {
   },
 
   partnersStrip() {
-    if (document.getElementById('ebf-partners')) return;
+    // Claim the slot synchronously. Checking again after an await is too late
+    // if two callers got here first.
+    if (this._partnersStarted || document.getElementById('ebf-partners')) return;
+    this._partnersStarted = true;
     fetch('data/products.json')
       .then(r => r.ok ? r.json() : [])
       .catch(() => [])
@@ -608,6 +608,13 @@ Object.assign(window.EBF, {
   },
 
   init() {
+    /* shared.js auto-calls init() at the bottom of this file, and six pages
+       also call EBF.init() themselves -- so init ran TWICE on most pages.
+       partnersStrip() starts an async fetch, so its "already there?" guard
+       passed on both runs before either had inserted anything, and the
+       "Our proud partners" strip rendered twice on the page. */
+    if (this._inited) return;
+    this._inited = true;
     // show any cached user immediately for snappy UI
     this.updateAuthUI(this.getUser());
     // handle a fresh Google redirect, otherwise refresh the stored session
