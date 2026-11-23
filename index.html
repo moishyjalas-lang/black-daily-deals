@@ -31,8 +31,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="js/shared.js?v=20261123b" defer></script>
-<script src="js/catalog.js?v=20261123b" defer></script>
+<script src="js/shared.js?v=20261123c" defer></script>
+<script src="js/catalog.js?v=20261123c" defer></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
 :root{
@@ -359,6 +359,24 @@ display:flex;flex-direction:column;
 .dotd-sep{width:1px;height:26px;background:linear-gradient(#765326,transparent);}
 .dotd-sub{font-size:14px;color:var(--muted);}
 /* The one honest placeholder among the real picks: departments with no stock. */
+/* The welcome film's own frame. */
+.film-frame{
+  position:relative;cursor:pointer;overflow:hidden;
+  border-radius:18px;border:1px solid rgba(213,160,71,.38);
+  box-shadow:0 24px 60px rgba(0,0,0,.45), inset 0 1px rgba(255,255,255,.06);
+  background:#120f0c;aspect-ratio:16/9;max-width:1100px;
+}
+.film-frame img,.film-frame .film-vid{display:block;width:100%;height:100%;object-fit:cover;}
+.film-frame:hover{border-color:rgba(244,209,139,.72);}
+.film-play{
+  position:absolute;inset:0;margin:auto;width:84px;height:84px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  color:#17120b;border:none;
+  background:linear-gradient(135deg,#e8b352,#c78b36);
+  box-shadow:0 10px 34px rgba(0,0,0,.5), 0 0 0 10px rgba(232,179,82,.14);
+  transition:transform .15s, box-shadow .15s;
+}
+.film-frame:hover .film-play{transform:scale(1.06);box-shadow:0 12px 40px rgba(0,0,0,.55),0 0 0 14px rgba(232,179,82,.18);}
 .dotd-soon{display:flex;align-items:center;justify-content:center;text-align:center;
   background:linear-gradient(140deg,#221a12,#171412 62%,#141210);
   border:1px dashed #6f5330;}
@@ -557,12 +575,23 @@ footer{
 .bf-spotlight{max-width:1280px;margin:0 auto;padding:46px 24px 8px;}
 .bf-panel{
   position:relative;border-radius:22px;padding:30px clamp(20px,3vw,40px) 30px;
+  /* Was 93-95% opaque, which turned this into a solid slab and hid the
+     showroom behind it. Now it is glass: the room shows through, and the
+     blur keeps the headline readable over whatever is moving underneath.
+     Same treatment as the hero box. */
   background:
-    radial-gradient(ellipse 80% 120% at 50% 0%, rgba(199,139,54,0.16), transparent 70%),
-    linear-gradient(180deg, rgba(36,28,19,0.93), rgba(20,16,13,0.95));
+    radial-gradient(ellipse 80% 120% at 50% 0%, rgba(199,139,54,0.20), transparent 70%),
+    linear-gradient(180deg, rgba(36,28,19,0.50), rgba(20,16,13,0.60));
+  backdrop-filter:blur(15px) saturate(118%);
+  -webkit-backdrop-filter:blur(15px) saturate(118%);
   border:1px solid var(--border);
   box-shadow:0 30px 80px rgba(0,0,0,0.5), inset 0 1px 0 rgba(244,209,139,0.14);
   overflow:hidden;
+}
+@supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){
+  .bf-panel{background:
+    radial-gradient(ellipse 80% 120% at 50% 0%, rgba(199,139,54,0.16), transparent 70%),
+    linear-gradient(180deg, rgba(36,28,19,0.90), rgba(20,16,13,0.93));}
 }
 .bf-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
   background:linear-gradient(90deg,transparent,var(--gold2),transparent);opacity:.6;}
@@ -617,11 +646,11 @@ footer{
   .reveal{opacity:1 !important;transform:none !important;animation:none !important;}
 }
 </style>
-<link rel="stylesheet" href="css/stage.css?v=20261123b">
-<link rel="stylesheet" href="css/showroom-pages.css?v=20261123b">
-<script src="js/hallway.js?v=20261123b" defer></script>
-<script src="js/supabase-config.js?v=20261123b"></script>
-<script src="js/supabase-client.js?v=20261123b"></script>
+<link rel="stylesheet" href="css/stage.css?v=20261123c">
+<link rel="stylesheet" href="css/showroom-pages.css?v=20261123c">
+<script src="js/hallway.js?v=20261123c" defer></script>
+<script src="js/supabase-config.js?v=20261123c"></script>
+<script src="js/supabase-client.js?v=20261123c"></script>
 </head>
 <body>
 
@@ -1203,6 +1232,53 @@ footer{
   </p>
 </div>
 
+<!-- ══ THE WELCOME FILM — its own room, so its titles never fight the hero ══ -->
+<div class="section" id="film-section" style="padding-top:8px;">
+  <div class="dotd-header">
+    <h2 class="dotd-title">The welcome film</h2>
+    <div class="dotd-sep"></div>
+    <span class="dotd-sub">Ninety seconds on what Everyday Black Friday is.</span>
+  </div>
+
+  <!-- Click to play, deliberately.
+       The film is 11 MB and the hero already autoplays a loop; autoplaying a
+       second video would cost every visitor the download whether they watch
+       or not. Click-to-play also means it starts WITH sound, which a muted
+       autoplay cannot do. -->
+  <div class="film-frame" id="film-frame">
+    <img src="assets/hero-story-poster.jpg" alt="Everyday Black Friday — the welcome film" loading="lazy">
+    <button type="button" class="film-play" id="film-play" aria-label="Play the welcome film">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+    </button>
+  </div>
+
+  <script>
+  /* Swap the poster for the real film on click. The <video> is only created
+     at that moment, so nothing downloads until somebody asks for it. */
+  (function () {
+    var frame = document.getElementById('film-frame');
+    if (!frame) return;
+    frame.addEventListener('click', function () {
+      if (frame.dataset.playing) return;
+      frame.dataset.playing = '1';
+      var v = document.createElement('video');
+      v.className = 'film-vid';
+      v.controls = true;
+      v.autoplay = true;
+      v.playsInline = true;
+      v.setAttribute('poster', 'assets/hero-story-poster.jpg');
+      v.innerHTML =
+        '<source src="assets/hero-story-mobile.mp4" type="video/mp4" media="(max-width: 700px)">' +
+        '<source src="assets/hero-story.mp4" type="video/mp4">';
+      frame.innerHTML = '';
+      frame.appendChild(v);
+      var p = v.play();
+      if (p && p.catch) p.catch(function () { /* the controls are there if autoplay is refused */ });
+    });
+  })();
+  </script>
+</div>
+
 <!-- ══ NEWSLETTER ══ -->
 <div class="newsletter">
   <div class="nl-icon">
@@ -1346,7 +1422,7 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 });
 </script>
-<script src="js/cookie-consent.js?v=20261123b"></script>
+<script src="js/cookie-consent.js?v=20261123c"></script>
 
 <script>
 /* Hide any deal section that has nothing real to show. Runs after the deal
