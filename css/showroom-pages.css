@@ -354,3 +354,27 @@ body > main,
   font-size: 13px; font-weight: 700; color: var(--gold2, #f4d18b);
 }
 .amz-card.amz-browse { border-style: dashed; }
+
+/* Bigger boxes, part two — the homepage.
+   The first pass only reached search.html. The homepage grid is its own
+   rule at 4 across, and its cards use .deal-img rather than
+   .card-img-wrap, so neither the wider grid nor the taller photo applied.
+
+   Going 4 across -> 3 is what actually makes the boxes bigger, and it
+   matches the search page, so a card is the same size everywhere.
+
+   The !important here has to be repeated in the breakpoints below: the
+   page's own mobile rules carry no !important, so without these a phone
+   would get three cramped columns instead of one. */
+.deals-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+.deal-img { height: 248px !important; }
+
+@media (max-width: 1000px) {
+  .deals-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+@media (max-width: 600px) {
+  .deals-grid { grid-template-columns: 1fr !important; }
+  .deal-img, .card-img-wrap { height: 230px !important; }
+}
