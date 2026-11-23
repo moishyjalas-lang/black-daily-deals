@@ -192,10 +192,14 @@
      than the plan people can actually buy, and its button takes no money. */
   .plan-card.soon{border-style:dashed;border-color:#5d4a2e;}
   .plan-card.soon .plan-price{color:#cdbb9a;}
+  /* Same shape and position as the "MOST POPULAR" badge on the Plus card, so
+     the three cards read as one set rather than two designs. */
   .plan-soon-tag{
-    position:absolute;top:16px;right:16px;font-size:11px;font-weight:800;
-    letter-spacing:.06em;text-transform:uppercase;color:#17120b;
-    background:linear-gradient(135deg,#d6a65c,#eec684);border-radius:999px;padding:4px 10px;
+    position:absolute;top:-1px;right:24px;
+    background:linear-gradient(90deg,#8a6c3d,#b9914f);
+    color:#fff;font-size:11px;font-weight:800;
+    padding:4px 12px;border-radius:0 0 8px 8px;
+    letter-spacing:0.5px;
   }
   .plan-cta.soon{
     background:#1a1a1a;border:1px dashed #5d4a2e;color:#cdbb9a;cursor:pointer;
@@ -597,7 +601,7 @@
 
     <!-- EVERYDAY PRO - built next, not purchasable yet -->
     <div class="plan-card soon" id="plan-pro16">
-      <span class="plan-soon-tag">Coming next week</span>
+      <div class="plan-soon-tag">COMING NEXT WEEK</div>
       <div class="plan-name">Everyday Pro</div>
       <div class="plan-price"><sup>$</sup>16</div>
       <div class="plan-period">per month</div>
