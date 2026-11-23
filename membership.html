@@ -623,10 +623,6 @@
           <span class="feat-icon check"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span>
           <span class="feat-text"><span class="feat-highlight">Search every store</span>, including ones we're not partnered with</span>
         </li>
-        <li>
-          <span class="feat-icon check"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span>
-          <span class="feat-text">Text alerts when a watched price drops</span>
-        </li>
       </ul>
       <button class="plan-cta soon" id="btn-pro16-cta" onclick="handleProSoon()">Coming soon &mdash; next week</button>
     </div>
@@ -902,7 +898,7 @@ function toggleRenewConsent(cb) {
    see what is coming; it must never start a payment, because there is no
    $16 price in Stripe for it to charge against. */
 function handleProSoon() {
-  EBF.showToast('Everyday Pro launches next week — comparison, all-store search and text alerts. Nothing is charged today.', 'success');
+  EBF.showToast('Everyday Pro launches next week — side-by-side comparison and search across every store. Nothing is charged today.', 'success');
 }
 
 function handleStripeCheckout() {
