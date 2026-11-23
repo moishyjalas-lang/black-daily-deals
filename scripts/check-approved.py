@@ -1,0 +1,193 @@
+#!/usr/bin/env python3
+"""Which merchants are we approved for but not actually selling?
+
+That question has been asked by hand several times and each time it found
+money sitting idle: Perfumania was approved since launch and contributing
+nothing while all 140 perfumes on the site came from one other store. Asking
+it by hand means it only gets asked when somebody remembers.
+
+So it runs with every product refresh now. Three outcomes per merchant:
+
+  SELLING       already in STORES, products are on the site
+  WORTH ADDING  approved, the feed has products, we import none of them
+  EMPTY FEED    approved, but the feed genuinely has nothing in it
+
+That last one matters as much as the first. zChocolat is joined and approved
+and returns zero products with every filter removed, and time was spent
+chasing it before that was established. A merchant with no feed is finished,
+not pending, and this file says so in writing so it is not chased again.
+
+Writes data/approved-not-selling.json and prints a summary. It never changes
+the importer or the site - it only reports.
+"""
+
+import json
+import os
+import re
+import subprocess
+import sys
+import urllib.parse
+import xml.etree.ElementTree as ET
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+CID = "8132289"           # our CJ company id
+PID = "101933046"         # the website property the links are tracked to
+ENDPOINT = "https://ads.api.cj.com/query"
+LOOKUP = "https://advertiser-lookup.api.cj.com/v3/advertiser-lookup"
+OUT = ROOT / "data" / "approved-not-selling.json"
+
+
+def token():
+    t = (os.environ.get("CJ_PAT") or "").strip()
+    if t:
+        return t
+    f = ROOT / "scripts" / ".cj-token"
+    if f.exists():
+        return f.read_text().strip()
+    sys.exit("No CJ token: set CJ_PAT, or create scripts/.cj-token")
+
+
+TOKEN = token()
+
+
+def curl(url, data=None):
+    """One place for the HTTP calls, so the token is set the same way twice."""
+    cmd = ["curl", "-sS", "--max-time", "120", url,
+           "-H", "Authorization: Bearer " + TOKEN]
+    if data is not None:
+        cmd += ["-H", "Content-Type: application/json", "--data-binary", data]
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    return r.stdout
+
+
+def joined_advertisers():
+    """Every advertiser CJ says we are joined to, as (id, name).
+
+    This is the REST lookup rather than the GraphQL API because GraphQL
+    answers questions about products, and an advertiser with no products
+    would simply not appear there - which is exactly the case we want to
+    catch rather than miss.
+    """
+    url = "%s?%s" % (LOOKUP, urllib.parse.urlencode({
+        "requestor-cid": CID,
+        "advertiser-ids": "joined",
+    }))
+    body = curl(url)
+    try:
+        root = ET.fromstring(body)
+    except ET.ParseError:
+        sys.exit("CJ advertiser lookup did not return XML:\n" + body[:400])
+
+    out = []
+    for adv in root.iter("advertiser"):
+        aid = (adv.findtext("advertiser-id") or "").strip()
+        name = (adv.findtext("advertiser-name") or "").strip()
+        if aid:
+            out.append((aid, name or ("advertiser " + aid)))
+    return out
+
+
+def product_count(advertiser_id):
+    """How many products this advertiser actually publishes to us.
+
+    limit:1 because the only thing wanted is totalCount. Returns None when
+    CJ answers with something unexpected, so a network hiccup is not written
+    down as 'this merchant has no products'.
+    """
+    q = ('{ products(companyId:"%s", partnerStatus:JOINED, partnerIds:["%s"], '
+         'limit:1, offset:0){ totalCount } }' % (CID, advertiser_id))
+    raw = curl(ENDPOINT, json.dumps({"query": q}))
+    try:
+        d = json.loads(raw)
+        return int(d["data"]["products"]["totalCount"])
+    except Exception:
+        return None
+
+
+def importer_advertiser_ids():
+    """The advertiser ids the importer pulls from, read from its STORES list.
+
+    Read out of the source rather than duplicated here, so this check cannot
+    drift out of step with what the site actually sells.
+    """
+    src = (ROOT / "scripts" / "import-cj.py").read_text(encoding="utf-8")
+    m = re.search(r"^STORES\s*=\s*\[(.*?)^\]", src, re.S | re.M)
+    if not m:
+        sys.exit("Could not find the STORES list in scripts/import-cj.py")
+    block = m.group(1)
+    # Each live entry looks like ("Name", "1234567", 140, "dept", ...).
+    # Commented-out lines are skipped so a disabled store counts as not selling.
+    ids = {}
+    for line in block.splitlines():
+        if line.lstrip().startswith("#"):
+            continue
+        e = re.search(r'\(\s*"([^"]+)"\s*,\s*"(\d+)"', line)
+        if e:
+            ids[e.group(2)] = e.group(1)
+    return ids
+
+
+def main():
+    selling = importer_advertiser_ids()
+    joined = joined_advertisers()
+    if not joined:
+        sys.exit("CJ returned no joined advertisers - refusing to write a "
+                 "report that would wrongly look like everything was dropped.")
+
+    worth_adding, empty, unknown, already = [], [], [], []
+
+    for aid, name in sorted(joined, key=lambda x: x[1].lower()):
+        if aid in selling:
+            already.append({"name": name, "id": aid})
+            continue
+        n = product_count(aid)
+        row = {"name": name, "id": aid, "products": n}
+        if n is None:
+            unknown.append(row)
+        elif n > 0:
+            worth_adding.append(row)
+        else:
+            empty.append(row)
+
+    worth_adding.sort(key=lambda r: -r["products"])
+
+    report = {
+        "generated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "joined_total": len(joined),
+        "selling_now": already,
+        "worth_adding": worth_adding,
+        "empty_feeds": empty,
+        "could_not_check": unknown,
+    }
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+
+    print("Joined advertisers: %d" % len(joined))
+    print("Already selling:    %d" % len(already))
+    print()
+    if worth_adding:
+        print("APPROVED BUT NOT SELLING - these have products we are not listing:")
+        for r in worth_adding:
+            print("   %-34s id %-9s %6d products" % (r["name"][:34], r["id"], r["products"]))
+        print()
+        print("   Add to STORES in scripts/import-cj.py to start earning from them.")
+    else:
+        print("Nothing approved is going unsold. Every merchant with a feed is on the site.")
+    if empty:
+        print()
+        print("Approved but the feed is genuinely empty - nothing to import, do not chase:")
+        for r in empty:
+            print("   %-34s id %s" % (r["name"][:34], r["id"]))
+    if unknown:
+        print()
+        print("Could not check (CJ did not answer cleanly) - will retry next run:")
+        for r in unknown:
+            print("   %-34s id %s" % (r["name"][:34], r["id"]))
+    print()
+    print("Written to %s" % OUT.relative_to(ROOT))
+
+
+if __name__ == "__main__":
+    main()

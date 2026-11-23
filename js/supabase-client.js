@@ -53,6 +53,57 @@
     return Array.isArray(j) ? j.filter(showable) : [];
   }
 
+  /* The real catalogue: every product the importer pulled from CJ.
+   *
+   * WHY THIS EXISTS, AND WHY IT IS NOT loadDeals()
+   * loadDeals() reads the hand-maintained Supabase `deals` table, which the
+   * admin page in hq.html edits. Every row in it today is an Amazon product
+   * with a hand-typed price and a photo hotlinked from Amazon's CDN, so
+   * showable() correctly rejects all of them -- and the homepage's two
+   * headline sections rendered completely empty as a result. A blank
+   * "Biggest Deals Right Now" was the first thing a visitor saw.
+   *
+   * Meanwhile data/products.json holds ~971 real products that refresh every
+   * six hours, every link CJ-tracked and every photo on the merchant's own
+   * CDN. That is what the public pages should show.
+   *
+   * loadDeals() is left exactly as it was so the admin page keeps working.
+   */
+  var _catalog = null;
+  window.EBF.loadCatalog = async function () {
+    if (_catalog) return _catalog;
+    try {
+      var r = await fetch('data/products.json');
+      if (!r.ok) throw new Error('products ' + r.status);
+      var rows = await r.json();
+      if (!Array.isArray(rows)) throw new Error('bad shape');
+      // The same guard the deals table gets. A product that somehow arrived
+      // with an Amazon photo or an Amazon search link must never reach a
+      // shopper, whichever file it came from.
+      _catalog = rows.filter(function (d) {
+        if (!d || !d.affiliate_url || !d.title) return false;
+        if (/amazon\.[a-z.]+\/s\?/i.test(d.affiliate_url)) return false;
+        if (/m\.media-amazon\.com/i.test(d.image || '')) return false;
+        return isFinite(Number(d.price)) && Number(d.price) > 0;
+      });
+      return _catalog;
+    } catch (e) {
+      return [];
+    }
+  };
+
+  /* Only the products carrying a genuine was-price from the merchant.
+   * Anything that claims a saving on the page has to come through here, so a
+   * discount figure can never be invented from a product that has none. */
+  window.EBF.loadMarkdowns = async function () {
+    var all = await window.EBF.loadCatalog();
+    return all.filter(function (d) {
+      var o = Number(d.original_price), p = Number(d.price);
+      return isFinite(o) && o > p && (o - p) >= 1 &&
+             Math.round((1 - p / o) * 100) >= 5;
+    });
+  };
+
   // Returns a Promise<Array<deal>> in the same shape as data/deals.json.
   window.EBF.loadDeals = async function () {
     try {

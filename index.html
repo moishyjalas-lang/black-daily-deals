@@ -31,8 +31,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="js/shared.js?v=20261122s" defer></script>
-<script src="js/catalog.js?v=20261122s" defer></script>
+<script src="js/shared.js?v=20261123s" defer></script>
+<script src="js/catalog.js?v=20261123s" defer></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
 :root{
@@ -170,6 +170,23 @@ nav{
   max-width:1500px;margin:0 auto;width:100%;
   padding:0 clamp(24px,5vw,64px);
 }
+/* The headline used to sit straight on the video with only a gradient
+   behind it. This is a real panel: the film shows through on every side,
+   softly blurred, but the text keeps its contrast. */
+.hero-panel{
+  display:inline-block;max-width:760px;
+  padding:clamp(26px,3.4vw,42px) clamp(26px,3.6vw,46px);
+  border-radius:22px;
+  background:rgba(14,12,10,.52);
+  backdrop-filter:blur(13px) saturate(115%);
+  -webkit-backdrop-filter:blur(13px) saturate(115%);
+  border:1px solid rgba(214,166,92,.22);
+  box-shadow:0 24px 60px rgba(0,0,0,.45),inset 0 1px rgba(255,255,255,.07);
+}
+@supports not (backdrop-filter:blur(2px)){
+  .hero-panel{background:rgba(14,12,10,.74);}
+}
+@media(max-width:700px){ .hero-panel{padding:22px 20px;border-radius:18px;} }
 .hero-eyebrow{
   color:var(--gold2);letter-spacing:0.19em;text-transform:uppercase;
   font-size:12px;font-weight:700;margin-bottom:14px;
@@ -341,6 +358,38 @@ display:flex;flex-direction:column;
 .dotd-title{font-size:24px;font-weight:800;letter-spacing:-0.5px;}
 .dotd-sep{width:1px;height:26px;background:linear-gradient(#765326,transparent);}
 .dotd-sub{font-size:14px;color:var(--muted);}
+/* The one honest placeholder among the real picks: departments with no stock. */
+/* The welcome film's own frame. */
+.film-frame{
+  position:relative;cursor:pointer;overflow:hidden;
+  border-radius:18px;border:1px solid rgba(213,160,71,.38);
+  box-shadow:0 24px 60px rgba(0,0,0,.45), inset 0 1px rgba(255,255,255,.06);
+  background:#120f0c;aspect-ratio:16/9;max-width:1100px;
+}
+.film-frame img,.film-frame .film-vid{display:block;width:100%;height:100%;object-fit:cover;}
+.film-frame:hover{border-color:rgba(244,209,139,.72);}
+.film-play{
+  position:absolute;inset:0;margin:auto;width:84px;height:84px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  color:#17120b;border:none;
+  background:linear-gradient(135deg,#e8b352,#c78b36);
+  box-shadow:0 10px 34px rgba(0,0,0,.5), 0 0 0 10px rgba(232,179,82,.14);
+  transition:transform .15s, box-shadow .15s;
+}
+.film-frame:hover .film-play{transform:scale(1.06);box-shadow:0 12px 40px rgba(0,0,0,.55),0 0 0 14px rgba(232,179,82,.18);}
+.dotd-soon{display:flex;align-items:center;justify-content:center;text-align:center;
+  background:linear-gradient(140deg,#221a12,#171412 62%,#141210);
+  border:1px dashed #6f5330;}
+.dotd-soon-inner{padding:30px 22px;}
+.dotd-soon-k{font-size:13px;font-weight:700;color:var(--gold2,#e8b352);letter-spacing:.04em;text-transform:uppercase;}
+.dotd-soon-t{font-size:20px;font-weight:800;color:var(--ivory);margin:6px 0 10px;}
+.dotd-soon-s{font-size:13px;color:#b0a492;line-height:1.55;max-width:260px;margin:0 auto 16px;}
+/* Under $10 — for shoppers without Prime, where shipping decides it. */
+.u10-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px;}
+.u10-title{font-size:24px;font-weight:800;letter-spacing:-0.5px;}
+.u10-pill{font-size:12px;font-weight:800;color:#0f1a12;background:linear-gradient(135deg,#6ee7a0,#36c877);
+  border-radius:999px;padding:4px 11px;letter-spacing:.02em;}
+.u10-sub{font-size:14px;color:var(--muted);}
 
 /* ───── NEWSLETTER ───── */
 .newsletter{
@@ -526,19 +575,46 @@ footer{
 .bf-spotlight{max-width:1280px;margin:0 auto;padding:46px 24px 8px;}
 .bf-panel{
   position:relative;border-radius:22px;padding:30px clamp(20px,3vw,40px) 30px;
+  /* No black backing at all. What used to be a dark slab is now just warm
+     glass: a faint gold wash, a blur, and the gold edge. The showroom reads
+     straight through it. Readability comes from the blur plus a shadow on
+     the type, not from painting the room out. */
   background:
-    radial-gradient(ellipse 80% 120% at 50% 0%, rgba(199,139,54,0.16), transparent 70%),
-    linear-gradient(180deg, rgba(36,28,19,0.93), rgba(20,16,13,0.95));
+    radial-gradient(ellipse 80% 120% at 50% 0%, rgba(199,139,54,0.18), transparent 72%),
+    linear-gradient(180deg, rgba(90,68,38,0.10), rgba(60,46,28,0.07));
+  backdrop-filter:blur(18px) saturate(125%);
+  -webkit-backdrop-filter:blur(18px) saturate(125%);
   border:1px solid var(--border);
   box-shadow:0 30px 80px rgba(0,0,0,0.5), inset 0 1px 0 rgba(244,209,139,0.14);
   overflow:hidden;
 }
+/* Without backdrop-filter there is no blur to carry the contrast, so this
+   one case still needs a veil -- but a warm one, not black. */
+@supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){
+  .bf-panel{background:
+    radial-gradient(ellipse 80% 120% at 50% 0%, rgba(199,139,54,0.16), transparent 70%),
+    linear-gradient(180deg, rgba(42,32,21,0.72), rgba(30,23,16,0.78));}
+}
+/* Type carries its own legibility now that nothing is painted behind it. */
+.bf-title,.bf-sub,.bf-live{text-shadow:0 2px 14px rgba(0,0,0,.55),0 1px 3px rgba(0,0,0,.5);}
 .bf-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
   background:linear-gradient(90deg,transparent,var(--gold2),transparent);opacity:.6;}
 .bf-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px;}
 .bf-live{display:flex;align-items:center;gap:8px;font-family:'DM Sans',sans-serif;font-weight:700;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold2);}
-.bf-dot{width:9px;height:9px;border-radius:50%;background:var(--red);animation:bf-pulse 1.8s infinite;}
-@keyframes bf-pulse{0%{box-shadow:0 0 0 0 rgba(224,96,58,.55);}70%{box-shadow:0 0 0 10px rgba(224,96,58,0);}100%{box-shadow:0 0 0 0 rgba(224,96,58,0);}}
+/* Was a red dot blinking every 1.8s -- livestream furniture on a gold
+   showroom. This is a small gold gem instead: the same "we are live" signal,
+   breathing slowly rather than flashing, in the site's own metal. */
+.bf-dot{
+  width:9px;height:9px;flex:none;transform:rotate(45deg);border-radius:2px;
+  background:linear-gradient(135deg,#f4d18b,#c78b36);
+  box-shadow:0 0 10px rgba(244,209,139,.55);
+  animation:bf-gleam 3.2s ease-in-out infinite;
+}
+@keyframes bf-gleam{
+  0%,100%{box-shadow:0 0 8px rgba(244,209,139,.40);opacity:.85;}
+  50%    {box-shadow:0 0 16px rgba(244,209,139,.85);opacity:1;}
+}
+@media (prefers-reduced-motion: reduce){ .bf-dot{animation:none;} }
 .bf-title{font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:clamp(26px,4vw,42px);color:var(--ivory);line-height:1.05;margin-top:7px;}
 .bf-title b{color:transparent;background:linear-gradient(100deg,#d5a047,#f7e2b0 50%,#cf9a44);-webkit-background-clip:text;background-clip:text;}
 .bf-sub{color:var(--muted);font-size:14px;margin-top:7px;}
@@ -586,11 +662,11 @@ footer{
   .reveal{opacity:1 !important;transform:none !important;animation:none !important;}
 }
 </style>
-<link rel="stylesheet" href="css/stage.css?v=20261122s">
-<link rel="stylesheet" href="css/showroom-pages.css?v=20261122s">
-<script src="js/hallway.js?v=20261122s" defer></script>
-<script src="js/supabase-config.js?v=20261122s"></script>
-<script src="js/supabase-client.js?v=20261122s"></script>
+<link rel="stylesheet" href="css/stage.css?v=20261123s">
+<link rel="stylesheet" href="css/showroom-pages.css?v=20261123s">
+<script src="js/hallway.js?v=20261123s" defer></script>
+<script src="js/supabase-config.js?v=20261123s"></script>
+<script src="js/supabase-client.js?v=20261123s"></script>
 </head>
 <body>
 
@@ -642,6 +718,7 @@ footer{
   </video>
   <div class="hero-overlay"></div>
   <div class="hero-content">
+   <div class="hero-panel">
     <div class="hero-eyebrow">EBF Daily Deals</div>
     <h1><span class="hl">Black Friday prices.</span><span class="hl hl-gold">All year round.</span></h1>
     <p class="hero-sub">Why search a dozen websites? EBF Daily Deals gathers real price drops from Amazon and our partner stores in one place, every day.</p>
@@ -651,6 +728,7 @@ footer{
         <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
       </svg>
     </a>
+   </div>
   </div>
 </section>
 
@@ -682,7 +760,7 @@ footer{
   <script>
   /* Biggest Deals — reads the SAME real data/deals.json, sorted by biggest
      discount. Update deals.json and this section updates itself. */
-  EBF.loadDeals()
+  EBF.loadMarkdowns()
     .then(deals => {
       const top = [...deals].sort((a,b) => b.discount - a.discount).slice(0, 6);
       const grid = document.getElementById('bf-grid');
@@ -706,9 +784,12 @@ footer{
             </div>
           </a>`).join('');
       }
-      const dates = deals.map(d => d.price_checked).filter(Boolean).sort();
+      // products.json carries no per-row check date -- the whole file is
+      // rewritten together every six hours -- so the stamp says what is
+      // actually true rather than inventing a date per product.
       const stamp = document.getElementById('bf-updated');
-      if (stamp && dates.length) stamp.textContent = 'Prices last checked ' + dates[dates.length-1] + ' · affiliate links';
+      if (stamp && top.length) stamp.textContent =
+        'Prices come straight from each store\u2019s own feed, refreshed through the day · affiliate links';
     })
     .catch(() => {});
   </script>
@@ -955,9 +1036,9 @@ footer{
 <!-- ══ DEAL OF THE DAY ══ -->
 <div class="section" id="dotd-section" style="padding-top:8px;">
   <div class="dotd-header">
-    <h2 class="dotd-title">Deal of the Day</h2>
+    <h2 class="dotd-title">Deals of the Day</h2>
     <div class="dotd-sep"></div>
-    <span class="dotd-sub">A handpicked deal at an exceptional price — today only.</span>
+    <span class="dotd-sub">One pick from every department we stock, chosen fresh each day.</span>
   </div>
 
   <div class="deals-grid" id="dotd-grid"></div>
@@ -970,7 +1051,7 @@ footer{
     return `<div class="deal-card">
       <div class="deal-img">
         <img src="${d.image}" alt="${d.title.replace(/"/g,'&quot;')}" loading="lazy">
-        <span class="deal-badge">${d.discount}% OFF</span>
+        ${d._save ? `<span class="deal-badge">${d.discount}% OFF</span>` : ''}
         <button class="deal-wish" onclick="toggleWish(this,'${d.id}')" aria-label="Save to wishlist">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
         </button>
@@ -981,7 +1062,7 @@ footer{
         <div class="deal-store">${d.store}</div>
         <div class="deal-price-row">
           <span class="deal-price">$${d.price.toFixed(2)}</span>
-          <span class="deal-orig">$${d.original_price.toFixed(2)}</span>
+          ${d._save ? `<span class="deal-orig">$${d.original_price.toFixed(2)}</span>` : ''}
         </div>
         <a class="btn-deal" href="${d.affiliate_url}" target="_blank" rel="noopener">
           View Deal
@@ -990,11 +1071,148 @@ footer{
       </div>
     </div>`;
   }
-  EBF.loadDeals()
-    .then(deals => {
-      const picks = deals.filter(d => d.deal_of_day).slice(0, 4);
+  /* One pick per department, chosen from the real catalogue.
+
+     Two rules, because the data supports two kinds of honesty:
+
+     - A department that HAS merchant was-prices gets the biggest genuine
+       saving in it today, with the % badge and the struck-through price.
+     - A department with no was-prices anywhere (electronics, garden, home,
+       pets, videogames today -- their merchants simply do not publish them)
+       gets a rotating pick shown at its plain price, with NO badge and NO
+       struck-through price. Inventing a "was" for those would be making up
+       a discount, which we do not do.
+
+     The rotation is keyed to the date, so the picks genuinely change daily
+     and everyone sees the same ones on the same day. */
+  function dayIndex(){
+    const now = new Date();
+    const start = new Date(now.getFullYear(), 0, 0);
+    return Math.floor((now - start) / 86400000);
+  }
+
+  /* catalog.js is loaded with defer, so it executes AFTER this inline script.
+     The product fetch can resolve first, and then window.EBF_CATALOG is still
+     undefined -- which made the department count come out negative and the
+     "coming next week" tile silently never appear. Waiting for
+     DOMContentLoaded guarantees every deferred script has run. */
+  function renderDealsOfDay() {
+  EBF.loadCatalog()
+    .then(all => {
       const grid = document.getElementById('dotd-grid');
-      if (grid && picks.length) grid.innerHTML = picks.map(dotdCard).join('');
+      if (!grid || !all.length) return;
+
+      const cats = (window.EBF_CATALOG && window.EBF_CATALOG.cats) || [];
+      const label = {};
+      cats.forEach(c => { label[c.slug] = c.name; });
+
+      const byCat = {};
+      all.forEach(p => { (byCat[p.category] = byCat[p.category] || []).push(p); });
+
+      const day = dayIndex();
+      const picks = [];
+
+      Object.keys(byCat).sort().forEach(slug => {
+        const items = byCat[slug];
+        // Biggest genuine saving in this department, if there is one at all.
+        let best = null, bestSave = 0;
+        items.forEach(p => {
+          const o = Number(p.original_price), pr = Number(p.price);
+          if (!isFinite(o) || o <= pr) return;
+          const save = o - pr, pct = Math.round((1 - pr / o) * 100);
+          if (save < 1 || pct < 5) return;
+          if (save > bestSave) { bestSave = save; best = p; }
+        });
+        if (best) {
+          picks.push(Object.assign({}, best, { _save: true, _dept: label[slug] || slug }));
+        } else {
+          // No real markdown anywhere in this department -- its merchants
+          // publish no was-prices at all. Rotate through the cheapest third
+          // instead: it still changes every day, but the pick is always
+          // keenly priced rather than a random $300 item sitting under a
+          // heading that says "deals".
+          const sorted = items.slice().sort((a, b) => Number(a.price) - Number(b.price));
+          const pool = sorted.slice(0, Math.max(1, Math.ceil(sorted.length / 3)));
+          const p = pool[day % pool.length];
+          picks.push(Object.assign({}, p, { _save: false, _dept: label[slug] || slug }));
+        }
+      });
+
+      let html = picks.map(dotdCard).join('');
+      // The departments with no stock yet get one honest tile between them
+      // rather than two dozen empty placeholders, which would read as broken.
+      const empty = cats.length - picks.length;
+      if (empty > 0) {
+        html += `<div class="deal-card dotd-soon">
+          <div class="dotd-soon-inner">
+            <div class="dotd-soon-k">${empty} more departments</div>
+            <div class="dotd-soon-t">Coming next week</div>
+            <div class="dotd-soon-s">We only list a department once a store we're approved with actually stocks it.</div>
+            <a class="btn-deal" href="categories.html">See what's live now
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
+          </div>
+        </div>`;
+      }
+      grid.innerHTML = html;
+    })
+    .catch(() => {});
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', renderDealsOfDay);
+  } else {
+    renderDealsOfDay();
+  }
+  </script>
+</div>
+
+<!-- ══ UNDER $10 ══ -->
+<div class="section" id="u10-section" style="padding-top:8px;display:none;">
+  <div class="u10-head">
+    <h2 class="u10-title">Under $10</h2>
+    <span class="u10-pill" id="u10-count"></span>
+    <div class="dotd-sep"></div>
+    <span class="u10-sub">Everything here is under ten dollars at the store's own price.</span>
+  </div>
+  <div class="deals-grid" id="u10-grid"></div>
+  <div style="margin-top:16px;">
+    <a class="section-link" href="search.html?sort=price_asc">See every cheap deal
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </a>
+  </div>
+
+  <script>
+  /* Under $10 — real prices only, straight from the merchants' feeds.
+     The section hides itself entirely if nothing qualifies, so it can never
+     sit on the page as an empty heading the way the deals grid used to. */
+  EBF.loadCatalog()
+    .then(all => {
+      const cheap = all
+        .filter(d => Number(d.price) > 0 && Number(d.price) < 10)
+        .sort((a, b) => Number(a.price) - Number(b.price));
+      if (!cheap.length) return;
+
+      // Spread across departments rather than nine bottles of the same
+      // cologne, which is what a plain price sort gives you.
+      const seen = {}, picked = [];
+      cheap.forEach(d => {
+        const c = d.category || 'other';
+        seen[c] = (seen[c] || 0) + 1;
+        if (seen[c] <= 3) picked.push(d);
+      });
+
+      const grid = document.getElementById('u10-grid');
+      const count = document.getElementById('u10-count');
+      if (count) count.textContent = cheap.length + ' deals';
+      if (grid) {
+        grid.innerHTML = picked.slice(0, 9).map(d => {
+          const o = Number(d.original_price), pr = Number(d.price);
+          const real = isFinite(o) && o > pr && (o - pr) >= 1 &&
+                       Math.round((1 - pr / o) * 100) >= 5;
+          return dotdCard(Object.assign({}, d, { _save: real }));
+        }).join('');
+        document.getElementById('u10-section').style.display = '';
+      }
     })
     .catch(() => {});
   </script>
@@ -1028,6 +1246,53 @@ footer{
   <p style="color:#8a7d6b;font-size:12px;margin:18px 0 0;line-height:1.6;">
     As an Amazon Associate and affiliate partner, we may earn a commission when you buy through our links &mdash; at no extra cost to you. Questions? Reach us at <a href="mailto:hello@blackfridaydealseveryday.com" style="color:var(--gold2);text-decoration:none;">hello@blackfridaydealseveryday.com</a>.
   </p>
+</div>
+
+<!-- ══ THE WELCOME FILM — its own room, so its titles never fight the hero ══ -->
+<div class="section" id="film-section" style="padding-top:8px;">
+  <div class="dotd-header">
+    <h2 class="dotd-title">The welcome film</h2>
+    <div class="dotd-sep"></div>
+    <span class="dotd-sub">Ninety seconds on what Everyday Black Friday is.</span>
+  </div>
+
+  <!-- Click to play, deliberately.
+       The film is 11 MB and the hero already autoplays a loop; autoplaying a
+       second video would cost every visitor the download whether they watch
+       or not. Click-to-play also means it starts WITH sound, which a muted
+       autoplay cannot do. -->
+  <div class="film-frame" id="film-frame">
+    <img src="assets/hero-story-poster.jpg" alt="Everyday Black Friday — the welcome film" loading="lazy">
+    <button type="button" class="film-play" id="film-play" aria-label="Play the welcome film">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+    </button>
+  </div>
+
+  <script>
+  /* Swap the poster for the real film on click. The <video> is only created
+     at that moment, so nothing downloads until somebody asks for it. */
+  (function () {
+    var frame = document.getElementById('film-frame');
+    if (!frame) return;
+    frame.addEventListener('click', function () {
+      if (frame.dataset.playing) return;
+      frame.dataset.playing = '1';
+      var v = document.createElement('video');
+      v.className = 'film-vid';
+      v.controls = true;
+      v.autoplay = true;
+      v.playsInline = true;
+      v.setAttribute('poster', 'assets/hero-story-poster.jpg');
+      v.innerHTML =
+        '<source src="assets/hero-story-mobile.mp4" type="video/mp4" media="(max-width: 700px)">' +
+        '<source src="assets/hero-story.mp4" type="video/mp4">';
+      frame.innerHTML = '';
+      frame.appendChild(v);
+      var p = v.play();
+      if (p && p.catch) p.catch(function () { /* the controls are there if autoplay is refused */ });
+    });
+  })();
+  </script>
 </div>
 
 <!-- ══ NEWSLETTER ══ -->
@@ -1173,7 +1438,7 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 });
 </script>
-<script src="js/cookie-consent.js?v=20261122s"></script>
+<script src="js/cookie-consent.js?v=20261123s"></script>
 
 <script>
 /* Hide any deal section that has nothing real to show. Runs after the deal

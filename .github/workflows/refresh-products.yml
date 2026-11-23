@@ -56,11 +56,22 @@ jobs:
           print("OK: %d products, all complete and tracked." % len(d))
           CHECK
 
+      # Asks "what are we approved for but not selling?" on every refresh.
+      # Reporting only - it never changes the importer or the site. Allowed to
+      # fail without taking the product refresh down with it, because fresh
+      # prices matter more than this week's merchant report.
+      - name: Check for merchants we are approved for but not selling
+        continue-on-error: true
+        env:
+          CJ_PAT: ${{ secrets.CJ_PAT }}
+        run: python3 scripts/check-approved.py
+
       - name: Commit if anything changed
         run: |
           git config user.name  "EBF product refresh"
           git config user.email "noreply@blackfridaydealseveryday.com"
           git add data/products.json data/departments.json
+          git add data/approved-not-selling.json || true
           if git diff --cached --quiet; then
             echo "Prices unchanged - nothing to publish."
           else

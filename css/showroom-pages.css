@@ -194,3 +194,187 @@ body > main,
     scroll-behavior: auto;
   }
 }
+
+/* ============================================================
+   Warm finish pass — 23 Nov 2026
+   MJ: "a golden thing going around all cards", and whites that have
+   "a certain tinge ... nice and white but not too bright".
+   ============================================================ */
+
+/* 1. The white behind product photos.
+   Every card sat a product on a pure #fff tile, which glares against a dark
+   warm site and is the brightest thing on the page by a long way. This is
+   still clearly white -- photos shot on white still sit cleanly on it -- but
+   it is warmed so it belongs to the same room as everything else. */
+.card-img-wrap,
+.bf-imgwrap,
+.deal-img,
+.th-img {
+  background: #f6efe3;
+}
+
+/* 2. A gold edge around every card.
+   Only the border colour changes, so each card keeps the inner highlight and
+   drop shadow it already had. */
+.deal-card,
+.bf-card,
+.cat-tile,
+.plan-card,
+.ptile {
+  border-color: rgba(213, 160, 71, 0.38);
+}
+.deal-card:hover,
+.bf-card:hover,
+.cat-tile:hover,
+.ptile:hover {
+  border-color: rgba(244, 209, 139, 0.72);
+}
+/* The Doorbuster card already carries its own brighter gold. Leave it alone
+   rather than flattening the thing that is meant to stand out. */
+.deal-card.lvl-bf {
+  border-color: #c99a4c;
+}
+
+/* 3. Scrollbars in the site's own palette.
+   The filter panel scrolls on its own now, so its bar is visible furniture --
+   a default grey one looks borrowed from another website. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #8a6c3d transparent;
+}
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.03); }
+*::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #a37a3c, #6b5328);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #c89548, #86682f);
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-corner { background: transparent; }
+
+/* ============================================================
+   Glass boxes, bigger cards, and the Amazon fallback
+   23 Nov 2026
+   MJ: boxes are "a tinted Gray which is good we need have something what
+   separates there but we needed to be clear so you can see the background",
+   and "boxes with the stuff inside should be a little bit bigger".
+   ============================================================ */
+
+/* 1. Every box becomes glass.
+   The separation he likes stays -- the gold edge and the shadow still mark
+   where a card begins. What goes is the opaque fill that blanked the
+   showroom. Product photos keep their own solid tile, because a photo needs
+   a backing; it is the card body behind the text that opens up. */
+.deal-card,
+.bf-card,
+.plan-card,
+.ptile,
+.amz-card {
+  background:
+    linear-gradient(150deg, rgba(58, 44, 28, 0.34), rgba(28, 22, 17, 0.42)) !important;
+  backdrop-filter: blur(16px) saturate(120%);
+  -webkit-backdrop-filter: blur(16px) saturate(120%);
+}
+.cat-tile {
+  background: linear-gradient(150deg, rgba(58, 44, 28, 0.30), rgba(28, 22, 17, 0.38)) !important;
+  backdrop-filter: blur(14px) saturate(118%);
+  -webkit-backdrop-filter: blur(14px) saturate(118%);
+}
+/* Doorbusters keep their warmer fill -- they are meant to stand out. */
+.deal-card.lvl-bf {
+  background:
+    radial-gradient(ellipse at 0% 0%, rgba(244,209,139,.17), transparent 55%),
+    linear-gradient(150deg, rgba(74, 55, 32, 0.46), rgba(30, 23, 17, 0.50)) !important;
+}
+/* Text over glass needs to carry itself. */
+.deal-name, .bf-name, .cat-name, .amz-name,
+.deal-price, .bf-now, .plan-price {
+  text-shadow: 0 1px 8px rgba(0,0,0,.55);
+}
+/* No blur available means no contrast, so those browsers keep a solid fill. */
+@supports not ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) {
+  .deal-card, .bf-card, .plan-card, .ptile, .amz-card, .cat-tile {
+    background: linear-gradient(150deg, #2a2016, #1a1613 62%, #141210) !important;
+  }
+}
+
+/* 2. Bigger boxes. Wider grid and a taller photo area, so the product is the
+   thing you notice rather than the chrome around it. */
+.deals-grid { max-width: 1320px !important; gap: 26px !important; }
+.card-img-wrap { height: 248px !important; }
+.deal-body { padding: 18px 18px 20px !important; }
+.deal-name { font-size: 15.5px !important; line-height: 1.4 !important; }
+
+/* 3. The Amazon fallback shown in a department with no partner store.
+   No photo and no price on purpose: Amazon's terms only permit those through
+   the Product Advertising API. A real product name and a tracked link is
+   what we can honestly show. */
+.amz-note {
+  grid-column: 1 / -1;
+  border: 1px dashed rgba(213,160,71,.42);
+  border-radius: 16px;
+  padding: 22px 24px;
+  margin-bottom: 4px;
+  /* This sits straight on the showroom, and grey body text over a busy
+     photograph is unreadable. Glass with a blur, like the other boxes. */
+  background: linear-gradient(150deg, rgba(58,44,28,0.40), rgba(28,22,17,0.48));
+  backdrop-filter: blur(16px) saturate(120%);
+  -webkit-backdrop-filter: blur(16px) saturate(120%);
+}
+.amz-note h3 { font-size: 19px; font-weight: 800; color: var(--ivory, #f3e9d8); margin-bottom: 6px; }
+.amz-note p  { font-size: 13.5px; color: #cdbfa9; line-height: 1.6; max-width: 70ch;
+               text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+.amz-note h3 { text-shadow: 0 1px 8px rgba(0,0,0,.6); }
+.amz-card {
+  position: relative;
+  display: flex; flex-direction: column; gap: 7px;
+  min-height: 178px;
+  padding: 22px 20px 20px;
+  border: 1px solid rgba(213,160,71,.38);
+  border-radius: 16px;
+  text-decoration: none;
+  box-shadow: inset 0 1px rgba(255,255,255,.05), 0 10px 26px rgba(0,0,0,.35);
+  transition: border-color .2s, transform .15s;
+}
+.amz-card:hover { border-color: rgba(244,209,139,.72); transform: translateY(-3px); }
+.amz-badge {
+  align-self: flex-start;
+  font-size: 11px; font-weight: 800; letter-spacing: .04em;
+  color: #17120b; background: linear-gradient(135deg,#e8b352,#c78b36);
+  border-radius: 999px; padding: 4px 10px;
+}
+.amz-name  { font-size: 16px; font-weight: 700; color: var(--ivory, #f3e9d8); line-height: 1.35; }
+.amz-store { font-size: 12.5px; color: #9b8f7e; }
+.amz-go {
+  margin-top: auto; display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13px; font-weight: 700; color: var(--gold2, #f4d18b);
+}
+.amz-card.amz-browse { border-style: dashed; }
+
+/* Bigger boxes, part two — the homepage.
+   The first pass only reached search.html. The homepage grid is its own
+   rule at 4 across, and its cards use .deal-img rather than
+   .card-img-wrap, so neither the wider grid nor the taller photo applied.
+
+   Going 4 across -> 3 is what actually makes the boxes bigger, and it
+   matches the search page, so a card is the same size everywhere.
+
+   The !important here has to be repeated in the breakpoints below: the
+   page's own mobile rules carry no !important, so without these a phone
+   would get three cramped columns instead of one. */
+.deals-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+.deal-img { height: 248px !important; }
+
+@media (max-width: 1000px) {
+  .deals-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+@media (max-width: 600px) {
+  .deals-grid { grid-template-columns: 1fr !important; }
+  .deal-img, .card-img-wrap { height: 230px !important; }
+}

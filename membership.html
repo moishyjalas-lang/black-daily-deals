@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-<script src="js/supabase-config.js?v=20261122s"></script>
-<script src="js/shared.js?v=20261122s" defer></script>
+<script src="js/supabase-config.js?v=20261123s"></script>
+<script src="js/shared.js?v=20261123s" defer></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;}
@@ -185,10 +185,28 @@
   /* ── PLANS ── */
   .plans-wrap{max-width:900px;margin:0 auto;padding:40px 20px 60px;}
   .plans-grid{
-    display:grid;grid-template-columns:1fr 1fr;gap:20px;
+    display:grid;grid-template-columns:repeat(3,1fr);gap:20px;
     margin-bottom:48px;
   }
+  @media(max-width:1000px){.plans-grid{grid-template-columns:1fr 1fr;}}
   @media(max-width:640px){.plans-grid{grid-template-columns:1fr;}}
+  /* The tier that exists on paper but not in Stripe yet. Deliberately quieter
+     than the plan people can actually buy, and its button takes no money. */
+  .plan-card.soon{border-style:dashed;border-color:#5d4a2e;}
+  .plan-card.soon .plan-price{color:#cdbb9a;}
+  /* Same shape and position as the "MOST POPULAR" badge on the Plus card, so
+     the three cards read as one set rather than two designs. */
+  .plan-soon-tag{
+    position:absolute;top:-1px;right:24px;
+    background:linear-gradient(90deg,#8a6c3d,#b9914f);
+    color:#fff;font-size:11px;font-weight:800;
+    padding:4px 12px;border-radius:0 0 8px 8px;
+    letter-spacing:0.5px;
+  }
+  .plan-cta.soon{
+    background:#1a1a1a;border:1px dashed #5d4a2e;color:#cdbb9a;cursor:pointer;
+  }
+  .plan-cta.soon:hover{border-color:#8a6c3d;color:#e8d9bf;}
   .plan-card{
     background:var(--card);border:1px solid var(--border);border-radius:16px;
     padding:32px 28px;position:relative;
@@ -438,9 +456,9 @@
     .nav-countdown{display:none;}
   }
 </style>
-<link rel="stylesheet" href="css/stage.css?v=20261122s">
-<link rel="stylesheet" href="css/showroom-pages.css?v=20261122s">
-<script src="js/hallway.js?v=20261122s" defer></script>
+<link rel="stylesheet" href="css/stage.css?v=20261123s">
+<link rel="stylesheet" href="css/showroom-pages.css?v=20261123s">
+<script src="js/hallway.js?v=20261123s" defer></script>
 </head>
 <body>
 
@@ -581,6 +599,38 @@
           <span class="feat-text">Cancel anytime</span>
         </li>
       </ul>
+    </div>
+
+    <!-- EVERYDAY PRO - built next, not purchasable yet -->
+    <div class="plan-card soon" id="plan-pro16">
+      <div class="plan-soon-tag">COMING NEXT WEEK</div>
+      <div class="plan-name">Everyday Pro</div>
+      <div class="plan-price"><sup>$</sup>16</div>
+      <div class="plan-period">per month</div>
+      <div class="plan-renew-note">Not available to buy yet. Nothing is charged.</div>
+      <ul class="plan-features">
+        <li>
+          <span class="feat-icon check"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span>
+          <span class="feat-text">Everything in <strong>Everyday Plus</strong></span>
+        </li>
+        <li>
+          <span class="feat-icon check"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span>
+          <span class="feat-text"><span class="feat-highlight">Side-by-side comparison</span> &mdash; the same item at two stores, price and shipping together</span>
+        </li>
+        <li>
+          <span class="feat-icon check"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span>
+          <span class="feat-text">Compare different products on their specs, not just price</span>
+        </li>
+        <li>
+          <span class="feat-icon check"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span>
+          <span class="feat-text"><span class="feat-highlight">Search every store</span>, including ones we're not partnered with</span>
+        </li>
+        <li>
+          <span class="feat-icon check"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span>
+          <span class="feat-text"><span class="feat-highlight">Members' Telegram channel</span> &mdash; the best deals and our coupon codes, posted first. Private, invite only.</span>
+        </li>
+      </ul>
+      <button class="plan-cta soon" id="btn-pro16-cta" onclick="handleProSoon()">Coming soon &mdash; next week</button>
     </div>
   </div>
 
@@ -850,15 +900,93 @@ function closeStripeModal() {
 function toggleRenewConsent(cb) {
   document.getElementById('btn-stripe-checkout').disabled = !cb.checked;
 }
+/* Everyday Pro is announced but not built. This button exists so people can
+   see what is coming; it must never start a payment, because there is no
+   $16 price in Stripe for it to charge against. */
+function handleProSoon() {
+  EBF.showToast('Everyday Pro launches next week — comparison, all-store search and the members\u2019 Telegram channel. Nothing is charged today.', 'success');
+}
+
 function handleStripeCheckout() {
   const consent = document.getElementById('renew-consent');
   if (!consent || !consent.checked) {
     EBF.showToast('Please agree to the automatic renewal terms first', 'error');
     return;
   }
+
+  // Carry who is paying into the Stripe checkout.
+  //
+  // client_reference_id is this person's account id. Stripe hands it straight
+  // back to us on the webhook, so the payment lands on the right account with
+  // no guessing. Without it we would be matching on email, and an email typed
+  // differently at checkout means a paid member left on the free plan.
+  // prefilled_email saves them typing it and keeps the two addresses the same.
+  const user = EBF.getUser();
+  let url = EBF.STRIPE_LINK;
+  if (user && user.id) {
+    const sep = url.indexOf('?') === -1 ? '?' : '&';
+    url += sep + 'client_reference_id=' + encodeURIComponent(user.id);
+    if (user.email) url += '&prefilled_email=' + encodeURIComponent(user.email);
+  }
+
   closeStripeModal();
-  window.open(EBF.STRIPE_LINK, '_blank');
+  // Remember that we sent them to pay, so when they come back we know to look
+  // for the membership instead of making them work out why nothing changed.
+  try { sessionStorage.setItem('ebf_awaiting_pro', String(Date.now())); } catch (e) { /* private mode */ }
+  window.open(url, '_blank');
 }
+
+// Picking the membership up when they return
+//
+// Payment happens in a Stripe tab. Stripe tells our server, our server writes
+// is_pro, and the browser knows none of it. So when this tab is looked at again
+// we re-read the account from the database. A card can take a few seconds to
+// settle, so we check a handful of times and then stop -- no endless polling.
+(function watchForMembership() {
+  var checks = 0;
+  var timer = null;
+
+  function stop() { if (timer) { clearInterval(timer); timer = null; } }
+
+  async function check() {
+    checks++;
+    if (checks > 10) { stop(); return; }
+    var user = null;
+    try { user = await EBF.loadSbUser(); } catch (e) { return; }
+    if (user && user.pro) {
+      stop();
+      try { sessionStorage.removeItem('ebf_awaiting_pro'); } catch (e) { /* ignore */ }
+      EBF.showToast('You are on Everyday Plus. Unlimited alerts are open.', 'success');
+      var cta = document.getElementById('btn-pro-cta');
+      if (cta) { cta.textContent = 'Everyday Plus is active'; cta.disabled = true; }
+    }
+  }
+
+  function begin() {
+    var waiting = null;
+    try { waiting = sessionStorage.getItem('ebf_awaiting_pro'); } catch (e) { /* ignore */ }
+    if (!waiting) return;
+    // Give up on a stale flag rather than polling for a payment from last week.
+    if (Date.now() - Number(waiting) > 30 * 60 * 1000) {
+      try { sessionStorage.removeItem('ebf_awaiting_pro'); } catch (e) { /* ignore */ }
+      return;
+    }
+    if (timer) return;
+    checks = 0;
+    check();
+    timer = setInterval(check, 3000);
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') begin();
+  });
+  window.addEventListener('focus', begin);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', begin);
+  } else {
+    begin();
+  }
+})();
 
 // ── FAQ ──
 function toggleFaq(btn) {
@@ -912,6 +1040,6 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 });
 </script>
-<script src="js/cookie-consent.js?v=20261122s"></script>
+<script src="js/cookie-consent.js?v=20261123s"></script>
 </body>
 </html>
