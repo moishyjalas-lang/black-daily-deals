@@ -575,30 +575,46 @@ footer{
 .bf-spotlight{max-width:1280px;margin:0 auto;padding:46px 24px 8px;}
 .bf-panel{
   position:relative;border-radius:22px;padding:30px clamp(20px,3vw,40px) 30px;
-  /* Was 93-95% opaque, which turned this into a solid slab and hid the
-     showroom behind it. Now it is glass: the room shows through, and the
-     blur keeps the headline readable over whatever is moving underneath.
-     Same treatment as the hero box. */
+  /* No black backing at all. What used to be a dark slab is now just warm
+     glass: a faint gold wash, a blur, and the gold edge. The showroom reads
+     straight through it. Readability comes from the blur plus a shadow on
+     the type, not from painting the room out. */
   background:
-    radial-gradient(ellipse 80% 120% at 50% 0%, rgba(199,139,54,0.20), transparent 70%),
-    linear-gradient(180deg, rgba(36,28,19,0.50), rgba(20,16,13,0.60));
-  backdrop-filter:blur(15px) saturate(118%);
-  -webkit-backdrop-filter:blur(15px) saturate(118%);
+    radial-gradient(ellipse 80% 120% at 50% 0%, rgba(199,139,54,0.18), transparent 72%),
+    linear-gradient(180deg, rgba(90,68,38,0.10), rgba(60,46,28,0.07));
+  backdrop-filter:blur(18px) saturate(125%);
+  -webkit-backdrop-filter:blur(18px) saturate(125%);
   border:1px solid var(--border);
   box-shadow:0 30px 80px rgba(0,0,0,0.5), inset 0 1px 0 rgba(244,209,139,0.14);
   overflow:hidden;
 }
+/* Without backdrop-filter there is no blur to carry the contrast, so this
+   one case still needs a veil -- but a warm one, not black. */
 @supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){
   .bf-panel{background:
     radial-gradient(ellipse 80% 120% at 50% 0%, rgba(199,139,54,0.16), transparent 70%),
-    linear-gradient(180deg, rgba(36,28,19,0.90), rgba(20,16,13,0.93));}
+    linear-gradient(180deg, rgba(42,32,21,0.72), rgba(30,23,16,0.78));}
 }
+/* Type carries its own legibility now that nothing is painted behind it. */
+.bf-title,.bf-sub,.bf-live{text-shadow:0 2px 14px rgba(0,0,0,.55),0 1px 3px rgba(0,0,0,.5);}
 .bf-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
   background:linear-gradient(90deg,transparent,var(--gold2),transparent);opacity:.6;}
 .bf-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px;}
 .bf-live{display:flex;align-items:center;gap:8px;font-family:'DM Sans',sans-serif;font-weight:700;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold2);}
-.bf-dot{width:9px;height:9px;border-radius:50%;background:var(--red);animation:bf-pulse 1.8s infinite;}
-@keyframes bf-pulse{0%{box-shadow:0 0 0 0 rgba(224,96,58,.55);}70%{box-shadow:0 0 0 10px rgba(224,96,58,0);}100%{box-shadow:0 0 0 0 rgba(224,96,58,0);}}
+/* Was a red dot blinking every 1.8s -- livestream furniture on a gold
+   showroom. This is a small gold gem instead: the same "we are live" signal,
+   breathing slowly rather than flashing, in the site's own metal. */
+.bf-dot{
+  width:9px;height:9px;flex:none;transform:rotate(45deg);border-radius:2px;
+  background:linear-gradient(135deg,#f4d18b,#c78b36);
+  box-shadow:0 0 10px rgba(244,209,139,.55);
+  animation:bf-gleam 3.2s ease-in-out infinite;
+}
+@keyframes bf-gleam{
+  0%,100%{box-shadow:0 0 8px rgba(244,209,139,.40);opacity:.85;}
+  50%    {box-shadow:0 0 16px rgba(244,209,139,.85);opacity:1;}
+}
+@media (prefers-reduced-motion: reduce){ .bf-dot{animation:none;} }
 .bf-title{font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:clamp(26px,4vw,42px);color:var(--ivory);line-height:1.05;margin-top:7px;}
 .bf-title b{color:transparent;background:linear-gradient(100deg,#d5a047,#f7e2b0 50%,#cf9a44);-webkit-background-clip:text;background-clip:text;}
 .bf-sub{color:var(--muted);font-size:14px;margin-top:7px;}
