@@ -496,6 +496,64 @@ Object.assign(window.EBF, {
      The names are read from the live product file, so a store appears
      here only once it really has products on the site - nothing is
      hand-listed and nothing can go stale.                            */
+  /* Follow buttons for channels that exist but aren't connected yet.
+   *
+   * X and Telegram are both real plans, not decoration. Putting them up now
+   * with an honest "coming next week" is better than a silent gap, and better
+   * than a dead link to an account that isn't there.
+   *
+   * NOTE ON THE X MARK: this deliberately does NOT draw X's logo. Reproducing
+   * a company's wordmark isn't something to do from memory. The button is set
+   * in the site's own type instead. Drop the official asset in
+   * assets/x-logo.svg and it will be used automatically.
+   */
+  comingSoonLinks() {
+    if (document.getElementById('ebf-follow')) return;
+    const footer = document.querySelector('footer');
+    if (!footer) return;
+
+    const wrap = document.createElement('div');
+    wrap.id = 'ebf-follow';
+    wrap.innerHTML =
+      '<div class="ebf-follow-in">' +
+        '<span class="ebf-follow-k">Follow the deals</span>' +
+        '<button type="button" class="ebf-follow-btn" data-soon="X">' +
+          '<img src="assets/x-logo.svg" alt="" class="ebf-follow-ico" ' +
+               'onerror="this.remove()"><span>X</span>' +
+        '</button>' +
+        '<button type="button" class="ebf-follow-btn" data-soon="our Telegram channel">' +
+          '<span>Telegram</span>' +
+        '</button>' +
+        '<span class="ebf-follow-note">Both go live next week.</span>' +
+      '</div>';
+
+    if (!document.getElementById('ebf-follow-css')) {
+      const st = document.createElement('style');
+      st.id = 'ebf-follow-css';
+      st.textContent =
+        '#ebf-follow{border-top:1px solid rgba(214,166,92,.18);padding:18px 20px;}' +
+        '.ebf-follow-in{max-width:1360px;margin:0 auto;display:flex;align-items:center;' +
+          'gap:12px;flex-wrap:wrap;}' +
+        '.ebf-follow-k{font-size:13px;font-weight:700;color:#e8d9bf;letter-spacing:.02em;}' +
+        '.ebf-follow-btn{display:inline-flex;align-items:center;gap:7px;cursor:pointer;' +
+          'font:inherit;font-size:13px;font-weight:700;color:#e8d9bf;' +
+          'background:rgba(255,255,255,.04);border:1px solid rgba(214,166,92,.28);' +
+          'border-radius:999px;padding:7px 15px;transition:border-color .15s,background .15s;}' +
+        '.ebf-follow-btn:hover{background:rgba(255,255,255,.07);border-color:rgba(214,166,92,.55);}' +
+        '.ebf-follow-ico{width:14px;height:14px;display:block;}' +
+        '.ebf-follow-note{font-size:12.5px;color:#9b8f7e;}';
+      document.head.appendChild(st);
+    }
+
+    wrap.addEventListener('click', (e) => {
+      const b = e.target.closest('.ebf-follow-btn');
+      if (!b) return;
+      this.showToast(b.dataset.soon + ' is coming next week — not connected yet.', 'success');
+    });
+
+    footer.parentNode.insertBefore(wrap, footer);
+  },
+
   partnersStrip() {
     if (document.getElementById('ebf-partners')) return;
     fetch('data/products.json')
@@ -558,6 +616,7 @@ Object.assign(window.EBF, {
     this.loadAnnouncement();
     // the partner strip at the foot of every page
     this.partnersStrip();
+    this.comingSoonLinks();
     // inject toast animation CSS
     if (!document.getElementById('ebf-anim-css')) {
       const s = document.createElement('style');

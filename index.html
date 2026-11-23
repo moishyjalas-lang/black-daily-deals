@@ -358,6 +358,20 @@ display:flex;flex-direction:column;
 .dotd-title{font-size:24px;font-weight:800;letter-spacing:-0.5px;}
 .dotd-sep{width:1px;height:26px;background:linear-gradient(#765326,transparent);}
 .dotd-sub{font-size:14px;color:var(--muted);}
+/* The one honest placeholder among the real picks: departments with no stock. */
+.dotd-soon{display:flex;align-items:center;justify-content:center;text-align:center;
+  background:linear-gradient(140deg,#221a12,#171412 62%,#141210);
+  border:1px dashed #6f5330;}
+.dotd-soon-inner{padding:30px 22px;}
+.dotd-soon-k{font-size:13px;font-weight:700;color:var(--gold2,#e8b352);letter-spacing:.04em;text-transform:uppercase;}
+.dotd-soon-t{font-size:20px;font-weight:800;color:var(--ivory);margin:6px 0 10px;}
+.dotd-soon-s{font-size:13px;color:#b0a492;line-height:1.55;max-width:260px;margin:0 auto 16px;}
+/* Under $10 — for shoppers without Prime, where shipping decides it. */
+.u10-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px;}
+.u10-title{font-size:24px;font-weight:800;letter-spacing:-0.5px;}
+.u10-pill{font-size:12px;font-weight:800;color:#0f1a12;background:linear-gradient(135deg,#6ee7a0,#36c877);
+  border-radius:999px;padding:4px 11px;letter-spacing:.02em;}
+.u10-sub{font-size:14px;color:var(--muted);}
 
 /* ───── NEWSLETTER ───── */
 .newsletter{
@@ -701,7 +715,7 @@ footer{
   <script>
   /* Biggest Deals — reads the SAME real data/deals.json, sorted by biggest
      discount. Update deals.json and this section updates itself. */
-  EBF.loadDeals()
+  EBF.loadMarkdowns()
     .then(deals => {
       const top = [...deals].sort((a,b) => b.discount - a.discount).slice(0, 6);
       const grid = document.getElementById('bf-grid');
@@ -725,9 +739,12 @@ footer{
             </div>
           </a>`).join('');
       }
-      const dates = deals.map(d => d.price_checked).filter(Boolean).sort();
+      // products.json carries no per-row check date -- the whole file is
+      // rewritten together every six hours -- so the stamp says what is
+      // actually true rather than inventing a date per product.
       const stamp = document.getElementById('bf-updated');
-      if (stamp && dates.length) stamp.textContent = 'Prices last checked ' + dates[dates.length-1] + ' · affiliate links';
+      if (stamp && top.length) stamp.textContent =
+        'Prices come straight from each store\u2019s own feed, refreshed through the day · affiliate links';
     })
     .catch(() => {});
   </script>
@@ -974,9 +991,9 @@ footer{
 <!-- ══ DEAL OF THE DAY ══ -->
 <div class="section" id="dotd-section" style="padding-top:8px;">
   <div class="dotd-header">
-    <h2 class="dotd-title">Deal of the Day</h2>
+    <h2 class="dotd-title">Deals of the Day</h2>
     <div class="dotd-sep"></div>
-    <span class="dotd-sub">A handpicked deal at an exceptional price — today only.</span>
+    <span class="dotd-sub">One pick from every department we stock, chosen fresh each day.</span>
   </div>
 
   <div class="deals-grid" id="dotd-grid"></div>
@@ -989,7 +1006,7 @@ footer{
     return `<div class="deal-card">
       <div class="deal-img">
         <img src="${d.image}" alt="${d.title.replace(/"/g,'&quot;')}" loading="lazy">
-        <span class="deal-badge">${d.discount}% OFF</span>
+        ${d._save ? `<span class="deal-badge">${d.discount}% OFF</span>` : ''}
         <button class="deal-wish" onclick="toggleWish(this,'${d.id}')" aria-label="Save to wishlist">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
         </button>
@@ -1000,7 +1017,7 @@ footer{
         <div class="deal-store">${d.store}</div>
         <div class="deal-price-row">
           <span class="deal-price">$${d.price.toFixed(2)}</span>
-          <span class="deal-orig">$${d.original_price.toFixed(2)}</span>
+          ${d._save ? `<span class="deal-orig">$${d.original_price.toFixed(2)}</span>` : ''}
         </div>
         <a class="btn-deal" href="${d.affiliate_url}" target="_blank" rel="noopener">
           View Deal
@@ -1009,11 +1026,136 @@ footer{
       </div>
     </div>`;
   }
-  EBF.loadDeals()
-    .then(deals => {
-      const picks = deals.filter(d => d.deal_of_day).slice(0, 4);
+  /* One pick per department, chosen from the real catalogue.
+
+     Two rules, because the data supports two kinds of honesty:
+
+     - A department that HAS merchant was-prices gets the biggest genuine
+       saving in it today, with the % badge and the struck-through price.
+     - A department with no was-prices anywhere (electronics, garden, home,
+       pets, videogames today -- their merchants simply do not publish them)
+       gets a rotating pick shown at its plain price, with NO badge and NO
+       struck-through price. Inventing a "was" for those would be making up
+       a discount, which we do not do.
+
+     The rotation is keyed to the date, so the picks genuinely change daily
+     and everyone sees the same ones on the same day. */
+  function dayIndex(){
+    const now = new Date();
+    const start = new Date(now.getFullYear(), 0, 0);
+    return Math.floor((now - start) / 86400000);
+  }
+
+  EBF.loadCatalog()
+    .then(all => {
       const grid = document.getElementById('dotd-grid');
-      if (grid && picks.length) grid.innerHTML = picks.map(dotdCard).join('');
+      if (!grid || !all.length) return;
+
+      const cats = (window.EBF_CATALOG && window.EBF_CATALOG.cats) || [];
+      const label = {};
+      cats.forEach(c => { label[c.slug] = c.name; });
+
+      const byCat = {};
+      all.forEach(p => { (byCat[p.category] = byCat[p.category] || []).push(p); });
+
+      const day = dayIndex();
+      const picks = [];
+
+      Object.keys(byCat).sort().forEach(slug => {
+        const items = byCat[slug];
+        // Biggest genuine saving in this department, if there is one at all.
+        let best = null, bestSave = 0;
+        items.forEach(p => {
+          const o = Number(p.original_price), pr = Number(p.price);
+          if (!isFinite(o) || o <= pr) return;
+          const save = o - pr, pct = Math.round((1 - pr / o) * 100);
+          if (save < 1 || pct < 5) return;
+          if (save > bestSave) { bestSave = save; best = p; }
+        });
+        if (best) {
+          picks.push(Object.assign({}, best, { _save: true, _dept: label[slug] || slug }));
+        } else {
+          // No real markdown anywhere in this department -- its merchants
+          // publish no was-prices at all. Rotate through the cheapest third
+          // instead: it still changes every day, but the pick is always
+          // keenly priced rather than a random $300 item sitting under a
+          // heading that says "deals".
+          const sorted = items.slice().sort((a, b) => Number(a.price) - Number(b.price));
+          const pool = sorted.slice(0, Math.max(1, Math.ceil(sorted.length / 3)));
+          const p = pool[day % pool.length];
+          picks.push(Object.assign({}, p, { _save: false, _dept: label[slug] || slug }));
+        }
+      });
+
+      let html = picks.map(dotdCard).join('');
+      // The departments with no stock yet get one honest tile between them
+      // rather than two dozen empty placeholders, which would read as broken.
+      const empty = cats.length - picks.length;
+      if (empty > 0) {
+        html += `<div class="deal-card dotd-soon">
+          <div class="dotd-soon-inner">
+            <div class="dotd-soon-k">${empty} more departments</div>
+            <div class="dotd-soon-t">Coming next week</div>
+            <div class="dotd-soon-s">We only list a department once a store we're approved with actually stocks it.</div>
+            <a class="btn-deal" href="categories.html">See what's live now
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
+          </div>
+        </div>`;
+      }
+      grid.innerHTML = html;
+    })
+    .catch(() => {});
+  </script>
+</div>
+
+<!-- ══ UNDER $10 ══ -->
+<div class="section" id="u10-section" style="padding-top:8px;display:none;">
+  <div class="u10-head">
+    <h2 class="u10-title">Under $10</h2>
+    <span class="u10-pill" id="u10-count"></span>
+    <div class="dotd-sep"></div>
+    <span class="u10-sub">Everything here is under ten dollars at the store's own price.</span>
+  </div>
+  <div class="deals-grid" id="u10-grid"></div>
+  <div style="margin-top:16px;">
+    <a class="section-link" href="search.html?sort=price_asc">See every cheap deal
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </a>
+  </div>
+
+  <script>
+  /* Under $10 — real prices only, straight from the merchants' feeds.
+     The section hides itself entirely if nothing qualifies, so it can never
+     sit on the page as an empty heading the way the deals grid used to. */
+  EBF.loadCatalog()
+    .then(all => {
+      const cheap = all
+        .filter(d => Number(d.price) > 0 && Number(d.price) < 10)
+        .sort((a, b) => Number(a.price) - Number(b.price));
+      if (!cheap.length) return;
+
+      // Spread across departments rather than nine bottles of the same
+      // cologne, which is what a plain price sort gives you.
+      const seen = {}, picked = [];
+      cheap.forEach(d => {
+        const c = d.category || 'other';
+        seen[c] = (seen[c] || 0) + 1;
+        if (seen[c] <= 3) picked.push(d);
+      });
+
+      const grid = document.getElementById('u10-grid');
+      const count = document.getElementById('u10-count');
+      if (count) count.textContent = cheap.length + ' deals';
+      if (grid) {
+        grid.innerHTML = picked.slice(0, 9).map(d => {
+          const o = Number(d.original_price), pr = Number(d.price);
+          const real = isFinite(o) && o > pr && (o - pr) >= 1 &&
+                       Math.round((1 - pr / o) * 100) >= 5;
+          return dotdCard(Object.assign({}, d, { _save: real }));
+        }).join('');
+        document.getElementById('u10-section').style.display = '';
+      }
     })
     .catch(() => {});
   </script>
