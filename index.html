@@ -1046,6 +1046,12 @@ footer{
     return Math.floor((now - start) / 86400000);
   }
 
+  /* catalog.js is loaded with defer, so it executes AFTER this inline script.
+     The product fetch can resolve first, and then window.EBF_CATALOG is still
+     undefined -- which made the department count come out negative and the
+     "coming next week" tile silently never appear. Waiting for
+     DOMContentLoaded guarantees every deferred script has run. */
+  function renderDealsOfDay() {
   EBF.loadCatalog()
     .then(all => {
       const grid = document.getElementById('dotd-grid');
@@ -1106,6 +1112,12 @@ footer{
       grid.innerHTML = html;
     })
     .catch(() => {});
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', renderDealsOfDay);
+  } else {
+    renderDealsOfDay();
+  }
   </script>
 </div>
 
