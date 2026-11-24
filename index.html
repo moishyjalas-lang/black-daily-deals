@@ -1350,14 +1350,43 @@ function toggleWish(btn,id){
 }
 
 // ── Newsletter ──
-function subscribeNewsletter(e){
+/* The address goes to the newsletter_subscribers table in Supabase.
+   It used to be pushed into this visitor's own localStorage and nowhere
+   else, which meant nobody was ever actually subscribed - and the form
+   still said 'Check your inbox soon', which was a promise the site could
+   not keep. The table's RLS policy 'newsletter anyone subscribe' allows
+   this insert from the public key; only an admin can read the list back. */
+async function subscribeNewsletter(e){
   e.preventDefault();
-  const email=document.getElementById('nlEmail').value.trim();
-  if(!email)return;
-  const subs=JSON.parse(localStorage.getItem('ebf_subscribers')||'[]');
-  if(!subs.includes(email)){subs.push(email);localStorage.setItem('ebf_subscribers',JSON.stringify(subs));}
-  EBF.showToast('Subscribed! Check your inbox soon.','success');
-  document.getElementById('nlEmail').value='';
+  const input=document.getElementById('nlEmail');
+  const btn=e.target.querySelector('button[type=submit]');
+  const email=(input.value||'').trim().toLowerCase();
+  if(!email||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){
+    EBF.showToast('Please enter a valid email address','error');return;
+  }
+  const cfg=window.EBF_SUPABASE||{};
+  if(!cfg.url||!cfg.publishableKey){
+    EBF.showToast("Sign-up isn't available right now - please try again later.",'error');return;
+  }
+  if(btn){btn.disabled=true;}
+  try{
+    const r=await fetch(cfg.url+'/rest/v1/newsletter_subscribers',{
+      method:'POST',
+      headers:{'apikey':cfg.publishableKey,
+               'Authorization':'Bearer '+cfg.publishableKey,
+               'Content-Type':'application/json',
+               'Prefer':'return=minimal'},
+      body:JSON.stringify({email:email,source:'homepage',
+                           consent_source:'homepage newsletter form'})
+    });
+    /* 409 is the unique index on email: they already signed up once. That is
+       a success from the shopper's point of view, not an error. */
+    if(r.ok){EBF.showToast("You're on the list.",'success');input.value='';}
+    else if(r.status===409){EBF.showToast("You're already on the list.",'success');input.value='';}
+    else{EBF.showToast("Couldn't save that just now - please try again.",'error');}
+  }catch(err){
+    EBF.showToast("Couldn't save that just now - please try again.",'error');
+  }finally{if(btn){btn.disabled=false;}}
 }
 
 // ── Init ──
