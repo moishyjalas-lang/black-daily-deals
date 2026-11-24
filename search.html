@@ -441,12 +441,18 @@ let activeCats = new Set();
    never a photo, because Amazon's terms only allow those through the Product
    Advertising API, which needs sales history we do not have. A named product
    someone can click is still far better than "no matching deals yet". */
-let AMZ_PICKS = [], AMZ_CATS = {};
+let AMZ_PICKS = [], AMZ_CATS = {}, EBAY_CATS = {};
 (function loadAmazonFallback(){
   fetch('data/amazon-picks.json').then(r=>r.ok?r.json():[]).catch(()=>[])
     .then(j=>{ AMZ_PICKS = Array.isArray(j)?j:[]; if(typeof renderDeals==='function') renderDeals(); });
   fetch('data/amazon-categories.json').then(r=>r.ok?r.json():[]).catch(()=>[])
     .then(j=>{ (Array.isArray(j)?j:[]).forEach(a=>{ if(a&&a.category&&a.url) AMZ_CATS[a.category]=a.url; }); });
+  /* eBay Partner Network search links, one per department. If the file is
+     absent no eBay card renders, so this is safe to ship before the links
+     exist. */
+  fetch('data/ebay-categories.json').then(r=>r.ok?r.json():[]).catch(()=>[])
+    .then(j=>{ (Array.isArray(j)?j:[]).forEach(a=>{ if(a&&a.category&&a.url) EBAY_CATS[a.category]=a.url; });
+               if(typeof renderDeals==='function') renderDeals(); });
 })();
 let priceMin = 0, priceMax = 999999;
 let minDiscount = 0;
@@ -656,7 +662,8 @@ function renderDeals(){
       const key = alias[onlyCat] || onlyCat;
       const picks = AMZ_PICKS.filter(p => p && p.category === key && p.name && p.url);
       const browse = AMZ_CATS[key] || AMZ_CATS[onlyCat];
-      if (picks.length || browse) {
+      const ebay = EBAY_CATS[onlyCat] || EBAY_CATS[key];
+      if (picks.length || browse || ebay) {
         const label = catLabel[onlyCat] || onlyCat;
         grid.innerHTML =
           `<div class="amz-note">
@@ -678,6 +685,14 @@ function renderDeals(){
               <div class="amz-name">All ${esc(label)} deals</div>
               <div class="amz-store">Browse on Amazon</div>
               <span class="amz-go">Open Amazon
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </span>
+            </a>` : '') +
+          (ebay ? `
+            <a class="amz-card amz-browse" href="${ebay}" target="_blank" rel="noopener sponsored">
+              <div class="amz-name">All ${esc(label)} deals</div>
+              <div class="amz-store">Browse on eBay</div>
+              <span class="amz-go">Open eBay
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
               </span>
             </a>` : '');

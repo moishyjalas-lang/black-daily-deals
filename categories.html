@@ -429,6 +429,7 @@ const AMZ = {};
 // Departments that have products of our own. Those link to our own page;
 // the rest still go straight out to Amazon, so no department is a dead end.
 const HAS = new Set();
+const EBAY = {};
 const toAmazon = c => !HAS.has(c.slug) && AMZ[c.slug];
 const subHref = (c,sub) => toAmazon(c) || (`search.html?cat=${c.slug}` + (sub ? `&sub=${encodeURIComponent(sub)}` : ''));
 const extAttrs = c => toAmazon(c) ? ' target="_blank" rel="noopener sponsored"' : '';
@@ -457,7 +458,7 @@ function cardHTML(c, groups){
         </a>
         <div class="chips">
           ${HAS.has(c.slug) ? `<a class="chip all" href="${subHref(c)}"${extAttrs(c)}>Shop all</a>` + subs.map(s => { const t = coverOf(g[s]); const pic = (c.subImg||{})[s]; return `<a class="chip${pic||t ? ' th' : ''}" href="${subHref(c,s)}">${pic ? imgTag(pic, '', 'th-img pic') : t ? imgTag(t.image, '', 'th-img') : ''}${esc(s)}</a>`; }).join('')
-                        : (AMZ[c.slug] ? `<a class="chip all" href="${AMZ[c.slug]}" target="_blank" rel="noopener sponsored">See today\u2019s Amazon deals</a>` : `<span class="cat-soon">New deals are being added to this category.</span>`)}
+                        : ([AMZ[c.slug] ? `<a class="chip all" href="${AMZ[c.slug]}" target="_blank" rel="noopener sponsored">See today\u2019s Amazon deals</a>` : '', EBAY[c.slug] ? `<a class="chip all" href="${EBAY[c.slug]}" target="_blank" rel="noopener sponsored">See today\u2019s eBay deals</a>` : ''].filter(Boolean).join('') || `<span class="cat-soon">New deals are being added to this category.</span>`)}
         </div>
       </div>
     </div>`;
@@ -474,10 +475,11 @@ function renderCats(items){
 }
 function loadCats(){
   Promise.all([
-    'data/deals.json','data/products.json','data/amazon-categories.json'
+    'data/deals.json','data/products.json','data/amazon-categories.json','data/ebay-categories.json'
   ].map(u => fetch(u).then(r => r.ok ? r.json() : []).catch(() => [])))
-    .then(([deals, products, amazon]) => {
+    .then(([deals, products, amazon, ebay]) => {
       (amazon||[]).forEach(x => { if (x && x.category && x.url) AMZ[x.category] = x.url; });
+      (ebay||[]).forEach(x => { if (x && x.category && x.url) EBAY[x.category] = x.url; });
       const seen = new Set();
       renderCats([...products, ...deals].filter(d => !seen.has(d.id) && seen.add(d.id)));
     });
