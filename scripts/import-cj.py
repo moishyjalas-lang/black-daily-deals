@@ -105,7 +105,12 @@ BLOCK = ("designer", "luxury", "replica", "aaa quality", "mirror quality",
 # Nothing in here belongs on a family deals site, whatever it earns.
 UNFIT = ("banger", "dab rig", "dabber", "bong", "vape", "e-cig", "hookah",
          "shisha", "rolling paper", "smoking pipe", "ashtray", "nectar collector",
-         "sexy", "erotic", "adult toy", "lingerie")
+         "sexy", "erotic", "adult toy", "lingerie",
+         # Adult products. Two DHgate sex toys reached Home & Living on
+         # 2026-11-24 because their titles used none of the words above.
+         "sex toy", "vibrator", "dildo", "masturbat", "cock ring", "penis",
+         "clitoris", "butt plug", "anal plug", "g-spot", "g spot",
+         "nipple clamp")
 
 # A price this low on a marketplace is nearly always junk or a sample
 # listing, and it makes the whole page look cheap.
@@ -144,6 +149,10 @@ ID_CATEGORY_OVERRIDES = {
 ID_BLOCKLIST = {
     "l3992613-3f97574d1efb",   # Pyrex Glass Bowl / smoking pipe
     "l3992613-6d405c13a25d",   # Glass water pipe / bong
+    # DHGate adult sex toys found in Home & Living, removed 2026-11-24.
+    "l3992613-cf49fa41a2b6",
+    "l3992613-8e00ab116e9d",
+    "l3992613-7909be898853",
 }
 
 def readable(title):
