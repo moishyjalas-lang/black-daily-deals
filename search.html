@@ -479,7 +479,11 @@ let AMZ_PICKS = [], AMZ_CATS = {}, EBAY_CATS = {}, EBAY_PICKS = [];
      these render as proper product cards. They are individual listings and
      can end, so each carries the date we last checked it and
      scripts/check-ebay-picks.py drops the dead ones. */
-  fetch('data/ebay-picks.json').then(r=>r.ok?r.json():[]).catch(()=>[])
+  /* Cache-busted: Cloudflare serves data/*.json with a five-minute cache, and
+     this file changes every time listings are re-curated. Without this the
+     page renders yesterday's picks -- or, worse, an empty department whose
+     items are already live. */
+  fetch('data/ebay-picks.json?t=' + Date.now()).then(r=>r.ok?r.json():[]).catch(()=>[])
     .then(j=>{ EBAY_PICKS = Array.isArray(j)?j:[]; if(typeof renderDeals==='function') renderDeals(); });
 })();
 let priceMin = 0, priceMax = 999999;
