@@ -933,7 +933,7 @@ footer{
        tiles point, so the layout never moves. */
     Promise.all([
       fetch('data/amazon-categories.json').then(function(r){ return r.ok ? r.json() : []; }).catch(function(){ return []; }),
-      fetch('data/departments.json').then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; })
+      fetch('data/departments.json?t=' + Date.now()).then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; })
     ]).then(function(res){
       (res[0]||[]).forEach(function(x){ if(x && x.category && x.url) AMZ[x.category]=x.url; });
       HAVE = (res[1] && Object.keys(res[1]).length) ? res[1] : null;
