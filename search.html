@@ -669,7 +669,8 @@ function renderDeals(){
           `<div class="amz-note">
              <h3>No partner store in ${esc(label)} yet</h3>
              <p>We only list a product here once a store we're approved with actually stocks it &mdash;
-                we don't invent prices. In the meantime, here's what's worth a look on Amazon.</p>
+                we don't invent prices. In the meantime, here's what's worth a look on
+                ${ebay && browse ? 'Amazon and eBay' : ebay ? 'eBay' : 'Amazon'}.</p>
            </div>` +
           picks.map(p => `
             <a class="amz-card" href="${p.url}" target="_blank" rel="noopener sponsored">
