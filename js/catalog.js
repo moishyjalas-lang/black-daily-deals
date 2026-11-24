@@ -729,7 +729,7 @@ window.EBF_CATALOG = {
   {
    "slug": "health",
    "name": "Health & Wellness",
-   "img": "assets/categories/dept/health.jpg",
+   "img": "assets/categories/dept/health-wellness.jpg",
    "ico": "<svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z\"/><polyline points=\"7 12 10 12 11.5 9 13 15 14.5 12 17 12\"/></svg>",
    "subs": [
     "Knee",
