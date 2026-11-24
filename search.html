@@ -236,19 +236,6 @@ nav{position:sticky;top:0;z-index:100;background:linear-gradient(180deg,rgba(21,
 .skel-line.short{width:55%;margin-bottom:16px;}
 @keyframes shimmer{0%{background-position:200% 0;}100%{background-position:-200% 0;}}
 
-/* PARTNER STRIP -- retailer links, under our own products */
-.partner-strip{margin:34px 0 10px;padding:22px 24px;border:1px solid rgba(180,132,63,.3);
-  border-radius:16px;background:linear-gradient(140deg,#231b13 0%,#191511 60%,#141210 100%);}
-.partner-head{font-size:15px;font-weight:700;color:var(--ivory);margin-bottom:5px;}
-.partner-sub{font-size:12.5px;color:var(--muted);margin-bottom:14px;}
-.partner-links{display:flex;flex-wrap:wrap;gap:10px;}
-.partner-links a{display:inline-flex;align-items:center;gap:7px;padding:9px 15px;
-  font-size:13px;font-weight:600;color:var(--gold2);text-decoration:none;
-  border:1px solid rgba(180,132,63,.42);border-radius:10px;background:rgba(0,0,0,.25);
-  transition:border-color .18s,background .18s;}
-.partner-links a:hover{border-color:#e3b963;background:rgba(216,154,59,.1);}
-@media(max-width:560px){.partner-links a{flex:1 1 100%;justify-content:center;}}
-
 /* EMPTY STATE */
 .empty{grid-column:1/-1;text-align:center;padding:60px 24px 70px;}
 .empty .ico{display:inline-flex;color:var(--gold2);margin-bottom:18px;filter:drop-shadow(0 0 20px rgba(216,154,59,.3));}
@@ -439,7 +426,6 @@ nav{position:sticky;top:0;z-index:100;background:linear-gradient(180deg,rgba(21,
     <div class="lvl-tabs" id="lvl-tabs"></div>
     <div class="deals-grid" id="deals-grid"></div>
     <div class="pagination" id="pagination"></div>
-    <div id="partner-box"></div>
   </div>
 </div>
 
@@ -737,36 +723,6 @@ function renderDeals(){
     return head+EBF.dealCard(d);
   }).join('');
   renderPagination(deals.length);
-  renderPartnerBox();
-}
-
-/* The Amazon and eBay links for a department live down here, under our own
-   products -- never on the category tile itself. A shopper who clicks a
-   category should land on our products first and only go out to a retailer
-   if they choose to. Nothing renders unless we are looking at a single
-   department that actually has stock of ours. */
-function renderPartnerBox(){
-  const box=document.getElementById('partner-box');
-  if(!box) return;
-  box.innerHTML='';
-  if(searchQuery.trim() || activeCats.size!==1) return;
-  const cat=[...activeCats][0];
-  const catLabel=Object.fromEntries(CATS);
-  const label=catLabel[cat]||cat;
-  const alias={everyday:'family'};
-  const key=alias[cat]||cat;
-  const browse=AMZ_CATS[key]||AMZ_CATS[cat];
-  const ebay=EBAY_CATS[cat]||EBAY_CATS[key];
-  if(!browse && !ebay) return;
-  const arrow='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>';
-  box.innerHTML=
-    `<div class="partner-strip">
-       <div class="partner-head">More ${esc(label)} from our partner stores</div>
-       <p class="partner-sub">Prices on these are shown by the retailer, not by us.</p>
-       <div class="partner-links">` +
-    (browse ? `<a href="${browse}" target="_blank" rel="noopener sponsored">All ${esc(label)} on Amazon ${arrow}</a>` : '') +
-    (ebay ? `<a href="${ebay}" target="_blank" rel="noopener sponsored">All ${esc(label)} on eBay ${arrow}</a>` : '') +
-    `</div></div>`;
 }
 
 /* category tiles for one department, then product-type tiles for one category (only ones that have products) */

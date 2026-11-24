@@ -270,11 +270,15 @@ body::before{
   transition:filter .15s ease;
 }
 .ebf-amz-go:hover{filter:brightness(1.07);}
+/* Two retailers now sit side by side in this band, so they need a row of
+   their own rather than each stretching the band. */
+.ebf-amz-links{flex:0 0 auto; display:flex; gap:10px; flex-wrap:wrap;}
 .ebf-amz-note{
   flex:1 1 100%; margin:2px 0 0; font-size:.74rem; color:#6b5428;
 }
 @media(max-width:620px){
   .ebf-amz-band{padding:18px 16px; margin-top:26px;}
+  .ebf-amz-links{flex:1 1 100%; flex-direction:column;}
   .ebf-amz-go{width:100%; justify-content:center;}
 }
 

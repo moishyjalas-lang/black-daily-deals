@@ -824,6 +824,7 @@ document.addEventListener('DOMContentLoaded',function(){try{document.querySelect
   if(!/(^|\/)search(\.html)?$/.test(location.pathname)) return;
 
   var urls = {};          // slug -> tagged Amazon search url
+  var ebay = {};          // slug -> tagged eBay search url
   var names = {};         // slug -> department name
   var tag = '';
   var band = null;
@@ -838,7 +839,7 @@ document.addEventListener('DOMContentLoaded',function(){try{document.querySelect
     // syncURL() keeps ?cat= current on every filter change
     var p = new URLSearchParams(location.search);
     var c = p.get('cat');
-    return (c && urls[c]) ? c : '';
+    return (c && (urls[c] || ebay[c])) ? c : '';
   }
 
   function build(){
@@ -855,23 +856,36 @@ document.addEventListener('DOMContentLoaded',function(){try{document.querySelect
     if(!band) band = build();
     if(!band) return;
 
+    /* This band is the ONLY place a department page sends a shopper out to
+       a retailer. It sits under our own products on purpose: a click on a
+       category used to jump straight to Amazon, which lost the visitor at
+       the first click. Both retailers we earn from go here together. */
     var slug = currentCat();
-    var href = slug ? urls[slug]
-             : (tag ? 'https://www.amazon.com/deals?tag=' + encodeURIComponent(tag) : '');
-    if(!href){ band.hidden = true; return; }
+    var amzHref = slug ? urls[slug]
+                : (tag ? 'https://www.amazon.com/deals?tag=' + encodeURIComponent(tag) : '');
+    var ebyHref = slug ? ebay[slug] : '';
+    if(!amzHref && !ebyHref){ band.hidden = true; return; }
 
     var label = slug ? (names[slug] || slug) : '';
-    var head  = label ? 'Looking for something else in ' + esc(label) + '?'
-                      : 'Looking for something else?';
-    var sub   = label
-      ? 'Amazon has thousands more ' + esc(label).toLowerCase() + ' deals running today.'
-      : 'Amazon has thousands more deals running today.';
-    var cta   = label ? 'Browse Amazon ' + esc(label) : 'Browse Amazon deals';
+    var head  = label ? 'More ' + esc(label) + ' from our partner stores'
+                      : 'More deals from our partner stores';
+    var sub   = 'Prices on these are shown by the retailer, not by us.';
+
+    var links = '';
+    if(amzHref){
+      links += '<a class="ebf-amz-go" href="' + esc(amzHref) + '" target="_blank" ' +
+        'rel="sponsored nofollow noopener">' +
+        (label ? 'All ' + esc(label) + ' on Amazon' : 'Browse Amazon deals') + ' →</a>';
+    }
+    if(ebyHref){
+      links += '<a class="ebf-amz-go" href="' + esc(ebyHref) + '" target="_blank" ' +
+        'rel="sponsored nofollow noopener">' +
+        (label ? 'All ' + esc(label) + ' on eBay' : 'Browse eBay deals') + ' →</a>';
+    }
 
     band.innerHTML =
       '<div class="ebf-amz-copy"><h3>' + head + '</h3><p>' + sub + '</p></div>' +
-      '<a class="ebf-amz-go" href="' + esc(href) + '" target="_blank" ' +
-        'rel="sponsored nofollow noopener">' + cta + ' →</a>' +
+      '<div class="ebf-amz-links">' + links + '</div>' +
       '<p class="ebf-amz-note">As an Amazon Associate we may earn from qualifying purchases.</p>';
     band.hidden = false;
   }
@@ -887,9 +901,11 @@ document.addEventListener('DOMContentLoaded',function(){try{document.querySelect
 
   Promise.all([
     fetch('data/amazon-categories.json').then(function(r){ return r.ok ? r.json() : []; }).catch(function(){ return []; }),
-    fetch('data/config.json').then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; })
+    fetch('data/config.json').then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }),
+    fetch('data/ebay-categories.json').then(function(r){ return r.ok ? r.json() : []; }).catch(function(){ return []; })
   ]).then(function(res){
     (res[0] || []).forEach(function(x){ if(x && x.category && x.url) urls[x.category] = x.url; });
+    (res[2] || []).forEach(function(x){ if(x && x.category && x.url) ebay[x.category] = x.url; });
     tag = (res[1] && res[1].site && res[1].site.affiliate_tag) || '';
     var cats = (window.EBF_CATALOG && window.EBF_CATALOG.cats) || [];
     cats.forEach(function(c){ names[c.slug] = c.name; });
