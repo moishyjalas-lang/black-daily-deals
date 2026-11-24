@@ -656,6 +656,13 @@ const APPEARANCE_FIELDS=[
   ['announcement_text','Announcement bar text',''],
   ['footer_tagline','Footer tagline','Black Friday prices, all year round.'],
   ['footer_disclosure','Affiliate disclosure','As an Amazon Associate we earn from qualifying purchases.'],
+  /* These three are the email identity. They live here, in one place, so the
+     campaign builder can prefill from them - and so swapping the mailing
+     address later (MJ plans a PO Box once there is money) is one edit here
+     rather than a hunt through old campaigns. */
+  ['sender_name','Email sender name','Everyday Black Friday'],
+  ['sender_email','Email sender address','hello@blackfridaydealseveryday.com'],
+  ['mailing_address','Mailing address shown in email footers (required by law)','Street, City, State ZIP'],
 ];
 async function screenAppearance(view){
   view.innerHTML=`<div class="page-head"><div><h1>Site <span class="hl">Appearance</span></h1><div class="sub">Edit the words and banners on your public site. Save a draft, then publish.</div></div></div><div id="appWrap"><div class="inline-note">${icon('<circle cx="12" cy="12" r="10"/>')}Loading…</div></div>`;
@@ -747,6 +754,16 @@ async function screenEmail(view){
     </div>`;
   const subs=await sbSelect('newsletter_subscribers?select=id&status=eq.subscribed');
   document.getElementById('em_subs').textContent = subs.ok ? subs.rows.length : (subs.missing?'—':'—');
+  /* Prefill sender and mailing address from site_settings so they are not
+     retyped per campaign, and so there is a single place to change them. */
+  const ident=await sbSelect('site_settings?select=key,value');
+  if(ident.ok){
+    const m={}; ident.rows.forEach(r=>m[r.key]=r.value);
+    const put=(id,v)=>{const el=document.getElementById(id); if(el&&v&&!el.value) el.value=v;};
+    put('em_sname', m.sender_name);
+    put('em_semail', m.sender_email);
+    put('em_addr', m.mailing_address);
+  }
   const deals=HQ_DEALS&&HQ_DEALS.length?HQ_DEALS:(await EBF.loadDeals().catch(()=>[]));
   HQ_DEALS=deals;
   document.getElementById('em_deals').innerHTML=deals.length?deals.map(d=>`<label class="check"><input type="checkbox" class="em-deal" value="${esc(d.ext_id||d.id)}" onchange="emailPreview()"> ${esc(d.title)} — ${money(d.price)}</label>`).join(''):'No deals to feature yet.';
