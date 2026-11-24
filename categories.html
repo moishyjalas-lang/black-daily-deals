@@ -374,16 +374,16 @@ footer{background:linear-gradient(180deg,transparent,rgba(23,18,12,.55)),#0a0908
       <div class="footer-col">
         <h4>Deals</h4>
         <a href="search.html">All Deals</a>
-        <a href="https://www.amazon.com/s?k=electronics+deals&tag=everydaybl079-20" target="_blank" rel="noopener sponsored">Electronics</a>
-        <a href="https://www.amazon.com/s?k=home+and+kitchen+deals&tag=everydaybl079-20" target="_blank" rel="noopener sponsored">Home &amp; Living</a>
-        <a href="https://www.amazon.com/s?k=clothing+shoes+jewelry+deals&tag=everydaybl079-20" target="_blank" rel="noopener sponsored">Fashion</a>
+        <a href="search.html?cat=electronics">Electronics</a>
+        <a href="search.html?cat=home">Home &amp; Living</a>
+        <a href="search.html?cat=fashion">Fashion</a>
       </div>
       <div class="footer-col">
         <h4>Categories</h4>
         <a href="categories.html">Browse All</a>
-        <a href="https://www.amazon.com/s?k=sports+and+outdoors+deals&tag=everydaybl079-20" target="_blank" rel="noopener sponsored">Sports &amp; Outdoors</a>
-        <a href="https://www.amazon.com/s?k=automotive+deals&tag=everydaybl079-20" target="_blank" rel="noopener sponsored">Auto &amp; Tools</a>
-        <a href="https://www.amazon.com/s?k=luggage+and+travel+gear+deals&tag=everydaybl079-20" target="_blank" rel="noopener sponsored">Travel</a>
+        <a href="search.html?cat=sports">Sports &amp; Outdoors</a>
+        <a href="search.html?cat=auto">Auto &amp; Tools</a>
+        <a href="search.html?cat=travel">Travel</a>
       </div>
       <div class="footer-col">
         <h4>About</h4>
@@ -430,9 +430,12 @@ const AMZ = {};
 // the rest still go straight out to Amazon, so no department is a dead end.
 const HAS = new Set();
 const EBAY = {};
-const toAmazon = c => !HAS.has(c.slug) && AMZ[c.slug];
-const subHref = (c,sub) => toAmazon(c) || (`search.html?cat=${c.slug}` + (sub ? `&sub=${encodeURIComponent(sub)}` : ''));
-const extAttrs = c => toAmazon(c) ? ' target="_blank" rel="noopener sponsored"' : '';
+// The card, its photo and its name always open OUR department page. They used
+// to go straight out to Amazon whenever we had no stock, so a shopper's first
+// click took them off the site. The retailer links stay as the clearly
+// labelled chips below, which is a choice the shopper makes.
+const subHref = (c,sub) => `search.html?cat=${c.slug}` + (sub ? `&sub=${encodeURIComponent(sub)}` : '');
+const extAttrs = () => '';
 // A department we stock always offers Shop all, even when none of its products
 // carry a subcategory yet. It used to key off subs.length, which sent shoppers
 // out to Amazon from departments holding 141 of our own products.

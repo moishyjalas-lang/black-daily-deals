@@ -24,7 +24,7 @@
 <meta name="twitter:image" content="https://blackfridaydealseveryday.com/assets/hero-ebf.png">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
-{"@type":"Organization","@id":"https://blackfridaydealseveryday.com/#org","name":"Everyday Black Friday","alternateName":["EBF Daily Deals","EBF Deals","EBF"],"url":"https://blackfridaydealseveryday.com/","logo":"https://blackfridaydealseveryday.com/assets/logo-ebf.png","email":"helloeverydayblackfriday1@gmail.com","description":"A deal-hunting service that surfaces the biggest discounts from trusted stores — every day of the year, not just one weekend."},
+{"@type":"Organization","@id":"https://blackfridaydealseveryday.com/#org","name":"Everyday Black Friday","alternateName":["EBF Daily Deals","EBF Deals","EBF"],"url":"https://blackfridaydealseveryday.com/","logo":"https://blackfridaydealseveryday.com/assets/logo-ebf.png","email":"hello@blackfridaydealseveryday.com","description":"A deal-hunting service that surfaces the biggest discounts from trusted stores — every day of the year, not just one weekend."},
 {"@type":"WebSite","@id":"https://blackfridaydealseveryday.com/#website","url":"https://blackfridaydealseveryday.com/","name":"Everyday Black Friday","alternateName":["EBF Daily Deals","EBF Deals","EBF"],"publisher":{"@id":"https://blackfridaydealseveryday.com/#org"},"potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://blackfridaydealseveryday.com/search?q={search_term_string}"},"query-input":"required name=search_term_string"}}
 ]}
 </script>
@@ -806,92 +806,81 @@ footer{
   </div>
 
   <div class="cat-grid" id="catGrid">
-    <a class="cat-tile" href="https://www.amazon.com/s?k=electronics+deals&tag=everydaybl079-20" target="_blank" rel="noopener sponsored">
+    <!-- Fallback tiles for the moment before the script runs, and for
+         anyone with JavaScript off. They point at our own department
+         pages: a category click must never jump straight to a retailer.
+         The script below replaces these with all 32 departments. -->
+    <a class="cat-tile" href="search.html?cat=electronics">
       <div class="cat-thumb">
         <img src="assets/cat-electronics.png" alt="Electronics" loading="lazy">
       </div>
       <div class="cat-info">
-        <div class="cat-name">Electronics &amp; Tech</div>
+        <div class="cat-name-row"><span class="cat-name">Electronics &amp; Tech</span><svg class="cat-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
         <div class="cat-subs">Laptops · Phones · Audio · More</div>
       </div>
-      <svg class="cat-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
     </a>
-
-    <a class="cat-tile" href="search.html?cat=home,garden">
+    <a class="cat-tile" href="search.html?cat=home">
       <div class="cat-thumb">
         <img src="assets/cat-home.png" alt="Home & Living" loading="lazy">
       </div>
       <div class="cat-info">
-        <div class="cat-name">Home &amp; Living</div>
+        <div class="cat-name-row"><span class="cat-name">Home &amp; Living</span><svg class="cat-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
         <div class="cat-subs">Furniture · Décor · Appliances · More</div>
       </div>
-      <svg class="cat-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
     </a>
-
-    <a class="cat-tile" href="search.html?cat=fashion,beauty">
+    <a class="cat-tile" href="search.html?cat=fashion">
       <div class="cat-thumb">
         <img src="assets/cat-fashion.png" alt="Fashion & Care" loading="lazy">
       </div>
       <div class="cat-info">
-        <div class="cat-name">Fashion &amp; Care</div>
+        <div class="cat-name-row"><span class="cat-name">Fashion &amp; Care</span><svg class="cat-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
         <div class="cat-subs">Clothing · Shoes · Beauty · More</div>
       </div>
-      <svg class="cat-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
     </a>
-
-    <a class="cat-tile" href="https://www.amazon.com/s?k=toys+and+games+deals&tag=everydaybl079-20" target="_blank" rel="noopener sponsored">
+    <a class="cat-tile" href="search.html?cat=everyday">
       <div class="cat-thumb">
         <img src="assets/cat-family.png" alt="Family & Everyday" loading="lazy">
       </div>
       <div class="cat-info">
-        <div class="cat-name">Family &amp; Everyday</div>
+        <div class="cat-name-row"><span class="cat-name">Family &amp; Everyday</span><svg class="cat-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
         <div class="cat-subs">Baby &amp; Kids · Pets · Essentials · More</div>
       </div>
-      <svg class="cat-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
     </a>
-
-    <a class="cat-tile" href="https://www.amazon.com/s?k=sports+and+outdoors+deals&tag=everydaybl079-20" target="_blank" rel="noopener sponsored">
+    <a class="cat-tile" href="search.html?cat=sports">
       <div class="cat-thumb">
         <img src="assets/cat-sports.png" alt="Sports & Outdoors" loading="lazy">
       </div>
       <div class="cat-info">
-        <div class="cat-name">Sports &amp; Outdoors</div>
+        <div class="cat-name-row"><span class="cat-name">Sports &amp; Outdoors</span><svg class="cat-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
         <div class="cat-subs">Fitness · Outdoor Gear · Games · More</div>
       </div>
-      <svg class="cat-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
     </a>
-
-    <a class="cat-tile" href="https://www.amazon.com/s?k=automotive+deals&tag=everydaybl079-20" target="_blank" rel="noopener sponsored">
+    <a class="cat-tile" href="search.html?cat=auto">
       <div class="cat-thumb">
         <img src="assets/cat-auto.png" alt="Auto & Tools" loading="lazy">
       </div>
       <div class="cat-info">
-        <div class="cat-name">Auto &amp; Tools</div>
+        <div class="cat-name-row"><span class="cat-name">Auto &amp; Tools</span><svg class="cat-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
         <div class="cat-subs">Auto Parts · Tools · Garage · More</div>
       </div>
-      <svg class="cat-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
     </a>
-
-    <a class="cat-tile" href="https://www.amazon.com/s?k=luggage+and+travel+gear+deals&tag=everydaybl079-20" target="_blank" rel="noopener sponsored">
+    <a class="cat-tile" href="search.html?cat=travel">
       <div class="cat-thumb">
         <img src="assets/cat-travel.png" alt="Travel" loading="lazy">
       </div>
       <div class="cat-info">
-        <div class="cat-name">Travel</div>
+        <div class="cat-name-row"><span class="cat-name">Travel</span><svg class="cat-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
         <div class="cat-subs">Luggage · Accessories · Comfort · More</div>
       </div>
-      <svg class="cat-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
     </a>
-
-    <a class="cat-tile" href="https://www.amazon.com/s?k=holiday+deals&tag=everydaybl079-20" target="_blank" rel="noopener sponsored">
+    <a class="cat-tile" href="search.html?cat=seasonal">
       <div class="cat-thumb">
         <img src="assets/cat-seasonal.png" alt="Seasonal & Gifts" loading="lazy">
       </div>
       <div class="cat-info">
-        <div class="cat-name">Seasonal &amp; Gifts</div>
+        <div class="cat-name-row"><span class="cat-name">Seasonal &amp; Gifts</span><svg class="cat-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
         <div class="cat-subs">Holidays · Gifts · Décor · More</div>
       </div>
-      <svg class="cat-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
     </a>
   </div>
 </div>
@@ -911,9 +900,13 @@ footer{
     grid.innerHTML=window.EBF_CATALOG.cats.map(function(c){
       var subs=(c.subs||[]).slice(0,3).join(' · ');
       if(subs) subs+=' · More';
-      var mine=!!HAVE[c.slug];
-      var dest=mine ? '' : (AMZ[c.slug]||''), ext=!!dest;
-      return '<a class="cat-tile" href="'+(ext?dest:('search.html?cat='+encodeURIComponent(c.slug)))+'"'+(ext?' target="_blank" rel="noopener sponsored"':'')+'>'
+      /* Every tile opens OUR department page -- never a retailer. A click on a
+         category used to jump straight out to Amazon when we had no stock,
+         which sent shoppers off the site at the first click. The department
+         page shows our own products first and puts the Amazon and eBay links
+         in a box underneath. */
+      var mine=!!(HAVE && HAVE[c.slug]);
+      return '<a class="cat-tile" href="search.html?cat='+encodeURIComponent(c.slug)+'"'+(mine?' data-stocked="1"':'')+'>'
         +'<div class="cat-thumb"><img src="/'+String(c.img||'').replace(/^\/?/,'')+'" alt="'+c.name+'" loading="lazy"></div>'
         +'<div class="cat-info"><div class="cat-name-row"><span class="cat-name">'+c.name+'</span>'+arrow+'</div><div class="cat-subs">'+subs+'</div></div>'
         +'</a>';
@@ -921,18 +914,21 @@ footer{
   }
   function boot(){
     /* Draw all the tiles straight away from the catalog, which is already
-       loaded. Waiting for the two fetches meant the page first showed a
-       handful of tiles and then swapped in twenty-one, shoving everything
-       below it down the page. The second render only changes where the
-       tiles point, so the layout never moves. */
-    renderCats();
+       loaded, so the layout never jumps once the fetches land.
+
+       The try/catch matters: this first render used to throw on a null
+       lookup, and because the throw escaped boot() the fetches below never
+       ran at all. The page silently kept its eight fallback tiles instead of
+       all thirty-two, and nobody saw an error. A broken first paint must
+       never stop the data from loading. */
+    try { renderCats(); } catch(err){ console.error('cat tiles: first render failed', err); }
     Promise.all([
       fetch('data/amazon-categories.json').then(function(r){ return r.ok ? r.json() : []; }).catch(function(){ return []; }),
       fetch('data/departments.json?t=' + Date.now()).then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; })
     ]).then(function(res){
       (res[0]||[]).forEach(function(x){ if(x && x.category && x.url) AMZ[x.category]=x.url; });
       HAVE = res[1] || {};
-      renderCats();
+      try { renderCats(); } catch(err){ console.error('cat tiles: render failed', err); }
     });
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
@@ -1242,7 +1238,7 @@ footer{
     </div>
   </div>
   <p style="color:#8a7d6b;font-size:12px;margin:18px 0 0;line-height:1.6;">
-    As an Amazon Associate and affiliate partner, we may earn a commission when you buy through our links &mdash; at no extra cost to you. Questions? Reach us at <a href="mailto:helloeverydayblackfriday1@gmail.com" style="color:var(--gold2);text-decoration:none;">helloeverydayblackfriday1@gmail.com</a>.
+    As an Amazon Associate and affiliate partner, we may earn a commission when you buy through our links &mdash; at no extra cost to you. Questions? Reach us at <a href="mailto:hello@blackfridaydealseveryday.com" style="color:var(--gold2);text-decoration:none;">hello@blackfridaydealseveryday.com</a>.
   </p>
 </div>
 
@@ -1254,8 +1250,8 @@ footer{
     </svg>
   </div>
   <div class="nl-text">
-    <div class="nl-title">Free Daily Newsletter</div>
-    <div class="nl-desc">Get the best new deals, top picks, and exclusive offers from Everyday Black Friday — delivered daily, free.</div>
+    <div class="nl-title">Free Weekly Newsletter</div>
+    <div class="nl-desc">The best new deals and top picks from Everyday Black Friday — one email a week, free. Everyday Plus members get the deals daily.</div>
   </div>
   <form class="nl-form" onsubmit="subscribeNewsletter(event)">
     <input class="nl-input" type="email" id="nlEmail" placeholder="Enter your email address" required autocomplete="email">
@@ -1279,16 +1275,16 @@ footer{
       <div class="footer-col">
         <h4>Deals</h4>
         <a href="search.html">All Deals</a>
-        <a href="https://www.amazon.com/s?k=electronics+deals&tag=everydaybl079-20" target="_blank" rel="noopener sponsored">Electronics</a>
+        <a href="search.html?cat=electronics">Electronics</a>
         <a href="search.html?cat=home,garden">Home &amp; Living</a>
         <a href="search.html?cat=fashion,beauty">Fashion</a>
       </div>
       <div class="footer-col">
         <h4>Categories</h4>
         <a href="categories.html">Browse All</a>
-        <a href="https://www.amazon.com/s?k=sports+and+outdoors+deals&tag=everydaybl079-20" target="_blank" rel="noopener sponsored">Sports &amp; Outdoors</a>
-        <a href="https://www.amazon.com/s?k=automotive+deals&tag=everydaybl079-20" target="_blank" rel="noopener sponsored">Auto &amp; Tools</a>
-        <a href="https://www.amazon.com/s?k=luggage+and+travel+gear+deals&tag=everydaybl079-20" target="_blank" rel="noopener sponsored">Travel</a>
+        <a href="search.html?cat=sports">Sports &amp; Outdoors</a>
+        <a href="search.html?cat=auto">Auto &amp; Tools</a>
+        <a href="search.html?cat=travel">Travel</a>
       </div>
       <div class="footer-col">
         <h4>About</h4>
@@ -1298,7 +1294,7 @@ footer{
       </div>
       <div class="footer-col">
         <h4>Support</h4>
-        <a href="mailto:helloeverydayblackfriday1@gmail.com">Contact Us</a>
+        <a href="mailto:hello@blackfridaydealseveryday.com">Contact Us</a>
         <a href="standards.html">Our Standards</a>
         <a href="privacy.html">Privacy Policy</a>
         <a href="privacy.html#affiliate">Affiliate Disclosure</a>
