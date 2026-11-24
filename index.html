@@ -903,12 +903,18 @@ footer{
      have nothing for still goes out to Amazon's live deals for it, tagged, so
      no tile is ever a dead end. HAVE comes from data/departments.json, a tiny
      index, so the homepage never downloads the whole product file. */
-  var AMZ={}, HAVE={};
+  var AMZ={}, HAVE=null;
   function renderCats(){
     var grid=document.getElementById('catGrid');
     if(!grid||!window.EBF_CATALOG||!window.EBF_CATALOG.cats||!window.EBF_CATALOG.cats.length) return;
     var arrow='<svg class="cat-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>';
-    grid.innerHTML=window.EBF_CATALOG.cats.map(function(c){
+    /* HAVE null means departments.json has not answered (or failed); then
+       every tile is drawn, which is the old behaviour. Once it answers,
+       only stocked departments are drawn. */
+    var list=window.EBF_CATALOG.cats;
+    if(HAVE) list=list.filter(function(c){ return HAVE[c.slug]; });
+    if(!list.length) list=window.EBF_CATALOG.cats;
+    grid.innerHTML=list.map(function(c){
       var subs=(c.subs||[]).slice(0,3).join(' · ');
       if(subs) subs+=' · More';
       var mine=!!HAVE[c.slug];
@@ -925,13 +931,12 @@ footer{
        handful of tiles and then swapped in twenty-one, shoving everything
        below it down the page. The second render only changes where the
        tiles point, so the layout never moves. */
-    renderCats();
     Promise.all([
       fetch('data/amazon-categories.json').then(function(r){ return r.ok ? r.json() : []; }).catch(function(){ return []; }),
       fetch('data/departments.json').then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; })
     ]).then(function(res){
       (res[0]||[]).forEach(function(x){ if(x && x.category && x.url) AMZ[x.category]=x.url; });
-      HAVE = res[1] || {};
+      HAVE = (res[1] && Object.keys(res[1]).length) ? res[1] : null;
       renderCats();
     });
   }
