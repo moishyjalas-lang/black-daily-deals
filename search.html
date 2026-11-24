@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="js/shared.js?v=20261124c" defer></script>
+<script src="js/shared.js?v=20261124d" defer></script>
 <style>
 :root{
   --bg:#0c0b0a;--surface:#141210;--panel:#171614;--card:#1a1613;--card-top:#241c13;
@@ -236,6 +236,26 @@ nav{position:sticky;top:0;z-index:100;background:linear-gradient(180deg,rgba(21,
 .skel-line.short{width:55%;margin-bottom:16px;}
 @keyframes shimmer{0%{background-position:200% 0;}100%{background-position:-200% 0;}}
 
+/* eBay PRODUCT CARDS
+   eBay, unlike Amazon, lets an affiliate show the listing photo, title and
+   price. These are real listings picked by hand and they keep their own
+   look, visually separate from our partner-store deals, so nobody can
+   mistake an eBay listing for a price we set. */
+.eby-head{grid-column:1/-1;margin:4px 0 -4px;font-size:13px;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;color:#9c8d77;}
+.eby-card{display:flex;flex-direction:column;text-decoration:none;overflow:hidden;
+  border:1px solid rgba(180,132,63,.3);border-radius:16px;
+  background:linear-gradient(140deg,#231b13 0%,#191511 60%,#141210 100%);
+  transition:border-color .18s,transform .15s;}
+.eby-card:hover{border-color:#e3b963;transform:translateY(-3px);}
+.eby-pic{height:190px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.eby-pic img{width:100%;height:100%;object-fit:contain;}
+.eby-body{padding:13px 15px 15px;display:flex;flex-direction:column;gap:5px;}
+.eby-title{font-size:14px;font-weight:600;color:var(--ivory);line-height:1.35;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.eby-price{font-size:19px;font-weight:800;color:var(--gold2);}
+.eby-meta{font-size:11.5px;color:var(--muted);}
+
 /* EMPTY STATE */
 .empty{grid-column:1/-1;text-align:center;padding:60px 24px 70px;}
 .empty .ico{display:inline-flex;color:var(--gold2);margin-bottom:18px;filter:drop-shadow(0 0 20px rgba(216,154,59,.3));}
@@ -258,11 +278,11 @@ nav{position:sticky;top:0;z-index:100;background:linear-gradient(180deg,rgba(21,
 }
 @media(max-width:560px){.deals-grid{grid-template-columns:1fr;}.nav-search{display:none;}.toolbar,.results-hero-inner,.search-page{padding-left:16px;padding-right:16px;}}
 </style>
-<link rel="stylesheet" href="css/stage.css?v=20261124c">
-<link rel="stylesheet" href="css/showroom-pages.css?v=20261124c">
-<script src="js/hallway.js?v=20261124c" defer></script>
-<script src="js/supabase-config.js?v=20261124c"></script>
-<script src="js/supabase-client.js?v=20261124c"></script>
+<link rel="stylesheet" href="css/stage.css?v=20261124d">
+<link rel="stylesheet" href="css/showroom-pages.css?v=20261124d">
+<script src="js/hallway.js?v=20261124d" defer></script>
+<script src="js/supabase-config.js?v=20261124d"></script>
+<script src="js/supabase-client.js?v=20261124d"></script>
 </head>
 <body>
 
@@ -429,7 +449,7 @@ nav{position:sticky;top:0;z-index:100;background:linear-gradient(180deg,rgba(21,
   </div>
 </div>
 
-<script src="js/catalog.js?v=20261124c"></script>
+<script src="js/catalog.js?v=20261124d"></script>
 <script>
 /* ===== State ===== */
 let ALL_DEALS = [];
@@ -441,7 +461,7 @@ let activeCats = new Set();
    never a photo, because Amazon's terms only allow those through the Product
    Advertising API, which needs sales history we do not have. A named product
    someone can click is still far better than "no matching deals yet". */
-let AMZ_PICKS = [], AMZ_CATS = {}, EBAY_CATS = {};
+let AMZ_PICKS = [], AMZ_CATS = {}, EBAY_CATS = {}, EBAY_PICKS = [];
 (function loadAmazonFallback(){
   fetch('data/amazon-picks.json').then(r=>r.ok?r.json():[]).catch(()=>[])
     .then(j=>{ AMZ_PICKS = Array.isArray(j)?j:[]; if(typeof renderDeals==='function') renderDeals(); });
@@ -453,6 +473,13 @@ let AMZ_PICKS = [], AMZ_CATS = {}, EBAY_CATS = {};
   fetch('data/ebay-categories.json').then(r=>r.ok?r.json():[]).catch(()=>[])
     .then(j=>{ (Array.isArray(j)?j:[]).forEach(a=>{ if(a&&a.category&&a.url) EBAY_CATS[a.category]=a.url; });
                if(typeof renderDeals==='function') renderDeals(); });
+  /* Real eBay listings, curated by hand -- see scripts/build-ebay-picks.py.
+     Unlike Amazon, eBay lets an affiliate show the item photo and price, so
+     these render as proper product cards. They are individual listings and
+     can end, so each carries the date we last checked it and
+     scripts/check-ebay-picks.py drops the dead ones. */
+  fetch('data/ebay-picks.json').then(r=>r.ok?r.json():[]).catch(()=>[])
+    .then(j=>{ EBAY_PICKS = Array.isArray(j)?j:[]; if(typeof renderDeals==='function') renderDeals(); });
 })();
 let priceMin = 0, priceMax = 999999;
 let minDiscount = 0;
@@ -663,15 +690,32 @@ function renderDeals(){
       const picks = AMZ_PICKS.filter(p => p && p.category === key && p.name && p.url);
       const browse = AMZ_CATS[key] || AMZ_CATS[onlyCat];
       const ebay = EBAY_CATS[onlyCat] || EBAY_CATS[key];
-      if (picks.length || browse || ebay) {
+      /* Real eBay listings for this department: photo, title and the price we
+         saw when we checked. eBay allows an affiliate to show all three. */
+      const eItems = EBAY_PICKS.filter(p => p && (p.category === onlyCat || p.category === key) && p.url && p.img);
+      if (picks.length || browse || ebay || eItems.length) {
         const label = catLabel[onlyCat] || onlyCat;
         grid.innerHTML =
           `<div class="amz-note">
-             <h3>No partner store in ${esc(label)} yet</h3>
-             <p>We only list a product here once a store we're approved with actually stocks it &mdash;
-                we don't invent prices. In the meantime, here's what's worth a look on
-                ${ebay && browse ? 'Amazon and eBay' : ebay ? 'eBay' : 'Amazon'}.</p>
+             <h3>${eItems.length ? `${esc(label)} on eBay` : `No partner store in ${esc(label)} yet`}</h3>
+             <p>${eItems.length
+                 ? `These are real eBay listings we picked by hand, with eBay's own photos and the
+                    price showing when we checked. eBay sets the price, so check it on their page
+                    before you buy. We earn a commission if you do.`
+                 : `We only list a product here once a store we're approved with actually stocks it &mdash;
+                    we don't invent prices. In the meantime, here's what's worth a look on
+                    ${ebay && browse ? 'Amazon and eBay' : ebay ? 'eBay' : 'Amazon'}.`}</p>
            </div>` +
+          (eItems.length ? `<div class="eby-head">Live on eBay right now</div>` : '') +
+          eItems.map(p => `
+            <a class="eby-card" href="${p.url}" target="_blank" rel="noopener sponsored">
+              <div class="eby-pic"><img src="${esc(p.img)}" alt="${esc(p.title)}" loading="lazy" onerror="this.closest('.eby-card').remove()"></div>
+              <div class="eby-body">
+                <div class="eby-title">${esc(p.title)}</div>
+                <div class="eby-price">${esc(p.price || '')}</div>
+                <div class="eby-meta">on eBay${p.checked ? ` &middot; price checked ${esc(p.checked)}` : ''}</div>
+              </div>
+            </a>`).join('') +
           picks.map(p => `
             <a class="amz-card" href="${p.url}" target="_blank" rel="noopener sponsored">
               ${p.badge ? `<span class="amz-badge">${esc(p.badge)}</span>` : ''}
@@ -807,6 +851,6 @@ window.addEventListener('DOMContentLoaded',()=>{
   loadDeals();
 });
 </script>
-<script src="js/cookie-consent.js?v=20261124c"></script>
+<script src="js/cookie-consent.js?v=20261124d"></script>
 </body>
 </html>
