@@ -466,12 +466,7 @@ function renderCats(items){
   const groups = {};
   HAS.clear();
   items.forEach(d => { const c = CAT.alias[d.category]||d.category; HAS.add(c); (groups[c] = groups[c]||{}); (groups[c][d.subcategory] = groups[c][d.subcategory]||[]).push(d); });
-  /* Only departments we actually stock are shown. An unstocked one is not
-     deleted - its page still works and still offers the Amazon fallback -
-     it just stays out of the grid until a partner store fills it, so the
-     site reads as finished rather than two-thirds empty. */
-  const shown = CAT.cats.filter(c => HAS.has(c.slug));
-  const popular = shown.filter(c => c.img), rest = shown.filter(c => !c.img);
+  const popular = CAT.cats.filter(c => c.img), rest = CAT.cats.filter(c => !c.img);
   document.getElementById('catGrid').innerHTML = popular.map(c => cardHTML(c, groups)).join('');
   document.getElementById('catGridAll').innerHTML = rest.map(c => cardHTML(c, groups)).join('');
   document.querySelectorAll('.all-cats').forEach(e => e.hidden = !rest.length);
