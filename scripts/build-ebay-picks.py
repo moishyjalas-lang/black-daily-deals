@@ -8,7 +8,7 @@ credentials actually use. Nothing here is harvested in bulk.
 
 Input is one department at a time, as lines of:
 
-    itemId~title~price~imageId
+    itemId|||title|||price|||imageId
 
 Every link carries the Everyday Black Friday eBay Partner Network tracking
 parameters, taken from data/ebay-categories.json rather than typed from
@@ -48,9 +48,9 @@ def parse(lines):
     items = []
     for raw in lines:
         raw = raw.strip()
-        if not raw or raw.count("~") < 3:
+        if not raw or raw.count("|||") < 3:
             continue
-        item_id, title, price, img = raw.split("~", 3)
+        item_id, title, price, img = raw.split("|||", 3)
         item_id, img = item_id.strip(), img.strip()
         title = re.sub(r"\s+", " ", title).strip(" -–—")
         price = price.strip()
