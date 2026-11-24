@@ -368,6 +368,31 @@ def dept_for(gcat, forced):
 # Every value below is spelled exactly as the catalog spells it; anything
 # else would be invisible in the filters, which is what "Pet Toys" was.
 TITLE_SUBS = {
+    # BraceAbility is a brace shop, so the useful split is by body part:
+    # a shopper with a bad knee wants the knee section, not "Mobility".
+    # Order matters. Compression socks and stockings are claimed first,
+    # because "Closed-Toe Neuropathy Socks" contains "toe" and would
+    # otherwise land in Ankle & Foot, and "Anti-Embolism Stockings" has
+    # no body part in the title at all.
+    "health": [
+        (r"compression (sock|stocking)|anti.?embolism|\bstocking|neuropathy sock|diabetic sock", "Compression"),
+        (r"\bknee\b|patella|meniscus|\bacl\b|\bmcl\b|\blcl\b|hinged knee", "Knee"),
+        (r"\bankle\b|plantar|\bheel\b|bunion|achilles|arch support|orthotic|walking boot|\bfoot\b|\btoe\b|\bshoe\b", "Ankle & Foot"),
+        (r"\bback\b|lumbar|\bspine\b|spinal|posture|abdominal binder|sacroiliac|\bsi belt\b|hernia|\brib\b|coccyx|\bgirdle\b", "Back"),
+        (r"shoulder|clavicle|collarbone|\bneck\b|cervical", "Shoulder & Neck"),
+        (r"\belbow\b|forearm|arm sling|\bsling\b|bicep|tricep", "Elbow & Arm"),
+        (r"\bwrist\b|\bthumb\b|\bfinger\b|carpal|\bhand\b|\bglove", "Hand & Wrist"),
+        # anything else that is compression gear but named no body part
+        (r"compression|\bsleeve\b|\bwrap\b", "Compression"),
+        # the department also holds non-brace health goods
+        (r"vitamin|supplement|capsule|probiotic|omega|collagen", "Vitamins & Supplements"),
+        (r"massage|foam roller|resistance band|exercise|fitness|recovery|\btens\b", "Fitness & Recovery"),
+        (r"thermometer|blood pressure|nebulizer|heating pad|\broller\b|gua sha", "Personal Care Devices"),
+        (r"kinesiolog|\bkt tape\b|athletic tape", "Fitness & Recovery"),
+        # bibs, heated vests and pelvic support belts name no body part and
+        # are not braces; without this they were the only unsorted rows.
+        (r"\bbib\b|drool|clothing protector|heated vest|pelvic|prolapse", "Daily Living Aids"),
+    ],
     "beauty": [
         # Fragrance is tested first: these stores are fragrance
         # houses, and a title that says perfume or cologne is definitive.
