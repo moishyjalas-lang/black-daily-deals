@@ -58,6 +58,15 @@ STORES = [
     # Three subscription rows and no Google category at all, so services is
     # forced. This is the whole feed, not a sample.
     ("NordVPN",              "4837117",     10,  "services"),
+    # Approved 23 Nov. A medical-supply retailer: knee and ankle braces,
+    # walking boots, compression wraps, neuropathy socks. Google sends
+    # "Health & Beauty" for nearly every row, which CATMAP would file under
+    # beauty, so health is forced - it is a brace shop, not a cosmetics one.
+    ("BraceAbility",         "5725175",    140,  "health"),
+    # Abracadabra NYC (7889430) is joined and has 28,974 products, but the
+    # feed is a costume shop and a large share of it is lingerie and
+    # "sexy" costumes - bra tops, see-through vests, leg garters. Left out
+    # deliberately: this is a family deals site. Not a volume problem.
     # Trinity Road Websites (2871603) is joined and has 38,974 products, but
     # the feed is Catholic devotional goods - rosaries, crucifixes, chasubles,
     # clergy shirts. CJ files those under Apparel & Accessories, so importing
