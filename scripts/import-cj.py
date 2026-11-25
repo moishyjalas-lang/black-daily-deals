@@ -435,6 +435,29 @@ TITLE_SUBS = {
         (r"cleanser|moisturiz|serum|retinol|sunscreen|\bspf\b|anti.?aging|face cream|facial|toner|scar", "Skincare"),
         (r"deodorant|body wash|shower gel|\bsoap\b|bath|hand cream|body lotion|body butter", "Bath & Body"),
     ],
+    # Computers & Office is entirely downloadable software - 44 Abelssoft
+    # titles and 17 Corel - and none of it carried a subcategory, so all 61
+    # sat in one undivided list. These rules are title-driven because the CJ
+    # feed sends no useful category for software.
+    #
+    # Order matters: "Screenphoto" and "PhotoSort" contain "photo" but are a
+    # screenshot tool and a file sorter, so they are claimed before the
+    # photo-editing rule. Likewise KeyDepot is a password manager, not a
+    # file tool, and Win10/Win11 PrivacyFix are privacy, not tune-up.
+    "computers": [
+        (r"antilogger|antibrowserspy|antiransomware|filecryptor|cryptbox|"
+         r"firewall|gclean|hackcheck|shredder|malware|routerguard|privacyfix|"
+         r"keydepot|mykeyfinder|password", "Security & Privacy"),
+        (r"screenphoto|screenvideo|recordify|moviecut|mp3 cutter|tagman|"
+         r"converter4video|videostudio|paintshop|aftershot", "Photo, Video & Audio"),
+        (r"photosort|file organizer|findmyfiles|syncmanager|easy backup|"
+         r"data2pocket|everdoc|undeleter", "Backup & File Management"),
+        (r"registry cleaner|checkdrive|file fusion|foldervisualizer|jetdrive|"
+         r"pc fresh|ssd fresh|startupstar|washandgo|cleverprint", "PC Tune-Up & Repair"),
+        (r"coreldraw|painter|happycard", "Design & Creative"),
+        (r"pdf|wordperfect|office", "Office & PDF"),
+        (r"easy ai|\bai\b", "Office & PDF"),
+    ],
     "electronics": [
         (r"switchbot|smart (home|plug|lock|bulb|humidifier)|hub mini|plug mini|meter|curtain|blind tilt|contact sensor|motion sensor|led strip", "Smart Home"),
         (r"watch|band|tracker|wearable", "Wearables"),
