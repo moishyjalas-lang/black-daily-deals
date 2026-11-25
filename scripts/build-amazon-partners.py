@@ -112,7 +112,20 @@ def main():
                 "campaign_rate": c["rate"],
                 "campaign_ends": c["ends"],
             })
+    # Interleave brands rather than sorting by them. Sorted by brand, a
+    # department page is 40 identical Dream Pairs wordmarks in a row and looks
+    # like a glitch; round-robin puts a different brand in every adjacent tile.
     out.sort(key=lambda p: (p["brand"], p["title"]))
+    buckets = {}
+    for p in out:
+        buckets.setdefault(p["brand"], []).append(p)
+    order = sorted(buckets, key=lambda b: (-len(buckets[b]), b))
+    mixed = []
+    while any(buckets[b] for b in order):
+        for b in order:
+            if buckets[b]:
+                mixed.append(buckets[b].pop(0))
+    out = mixed
     OUT.write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n",
                    encoding="utf-8")
 
