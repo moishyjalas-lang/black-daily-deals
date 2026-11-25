@@ -63,6 +63,15 @@ STORES = [
     # "Health & Beauty" for nearly every row, which CATMAP would file under
     # beauty, so health is forced - it is a brace shop, not a cosmetics one.
     ("BraceAbility",         "5725175",    140,  "health"),
+    # Approved 24 Nov. 434 products of herbal supplements, vitamins, bulk
+    # herbs and natural beauty. CJ files most of it under Health & Beauty,
+    # which CATMAP would send to beauty, so health is forced - as with
+    # BraceAbility, this is a supplements shop, not a cosmetics one.
+    ("Botanic Choice",       "1723937",    140,  "health"),
+    # Approved 24 Nov. A German software house, so the same trap as Corel:
+    # the feed ships German editions beside the English ones and
+    # english_only() drops them. 98 rows in total, so the cap is the feed.
+    ("Abelssoft Int",        "6260179",     98,  "computers"),
     # Abracadabra NYC (7889430) is joined and has 28,974 products, but the
     # feed is a costume shop and a large share of it is lingerie and
     # "sexy" costumes - bra tops, see-through vests, leg garters. Left out
