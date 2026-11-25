@@ -743,7 +743,8 @@ window.EBF_CATALOG = {
     "Fitness & Recovery",
     "Personal Care Devices",
     "Mobility & Support",
-    "Vitamins & Supplements"
+    "Vitamins & Supplements",
+    "Aromatherapy & Body Oils"
    ],
    "subImg": {
     "Fitness & Recovery": "assets/categories/sub/health--fitness-and-recovery.jpg",

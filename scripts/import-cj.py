@@ -410,6 +410,19 @@ TITLE_SUBS = {
         # bibs, heated vests and pelvic support belts name no body part and
         # are not braces; without this they were the only unsorted rows.
         (r"\bbib\b|drool|clothing protector|heated vest|pelvic|prolapse", "Daily Living Aids"),
+        # Botanic Choice sells a whole aromatherapy and body-oil range that
+        # named no body part and no supplement word, so 22 of them came
+        # through with no subcategory at all and sat in the department
+        # ungrouped. Tested before the supplement catch-all below, because
+        # "Organic Rosemary Oil" and "Super Fish Oil" both end in "oil".
+        (r"aromatherapy|essential oil|body oil|floral oil|carrier|shea butter|"
+         r"aloe vera|glycerine|jojoba|squalane|coconut oil|almond|callus|"
+         r"moisturizing oil|rosemary oil|hair formula|hair oil", "Aromatherapy & Body Oils"),
+        # and the supplements the keyword list missed: a bottle of softgels
+        # or gummies rarely says "supplement" anywhere in its title.
+        (r"softgel|tablets?\b|gummy|gummies|\bcaps?\b|fish oil|cod liver|"
+         r"psyllium|oat fiber|\d+\s*mg\b|\bextract\b|\bct\b",
+         "Vitamins & Supplements"),
     ],
     "beauty": [
         # Fragrance is tested first: these stores are fragrance
