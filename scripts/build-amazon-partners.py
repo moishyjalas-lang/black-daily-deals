@@ -25,10 +25,62 @@ site's existing Sponsored label applies.
 """
 import json
 import pathlib
+import re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "data" / "amazon-campaigns.json"
 OUT = ROOT / "data" / "amazon-partners.json"
+
+
+# --- per-product subcategory routing ---------------------------------------
+# A campaign carries one default subcategory, but a brand's catalogue spans
+# several: Clinique sells both moisturiser and perfume, Dream Pairs sells both
+# knee-high boots and ballet flats. Route on the product title, fall back to
+# the campaign default. Keep every result inside the subcategory list the
+# department already defines in js/catalog.js -- never invent a new one.
+BEAUTY_RULES = [
+    (r"perfume|cologne|eau de (parfum|toilette)|fragrance spray|body spritz", "Fragrance"),
+    (r"shampoo|conditioner|hair (oil|mask|pomade|styling|spray|cream|creme)|"
+     r"sea salt spray|styling (gel|clay|creme|cream)|hair dryer|dryer|"
+     r"scalp|texture clay|hi-hold|sumo|detangler|hair", "Hair Care"),
+    (r"brush|applicator|trimmer|shaver|razor|shaving|pre-electric|tote bag|cosmetic bag",
+     "Grooming & Beauty Tools"),
+    (r"body (lotion|cream|creme|wash|butter|oil|scrub|souffle|smoother)|"
+     r"hand (cream|creme|balm)|bath care|shower (gel|oil)|lip balm|lip sugar scrub|"
+     r"foaming gel for|bagno", "Bath & Body"),
+    (r"lipstick|lip gloss|lipgloss|lip oil|lip pencil|lip colour|lip liner|"
+     r"mascara|eyeliner|eyeshadow|eye shadow|brow|concealer|foundation|"
+     r"blush|bronzer|contour|highlighter|primer|setting spray|kajal|"
+     r"tinted moisturizer|cc\+ cream|palette|colour balm|color balm|"
+     r"lip transformer|lip treatment|lip plumper|lip volume", "Makeup"),
+    (r"serum|moisturi[sz]er|cleanser|face wash|toner|sunscreen|spf|mask|"
+     r"peel|exfoliat|micellar|face (cream|oil|lotion|mist|spray)|"
+     r"hydrator|balm|mud|detox pad|night cream|eye cream", "Skincare"),
+]
+
+SHOE_RULES = [
+    (r"\bgirl|\bkid|little kid|toddler", "Kids'"),
+    (r"\bmen'?s\b|\bmens\b", "Men's"),
+    (r"boot", "Boots"),
+    (r"sandal|slide|flip ?flop", "Sandals"),
+    (r"sneaker|athletic|running|trainer", "Athletic"),
+    (r"women'?s|womens|ballet|flats|pumps|heels|mary jane|clog|mule|loafer|slipper",
+     "Women's"),
+]
+
+RULES_BY_DEPT = {"beauty": BEAUTY_RULES, "shoes": SHOE_RULES}
+
+
+def route_sub(dept, title, default):
+    """Pick the subcategory for one product; fall back to the campaign default."""
+    rules = RULES_BY_DEPT.get(dept)
+    if not rules:
+        return default
+    low = title.lower()
+    for pattern, sub in rules:
+        if re.search(pattern, low):
+            return sub
+    return default
 
 
 def main():
@@ -41,6 +93,7 @@ def main():
             if asin in seen:
                 continue
             seen.add(asin)
+            sub = route_sub(c["dept"], title, c["sub"])
             out.append({
                 "id": "amz-" + asin,
                 "title": title,
@@ -52,8 +105,8 @@ def main():
                 "original_price": None,
                 "discount": None,
                 "category": c["dept"],
-                "subcategory": c["sub"],
-                "type": c["sub"],
+                "subcategory": sub,
+                "type": sub,
                 "source": "amazon",
                 "sponsored": True,
                 "campaign_rate": c["rate"],

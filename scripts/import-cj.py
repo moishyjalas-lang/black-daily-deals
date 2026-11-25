@@ -719,6 +719,16 @@ def main():
             counts[o["category"]] = counts.get(o["category"], 0) + 1
     except Exception:
         pass
+    # Same for the accepted Amazon Creator Connections campaigns. They live in
+    # their own file because this script rewrites products.json wholesale, but
+    # they are real stock on real department pages, so the homepage must count
+    # them -- otherwise Shoes looks empty while 81 Amazon products sit on it.
+    try:
+        for a in json.loads(
+                (ROOT / "data" / "amazon-partners.json").read_text(encoding="utf-8")):
+            counts[a["category"]] = counts.get(a["category"], 0) + 1
+    except Exception:
+        pass
     (ROOT / "data" / "departments.json").write_text(
         json.dumps(counts, indent=1, sort_keys=True) + "\n", encoding="utf-8")
 
