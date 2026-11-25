@@ -118,10 +118,10 @@ Object.assign(window.EBF, {
   amazonCard(d) {
     const inWish = this.getWishlist().includes(d.id);
     const dept = (window.EBF_CATALOG && window.EBF_CATALOG.bySlug && (window.EBF_CATALOG.bySlug(d.category) || {}).name) || d.subcategory || '';
-    return `<div class="deal-card amz-card" data-id="${d.id}">
-  <a href="${d.affiliate_url}" target="_blank" rel="noopener noreferrer sponsored" class="card-img-wrap amz-tile">
-    <span class="amz-brand">${d.brand}</span>
-    ${dept ? `<span class="amz-dept">${dept}</span>` : ''}
+    return `<div class="deal-card ccx-card" data-id="${d.id}">
+  <a href="${d.affiliate_url}" target="_blank" rel="noopener noreferrer sponsored" class="card-img-wrap ccx-tile">
+    <span class="ccx-brand">${d.brand}</span>
+    ${dept ? `<span class="ccx-dept">${dept}</span>` : ''}
     <button class="wish-btn${inWish ? ' active' : ''}" onclick="EBF.toggleWishlist(this,'${d.id}')" aria-label="${inWish ? 'Remove from' : 'Add to'} wishlist">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="${inWish ? '#ff3b3b' : 'none'}" stroke="${inWish ? '#ff3b3b' : 'currentColor'}" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
     </button>
@@ -129,7 +129,7 @@ Object.assign(window.EBF, {
   <div class="card-body">
     <h3 class="card-title"><a href="${d.affiliate_url}" target="_blank" rel="noopener noreferrer sponsored">${d.title}</a></h3>
     <div class="card-store">${d.store}<span class="spon-tag" title="A brand pays us extra commission on this product">Sponsored</span></div>
-    <div class="amz-note">Price shown on Amazon</div>
+    <div class="ccx-note">Price shown on Amazon</div>
     <a href="${d.affiliate_url}" target="_blank" rel="noopener noreferrer sponsored" class="btn-view">See it on Amazon &rarr;</a>
   </div>
 </div>`;

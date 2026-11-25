@@ -393,27 +393,38 @@ body::before{
   text-transform:uppercase;color:var(--muted);vertical-align:middle;
 }
 
-/* ---- Amazon partner cards ----
-   Creator Connections products carry no photo and no price, because the
-   Associates IP Licence forbids storing an Amazon image and a price may
-   only come from the Creators API. Rather than leave an empty grey box,
-   the image slot carries the brand name set in the site's own type.
-   .amz-tile is also a .card-img-wrap, so it keeps the exact card height
-   the photo cards have and the grid rhythm never breaks. */
-.amz-tile{
+/* ---- Amazon partner cards (Creator Connections) ----
+   Products from accepted campaigns. They deliberately carry no photo and no
+   price: the Associates IP Licence (clause h) forbids storing or caching an
+   Amazon product image, and a price may only be shown when Amazon serves it
+   or it comes from the Creators API, which needs 10 qualifying sales in a
+   rolling 30 days.
+
+   So the image slot carries the brand name set in the site's own type rather
+   than an empty box. .ccx-tile is also a .card-img-wrap, so these keep the
+   exact 248px card height the photo cards have and the grid rhythm holds.
+
+   The ccx- prefix is deliberate: .amz-card, .amz-note and friends are already
+   taken by the older Amazon fallback in css/showroom-pages.css. The two-class
+   selector below is what beats that file's cream photo background without
+   reaching for !important. */
+.card-img-wrap.ccx-tile{
   display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:7px;text-align:center;padding:14px;
-  background:linear-gradient(145deg,#241c13,#171412 70%);
-  border-bottom:1px solid rgba(139,99,47,.35);
+  gap:6px;text-align:center;padding:14px;text-decoration:none;
+  background:linear-gradient(150deg,#2a2017,#17130f 72%);
+  border-bottom:1px solid rgba(213,160,71,.3);
 }
-.amz-brand{
+.ccx-tile .ccx-brand{
   font-family:'Playfair Display',Georgia,serif;
-  font-size:27px;line-height:1.12;font-weight:600;letter-spacing:.03em;
-  color:var(--gold2,#f4d18b);
+  font-size:27px;line-height:1.12;font-weight:600;letter-spacing:.02em;
+  color:var(--gold2,#f4d18b);text-decoration:none;border-bottom:0;
 }
-.amz-dept{
-  font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;
-  color:var(--muted);
+.ccx-tile .ccx-dept{
+  font-size:11px;letter-spacing:.11em;text-transform:uppercase;
+  color:#9b8f7e;text-decoration:none;
 }
-.amz-note{font-size:12px;color:var(--muted);margin:2px 0 9px;}
-@media(max-width:700px){.amz-brand{font-size:22px;}}
+.ccx-card .ccx-note{
+  font-size:12px;color:#9b8f7e;margin:0 0 11px;
+  border:0;padding:0;background:none;backdrop-filter:none;
+}
+@media(max-width:700px){.ccx-tile .ccx-brand{font-size:22px;}}
