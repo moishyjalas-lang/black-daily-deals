@@ -379,3 +379,16 @@ body::before{
   .ebf-today-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:11px;}
   .ebf-today-head h2{font-size:20px;}
 }
+
+/* Sponsored label. Shown only on products from a paid brand campaign
+   (product.sponsored === true), never on ordinary affiliate products.
+   Amazon's Creator Connections terms require a clear sponsorship
+   disclosure - "Sponsored", "Advertisement" or "Ad" - on the content
+   carrying the link. Deliberately plain: this is a disclosure, not a
+   sales badge, and it must not read like "Hot Deal". */
+.spon-tag{
+  display:inline-block;margin-left:7px;padding:1px 6px;
+  border:1px solid rgba(255,255,255,.28);border-radius:4px;
+  font-size:10px;font-weight:600;letter-spacing:.04em;
+  text-transform:uppercase;color:var(--muted);vertical-align:middle;
+}

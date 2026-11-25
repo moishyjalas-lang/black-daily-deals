@@ -136,7 +136,7 @@ Object.assign(window.EBF, {
   <div class="card-body">
     <h3 class="card-title"><a href="${d.affiliate_url}" target="_blank" rel="noopener noreferrer sponsored">${d.title}</a></h3>
     ${d.rating ? `<div class="card-rating">${this.renderStars(d.rating)} <span class="rating-num">${d.rating}</span>${d.reviews ? ` <span class="rating-count">(${d.reviews.toLocaleString()})</span>` : ''}</div>` : ''}
-    <div class="card-store">${d.store}${tag}</div>
+    <div class="card-store">${d.store}${d.sponsored ? '<span class="spon-tag" title="A brand pays us extra commission on this product">Sponsored</span>' : ''}${tag}</div>
     <div class="card-price">
       <span class="price-now">${d.price_from ? '<small>From </small>' : ''}${this.fmt(d.price)}</span>
       ${hasWas ? `<span class="price-was">${this.fmt(d.original_price)}</span>` : ''}
