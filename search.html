@@ -786,14 +786,31 @@ function renderSubNav(){
   const subs=c.subs.filter(s=>n[s]);
   if(!subs.length){ el.innerHTML=''; tl.innerHTML=''; return; }
   const img=c.subImg||{};
+  /* Only 12 of the 41 subcategories holding products have a hand-made tile
+     in catalog.js, so the rest rendered as a bare label over an empty box.
+     categories.html already solved this with coverOf(): fall back to a real
+     product photo. Same idea here - the biggest discount in that group that
+     actually has a picture. These are the merchant's own feed images, the
+     same ones already on every product card, so nothing is shown that we
+     are not licensed to show. Amazon rows carry no image by design, so they
+     can never become a tile. */
+  const cover={}, ctype={};
+  base.forEach(x=>{
+    if(!x.image) return;
+    const d=x.discount||0;
+    if(x.subcategory && (!cover[x.subcategory] || d>cover[x.subcategory].d)) cover[x.subcategory]={d:d,src:x.image};
+    if(x.type && (!ctype[x.type] || d>ctype[x.type].d)) ctype[x.type]={d:d,src:x.image};
+  });
+  const subPic=s=>img[s]||(cover[s]||{}).src||'';
+  const typePic=t=>t.img||(ctype[t.name]||{}).src||'';
   el.innerHTML=`<button class="ptile${activeSub?'':' active'}" onclick="pickSub('')">${tileImg(c.img)}<span class="pl">All ${esc(c.name)}</span></button>`+
-    subs.map(s=>`<button class="ptile${activeSub===s?' active':''}" onclick="pickSub(${jsq(s)})">${tileImg(img[s])}<span class="pl">${esc(s)}</span></button>`).join('');
+    subs.map(s=>`<button class="ptile${activeSub===s?' active':''}" onclick="pickSub(${jsq(s)})">${tileImg(subPic(s))}<span class="pl">${esc(s)}</span></button>`).join('');
   const types=(c.types||{})[activeSub]||[];
   const inSub=base.filter(x=>x.subcategory===activeSub); const tn={}; inSub.forEach(x=>{ if(x.type) tn[x.type]=(tn[x.type]||0)+1; });
   const shown=types.filter(t=>tn[t.name]);
   if(!activeSub || shown.length<2 && !activeType){ tl.innerHTML=''; return; }
-  tl.innerHTML=`<button class="ptile${activeType?'':' active'}" onclick="pickType('')">${tileImg(img[activeSub])}<span class="pl">All ${esc(activeSub)}</span></button>`+
-    shown.map(t=>`<button class="ptile${activeType===t.name?' active':''}" onclick="pickType(${jsq(t.name)})">${tileImg(t.img)}<span class="pl">${esc(t.name)}</span></button>`).join('');
+  tl.innerHTML=`<button class="ptile${activeType?'':' active'}" onclick="pickType('')">${tileImg(subPic(activeSub))}<span class="pl">All ${esc(activeSub)}</span></button>`+
+    shown.map(t=>`<button class="ptile${activeType===t.name?' active':''}" onclick="pickType(${jsq(t.name)})">${tileImg(typePic(t))}<span class="pl">${esc(t.name)}</span></button>`).join('');
 }
 /* deal-level tabs: Doorbuster / Hot Deal / Price Drop / Everyday Price */
 function renderLevelTabs(){
