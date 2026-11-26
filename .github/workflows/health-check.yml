@@ -1,0 +1,57 @@
+# Watches the LIVE site once a day, so a fault cannot sit there for a week.
+#
+# Written after three faults did exactly that: every Amazon link carrying a
+# tracking ID that was not on the Associates account (zero clicks counted for
+# a week), every unknown URL answering 200 with the homepage (Google crawled an
+# imaginary mirror of the site), and our internal strategy files being readable
+# by anyone at /claude/affiliate-targets.md.
+#
+# None of those were visible in a browser. All three are obvious to a script.
+#
+# When this job fails, GitHub emails the repository owner. A failure means the
+# live site has a problem - read the log, it names the fault.
+name: Daily self-check
+
+on:
+  schedule:
+    # 11:23 UTC daily. Off the hour, because every scheduled job in the world
+    # fires at :00 and GitHub queues them.
+    - cron: "23 11 * * *"
+  workflow_dispatch:        # run it by hand from the Actions tab any time
+  push:
+    # also on anything that could change what the site serves
+    paths:
+      - "_redirects"
+      - "_headers"
+      - "404.html"
+      - "data/config.json"
+      - "js/shared.js"
+      - "js/supabase-config.js"
+      - "scripts/health-check.py"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: health-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Wait for the deploy to land
+        # On a push this runs immediately, but Cloudflare Pages takes a minute
+        # or so to publish. Checking the live site before then would test the
+        # previous version and fail for no reason.
+        if: github.event_name == 'push'
+        run: sleep 120
+
+      - name: Check the live site
+        run: python3 scripts/health-check.py

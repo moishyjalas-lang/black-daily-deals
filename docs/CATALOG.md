@@ -6,7 +6,7 @@ Updated 2026-11-18. The site now uses MJ's 60 category pictures as its category 
 - `js/catalog.js`: the one list of 14 departments. Each has `subs` (its categories), `subImg` (a picture per category) and `types` (product types per category, each with a picture). `categories.html` and `search.html` both read it, so they always agree.
 - `assets/categories/dept/<slug>.jpg`, `sub/<dept>--<category>.jpg`, `type/<category>--<type>.jpg`: the 334 pictures cut from MJ's 60 images. Real pictures only, lazy-loaded.
 - `data/products.json`: real products with direct store links. Each product has `category` (department slug), `subcategory` (category name) and, where it fits, `type` (product type name). `discount` and `original_price` are null when the store shows no was price.
-- `data/deals.json`: the hand-picked deals, moved into the new tree. Amazon links keep `tag=blackdailydeals-20`.
+- `data/deals.json`: the hand-picked deals, moved into the new tree. Amazon links keep `tag=everydaybla07-20`.
 - The same products are in the Google Sheet "Black Daily Deals — product catalog" in MJ's Drive, one tab per department.
 
 ## Old categories

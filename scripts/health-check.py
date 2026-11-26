@@ -71,14 +71,33 @@ def warn(name: str, detail: str) -> None:
     print(f"  warn  {name}  {detail}")
 
 
-def fetch(path: str, cache_bust: bool = True) -> tuple[int, str]:
-    """Return (status, body). A 404 is a real answer here, not an error."""
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Report the redirect instead of following it.
+
+    urlopen follows redirects by default, which made the first version of check
+    [9] chase a 301 all the way to the homepage and then report HTTP 200 -- it
+    announced seven files were public when curl showed all seven correctly
+    blocked. When the question is "what does this URL answer", the answer is
+    the 301 itself.
+    """
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+_opener_follow = urllib.request.build_opener()
+_opener_keep = urllib.request.build_opener(_NoRedirect)
+
+
+def fetch(path: str, cache_bust: bool = True, follow: bool = True) -> tuple[int, str]:
+    """Return (status, body). A 404 or a 301 is a real answer here, not an error."""
     url = path if path.startswith("http") else SITE + path
     if cache_bust:
         url += ("&" if "?" in url else "?") + "hc=1"
     req = urllib.request.Request(url, headers={"User-Agent": "EBF-health-check"})
+    opener = _opener_follow if follow else _opener_keep
     try:
-        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+        with opener.open(req, timeout=TIMEOUT) as r:
             return r.status, r.read().decode("utf-8", "replace")
     except urllib.error.HTTPError as e:
         return e.code, e.read().decode("utf-8", "replace")
@@ -285,6 +304,77 @@ def check_data_files() -> None:
               "parsed but empty")
 
 
+# -------------------------------------------- 8. the database's own Amazon tags
+def check_db_tags() -> None:
+    """The site renders the `deals` table live, so its tags matter as much as
+    the JSON files'.
+
+    On 26 Nov nine rows in that table still carried tag=blackdailydeals-20, the
+    tracking ID from the project's first name. Seven were featured and four were
+    deal-of-the-day, so they sat in the most prominent slots on the site paying
+    an account nobody was watching. The JSON files were all clean, which is why
+    checking only those was not enough.
+
+    Read through the public REST endpoint with the publishable key, which is
+    public by design and already shipped in every visitor's browser.
+    """
+    print("\n[8] Amazon tags inside the deals table")
+    cfg_js = (ROOT / "js" / "supabase-config.js").read_text(errors="ignore")
+    url = re.search(r'url:\s*"([^"]+)"', cfg_js)
+    key = re.search(r'publishableKey:\s*"([^"]+)"', cfg_js)
+    if not check("supabase-config.js has url and publishable key", bool(url and key)):
+        return
+    expected = json.loads((ROOT / "data" / "config.json").read_text())["site"]["affiliate_tag"]
+    endpoint = f"{url.group(1)}/rest/v1/deals?select=ext_id,affiliate_url"
+    req = urllib.request.Request(endpoint, headers={
+        "apikey": key.group(1),
+        "Authorization": f"Bearer {key.group(1)}",
+        "User-Agent": "EBF-health-check",
+    })
+    try:
+        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+            rows = json.loads(r.read().decode())
+    except Exception as e:                                    # noqa: BLE001
+        check("deals table readable", False, f"{type(e).__name__}: {e}")
+        return
+    check("deals table readable", True)
+    print(f"        {len(rows)} rows")
+    pat = re.compile(r"tag=([A-Za-z0-9_-]+-\d{2})\b")
+    wrong = []
+    for row in rows:
+        for tag in set(pat.findall(row.get("affiliate_url") or "")):
+            if tag != expected:
+                wrong.append(f"{row.get('ext_id')} -> {tag}")
+    check(f"every deals row uses only {expected}", not wrong,
+          "; ".join(wrong[:6]) + (f" (+{len(wrong)-6} more)" if len(wrong) > 6 else ""))
+
+
+# ------------------------------------------- 9. internal files stay off the web
+def check_internal_files_blocked() -> None:
+    """Pages serves the repo root, so a new internal folder is public the moment
+    it is committed. On 26 Nov /claude/affiliate-targets.md -- our brand target
+    list and CJ application queue -- was answering 200 to anyone.
+    """
+    print("\n[9] Internal files must not be served publicly")
+    for path in ("/claude/affiliate-targets.md",
+                 "/claude/cj-apply-queue.json",
+                 "/docs/BUILD-PLAN.md",
+                 "/supabase/seed.sql",
+                 "/supabase/functions/alerts-sweep/index.ts",
+                 "/scripts/import-cj.py",
+                 "/.github/workflows/refresh-products.yml"):
+        status, _ = fetch(path, cache_bust=False, follow=False)
+        check(f"not public: {path}", status != 200,
+              "answering 200 - this file is on the public web")
+
+    # and the things that are public on purpose must stay up
+    for path in ("/api/v1/deals.json", "/feeds/deals.xml", "/showroom/booklet",
+                 "/llms.txt", "/robots.txt"):
+        status, _ = fetch(path, cache_bust=False, follow=False)
+        check(f"still public: {path}", status in (200, 301, 308),
+              f"got HTTP {status}")
+
+
 def main() -> int:
     print("=" * 66)
     print("EBF Daily Deals - daily self-check")
@@ -292,7 +382,7 @@ def main() -> int:
     print("=" * 66)
     for fn in (check_amazon_tag, check_unknown_urls_404, check_real_pages,
                check_canonicals, check_affiliate_rel, check_no_secrets,
-               check_data_files):
+               check_data_files, check_db_tags, check_internal_files_blocked):
         try:
             fn()
         except Exception as e:                                # noqa: BLE001
