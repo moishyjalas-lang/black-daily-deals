@@ -1099,6 +1099,12 @@ document.addEventListener('DOMContentLoaded',function(){try{document.querySelect
     .catch(function(){ return []; })
     .then(function(all){
       if(!all || !all.length) return;
+      // This strip sits on the homepage, so it takes the shop-window view of
+      // the catalogue rather than the whole of it. See frontPageSafe() in
+      // supabase-client.js for what that leaves out, and why.
+      if(window.EBF && typeof window.EBF.frontPageSafe === 'function'){
+        all = window.EBF.frontPageSafe(all);
+      }
 
       var discounted = all.filter(function(p){ return p.discount && p.discount >= 15; })
                           .sort(function(a,b){ return b.discount - a.discount; });
