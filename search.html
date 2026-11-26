@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="js/shared.js?v=20261126m" defer></script>
+<script src="js/shared.js?v=20261126n" defer></script>
 <style>
 :root{
   --bg:#0c0b0a;--surface:#141210;--panel:#171614;--card:#1a1613;--card-top:#241c13;
@@ -279,11 +279,11 @@ nav{position:sticky;top:0;z-index:100;background:linear-gradient(180deg,rgba(21,
 }
 @media(max-width:560px){.deals-grid{grid-template-columns:1fr;}.nav-search{display:none;}.toolbar,.results-hero-inner,.search-page{padding-left:16px;padding-right:16px;}}
 </style>
-<link rel="stylesheet" href="css/stage.css?v=20261126m">
-<link rel="stylesheet" href="css/showroom-pages.css?v=20261126m">
-<script src="js/hallway.js?v=20261126m" defer></script>
-<script src="js/supabase-config.js?v=20261126m"></script>
-<script src="js/supabase-client.js?v=20261126m"></script>
+<link rel="stylesheet" href="css/stage.css?v=20261126n">
+<link rel="stylesheet" href="css/showroom-pages.css?v=20261126n">
+<script src="js/hallway.js?v=20261126n" defer></script>
+<script src="js/supabase-config.js?v=20261126n"></script>
+<script src="js/supabase-client.js?v=20261126n"></script>
 </head>
 <body>
 
@@ -451,7 +451,7 @@ nav{position:sticky;top:0;z-index:100;background:linear-gradient(180deg,rgba(21,
   </div>
 </div>
 
-<script src="js/catalog.js?v=20261126m"></script>
+<script src="js/catalog.js?v=20261126n"></script>
 <script>
 /* ===== State ===== */
 let ALL_DEALS = [];
@@ -674,6 +674,26 @@ function renderDeals(){
   const deals=getFiltered();
   const grid=document.getElementById('deals-grid');
   const title=document.getElementById('results-title');
+  /* The curated eBay listings, as a band. Used both when a department has no
+     partner stock at all and, below the products, when it has a little --
+     Appliances had two products and twelve eBay listings, and showing only
+     the two was the thin-looking page we were trying to fix. */
+  const ebayBand = (cats) => {
+    const items = EBAY_PICKS.filter(
+      p => p && p.url && p.img && cats.includes(p.category));
+    if (!items.length) return '';
+    return `<div class="eby-head">Live on eBay right now</div>` +
+      items.map(p => `
+        <a class="eby-card" href="${p.url}" target="_blank" rel="sponsored nofollow noopener">
+          <div class="eby-pic"><img src="${esc(p.img)}" alt="${esc(p.title)}" loading="lazy" onerror="this.closest('.eby-card').remove()"></div>
+          <div class="eby-body">
+            <div class="eby-title">${esc(p.title)}</div>
+            <div class="eby-price">${esc(p.price || '')}</div>
+            <div class="eby-meta">on eBay${p.checked ? ` &middot; price checked ${esc(p.checked)}` : ''}</div>
+          </div>
+        </a>`).join('');
+  };
+
   /* The heading used to count partner-store products only, so a department
      carried entirely by curated eBay listings announced itself as
      "0 products" directly above a page full of them. */
@@ -777,6 +797,13 @@ function renderDeals(){
     if(grouped && lv.key!==last){ head=`<div class="lvl-head ${lv.key}"><h2>${lv.label}</h2><span>${lv.range}</span></div>`; last=lv.key; }
     return head+EBF.dealCard(d);
   }).join('');
+  /* Only on the last page, and only for a plain single-department view, so the
+     band sits at the end of the department rather than repeating on every page
+     or cutting across a search. */
+  if (activeCats.size === 1 && !searchQuery.trim() && !activeSub && !activeType
+      && currentPage === Math.max(1, Math.ceil(deals.length / PER_PAGE))) {
+    grid.innerHTML += ebayBand([...activeCats]);
+  }
   renderPagination(deals.length);
 }
 
@@ -879,6 +906,6 @@ window.addEventListener('DOMContentLoaded',()=>{
   loadDeals();
 });
 </script>
-<script src="js/cookie-consent.js?v=20261126m"></script>
+<script src="js/cookie-consent.js?v=20261126n"></script>
 </body>
 </html>
