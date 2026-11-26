@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="js/shared.js?v=20261126q" defer></script>
+<script src="js/shared.js?v=20261126r" defer></script>
 <style>
 :root{
   --bg:#0c0b0a;--surface:#141210;--panel:#171614;--card:#1a1613;--card-top:#241c13;
@@ -279,11 +279,11 @@ nav{position:sticky;top:0;z-index:100;background:linear-gradient(180deg,rgba(21,
 }
 @media(max-width:560px){.deals-grid{grid-template-columns:1fr;}.nav-search{display:none;}.toolbar,.results-hero-inner,.search-page{padding-left:16px;padding-right:16px;}}
 </style>
-<link rel="stylesheet" href="css/stage.css?v=20261126q">
-<link rel="stylesheet" href="css/showroom-pages.css?v=20261126q">
-<script src="js/hallway.js?v=20261126q" defer></script>
-<script src="js/supabase-config.js?v=20261126q"></script>
-<script src="js/supabase-client.js?v=20261126q"></script>
+<link rel="stylesheet" href="css/stage.css?v=20261126r">
+<link rel="stylesheet" href="css/showroom-pages.css?v=20261126r">
+<script src="js/hallway.js?v=20261126r" defer></script>
+<script src="js/supabase-config.js?v=20261126r"></script>
+<script src="js/supabase-client.js?v=20261126r"></script>
 </head>
 <body>
 
@@ -451,7 +451,7 @@ nav{position:sticky;top:0;z-index:100;background:linear-gradient(180deg,rgba(21,
   </div>
 </div>
 
-<script src="js/catalog.js?v=20261126q"></script>
+<script src="js/catalog.js?v=20261126r"></script>
 <script>
 /* ===== State ===== */
 let ALL_DEALS = [];
@@ -889,6 +889,42 @@ function goPage(p){
 }
 
 /* ===== Init ===== */
+// Google is asked, via sitemap.xml, to crawl /search?cat=<slug> for each of the
+// ten departments. Every one of those served this file, which hardcoded the
+// canonical, title and description of the bare /search page -- so each
+// department told Google "I am a duplicate of /search", and Google did as it
+// was told and dropped all ten. This gives each one its own identity.
+function seoHead(){
+  const label = s => (CATS.find(([slug]) => slug === s) || [,''])[1] || s;
+  const base = 'https://blackfridaydealseveryday.com/search';
+  const cats = [...activeCats];
+  const p = new URLSearchParams();
+  if(cats.length) p.set('cat', cats.join(','));
+  if(activeSub) p.set('sub', activeSub);
+  if(activeType) p.set('type', activeType);
+  const qs = p.toString();
+  const canon = document.querySelector('link[rel="canonical"]');
+  if(canon) canon.href = qs ? base + '?' + qs : base;
+
+  // A free-text search is an endless space of URLs and not a page worth
+  // indexing. A department is. Only ?q= is held back, never the bare page.
+  let robots = document.querySelector('meta[name="robots"]');
+  if(searchQuery){
+    if(!robots){ robots = document.createElement('meta'); robots.name = 'robots'; document.head.appendChild(robots); }
+    robots.content = 'noindex,follow';
+    return;
+  }
+  if(robots) robots.remove();
+  if(!cats.length) return;
+
+  const name = activeType || activeSub || cats.map(label).join(' & ');
+  document.title = name + ' deals and price drops \u2013 Everyday Black Friday';
+  const desc = document.querySelector('meta[name="description"]');
+  if(desc) desc.content = name + ' deals updated every day \u2014 real prices, '
+    + 'genuine discounts and price-drop alerts on ' + name.toLowerCase()
+    + ' at Everyday Black Friday.';
+}
+
 window.addEventListener('DOMContentLoaded',()=>{
   buildCats(); buildRatings();
   const params=new URLSearchParams(window.location.search);
@@ -902,10 +938,11 @@ window.addEventListener('DOMContentLoaded',()=>{
   // The retailer dropdown is not built until the deals load, so it is
   // held here and applied in buildRetailers().
   pendingStore = params.get('store') || '';
+  seoHead();
   if(typeof EBF!=='undefined') EBF.init();
   loadDeals();
 });
 </script>
-<script src="js/cookie-consent.js?v=20261126q"></script>
+<script src="js/cookie-consent.js?v=20261126r"></script>
 </body>
 </html>
