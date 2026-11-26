@@ -69,6 +69,30 @@
    *
    * loadDeals() is left exactly as it was so the admin page keeps working.
    */
+  /* Products that stay on the site but never appear on the homepage.
+   *
+   * This is NOT a content block -- for that, see BLOCK and UNFIT in
+   * scripts/import-cj.py, which drop a product from the site entirely.
+   * These products are perfectly fine on their department page, where a
+   * shopper arrives already looking for that kind of thing. The homepage is
+   * different: it is the first thing an affiliate manager sees when they
+   * screen us for their programme, and a brand name that merely *reads*
+   * badly at a glance can cost an approval. Judged on how it scans, not on
+   * what it is.
+   *
+   * FCUK is French Connection UK, an ordinary fragrance brand. MJ's call,
+   * 26 Nov: keep selling it, keep it out of the shop window.
+   */
+  var FRONT_PAGE_HIDE = [/\bfcuk\b/i];
+
+  window.EBF.frontPageSafe = function (rows) {
+    if (!Array.isArray(rows)) return [];
+    return rows.filter(function (d) {
+      var hay = ((d && d.title) || '') + ' ' + ((d && d.brand) || '');
+      return !FRONT_PAGE_HIDE.some(function (re) { return re.test(hay); });
+    });
+  };
+
   var _catalog = null;
   window.EBF.loadCatalog = async function () {
     if (_catalog) return _catalog;
@@ -92,11 +116,17 @@
     }
   };
 
+  /* The homepage's view of the catalogue: everything loadCatalog returns,
+   * minus anything that should not be in the shop window. */
+  window.EBF.loadFrontCatalog = async function () {
+    return window.EBF.frontPageSafe(await window.EBF.loadCatalog());
+  };
+
   /* Only the products carrying a genuine was-price from the merchant.
    * Anything that claims a saving on the page has to come through here, so a
    * discount figure can never be invented from a product that has none. */
   window.EBF.loadMarkdowns = async function () {
-    var all = await window.EBF.loadCatalog();
+    var all = await window.EBF.loadFrontCatalog();
     return all.filter(function (d) {
       var o = Number(d.original_price), p = Number(d.price);
       return isFinite(o) && o > p && (o - p) >= 1 &&
