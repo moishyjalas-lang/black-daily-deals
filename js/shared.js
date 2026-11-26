@@ -30,6 +30,111 @@ Object.assign(window.EBF, {
   getWishlist() { try { return JSON.parse(localStorage.getItem('bdd_wishlist') || '[]'); } catch { return []; } },
   setWishlist(w) { localStorage.setItem('bdd_wishlist', JSON.stringify(w)); },
 
+  /* ---- Watchers (price alerts) ------------------------------------
+     These are the one thing Everyday Plus actually sells, so they have to
+     outlive the browser they were created in.
+
+     Until 26 Nov they did not. getAlerts()/setAlerts() below write to
+     localStorage and nothing else, so a watcher died when someone cleared
+     their browser or opened the site on their phone, and no server ever
+     knew it existed -- which is also why no alert could be sent.
+
+     The watchers table has been there the whole time. These four methods
+     are the wire that was missing.
+
+     localStorage stays, for two reasons: it still serves a signed-out
+     visitor, and it is what the page renders from, so the UI never waits on
+     the network. The server copy is the one that counts.
+  ------------------------------------------------------------------- */
+
+  // One place for an authenticated REST call, so the 401-then-refresh dance
+  // is not copied into four methods.
+  async _sbRest(path, opts, retry) {
+    const url = this._sbUrl(), key = this._sbKey(), sess = this.getSession();
+    if (!url || !key || !sess || !sess.access_token) return null;
+    const o = Object.assign({}, opts || {});
+    o.headers = Object.assign({
+      apikey: key,
+      Authorization: 'Bearer ' + sess.access_token,
+      'Content-Type': 'application/json'
+    }, o.headers || {});
+    try {
+      const r = await fetch(url + '/rest/v1/' + path, o);
+      if (r.status === 401 && !retry && sess.refresh_token) {
+        if (await this.refreshSb()) return this._sbRest(path, opts, true);
+        return null;
+      }
+      if (!r.ok) return null;
+      const txt = await r.text();
+      return txt ? JSON.parse(txt) : [];
+    } catch (e) { return null; }
+  },
+
+  // Server watchers for the signed-in user, newest first. Returns null -- not
+  // [] -- when there is no usable session, so the caller can tell "signed out"
+  // apart from "signed in with no watchers".
+  async listWatchers() {
+    const u = this.getUser();
+    if (!u || !u.id) return null;
+    return await this._sbRest(
+      'watchers?select=*&user_id=eq.' + u.id + '&order=created_at.desc', { method: 'GET' });
+  },
+
+  async addWatcher(w) {
+    const u = this.getUser();
+    if (!u || !u.id) return null;
+    const row = {
+      user_id: u.id,
+      keyword: String(w.keyword || '').trim(),
+      category: w.category || null,
+      subcategory: w.subcategory || null,
+      frequency: ['instant', 'daily', 'weekly'].indexOf(w.frequency) > -1 ? w.frequency : 'instant',
+      active: true
+    };
+    if (w.max_price != null && w.max_price !== '' && isFinite(Number(w.max_price))) {
+      row.max_price = Number(w.max_price);
+    }
+    // Prefer=return a row back so the caller gets the real database id.
+    return await this._sbRest('watchers', {
+      method: 'POST',
+      headers: { Prefer: 'return=representation' },
+      body: JSON.stringify(row)
+    });
+  },
+
+  async removeWatcher(id) {
+    const u = this.getUser();
+    if (!u || !u.id || id == null) return null;
+    return await this._sbRest(
+      'watchers?id=eq.' + encodeURIComponent(id) + '&user_id=eq.' + u.id, { method: 'DELETE' });
+  },
+
+  /* Carry anything stranded in this browser up to the account, once.
+     Someone who set a watcher before today still has it only in localStorage;
+     the first time they are signed in it should become real rather than
+     quietly disappear. A unique index on (user_id, lower(keyword)) means a
+     repeat is rejected by the database, so running this twice is harmless. */
+  async syncWatchersUp() {
+    const u = this.getUser();
+    if (!u || !u.id) return 0;
+    const local = this.getAlerts();
+    if (!local.length) return 0;
+    const server = await this.listWatchers();
+    if (server === null) return 0;
+    const have = {};
+    server.forEach(function (s) { have[String(s.keyword || '').toLowerCase()] = true; });
+    let moved = 0;
+    for (const a of local) {
+      const k = String(a.keyword || '').trim();
+      if (!k || have[k.toLowerCase()]) continue;
+      const res = await this.addWatcher({
+        keyword: k, category: a.category, subcategory: a.subcategory, frequency: a.frequency
+      });
+      if (res) moved++;
+    }
+    return moved;
+  },
+
   /* ---- Alert limit check ---- */
   canCreateAlert() {
     if (this.isPro()) return true;
