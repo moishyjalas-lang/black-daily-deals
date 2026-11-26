@@ -889,6 +889,50 @@ if (document.readyState === 'loading') {
 document.addEventListener('DOMContentLoaded',function(){try{document.querySelectorAll('.js-year').forEach(function(e){e.textContent=new Date().getFullYear();});}catch(_){}} );
 
 /* ══════════════════════════════════════════════════════════════
+   FOLLOW LINK — puts our X account in the footer of every page.
+
+   Done here rather than in each page's HTML because the footers
+   differ from page to page, and a link that only exists on two of
+   them is a link most visitors never see. Pages that already carry
+   the link in their own markup are skipped, so it never doubles up.
+   ══════════════════════════════════════════════════════════════ */
+(function () {
+  var X_URL = 'https://x.com/EBFDailyde';
+
+  function addFollowLink() {
+    try {
+      if (document.querySelector('a[href*="x.com/EBFDailyde"]')) return;  // already there
+      var bar = document.querySelector('.footer-bottom') ||
+                document.querySelector('footer');
+      if (!bar) return;
+
+      var a = document.createElement('a');
+      a.href = X_URL;
+      a.target = '_blank';
+      /* rel="me" is what says this profile is genuinely ours, which is
+         how a search engine ties the two together rather than treating
+         the account as a page we happen to mention. */
+      a.rel = 'me noopener';
+      a.className = 'ebf-follow-x';
+      a.setAttribute('aria-label', 'Follow Everyday Black Friday on X');
+      a.style.cssText = 'display:inline-flex;align-items:center;gap:6px;' +
+        'color:inherit;text-decoration:none;opacity:.85;';
+      a.innerHTML =
+        '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
+        '<path d="M18.9 2.3h3.3l-7.2 8.2 8.5 11.2h-6.6l-5.2-6.8-6 6.8H2.4l7.7-8.8L2 2.3h6.8l4.7 6.2zm-1.2 17.7h1.8L7.4 4.2H5.4z"/>' +
+        '</svg><span>Follow us on X</span>';
+      bar.appendChild(a);
+    } catch (_) { /* a missing footer must never break the page */ }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', addFollowLink);
+  } else {
+    addFollowLink();
+  }
+})();
+
+/* ══════════════════════════════════════════════════════════════
    MOBILE NAVIGATION — builds the phone menu on every page.
    Runs from the shared script so no page markup changes: it reads
    each page's own nav links (keeping that page's "active" state)
