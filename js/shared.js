@@ -859,6 +859,11 @@ Object.assign(window.EBF, {
     this.handleAuthRedirect().then(handled => { if (!handled && this.getSession()) this.loadSbUser(); });
     // load announcement
     this.loadAnnouncement();
+    /* Chrome can retire a push subscription on its own and hand the service
+       worker a replacement. Listen on every page, not just the alerts page,
+       or a shopper whose subscription rotated would go quiet without either
+       of us knowing. */
+    this.watchPushResubscribe();
     // the partner strip at the foot of every page
     this.partnersStrip();
     this.comingSoonLinks();

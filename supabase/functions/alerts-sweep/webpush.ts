@@ -93,7 +93,7 @@ export async function encryptPayload(
 
   // Fresh sender keypair for every message -- never reused.
   const asKeys = await crypto.subtle.generateKey(
-    { name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
+    { name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]) as CryptoKeyPair;
   const asPublic = new Uint8Array(
     await crypto.subtle.exportKey("raw", asKeys.publicKey));
 

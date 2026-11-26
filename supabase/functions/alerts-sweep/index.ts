@@ -16,11 +16,30 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY  = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const CATALOGUE    = Deno.env.get("CATALOGUE_URL") ??
   "https://blackfridaydealseveryday.com/data/products.json";
+/* The public key is public by design -- it ships in the site's JavaScript so a
+   browser can subscribe. The private key is NOT here and is not in the repo:
+   it lives encrypted in Supabase Vault and is fetched below with the service
+   role, through a function the site's own JavaScript has no permission to call. */
 const VAPID = {
   subject:    Deno.env.get("VAPID_SUBJECT") ?? "mailto:hello@blackfridaydealseveryday.com",
-  publicKey:  Deno.env.get("VAPID_PUBLIC_KEY")  ?? "",
+  publicKey:  Deno.env.get("VAPID_PUBLIC_KEY") ??
+    "BJlmOCBeBRPHQ7ta46G-Ep4sq8bA8kTxpAo6iuOK5lB7vXY2zzfkDRn-lE9XXbRmeQ7cwK5UhIxn0m7M6JBQS8w",
   privateKey: Deno.env.get("VAPID_PRIVATE_KEY") ?? "",
 };
+
+/* Read once per invocation and keep it in memory only. */
+async function vapidPrivateKey(): Promise<string> {
+  if (VAPID.privateKey) return VAPID.privateKey;
+  const r = await rest("rpc/get_app_secret", {
+    method: "POST",
+    body: JSON.stringify({ p_name: "vapid_private_key" }),
+  });
+  if (!r.ok) throw new Error(`vault read -> ${r.status} ${await r.text()}`);
+  const v = await r.json();
+  VAPID.privateKey = typeof v === "string" ? v : "";
+  if (!VAPID.privateKey) throw new Error("vapid_private_key is not in the vault");
+  return VAPID.privateKey;
+}
 
 /* A drop only counts if it clears all three bars. The 30-day low is the
    important one: it defeats the oldest trick in retail, where a price is
@@ -47,6 +66,8 @@ async function restJson<T>(path: string, init: RequestInit = {}): Promise<T> {
   return (t ? JSON.parse(t) : []) as T;
 }
 
+type Known = { product_key: string; price: string; low_30d: string | null };
+
 type Product = {
   id?: string; title?: string; price?: number | string; store?: string;
   category?: string; subcategory?: string; image?: string; affiliate_url?: string;
@@ -59,9 +80,9 @@ Deno.serve(async (req) => {
   const log: Record<string, unknown> = { dryRun };
 
   try {
-    if (!VAPID.publicKey || !VAPID.privateKey) {
+    if (!VAPID.publicKey) {
       return new Response(
-        JSON.stringify({ error: "VAPID keys are not configured" }),
+        JSON.stringify({ error: "VAPID public key is not configured" }),
         { status: 500, headers: { "Content-Type": "application/json" } });
     }
 
@@ -74,10 +95,25 @@ Deno.serve(async (req) => {
     log.catalogue = live.length;
 
     /* ---- 2. what we knew before ---- */
-    const known = await restJson<Array<{
-      product_key: string; price: string; low_30d: string | null;
-    }>>("product_prices?select=product_key,price,low_30d");
-    const before = new Map(known.map((k) => [k.product_key, k]));
+    /* Read in pages. PostgREST caps one response at 1,000 rows, so a plain
+       select returns only part of the catalogue and quietly makes every
+       product past the cap look brand new on every single run. Ordering is
+       explicit because row order otherwise shifts as rows are updated, which
+       would make the paging skip and repeat records. */
+    const before = new Map<string, Known>();
+    {
+      const PAGE = 1000;
+      for (let from = 0; from < 500000; from += PAGE) {
+        const r = await rest(
+          "product_prices?select=product_key,price,low_30d&order=product_key.asc",
+          { headers: { "Range-Unit": "items", Range: `${from}-${from + PAGE - 1}` } });
+        if (!r.ok) throw new Error(`product_prices -> ${r.status} ${await r.text()}`);
+        const rows: Known[] = await r.json();
+        for (const k of rows) before.set(k.product_key, k);
+        if (rows.length < PAGE) break;
+      }
+    }
+    log.known = before.size;
 
     const upserts: unknown[] = [];
     const history: unknown[] = [];
@@ -86,10 +122,14 @@ Deno.serve(async (req) => {
 
     for (const p of live) {
       const key = String(p.id);
-      const price = Number(p.price);
+      /* Money is compared at two decimals. The column is numeric(10,2) and the
+         feed sometimes carries more precision, which made unchanged prices
+         look changed on every run. */
+      const price = Math.round(Number(p.price) * 100) / 100;
       const prior = before.get(key);
-      const priorPrice = prior ? Number(prior.price) : null;
-      const priorLow = prior && prior.low_30d != null ? Number(prior.low_30d) : null;
+      const priorPrice = prior ? Math.round(Number(prior.price) * 100) / 100 : null;
+      const priorLow = prior && prior.low_30d != null
+        ? Math.round(Number(prior.low_30d) * 100) / 100 : null;
       const changed = priorPrice === null || priorPrice !== price;
       const low30 = priorLow === null ? price : Math.min(priorLow, price);
 
@@ -123,11 +163,12 @@ Deno.serve(async (req) => {
       // Chunked: a single 1,300-row upsert is a big request to push through
       // PostgREST in one go.
       for (let i = 0; i < upserts.length; i += 500) {
-        await rest("product_prices?on_conflict=product_key", {
+        const r = await rest("product_prices?on_conflict=product_key", {
           method: "POST",
           headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
           body: JSON.stringify(upserts.slice(i, i + 500)),
         });
+        if (!r.ok) throw new Error(`upsert -> ${r.status} ${await r.text()}`);
       }
       if (history.length) {
         for (let i = 0; i < history.length; i += 500) {
@@ -178,6 +219,7 @@ Deno.serve(async (req) => {
     }
 
     /* ---- 4. send, once each ---- */
+    await vapidPrivateKey();
     let sent = 0, skipped = 0, retired = 0;
     for (const m of matches) {
       // Claim the send first. The unique index means a second attempt for the
