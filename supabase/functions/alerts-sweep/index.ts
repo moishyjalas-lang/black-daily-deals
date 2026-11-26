@@ -1,0 +1,247 @@
+/* Everyday Black Friday — price alert sweep.
+ *
+ * Runs on a schedule. Four jobs, in order:
+ *   1. read the live catalogue and record every price that changed
+ *   2. work out which changes are a GENUINE drop, not a bounce
+ *   3. match those against people's watchers
+ *   4. send one browser notification per match, never the same twice
+ *
+ * It is safe to run as often as you like: everything is idempotent, and the
+ * dedupe index on watcher_sends is what guarantees a shopper is never told
+ * about the same product twice.
+ */
+import { sendPush, type PushSub } from "./webpush.ts";
+
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+const SERVICE_KEY  = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const CATALOGUE    = Deno.env.get("CATALOGUE_URL") ??
+  "https://blackfridaydealseveryday.com/data/products.json";
+const VAPID = {
+  subject:    Deno.env.get("VAPID_SUBJECT") ?? "mailto:hello@blackfridaydealseveryday.com",
+  publicKey:  Deno.env.get("VAPID_PUBLIC_KEY")  ?? "",
+  privateKey: Deno.env.get("VAPID_PRIVATE_KEY") ?? "",
+};
+
+/* A drop only counts if it clears all three bars. The 30-day low is the
+   important one: it defeats the oldest trick in retail, where a price is
+   quietly raised and then "dropped" back to where it always was. */
+const MIN_DROP_PCT = 5;
+const MIN_DROP_ABS = 1;
+
+function rest(path: string, init: RequestInit = {}) {
+  return fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+    ...init,
+    headers: {
+      apikey: SERVICE_KEY,
+      Authorization: `Bearer ${SERVICE_KEY}`,
+      "Content-Type": "application/json",
+      ...(init.headers ?? {}),
+    },
+  });
+}
+
+async function restJson<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const r = await rest(path, init);
+  if (!r.ok) throw new Error(`${path} -> ${r.status} ${await r.text()}`);
+  const t = await r.text();
+  return (t ? JSON.parse(t) : []) as T;
+}
+
+type Product = {
+  id?: string; title?: string; price?: number | string; store?: string;
+  category?: string; subcategory?: string; image?: string; affiliate_url?: string;
+  brand?: string;
+};
+
+Deno.serve(async (req) => {
+  const started = Date.now();
+  const dryRun = new URL(req.url).searchParams.get("dry") === "1";
+  const log: Record<string, unknown> = { dryRun };
+
+  try {
+    if (!VAPID.publicKey || !VAPID.privateKey) {
+      return new Response(
+        JSON.stringify({ error: "VAPID keys are not configured" }),
+        { status: 500, headers: { "Content-Type": "application/json" } });
+    }
+
+    /* ---- 1. the catalogue as it stands right now ---- */
+    const cat = await fetch(CATALOGUE, { headers: { "cache-control": "no-cache" } });
+    if (!cat.ok) throw new Error(`catalogue -> ${cat.status}`);
+    const products: Product[] = await cat.json();
+    const live = products.filter((p) =>
+      p && p.id && p.title && p.affiliate_url && Number(p.price) > 0);
+    log.catalogue = live.length;
+
+    /* ---- 2. what we knew before ---- */
+    const known = await restJson<Array<{
+      product_key: string; price: string; low_30d: string | null;
+    }>>("product_prices?select=product_key,price,low_30d");
+    const before = new Map(known.map((k) => [k.product_key, k]));
+
+    const upserts: unknown[] = [];
+    const history: unknown[] = [];
+    const drops: Array<Product & { _was: number; _now: number; _pct: number }> = [];
+    const now = new Date().toISOString();
+
+    for (const p of live) {
+      const key = String(p.id);
+      const price = Number(p.price);
+      const prior = before.get(key);
+      const priorPrice = prior ? Number(prior.price) : null;
+      const priorLow = prior && prior.low_30d != null ? Number(prior.low_30d) : null;
+      const changed = priorPrice === null || priorPrice !== price;
+      const low30 = priorLow === null ? price : Math.min(priorLow, price);
+
+      upserts.push({
+        product_key: key, title: p.title, store: p.store ?? null,
+        category: p.category ?? null, image: p.image ?? null,
+        url: p.affiliate_url, price,
+        prev_price: changed && priorPrice !== null ? priorPrice : (prior ? priorPrice : null),
+        low_30d: low30, updated_at: now,
+        ...(changed ? { changed_at: now } : {}),
+      });
+
+      if (changed) history.push({ product_key: key, price });
+
+      /* A genuine drop: we had a previous price, it fell by enough to be
+         worth anyone's attention, and it is now at or below the cheapest
+         this product has been in the last 30 days. */
+      if (priorPrice !== null && price < priorPrice) {
+        const absolute = priorPrice - price;
+        const pct = (absolute / priorPrice) * 100;
+        const atLow = priorLow === null || price <= priorLow;
+        if (absolute >= MIN_DROP_ABS && pct >= MIN_DROP_PCT && atLow) {
+          drops.push({ ...p, _was: priorPrice, _now: price, _pct: Math.round(pct) });
+        }
+      }
+    }
+    log.changed = history.length;
+    log.drops = drops.length;
+
+    if (!dryRun && upserts.length) {
+      // Chunked: a single 1,300-row upsert is a big request to push through
+      // PostgREST in one go.
+      for (let i = 0; i < upserts.length; i += 500) {
+        await rest("product_prices?on_conflict=product_key", {
+          method: "POST",
+          headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+          body: JSON.stringify(upserts.slice(i, i + 500)),
+        });
+      }
+      if (history.length) {
+        for (let i = 0; i < history.length; i += 500) {
+          await rest("price_history", {
+            method: "POST",
+            headers: { Prefer: "return=minimal" },
+            body: JSON.stringify(history.slice(i, i + 500)),
+          });
+        }
+      }
+    }
+
+    /* ---- 3. match drops against watchers ---- */
+    if (!drops.length) {
+      log.ms = Date.now() - started;
+      return new Response(JSON.stringify({ ok: true, ...log }),
+        { headers: { "Content-Type": "application/json" } });
+    }
+
+    const watchers = await restJson<Array<{
+      id: number; user_id: string; keyword: string; category: string | null;
+      max_price: string | null; frequency: string;
+    }>>("watchers?select=id,user_id,keyword,category,max_price,frequency&active=is.true");
+    log.watchers = watchers.length;
+
+    type Match = { watcher: typeof watchers[number]; p: typeof drops[number] };
+    const matches: Match[] = [];
+    for (const w of watchers) {
+      const kw = (w.keyword || "").toLowerCase().trim();
+      if (!kw) continue;
+      const cap = w.max_price == null ? null : Number(w.max_price);
+      for (const p of drops) {
+        const hay = `${p.title ?? ""} ${p.brand ?? ""} ${p.store ?? ""}`.toLowerCase();
+        if (!hay.includes(kw)) continue;
+        if (w.category && p.category && w.category !== p.category) continue;
+        if (cap !== null && p._now > cap) continue;
+        matches.push({ watcher: w, p });
+      }
+    }
+    log.matches = matches.length;
+
+    if (dryRun) {
+      log.ms = Date.now() - started;
+      return new Response(JSON.stringify({ ok: true, ...log,
+        sample: matches.slice(0, 5).map((m) => ({
+          keyword: m.watcher.keyword, title: m.p.title, was: m.p._was, now: m.p._now })) }),
+        { headers: { "Content-Type": "application/json" } });
+    }
+
+    /* ---- 4. send, once each ---- */
+    let sent = 0, skipped = 0, retired = 0;
+    for (const m of matches) {
+      // Claim the send first. The unique index means a second attempt for the
+      // same (watcher, product) is rejected here, so a crash halfway through
+      // can never double-send on the next run.
+      const claim = await rest("watcher_sends", {
+        method: "POST",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({
+          watcher_id: m.watcher.id, product_key: String(m.p.id), price_sent: m.p._now,
+        }),
+      });
+      if (claim.status === 409) { skipped++; continue; }   // already told them
+      if (!claim.ok) { skipped++; continue; }
+
+      // Instant only for now. Daily and weekly need a digest, which is the
+      // next piece of work; their sends are recorded but not pushed, so they
+      // are not lost and will not be re-sent as instant later.
+      if (m.watcher.frequency !== "instant") { skipped++; continue; }
+
+      const subs = await restJson<Array<{ id: number } & PushSub>>(
+        `push_subscriptions?select=id,endpoint,p256dh,auth&user_id=eq.${m.watcher.user_id}`);
+
+      const payload = JSON.stringify({
+        title: `${m.p._pct}% off — ${m.p.title}`.slice(0, 120),
+        body: `Now $${m.p._now.toFixed(2)}, was $${m.p._was.toFixed(2)} at ${m.p.store ?? "the store"}`,
+        image: m.p.image ?? undefined,
+        product_key: String(m.p.id),
+        navigate: m.p.affiliate_url,
+        data: { url: m.p.affiliate_url, product_key: String(m.p.id) },
+      });
+
+      for (const s of subs) {
+        try {
+          const status = await sendPush(s, payload, VAPID);
+          if (status === 404 || status === 410) {
+            // The browser threw this subscription away. So do we.
+            await rest(`push_subscriptions?id=eq.${s.id}`, { method: "DELETE" });
+            retired++;
+          } else if (status >= 200 && status < 300) {
+            sent++;
+            await rest(`push_subscriptions?id=eq.${s.id}`, {
+              method: "PATCH",
+              headers: { Prefer: "return=minimal" },
+              body: JSON.stringify({ last_ok_at: new Date().toISOString(), fail_count: 0 }),
+            });
+          }
+        } catch (_e) { /* one bad endpoint must not stop the sweep */ }
+      }
+
+      await rest(`watchers?id=eq.${m.watcher.id}`, {
+        method: "PATCH",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ last_sent_at: new Date().toISOString() }),
+      });
+    }
+
+    log.sent = sent; log.skipped = skipped; log.retiredSubscriptions = retired;
+    log.ms = Date.now() - started;
+    return new Response(JSON.stringify({ ok: true, ...log }),
+      { headers: { "Content-Type": "application/json" } });
+  } catch (e) {
+    return new Response(
+      JSON.stringify({ ok: false, error: String(e), ...log }),
+      { status: 500, headers: { "Content-Type": "application/json" } });
+  }
+});
