@@ -737,7 +737,12 @@ Object.assign(window.EBF, {
    * a company's wordmark isn't something to do from memory. The button is set
    * in the site's own type instead. Drop the official asset in
    * assets/x-logo.svg and it will be used automatically.
+   *
+   * The account is live now, so this is a real link rather than the
+   * "goes live next week" placeholder it used to be.
    */
+  X_URL: 'https://x.com/EBFDailyde',
+
   comingSoonLinks() {
     if (document.getElementById('ebf-follow')) return;
     // search.html and alerts.html have no <footer> element, so requiring one
@@ -750,37 +755,40 @@ Object.assign(window.EBF, {
     wrap.id = 'ebf-follow';
     wrap.innerHTML =
       '<div class="ebf-follow-in">' +
-        '<span class="ebf-follow-k">Follow the deals</span>' +
-        '<button type="button" class="ebf-follow-btn" data-soon="X">' +
+        '<span class="ebf-follow-k">Follow the deals on X</span>' +
+        '<a class="ebf-follow-btn" href="' + this.X_URL + '" target="_blank" ' +
+           'rel="me noopener" aria-label="Follow Everyday Black Friday on X">' +
           '<img src="assets/x-logo.svg" alt="" class="ebf-follow-ico" ' +
-               'onerror="this.remove()"><span>X</span>' +
-        '</button>' +
-        '<span class="ebf-follow-note">Goes live next week.</span>' +
+               'onerror="this.remove()"><span>Follow @EBFDailyde</span>' +
+        '</a>' +
+        '<span class="ebf-follow-note">New price drops posted every day.</span>' +
       '</div>';
 
     if (!document.getElementById('ebf-follow-css')) {
       const st = document.createElement('style');
       st.id = 'ebf-follow-css';
       st.textContent =
-        '#ebf-follow{border-top:1px solid rgba(214,166,92,.18);padding:18px 20px;}' +
+        '#ebf-follow{border-top:1px solid rgba(214,166,92,.28);' +
+          'background:linear-gradient(180deg,rgba(214,166,92,.10),rgba(214,166,92,.03));' +
+          'padding:26px 20px;}' +
         '.ebf-follow-in{max-width:1360px;margin:0 auto;display:flex;align-items:center;' +
-          'gap:12px;flex-wrap:wrap;}' +
-        '.ebf-follow-k{font-size:13px;font-weight:700;color:#e8d9bf;letter-spacing:.02em;}' +
-        '.ebf-follow-btn{display:inline-flex;align-items:center;gap:7px;cursor:pointer;' +
-          'font:inherit;font-size:13px;font-weight:700;color:#e8d9bf;' +
-          'background:rgba(255,255,255,.04);border:1px solid rgba(214,166,92,.28);' +
-          'border-radius:999px;padding:7px 15px;transition:border-color .15s,background .15s;}' +
-        '.ebf-follow-btn:hover{background:rgba(255,255,255,.07);border-color:rgba(214,166,92,.55);}' +
-        '.ebf-follow-ico{width:14px;height:14px;display:block;}' +
-        '.ebf-follow-note{font-size:12.5px;color:#9b8f7e;}';
+          'justify-content:center;gap:16px;flex-wrap:wrap;text-align:center;}' +
+        '.ebf-follow-k{font-size:17px;font-weight:800;color:#f2e6cf;letter-spacing:.01em;}' +
+        /* The site\'s own primary button style, so this reads as a real
+           call to action rather than a note in the small print. */
+        '.ebf-follow-btn{display:inline-flex;align-items:center;gap:8px;cursor:pointer;' +
+          'font:inherit;font-size:15px;font-weight:800;color:#1a1308;text-decoration:none;' +
+          'background:linear-gradient(110deg,#c78b36,#f7d891 48%,#d39a42);' +
+          'border:none;border-radius:999px;padding:12px 26px;' +
+          'box-shadow:0 3px 14px rgba(186,118,40,.30),inset 0 1px rgba(255,255,255,.5);' +
+          'transition:filter .15s,transform .15s;}' +
+        '.ebf-follow-btn:hover{filter:brightness(1.07);transform:translateY(-1px);}' +
+        '.ebf-follow-ico{width:15px;height:15px;display:block;}' +
+        '.ebf-follow-note{font-size:13.5px;color:#a89b87;}' +
+        '@media(max-width:560px){.ebf-follow-in{flex-direction:column;gap:12px;}' +
+          '.ebf-follow-k{font-size:16px;}}';
       document.head.appendChild(st);
     }
-
-    wrap.addEventListener('click', (e) => {
-      const b = e.target.closest('.ebf-follow-btn');
-      if (!b) return;
-      this.showToast(b.dataset.soon + ' is coming next week — not connected yet.', 'success');
-    });
 
     if (anchor && anchor.parentNode) {
       anchor.parentNode.insertBefore(wrap, anchor);
@@ -888,49 +896,6 @@ if (document.readyState === 'loading') {
 /* auto-update footer copyright year */
 document.addEventListener('DOMContentLoaded',function(){try{document.querySelectorAll('.js-year').forEach(function(e){e.textContent=new Date().getFullYear();});}catch(_){}} );
 
-/* ══════════════════════════════════════════════════════════════
-   FOLLOW LINK — puts our X account in the footer of every page.
-
-   Done here rather than in each page's HTML because the footers
-   differ from page to page, and a link that only exists on two of
-   them is a link most visitors never see. Pages that already carry
-   the link in their own markup are skipped, so it never doubles up.
-   ══════════════════════════════════════════════════════════════ */
-(function () {
-  var X_URL = 'https://x.com/EBFDailyde';
-
-  function addFollowLink() {
-    try {
-      if (document.querySelector('a[href*="x.com/EBFDailyde"]')) return;  // already there
-      var bar = document.querySelector('.footer-bottom') ||
-                document.querySelector('footer');
-      if (!bar) return;
-
-      var a = document.createElement('a');
-      a.href = X_URL;
-      a.target = '_blank';
-      /* rel="me" is what says this profile is genuinely ours, which is
-         how a search engine ties the two together rather than treating
-         the account as a page we happen to mention. */
-      a.rel = 'me noopener';
-      a.className = 'ebf-follow-x';
-      a.setAttribute('aria-label', 'Follow Everyday Black Friday on X');
-      a.style.cssText = 'display:inline-flex;align-items:center;gap:6px;' +
-        'color:inherit;text-decoration:none;opacity:.85;';
-      a.innerHTML =
-        '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
-        '<path d="M18.9 2.3h3.3l-7.2 8.2 8.5 11.2h-6.6l-5.2-6.8-6 6.8H2.4l7.7-8.8L2 2.3h6.8l4.7 6.2zm-1.2 17.7h1.8L7.4 4.2H5.4z"/>' +
-        '</svg><span>Follow us on X</span>';
-      bar.appendChild(a);
-    } catch (_) { /* a missing footer must never break the page */ }
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', addFollowLink);
-  } else {
-    addFollowLink();
-  }
-})();
 
 /* ══════════════════════════════════════════════════════════════
    MOBILE NAVIGATION — builds the phone menu on every page.
