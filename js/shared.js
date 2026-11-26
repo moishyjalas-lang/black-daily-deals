@@ -119,7 +119,7 @@ Object.assign(window.EBF, {
     const inWish = this.getWishlist().includes(d.id);
     const dept = (window.EBF_CATALOG && window.EBF_CATALOG.bySlug && (window.EBF_CATALOG.bySlug(d.category) || {}).name) || d.subcategory || '';
     return `<div class="deal-card ccx-card" data-id="${d.id}">
-  <a href="${d.affiliate_url}" target="_blank" rel="noopener noreferrer sponsored" class="card-img-wrap ccx-tile">
+  <a href="${d.affiliate_url}" target="_blank" rel="sponsored nofollow noopener" class="card-img-wrap ccx-tile">
     <span class="ccx-brand">${d.brand}</span>
     ${dept ? `<span class="ccx-dept">${dept}</span>` : ''}
     <button class="wish-btn${inWish ? ' active' : ''}" onclick="EBF.toggleWishlist(this,'${d.id}')" aria-label="${inWish ? 'Remove from' : 'Add to'} wishlist">
@@ -127,10 +127,10 @@ Object.assign(window.EBF, {
     </button>
   </a>
   <div class="card-body">
-    <h3 class="card-title"><a href="${d.affiliate_url}" target="_blank" rel="noopener noreferrer sponsored">${d.title}</a></h3>
+    <h3 class="card-title"><a href="${d.affiliate_url}" target="_blank" rel="sponsored nofollow noopener">${d.title}</a></h3>
     <div class="card-store">${d.store}<span class="spon-tag" title="A brand pays us extra commission on this product">Sponsored</span></div>
     <div class="ccx-note">Price shown on Amazon</div>
-    <a href="${d.affiliate_url}" target="_blank" rel="noopener noreferrer sponsored" class="btn-view">See it on Amazon &rarr;</a>
+    <a href="${d.affiliate_url}" target="_blank" rel="sponsored nofollow noopener" class="btn-view">See it on Amazon &rarr;</a>
   </div>
 </div>`;
   },
@@ -157,7 +157,7 @@ Object.assign(window.EBF, {
       : `<span class="badge-off">${d.discount}% OFF</span>`;
     const tag = lv.key === 'big' ? '<span class="lvl-tag">Hot Deal</span>' : lv.key === 'light' ? '<span class="lvl-tag soft">Price Drop</span>' : '';
     return `<div class="deal-card lvl-${lv.key}" data-id="${d.id}">
-  <a href="${d.affiliate_url}" target="_blank" rel="noopener noreferrer sponsored" class="card-img-wrap">
+  <a href="${d.affiliate_url}" target="_blank" rel="sponsored nofollow noopener" class="card-img-wrap">
     ${d.image ? `<img src="${d.image}" alt="${d.title}" loading="lazy" onerror="EBF.imageFailed(this)">` : ''}
     ${badge}
     <button class="wish-btn${inWish ? ' active' : ''}" onclick="EBF.toggleWishlist(this,'${d.id}')" aria-label="${inWish ? 'Remove from' : 'Add to'} wishlist">
@@ -165,7 +165,7 @@ Object.assign(window.EBF, {
     </button>
   </a>
   <div class="card-body">
-    <h3 class="card-title"><a href="${d.affiliate_url}" target="_blank" rel="noopener noreferrer sponsored">${d.title}</a></h3>
+    <h3 class="card-title"><a href="${d.affiliate_url}" target="_blank" rel="sponsored nofollow noopener">${d.title}</a></h3>
     ${d.rating ? `<div class="card-rating">${this.renderStars(d.rating)} <span class="rating-num">${d.rating}</span>${d.reviews ? ` <span class="rating-count">(${d.reviews.toLocaleString()})</span>` : ''}</div>` : ''}
     <div class="card-store">${d.store}${d.sponsored ? '<span class="spon-tag" title="A brand pays us extra commission on this product">Sponsored</span>' : ''}${tag}</div>
     <div class="card-price">
@@ -173,7 +173,7 @@ Object.assign(window.EBF, {
       ${hasWas ? `<span class="price-was">${this.fmt(d.original_price)}</span>` : ''}
       ${showSave ? `<span class="price-save${lv.key === 'bf' ? ' loud' : ''}">Save ${this.fmt(saving)}</span>` : ''}
     </div>
-    <a href="${d.affiliate_url}" target="_blank" rel="noopener noreferrer sponsored" class="btn-view">${lv.key === 'regular' ? 'View Product' : 'View Deal'} →</a>
+    <a href="${d.affiliate_url}" target="_blank" rel="sponsored nofollow noopener" class="btn-view">${lv.key === 'regular' ? 'View Product' : 'View Deal'} →</a>
   </div>
 </div>`;
   },

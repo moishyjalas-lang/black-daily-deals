@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="js/shared.js?v=20261126a" defer></script>
+<script src="js/shared.js?v=20261126b" defer></script>
 <style>
 :root{
   --bg:#0c0b0a;--surface:#141210;--panel:#171614;--card:#1a1613;--card-top:#241c13;
@@ -279,11 +279,11 @@ nav{position:sticky;top:0;z-index:100;background:linear-gradient(180deg,rgba(21,
 }
 @media(max-width:560px){.deals-grid{grid-template-columns:1fr;}.nav-search{display:none;}.toolbar,.results-hero-inner,.search-page{padding-left:16px;padding-right:16px;}}
 </style>
-<link rel="stylesheet" href="css/stage.css?v=20261126a">
-<link rel="stylesheet" href="css/showroom-pages.css?v=20261126a">
-<script src="js/hallway.js?v=20261126a" defer></script>
-<script src="js/supabase-config.js?v=20261126a"></script>
-<script src="js/supabase-client.js?v=20261126a"></script>
+<link rel="stylesheet" href="css/stage.css?v=20261126b">
+<link rel="stylesheet" href="css/showroom-pages.css?v=20261126b">
+<script src="js/hallway.js?v=20261126b" defer></script>
+<script src="js/supabase-config.js?v=20261126b"></script>
+<script src="js/supabase-client.js?v=20261126b"></script>
 </head>
 <body>
 
@@ -451,7 +451,7 @@ nav{position:sticky;top:0;z-index:100;background:linear-gradient(180deg,rgba(21,
   </div>
 </div>
 
-<script src="js/catalog.js?v=20261126a"></script>
+<script src="js/catalog.js?v=20261126b"></script>
 <script>
 /* ===== State ===== */
 let ALL_DEALS = [];
@@ -714,7 +714,7 @@ function renderDeals(){
            </div>` +
           (eItems.length ? `<div class="eby-head">Live on eBay right now</div>` : '') +
           eItems.map(p => `
-            <a class="eby-card" href="${p.url}" target="_blank" rel="noopener sponsored">
+            <a class="eby-card" href="${p.url}" target="_blank" rel="sponsored nofollow noopener">
               <div class="eby-pic"><img src="${esc(p.img)}" alt="${esc(p.title)}" loading="lazy" onerror="this.closest('.eby-card').remove()"></div>
               <div class="eby-body">
                 <div class="eby-title">${esc(p.title)}</div>
@@ -723,7 +723,7 @@ function renderDeals(){
               </div>
             </a>`).join('') +
           picks.map(p => `
-            <a class="amz-card" href="${p.url}" target="_blank" rel="noopener sponsored">
+            <a class="amz-card" href="${p.url}" target="_blank" rel="sponsored nofollow noopener">
               ${p.badge ? `<span class="amz-badge">${esc(p.badge)}</span>` : ''}
               <div class="amz-name">${esc(p.name)}</div>
               <div class="amz-store">${esc(p.store || 'Amazon')}</div>
@@ -732,7 +732,7 @@ function renderDeals(){
               </span>
             </a>`).join('') +
           (browse ? `
-            <a class="amz-card amz-browse" href="${browse}" target="_blank" rel="noopener sponsored">
+            <a class="amz-card amz-browse" href="${browse}" target="_blank" rel="sponsored nofollow noopener">
               <div class="amz-name">All ${esc(label)} deals</div>
               <div class="amz-store">Browse on Amazon</div>
               <span class="amz-go">Open Amazon
@@ -740,7 +740,7 @@ function renderDeals(){
               </span>
             </a>` : '') +
           (ebay ? `
-            <a class="amz-card amz-browse" href="${ebay}" target="_blank" rel="noopener sponsored">
+            <a class="amz-card amz-browse" href="${ebay}" target="_blank" rel="sponsored nofollow noopener">
               <div class="amz-name">All ${esc(label)} deals</div>
               <div class="amz-store">Browse on eBay</div>
               <span class="amz-go">Open eBay
@@ -874,6 +874,6 @@ window.addEventListener('DOMContentLoaded',()=>{
   loadDeals();
 });
 </script>
-<script src="js/cookie-consent.js?v=20261126a"></script>
+<script src="js/cookie-consent.js?v=20261126b"></script>
 </body>
 </html>

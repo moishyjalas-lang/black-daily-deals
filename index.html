@@ -33,8 +33,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="js/shared.js?v=20261126a" defer></script>
-<script src="js/catalog.js?v=20261126a" defer></script>
+<script src="js/shared.js?v=20261126b" defer></script>
+<script src="js/catalog.js?v=20261126b" defer></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
 :root{
@@ -661,11 +661,11 @@ footer{
   .reveal{opacity:1 !important;transform:none !important;animation:none !important;}
 }
 </style>
-<link rel="stylesheet" href="css/stage.css?v=20261126a">
-<link rel="stylesheet" href="css/showroom-pages.css?v=20261126a">
-<script src="js/hallway.js?v=20261126a" defer></script>
-<script src="js/supabase-config.js?v=20261126a"></script>
-<script src="js/supabase-client.js?v=20261126a"></script>
+<link rel="stylesheet" href="css/stage.css?v=20261126b">
+<link rel="stylesheet" href="css/showroom-pages.css?v=20261126b">
+<script src="js/hallway.js?v=20261126b" defer></script>
+<script src="js/supabase-config.js?v=20261126b"></script>
+<script src="js/supabase-client.js?v=20261126b"></script>
 </head>
 <body>
 
@@ -766,7 +766,7 @@ footer{
       const grid = document.getElementById('bf-grid');
       if (grid && top.length) {
         grid.innerHTML = top.map(d => `
-          <a class="bf-card" href="${d.affiliate_url}" target="_blank" rel="noopener sponsored">
+          <a class="bf-card" href="${d.affiliate_url}" target="_blank" rel="sponsored nofollow noopener">
             <div class="bf-imgwrap">
               <img src="${d.image}" alt="${d.title.replace(/"/g,'&quot;')}" loading="lazy">
               <span class="bf-badge">${d.discount}% OFF</span>
@@ -988,13 +988,13 @@ footer{
     return '<div class="pk-thumb">'+img+'<span class="pk-badge">'+badge+'</span></div>';
   }
   function cardProduct(p, m){
-    return '<a class="pk-card" href="'+p.url+'" target="_blank" rel="noopener sponsored">'
+    return '<a class="pk-card" href="'+p.url+'" target="_blank" rel="sponsored nofollow noopener">'
       +thumb(m, p.badge||'Black Friday Deal')
       +'<div class="pk-body"><div class="pk-name">'+p.name+'</div>'
       +'<div class="pk-cta">See today’s price on Amazon →</div></div></a>';
   }
   function cardBrowse(url, m){
-    return '<a class="pk-card pk-browse" href="'+url+'" target="_blank" rel="noopener sponsored">'
+    return '<a class="pk-card pk-browse" href="'+url+'" target="_blank" rel="sponsored nofollow noopener">'
       +thumb(m, 'Today’s Deals')
       +'<div class="pk-body"><div class="pk-name">All '+m.name+' deals</div>'
       +'<div class="pk-cta">Browse on Amazon →</div></div></a>';
@@ -1411,7 +1411,7 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 });
 </script>
-<script src="js/cookie-consent.js?v=20261126a"></script>
+<script src="js/cookie-consent.js?v=20261126b"></script>
 
 <script>
 /* Hide any deal section that has nothing real to show. Runs after the deal
