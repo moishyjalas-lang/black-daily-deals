@@ -1,3 +1,21 @@
 # /deals  →  search page (the deals browse/search experience)
 /deals        /search.html    301
 /deals/       /search.html    301
+
+# ---------------------------------------------------------------------------
+# Internal files are in this repo because the repo IS the website root on
+# Cloudflare Pages -- so everything committed is served. These folders are not
+# part of the website and were publicly readable: /claude/affiliate-targets.md
+# (our brand target list and CJ application queue), /docs/BUILD-PLAN.md,
+# /supabase/functions/alerts-sweep/index.ts, /scripts/*, even the compiled
+# .pyc files. Checked 26 Nov 2026; every one answered HTTP 200.
+#
+# Kept public on purpose: /api/, /feeds/, /showroom/ (linked from the site),
+# llms.txt and ebf-openapi.yaml.
+# ---------------------------------------------------------------------------
+/claude/*     /    301
+/docs/*       /    301
+/scripts/*    /    301
+/supabase/*   /    301
+/.github/*    /    301
+/.gitignore   /    301

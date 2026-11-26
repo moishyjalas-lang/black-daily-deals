@@ -1,0 +1,319 @@
+#!/usr/bin/env python3
+"""Daily self-check for blackfridaydealseveryday.com.
+
+Written 26 Nov 2026, after a week in which three separate faults sat on the
+live site unnoticed because nothing was watching:
+
+  1. Every Amazon link carried a tracking ID that was not on the Associates
+     account, so Amazon counted zero clicks for a week.
+  2. Every unknown URL answered HTTP 200 with the homepage, so Google crawled
+     an imaginary mirror of the site under /functions/v1/.
+  3. Six affiliate anchors in shared.js carried rel="noreferrer", which strips
+     the Referer header attribution is built on.
+
+Each of those was invisible in a browser and obvious to a script. This is that
+script. It checks the LIVE site, not the repo, because the repo being right is
+not the thing that earns money.
+
+Run:  python3 scripts/health-check.py
+Exit: 0 all passed, 1 something is wrong.
+"""
+
+import hashlib
+import json
+import pathlib
+import re
+import subprocess
+import sys
+import urllib.error
+import urllib.request
+
+SITE = "https://blackfridaydealseveryday.com"
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+TIMEOUT = 30
+
+def tracked_files() -> list[pathlib.Path]:
+    """Files git actually tracks - the only ones that reach the public repo.
+
+    The first run of this check flagged the Rakuten password and the VAPID key
+    inside .governor/subagents/*.md. Those are the governor plugin's local logs
+    and .governor/.gitignore excludes all of them, so nothing was ever pushed.
+    Scanning the working tree answered the wrong question; this answers
+    "what is public".
+    """
+    try:
+        out = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT,
+                             capture_output=True, text=True, timeout=60, check=True)
+        return [ROOT / n for n in out.stdout.split("\0") if n]
+    except Exception:                                         # noqa: BLE001
+        return [f for f in ROOT.rglob("*")
+                if f.is_file() and ".git" not in f.parts and ".governor" not in f.parts]
+
+
+failures: list[str] = []
+warnings: list[str] = []
+passes = 0
+
+
+def check(name: str, ok: bool, detail: str = "") -> bool:
+    global passes
+    if ok:
+        passes += 1
+        print(f"  pass  {name}")
+    else:
+        failures.append(f"{name}: {detail}")
+        print(f"  FAIL  {name}  {detail}")
+    return ok
+
+
+def warn(name: str, detail: str) -> None:
+    warnings.append(f"{name}: {detail}")
+    print(f"  warn  {name}  {detail}")
+
+
+def fetch(path: str, cache_bust: bool = True) -> tuple[int, str]:
+    """Return (status, body). A 404 is a real answer here, not an error."""
+    url = path if path.startswith("http") else SITE + path
+    if cache_bust:
+        url += ("&" if "?" in url else "?") + "hc=1"
+    req = urllib.request.Request(url, headers={"User-Agent": "EBF-health-check"})
+    try:
+        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+            return r.status, r.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as e:
+        return e.code, e.read().decode("utf-8", "replace")
+    except Exception as e:                                    # noqa: BLE001
+        return 0, f"{type(e).__name__}: {e}"
+
+
+# ---------------------------------------------------------------- 1. the tag
+def check_amazon_tag() -> None:
+    print("\n[1] Amazon tracking ID")
+    cfg_path = ROOT / "data" / "config.json"
+    cfg = json.loads(cfg_path.read_text())
+    site = cfg.get("site", {})
+    expected = site.get("affiliate_tag", "")
+    if not check("a tag is configured", bool(expected), "data/config.json has no site.affiliate_tag"):
+        return
+    print(f"        expected: {expected}")
+
+    # Internal consistency: no other Amazon tag may appear anywhere in the repo.
+    pat = re.compile(r"tag=([A-Za-z0-9_-]+-\d{2})\b")
+    strays: dict[str, list[str]] = {}
+    for f in tracked_files():
+        if not f.is_file() or "__pycache__" in f.parts:
+            continue
+        if f.suffix not in {".html", ".js", ".json", ".py", ".md", ".txt", ".xml"}:
+            continue
+        if f.name == "health-check.py":
+            continue
+        try:
+            text = f.read_text(errors="ignore")
+        except Exception:                                     # noqa: BLE001
+            continue
+        for tag in set(pat.findall(text)):
+            if tag != expected:
+                strays.setdefault(tag, []).append(str(f.relative_to(ROOT)))
+    check("no other Amazon tag in the repo", not strays,
+          "; ".join(f"{t} in {', '.join(sorted(v)[:4])}" for t, v in strays.items()))
+
+    # The live site is what actually matters.
+    for data_file in ("data/amazon-partners.json", "data/amazon-picks.json",
+                      "data/amazon-categories.json"):
+        status, body = fetch("/" + data_file)
+        if status != 200:
+            check(f"live {data_file} reachable", False, f"HTTP {status}")
+            continue
+        found = set(pat.findall(body))
+        check(f"live {data_file} uses only {expected}",
+              found in ({expected}, set()),
+              f"found {sorted(found - {expected})}")
+
+    verified = site.get("affiliate_tag_verified_against_account")
+    if not verified:
+        warn("tag verified against the Associates account",
+             "data/config.json has no site.affiliate_tag_verified_against_account date - "
+             "a tag can be perfectly consistent everywhere and still be the wrong "
+             "account, which is exactly what happened on 19-26 Nov 2026")
+    else:
+        print(f"        last verified against the account: {verified}")
+
+
+# -------------------------------------------------------- 2. unknown URLs 404
+def check_unknown_urls_404() -> None:
+    print("\n[2] Unknown URLs must not answer 200")
+    for path in ("/this-page-does-not-exist-health-check",
+                 "/functions/v1/sender-sync",
+                 "/functions/v1/search.html?cat=travel",
+                 "/wp-admin/",
+                 "/deals/nonexistent-thing"):
+        status, _ = fetch(path)
+        check(f"404 for {path}", status == 404, f"got HTTP {status}")
+
+
+# ------------------------------------------------------- 3. real pages are up
+def check_real_pages() -> None:
+    print("\n[3] Real pages and every sitemap URL")
+    for path in ("/", "/search", "/categories", "/membership", "/alerts",
+                 "/privacy", "/standards", "/guides/"):
+        status, _ = fetch(path)
+        check(f"200 for {path}", status == 200, f"got HTTP {status}")
+
+    status, body = fetch("/sitemap.xml")
+    if not check("sitemap.xml reachable", status == 200, f"HTTP {status}"):
+        return
+    urls = re.findall(r"<loc>([^<]+)</loc>", body)
+    check("sitemap is not empty", bool(urls), "no <loc> entries")
+    bad = []
+    for u in urls:
+        st, _ = fetch(u)
+        if st != 200:
+            bad.append(f"{u} -> {st}")
+    check(f"all {len(urls)} sitemap URLs return 200", not bad, "; ".join(bad[:5]))
+
+
+# ------------------------------------------------------------ 4. canonicals
+def check_canonicals() -> None:
+    print("\n[4] Canonical tags")
+    for path, want in (("/", f"{SITE}/"),
+                       ("/categories", f"{SITE}/categories"),
+                       ("/search", f"{SITE}/search"),
+                       ("/privacy", f"{SITE}/privacy")):
+        status, body = fetch(path)
+        if status != 200:
+            check(f"canonical on {path}", False, f"HTTP {status}")
+            continue
+        m = re.search(r'<link[^>]+rel="canonical"[^>]+href="([^"]+)"', body)
+        got = m.group(1) if m else "<none>"
+        check(f"{path} self-canonicalises", got == want, f"points at {got}")
+
+    # The 404 page must not claim to be a page.
+    status, body = fetch("/this-page-does-not-exist-health-check")
+    if status == 404:
+        check("404 page carries noindex",
+              bool(re.search(r'name="robots"[^>]+noindex', body)),
+              "no noindex on the 404 page")
+        check("404 page claims no canonical",
+              'rel="canonical"' not in body,
+              "the 404 page has a canonical tag")
+
+
+# ------------------------------------------------- 5. affiliate link hygiene
+def check_affiliate_rel() -> None:
+    print("\n[5] Affiliate link rel attributes")
+    # Anchors built in shared.js render every product card on the site.
+    src = (ROOT / "js" / "shared.js").read_text(errors="ignore")
+    html_files = list(ROOT.glob("*.html")) + list((ROOT / "guides").glob("*.html"))
+    blobs = [("js/shared.js", src)] + [
+        (str(f.relative_to(ROOT)), f.read_text(errors="ignore")) for f in html_files
+    ]
+    anchor = re.compile(r'<a\b[^>]*rel="([^"]*)"[^>]*>', re.I)
+    missing_nofollow, has_noreferrer = [], []
+    total = 0
+    for name, blob in blobs:
+        for rels in anchor.findall(blob):
+            r = rels.lower()
+            if "sponsored" not in r:
+                continue
+            total += 1
+            if "nofollow" not in r:
+                missing_nofollow.append(f'{name}: rel="{rels}"')
+            if "noreferrer" in r:
+                has_noreferrer.append(f'{name}: rel="{rels}"')
+    print(f"        {total} sponsored anchors found")
+    check("every sponsored link also has nofollow", not missing_nofollow,
+          "; ".join(missing_nofollow[:4]))
+    check("no sponsored link has noreferrer", not has_noreferrer,
+          "; ".join(has_noreferrer[:4]) + "  (it strips the Referer attribution needs)")
+
+
+# --------------------------------------------------------- 6. secret leakage
+def check_no_secrets() -> None:
+    print("\n[6] Secrets must never be in this public repo (git-tracked files only)")
+    # Hashes, not the secrets. A hash in a public repo gives nothing away.
+    known = {
+        "rakuten_ftp_password": "1f971facfd857146110331e0c69e379b3427a466d7e54ef8b028b8a5705b6a25",
+        "vapid_private_key": "7b1673cf2f399e5c7b9fa47da50d98972d89fbee7e5cd3952ee0dce9f31df313",
+    }
+    token = re.compile(r"[A-Za-z0-9_\-]{20,}")
+    leaked: list[str] = []
+    patterned: list[str] = []
+    bad_patterns = (re.compile(r"sb_secret_[A-Za-z0-9_\-]+"),
+                    re.compile(r"service_role.{0,40}ey[A-Za-z0-9_\-]{20,}"))
+    for f in tracked_files():
+        if not f.is_file() or "__pycache__" in f.parts:
+            continue
+        if f.suffix not in {".html", ".js", ".json", ".py", ".md", ".txt", ".yml",
+                            ".yaml", ".ts", ".sh", ".xml"}:
+            continue
+        if f.name == "health-check.py":
+            continue
+        try:
+            text = f.read_text(errors="ignore")
+        except Exception:                                     # noqa: BLE001
+            continue
+        rel = str(f.relative_to(ROOT))
+        for t in set(token.findall(text)):
+            h = hashlib.sha256(t.encode()).hexdigest()
+            for label, want in known.items():
+                if h == want:
+                    leaked.append(f"{label} in {rel}")
+        for p in bad_patterns:
+            if p.search(text):
+                patterned.append(rel)
+    check("no known secret is committed", not leaked, "; ".join(sorted(set(leaked))))
+    check("no service-role / secret key pattern", not patterned,
+          "; ".join(sorted(set(patterned))[:4]))
+
+
+# ----------------------------------------------------------- 7. data sanity
+def check_data_files() -> None:
+    print("\n[7] Live data files parse and are not empty")
+    for name in ("data/amazon-partners.json", "data/ebay-picks.json",
+                 "data/config.json", "data/departments.json",
+                 "data/amazon-campaigns.json"):
+        status, body = fetch("/" + name)
+        if status != 200:
+            check(f"{name} reachable", False, f"HTTP {status}")
+            continue
+        try:
+            obj = json.loads(body)
+        except json.JSONDecodeError as e:
+            check(f"{name} is valid JSON", False, str(e))
+            continue
+        check(f"{name} parses and has content", bool(obj),
+              "parsed but empty")
+
+
+def main() -> int:
+    print("=" * 66)
+    print("EBF Daily Deals - daily self-check")
+    print(SITE)
+    print("=" * 66)
+    for fn in (check_amazon_tag, check_unknown_urls_404, check_real_pages,
+               check_canonicals, check_affiliate_rel, check_no_secrets,
+               check_data_files):
+        try:
+            fn()
+        except Exception as e:                                # noqa: BLE001
+            failures.append(f"{fn.__name__} crashed: {type(e).__name__}: {e}")
+            print(f"  FAIL  {fn.__name__} crashed: {e}")
+
+    print("\n" + "=" * 66)
+    print(f"{passes} passed, {len(failures)} failed, {len(warnings)} warnings")
+    if warnings:
+        print("\nWarnings (not failures, but worth a look):")
+        for w in warnings:
+            print(f"  - {w}")
+    if failures:
+        print("\nFAILURES:")
+        for f in failures:
+            print(f"  - {f}")
+        print("\nThe site has a problem. Fix it before anything else.")
+        return 1
+    print("\nEverything checked out.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
