@@ -22,183 +22,183 @@ window.EBF_CATALOG = {
     "Wearables"
    ],
    "subImg": {
-    "Phones": "assets/categories/sub/electronics--phones.jpg",
-    "Tablets & Readers": "assets/categories/sub/electronics--tablets-and-readers.jpg",
-    "Computers": "assets/categories/sub/electronics--computers.jpg",
-    "Displays & Printing": "assets/categories/sub/electronics--displays-and-printing.jpg",
-    "Computer Accessories": "assets/categories/sub/electronics--computer-accessories.jpg",
-    "Storage & Networking": "assets/categories/sub/electronics--storage-and-networking.jpg",
-    "Audio": "assets/categories/sub/electronics--audio.jpg",
+    "Phones": "assets/categories/type/phones-and-tablets--smartphones.jpg",
+    "Tablets & Readers": "assets/categories/type/phones-and-tablets--tablets.jpg",
+    "Computers": "assets/categories/type/computers-and-accessories--desktops.jpg",
+    "Displays & Printing": "assets/categories/type/computers-and-accessories--monitors.jpg",
+    "Computer Accessories": "assets/categories/type/computers-and-accessories--keyboards-and-mice.jpg",
+    "Storage & Networking": "assets/categories/type/computers-and-accessories--networking.jpg",
+    "Audio": "assets/categories/sub/electronics--audio-and-headphones.jpg",
     "Gaming": "assets/categories/sub/electronics--gaming.jpg",
-    "Cameras": "assets/categories/sub/electronics--cameras.jpg",
-    "Smart Home": "assets/categories/sub/electronics--smart-home.jpg",
-    "Wearables": "assets/categories/sub/electronics--wearables.jpg"
+    "Cameras": "assets/categories/sub/electronics--cameras-and-photography.jpg",
+    "Smart Home": "assets/categories/type/smart-home-and-wearables--smart-lighting.jpg",
+    "Wearables": "assets/categories/type/smart-home-and-wearables--watches-and-fitness-trackers.jpg"
    },
    "types": {
     "Phones": [
      {
       "name": "Android Phones",
-      "img": "assets/categories/type/phones--android-phones.jpg"
+      "img": "assets/categories/type/phones-and-tablets--smartphones.jpg"
      },
      {
       "name": "iPhones",
-      "img": "assets/categories/type/phones--iphones.jpg"
+      "img": "assets/categories/type/phones-and-tablets--smartphones.jpg"
      },
      {
       "name": "Unlocked & Prepaid",
-      "img": "assets/categories/type/phones--unlocked-and-prepaid.jpg"
+      "img": "assets/categories/type/phones-and-tablets--smartphones.jpg"
      },
      {
       "name": "Cases",
-      "img": "assets/categories/type/phones--cases.jpg"
+      "img": "assets/categories/type/phones-and-tablets--cases.jpg"
      },
      {
       "name": "Screen Protectors",
-      "img": "assets/categories/type/phones--screen-protectors.jpg"
+      "img": "assets/categories/type/phones-and-tablets--screen-protectors.jpg"
      },
      {
       "name": "Chargers & Power Banks",
-      "img": "assets/categories/type/phones--chargers-and-power-banks.jpg"
+      "img": "assets/categories/type/phones-and-tablets--chargers.jpg"
      }
     ],
     "Tablets & Readers": [
      {
       "name": "Tablets",
-      "img": "assets/categories/type/tablets-and-readers--tablets.jpg"
+      "img": "assets/categories/type/phones-and-tablets--tablets.jpg"
      },
      {
       "name": "E-Readers",
-      "img": "assets/categories/type/tablets-and-readers--e-readers.jpg"
+      "img": "assets/categories/type/phones-and-tablets--e-readers.jpg"
      },
      {
       "name": "Styluses",
-      "img": "assets/categories/type/tablets-and-readers--styluses.jpg"
+      "img": "assets/categories/type/phones-and-tablets--tablets.jpg"
      },
      {
       "name": "Keyboards & Covers",
-      "img": "assets/categories/type/tablets-and-readers--keyboards-and-covers.jpg"
+      "img": "assets/categories/type/computers-and-accessories--keyboards-and-mice.jpg"
      }
     ],
     "Computers": [
      {
       "name": "Laptops",
-      "img": "assets/categories/type/computers--laptops.jpg"
+      "img": "assets/categories/type/computers-and-accessories--laptops.jpg"
      },
      {
       "name": "Gaming Laptops",
-      "img": "assets/categories/type/computers--gaming-laptops.jpg"
+      "img": "assets/categories/type/gaming--gaming-pcs.jpg"
      },
      {
       "name": "Chromebooks",
-      "img": "assets/categories/type/computers--chromebooks.jpg"
+      "img": "assets/categories/type/computers-and-accessories--laptops.jpg"
      },
      {
       "name": "Desktops",
-      "img": "assets/categories/type/computers--desktops.jpg"
+      "img": "assets/categories/type/computers-and-accessories--desktops.jpg"
      },
      {
       "name": "Mini PCs",
-      "img": "assets/categories/type/computers--mini-pcs.jpg"
+      "img": "assets/categories/type/computers-and-accessories--desktops.jpg"
      },
      {
       "name": "Gaming PCs",
-      "img": "assets/categories/type/computers--gaming-pcs.jpg"
+      "img": "assets/categories/type/gaming--gaming-pcs.jpg"
      }
     ],
     "Displays & Printing": [
      {
       "name": "Monitors",
-      "img": "assets/categories/type/displays-and-printing--monitors.jpg"
+      "img": "assets/categories/type/computers-and-accessories--monitors.jpg"
      },
      {
       "name": "TVs",
-      "img": "assets/categories/type/displays-and-printing--tvs.jpg"
+      "img": "assets/categories/type/tvs-and-home-theater--televisions.jpg"
      },
      {
       "name": "Projectors",
-      "img": "assets/categories/type/displays-and-printing--projectors.jpg"
+      "img": "assets/categories/type/tvs-and-home-theater--projectors.jpg"
      },
      {
       "name": "Printers",
-      "img": "assets/categories/type/displays-and-printing--printers.jpg"
+      "img": "assets/categories/type/computers-and-accessories--printers.jpg"
      },
      {
       "name": "Scanners",
-      "img": "assets/categories/type/displays-and-printing--scanners.jpg"
+      "img": "assets/categories/type/computers-and-accessories--printers.jpg"
      }
     ],
     "Computer Accessories": [
      {
       "name": "Keyboards",
-      "img": "assets/categories/type/computer-accessories--keyboards.jpg"
+      "img": "assets/categories/type/computers-and-accessories--keyboards-and-mice.jpg"
      },
      {
       "name": "Mice",
-      "img": "assets/categories/type/computer-accessories--mice.jpg"
+      "img": "assets/categories/type/computers-and-accessories--keyboards-and-mice.jpg"
      },
      {
       "name": "Webcams",
-      "img": "assets/categories/type/computer-accessories--webcams.jpg"
+      "img": "assets/categories/type/computers-and-accessories--webcams.jpg"
      },
      {
       "name": "Docks & Hubs",
-      "img": "assets/categories/type/computer-accessories--docks-and-hubs.jpg"
+      "img": "assets/categories/type/computers-and-accessories--usb-hubs-and-docks.jpg"
      },
      {
       "name": "Stands & Mounts",
-      "img": "assets/categories/type/computer-accessories--stands-and-mounts.jpg"
+      "img": "assets/categories/type/computers-and-accessories--laptop-stands.jpg"
      },
      {
       "name": "Cables & Adapters",
-      "img": "assets/categories/type/computer-accessories--cables-and-adapters.jpg"
+      "img": "assets/categories/type/computers-and-accessories--cables-and-adapters.jpg"
      }
     ],
     "Storage & Networking": [
      {
       "name": "SSDs",
-      "img": "assets/categories/type/storage-and-networking--ssds.jpg"
+      "img": "assets/categories/type/computers-and-accessories--external-storage.jpg"
      },
      {
       "name": "Hard Drives",
-      "img": "assets/categories/type/storage-and-networking--hard-drives.jpg"
+      "img": "assets/categories/type/computers-and-accessories--external-storage.jpg"
      },
      {
       "name": "Memory Cards & Flash",
-      "img": "assets/categories/type/storage-and-networking--memory-cards-and-flash.jpg"
+      "img": "assets/categories/type/computers-and-accessories--external-storage.jpg"
      },
      {
       "name": "Routers",
-      "img": "assets/categories/type/storage-and-networking--routers.jpg"
+      "img": "assets/categories/type/computers-and-accessories--networking.jpg"
      },
      {
       "name": "Mesh Wi-Fi",
-      "img": "assets/categories/type/storage-and-networking--mesh-wifi.jpg"
+      "img": "assets/categories/type/computers-and-accessories--networking.jpg"
      }
     ],
     "Audio": [
      {
       "name": "AirPods & Earbuds",
-      "img": "assets/categories/type/audio--airpods-and-earbuds.jpg"
+      "img": "assets/categories/type/audio-and-headphones--true-wireless-earbuds.jpg"
      },
      {
       "name": "Headphones",
-      "img": "assets/categories/type/audio--headphones.jpg"
+      "img": "assets/categories/type/audio-and-headphones--over-ear-headphones.jpg"
      },
      {
       "name": "Bluetooth Speakers",
-      "img": "assets/categories/type/audio--bluetooth-speakers.jpg"
+      "img": "assets/categories/type/audio-and-headphones--bluetooth-speakers.jpg"
      },
      {
       "name": "Soundbars",
-      "img": "assets/categories/type/audio--soundbars.jpg"
+      "img": "assets/categories/type/audio-and-headphones--soundbars.jpg"
      },
      {
       "name": "Microphones",
-      "img": "assets/categories/type/audio--microphones.jpg"
+      "img": "assets/categories/type/audio-and-headphones--microphones.jpg"
      },
      {
       "name": "Audio Accessories",
-      "img": "assets/categories/type/audio--audio-accessories.jpg"
+      "img": "assets/categories/type/audio-and-headphones--audio-accessories.jpg"
      }
     ],
     "Gaming": [
@@ -220,11 +220,11 @@ window.EBF_CATALOG = {
      },
      {
       "name": "Gaming Headsets",
-      "img": "assets/categories/type/gaming--gaming-headsets.jpg"
+      "img": "assets/categories/type/audio-and-headphones--over-ear-headphones.jpg"
      },
      {
       "name": "Gaming Chairs",
-      "img": "assets/categories/type/gaming--gaming-chairs.jpg"
+      "img": "assets/categories/type/gaming--gaming-accessories.jpg"
      },
      {
       "name": "Gaming Accessories",
@@ -234,51 +234,51 @@ window.EBF_CATALOG = {
     "Cameras": [
      {
       "name": "Cameras & Lenses",
-      "img": "assets/categories/type/cameras--cameras-and-lenses.jpg"
+      "img": "assets/categories/type/cameras-and-photography--cameras-and-lenses.jpg"
      },
      {
       "name": "Drones",
-      "img": "assets/categories/type/cameras--drones.jpg"
+      "img": "assets/categories/type/cameras-and-photography--drones.jpg"
      },
      {
       "name": "Tripods & Lighting",
-      "img": "assets/categories/type/cameras--tripods-and-lighting.jpg"
+      "img": "assets/categories/type/cameras-and-photography--tripods-and-lighting.jpg"
      },
      {
       "name": "Security Cameras",
-      "img": "assets/categories/type/cameras--security-cameras.jpg"
+      "img": "assets/categories/type/smart-home-and-wearables--smart-security.jpg"
      }
     ],
     "Smart Home": [
      {
       "name": "Smart Lights",
-      "img": "assets/categories/type/smart-home--smart-lights.jpg"
+      "img": "assets/categories/type/smart-home-and-wearables--smart-lighting.jpg"
      },
      {
       "name": "Smart Plugs",
-      "img": "assets/categories/type/smart-home--smart-plugs.jpg"
+      "img": "assets/categories/type/smart-home-and-wearables--smart-lighting.jpg"
      },
      {
       "name": "Smart Locks & Doorbells",
-      "img": "assets/categories/type/smart-home--smart-locks-and-doorbells.jpg"
+      "img": "assets/categories/type/smart-home-and-wearables--smart-security.jpg"
      },
      {
       "name": "Sensors & Hubs",
-      "img": "assets/categories/type/smart-home--sensors-and-hubs.jpg"
+      "img": "assets/categories/type/smart-home-and-wearables--smart-security.jpg"
      }
     ],
     "Wearables": [
      {
       "name": "Smartwatches",
-      "img": "assets/categories/type/wearables--smartwatches.jpg"
+      "img": "assets/categories/type/smart-home-and-wearables--watches-and-fitness-trackers.jpg"
      },
      {
       "name": "Fitness Trackers",
-      "img": "assets/categories/type/wearables--fitness-trackers.jpg"
+      "img": "assets/categories/type/smart-home-and-wearables--watches-and-fitness-trackers.jpg"
      },
      {
       "name": "Wearable Accessories",
-      "img": "assets/categories/type/wearables--wearable-accessories.jpg"
+      "img": "assets/categories/type/smart-home-and-wearables--watches-and-fitness-trackers.jpg"
      }
     ]
    }
@@ -750,7 +750,16 @@ window.EBF_CATALOG = {
     "Fitness & Recovery": "assets/categories/sub/health--fitness-and-recovery.jpg",
     "Personal Care Devices": "assets/categories/sub/health--personal-care-devices.jpg",
     "Mobility & Support": "assets/categories/sub/health--mobility-and-support.jpg",
-    "Vitamins & Supplements": "assets/categories/sub/health--vitamins-and-supplements.jpg"
+    "Vitamins & Supplements": "assets/categories/sub/health--vitamins-and-supplements.jpg",
+    "Knee": "assets/categories/type/mobility-and-support--braces.jpg",
+    "Back": "assets/categories/sub/health--mobility-and-support.jpg",
+    "Ankle & Foot": "assets/categories/type/mobility-and-support--braces.jpg",
+    "Compression": "assets/categories/sub/health--fitness-and-recovery.jpg",
+    "Hand & Wrist": "assets/categories/type/mobility-and-support--braces.jpg",
+    "Elbow & Arm": "assets/categories/sub/health--mobility-and-support.jpg",
+    "Shoulder & Neck": "assets/categories/sub/health--fitness-and-recovery.jpg",
+    "Daily Living Aids": "assets/categories/type/mobility-and-support--mobility-aids.jpg",
+    "Aromatherapy & Body Oils": "assets/categories/type/bath-and-body--body-lotions.jpg"
    },
    "types": {
     "Fitness & Recovery": [
@@ -1344,7 +1353,12 @@ window.EBF_CATALOG = {
     "Accessories",
     "PC Gaming"
    ],
-   "subImg": {}
+   "subImg": {
+    "Consoles": "assets/categories/type/gaming--consoles.jpg",
+    "Games": "assets/categories/type/gaming--video-games.jpg",
+    "Accessories": "assets/categories/type/gaming--gaming-accessories.jpg",
+    "PC Gaming": "assets/categories/type/gaming--gaming-pcs.jpg"
+   }
   },
   {
    "slug": "computers",
@@ -1363,7 +1377,18 @@ window.EBF_CATALOG = {
     "Printers",
     "Office Supplies"
    ],
-   "subImg": {}
+   "subImg": {
+    "Security & Privacy": "assets/categories/type/software-and-apps--security-software.jpg",
+    "Photo, Video & Audio": "assets/categories/type/cameras-and-photography--cameras-and-lenses.jpg",
+    "PC Tune-Up & Repair": "assets/categories/type/computers-and-accessories--computer-parts.jpg",
+    "Backup & File Management": "assets/categories/type/computers-and-accessories--external-storage.jpg",
+    "Office & PDF": "assets/categories/type/office-and-school--paper-and-stationery.jpg",
+    "Design & Creative": "assets/categories/type/software-and-apps--creative-software.jpg",
+    "Laptops": "assets/categories/type/computers-and-accessories--laptops.jpg",
+    "Monitors": "assets/categories/type/computers-and-accessories--monitors.jpg",
+    "Printers": "assets/categories/type/computers-and-accessories--printers.jpg",
+    "Office Supplies": "assets/categories/type/office-and-school--school-supplies.jpg"
+   }
   },
   {
    "slug": "baby",
@@ -1378,7 +1403,11 @@ window.EBF_CATALOG = {
     "Kids Clothing"
    ],
    "subImg": {
-    "Diapers & Wipes": "assets/categories/sub/baby--diapers-and-wipes.jpg"
+    "Diapers & Wipes": "assets/categories/sub/baby--diapers-and-wipes.jpg",
+    "Baby Gear": "assets/categories/type/baby-and-kids--strollers.jpg",
+    "Nursery": "assets/categories/type/baby-and-kids--nursery.jpg",
+    "Feeding": "assets/categories/type/baby-and-kids--feeding.jpg",
+    "Kids Clothing": "assets/categories/sub/fashion--kids-and-teens-clothing.jpg"
    }
   },
   {
@@ -1392,7 +1421,12 @@ window.EBF_CATALOG = {
     "Food & Treats",
     "Beds & Crates"
    ],
-   "subImg": {}
+   "subImg": {
+    "Dog": "assets/categories/type/pet-supplies--leashes-and-harnesses.jpg",
+    "Cat": "assets/categories/type/pet-supplies--litter-and-cleanup.jpg",
+    "Food & Treats": "assets/categories/type/pet-supplies--pet-food.jpg",
+    "Beds & Crates": "assets/categories/type/pet-supplies--beds.jpg"
+   }
   },
   {
    "slug": "tools",
@@ -1405,7 +1439,12 @@ window.EBF_CATALOG = {
     "Hardware",
     "Workshop"
    ],
-   "subImg": {}
+   "subImg": {
+    "Power Tools": "assets/categories/type/power-tools--power-tools.jpg",
+    "Hand Tools": "assets/categories/type/hand-tools--hand-tools.jpg",
+    "Hardware": "assets/categories/type/hardware-and-safety--hardware.jpg",
+    "Workshop": "assets/categories/type/workshop-and-storage--workshop-equipment.jpg"
+   }
   },
   {
    "slug": "crafts",
@@ -1418,7 +1457,12 @@ window.EBF_CATALOG = {
     "Painting",
     "Scrapbooking"
    ],
-   "subImg": {}
+   "subImg": {
+    "Craft Supplies": "assets/categories/type/arts-and-crafts--sewing-and-craft-kits.jpg",
+    "Sewing": "assets/categories/type/arts-and-crafts--sewing-and-craft-kits.jpg",
+    "Painting": "assets/categories/type/creative-supplies--drawing-and-painting.jpg",
+    "Scrapbooking": "assets/categories/type/creative-supplies--drawing-and-painting.jpg"
+   }
   },
   {
    "slug": "music",
@@ -1431,7 +1475,12 @@ window.EBF_CATALOG = {
     "Drums",
     "Recording"
    ],
-   "subImg": {}
+   "subImg": {
+    "Guitars": "assets/categories/type/musical-instruments--music-and-instruments.jpg",
+    "Keyboards": "assets/categories/dept/musical-instruments.jpg",
+    "Drums": "assets/categories/dept/music.jpg",
+    "Recording": "assets/categories/type/audio-and-headphones--microphones.jpg"
+   }
   },
   {
    "slug": "mattresses",
@@ -1445,7 +1494,13 @@ window.EBF_CATALOG = {
     "Bedding",
     "Sleep Accessories"
    ],
-   "subImg": {}
+   "subImg": {
+    "Mattresses": "assets/categories/type/bedding-and-bath--mattresses.jpg",
+    "Pillows": "assets/categories/type/bedding-and-bath--pillows.jpg",
+    "Bed Frames": "assets/categories/type/furniture--bedroom-furniture.jpg",
+    "Bedding": "assets/categories/type/bedding-and-bath--bedding.jpg",
+    "Sleep Accessories": "assets/categories/dept/mattresses.jpg"
+   }
   },
   {
    "slug": "power",
@@ -1459,7 +1514,13 @@ window.EBF_CATALOG = {
     "Home Batteries",
     "Backup Power"
    ],
-   "subImg": {}
+   "subImg": {
+    "Portable Power Stations": "assets/categories/dept/power.jpg",
+    "Solar Panels": "assets/categories/dept/power.jpg",
+    "Generators": "assets/categories/dept/power.jpg",
+    "Home Batteries": "assets/categories/sub/everyday--batteries-and-light-bulbs.jpg",
+    "Backup Power": "assets/categories/dept/power.jpg"
+   }
   },
   {
    "slug": "shoes",
@@ -1474,7 +1535,14 @@ window.EBF_CATALOG = {
     "Boots",
     "Sandals"
    ],
-   "subImg": {}
+   "subImg": {
+    "Men's": "assets/categories/type/shoes--mens-shoes.jpg",
+    "Women's": "assets/categories/type/shoes--womens-shoes.jpg",
+    "Kids'": "assets/categories/type/shoes--kids-shoes.jpg",
+    "Athletic": "assets/categories/type/shoes--athletic-shoes.jpg",
+    "Boots": "assets/categories/type/shoes--boots.jpg",
+    "Sandals": "assets/categories/type/shoes--sandals.jpg"
+   }
   },
   {
    "slug": "toys",
@@ -1490,7 +1558,15 @@ window.EBF_CATALOG = {
     "Outdoor Toys",
     "Educational"
    ],
-   "subImg": {}
+   "subImg": {
+    "Action Figures": "assets/categories/type/toys-and-games--dolls.jpg",
+    "Building Toys": "assets/categories/type/toys-and-games--building-toys.jpg",
+    "Board Games": "assets/categories/type/toys-and-games--board-games.jpg",
+    "Puzzles": "assets/categories/type/toys-and-games--puzzles.jpg",
+    "Dolls": "assets/categories/type/toys-and-games--dolls.jpg",
+    "Outdoor Toys": "assets/categories/type/toys-and-games--outdoor-toys.jpg",
+    "Educational": "assets/categories/type/toys-and-games--educational-toys.jpg"
+   }
   },
   {
    "slug": "appliances",
@@ -1505,7 +1581,14 @@ window.EBF_CATALOG = {
     "Microwaves",
     "Vacuums"
    ],
-   "subImg": {}
+   "subImg": {
+    "Refrigerators": "assets/categories/dept/appliances.jpg",
+    "Ovens & Ranges": "assets/categories/dept/appliances.jpg",
+    "Dishwashers": "assets/categories/dept/appliances.jpg",
+    "Washers & Dryers": "assets/categories/dept/appliances.jpg",
+    "Microwaves": "assets/categories/type/kitchen-and-dining--small-appliances.jpg",
+    "Vacuums": "assets/categories/type/cleaning-and-organization--vacuums.jpg"
+   }
   },
   {
    "slug": "office-school",
@@ -1520,7 +1603,14 @@ window.EBF_CATALOG = {
     "Backpacks",
     "Organization"
    ],
-   "subImg": {}
+   "subImg": {
+    "Desks & Chairs": "assets/categories/type/office-and-school--office-furniture.jpg",
+    "Printers & Ink": "assets/categories/type/computers-and-accessories--printers.jpg",
+    "Stationery": "assets/categories/type/office-and-school--paper-and-stationery.jpg",
+    "School Supplies": "assets/categories/type/office-and-school--school-supplies.jpg",
+    "Backpacks": "assets/categories/type/office-and-school--school-backpacks.jpg",
+    "Organization": "assets/categories/type/cleaning-and-organization--storage-bins.jpg"
+   }
   },
   {
    "slug": "jewelry-watches",
@@ -1535,7 +1625,14 @@ window.EBF_CATALOG = {
     "Watches",
     "Smartwatches"
    ],
-   "subImg": {}
+   "subImg": {
+    "Rings": "assets/categories/type/jewelry-and-watches--rings.jpg",
+    "Necklaces": "assets/categories/type/jewelry-and-watches--necklaces.jpg",
+    "Earrings": "assets/categories/type/jewelry-and-watches--earrings.jpg",
+    "Bracelets": "assets/categories/type/jewelry-and-watches--bracelets.jpg",
+    "Watches": "assets/categories/type/jewelry-and-watches--watches.jpg",
+    "Smartwatches": "assets/categories/type/smart-home-and-wearables--watches-and-fitness-trackers.jpg"
+   }
   },
   {
    "slug": "collectibles-art",
@@ -1550,7 +1647,14 @@ window.EBF_CATALOG = {
     "Memorabilia",
     "Collectible Figures"
    ],
-   "subImg": {}
+   "subImg": {
+    "Trading Cards": "assets/categories/sub/books--collectibles.jpg",
+    "Coins & Currency": "assets/categories/sub/books--collectibles.jpg",
+    "Antiques": "assets/categories/dept/collectibles-art.jpg",
+    "Fine Art": "assets/categories/type/home-decor-and-lighting--wall-art.jpg",
+    "Memorabilia": "assets/categories/dept/collectibles-art.jpg",
+    "Collectible Figures": "assets/categories/type/toys-and-games--dolls.jpg"
+   }
   },
   {
    "slug": "business-industrial",
@@ -1565,7 +1669,14 @@ window.EBF_CATALOG = {
     "Material Handling",
     "Office Equipment"
    ],
-   "subImg": {}
+   "subImg": {
+    "Warehouse Equipment": "assets/categories/type/workshop-and-storage--tool-storage.jpg",
+    "Safety Gear": "assets/categories/type/hardware-and-safety--safety-equipment.jpg",
+    "Restaurant Equipment": "assets/categories/type/kitchen-and-dining--cookware.jpg",
+    "Electrical": "assets/categories/type/home-improvement--electrical.jpg",
+    "Material Handling": "assets/categories/type/workshop-and-storage--workshop-equipment.jpg",
+    "Office Equipment": "assets/categories/type/office-and-school--office-furniture.jpg"
+   }
   },
   {
    "slug": "tickets-experiences",
@@ -1580,7 +1691,14 @@ window.EBF_CATALOG = {
     "Activities",
     "Tours"
    ],
-   "subImg": {}
+   "subImg": {
+    "Travel": "assets/categories/sub/travel--luggage.jpg",
+    "Concerts": "assets/categories/type/musical-instruments--music-and-instruments.jpg",
+    "Theater": "assets/categories/dept/tickets-experiences.jpg",
+    "Attractions": "assets/categories/dept/tickets-experiences.jpg",
+    "Activities": "assets/categories/type/camping-and-hiking--hiking.jpg",
+    "Tours": "assets/categories/type/travel-services--travel-and-home-services.jpg"
+   }
   },
   {
    "slug": "gift-cards-coupons",
@@ -1595,7 +1713,14 @@ window.EBF_CATALOG = {
     "Gift Certificates",
     "Gift Sets"
    ],
-   "subImg": {}
+   "subImg": {
+    "Digital Gift Cards": "assets/categories/type/gift-ideas--gift-sets-and-occasions.jpg",
+    "Retailer Gift Cards": "assets/categories/type/gift-ideas--gift-sets-and-occasions.jpg",
+    "Coupons": "assets/categories/dept/gift-cards-coupons.jpg",
+    "Memberships": "assets/categories/dept/gift-cards-coupons.jpg",
+    "Gift Certificates": "assets/categories/dept/gift-cards-coupons.jpg",
+    "Gift Sets": "assets/categories/type/gift-ideas--gift-sets-and-occasions.jpg"
+   }
   }
  ],
  "alias": {
