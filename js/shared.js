@@ -135,6 +135,101 @@ Object.assign(window.EBF, {
     return moved;
   },
 
+  /* ---- Browser push --------------------------------------------
+     Free, standards-based Web Push. No third-party service, nothing to
+     pay for, and no data leaves us except the endpoint the browser hands
+     out, which is useless to anyone without our private VAPID key.
+
+     Support, as of Nov 2026: Chrome, Edge and Firefox on any platform;
+     Safari on macOS; and Safari on iPhone ONLY for a site the user has
+     added to their Home Screen. That last one is why the install prompt
+     matters -- on an iPhone it is the difference between alerts working
+     and not existing.
+
+     The public key below is public by design: it ships in every browser
+     that subscribes. The matching private key lives only in a Supabase
+     secret and must never enter this repository.
+  ----------------------------------------------------------------- */
+  VAPID_PUBLIC_KEY: 'BJlmOCBeBRPHQ7ta46G-Ep4sq8bA8kTxpAo6iuOK5lB7vXY2zzfkDRn-lE9XXbRmeQ7cwK5UhIxn0m7M6JBQS8w',
+
+  pushSupported() {
+    return typeof window !== 'undefined' &&
+           'serviceWorker' in navigator &&
+           'PushManager' in window &&
+           'Notification' in window;
+  },
+
+  /* What the UI should show, without asking the user anything:
+     unsupported | denied | granted | default  */
+  pushState() {
+    if (!this.pushSupported()) return 'unsupported';
+    return Notification.permission;   // 'granted' | 'denied' | 'default'
+  },
+
+  _urlB64ToU8(b64) {
+    const pad = '='.repeat((4 - (b64.length % 4)) % 4);
+    const raw = atob((b64 + pad).replace(/-/g, '+').replace(/_/g, '/'));
+    const out = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  },
+
+  async savePushSubscription(sub) {
+    const u = this.getUser();
+    if (!u || !u.id || !sub) return null;
+    const j = typeof sub.toJSON === 'function' ? sub.toJSON() : sub;
+    if (!j.endpoint || !j.keys || !j.keys.p256dh || !j.keys.auth) return null;
+    // on_conflict on endpoint: the same browser re-subscribing updates its
+    // row instead of filling the table with duplicates.
+    return await this._sbRest('push_subscriptions?on_conflict=endpoint', {
+      method: 'POST',
+      headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
+      body: JSON.stringify({
+        user_id: u.id,
+        endpoint: j.endpoint,
+        p256dh: j.keys.p256dh,
+        auth: j.keys.auth,
+        user_agent: (navigator.userAgent || '').slice(0, 300),
+        fail_count: 0
+      })
+    });
+  },
+
+  /* Ask, subscribe, store. Returns a plain string the caller can show:
+     'granted' | 'denied' | 'unsupported' | 'no-session' | 'error'      */
+  async enablePush() {
+    if (!this.pushSupported()) return 'unsupported';
+    const u = this.getUser();
+    if (!u || !u.id) return 'no-session';
+    try {
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') return perm;            // 'denied' or 'default'
+      const reg = await navigator.serviceWorker.ready;
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,                       // required by Chrome
+          applicationServerKey: this._urlB64ToU8(this.VAPID_PUBLIC_KEY)
+        });
+      }
+      const saved = await this.savePushSubscription(sub);
+      return saved ? 'granted' : 'error';
+    } catch (e) { return 'error'; }
+  },
+
+  /* The service worker tells us when the browser rotated a subscription
+     behind our back. Listen once, from any page. */
+  watchPushResubscribe() {
+    if (!('serviceWorker' in navigator) || this._pushListenerOn) return;
+    this._pushListenerOn = true;
+    navigator.serviceWorker.addEventListener('message', (ev) => {
+      const d = ev.data || {};
+      if (d.type === 'ebf-push-resubscribed' && d.sub) {
+        this.savePushSubscription(d.sub).catch(() => {});
+      }
+    });
+  },
+
   /* ---- Alert limit check ---- */
   canCreateAlert() {
     if (this.isPro()) return true;
