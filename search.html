@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="js/shared.js?v=20261126l" defer></script>
+<script src="js/shared.js?v=20261126m" defer></script>
 <style>
 :root{
   --bg:#0c0b0a;--surface:#141210;--panel:#171614;--card:#1a1613;--card-top:#241c13;
@@ -279,11 +279,11 @@ nav{position:sticky;top:0;z-index:100;background:linear-gradient(180deg,rgba(21,
 }
 @media(max-width:560px){.deals-grid{grid-template-columns:1fr;}.nav-search{display:none;}.toolbar,.results-hero-inner,.search-page{padding-left:16px;padding-right:16px;}}
 </style>
-<link rel="stylesheet" href="css/stage.css?v=20261126l">
-<link rel="stylesheet" href="css/showroom-pages.css?v=20261126l">
-<script src="js/hallway.js?v=20261126l" defer></script>
-<script src="js/supabase-config.js?v=20261126l"></script>
-<script src="js/supabase-client.js?v=20261126l"></script>
+<link rel="stylesheet" href="css/stage.css?v=20261126m">
+<link rel="stylesheet" href="css/showroom-pages.css?v=20261126m">
+<script src="js/hallway.js?v=20261126m" defer></script>
+<script src="js/supabase-config.js?v=20261126m"></script>
+<script src="js/supabase-client.js?v=20261126m"></script>
 </head>
 <body>
 
@@ -451,7 +451,7 @@ nav{position:sticky;top:0;z-index:100;background:linear-gradient(180deg,rgba(21,
   </div>
 </div>
 
-<script src="js/catalog.js?v=20261126l"></script>
+<script src="js/catalog.js?v=20261126m"></script>
 <script>
 /* ===== State ===== */
 let ALL_DEALS = [];
@@ -674,11 +674,16 @@ function renderDeals(){
   const deals=getFiltered();
   const grid=document.getElementById('deals-grid');
   const title=document.getElementById('results-title');
+  /* The heading used to count partner-store products only, so a department
+     carried entirely by curated eBay listings announced itself as
+     "0 products" directly above a page full of them. */
+  const catCount = (cats, n) => n + EBAY_PICKS.filter(
+    p => p && p.url && p.img && cats.includes(p.category)).length;
   const crumb=document.getElementById('results-crumb');
   const catLabel=Object.fromEntries(CATS);
   if(searchQuery.trim()){ title.textContent='Search results'; crumb.innerHTML=`for <b>“${esc(searchQuery)}”</b> · ${deals.length} deal${deals.length!==1?'s':''}`; }
-  else if(activeCats.size===1){ const c=[...activeCats][0]; title.textContent=activeType||activeSub||catLabel[c]||'Deals'; const subLink=`search.html?cat=${encodeURIComponent(c)}&sub=${encodeURIComponent(activeSub)}`; crumb.innerHTML=`<a href="categories.html">Categories</a> › ${activeSub?`<a href="search.html?cat=${encodeURIComponent(c)}">${esc(catLabel[c]||c)}</a> › ${activeType?`<a href="${subLink}">${esc(activeSub)}</a> › <b>${esc(activeType)}</b>`:`<b>${esc(activeSub)}</b>`}`:`<b>${esc(catLabel[c]||c)}</b>`} · ${deals.length} product${deals.length!==1?'s':''}`; }
-  else if(activeCats.size>1){ title.textContent='Deals'; crumb.innerHTML=`${[...activeCats].map(c=>`<b>${esc(catLabel[c]||c)}</b>`).join(', ')} · ${deals.length} product${deals.length!==1?'s':''}`; }
+  else if(activeCats.size===1){ const c=[...activeCats][0]; title.textContent=activeType||activeSub||catLabel[c]||'Deals'; const subLink=`search.html?cat=${encodeURIComponent(c)}&sub=${encodeURIComponent(activeSub)}`; crumb.innerHTML=`<a href="categories.html">Categories</a> › ${activeSub?`<a href="search.html?cat=${encodeURIComponent(c)}">${esc(catLabel[c]||c)}</a> › ${activeType?`<a href="${subLink}">${esc(activeSub)}</a> › <b>${esc(activeType)}</b>`:`<b>${esc(activeSub)}</b>`}`:`<b>${esc(catLabel[c]||c)}</b>`} · ${catCount([c], deals.length)} product${catCount([c], deals.length)!==1?'s':''}`; }
+  else if(activeCats.size>1){ title.textContent='Deals'; crumb.innerHTML=`${[...activeCats].map(c=>`<b>${esc(catLabel[c]||c)}</b>`).join(', ')} · ${catCount([...activeCats], deals.length)} product${catCount([...activeCats], deals.length)!==1?'s':''}`; }
   else { title.textContent='All deals'; crumb.innerHTML=`${deals.length} deal${deals.length!==1?'s':''} available`; }
   renderChips();
   renderSubNav(); renderLevelTabs();
@@ -874,6 +879,6 @@ window.addEventListener('DOMContentLoaded',()=>{
   loadDeals();
 });
 </script>
-<script src="js/cookie-consent.js?v=20261126l"></script>
+<script src="js/cookie-consent.js?v=20261126m"></script>
 </body>
 </html>
