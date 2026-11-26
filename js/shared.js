@@ -743,6 +743,46 @@ Object.assign(window.EBF, {
    */
   X_URL: 'https://x.com/EBFDailyde',
 
+  /* X's official mark, taken from the simple-icons package rather than drawn
+     from memory, and never recoloured -- X's brand rules allow black or white
+     only, so it sits black on our gold and is not tinted. */
+  X_MARK: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false">' +
+          '<path fill="currentColor" d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg>',
+
+  /* A gold X button in the top bar of every page. The follow bar at the foot
+     of the page stays as well -- most visitors never scroll that far, which
+     is the whole reason this one exists. Injected here because each page
+     writes its own <nav>, so editing eleven files by hand would drift. */
+  followButtonInNav() {
+    try {
+      if (document.querySelector('.ebf-nav-x')) return;
+      const right = document.querySelector('.nav-right') || document.querySelector('nav');
+      if (!right) return;
+      const a = document.createElement('a');
+      a.className = 'ebf-nav-x';
+      a.href = this.X_URL;
+      a.target = '_blank';
+      a.rel = 'me noopener';
+      a.title = 'Follow us on X';
+      a.setAttribute('aria-label', 'Follow Everyday Black Friday on X');
+      a.innerHTML = this.X_MARK;
+      if (!document.getElementById('ebf-nav-x-css')) {
+        const st = document.createElement('style');
+        st.id = 'ebf-nav-x-css';
+        st.textContent =
+          '.ebf-nav-x{display:inline-flex;align-items:center;justify-content:center;' +
+            'width:34px;height:34px;border-radius:50%;flex:0 0 34px;color:#1a1308;' +
+            'background:linear-gradient(135deg,#c78b36,#f7d891 50%,#d39a42);' +
+            'box-shadow:0 2px 9px rgba(186,118,40,.30),inset 0 1px rgba(255,255,255,.5);' +
+            'text-decoration:none;transition:filter .15s,transform .15s;}' +
+          '.ebf-nav-x:hover{filter:brightness(1.08);transform:translateY(-1px);}' +
+          '@media(max-width:700px){.ebf-nav-x{width:30px;height:30px;flex:0 0 30px;}}';
+        document.head.appendChild(st);
+      }
+      right.insertBefore(a, right.firstChild);
+    } catch (_) { /* never let a nav tweak break the page */ }
+  },
+
   comingSoonLinks() {
     if (document.getElementById('ebf-follow')) return;
     // search.html and alerts.html have no <footer> element, so requiring one
@@ -867,6 +907,7 @@ Object.assign(window.EBF, {
     this.handleAuthRedirect().then(handled => { if (!handled && this.getSession()) this.loadSbUser(); });
     // load announcement
     this.loadAnnouncement();
+    this.followButtonInNav();
     /* Chrome can retire a push subscription on its own and hand the service
        worker a replacement. Listen on every page, not just the alerts page,
        or a shopper whose subscription rotated would go quiet without either
