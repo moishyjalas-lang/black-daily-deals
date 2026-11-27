@@ -156,8 +156,9 @@ async function callTool(name: string, args: any) {
     const row = {
       deal_id: String(deal_id), site_key, body: String(body),
       labels: Array.isArray(args?.labels) ? args.labels : [],
-      author: "grok", status: "waiting", subid,
-      target_url: url,
+      author: "grok", status: site.auto_approve ? "approved" : "waiting",
+      approved_at: site.auto_approve ? new Date().toISOString() : null,
+      subid, target_url: url,
       image_url: `${SITE}/assets/post-images/${item.id}-${site.image_variant}.png`,
       price_checked_at: new Date().toISOString(),
       expires_at: new Date(Date.now() + 3 * 86400000).toISOString(),
@@ -169,7 +170,10 @@ async function callTool(name: string, args: any) {
     const saved = (await ins.json())?.[0];
     return {
       ok: true, draft_id: saved?.id, subid,
-      note: "Waiting for MJ to approve. The picture is made separately; if it is not there yet the card will show without one.",
+      status: site.auto_approve ? "approved" : "waiting",
+      note: site.auto_approve
+        ? "This site is on auto-approve, so the draft is approved and ready to go out. MJ can still pull it back from the hub."
+        : "Waiting for MJ to approve.",
     };
   }
 
@@ -199,7 +203,9 @@ async function callTool(name: string, args: any) {
       body: JSON.stringify({
         deal_id: String(deal_id), site_key, kind: "video", body: String(body),
         video_url: String(video_url), video_ready: false,
-        author: "grok", status: "waiting", subid, target_url: url,
+        author: "grok", status: site.auto_approve ? "approved" : "waiting",
+        approved_at: site.auto_approve ? new Date().toISOString() : null,
+        subid, target_url: url,
         price_checked_at: new Date().toISOString(),
         expires_at: new Date(Date.now() + 3 * 86400000).toISOString(),
       }),
