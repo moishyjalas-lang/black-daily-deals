@@ -22,15 +22,20 @@ Exit: 0 all passed, 1 something is wrong.
 import hashlib
 import json
 import pathlib
+import random
 import re
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 
 SITE = "https://blackfridaydealseveryday.com"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TIMEOUT = 30
+
+# Changes every run, so the CDN can never hand this check a cached copy.
+CACHE_BUST = f"{int(time.time())}-{random.randrange(1 << 30)}"
 
 def tracked_files() -> list[pathlib.Path]:
     """Files git actually tracks - the only ones that reach the public repo.
@@ -93,7 +98,10 @@ def fetch(path: str, cache_bust: bool = True, follow: bool = True) -> tuple[int,
     """Return (status, body). A 404 or a 301 is a real answer here, not an error."""
     url = path if path.startswith("http") else SITE + path
     if cache_bust:
-        url += ("&" if "?" in url else "?") + "hc=1"
+        # Unique per run. A fixed token is one cacheable URL to Cloudflare,
+        # which means this check can be served a copy of the site from hours
+        # ago and report it as live. See content-check.py for where that bit.
+        url += ("&" if "?" in url else "?") + "hc=" + CACHE_BUST
     req = urllib.request.Request(url, headers={"User-Agent": "EBF-health-check"})
     opener = _opener_follow if follow else _opener_keep
     try:

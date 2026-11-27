@@ -29,6 +29,17 @@ IMAGE_SAMPLE = 220          # per feed, unless --all
 THREADS = 24
 TIMEOUT = 15
 
+# A cache-buster that changes every run.
+#
+# This was a fixed string, which Cloudflare treats as one cacheable URL -- so
+# the check could read a copy of the site from hours earlier and call it live.
+# Found on 27 Nov 2026: the same file fetched with the fixed token and with a
+# random one returned different bodies at the same moment, and the check
+# failed three subcategories that were already deployed and rendering in a
+# browser. A check that can be handed a stale copy is not checking the live
+# site, and its passes mean less than they appear to.
+CACHE_BUST = f"{int(time.time())}-{random.randrange(1 << 30)}"
+
 # Not every failed image fetch means the same thing, and treating them alike
 # is what made the daily self-check cry wolf.
 #
@@ -66,7 +77,7 @@ def warn(name: str, detail: str) -> None:
 
 
 def feed(name: str):
-    url = f"{SITE}/data/{name}?cc=1"
+    url = f"{SITE}/data/{name}?cc={CACHE_BUST}"
     req = urllib.request.Request(url, headers={"User-Agent": "EBF-content-check"})
     with urllib.request.urlopen(req, timeout=40) as r:
         return json.loads(r.read().decode())
@@ -331,7 +342,7 @@ def main() -> int:
 
     cat = feed("../js/catalog.js?raw=1") if False else None   # catalog read below
     # catalog.js is JS, not JSON: pull the object out of it
-    req = urllib.request.Request(f"{SITE}/js/catalog.js?cc=1",
+    req = urllib.request.Request(f"{SITE}/js/catalog.js?cc={CACHE_BUST}",
                                  headers={"User-Agent": "EBF-content-check"})
     with urllib.request.urlopen(req, timeout=40) as r:
         src = r.read().decode()
