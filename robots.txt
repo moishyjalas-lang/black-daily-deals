@@ -14,4 +14,9 @@ Disallow: /scripts/
 Disallow: /supabase/
 Disallow: /.github/
 
+# The catalogue feed. The site's own pages load it, but there is no reason for
+# a crawler or an AI ingester to take the whole shelf in one request. The deal
+# pages themselves are in the sitemap and stay crawlable.
+Disallow: /data/
+
 Sitemap: https://blackfridaydealseveryday.com/sitemap.xml
