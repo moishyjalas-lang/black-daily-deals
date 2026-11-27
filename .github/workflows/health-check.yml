@@ -55,3 +55,10 @@ jobs:
 
       - name: Check the live site
         run: python3 scripts/health-check.py
+
+      - name: Check the catalogue
+        # Runs even if the first one failed, because they find different
+        # classes of problem and seeing both at once is worth more than
+        # stopping at the first.
+        if: always()
+        run: python3 scripts/content-check.py
