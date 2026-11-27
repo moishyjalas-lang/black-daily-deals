@@ -209,6 +209,35 @@ def check_amazon_compliance(rows):
           f"Amazon's API, e.g. {', '.join(with_price[:4])}")
 
 
+def check_freshness():
+    """Fail if the product data has stopped being refreshed.
+
+    Nothing was watching this. The refresh is scheduled every few hours, but
+    GitHub's scheduler skips runs under load, and on 24-26 Nov 2026 it ran
+    about twice a day. Seventeen products were showing a price that no longer
+    matched the merchant's -- some by hundreds of dollars, because a Black
+    Friday sale had ended and we were still advertising it.
+
+    A deals site with stale prices is worse than one with fewer deals, so this
+    is a failure and not a warning.
+    """
+    print("\n[freshness]")
+    try:
+        info = feed("build-info.json")
+    except Exception:                                         # noqa: BLE001
+        warn("product data freshness",
+             "data/build-info.json is not published yet - it appears on the "
+             "next refresh run")
+        return
+    import datetime as dt
+    gen = dt.datetime.strptime(info["generated_at"], "%Y-%m-%dT%H:%M:%SZ") \
+            .replace(tzinfo=dt.timezone.utc)
+    age = (dt.datetime.now(dt.timezone.utc) - gen).total_seconds() / 3600
+    print(f"        last refreshed {age:.1f}h ago, {info.get('products')} products")
+    check("product data refreshed within 18 hours", age <= 18,
+          f"last refresh was {age:.1f} hours ago - the job may have stopped")
+
+
 def main() -> int:
     check_all = "--all" in sys.argv
     random.seed(0)                       # same sample each run, so it is comparable
@@ -259,6 +288,8 @@ def main() -> int:
     check_links("ebay-picks.json", rows, "url")
     check_categories("ebay-picks.json", rows, slugs, aliases)
     check_images("ebay-picks.json", rows, "img", check_all)
+
+    check_freshness()
 
     print("\n" + "=" * 66)
     print(f"{passes} passed, {len(failures)} failed, {len(warnings)} warnings")

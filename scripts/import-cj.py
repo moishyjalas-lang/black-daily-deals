@@ -796,6 +796,20 @@ def main():
     (ROOT / "data" / "departments.json").write_text(
         json.dumps(counts, indent=1, sort_keys=True) + "\n", encoding="utf-8")
 
+    # When this last ran, so a stopped refresh is visible instead of silent.
+    # GitHub's scheduler is best-effort: this job asks for every 3 hours and
+    # has in practice been running about twice a day. Prices go stale in
+    # between, which during Black Friday week means advertising a sale that
+    # has ended -- the exact thing our own buying guide warns shoppers about.
+    import datetime as _dt
+    (ROOT / "data" / "build-info.json").write_text(
+        json.dumps({
+            "generated_at": _dt.datetime.now(_dt.timezone.utc)
+                               .strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "products": len(out),
+            "departments": len(counts),
+        }, indent=1) + "\n", encoding="utf-8")
+
     print("%-22s %6s %8s" % ("STORE", "KEPT", "SCANNED"))
     for name, kept, scanned, err in report:
         print("%-22s %6d %8d %s" % (name, kept, scanned, err))

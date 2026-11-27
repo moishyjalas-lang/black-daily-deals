@@ -8,8 +8,11 @@ name: Refresh CJ products
 
 on:
   schedule:
-    # Every six hours. Times are UTC.
-    - cron: "17 */6 * * *"
+    # Asks for every three hours, UTC. GitHub's scheduler is best-effort and
+    # skips runs under load -- at every six hours this was actually running
+    # about twice a day, leaving prices up to thirteen hours stale. Asking
+    # more often does not guarantee more runs, but it raises the floor.
+    - cron: "17 */3 * * *"
   workflow_dispatch:        # so it can also be run by hand from the Actions tab
 
 permissions:
