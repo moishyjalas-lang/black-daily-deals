@@ -354,6 +354,11 @@ def check_internal_files_blocked() -> None:
     """Pages serves the repo root, so a new internal folder is public the moment
     it is committed. On 26 Nov /claude/affiliate-targets.md -- our brand target
     list and CJ application queue -- was answering 200 to anyone.
+
+    Those three claude/ files have since been deleted from the repo outright and
+    gitignored; they are kept in the private claude.ai Project instead. They stay
+    on this list anyway, because the point is to catch the day something puts
+    them back.
     """
     print("\n[9] Internal files must not be served publicly")
     for path in ("/claude/affiliate-targets.md",
@@ -375,6 +380,37 @@ def check_internal_files_blocked() -> None:
               f"got HTTP {status}")
 
 
+# --------------------------------------------- 10. the repo must stay private
+def check_repo_private() -> None:
+    """The repository was public until 27 Nov 2026.
+
+    Blocking the internal folders on the website was only half the fix, because
+    the repo is a second front door: everything ever committed is readable there
+    whatever the website serves. It is private now. This notices if that is ever
+    undone -- by someone, or by a tool, or by accident.
+
+    Uses the gh CLI when it is authenticated. In CI that is GITHUB_TOKEN; on a
+    machine without gh this warns rather than fails, because being unable to
+    check is not the same as the repo being public.
+    """
+    print("\n[10] The repository must stay private")
+    try:
+        out = subprocess.run(
+            ["gh", "api", "repos/moishyjalas-lang/black-daily-deals",
+             "--jq", ".private"],
+            capture_output=True, text=True, timeout=45)
+    except FileNotFoundError:
+        warn("repo visibility", "gh is not installed here, so visibility was not checked")
+        return
+    val = (out.stdout or "").strip()
+    if out.returncode != 0 or val not in ("true", "false"):
+        warn("repo visibility",
+             "could not read it: " + ((out.stderr or "").strip()[:160] or "no answer"))
+        return
+    check("the repository is private", val == "true",
+          "IT IS PUBLIC AGAIN - every file ever committed is readable by anyone")
+
+
 def main() -> int:
     print("=" * 66)
     print("EBF Daily Deals - daily self-check")
@@ -382,7 +418,8 @@ def main() -> int:
     print("=" * 66)
     for fn in (check_amazon_tag, check_unknown_urls_404, check_real_pages,
                check_canonicals, check_affiliate_rel, check_no_secrets,
-               check_data_files, check_db_tags, check_internal_files_blocked):
+               check_data_files, check_db_tags, check_internal_files_blocked,
+               check_repo_private):
         try:
             fn()
         except Exception as e:                                # noqa: BLE001
