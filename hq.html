@@ -243,6 +243,7 @@ const NAV = [
   { group:'Website & Marketing', items:[
     ['appearance','Site Appearance','<rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>'],
     ['promotions','Announcements & Pop-ups','<path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>'],
+    ['posting','Posting Hub','<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/>'],
     ['email','Newsletter & Email','<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 5L2 7"/>'],
   ]},
   { group:'People', items:[
@@ -260,7 +261,7 @@ const NAV = [
 ];
 
 /* screens that are fully built vs. queued (honest placeholders) */
-const BUILT = new Set(['', 'deals', 'deals/new', 'categories', 'imports', 'appearance', 'promotions', 'email', 'audience', 'billing', 'support', 'team', 'integrations', 'health', 'emergency', 'ai']);
+const BUILT = new Set(['', 'deals', 'deals/new', 'categories', 'imports', 'appearance', 'promotions', 'email', 'audience', 'billing', 'support', 'team', 'integrations', 'health', 'emergency', 'ai', 'posting']);
 
 function icon(p){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">'+p+'</svg>'; }
 
@@ -1004,6 +1005,158 @@ async function screenAI(view){
   else box.innerHTML=`${icon('<circle cx="12" cy="12" r="10"/>')}No actions recorded yet.`;
 }
 
+/* ========== Posting Hub ========== */
+/* Drafts from Grok and Claude land here. MJ approves; the hub posts.
+   Shabbos window is approximate here and exact in Rules once that screen exists. */
+const PH_DOW = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+function phNY(d){
+  const f = new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false});
+  const p = {}; for(const x of f.formatToParts(d)) p[x.type] = x.value;
+  const map = {Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6};
+  return { dow: map[p.weekday], mins: (+p.hour)*60 + (+p.minute) };
+}
+function phShabbos(){
+  const {dow,mins} = phNY(new Date());
+  if(dow===5 && mins >= 15*60+40) return true;   // Friday, from before candle lighting
+  if(dow===6 && mins <= 17*60+45) return true;   // Saturday, until after havdalah
+  return false;
+}
+function phAgeMins(ts){ return ts ? Math.round((Date.now() - new Date(ts).getTime())/60000) : null; }
+function phAgeText(m){
+  if(m==null) return 'never price-checked';
+  if(m < 60) return 'price checked ' + m + 'm ago';
+  if(m < 1440) return 'price checked ' + Math.round(m/60) + 'h ago';
+  return 'price checked ' + Math.round(m/1440) + 'd ago';
+}
+function phToday(ts){
+  if(!ts) return false;
+  const a = new Date(ts).toDateString(), b = new Date().toDateString();
+  return a === b;
+}
+
+async function screenPosting(view){
+  view.innerHTML = `
+    <style>
+      .ph-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start}
+      @media(max-width:900px){.ph-cols{grid-template-columns:1fr}}
+      .ph-col h3{margin:0 0 10px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#9b8f7c}
+      .ph-card{background:#15110c;border:1px solid #2a2219;border-radius:12px;padding:12px;margin-bottom:10px}
+      .ph-card.stale{border-color:#6d2b2b}
+      .ph-ttl{font-weight:650;line-height:1.3;margin-bottom:6px}
+      .ph-meta{font-size:12px;color:#9b8f7c;margin-bottom:8px}
+      .ph-price{color:#d5a047;font-weight:700}
+      .ph-was{color:#8b8276;text-decoration:line-through;margin-left:6px;font-size:13px}
+      .ph-tag{display:inline-block;font-size:11px;border:1px solid #3a2f20;color:#c6b795;border-radius:99px;padding:2px 8px;margin:0 4px 4px 0}
+      .ph-btn{font-size:12px;border-radius:8px;padding:6px 10px;margin-right:6px;cursor:pointer;border:1px solid #3a2f20;background:#1d1711;color:#e8e0d2}
+      .ph-btn.go{background:#d5a047;color:#120f0a;border-color:#d5a047;font-weight:650}
+      .ph-btn[disabled]{opacity:.45;cursor:not-allowed}
+      .ph-bar{border:1px solid #3a2f20;border-radius:10px;padding:10px 12px;margin-bottom:14px;font-size:13px}
+      .ph-bar.pause{border-color:#d5a047;color:#d5a047}
+      .ph-counts{font-size:12px;color:#9b8f7c;margin-bottom:14px}
+      .ph-counts b{color:#e8e0d2}
+      .ph-low{color:#d5a047}
+      .ph-empty{color:#8b8276;font-size:13px;padding:10px 0}
+    </style>
+    <div class="page-head"><div><h1>Posting Hub</h1>
+      <div class="sub">Drafts from Grok and Claude land here. You approve; the hub posts.</div></div></div>
+    <div id="ph_body">Loading…</div>`;
+  await phLoad();
+}
+
+async function phLoad(){
+  const body = document.getElementById('ph_body');
+  if(!body) return;
+  const [sitesR, draftsR] = await Promise.all([
+    sbSelect('post_sites?select=*&order=key'),
+    sbSelect('post_drafts?select=*&order=created_at.desc&limit=150')
+  ]);
+  if(sitesR.missing || draftsR.missing){
+    body.innerHTML = `<div class="ph"><span class="queued">Tables not found</span>
+      <h3>The hub tables are not in this project yet</h3>
+      <p>Run the posting-hub migration, then reload.</p></div>`;
+    return;
+  }
+  if(!sitesR.ok || !draftsR.ok){
+    body.innerHTML = `<div class="ph"><h3>Could not load the hub</h3>
+      <p>Supabase replied ${esc(String(sitesR.status||draftsR.status))}. Check you are signed in as the owner.</p></div>`;
+    return;
+  }
+  const sites = {}; sitesR.rows.forEach(s => sites[s.key] = s);
+  const drafts = draftsR.rows;
+  const waiting  = drafts.filter(d => d.status === 'waiting');
+  const approved = drafts.filter(d => d.status === 'approved');
+  const posted   = drafts.filter(d => d.status === 'posted');
+
+  const paused = phShabbos();
+  const bar = paused
+    ? `<div class="ph-bar pause">Shabbos pause is on. Nothing posts until Saturday night — anything approved now goes out after.</div>`
+    : `<div class="ph-bar">Posting is live. ${esc(PH_DOW[phNY(new Date()).dow])}, ${sitesR.rows.filter(s=>s.enabled).length} sites enabled.</div>`;
+
+  const counts = sitesR.rows.map(s => {
+    const n = posted.filter(d => d.site_key === s.key && phToday(d.updated_at)).length;
+    const low = n < s.floor_per_day;
+    return `<span class="${low?'ph-low':''}">${esc(s.name)} <b>${n}</b>/${s.floor_per_day}–${s.ceiling_per_day}${low?' ⚠':''}</span>`;
+  }).join(' &nbsp;·&nbsp; ');
+
+  body.innerHTML = bar
+    + `<div class="ph-counts">Posted today: ${counts}</div>`
+    + `<div class="ph-cols">
+         <div class="ph-col"><h3>Waiting (${waiting.length})</h3>${phCards(waiting, sites, 'waiting')}</div>
+         <div class="ph-col"><h3>Approved (${approved.length})</h3>${phCards(approved, sites, 'approved')}</div>
+         <div class="ph-col"><h3>Posted (${posted.length})</h3>${phCards(posted.slice(0,20), sites, 'posted')}</div>
+       </div>`;
+}
+
+function phCards(rows, sites, kind){
+  if(!rows.length){
+    const msg = kind==='waiting' ? 'Nothing waiting. Grok and Claude drop drafts here.'
+              : kind==='approved' ? 'Nothing approved yet.'
+              : 'Nothing posted yet.';
+    return `<div class="ph-empty">${msg}</div>`;
+  }
+  return rows.map(d => {
+    const s = sites[d.site_key] || {};
+    const age = phAgeMins(d.price_checked_at);
+    const stale = age == null || age > (s.price_max_age_minutes || 360);
+    const expired = d.expires_at && new Date(d.expires_at) < new Date();
+    const tags = (d.labels||[]).map(l => `<span class="ph-tag">${esc(l)}</span>`).join('');
+    let actions = '';
+    if(kind === 'waiting'){
+      actions = `<button class="ph-btn go" ${stale||expired?'disabled':''} onclick="phSet(${d.id},'approved')">Approve</button>
+                 <button class="ph-btn" onclick="phSet(${d.id},'rejected')">Reject</button>`;
+    } else if(kind === 'approved'){
+      actions = `<button class="ph-btn" onclick="phPostedByHand(${d.id})">I posted it myself</button>
+                 <button class="ph-btn" onclick="phSet(${d.id},'waiting')">Back to waiting</button>`;
+    }
+    const warn = expired ? `<div class="ph-meta" style="color:#d58a47">Deal expired — will not go out.</div>`
+               : stale   ? `<div class="ph-meta" style="color:#d58a47">${esc(phAgeText(age))} — too old to approve.</div>`
+               : '';
+    return `<div class="ph-card${stale||expired?' stale':''}">
+      <div class="ph-ttl">${esc((d.body||'').slice(0,90))}${(d.body||'').length>90?'…':''}</div>
+      <div class="ph-meta">${esc(s.name||d.site_key)} · by ${esc(d.author)} · ${esc(phAgeText(age))}</div>
+      ${tags}${warn}
+      <div>${actions}</div>
+    </div>`;
+  }).join('');
+}
+
+async function phSet(id, status){
+  const patch = { status };
+  if(status === 'approved') patch.approved_at = new Date().toISOString();
+  const r = await sbWrite('PATCH', 'post_drafts?id=eq.' + id, patch, 'return=minimal');
+  toast(r.ok ? ('Moved to ' + status) : ('Could not update (' + r.status + ')'));
+  if(r.ok) phLoad();
+}
+
+async function phPostedByHand(id){
+  const now = new Date().toISOString();
+  const a = await sbWrite('POST', 'post_queue', { draft_id: id, scheduled_for: now, posted_at: now, posted_manually: true }, 'return=minimal');
+  const b = await sbWrite('PATCH', 'post_drafts?id=eq.' + id, { status: 'posted' }, 'return=minimal');
+  toast(a.ok && b.ok ? 'Recorded as posted by hand' : 'Could not record it');
+  if(b.ok) phLoad();
+}
+
 /* ========== Placeholder (queued) screens ========== */
 function screenPlaceholder(view, route){
   let title='Screen', feats=[];
@@ -1062,6 +1215,7 @@ function router(){
   if(path==='health') return screenHealth(view);
   if(path==='emergency') return screenEmergency(view);
   if(path==='ai') return screenAI(view);
+  if(path==='posting') return screenPosting(view);
   return screenPlaceholder(view, path);
 }
 
