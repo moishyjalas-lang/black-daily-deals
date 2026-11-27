@@ -84,6 +84,7 @@ jobs:
           git config user.name  "EBF product refresh"
           git config user.email "noreply@blackfridaydealseveryday.com"
           git add data/products.json data/departments.json
+          git add data/feed-stamps.json || true
           git add data/build-info.json || true
           git add deal sitemap.xml feeds api || true
           git add data/approved-not-selling.json || true

@@ -20,6 +20,7 @@ Writes:
 Run from the repo root:  python3 scripts/build-feeds.py
 """
 
+import hashlib
 import html
 import json
 import re
@@ -64,6 +65,62 @@ def load_catalog() -> list:
             pass
     return rows
 
+
+def change_dates(products, stamp):
+    """When each product last actually changed, not when this file was built.
+
+    JSON Feed's date_modified and RSS's pubDate mean "when this item changed".
+    They were both being set to the moment the feed was written, which told
+    every subscriber that all 100 items were new on every build -- eight times
+    a day once the CJ refresh is counted. A feed reader uses those dates to
+    decide what to show as new, so that is not cosmetic: it is the feed crying
+    wolf, and a reader that learns to ignore our dates stops surfacing the
+    deals that genuinely did drop.
+
+    So each product's meaningful fields are hashed and the hash is kept in
+    data/feed-stamps.json with the date it was first seen. Unchanged product,
+    unchanged date. The side effect is that a refresh which changes no prices
+    now produces no feed churn either, instead of seventeen hundred lines of
+    moved timestamps that hide the real changes in the history.
+
+    A missing or unreadable ledger is not an error -- every product simply
+    looks new once, which is the same position we were in before.
+    """
+    ledger_path = ROOT / "data" / "feed-stamps.json"
+    try:
+        ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
+        if not isinstance(ledger, dict):
+            ledger = {}
+    except (OSError, json.JSONDecodeError):
+        ledger = {}
+
+    def fingerprint(p):
+        # Only what a subscriber would call a change. Category moves and
+        # stock-status wording are not news.
+        parts = [p.get("title"), p.get("price"), p.get("original_price"),
+                 p.get("discount"), p.get("image"), p.get("affiliate_url")]
+        raw = "|".join("" if v is None else str(v) for v in parts)
+        return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
+
+    dates, fresh = {}, {}
+    for prod in products:
+        pid = prod["id"]
+        fp = fingerprint(prod)
+        prev = ledger.get(pid)
+        if isinstance(prev, dict) and prev.get("h") == fp and prev.get("t"):
+            dates[pid] = prev["t"]
+        else:
+            dates[pid] = stamp
+        fresh[pid] = {"h": fp, "t": dates[pid]}
+
+    # Products that have left the catalogue drop out of the ledger, so it
+    # cannot grow without limit.
+    ledger_path.write_text(
+        json.dumps(fresh, indent=0, sort_keys=True) + "\n", encoding="utf-8")
+    changed = sum(1 for pid in dates if dates[pid] == stamp)
+    print(f"feed dates: {changed} of {len(dates)} products changed this run")
+    return dates
+
 def main() -> int:
     products = [p for p in load_catalog()
                 if p.get("id") and p.get("affiliate_url")]
@@ -73,6 +130,15 @@ def main() -> int:
 
     # Best discounts first, the same order the site shows.
     products.sort(key=lambda p: (-(p.get("discount") or 0), p.get("title") or ""))
+
+    # Honest per-item dates for the feeds. See change_dates().
+    modified = change_dates(products, stamp)
+
+    def rfc_for(p):
+        iso = modified.get(p["id"], stamp)
+        return (datetime.strptime(iso, "%Y-%m-%dT%H:%M:%SZ")
+                .replace(tzinfo=timezone.utc)
+                .strftime("%a, %d %b %Y %H:%M:%S +0000"))
 
     def item(p):
         return {
@@ -108,7 +174,7 @@ def main() -> int:
                             + (f" (was ${p.get('original_price')})"
                                if p.get("original_price") else ""),
             "image": p.get("image"),
-            "date_modified": stamp,
+            "date_modified": modified.get(p["id"], stamp),
         } for p in products[:FEED_ITEMS]],
     }
     (ROOT / "feeds" / "deals.json").write_text(
@@ -122,7 +188,7 @@ def main() -> int:
         f"<item><guid isPermaLink=\"true\">{deal_url(p)}</guid>"
         f"<link>{deal_url(p)}</link><title>{e(p.get('title'))}</title>"
         f"<description>{e(p.get('store'))}: ${e(p.get('price'))}</description>"
-        f"<pubDate>{rfc}</pubDate></item>"
+        f"<pubDate>{rfc_for(p)}</pubDate></item>"
         for p in products[:FEED_ITEMS])
     (ROOT / "feeds" / "deals.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'

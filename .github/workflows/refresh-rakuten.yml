@@ -193,19 +193,34 @@ jobs:
                 % (len(d), sum(1 for p in d if p.get("original_price"))))
           CHECK
 
-      - name: Rebuild departments, deal pages and feeds
+      # Rakuten publishes once a day and most days nothing moves. Rebuilding
+      # anyway produced a commit and a Cloudflare redeploy every night for no
+      # change, which buries the real changes in the history.
+      - name: Did the catalogue actually change?
+        id: changed
         if: steps.download.outputs.ready == 'yes'
+        run: |
+          if git diff --quiet -- data/rakuten-products.json; then
+            echo "Catalogue identical to what is already published - nothing to rebuild."
+            echo "changed=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=yes" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Rebuild departments, deal pages and feeds
+        if: steps.changed.outputs.changed == 'yes'
         run: |
           python3 scripts/build-departments.py
           python3 scripts/build-deal-pages.py
           python3 scripts/build-feeds.py
 
       - name: Commit if anything changed
-        if: steps.download.outputs.ready == 'yes'
+        if: steps.changed.outputs.changed == 'yes'
         run: |
           git config user.name  "EBF Rakuten refresh"
           git config user.email "noreply@blackfridaydealseveryday.com"
           git add data/rakuten-products.json data/departments.json
+          git add data/feed-stamps.json || true
           git add deal sitemap.xml feeds api || true
           if git diff --cached --quiet; then
             echo "Rakuten catalogue unchanged - nothing to publish."
