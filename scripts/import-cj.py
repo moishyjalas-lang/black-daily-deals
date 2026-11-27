@@ -597,6 +597,67 @@ def clean(t):
     t = html.unescape(t or "").strip()
     return re.sub(r"\s+", " ", t)
 
+def drop_dead_images(products, threads=24, timeout=12):
+    """Remove products whose photograph no longer loads.
+
+    Found 27 Nov 2026: 42 live products were showing a grey box because the
+    merchant's CDN had dropped the file. The feed still advertised those URLs,
+    so re-importing did not fix it -- CJ returned the identical dead link for
+    all 35 of them that were still listed. The source is wrong, not our copy of
+    it, which means the only place to catch it is here, on the way in.
+
+    BraceAbility (19 URLs), SwitchBot (17) and Corel (2) were the offenders.
+    A deals site showing a broken photo looks abandoned, and a product whose
+    image the merchant has deleted is usually stale stock anyway.
+
+    One HEAD per unique URL, falling back to a one-byte GET because some CDNs
+    refuse HEAD. A network failure is NOT treated as a dead image -- only a
+    real 4xx/5xx is -- so a blip cannot empty the catalogue.
+    """
+    import urllib.error
+    import urllib.request
+    from concurrent.futures import ThreadPoolExecutor
+
+    urls = sorted({(p.get("image") or "").strip() for p in products
+                   if (p.get("image") or "").strip().startswith("http")})
+    if not urls:
+        return products, 0
+
+    def probe(u):
+        for method in ("HEAD", "GET"):
+            try:
+                rq = urllib.request.Request(u, method=method, headers={
+                    "User-Agent": "Mozilla/5.0 (compatible; EBF-import)",
+                    **({"Range": "bytes=0-0"} if method == "GET" else {})})
+                with urllib.request.urlopen(rq, timeout=timeout) as r:
+                    if r.status < 400:
+                        return u, True
+            except urllib.error.HTTPError as e:
+                if method == "GET" or e.code not in (403, 405):
+                    return u, False               # the server answered: it is gone
+            except Exception:                     # noqa: BLE001
+                if method == "GET":
+                    return u, True                # could not reach it: give it the benefit
+        return u, True
+
+    with ThreadPoolExecutor(max_workers=threads) as ex:
+        alive = dict(ex.map(probe, urls))
+
+    dead = {u for u, ok in alive.items() if not ok}
+    if not dead:
+        print("  images: all %d load" % len(urls))
+        return products, 0
+    kept = [p for p in products if (p.get("image") or "").strip() not in dead]
+    removed = len(products) - len(kept)
+    from collections import Counter
+    by_store = Counter(p.get("store", "?") for p in products
+                       if (p.get("image") or "").strip() in dead)
+    print("  images: %d of %d URLs are dead -> dropped %d products (%s)" % (
+        len(dead), len(urls), removed,
+        ", ".join("%s %d" % (k, v) for k, v in by_store.most_common(4))))
+    return kept, removed
+
+
 def main():
     out, seen, report = [], set(), []
     for row in STORES:
@@ -702,6 +763,9 @@ def main():
         seen[base] = seen.get(base, 0) + 1
         if seen[base] > 1:
             p["id"] = "%s-%d" % (base, seen[base])
+
+    # A product nobody can see a picture of does not belong on a deals site.
+    out, _dropped = drop_dead_images(out)
 
     (ROOT / "data" / "products.json").write_text(
         json.dumps(out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
