@@ -207,8 +207,29 @@ def page(p, cat_name: str) -> str:
 """
 
 
+
+def load_catalog() -> list:
+    """products.json plus Rakuten's own file, merged.
+
+    Rakuten stock cannot live in products.json: import-cj.py rewrites that file
+    wholesale every three hours and would delete it, which is why Amazon
+    Creator Connections has its own file too. So every reader has to merge the
+    two. A missing or unreadable Rakuten file is not an error -- products.json
+    on its own is still a catalogue.
+    """
+    rows = json.loads((ROOT / "data" / "products.json").read_text(encoding="utf-8"))
+    extra = ROOT / "data" / "rakuten-products.json"
+    if extra.exists():
+        try:
+            more = json.loads(extra.read_text(encoding="utf-8"))
+            if isinstance(more, list):
+                rows = rows + more
+        except Exception:
+            pass
+    return rows
+
 def main() -> int:
-    products = json.loads((ROOT / "data" / "products.json").read_text(encoding="utf-8"))
+    products = load_catalog()
     src = (ROOT / "js" / "catalog.js").read_text(encoding="utf-8")
     i = src.index("{", src.index("window.EBF_CATALOG"))
     cat, _ = json.JSONDecoder().raw_decode(src[i:])

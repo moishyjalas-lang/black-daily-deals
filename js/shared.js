@@ -858,9 +858,9 @@ Object.assign(window.EBF, {
     // if two callers got here first.
     if (this._partnersStarted || document.getElementById('ebf-partners')) return;
     this._partnersStarted = true;
-    fetch('data/products.json')
-      .then(r => r.ok ? r.json() : [])
-      .catch(() => [])
+    Promise.all(['data/products.json', 'data/rakuten-products.json']
+        .map(u => fetch(u).then(r => r.ok ? r.json() : []).catch(() => [])))
+      .then(a => [].concat.apply([], a))
       .then(all => {
         if (!all || !all.length) return;
         const counts = {};
@@ -1365,9 +1365,11 @@ document.addEventListener('DOMContentLoaded',function(){try{document.querySelect
     return out.concat(leftovers).slice(0, n);
   }
 
-  fetch('data/products.json')
-    .then(function(r){ return r.ok ? r.json() : []; })
-    .catch(function(){ return []; })
+  Promise.all(['data/products.json', 'data/rakuten-products.json'].map(function(u){
+      return fetch(u).then(function(r){ return r.ok ? r.json() : []; })
+                     .catch(function(){ return []; });
+    }))
+    .then(function(a){ return [].concat.apply([], a); })
     .then(function(all){
       if(!all || !all.length) return;
       // This strip sits on the homepage, so it takes the shop-window view of

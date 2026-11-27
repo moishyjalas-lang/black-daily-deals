@@ -101,6 +101,17 @@
       if (!r.ok) throw new Error('products ' + r.status);
       var rows = await r.json();
       if (!Array.isArray(rows)) throw new Error('bad shape');
+      // Rakuten stock lives in its own file because import-cj.py rewrites
+      // products.json wholesale every three hours and would delete it. This
+      // is additive and its failure is swallowed: a missing or broken Rakuten
+      // file must never empty the catalogue.
+      try {
+        var rr = await fetch('data/rakuten-products.json');
+        if (rr.ok) {
+          var rrows = await rr.json();
+          if (Array.isArray(rrows)) rows = rows.concat(rrows);
+        }
+      } catch (e2) { /* products.json on its own is still a catalogue */ }
       // The same guard the deals table gets. A product that somehow arrived
       // with an Amazon photo or an Amazon search link must never reach a
       // shopper, whichever file it came from.

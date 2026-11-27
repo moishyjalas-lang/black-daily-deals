@@ -269,6 +269,24 @@ def main() -> int:
     check_categories(name, rows, slugs, aliases)
     check_images(name, rows, "image", check_all)
 
+    # Rakuten stock lives in its own file because import-cj.py rewrites
+    # products.json wholesale; see scripts/import-rakuten.py. It gets the same
+    # checks as products.json, and check_prices() is the one that matters most
+    # here: the Rakuten catalogue lists its SALE price column BEFORE its RETAIL
+    # price column, so a feed read the wrong way round publishes a "was" price
+    # below the asking price. The importer proves the two columns on the way
+    # in; this is the second line of defence, against the live file.
+    name = "rakuten-products.json"
+    print(f"\n[{name}]")
+    rows = feed(name)
+    print(f"        {len(rows)} items")
+    check_required_fields(name, rows, ["title", "image", "affiliate_url", "category"])
+    check_unique_ids(name, rows)
+    check_prices(name, rows)
+    check_links(name, rows)
+    check_categories(name, rows, slugs, aliases)
+    check_images(name, rows, "image", check_all)
+
     # Amazon rows are deliberately image-less and price-less; see below.
     name = "amazon-partners.json"
     print(f"\n[{name}]")

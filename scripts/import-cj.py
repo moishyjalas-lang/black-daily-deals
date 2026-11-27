@@ -793,6 +793,17 @@ def main():
             counts[a["category"]] = counts.get(a["category"], 0) + 1
     except Exception:
         pass
+    # And Rakuten, for the same reason: its products sit in their own file
+    # because this script rewrites products.json wholesale, but they are real
+    # stock on real department pages and must be counted here -- otherwise the
+    # homepage would route a shopper straight out to Amazon from a department
+    # that has 294 Anker products sitting on it.
+    try:
+        for a in json.loads(
+                (ROOT / "data" / "rakuten-products.json").read_text(encoding="utf-8")):
+            counts[a["category"]] = counts.get(a["category"], 0) + 1
+    except Exception:
+        pass
     (ROOT / "data" / "departments.json").write_text(
         json.dumps(counts, indent=1, sort_keys=True) + "\n", encoding="utf-8")
 

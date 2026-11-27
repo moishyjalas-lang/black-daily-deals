@@ -43,10 +43,30 @@ def deal_url(p) -> str:
     return f"{SITE}/deal/{slug(p.get('title'))}-{p['id']}"
 
 
+
+def load_catalog() -> list:
+    """products.json plus Rakuten's own file, merged.
+
+    Rakuten stock cannot live in products.json: import-cj.py rewrites that file
+    wholesale every three hours and would delete it, which is why Amazon
+    Creator Connections has its own file too. So every reader has to merge the
+    two. A missing or unreadable Rakuten file is not an error -- products.json
+    on its own is still a catalogue.
+    """
+    rows = json.loads((ROOT / "data" / "products.json").read_text(encoding="utf-8"))
+    extra = ROOT / "data" / "rakuten-products.json"
+    if extra.exists():
+        try:
+            more = json.loads(extra.read_text(encoding="utf-8"))
+            if isinstance(more, list):
+                rows = rows + more
+        except Exception:
+            pass
+    return rows
+
 def main() -> int:
-    products = [p for p in json.loads(
-        (ROOT / "data" / "products.json").read_text(encoding="utf-8"))
-        if p.get("id") and p.get("affiliate_url")]
+    products = [p for p in load_catalog()
+                if p.get("id") and p.get("affiliate_url")]
     now = datetime.now(timezone.utc)
     stamp = now.strftime("%Y-%m-%dT%H:%M:%SZ")
     rfc = now.strftime("%a, %d %b %Y %H:%M:%S +0000")
