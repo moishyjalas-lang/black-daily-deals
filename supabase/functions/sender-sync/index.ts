@@ -86,7 +86,13 @@ Deno.serve(async (req: Request) => {
   const token = Deno.env.get("BREVO_API_KEY");
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!token || !supabaseUrl || !serviceKey) {
+  /* Only the database is load-bearing. A missing or broken email provider must
+     never cost us a sign-up: the address is the asset, the list sync is a
+     convenience we can replay later from newsletter_subscribers. This used to
+     bail out before the insert if the provider key was absent, which quietly
+     dropped every sign-up during the Sender.net outage and would have dropped
+     them again in the gap between deploying this and the key being set. */
+  if (!supabaseUrl || !serviceKey) {
     return new Response(JSON.stringify({ error: "server not configured" }), {
       status: 500,
       headers: H,
@@ -124,7 +130,9 @@ Deno.serve(async (req: Request) => {
   // Moving to the daily list happens when a membership is paid for.
   const list = LIST_WEEKLY;
 
-  const sender = await addToList(token, email, list);
+  const sender = token
+    ? await addToList(token, email, list)
+    : { ok: false, path: "failed", error: "BREVO_API_KEY is not set" };
 
   const syncedAt = sender.ok ? new Date().toISOString() : null;
   const syncErr = sender.ok ? null : (sender.error ?? "unknown").slice(0, 500);
