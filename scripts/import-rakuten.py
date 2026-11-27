@@ -52,9 +52,12 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 I_PID      = 0   # 1  merchant product id, already prefixed with the MID
 I_TITLE    = 1   # 2
 I_SKU      = 2   # 3
-I_ADVCAT   = 3   # 4  advertiser's own category ("F3000", "C Others") -- these
-                 #    are product-line codes, not shopping categories, so ours
-                 #    are derived from the title instead
+I_ADVCAT   = 3   # 4  advertiser's own category ("F3000", "C Others"). These
+                 #    look like product-line codes and were dismissed as such
+                 #    in the first version of this importer. They are not: they
+                 #    are Anker's real categories, listed in full in
+                 #    53552/53552_category_list.txt on the FTP server, and they
+                 #    now drive classification. See ANKER_CATEGORY below.
 I_URL      = 5   # 6  affiliate click URL, already carries the publisher id
 I_IMAGE    = 6   # 7
 I_DISCOUNT = 10  # 11 discount value
@@ -126,86 +129,123 @@ def prices(row, title):
     return sale, retail, (pct if pct >= 1 else None)
 
 
-# Ordered rules, first match wins.
+# Classification is driven by the advertiser's own category (field 4), checked
+# against 53552/53552_category_list.txt on the FTP server. On 27 Nov that list
+# accounted for all 344 rows across 31 categories with nothing left over, so it
+# is complete and is the right basis -- far better than guessing from titles.
 #
-# The feed Rakuten delivers for MID 53552 is not just power gear: it carries
-# three Anker brands under one merchant name, and the brand column reads
-# "Anker SOLIX" on every single row, so the title is the only thing that tells
-# them apart.
+# But it is not blindly trusted, because in three places it is wrong or too
+# coarse, and each exception below was found by reading the actual rows:
 #
-#   Anker SOLIX - power stations, solar, batteries, inlet boxes, switches
-#   soundcore   - earbuds, headphones, Bluetooth speakers, Nebula projectors
-#   eufy        - security cameras, doorbells, a robot vacuum, outdoor lights,
-#                 breast pumps and a milk warmer
+#   * "Baby Monitor" contains a breast pump, not a monitor.
+#   * "C Others" mixes C-series power stations in with the camping soft goods
+#     -- a tote bag, a thermos, a picnic blanket, a fold-up chair.
+#   * Nothing in the list expresses an installation service, which Anker sells
+#     as a line item attached to the kit it installs.
 #
-# So order matters. The specific brand rules come first and the broad power-gear
-# rule after them, so "eufy Permanent Outdoor Lights" is not swept up by a
-# generic lighting match -- and the power rule still comes before the soft-goods
-# rule, so a "Water-Resistant Bag (For C1000)" stays with the power stations it
-# is made for instead of landing in camping.
-#
-# Every destination is a department and subcategory that categories.html
-# declares, so nothing lands on a chip that does not exist.
-RULES = [
-    # Installation labour is a service, not stock.
+# So TITLE_OVERRIDES run first, then the category map, then -- only for a
+# category Anker adds in future that we have never seen -- the title fallback.
+ANKER_CATEGORY = {
+    # Power stations, expansion batteries, solar, inlet boxes, switches. The
+    # "Accessory" category is solar charging cables and adapters, not camping
+    # gear, so it belongs here.
+    "C Others":                  ("electronics", "Power & Solar"),
+    "C1000":                     ("electronics", "Power & Solar"),
+    "C1000 Gen 2":               ("electronics", "Power & Solar"),
+    "C2000 Gen 2":               ("electronics", "Power & Solar"),
+    "F Others":                  ("electronics", "Power & Solar"),
+    "F2000":                     ("electronics", "Power & Solar"),
+    "F2600":                     ("electronics", "Power & Solar"),
+    "F3000":                     ("electronics", "Power & Solar"),
+    "F3800 Plus":                ("electronics", "Power & Solar"),
+    "S2000":                     ("electronics", "Power & Solar"),
+    "S5000":                     ("electronics", "Power & Solar"),
+    "E10":                       ("electronics", "Power & Solar"),
+    "Solar Panel":               ("electronics", "Power & Solar"),
+    "Accessory":                 ("electronics", "Power & Solar"),
+    # EverFrost battery coolers and their batteries, wheels and trays. Powered,
+    # but a shopper looks for a cooler under camping, not under power.
+    "Cooler":                    ("garden", "Camping & Outdoor"),
+    # soundcore
+    "headphone":                 ("electronics", "Audio"),
+    "speaker":                   ("electronics", "Audio"),
+    "Home Theater Projectors":   ("electronics", "Displays & Printing"),
+    "portable projector":        ("electronics", "Displays & Printing"),
+    # eufy security
+    "Battery Camera":            ("electronics", "Security & Cameras"),
+    "PoE Cameras":               ("electronics", "Security & Cameras"),
+    "Video Doorbell":            ("electronics", "Security & Cameras"),
+    "Indoor Cam":                ("electronics", "Security & Cameras"),
+    "Smart Floodlight":          ("electronics", "Security & Cameras"),
+    "SmartTracker":              ("electronics", "Security & Cameras"),
+    # eufy baby. "Baby Monitor" holds a breast pump -- Anker's own mislabel,
+    # which lands correctly here anyway.
+    "Baby Monitor":              ("health", "Baby & Nursing"),
+    "Breast Pump":              ("health", "Baby & Nursing"),
+    "Baby Accessory":            ("health", "Baby & Nursing"),
+    # eufy home and garden
+    "Smart Lighting":            ("garden", "Outdoor Lighting"),
+    "RoboVac":                   ("home", "Cleaning & Organization"),
+    # Not stock: this category is the extended warranty and the $7.95 refund
+    # guarantee. Anker filing them together is what makes them safe to drop.
+    "Green Shipping Protection": None,
+}
+
+# Checked before the category map, for the three gaps described above. Each
+# pattern is anchored on wording that only the intended products carry.
+TITLE_OVERRIDES = [
+    # Installation labour sold as a line item is a service, not a product.
     (re.compile(r"installation service", re.I), ("services", "Home Services")),
-
-    # eufy baby care.
-    (re.compile(r"breast pump|milk warmer", re.I), ("health", "Baby & Nursing")),
-
-    # eufy floor care.
-    (re.compile(r"robot vacuum|robovac", re.I), ("home", "Cleaning & Organization")),
-
-    # eufy outdoor lighting -- must precede any generic lighting match.
-    (re.compile(r"permanent outdoor light|outdoor lights", re.I),
-     ("garden", "Outdoor Lighting")),
-
-    # eufy security.
-    (re.compile(r"eufycam|solocam|homebase|\bnvr\b|doorbell|floodlight"
-                r"|indoor cam|\bcams?\b|camera|smarttrack|security system", re.I),
-     ("electronics", "Security & Cameras")),
-
-    # soundcore projectors -- the site already has a chip for these.
-    (re.compile(r"nebula|projector", re.I), ("electronics", "Displays & Printing")),
-
-    # soundcore audio.
-    (re.compile(r"earbuds|headphones|bluetooth speaker|party speaker|karaoke"
-                r"|soundcore|\bboom \d|space one|sleep a\d|sport x\d|\brave \d"
-                r"|soundbar|\bspeaker\b", re.I),
-     ("electronics", "Audio")),
-
-    # Anker SOLIX power gear, including the accessories named for the unit they
-    # fit. The model-code alternatives catch C300 / C1000 / F3000 / S2000 /
-    # BP2000 / E10 style names, which is how most accessories are titled.
-    (re.compile(r"power station|solar panel|solar generator|portable power"
-                r"|powerhouse|expansion battery|battery|inverter|balcony"
-                r"|home backup|transfer switch|inlet box|smart meter|power saver"
-                r"|ev charger|generator input|power module|power hub|power strip"
-                r"|power panel|power kit|everfrost|electric cooler|charger"
-                r"|charging|\bcable\b|adapter|extension cord|building block"
-                r"|bracket|trolley|metal pad|\bbp\d|\bpps\b|\be\d{2}\b"
-                r"|\b[cfsx]\d{3,4}\b", re.I),
-     ("electronics", "Power & Solar")),
-
-    # Soft goods and camping gear carrying no model code.
-    (re.compile(r"camping|picnic|fold-up chair|\bchair\b|blanket|inflatable sofa"
-                r"|thermos|flask|tote bag|carrying case|adjustable strap"
-                r"|\bstrap\b|\bbags?\b", re.I),
+    # eufy nursing gear. This must precede the category map because "Milk
+    # Cooler E10" and "Milk Warmer E10" carry Anker's E10 power-system code in
+    # their names, and an earlier version of this importer filed the milk
+    # cooler under Power & Solar because of it.
+    (re.compile(r"breast pump|milk warmer|milk cooler|baby monitor", re.I),
+     ("health", "Baby & Nursing")),
+    # The camping soft goods that Anker files under "C Others" with the
+    # C-series power stations.
+    (re.compile(r"fold-up chair|thermos|flask|tote bag|picnic blanket"
+                r"|inflatable sofa|camping light|carrying case"
+                r"|adjustable strap", re.I),
      ("garden", "Camping & Outdoor")),
 ]
 
-# Not products: service add-ons sold as line items, extended warranties, and
-# branded clothing or trinkets. A deals site listing a $450 warranty or a $7.95
-# refund guarantee as if it were a deal looks broken, so these are dropped.
-MERCH = re.compile(r"extend(ed)? warranty|worry-free purchase|collector set"
-                   r"|ball cap|\bcap\b|t-shirt|\btee\b|hoodie|sticker"
-                   r"|keychain|lanyard|\bmug\b", re.I)
+# Rows that are not deals, whatever category Anker files them under.
+#
+# Branded clothing and trinkets: Anker puts the ball cap under "C Others" with
+# the power stations, so only the title catches it, and a deals site listing a
+# $30 branded cap looks broken.
+#
+# "Troy's Collector Set" is a genuine SKU (A17E1141-91, filed under E10) but it
+# is $100 with no description, no was-price and a name that tells a shopper
+# nothing. It is noise on a deals page, so it is left out deliberately rather
+# than by accident -- an earlier version dropped it without recording why.
+MERCH = re.compile(r"ball cap|\bcap\b|t-shirt|\btee\b|hoodie|sticker"
+                   r"|keychain|lanyard|\bmug\b|collector set", re.I)
+
+# Last resort only: a category Anker adds that is not in the map above. Kept so
+# a new category produces a sensible department instead of dropping the row.
+FALLBACK = [
+    (re.compile(r"earbuds|headphones|speaker|karaoke|soundcore", re.I),
+     ("electronics", "Audio")),
+    (re.compile(r"projector|nebula", re.I), ("electronics", "Displays & Printing")),
+    (re.compile(r"camera|doorbell|floodlight|eufycam|solocam|\bnvr\b", re.I),
+     ("electronics", "Security & Cameras")),
+    (re.compile(r"robot vacuum|robovac", re.I), ("home", "Cleaning & Organization")),
+    (re.compile(r"outdoor light", re.I), ("garden", "Outdoor Lighting")),
+]
 
 
-def classify(title):
+def classify(title, anker_cat):
+    """(department, subcategory) or None to drop the row."""
     if MERCH.search(title):
         return None
-    for rx, dest in RULES:
+    for rx, dest in TITLE_OVERRIDES:
+        if rx.search(title):
+            return dest
+    if anker_cat in ANKER_CATEGORY:
+        return ANKER_CATEGORY[anker_cat]
+    for rx, dest in FALLBACK:
         if rx.search(title):
             return dest
     return ("electronics", "Power & Solar")
@@ -245,7 +285,7 @@ def main():
                 skip("no price")
                 continue
 
-            dest = classify(title)
+            dest = classify(title, (row[I_ADVCAT] or "").strip())
             if dest is None:
                 skip("not a product")
                 continue
