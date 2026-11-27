@@ -200,6 +200,38 @@ def check_categories(name, rows, slugs, aliases):
           "unknown: " + ", ".join(f"{k} ({v})" for k, v in list(bad.items())[:5]))
 
 
+def check_subcategories(name, rows, subs_by_cat, aliases):
+    """A subcategory with products in it must exist in js/catalog.js.
+
+    The categories page does not use its own HTML: renderCats() replaces the
+    whole grid from window.EBF_CATALOG at runtime, so js/catalog.js is the only
+    place a chip can come from. A product can therefore carry a subcategory
+    that nothing links to -- reachable only by typing the URL.
+
+    That is not hypothetical. On 27 Nov 2026 the Rakuten import put 277
+    products under Electronics / "Power & Solar", five static chips were added
+    to categories.html, and every one of them was discarded on page load. The
+    department page worked, the search URL worked, and no shopper browsing the
+    site could get there. Nothing failed, which is why it needed a check.
+    """
+    missing = {}
+    for r in rows:
+        sub = (r.get("subcategory") or "").strip()
+        if not sub:
+            continue
+        cat = aliases.get(r.get("category"), r.get("category"))
+        known = subs_by_cat.get(cat)
+        if known is None:          # the department check already covers this
+            continue
+        if sub not in known:
+            missing.setdefault(f"{cat}/{sub}", 0)
+            missing[f"{cat}/{sub}"] += 1
+    detail = ", ".join(f"{k} ({v} products)"
+                       for k, v in sorted(missing.items(), key=lambda kv: -kv[1])[:5])
+    check(f"{name}: every subcategory has a chip in js/catalog.js", not missing,
+          f"{len(missing)} unreachable by browsing: {detail}")
+
+
 def check_images(name, rows, img_key="image", check_all=False):
     urls = sorted({(r.get(img_key) or "").strip() for r in rows
                    if (r.get(img_key) or "").strip().startswith("http")})
@@ -307,6 +339,7 @@ def main() -> int:
     cat, _ = json.JSONDecoder().raw_decode(src[start:])
     slugs = {c["slug"] for c in cat["cats"]}
     aliases = cat.get("alias", {})
+    subs_by_cat = {c["slug"]: set(c.get("subs") or []) for c in cat["cats"]}
     print(f"\ncatalog: {len(slugs)} departments, {len(aliases)} aliases")
 
     name = "products.json"
@@ -335,6 +368,7 @@ def main() -> int:
     check_prices(name, rows)
     check_links(name, rows)
     check_categories(name, rows, slugs, aliases)
+    check_subcategories(name, rows, subs_by_cat, aliases)
     # Every row here must be a product someone can actually buy: that is the
     # contract this file exists to keep.
     nopri = [r for r in rows if not r.get("price")]
@@ -360,6 +394,7 @@ def main() -> int:
     check_prices(name, rows)
     check_links(name, rows)
     check_categories(name, rows, slugs, aliases)
+    check_subcategories(name, rows, subs_by_cat, aliases)
     check_images(name, rows, "image", check_all)
 
     # Amazon rows are deliberately image-less and price-less; see below.

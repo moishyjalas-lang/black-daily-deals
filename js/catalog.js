@@ -19,7 +19,8 @@ window.EBF_CATALOG = {
     "Gaming",
     "Cameras",
     "Smart Home",
-    "Wearables"
+    "Wearables",
+    "Power & Solar"
    ],
    "subImg": {
     "Phones": "assets/categories/type/phones-and-tablets--smartphones.jpg",
@@ -744,7 +745,8 @@ window.EBF_CATALOG = {
     "Personal Care Devices",
     "Mobility & Support",
     "Vitamins & Supplements",
-    "Aromatherapy & Body Oils"
+    "Aromatherapy & Body Oils",
+    "Baby & Nursing"
    ],
    "subImg": {
     "Fitness & Recovery": "assets/categories/sub/health--fitness-and-recovery.jpg",
@@ -997,7 +999,8 @@ window.EBF_CATALOG = {
     "Patio Furniture",
     "Grills & Outdoor Cooking",
     "Outdoor Lighting",
-    "Shade & Décor"
+    "Shade & Décor",
+    "Camping & Outdoor"
    ],
    "subImg": {
     "Gardening": "assets/categories/sub/garden--gardening.jpg",

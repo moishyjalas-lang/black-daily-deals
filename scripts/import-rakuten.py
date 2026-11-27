@@ -173,12 +173,12 @@ ANKER_CATEGORY = {
     "Home Theater Projectors":   ("electronics", "Displays & Printing"),
     "portable projector":        ("electronics", "Displays & Printing"),
     # eufy security
-    "Battery Camera":            ("electronics", "Security & Cameras"),
-    "PoE Cameras":               ("electronics", "Security & Cameras"),
-    "Video Doorbell":            ("electronics", "Security & Cameras"),
-    "Indoor Cam":                ("electronics", "Security & Cameras"),
-    "Smart Floodlight":          ("electronics", "Security & Cameras"),
-    "SmartTracker":              ("electronics", "Security & Cameras"),
+    "Battery Camera":            ("electronics", "Cameras"),
+    "PoE Cameras":               ("electronics", "Cameras"),
+    "Video Doorbell":            ("electronics", "Cameras"),
+    "Indoor Cam":                ("electronics", "Cameras"),
+    "Smart Floodlight":          ("electronics", "Cameras"),
+    "SmartTracker":              ("electronics", "Cameras"),
     # eufy baby. "Baby Monitor" holds a breast pump -- Anker's own mislabel,
     # which lands correctly here anyway.
     "Baby Monitor":              ("health", "Baby & Nursing"),
@@ -231,7 +231,7 @@ FALLBACK = [
      ("electronics", "Audio")),
     (re.compile(r"projector|nebula", re.I), ("electronics", "Displays & Printing")),
     (re.compile(r"camera|doorbell|floodlight|eufycam|solocam|\bnvr\b", re.I),
-     ("electronics", "Security & Cameras")),
+     ("electronics", "Cameras")),
     (re.compile(r"robot vacuum|robovac", re.I), ("home", "Cleaning & Organization")),
     (re.compile(r"outdoor light", re.I), ("garden", "Outdoor Lighting")),
 ]
