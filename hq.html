@@ -1056,6 +1056,25 @@ async function screenPosting(view){
   await phLoad();
 }
 
+/* The morning briefing. A daily job writes data/briefing.json; the hub pulls
+   anything new into post_drafts using the owner's own session, so the job
+   needs no service key and no secret anywhere. Already-imported drafts are
+   recognised by their SubID, so a reload never duplicates them. */
+async function phImportBriefing(existingSubids){
+  var added = 0, dated = '';
+  try {
+    const r = await fetch('/data/briefing.json?cb=' + Date.now(), {cache:'no-store'});
+    if(!r.ok) return {added:0, dated:''};
+    const b = await r.json();
+    dated = b.date || '';
+    const fresh = (b.drafts||[]).filter(d => d.subid && !existingSubids.has(d.subid));
+    if(!fresh.length) return {added:0, dated:dated};
+    const res = await sbWrite('POST', 'post_drafts', fresh, 'return=minimal');
+    if(res.ok) added = fresh.length;
+  } catch(e){}
+  return {added:added, dated:dated};
+}
+
 async function phLoad(){
   const body = document.getElementById('ph_body');
   if(!body) return;
@@ -1068,6 +1087,15 @@ async function phLoad(){
       <h3>The hub tables are not in this project yet</h3>
       <p>Run the posting-hub migration, then reload.</p></div>`;
     return;
+  }
+  if(sitesR.ok && draftsR.ok){
+    const have = new Set(draftsR.rows.map(d => d.subid).filter(Boolean));
+    const imp = await phImportBriefing(have);
+    if(imp.added){
+      toast('Pulled in ' + imp.added + ' drafts from this morning\'s briefing');
+      const again = await sbSelect('post_drafts?select=*&order=created_at.desc&limit=150');
+      if(again.ok) draftsR.rows = again.rows;
+    }
   }
   if(!sitesR.ok || !draftsR.ok){
     body.innerHTML = `<div class="ph"><h3>Could not load the hub</h3>

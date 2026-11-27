@@ -127,6 +127,29 @@
     }
   }catch(e){}
 })();
+/* Deal-died banner. check-dead-deals.py lists deals that have dropped out of
+   the feed; if this one has, say so plainly instead of sending anyone to a
+   page that no longer has the offer. */
+(function(){
+  var ID='r5355215149686098219667195';
+  fetch('/data/ended-deals.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
+    if(!j||!j.ended)return;
+    for(var i=0;i<j.ended.length;i++){
+      if(String(j.ended[i].id)!==ID)continue;
+      var a=document.querySelector('a.btn-view');
+      var n=document.createElement('p');
+      n.textContent='This deal has ended — the store no longer lists it. See today’s deals instead.';
+      n.style.cssText='margin:16px 0;padding:11px 13px;border:1px solid #6d4b2b;border-radius:10px;color:#d58a47;font-weight:600';
+      if(a){
+        a.parentNode.insertBefore(n,a);
+        a.removeAttribute('href');
+        a.textContent='This deal has ended';
+        a.style.opacity='.5';a.style.cursor='default';
+      }
+      break;
+    }
+  }).catch(function(){});
+})();
 </script>
 </body>
 </html>

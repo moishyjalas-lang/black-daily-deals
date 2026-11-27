@@ -1,0 +1,73 @@
+# The morning briefing.
+#
+# Every morning this picks the best real deals out of our own catalog, renders
+# the post pictures, and writes the drafts into data/briefing.json. The Posting
+# Hub pulls them in the next time it is opened, using the owner's own session.
+#
+# That is deliberate: this job needs no Supabase key and no new secret. It only
+# ever writes files into this repository.
+name: Morning briefing
+
+on:
+  schedule:
+    # 06:41 Eastern in winter. Off the hour on purpose: most schedules run at
+    # :00 and GitHub's scheduler is best-effort, so the hour is the busiest
+    # and the most likely to be skipped.
+    - cron: "41 11 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: morning-briefing
+  cancel-in-progress: false
+
+jobs:
+  briefing:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install the image tools
+        run: pip install --quiet pillow requests
+
+      - name: Build today's briefing
+        run: python3 scripts/build-briefing.py --count 5 --sites pinterest,x
+
+      - name: Refuse to publish an empty or broken briefing
+        run: |
+          python3 - <<'CHECK'
+          import json, re, sys
+          b = json.load(open("data/briefing.json"))
+          d = b.get("drafts") or []
+          if not d:
+              sys.exit("No drafts were built - refusing to commit an empty briefing.")
+          for x in d:
+              for f in ("deal_id", "site_key", "body", "subid", "target_url", "image_url"):
+                  if not x.get(f):
+                      sys.exit("A draft is missing %s - refusing to commit." % f)
+              if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", x["subid"]):
+                  sys.exit("Bad SubID %r - CJ would reject it." % x["subid"])
+              if "blackfridaydealseveryday.com" not in x["target_url"]:
+                  sys.exit("A post does not point at our own site - refusing.")
+              if "#ad" not in x["body"]:
+                  sys.exit("A post is missing its #ad label - refusing.")
+          print("OK: %d deals, %d drafts, all complete and labelled." % (b.get("deals", 0), len(d)))
+          CHECK
+
+      - name: Commit the briefing and its pictures
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/briefing.json assets/post-images
+          if git diff --cached --quiet; then
+            echo "Nothing changed today."
+          else
+            git commit -m "Morning briefing for $(date -u +%Y-%m-%d)"
+            git push
+          fi
