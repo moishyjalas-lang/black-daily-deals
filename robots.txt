@@ -5,4 +5,13 @@ Disallow: /hq.html
 Disallow: /profile
 Disallow: /profile.html
 
+
+# Internal folders. They are blocked at the server as well (see _redirects);
+# this is belt and braces so a crawler does not even ask.
+Disallow: /claude/
+Disallow: /docs/
+Disallow: /scripts/
+Disallow: /supabase/
+Disallow: /.github/
+
 Sitemap: https://blackfridaydealseveryday.com/sitemap.xml
