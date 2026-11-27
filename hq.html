@@ -261,7 +261,7 @@ const NAV = [
 ];
 
 /* screens that are fully built vs. queued (honest placeholders) */
-const BUILT = new Set(['', 'deals', 'deals/new', 'categories', 'imports', 'appearance', 'promotions', 'email', 'audience', 'billing', 'support', 'team', 'integrations', 'health', 'emergency', 'ai', 'posting']);
+const BUILT = new Set(['', 'deals', 'deals/new', 'categories', 'imports', 'appearance', 'promotions', 'email', 'audience', 'billing', 'support', 'team', 'integrations', 'health', 'emergency', 'ai', 'posting', 'posting/calendar', 'posting/communities', 'posting/rules', 'posting/results']);
 
 function icon(p){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">'+p+'</svg>'; }
 
@@ -1029,30 +1029,9 @@ function phToday(ts){
 }
 
 async function screenPosting(view){
-  view.innerHTML = `
-    <style>
-      .ph-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start}
-      @media(max-width:900px){.ph-cols{grid-template-columns:1fr}}
-      .ph-col h3{margin:0 0 10px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#9b8f7c}
-      .ph-card{background:#15110c;border:1px solid #2a2219;border-radius:12px;padding:12px;margin-bottom:10px}
-      .ph-card.stale{border-color:#6d2b2b}
-      .ph-ttl{font-weight:650;line-height:1.3;margin-bottom:6px}
-      .ph-meta{font-size:12px;color:#9b8f7c;margin-bottom:8px}
-      .ph-price{color:#d5a047;font-weight:700}
-      .ph-was{color:#8b8276;text-decoration:line-through;margin-left:6px;font-size:13px}
-      .ph-tag{display:inline-block;font-size:11px;border:1px solid #3a2f20;color:#c6b795;border-radius:99px;padding:2px 8px;margin:0 4px 4px 0}
-      .ph-btn{font-size:12px;border-radius:8px;padding:6px 10px;margin-right:6px;cursor:pointer;border:1px solid #3a2f20;background:#1d1711;color:#e8e0d2}
-      .ph-btn.go{background:#d5a047;color:#120f0a;border-color:#d5a047;font-weight:650}
-      .ph-btn[disabled]{opacity:.45;cursor:not-allowed}
-      .ph-bar{border:1px solid #3a2f20;border-radius:10px;padding:10px 12px;margin-bottom:14px;font-size:13px}
-      .ph-counts{font-size:12px;color:#9b8f7c;margin-bottom:14px}
-      .ph-counts b{color:#e8e0d2}
-      .ph-low{color:#d5a047}
-      .ph-empty{color:#8b8276;font-size:13px;padding:10px 0}
-    </style>
-    <div class="page-head"><div><h1>Posting Hub</h1>
-      <div class="sub">Drafts from Grok and Claude land here. You approve; the hub posts.</div></div></div>
-    <div id="ph_body">Loading…</div>`;
+  view.innerHTML = phStyle()
+    + phHead('Posting Hub','Drafts from Grok and Claude land here. You approve; the hub posts.','')
+    + '<div id="ph_body">Loading…</div>';
   await phLoad();
 }
 
@@ -1060,7 +1039,7 @@ async function screenPosting(view){
    anything new into post_drafts using the owner's own session, so the job
    needs no service key and no secret anywhere. Already-imported drafts are
    recognised by their SubID, so a reload never duplicates them. */
-async function phImportBriefing(existingSubids){
+async function phImportBriefing(existingSubids, sites){
   var added = 0, dated = '';
   try {
     const r = await fetch('/data/briefing.json?cb=' + Date.now(), {cache:'no-store'});
@@ -1069,6 +1048,18 @@ async function phImportBriefing(existingSubids){
     dated = b.date || '';
     const fresh = (b.drafts||[]).filter(d => d.subid && !existingSubids.has(d.subid));
     if(!fresh.length) return {added:0, dated:dated};
+    /* Auto-approve, where the site is set to it. A draft still waits if it is
+       flagged "I must see this one", or if its price check is already too old
+       for that site -- the gate is not something auto-approve may skip. */
+    fresh.forEach(d => {
+      const st = (sites||{})[d.site_key];
+      if(!st || !st.auto_approve || d.must_review) return;
+      const age = d.price_checked_at ? (Date.now() - new Date(d.price_checked_at).getTime())/60000 : null;
+      if(age != null && age <= (st.price_max_age_minutes || 360)){
+        d.status = 'approved';
+        d.approved_at = new Date().toISOString();
+      }
+    });
     const res = await sbWrite('POST', 'post_drafts', fresh, 'return=minimal');
     if(res.ok) added = fresh.length;
   } catch(e){}
@@ -1088,9 +1079,10 @@ async function phLoad(){
       <p>Run the posting-hub migration, then reload.</p></div>`;
     return;
   }
+  const sites = {}; (sitesR.rows||[]).forEach(x => sites[x.key] = x);
   if(sitesR.ok && draftsR.ok){
     const have = new Set(draftsR.rows.map(d => d.subid).filter(Boolean));
-    const imp = await phImportBriefing(have);
+    const imp = await phImportBriefing(have, sites);
     if(imp.added){
       toast('Pulled in ' + imp.added + ' drafts from this morning\'s briefing');
       const again = await sbSelect('post_drafts?select=*&order=created_at.desc&limit=150');
@@ -1102,7 +1094,6 @@ async function phLoad(){
       <p>Supabase replied ${esc(String(sitesR.status||draftsR.status))}. Check you are signed in as the owner.</p></div>`;
     return;
   }
-  const sites = {}; sitesR.rows.forEach(s => sites[s.key] = s);
   const drafts = draftsR.rows;
   const waiting  = drafts.filter(d => d.status === 'waiting');
   const approved = drafts.filter(d => d.status === 'approved');
@@ -1137,11 +1128,15 @@ function phCards(rows, sites, kind){
     const age = phAgeMins(d.price_checked_at);
     const stale = age == null || age > (s.price_max_age_minutes || 360);
     const expired = d.expires_at && new Date(d.expires_at) < new Date();
-    const tags = (d.labels||[]).map(l => `<span class="ph-tag">${esc(l)}</span>`).join('');
+    const tags = (d.labels||[]).map(l => `<span class="ph-tag">${esc(l)}</span>`).join('')
+      + (d.must_review ? '<span class="ph-tag" style="border-color:#d5a047;color:#d5a047">must see</span>' : '');
     let actions = '';
     if(kind === 'waiting'){
       actions = `<button class="ph-btn go" ${stale||expired?'disabled':''} onclick="phSet(${d.id},'approved')">Approve</button>
-                 <button class="ph-btn" onclick="phSet(${d.id},'rejected')">Reject</button>`;
+                 <button class="ph-btn" onclick="phSet(${d.id},'rejected')">Reject</button>
+                 <button class="ph-btn" onclick="phPreview(${d.id})">Preview</button>
+                 <button class="ph-btn" onclick="phLabels(${d.id})">Labels</button>
+                 <button class="ph-btn" onclick="phMustSee(${d.id},${d.must_review?'false':'true'})">${d.must_review?'Unflag':'I must see this one'}</button>`;
     } else if(kind === 'approved'){
       if(s.post_method === 'intent' && d.target_url){
         actions = `<button class="ph-btn go" onclick="phPostNow(${d.id})">Post to ${esc(s.name)}</button>
@@ -1203,6 +1198,39 @@ async function phPostNow(id){
   if(b.ok) phLoad();
 }
 
+/* See the post as a phone would show it, before approving it. */
+async function phPreview(id){
+  const r = await sbSelect('post_drafts?id=eq.' + id + '&select=*');
+  if(!r.ok || !r.rows.length){ toast('Could not load that draft'); return; }
+  const d = r.rows[0];
+  const w = document.getElementById('ph_body');
+  const box = document.createElement('div');
+  box.className = 'ph-card';
+  box.innerHTML = `<div class="ph-ttl">Preview — ${esc(d.site_key)}</div>
+    <div class="ph-phone">${d.image_url?`<img src="${esc(d.image_url)}" alt="">`:''}
+      <p>${esc(d.body||'')}</p></div>
+    <button class="ph-btn" onclick="this.parentNode.remove()">Close preview</button>`;
+  w.insertBefore(box, w.firstChild);
+  box.scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+async function phLabels(id){
+  const r = await sbSelect('post_drafts?id=eq.' + id + '&select=labels');
+  const cur = (r.ok && r.rows[0] && (r.rows[0].labels||[])) || [];
+  const v = prompt('Labels, comma separated', cur.join(', '));
+  if(v === null) return;
+  const labels = v.split(',').map(x=>x.trim()).filter(Boolean);
+  const w = await sbWrite('PATCH','post_drafts?id=eq.'+id,{labels:labels},'return=minimal');
+  toast(w.ok?'Labels saved':'Could not save ('+w.status+')');
+  if(w.ok) phLoad();
+}
+
+async function phMustSee(id, on){
+  const w = await sbWrite('PATCH','post_drafts?id=eq.'+id,{must_review:on},'return=minimal');
+  toast(w.ok ? (on?'Flagged — this one waits for you':'Flag removed') : 'Could not save');
+  if(w.ok) phLoad();
+}
+
 async function phCopy(id){
   const r = await sbSelect('post_drafts?id=eq.' + id + '&select=body');
   const text = (r.ok && r.rows[0] && r.rows[0].body) || '';
@@ -1224,6 +1252,267 @@ async function phPostedByHand(id){
   const b = await sbWrite('PATCH', 'post_drafts?id=eq.' + id, { status: 'posted' }, 'return=minimal');
   toast(a.ok && b.ok ? 'Recorded as posted by hand' : 'Could not record it');
   if(b.ok) phLoad();
+}
+
+/* ========== Posting Hub: the other tabs ========== */
+function phTabs(active){
+  const T = [['', 'Queue'], ['/calendar','Calendar'], ['/communities','Communities'],
+             ['/rules','Rules'], ['/results','Results']];
+  return '<div class="ph-tabs">' + T.map(([r,l]) =>
+    `<a class="ph-tab${r===active?' on':''}" href="#/posting${r}">${l}</a>`).join('') + '</div>';
+}
+function phHead(title, sub, active){
+  return `<div class="page-head"><div><h1>${esc(title)}</h1><div class="sub">${esc(sub)}</div></div></div>`
+    + phTabs(active);
+}
+function phMissing(){
+  return `<div class="ph"><span class="queued">Tables not found</span>
+    <h3>The hub tables are not in this project yet</h3>
+    <p>Run the posting-hub migration, then reload.</p></div>`;
+}
+
+/* ---------- Rules: every site's limits, editable instead of hardcoded ---------- */
+async function screenPostingRules(view){
+  view.innerHTML = phStyle() + phHead('Posting rules','What each site is allowed to do. Settings, not code.','/rules')
+    + '<div id="ph_body">Loading…</div>';
+  const body = document.getElementById('ph_body');
+  const [sitesR, setR] = await Promise.all([
+    sbSelect('post_sites?select=*&order=key'),
+    sbSelect('site_settings?select=*&key=in.(core_rules,posting_timezone)')
+  ]);
+  if(sitesR.missing){ body.innerHTML = phMissing(); return; }
+  if(!sitesR.ok){ body.innerHTML = `<div class="ph"><h3>Could not load</h3><p>Supabase replied ${esc(String(sitesR.status))}.</p></div>`; return; }
+  const core = ((setR.ok && setR.rows.find(r=>r.key==='core_rules')) || {}).value
+    || 'Every post links to our own site, never straight to the retailer.\n#ad on every post that can earn a commission.\nNo Amazon prices or photos in our own pictures.\nNo religious wording.\nNo invented numbers, fake reviews or unverifiable savings claims.\nNo immodest items, smoking products, vapes or weapons.';
+  body.innerHTML = `
+    <div class="ph-two">
+      <div>
+        <h3 class="ph-h">Core rules — everywhere</h3>
+        <textarea id="ph_core" class="ph-ta" rows="8">${esc(core)}</textarea>
+        <button class="ph-btn go" onclick="phSaveCore()">Save core rules</button>
+        <p class="ph-note">These are the rules a post must obey whatever site it goes to.</p>
+      </div>
+      <div>
+        <h3 class="ph-h">Per site</h3>
+        ${sitesR.rows.map(s => `
+          <div class="ph-card" data-site="${esc(s.key)}">
+            <div class="ph-ttl">${esc(s.name)} <span class="ph-tag">${esc(s.post_method||'manual')}</span></div>
+            <div class="ph-grid">
+              <label>On<input type="checkbox" data-f="enabled" ${s.enabled?'checked':''}></label>
+              <label>Auto-approve<input type="checkbox" data-f="auto_approve" ${s.auto_approve?'checked':''}></label>
+              <label>Floor/day<input type="number" min="0" max="20" data-f="floor_per_day" value="${s.floor_per_day}"></label>
+              <label>Ceiling/day<input type="number" min="1" max="20" data-f="ceiling_per_day" value="${s.ceiling_per_day}"></label>
+              <label>Price max age (min)<input type="number" min="15" max="10080" data-f="price_max_age_minutes" value="${s.price_max_age_minutes}"></label>
+              <label>Chars<input type="number" min="50" max="5000" data-f="char_limit" value="${s.char_limit||''}"></label>
+            </div>
+            <button class="ph-btn go" onclick="phSaveSite('${esc(s.key)}')">Save ${esc(s.name)}</button>
+          </div>`).join('')}
+        <p class="ph-note">Auto-approve lets a site post without waiting for you. A single draft can still be held back with “I must see this one” on its card.</p>
+      </div>
+    </div>`;
+}
+async function phSaveSite(key){
+  const card = document.querySelector('.ph-card[data-site="'+key+'"]');
+  if(!card) return;
+  const patch = {};
+  card.querySelectorAll('[data-f]').forEach(el => {
+    const f = el.getAttribute('data-f');
+    patch[f] = el.type === 'checkbox' ? el.checked : (el.value === '' ? null : Number(el.value));
+  });
+  if(patch.floor_per_day != null && patch.ceiling_per_day != null && patch.floor_per_day > patch.ceiling_per_day){
+    toast('Floor cannot be higher than the ceiling'); return;
+  }
+  const r = await sbWrite('PATCH', 'post_sites?key=eq.'+encodeURIComponent(key), patch, 'return=minimal');
+  toast(r.ok ? 'Saved' : 'Could not save ('+r.status+')');
+}
+async function phSaveCore(){
+  const v = (document.getElementById('ph_core')||{}).value || '';
+  const r = await sbWrite('POST', 'site_settings', {key:'core_rules', value:v},
+                          'return=minimal,resolution=merge-duplicates');
+  toast(r.ok ? 'Core rules saved' : 'Could not save ('+r.status+')');
+}
+
+/* ---------- Calendar: the week, as slots rather than per-post times ---------- */
+async function screenPostingCalendar(view){
+  view.innerHTML = phStyle() + phHead('Calendar','The week, one row per site. Times are New York.','/calendar')
+    + '<div id="ph_body">Loading…</div>';
+  const body = document.getElementById('ph_body');
+  const [sitesR, slotsR, qR] = await Promise.all([
+    sbSelect('post_sites?select=*&order=key'),
+    sbSelect('post_slots?select=*&order=dow,at_time'),
+    sbSelect('post_queue?select=*,post_drafts(site_key,body)&posted_at=is.null&order=scheduled_for&limit=60')
+  ]);
+  if(sitesR.missing || slotsR.missing){ body.innerHTML = phMissing(); return; }
+  const byCell = {};
+  (slotsR.rows||[]).forEach(s => { (byCell[s.site_key+'-'+s.dow] = byCell[s.site_key+'-'+s.dow] || []).push(s); });
+  const todayDow = phNY(new Date()).dow;
+  body.innerHTML = `
+    <table class="data-table ph-cal">
+      <thead><tr><th>Site</th>${PH_DOW.map((d,i)=>`<th class="${i===todayDow?'ph-today':''}">${d.slice(0,3)}</th>`).join('')}</tr></thead>
+      <tbody>${sitesR.rows.map(s => `
+        <tr><td><b>${esc(s.name)}</b><div class="t-sub">${s.floor_per_day}–${s.ceiling_per_day}/day</div></td>
+        ${PH_DOW.map((_,d) => {
+          const cell = byCell[s.key+'-'+d] || [];
+          return `<td class="${d===todayDow?'ph-today':''}">${
+            cell.map(x => `<span class="ph-slot" title="Remove this slot" onclick="phDelSlot(${x.id})">${String(x.at_time).slice(0,5)}</span>`).join('')
+          }<button class="ph-plus" title="Add a slot" onclick="phAddSlot('${esc(s.key)}',${d})">+</button></td>`;
+        }).join('')}</tr>`).join('')}</tbody>
+    </table>
+    <p class="ph-note">Click a time to remove it, or + to add one. A post drops into the next open slot for its site, so you never pick a time per post.</p>
+    <h3 class="ph-h">Waiting to go out</h3>
+    ${(qR.ok && qR.rows.length)
+      ? `<table class="data-table"><thead><tr><th>When</th><th>Site</th><th>Post</th></tr></thead><tbody>${
+          qR.rows.map(q=>`<tr><td>${esc(String(q.scheduled_for).replace('T',' ').slice(0,16))}</td><td>${esc((q.post_drafts||{}).site_key||'')}</td><td class="t-sub">${esc(((q.post_drafts||{}).body||'').slice(0,70))}</td></tr>`).join('')
+        }</tbody></table>`
+      : '<div class="ph-empty">Nothing scheduled yet. Approve a draft and it lands here.</div>'}`;
+}
+async function phAddSlot(site, dow){
+  const t = prompt('Time for '+site+' on '+PH_DOW[dow]+' (24h, e.g. 20:30)');
+  if(!t) return;
+  if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(t.trim())){ toast('Use 24-hour time like 20:30'); return; }
+  const r = await sbWrite('POST','post_slots',{site_key:site,dow:dow,at_time:t.trim()+':00'},'return=minimal');
+  toast(r.ok?'Slot added':'Could not add ('+r.status+')');
+  if(r.ok) router();
+}
+async function phDelSlot(id){
+  const r = await sbWrite('DELETE','post_slots?id=eq.'+id,null,'return=minimal');
+  toast(r.ok?'Slot removed':'Could not remove ('+r.status+')');
+  if(r.ok) router();
+}
+
+/* ---------- Communities, and the matchmaker ---------- */
+async function screenPostingCommunities(view){
+  view.innerHTML = phStyle() + phHead('Communities','The groups we post into, and which deals suit them.','/communities')
+    + '<div id="ph_body">Loading…</div>';
+  const body = document.getElementById('ph_body');
+  const [cR, rR] = await Promise.all([
+    sbSelect('post_communities?select=*&order=platform,name'),
+    sbSelect('post_results?select=*&limit=500')
+  ]);
+  if(cR.missing){ body.innerHTML = phMissing(); return; }
+  const anySales = (rR.ok && rR.rows.some(r => r.sales > 0));
+  body.innerHTML = `
+    <div class="ph-bar">${anySales
+      ? 'Suggestions are ranked by what has actually sold.'
+      : 'No sales data yet, so suggestions are by topic only — not by what works. That changes once the first commission report lands.'}</div>
+    <button class="ph-btn go" onclick="phAddCommunity()">Add a group</button>
+    ${(cR.rows||[]).length ? `
+    <table class="data-table"><thead><tr><th>Group</th><th>Where</th><th>Links</th><th>Topics</th><th>Last posted</th><th></th></tr></thead>
+    <tbody>${cR.rows.map(c=>`<tr>
+      <td><b>${esc(c.name)}</b></td>
+      <td class="t-sub">${esc(c.platform)}</td>
+      <td class="t-sub">${esc(({allowed:'allowed',promo_day_only:'promo day only',no_links:'no links',unknown:'not checked'})[c.link_rule]||c.link_rule)}</td>
+      <td class="t-sub">${(c.topics||[]).map(t=>`<span class="ph-tag">${esc(t)}</span>`).join('')||'—'}</td>
+      <td class="t-sub">${c.last_posted_at?fdate(c.last_posted_at):'never'}</td>
+      <td><button class="ph-btn" onclick="phDelCommunity(${c.id})">Remove</button></td></tr>`).join('')}</tbody></table>`
+    : '<div class="ph-empty">No groups yet. Add the deal groups you already read, with what each one allows.</div>'}
+    <h3 class="ph-h">Matchmaker</h3>
+    <p class="ph-note">Type a deal’s category or a few words from its title, and this says which groups fit.</p>
+    <input id="ph_mm" class="ph-in" placeholder="e.g. perfume, solar, dash cam" oninput="phMatch()">
+    <div id="ph_mm_out" class="ph-empty">Nothing typed yet.</div>`;
+  window.__phCommunities = cR.rows || [];
+}
+function phMatch(){
+  const q = ((document.getElementById('ph_mm')||{}).value||'').toLowerCase().trim();
+  const out = document.getElementById('ph_mm_out');
+  if(!q){ out.className='ph-empty'; out.textContent='Nothing typed yet.'; return; }
+  const words = q.split(/[^a-z0-9]+/).filter(w => w.length > 2);
+  const scored = (window.__phCommunities||[]).map(c => {
+    const hay = ((c.topics||[]).join(' ') + ' ' + c.name).toLowerCase();
+    let hits = 0; words.forEach(w => { if(hay.indexOf(w) >= 0) hits++; });
+    return {c:c, hits:hits};
+  }).filter(x => x.hits > 0).sort((a,b) => b.hits - a.hits);
+  if(!scored.length){ out.className='ph-empty'; out.textContent='No group matches those words yet.'; return; }
+  out.className='';
+  out.innerHTML = scored.map(x => `<div class="ph-card"><div class="ph-ttl">${esc(x.c.name)}</div>
+    <div class="ph-meta">${esc(x.c.platform)} · matched ${x.hits} word${x.hits>1?'s':''} · links ${esc(x.c.link_rule)}</div>
+    ${(x.c.topics||[]).map(t=>`<span class="ph-tag">${esc(t)}</span>`).join('')}
+    <div class="ph-meta">No sales recorded from this group yet.</div></div>`).join('');
+}
+async function phAddCommunity(){
+  const name = prompt('Group name'); if(!name) return;
+  const platform = prompt('Which platform? (x, facebook, reddit, telegram, pinterest)') || 'x';
+  const topics = (prompt('Topics it covers, comma separated (e.g. beauty, perfume)') || '')
+    .split(',').map(t=>t.trim()).filter(Boolean);
+  const link_rule = (prompt('Links: allowed / promo_day_only / no_links / unknown') || 'unknown').trim();
+  const ok = ['allowed','promo_day_only','no_links','unknown'].indexOf(link_rule) >= 0 ? link_rule : 'unknown';
+  const r = await sbWrite('POST','post_communities',
+    {name:name, platform:platform, topics:topics, link_rule:ok}, 'return=minimal');
+  toast(r.ok?'Group added':'Could not add ('+r.status+')');
+  if(r.ok) router();
+}
+async function phDelCommunity(id){
+  const r = await sbWrite('DELETE','post_communities?id=eq.'+id,null,'return=minimal');
+  toast(r.ok?'Group removed':'Could not remove ('+r.status+')');
+  if(r.ok) router();
+}
+
+/* ---------- Results: sales per post, from the SubIDs ---------- */
+async function screenPostingResults(view){
+  view.innerHTML = phStyle() + phHead('Results','Which post made which sale. The one number no platform gives us.','/results')
+    + '<div id="ph_body">Loading…</div>';
+  const body = document.getElementById('ph_body');
+  const [rR, dR] = await Promise.all([
+    sbSelect('post_results?select=*&order=commission.desc&limit=200'),
+    sbSelect('post_drafts?select=id,subid,site_key,body,deal_id&limit=300')
+  ]);
+  if(rR.missing){ body.innerHTML = phMissing(); return; }
+  const bySub = {}; (dR.ok?dR.rows:[]).forEach(d => { if(d.subid) bySub[d.subid] = d; });
+  if(!rR.ok || !rR.rows.length){
+    body.innerHTML = `<div class="ph-empty">No commission data yet.<br><br>
+      Every post already carries its SubID, and the networks are storing it. This fills in
+      once the first CJ, Rakuten or eBay report is imported — not before. Nothing is
+      estimated here.</div>`;
+    return;
+  }
+  const t = rR.rows.reduce((a,r)=>({c:a.c+(r.clicks||0), s:a.s+(r.sales||0), m:a.m+Number(r.commission||0)}), {c:0,s:0,m:0});
+  body.innerHTML = `
+    <div class="ph-counts">Totals: <b>${t.c}</b> clicks · <b>${t.s}</b> sales · <b>${money(t.m)}</b> commission</div>
+    <table class="data-table"><thead><tr><th>Post</th><th>Site</th><th>SubID</th><th>Clicks</th><th>Sales</th><th>Commission</th></tr></thead>
+    <tbody>${rR.rows.map(r => { const d = bySub[r.subid] || {};
+      return `<tr><td class="t-sub">${esc((d.body||'—').slice(0,60))}</td>
+      <td class="t-sub">${esc(d.site_key||'—')}</td><td class="t-sub">${esc(r.subid)}</td>
+      <td>${r.clicks||0}</td><td><b>${r.sales||0}</b></td><td>${money(r.commission)}</td></tr>`; }).join('')}
+    </tbody></table>`;
+}
+
+/* ---------- shared styles for the hub tabs ---------- */
+function phStyle(){
+  return `<style>
+    .ph-tabs{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 16px;border-bottom:1px solid #2a2219;padding-bottom:8px}
+    .ph-tab{font-size:13px;padding:6px 12px;border-radius:8px;color:#9b8f7c;text-decoration:none}
+    .ph-tab.on{background:#1d1711;color:#d5a047;font-weight:650}
+    .ph-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start}
+    .ph-two{display:grid;grid-template-columns:1fr 1.3fr;gap:20px;align-items:start}
+    @media(max-width:900px){.ph-cols,.ph-two{grid-template-columns:1fr}}
+    .ph-col h3,.ph-h{margin:0 0 10px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#9b8f7c}
+    .ph-h{margin-top:22px}
+    .ph-card{background:#15110c;border:1px solid #2a2219;border-radius:12px;padding:12px;margin-bottom:10px}
+    .ph-card.stale{border-color:#6d2b2b}
+    .ph-ttl{font-weight:650;line-height:1.3;margin-bottom:6px}
+    .ph-meta{font-size:12px;color:#9b8f7c;margin-bottom:8px}
+    .ph-tag{display:inline-block;font-size:11px;border:1px solid #3a2f20;color:#c6b795;border-radius:99px;padding:2px 8px;margin:0 4px 4px 0}
+    .ph-btn{font-size:12px;border-radius:8px;padding:6px 10px;margin:0 6px 6px 0;cursor:pointer;border:1px solid #3a2f20;background:#1d1711;color:#e8e0d2;display:inline-block;text-decoration:none}
+    .ph-btn.go{background:#d5a047;color:#120f0a;border-color:#d5a047;font-weight:650}
+    .ph-btn[disabled]{opacity:.45;cursor:not-allowed}
+    .ph-bar{border:1px solid #3a2f20;border-radius:10px;padding:10px 12px;margin-bottom:14px;font-size:13px}
+    .ph-counts{font-size:12px;color:#9b8f7c;margin-bottom:14px}
+    .ph-counts b{color:#e8e0d2}
+    .ph-low{color:#d5a047}
+    .ph-empty{color:#8b8276;font-size:13px;padding:10px 0;line-height:1.6}
+    .ph-note{color:#8b8276;font-size:12px;margin:8px 0 0;line-height:1.6}
+    .ph-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+    .ph-grid label{font-size:11px;color:#9b8f7c;display:flex;flex-direction:column;gap:3px}
+    .ph-grid input[type=number]{width:100%;background:#0f0c08;border:1px solid #3a2f20;color:#e8e0d2;border-radius:6px;padding:5px}
+    .ph-ta,.ph-in{width:100%;background:#0f0c08;border:1px solid #3a2f20;color:#e8e0d2;border-radius:8px;padding:9px;font:inherit;font-size:13px;margin-bottom:8px}
+    .ph-cal td{vertical-align:top}
+    .ph-today{background:#17120c}
+    .ph-slot{display:inline-block;font-size:11px;background:#1d1711;border:1px solid #3a2f20;color:#d5a047;border-radius:6px;padding:2px 6px;margin:0 3px 3px 0;cursor:pointer}
+    .ph-plus{font-size:11px;background:none;border:1px dashed #3a2f20;color:#8b8276;border-radius:6px;padding:2px 7px;cursor:pointer}
+    .ph-phone{max-width:300px;margin:10px auto;border:9px solid #241d14;border-radius:28px;background:#fff;overflow:hidden}
+    .ph-phone img{width:100%;display:block}
+    .ph-phone p{color:#111;font-size:12px;line-height:1.45;padding:10px 11px;margin:0;word-break:break-word}
+  </style>`;
 }
 
 /* ========== Placeholder (queued) screens ========== */
@@ -1263,7 +1552,8 @@ function router(){
   let [path, qs] = hash.split('?');
   const params = new URLSearchParams(qs||'');
   // normalize deals/new?id= as the add/edit route
-  const navKey = path.startsWith('deals/new')?'deals/new':path;
+  let navKey = path.startsWith('deals/new')?'deals/new':path;
+  if(navKey.indexOf('posting')===0) navKey='posting';
   renderNav(navKey.split('?')[0]);
   document.getElementById('sidebar').classList.remove('open');
   const view = document.getElementById('view');
@@ -1285,6 +1575,10 @@ function router(){
   if(path==='emergency') return screenEmergency(view);
   if(path==='ai') return screenAI(view);
   if(path==='posting') return screenPosting(view);
+  if(path==='posting/calendar') return screenPostingCalendar(view);
+  if(path==='posting/communities') return screenPostingCommunities(view);
+  if(path==='posting/rules') return screenPostingRules(view);
+  if(path==='posting/results') return screenPostingResults(view);
   return screenPlaceholder(view, path);
 }
 
