@@ -1,16 +1,23 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
-// Sender.net list IDs for Everyday Black Friday.
-// Weekly = free members. Daily = $8 Everyday Plus members.
-const GROUP_WEEKLY = "dL2yLj";
-const GROUP_DAILY = "aM2zMR";
+/* Brevo list IDs for Everyday Black Friday, created 27 Nov 2026.
+   Weekly = free members. Daily = $8 Everyday Plus members.
+   Brevo list ids are numbers, not the alphanumeric group codes Sender.net used;
+   passing a string here is accepted by JSON and then silently ignored, so the
+   contact lands in no list at all. Read them off Contacts > Lists if they ever
+   need checking -- the column is literally headed ID.
+   The function keeps its sender-sync name and its sender_* database columns:
+   those read as "email sender", the site already posts to this URL, and
+   renaming both would be churn with nothing in it for anyone. */
+const LIST_WEEKLY = 3;
+const LIST_DAILY = 4;
 
 const ALLOWED_ORIGINS = [
   "https://blackfridaydealseveryday.com",
   "https://www.blackfridaydealseveryday.com",
 ];
 
-const SENDER_API = "https://api.sender.net/v2";
+const BREVO_API = "https://api.brevo.com/v3";
 
 function corsHeaders(origin: string | null) {
   const allow = origin && ALLOWED_ORIGINS.includes(origin)
@@ -30,58 +37,35 @@ function validEmail(v: unknown): v is string {
     /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
 }
 
-function senderHeaders(token: string) {
-  return {
-    Authorization: `Bearer ${token}`,
-    Accept: "application/json",
-    "Content-Type": "application/json",
-  };
-}
-
-// Adds an address to a Sender.net group. Creates the subscriber if they are
-// new; if the create is rejected because they already exist, falls back to
-// adding the existing subscriber to the group.
-async function addToGroup(token: string, email: string, group: string) {
-  const h = senderHeaders(token);
-
-  const create = await fetch(`${SENDER_API}/subscribers`, {
+/* Adds an address to a Brevo list. Brevo does in one call what Sender.net
+   needed two for: updateEnabled makes the create idempotent, so an address that
+   already exists is updated and added to the list instead of erroring. A new
+   contact answers 201, an updated one 204 -- both are success, which is why this
+   checks r.ok rather than the status code.
+   The key goes in an `api-key` header; a bearer token is Sender.net's scheme and
+   Brevo answers 401 to it. */
+async function addToList(apiKey: string, email: string, listId: number) {
+  const r = await fetch(`${BREVO_API}/contacts`, {
     method: "POST",
-    headers: h,
+    headers: {
+      "api-key": apiKey,
+      accept: "application/json",
+      "content-type": "application/json",
+    },
     body: JSON.stringify({
       email,
-      groups: [group],
-      trigger_automation: true,
+      listIds: [listId],
+      updateEnabled: true,
     }),
   });
 
-  if (create.ok) return { ok: true, path: "created" };
-  const createBody = (await create.text()).slice(0, 500);
+  if (r.ok) return { ok: true, path: r.status === 201 ? "created" : "updated" };
 
-  const join = await fetch(`${SENDER_API}/subscribers/groups/${group}`, {
-    method: "POST",
-    headers: h,
-    body: JSON.stringify({ subscribers: [email] }),
-  });
-
-  if (join.ok) {
-    const joinBody = await join.json().catch(() => null);
-    const added = joinBody?.message?.subscribers_added_to_group ?? [];
-    const missing = joinBody?.message?.non_existing_subscribers ?? [];
-    if (missing.length && !added.length) {
-      return {
-        ok: false,
-        path: "join",
-        error: `create ${create.status}: ${createBody}; join reported address not found`,
-      };
-    }
-    return { ok: true, path: "joined" };
-  }
-
-  const joinBody = (await join.text()).slice(0, 500);
+  const body = (await r.text()).slice(0, 500);
   return {
     ok: false,
     path: "failed",
-    error: `create ${create.status}: ${createBody}; join ${join.status}: ${joinBody}`,
+    error: `brevo ${r.status}: ${body}`,
   };
 }
 
@@ -99,7 +83,7 @@ Deno.serve(async (req: Request) => {
     });
   }
 
-  const token = Deno.env.get("SENDER_API_TOKEN");
+  const token = Deno.env.get("BREVO_API_KEY");
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!token || !supabaseUrl || !serviceKey) {
@@ -138,9 +122,9 @@ Deno.serve(async (req: Request) => {
 
   // Everyone who signs up on the site starts on the free weekly list.
   // Moving to the daily list happens when a membership is paid for.
-  const group = GROUP_WEEKLY;
+  const list = LIST_WEEKLY;
 
-  const sender = await addToGroup(token, email, group);
+  const sender = await addToList(token, email, list);
 
   const syncedAt = sender.ok ? new Date().toISOString() : null;
   const syncErr = sender.ok ? null : (sender.error ?? "unknown").slice(0, 500);
@@ -153,7 +137,7 @@ Deno.serve(async (req: Request) => {
 
   // Insert as a new subscriber. If the address is already on the list, leave
   // the original consent record (source, consent_source, subscribed_at)
-  // untouched and only update the Sender.net sync result.
+  // untouched and only update the Brevo sync result.
   let db = await fetch(`${supabaseUrl}/rest/v1/newsletter_subscribers`, {
     method: "POST",
     headers: { ...restHeaders, Prefer: "return=minimal" },

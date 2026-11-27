@@ -12,11 +12,16 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
  * fastest way to get the sending domain marked as spam.
  */
 
-const SENDER_API = "https://api.sender.net/v2";
+const BREVO_API = "https://api.brevo.com/v3";
 const SITE = "https://blackfridaydealseveryday.com";
 const FROM_NAME = "Everyday Black Friday";
-// The domain verified in Sender.net (SPF, DKIM and DMARC all pass on it).
-// Replies land in the project Gmail via Cloudflare Email Routing.
+/* The domain was authenticated and branded in Brevo on 27 Nov 2026: brevo1 and
+   brevo2 DKIM, the brevo-code TXT, DMARC and the em / r.em / img.em branded
+   CNAMEs all verified green. Mail leaves as em.blackfridaydealseveryday.com,
+   so SPF and DKIM align to our own domain rather than a shared provider host.
+   The three branded CNAMEs must stay DNS only in Cloudflare -- proxying them
+   breaks DKIM signing and the tracked links.
+   Replies land in the project Gmail via Cloudflare Email Routing. */
 const FROM_EMAIL = "hello@blackfridaydealseveryday.com";
 
 // Only this many emails per run, and per person, so a bad match or a big import
@@ -147,34 +152,43 @@ function emailHtml(name: string, items: Product[], unsubUrl: string, mailingAddr
 </body></html>`;
 }
 
-/* Sender.net transactional send. The endpoint is /v2/message/send -- NOT the
-   campaigns path -- and it requires from{email,name}, to, subject and html.
-   Checked against Sender's own API reference rather than written from memory.
-   The response carries X-RateLimit-Remaining; we slow down when it runs low
-   rather than hammering until they cut us off. */
+/* Brevo transactional send. POST /v3/smtp/email, with the key in an `api-key`
+   header -- not a bearer token, and not the /smtp/email/batch path. The body is
+   sender{email,name} / to[] / subject / htmlContent; `html` and `to` as a bare
+   object are Sender.net's shape and are silently rejected here. Checked against
+   Brevo's own API reference on 27 Nov 2026 rather than written from memory.
+   Success is 201 with a messageId. Brevo allows 100 calls a minute and reports
+   what is left in x-sib-ratelimit-remaining, so we slow down before they cut
+   us off rather than after. */
 async function sendEmail(
-  token: string,
+  apiKey: string,
   fromEmail: string,
   to: string,
   subject: string,
   html: string,
+  unsubUrl: string,
 ): Promise<{ ok: boolean; status: number; body: string; remaining: number | null }> {
-  const r = await fetch(`${SENDER_API}/message/send`, {
+  const r = await fetch(`${BREVO_API}/smtp/email`, {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${token}`,
-      Accept: "application/json",
-      "Content-Type": "application/json",
+      "api-key": apiKey,
+      accept: "application/json",
+      "content-type": "application/json",
     },
     body: JSON.stringify({
-      from: { email: fromEmail, name: FROM_NAME },
-      to: { email: to },
+      sender: { email: fromEmail, name: FROM_NAME },
+      to: [{ email: to }],
       subject,
-      html,
+      htmlContent: html,
+      /* Puts a real unsubscribe control in the mail client's own chrome instead
+         of only a footer link. Deliberately no List-Unsubscribe-Post: one-click
+         needs an endpoint that accepts POST and /alerts is a static page.
+         Claiming one-click we cannot honour is worse than the link alone. */
+      headers: { "List-Unsubscribe": `<${unsubUrl}>` },
     }),
   });
   const body = await r.text();
-  const rem = r.headers.get("X-RateLimit-Remaining");
+  const rem = r.headers.get("x-sib-ratelimit-remaining");
   return {
     ok: r.ok,
     status: r.status,
@@ -184,7 +198,7 @@ async function sendEmail(
 }
 
 Deno.serve(async (req: Request) => {
-  const token = Deno.env.get("SENDER_API_TOKEN");
+  const token = Deno.env.get("BREVO_API_KEY");
   const url = Deno.env.get("SUPABASE_URL");
   const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!token || !url || !key) {
@@ -315,6 +329,7 @@ Deno.serve(async (req: Request) => {
       who.email,
       subject,
       emailHtml(w.keyword, fresh, unsub, mailingAddress),
+      unsub,
     );
 
     if (res.ok) {
@@ -346,8 +361,9 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    // Back off before Sender's per-minute limit bites.
-    if (res.remaining != null && res.remaining < 5) {
+    /* Back off before Brevo's 100-a-minute limit bites. A 429 means we already
+       crossed it, so wait whatever the counter claimed. */
+    if (res.status === 429 || (res.remaining != null && res.remaining < 5)) {
       await new Promise((r) => setTimeout(r, 60_000));
     }
   }
