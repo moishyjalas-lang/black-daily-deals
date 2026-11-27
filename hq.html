@@ -1006,8 +1006,7 @@ async function screenAI(view){
 }
 
 /* ========== Posting Hub ========== */
-/* Drafts from Grok and Claude land here. MJ approves; the hub posts.
-   Shabbos window is approximate here and exact in Rules once that screen exists. */
+/* Drafts from Grok and Claude land here. MJ approves; the hub posts. */
 const PH_DOW = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
 function phNY(d){
@@ -1015,12 +1014,6 @@ function phNY(d){
   const p = {}; for(const x of f.formatToParts(d)) p[x.type] = x.value;
   const map = {Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6};
   return { dow: map[p.weekday], mins: (+p.hour)*60 + (+p.minute) };
-}
-function phShabbos(){
-  const {dow,mins} = phNY(new Date());
-  if(dow===5 && mins >= 15*60+40) return true;   // Friday, from before candle lighting
-  if(dow===6 && mins <= 17*60+45) return true;   // Saturday, until after havdalah
-  return false;
 }
 function phAgeMins(ts){ return ts ? Math.round((Date.now() - new Date(ts).getTime())/60000) : null; }
 function phAgeText(m){
@@ -1052,7 +1045,6 @@ async function screenPosting(view){
       .ph-btn.go{background:#d5a047;color:#120f0a;border-color:#d5a047;font-weight:650}
       .ph-btn[disabled]{opacity:.45;cursor:not-allowed}
       .ph-bar{border:1px solid #3a2f20;border-radius:10px;padding:10px 12px;margin-bottom:14px;font-size:13px}
-      .ph-bar.pause{border-color:#d5a047;color:#d5a047}
       .ph-counts{font-size:12px;color:#9b8f7c;margin-bottom:14px}
       .ph-counts b{color:#e8e0d2}
       .ph-low{color:#d5a047}
@@ -1088,10 +1080,7 @@ async function phLoad(){
   const approved = drafts.filter(d => d.status === 'approved');
   const posted   = drafts.filter(d => d.status === 'posted');
 
-  const paused = phShabbos();
-  const bar = paused
-    ? `<div class="ph-bar pause">Shabbos pause is on. Nothing posts until Saturday night — anything approved now goes out after.</div>`
-    : `<div class="ph-bar">Posting is live. ${esc(PH_DOW[phNY(new Date()).dow])}, ${sitesR.rows.filter(s=>s.enabled).length} sites enabled.</div>`;
+  const bar = `<div class="ph-bar">${esc(PH_DOW[phNY(new Date()).dow])} — ${sitesR.rows.filter(s=>s.enabled).length} sites enabled.</div>`;
 
   const counts = sitesR.rows.map(s => {
     const n = posted.filter(d => d.site_key === s.key && phToday(d.updated_at)).length;
@@ -1126,8 +1115,16 @@ function phCards(rows, sites, kind){
       actions = `<button class="ph-btn go" ${stale||expired?'disabled':''} onclick="phSet(${d.id},'approved')">Approve</button>
                  <button class="ph-btn" onclick="phSet(${d.id},'rejected')">Reject</button>`;
     } else if(kind === 'approved'){
-      actions = `<button class="ph-btn" onclick="phPostedByHand(${d.id})">I posted it myself</button>
-                 <button class="ph-btn" onclick="phSet(${d.id},'waiting')">Back to waiting</button>`;
+      if(s.post_method === 'intent' && d.target_url){
+        actions = `<button class="ph-btn go" onclick="phPostNow(${d.id})">Post to ${esc(s.name)}</button>
+                   <button class="ph-btn" onclick="phSet(${d.id},'waiting')">Back to waiting</button>`;
+      } else {
+        const img = d.image_url ? `<a class="ph-btn" href="${esc(d.image_url)}" download target="_blank" rel="noopener">Download picture</a>` : '';
+        actions = `<button class="ph-btn" onclick="phCopy(${d.id})">Copy text</button>${img}
+                   <button class="ph-btn go" onclick="phPostedByHand(${d.id})">I posted it</button>`;
+      }
+    } else if(kind === 'posted'){
+      actions = `<button class="ph-btn" onclick="phSet(${d.id},'approved')">Did not actually post — undo</button>`;
     }
     const warn = expired ? `<div class="ph-meta" style="color:#d58a47">Deal expired — will not go out.</div>`
                : stale   ? `<div class="ph-meta" style="color:#d58a47">${esc(phAgeText(age))} — too old to approve.</div>`
@@ -1139,6 +1136,50 @@ function phCards(rows, sites, kind){
       <div>${actions}</div>
     </div>`;
   }).join('');
+}
+
+/* Prefilled compose windows. Pinterest: pin/create/button takes url, media and
+   description. X: the Post web intent at x.com/intent/tweet takes text and url.
+   Instagram and YouTube publish no such link, so those stay copy-and-download. */
+function phIntentUrl(d, site){
+  const target = d.target_url || '';
+  if(site.key === 'pinterest'){
+    return 'https://www.pinterest.com/pin/create/button/'
+      + '?url=' + encodeURIComponent(target)
+      + '&media=' + encodeURIComponent(d.image_url || '')
+      + '&description=' + encodeURIComponent((d.body || '').replace(target, '').trim().slice(0, 480));
+  }
+  if(site.key === 'x'){
+    return 'https://x.com/intent/tweet'
+      + '?text=' + encodeURIComponent((d.body || '').replace(target, '').trim().slice(0, 240))
+      + '&url=' + encodeURIComponent(target);
+  }
+  return null;
+}
+
+/* One click: open the site with everything filled in, and record it as posted.
+   If the publish is abandoned, the Posted card carries an undo. */
+async function phPostNow(id){
+  const r = await sbSelect('post_drafts?id=eq.' + id + '&select=*');
+  if(!r.ok || !r.rows.length){ toast('Could not load that draft'); return; }
+  const d = r.rows[0];
+  const sr = await sbSelect('post_sites?key=eq.' + encodeURIComponent(d.site_key) + '&select=*');
+  const site = (sr.ok && sr.rows[0]) || { key: d.site_key };
+  const u = phIntentUrl(d, site);
+  if(!u){ toast('That site has no prefilled window'); return; }
+  window.open(u, '_blank', 'noopener');
+  const now = new Date().toISOString();
+  await sbWrite('POST', 'post_queue', { draft_id: id, scheduled_for: now, posted_at: now, posted_manually: true }, 'return=minimal');
+  const b = await sbWrite('PATCH', 'post_drafts?id=eq.' + id, { status: 'posted' }, 'return=minimal');
+  toast(b.ok ? 'Opened and recorded as posted' : 'Opened, but could not record it');
+  if(b.ok) phLoad();
+}
+
+async function phCopy(id){
+  const r = await sbSelect('post_drafts?id=eq.' + id + '&select=body');
+  const text = (r.ok && r.rows[0] && r.rows[0].body) || '';
+  try { await navigator.clipboard.writeText(text); toast('Post text copied'); }
+  catch(e){ toast('Could not copy — select it by hand'); }
 }
 
 async function phSet(id, status){

@@ -343,6 +343,20 @@ def render(d: Deal, variant: str) -> Image.Image:
     return canvas
 
 
+PUBLIC_DIR = ROOT / "assets" / "post-images"
+PUBLIC_URL = "https://" + SITE_URL + "/assets/post-images"
+
+
+def publish(item: dict, variants=None) -> dict:
+    """Render into the site's own folder and return the public URLs.
+
+    Pinterest's create/button needs a picture it can fetch, so a post image is
+    no use sitting in a build folder. Only deals actually being posted go here.
+    """
+    paths = make_all(item, PUBLIC_DIR, variants)
+    return {v: f"{PUBLIC_URL}/{Path(p).name}" for v, p in paths.items()}
+
+
 def make_all(item: dict, outdir: Path, variants=None) -> dict:
     d = Deal(item)
     outdir.mkdir(parents=True, exist_ok=True)
@@ -362,6 +376,8 @@ def main():
     ap.add_argument("--index", type=int, help="position in the catalog instead of an id")
     ap.add_argument("--out", default=str(ROOT / "build" / "post-images"))
     ap.add_argument("--variants", default="", help="comma list; default is all four")
+    ap.add_argument("--publish", action="store_true",
+                    help="write into assets/post-images and print public URLs")
     args = ap.parse_args()
 
     items = json.loads(Path(args.catalog).read_text())
@@ -375,8 +391,12 @@ def main():
         sys.exit("pass --id or --index")
 
     variants = [v.strip() for v in args.variants.split(",") if v.strip()] or None
-    for v, p in make_all(item, Path(args.out), variants).items():
-        print(f"{v:10s} {p}")
+    if args.publish:
+        for v, u in publish(item, variants).items():
+            print(f"{v:10s} {u}")
+    else:
+        for v, p in make_all(item, Path(args.out), variants).items():
+            print(f"{v:10s} {p}")
 
 
 if __name__ == "__main__":
