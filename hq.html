@@ -1147,7 +1147,9 @@ function phCards(rows, sites, kind){
                    <button class="ph-btn go" onclick="phPostedByHand(${d.id})">I posted it</button>`;
       }
     } else if(kind === 'posted'){
-      actions = `<button class="ph-btn" onclick="phSet(${d.id},'approved')">Did not actually post — undo</button>`;
+      const canRecycle = (d.alt_bodies||[]).length > (d.variation||0);
+      actions = `<button class="ph-btn" onclick="phSet(${d.id},'approved')">Did not actually post — undo</button>`
+        + (canRecycle ? `<button class="ph-btn" onclick="phRecycle(${d.id})">Post again, reworded</button>` : '');
     }
     const warn = expired ? `<div class="ph-meta" style="color:#d58a47">Deal expired — will not go out.</div>`
                : stale   ? `<div class="ph-meta" style="color:#d58a47">${esc(phAgeText(age))} — too old to approve.</div>`
@@ -1199,6 +1201,43 @@ async function phPostNow(id){
 }
 
 /* See the post as a phone would show it, before approving it. */
+/* Bring a good post back for the people who missed it, in different words.
+   The wordings were written at build time from the same catalog figures, so a
+   repost reads fresh without a single number changing. */
+async function phRecycle(id){
+  const r = await sbSelect('post_drafts?id=eq.' + id + '&select=*');
+  if(!r.ok || !r.rows.length){ toast('Could not load that draft'); return; }
+  const d = r.rows[0];
+  const alts = d.alt_bodies || [];
+  const next = (d.variation || 0);
+  if(next >= alts.length){ toast('No other wording left for this one'); return; }
+  const days = parseInt(prompt('Post it again in how many days?', '5'), 10);
+  if(!days || days < 1 || days > 60){ toast('Pick between 1 and 60 days'); return; }
+
+  const subid = (d.subid || ('d' + d.id)) + '-r' + (next + 2);
+  if(!/^[A-Za-z0-9_-]{1,64}$/.test(subid)){ toast('Could not build a safe tracking code'); return; }
+  const when = new Date(Date.now() + days*86400000).toISOString();
+  const body = alts[next];
+
+  const copy = {
+    deal_id: d.deal_id, site_key: d.site_key, community_id: d.community_id,
+    body: body, alt_bodies: alts, image_paths: d.image_paths, image_url: d.image_url,
+    labels: (d.labels||[]).concat(['Repost']), author: d.author, status: 'waiting',
+    subid: subid, variation: next + 1, recycle_of: d.id,
+    target_url: (d.target_url||'').replace(/([?&]s=)[^&]*/, '$1' + subid),
+    price_checked_at: null,          // it must be re-checked before it can go out
+    expires_at: d.expires_at
+  };
+  const ins = await sbWrite('POST', 'post_drafts', copy, 'return=representation');
+  if(!ins.ok){ toast('Could not queue the repost (' + ins.status + ')'); return; }
+  const newId = (ins.data && ins.data[0] && ins.data[0].id) || null;
+  if(newId){
+    await sbWrite('POST', 'post_queue', { draft_id: newId, scheduled_for: when }, 'return=minimal');
+  }
+  toast('Queued a reworded repost for ' + days + ' days out — it needs a fresh price check first');
+  phLoad();
+}
+
 async function phPreview(id){
   const r = await sbSelect('post_drafts?id=eq.' + id + '&select=*');
   if(!r.ok || !r.rows.length){ toast('Could not load that draft'); return; }

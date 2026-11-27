@@ -96,39 +96,64 @@ def shorten(title: str, room: int) -> str:
     return cut + "..."
 
 
-def draft_text(item: dict, site: str, url: str) -> str:
-    """Write the post. Figures come from the catalog, never from a human."""
+def draft_text(item: dict, site: str, url: str, variation: int = 0) -> str:
+    """Write the post. Figures come from the catalog, never from a human.
+
+    `variation` picks a different phrasing of the same facts, so a deal that
+    comes back to a group days later reads fresh to the people who missed it
+    the first time -- without a single number changing.
+    """
     d = Deal(item)
     price, was = money(d.price), money(d.was)
     save = money(d.saving) if d.saving else ""
     store = d.store or ""
     limit = SITES[site]["limit"]
+    pct = d.discount
 
     if site == "x":
-        # t.co counts any link as 23 characters whatever its length
         room = limit - 23 - len(" #ad ") - 6
         head = shorten(d.title, max(40, room - 40))
-        body = f"{head} — {price}"
-        if was:
-            body += f", was {was}"
-        if save:
-            body += f". Save {save}"
+        if variation == 1:
+            body = f"Still {price} on the {head}"
+            if save:
+                body += f" — {save} under list"
+        elif variation == 2:
+            body = f"{pct}% off: {head}, now {price}" if pct else f"{head} — {price}"
+        else:
+            body = f"{head} — {price}"
+            if was:
+                body += f", was {was}"
+            if save:
+                body += f". Save {save}"
         return f"{body}. #ad {url}"
 
     if site == "shorts":
         head = shorten(d.title, 90)
-        line = f"{head} — {price}"
-        if save:
-            line += f" (save {save})"
+        if variation == 1:
+            line = f"{price} for the {head}"
+        elif variation == 2:
+            line = f"{pct}% off — {head} at {price}" if pct else f"{head} at {price}"
+        else:
+            line = f"{head} — {price}"
+            if save:
+                line += f" (save {save})"
         return f"{line}. Full deal on our site. #ad"
 
-    # pinterest and instagram get room to breathe
     head = shorten(d.title, 110)
-    parts = [f"{head} — now {price}"]
-    if was:
-        parts.append(f"down from {was}")
-    if save:
-        parts.append(f"that is {save} off")
+    if variation == 1:
+        parts = [f"Still on: {head} at {price}"]
+        if save:
+            parts.append(f"{save} below the usual {was}" if was else f"saving {save}")
+    elif variation == 2:
+        parts = [f"{pct}% off the {head}" if pct else f"{head}", f"now {price}"]
+        if was:
+            parts.append(f"instead of {was}")
+    else:
+        parts = [f"{head} — now {price}"]
+        if was:
+            parts.append(f"down from {was}")
+        if save:
+            parts.append(f"that is {save} off")
     line = ", ".join(parts) + "."
     if store:
         line += f" At {store}."
@@ -165,7 +190,9 @@ def build(count: int, sites: list[str], seed: int | None = None) -> dict:
             drafts.append({
                 "deal_id": item["id"],
                 "site_key": site,
-                "body": draft_text(item, site, url),
+                "body": draft_text(item, site, url, 0),
+                "alt_bodies": [draft_text(item, site, url, 1),
+                               draft_text(item, site, url, 2)],
                 "labels": ["Main channel", "Morning briefing"],
                 "subid": subid,
                 "author": "claude",
