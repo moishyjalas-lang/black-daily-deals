@@ -69,6 +69,15 @@ jobs:
           CJ_PAT: ${{ secrets.CJ_PAT }}
         run: python3 scripts/check-approved.py
 
+      # The deal pages and the public feeds are built FROM products.json, so
+      # they are rebuilt in the same run. Before this, the feeds were written
+      # once by hand and sat six days stale pointing at pages that had never
+      # existed -- anything subscribing to them got old prices and dead links.
+      - name: Rebuild the deal pages and the feeds
+        run: |
+          python3 scripts/build-deal-pages.py
+          python3 scripts/build-feeds.py
+
       - name: Commit if anything changed
         id: publish
         run: |
@@ -76,6 +85,7 @@ jobs:
           git config user.email "noreply@blackfridaydealseveryday.com"
           git add data/products.json data/departments.json
           git add data/build-info.json || true
+          git add deal sitemap.xml feeds api || true
           git add data/approved-not-selling.json || true
           if git diff --cached --quiet; then
             echo "Prices unchanged - nothing to publish."

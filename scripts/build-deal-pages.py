@@ -1,0 +1,250 @@
+#!/usr/bin/env python3
+"""Write a real page for every product, so a post can link to the deal itself.
+
+Until now every link we put on X landed on the homepage, and the shopper had to
+go and find the thing the post was about. That is the single biggest hole in the
+site: the traffic arrives and then has nowhere to go.
+
+Each page carries og: and twitter: tags with the product's own photograph, so an
+X post showing the link renders a card with the picture, the name and the price
+instead of a bare URL. That is also the cheapest fix for "we have been posting
+text only".
+
+Amazon products are deliberately excluded. amazon-partners.json carries no image
+and no price, because Amazon forbids storing their images and forbids displaying
+a price typed in by hand. A deal page for one would be an empty page, and
+filling it would risk the account.
+
+The markup reuses the site's own tokens and the card's own class names. It is
+not a new design, it is the existing one laid out at one-product size.
+
+Run from the repo root:  python3 scripts/build-deal-pages.py
+"""
+
+import html
+import json
+import re
+import shutil
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "deal"
+SITE = "https://blackfridaydealseveryday.com"
+CACHE_V = "20261127e"
+
+BEGIN_SM = "<!-- BEGIN generated deal pages - scripts/build-deal-pages.py -->"
+END_SM = "<!-- END generated deal pages -->"
+
+
+def esc(t) -> str:
+    return html.escape(str(t if t is not None else ""), quote=True)
+
+
+def slug(t: str, limit: int = 60) -> str:
+    s = re.sub(r"[^a-z0-9]+", "-", (t or "").lower()).strip("-")
+    return (s[:limit].rstrip("-")) or "deal"
+
+
+def money(v) -> str:
+    try:
+        return f"${float(v):,.2f}"
+    except (TypeError, ValueError):
+        return ""
+
+
+def page(p, cat_name: str) -> str:
+    title = p.get("title") or "Deal"
+    store = p.get("store") or ""
+    img = p.get("image") or ""
+    url = p.get("affiliate_url") or ""
+    price = p.get("price")
+    was = p.get("original_price")
+
+    # Only ever the store's own was-price minus its own now-price. Nothing is
+    # estimated, and a trivial saving is not dressed up as a discount -- the
+    # same rule the cards use.
+    saving = pct = 0.0
+    show_save = False
+    if was:
+        try:
+            saving = float(was) - float(price)
+            pct = round((1 - float(price) / float(was)) * 100)
+            show_save = saving >= 1 and pct >= 5
+        except (TypeError, ValueError, ZeroDivisionError):
+            show_save = False
+
+    desc = f"{title} at {store} for {money(price)}"
+    if show_save:
+        desc += f", down from {money(was)} — save {money(saving)}"
+    desc += ". Checked and listed on Everyday Black Friday."
+
+    ld = {
+        "@context": "https://schema.org",
+        "@type": "Product",
+        "name": title,
+        "image": [img] if img else [],
+        "brand": {"@type": "Brand", "name": p.get("brand") or store},
+        "offers": {
+            "@type": "Offer",
+            "url": url,
+            "priceCurrency": "USD",
+            "price": f"{float(price):.2f}" if price else None,
+            "availability": "https://schema.org/InStock",
+            "seller": {"@type": "Organization", "name": store},
+        },
+    }
+    if not ld["offers"]["price"]:
+        ld["offers"].pop("price")
+
+    was_html = f'<span class="price-was">{money(was)}</span>' if was else ""
+    save_html = (f'<span class="price-save">Save {money(saving)}</span>'
+                 if show_save else "")
+    badge = (f'<span class="badge-off">{int(pct)}% OFF</span>'
+             if show_save else "")
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{esc(title)} — {esc(store)} | Everyday Black Friday</title>
+<meta name="description" content="{esc(desc)}">
+<link rel="canonical" href="{SITE}/deal/{slug(title)}-{esc(p['id'])}">
+<meta name="theme-color" content="#0c0b0a">
+<link rel="icon" type="image/png" href="/assets/favicon-32.png">
+<meta property="og:type" content="product">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(desc)}">
+<meta property="og:url" content="{SITE}/deal/{slug(title)}-{esc(p['id'])}">
+<meta property="og:site_name" content="Everyday Black Friday">
+{f'<meta property="og:image" content="{esc(img)}">' if img else ''}
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@EBFDailyde">
+<meta name="twitter:title" content="{esc(title)}">
+<meta name="twitter:description" content="{esc(desc)}">
+{f'<meta name="twitter:image" content="{esc(img)}">' if img else ''}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+<style>
+  :root{{ --bg:#0f0c08; --card:#1a1613; --gold:#d5a047; --gold2:#f4d18b;
+         --ivory:#fff7e9; --text:#e3d9cb; --muted:#a89a8a; }}
+  *{{box-sizing:border-box;}}
+  body{{margin:0;background:var(--bg);color:var(--text);
+        font-family:'DM Sans',system-ui,-apple-system,sans-serif;line-height:1.6;}}
+  a{{color:var(--gold2);}}
+  .wrap{{max-width:900px;margin:0 auto;padding:24px 20px 72px;}}
+  header.top{{display:flex;align-items:center;justify-content:space-between;
+             padding:6px 0 22px;border-bottom:1px solid rgba(213,160,71,.14);
+             margin-bottom:28px;}}
+  header.top img{{height:36px;width:auto;}}
+  header.top a.home{{color:var(--muted);text-decoration:none;font-size:14px;font-weight:600;}}
+  .crumb{{font-size:13.5px;color:var(--muted);margin:0 0 18px;}}
+  .crumb a{{color:var(--muted);text-decoration:none;}}
+  .crumb a:hover{{color:var(--gold2);}}
+  .deal{{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;
+        background:var(--card);border:1px solid rgba(213,160,71,.18);
+        border-radius:16px;padding:22px;}}
+  @media(max-width:700px){{ .deal{{grid-template-columns:1fr;gap:20px;}} }}
+  .shot{{position:relative;background:#fff;border-radius:12px;overflow:hidden;
+        display:flex;align-items:center;justify-content:center;min-height:260px;}}
+  .shot img{{width:100%;height:100%;object-fit:contain;max-height:420px;}}
+  .badge-off{{position:absolute;top:10px;left:10px;background:linear-gradient(110deg,#c78b36,#f7d891 48%,#d39a42);
+             color:#1a1208;font-weight:800;font-size:12.5px;letter-spacing:.02em;
+             padding:5px 9px;border-radius:8px;}}
+  h1{{font-family:'Playfair Display',Georgia,serif;color:var(--ivory);
+      font-size:clamp(22px,3.4vw,30px);line-height:1.25;margin:0 0 10px;}}
+  .store{{font-size:14px;color:var(--muted);margin:0 0 16px;}}
+  .price-now{{font-size:30px;font-weight:700;color:var(--ivory);}}
+  .price-was{{font-size:17px;color:var(--muted);text-decoration:line-through;margin-left:10px;}}
+  .price-save{{display:inline-block;margin-left:10px;font-size:13.5px;font-weight:700;
+              color:#1a1208;background:var(--gold2);border-radius:7px;padding:3px 8px;}}
+  .btn-view{{display:block;text-align:center;margin:22px 0 12px;
+            background:linear-gradient(110deg,#c78b36,#f7d891 48%,#d39a42);
+            color:#1a1208;font-weight:800;font-size:16px;text-decoration:none;
+            padding:14px 18px;border-radius:12px;}}
+  .btn-view:hover{{filter:brightness(1.06);}}
+  .note{{font-size:12.5px;color:var(--muted);margin:0;}}
+  .more{{margin-top:30px;font-size:14.5px;}}
+  footer{{margin-top:38px;padding-top:18px;border-top:1px solid rgba(213,160,71,.14);
+         font-size:12.5px;color:var(--muted);}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a href="/" aria-label="Everyday Black Friday — Home"><img src="/assets/logo-ebf-128.png" alt="Everyday Black Friday"></a>
+    <a class="home" href="/">← All deals</a>
+  </header>
+
+  <p class="crumb"><a href="/categories">Categories</a> › <a href="/search?cat={esc(p.get('category',''))}">{esc(cat_name)}</a></p>
+
+  <div class="deal">
+    <div class="shot">
+      {f'<img src="{esc(img)}" alt="{esc(title)}">' if img else ''}
+      {badge}
+    </div>
+    <div>
+      <h1>{esc(title)}</h1>
+      <p class="store">{esc(store)}</p>
+      <div>
+        <span class="price-now">{money(price)}</span>{was_html}{save_html}
+      </div>
+      <a href="{esc(url)}" target="_blank" rel="sponsored nofollow noopener" class="btn-view">View this deal at {esc(store)} →</a>
+      <p class="note">Price shown is the one {esc(store)} listed when we last checked. Prices change — the store's page is always the final word.</p>
+    </div>
+  </div>
+
+  <p class="more">More in <a href="/search?cat={esc(p.get('category',''))}">{esc(cat_name)}</a>, or see <a href="/">today's deals</a>.</p>
+
+  <footer>
+    © <span>2026</span> Everyday Black Friday. As an Amazon Associate and affiliate partner, we may earn a commission when you buy through our links — at no extra cost to you.
+  </footer>
+</div>
+</body>
+</html>
+"""
+
+
+def main() -> int:
+    products = json.loads((ROOT / "data" / "products.json").read_text(encoding="utf-8"))
+    src = (ROOT / "js" / "catalog.js").read_text(encoding="utf-8")
+    i = src.index("{", src.index("window.EBF_CATALOG"))
+    cat, _ = json.JSONDecoder().raw_decode(src[i:])
+    names = {c["slug"]: c["name"] for c in cat["cats"]}
+    aliases = cat.get("alias", {})
+
+    if OUT.exists():
+        shutil.rmtree(OUT)                 # stale pages must not outlive their product
+    OUT.mkdir(parents=True)
+
+    written = []
+    for p in products:
+        if not p.get("id") or not p.get("affiliate_url"):
+            continue
+        c = aliases.get(p.get("category"), p.get("category"))
+        name = names.get(c, p.get("category") or "")
+        path = f"{slug(p.get('title'))}-{p['id']}"
+        (OUT / f"{path}.html").write_text(page(p, name), encoding="utf-8")
+        written.append(path)
+
+    print(f"wrote {len(written)} deal pages into deal/")
+
+    # Sitemap: replace the generated block, leave everything else untouched.
+    sm_path = ROOT / "sitemap.xml"
+    sm = sm_path.read_text(encoding="utf-8")
+    block = BEGIN_SM + "\n" + "\n".join(
+        f"  <url><loc>{SITE}/deal/{u}</loc><changefreq>daily</changefreq>"
+        f"<priority>0.6</priority></url>" for u in written) + "\n  " + END_SM
+    if BEGIN_SM in sm:
+        sm = re.sub(re.escape(BEGIN_SM) + r".*?" + re.escape(END_SM), block, sm, flags=re.S)
+    else:
+        sm = sm.replace("</urlset>", block + "\n</urlset>")
+    sm_path.write_text(sm, encoding="utf-8")
+    print(f"sitemap: {len(written)} deal URLs listed")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
