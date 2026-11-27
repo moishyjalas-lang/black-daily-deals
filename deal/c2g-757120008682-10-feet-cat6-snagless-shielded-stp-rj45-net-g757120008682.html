@@ -98,5 +98,35 @@
     © <span>2026</span> Everyday Black Friday. As an Amazon Associate and affiliate partner, we may earn a commission when you buy through our links — at no extra cost to you.
   </footer>
 </div>
+<script>
+/* SubID handoff. A post links here with ?s=<code>; we hand that code to the
+   affiliate network on the outbound click, so the commission report tells us
+   which post made the sale. The code is our own short post label -- never
+   anything about the visitor. Appended as text so the existing click URL is
+   never re-encoded and never broken. */
+(function(){
+  try{
+    var s=new URLSearchParams(location.search).get('s');
+    if(!s||!/^[A-Za-z0-9_-]{1,64}$/.test(s))return;
+    var P=[[/(^|\.)(tkqlhce\.com|dpbolvw\.net|anrdoezrs\.net|jdoqocy\.com|kqzyfj\.com|qksrv\.net|emjcd\.com)$/,'sid'],
+           [/(^|\.)linksynergy\.com$/,'u1'],
+           [/(^|\.)(ebay\.com|ebay\.us)$/,'customid']];
+    var a=document.querySelectorAll('a[rel~="sponsored"]');
+    for(var i=0;i<a.length;i++){
+      var h=a[i].getAttribute('href')||'',host;
+      try{host=new URL(a[i].href).hostname;}catch(e){continue;}
+      for(var j=0;j<P.length;j++){
+        if(P[j][0].test(host)){
+          var k=P[j][1];
+          if(!new RegExp('[?&]'+k+'=').test(h)){
+            a[i].setAttribute('href',h+(h.indexOf('?')>=0?'&':'?')+k+'='+encodeURIComponent(s));
+          }
+          break;
+        }
+      }
+    }
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
