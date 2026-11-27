@@ -50,7 +50,7 @@
 
   var HTML =
     '<div class="ebf-cc-card">' +
-      '<div class="ebf-cc-logo"><img src="assets/logo-ebf.png" alt="Everyday Black Friday"></div>' +
+      '<div class="ebf-cc-logo"><img src="assets/logo-ebf-128.png" alt="Everyday Black Friday" width="128" height="128" loading="eager"></div>' +
       '<h2 class="ebf-cc-h">We value your privacy.</h2>' +
       '<p class="ebf-cc-p">We use cookies to improve your experience, analyze traffic, and for affiliate partnerships. You can manage choices or read our <a href="privacy.html">Privacy Policy</a>.</p>' +
       '<div class="ebf-cc-btns">' +
