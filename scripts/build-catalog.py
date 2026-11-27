@@ -1,0 +1,164 @@
+#!/usr/bin/env python3
+"""Build data/catalog.json -- the one list of every priced product on the site.
+
+WHY THIS EXISTS
+---------------
+Each affiliate network's importer writes its own file, because
+scripts/import-cj.py rewrites data/products.json wholesale every three hours
+and would delete anything another importer left there.
+
+That was fine until there were two networks. Then every consumer -- the deal
+pages, the feeds, the department counts, the five front-end readers, and the
+price alerts -- had to be told about each file by hand. On 27 Nov 2026 Rakuten
+went live and the price alerts were not told, so 340 products and the 132
+genuine was-prices among them were invisible to the thing whose whole job is
+spotting price drops. Nobody did anything wrong; the design simply required
+seven places to be edited and only five were.
+
+So: every feed importer writes its own file, and this script merges them into
+ONE file that everything downstream reads. Adding a network means adding an
+entry to SOURCES below and nothing else.
+
+WHAT IS AND IS NOT IN HERE
+--------------------------
+In: every product with a real price and a real image, from any feed network.
+
+Out, and on purpose:
+
+  * data/amazon-partners.json -- Amazon's operating agreement forbids storing
+    their prices and hotlinking their images, so those rows deliberately carry
+    neither. A list whose contract is "everything here has a price and a
+    picture" cannot hold them. They are counted in departments.json and
+    rendered by their own code path.
+  * data/ebay-picks.json -- a different field shape (img/url rather than
+    image/affiliate_url). Normalising it here would hide that difference
+    rather than fix it; it has its own reader.
+  * data/offers.json -- hand-placed partner offers, not products.
+
+If you add a network whose feed gives prices and images, it belongs in SOURCES.
+If it does not, it does not belong in this file at all.
+
+SAFETY
+------
+This file is what the whole site reads, so writing a bad one takes the site
+down. Two guards:
+
+  * a source file that exists but will not parse is a hard error, never a
+    silently skipped file
+  * a catalogue that has shrunk by more than SHRINK_LIMIT against the one
+    already on disk is refused, because that is what a half-finished import
+    looks like
+
+Usage:
+    python3 scripts/build-catalog.py
+"""
+import json
+import pathlib
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+OUT = ROOT / "data" / "catalog.json"
+
+# Add a network here and every consumer picks it up. Nothing else to edit.
+SOURCES = [
+    {"path": "data/products.json",         "label": "CJ Affiliate"},
+    {"path": "data/rakuten-products.json", "label": "Rakuten Advertising"},
+]
+
+# Every row must have all of these to be a product someone can buy.
+REQUIRED = ("id", "title", "image", "affiliate_url", "price")
+
+# Refuse a catalogue this much smaller than the last good one.
+SHRINK_LIMIT = 0.30
+
+
+def load(rel, label):
+    path = ROOT / rel
+    if not path.exists():
+        print(f"  {label:22s} {rel:32s} (absent)")
+        return []
+    try:
+        rows = json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError) as e:
+        # Never skip a file that is present but broken: that is how a network
+        # silently disappears from the site.
+        print(f"::error::{rel} exists but will not parse: {e}")
+        raise SystemExit(1)
+    if not isinstance(rows, list):
+        print(f"::error::{rel} is not a list of products")
+        raise SystemExit(1)
+
+    good, dropped = [], 0
+    for row in rows:
+        if not isinstance(row, dict):
+            dropped += 1
+            continue
+        if any(not row.get(k) for k in REQUIRED):
+            dropped += 1
+            continue
+        try:
+            if float(row["price"]) <= 0:
+                dropped += 1
+                continue
+        except (TypeError, ValueError):
+            dropped += 1
+            continue
+        good.append(row)
+    note = f"  ({dropped} incomplete)" if dropped else ""
+    print(f"  {label:22s} {rel:32s} {len(good):5d} products{note}")
+    return good
+
+
+def main() -> int:
+    print("Building data/catalog.json")
+    merged, seen = [], set()
+    dupes = 0
+    for src in SOURCES:
+        for row in load(src["path"], src["label"]):
+            if row["id"] in seen:
+                dupes += 1
+                continue
+            seen.add(row["id"])
+            merged.append(row)
+
+    if not merged:
+        print("::error::no products at all - refusing to write an empty "
+              "catalogue, which would empty the whole site")
+        return 1
+
+    # Best discounts first, the order the site shows and the feeds use.
+    merged.sort(key=lambda p: (-(p.get("discount") or 0), p.get("title") or ""))
+
+    if OUT.exists():
+        try:
+            before = len(json.loads(OUT.read_text(encoding="utf-8")))
+        except Exception:
+            before = 0
+        if before and len(merged) < before * (1 - SHRINK_LIMIT):
+            print(f"::error::catalogue shrank from {before} to {len(merged)} "
+                  f"products, more than {SHRINK_LIMIT:.0%}. Refusing to publish "
+                  f"-- this is what a half-finished import looks like. Run the "
+                  f"importers again, or delete data/catalog.json if the drop is real.")
+            return 1
+
+    OUT.write_text(json.dumps(merged, indent=1, ensure_ascii=False) + "\n",
+                   encoding="utf-8")
+
+    bysrc, withwas = {}, 0
+    for p in merged:
+        bysrc[p.get("source") or "unknown"] = bysrc.get(p.get("source") or "unknown", 0) + 1
+        if p.get("original_price"):
+            withwas += 1
+    print()
+    print(f"  wrote {len(merged)} products to data/catalog.json")
+    for k in sorted(bysrc):
+        print(f"    {k:12s} {bysrc[k]:5d}")
+    print(f"  with a genuine was-price: {withwas} "
+          f"({withwas / len(merged) * 100:.0f}%)")
+    if dupes:
+        print(f"  {dupes} duplicate ids skipped")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

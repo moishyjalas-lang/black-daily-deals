@@ -320,6 +320,30 @@ def main() -> int:
     check_categories(name, rows, slugs, aliases)
     check_images(name, rows, "image", check_all)
 
+    # The master list every consumer actually reads: the deal pages, the
+    # feeds, the department counts, the five front-end readers and the price
+    # alerts. Checked first, and checked against the live file, because a
+    # fault here is a fault everywhere at once. The per-network files below
+    # are still checked separately so a bad import can be traced to its
+    # source rather than just showing up as a broken total.
+    name = "catalog.json"
+    print(f"\n[{name}]")
+    rows = feed(name)
+    print(f"        {len(rows)} items")
+    check_required_fields(name, rows, ["title", "image", "affiliate_url", "category"])
+    check_unique_ids(name, rows)
+    check_prices(name, rows)
+    check_links(name, rows)
+    check_categories(name, rows, slugs, aliases)
+    # Every row here must be a product someone can actually buy: that is the
+    # contract this file exists to keep.
+    nopri = [r for r in rows if not r.get("price")]
+    noimg = [r for r in rows if not r.get("image")]
+    check(f"{name}: every product has a price", not nopri,
+          f"{len(nopri)} rows carry no price")
+    check(f"{name}: every product has an image", not noimg,
+          f"{len(noimg)} rows carry no image")
+
     # Rakuten stock lives in its own file because import-cj.py rewrites
     # products.json wholesale; see scripts/import-rakuten.py. It gets the same
     # checks as products.json, and check_prices() is the one that matters most

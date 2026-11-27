@@ -73,8 +73,12 @@ jobs:
       # they are rebuilt in the same run. Before this, the feeds were written
       # once by hand and sat six days stale pointing at pages that had never
       # existed -- anything subscribing to them got old prices and dead links.
-      - name: Rebuild the deal pages and the feeds
+      # The master list first: everything below reads data/catalog.json, not
+      # products.json. Skip this and the deal pages and feeds rebuild from a
+      # stale catalogue -- the exact failure this file was meant to end.
+      - name: Rebuild the master catalogue, the deal pages and the feeds
         run: |
+          python3 scripts/build-catalog.py
           python3 scripts/build-deal-pages.py
           python3 scripts/build-feeds.py
 
@@ -83,7 +87,7 @@ jobs:
         run: |
           git config user.name  "EBF product refresh"
           git config user.email "noreply@blackfridaydealseveryday.com"
-          git add data/products.json data/departments.json
+          git add data/products.json data/catalog.json data/departments.json
           git add data/feed-stamps.json || true
           git add data/build-info.json || true
           git add deal sitemap.xml feeds api || true

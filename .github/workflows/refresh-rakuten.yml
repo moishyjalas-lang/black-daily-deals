@@ -207,9 +207,10 @@ jobs:
             echo "changed=yes" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Rebuild departments, deal pages and feeds
+      - name: Rebuild the master catalogue, departments, deal pages and feeds
         if: steps.changed.outputs.changed == 'yes'
         run: |
+          python3 scripts/build-catalog.py
           python3 scripts/build-departments.py
           python3 scripts/build-deal-pages.py
           python3 scripts/build-feeds.py
@@ -219,7 +220,7 @@ jobs:
         run: |
           git config user.name  "EBF Rakuten refresh"
           git config user.email "noreply@blackfridaydealseveryday.com"
-          git add data/rakuten-products.json data/departments.json
+          git add data/rakuten-products.json data/catalog.json data/departments.json
           git add data/feed-stamps.json || true
           git add deal sitemap.xml feeds api || true
           if git diff --cached --quiet; then

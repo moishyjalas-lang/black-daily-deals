@@ -97,21 +97,27 @@
   window.EBF.loadCatalog = async function () {
     if (_catalog) return _catalog;
     try {
-      var r = await fetch('data/products.json');
-      if (!r.ok) throw new Error('products ' + r.status);
-      var rows = await r.json();
-      if (!Array.isArray(rows)) throw new Error('bad shape');
-      // Rakuten stock lives in its own file because import-cj.py rewrites
-      // products.json wholesale every three hours and would delete it. This
-      // is additive and its failure is swallowed: a missing or broken Rakuten
-      // file must never empty the catalogue.
+      // data/catalog.json is the master list: every feed network's importer
+      // output, merged by scripts/build-catalog.py. One fetch, and a network
+      // added later shows up here with no change to this file. When this
+      // merged two named files by hand, Rakuten went live and five of the
+      // seven readers were updated -- the price alerts were not.
+      var rows = null;
       try {
-        var rr = await fetch('data/rakuten-products.json');
-        if (rr.ok) {
-          var rrows = await rr.json();
-          if (Array.isArray(rrows)) rows = rows.concat(rrows);
+        var rc = await fetch('data/catalog.json');
+        if (rc.ok) {
+          var crows = await rc.json();
+          if (Array.isArray(crows) && crows.length) rows = crows;
         }
-      } catch (e2) { /* products.json on its own is still a catalogue */ }
+      } catch (e1) { /* fall through to products.json below */ }
+      if (!rows) {
+        // Fallback, so a checkout or deploy without catalog.json still shows
+        // products rather than an empty site.
+        var r = await fetch('data/products.json');
+        if (!r.ok) throw new Error('products ' + r.status);
+        rows = await r.json();
+        if (!Array.isArray(rows)) throw new Error('bad shape');
+      }
       // The same guard the deals table gets. A product that somehow arrived
       // with an Amazon photo or an Amazon search link must never reach a
       // shopper, whichever file it came from.

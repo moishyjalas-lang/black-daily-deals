@@ -205,7 +205,8 @@ Deno.serve(async (req: Request) => {
   // Everything we need, in three reads.
   const [watchersRes, productsRes, settingsRes] = await Promise.all([
     fetch(rest("watchers?active=eq.true&select=id,user_id,keyword,category,max_price,active"), { headers: H }),
-    fetch(`${SITE}/data/products.json?t=${Date.now()}`),
+    /* The master list, not products.json -- see alerts-sweep for why. */
+    fetch(`${SITE}/data/catalog.json?t=${Date.now()}`),
     fetch(rest("site_settings?key=eq.mailing_address&select=value"), { headers: H }),
   ]);
 

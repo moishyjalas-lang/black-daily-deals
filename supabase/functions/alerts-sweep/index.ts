@@ -14,8 +14,15 @@ import { sendPush, type PushSub } from "./webpush.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY  = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+/* data/catalog.json, not data/products.json: the master list every feed
+   network's importer merges into, built by scripts/build-catalog.py. Pointed
+   at products.json this swept CJ only, so when Rakuten went live on 27 Nov
+   2026 its 340 products -- including the 132 with a genuine merchant
+   was-price, the best drop candidates on the site -- were invisible to the
+   one job that exists to spot price drops. Reading the master list means a
+   network added later is covered with no change here. */
 const CATALOGUE    = Deno.env.get("CATALOGUE_URL") ??
-  "https://blackfridaydealseveryday.com/data/products.json";
+  "https://blackfridaydealseveryday.com/data/catalog.json";
 /* The public key is public by design -- it ships in the site's JavaScript so a
    browser can subscribe. The private key is NOT here and is not in the repo:
    it lives encrypted in Supabase Vault and is fetched below with the service

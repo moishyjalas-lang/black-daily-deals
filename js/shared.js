@@ -13,6 +13,28 @@
 window.EBF = window.EBF || {};
 Object.assign(window.EBF, {
   STRIPE_LINK: 'https://buy.stripe.com/7sY6oJ9dY4tBdqRckZfbq01',
+
+  /* The site's product catalogue, in one call.
+   *
+   * data/catalog.json is the master list that scripts/build-catalog.py builds
+   * from every feed network's importer output. Read it rather than naming the
+   * individual files: when each reader merged its own list, adding Rakuten
+   * meant editing seven places, five were edited, and the price alerts went
+   * blind to 340 products.
+   *
+   * Falls back to data/products.json so a missing master list degrades to the
+   * CJ catalogue instead of an empty page. Never rejects. */
+  fetchCatalog: function () {
+    return fetch('data/catalog.json')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; })
+      .then(function (rows) {
+        if (Array.isArray(rows) && rows.length) return rows;
+        return fetch('data/products.json')
+          .then(function (r) { return r.ok ? r.json() : []; })
+          .catch(function () { return []; });
+      });
+  },
   FREE_ALERT_LIMIT: 1,
   PRO_ALERT_LIMIT: 999,
   AFFILIATE_TAG: 'everydaybl079-20',
@@ -858,9 +880,7 @@ Object.assign(window.EBF, {
     // if two callers got here first.
     if (this._partnersStarted || document.getElementById('ebf-partners')) return;
     this._partnersStarted = true;
-    Promise.all(['data/products.json', 'data/rakuten-products.json']
-        .map(u => fetch(u).then(r => r.ok ? r.json() : []).catch(() => [])))
-      .then(a => [].concat.apply([], a))
+    EBF.fetchCatalog()
       .then(all => {
         if (!all || !all.length) return;
         const counts = {};
@@ -1365,11 +1385,7 @@ document.addEventListener('DOMContentLoaded',function(){try{document.querySelect
     return out.concat(leftovers).slice(0, n);
   }
 
-  Promise.all(['data/products.json', 'data/rakuten-products.json'].map(function(u){
-      return fetch(u).then(function(r){ return r.ok ? r.json() : []; })
-                     .catch(function(){ return []; });
-    }))
-    .then(function(a){ return [].concat.apply([], a); })
+  EBF.fetchCatalog()
     .then(function(all){
       if(!all || !all.length) return;
       // This strip sits on the homepage, so it takes the shop-window view of

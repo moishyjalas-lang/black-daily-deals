@@ -209,24 +209,25 @@ def page(p, cat_name: str) -> str:
 
 
 def load_catalog() -> list:
-    """products.json plus Rakuten's own file, merged.
+    """Every priced product on the site, from data/catalog.json.
 
-    Rakuten stock cannot live in products.json: import-cj.py rewrites that file
-    wholesale every three hours and would delete it, which is why Amazon
-    Creator Connections has its own file too. So every reader has to merge the
-    two. A missing or unreadable Rakuten file is not an error -- products.json
-    on its own is still a catalogue.
+    That file is built by scripts/build-catalog.py, which merges each network's
+    own importer output into one list. Read it rather than merging here: when
+    this merge lived in every consumer, adding Rakuten meant editing seven
+    places, five got edited, and the price alerts went blind to 340 products.
+
+    Falls back to products.json if catalog.json is missing, so a checkout that
+    has not run the builder yet still produces pages rather than nothing.
     """
-    rows = json.loads((ROOT / "data" / "products.json").read_text(encoding="utf-8"))
-    extra = ROOT / "data" / "rakuten-products.json"
-    if extra.exists():
-        try:
-            more = json.loads(extra.read_text(encoding="utf-8"))
-            if isinstance(more, list):
-                rows = rows + more
-        except Exception:
-            pass
-    return rows
+    catalog = ROOT / "data" / "catalog.json"
+    if catalog.exists():
+        rows = json.loads(catalog.read_text(encoding="utf-8"))
+        if isinstance(rows, list) and rows:
+            return rows
+        print("::warning::data/catalog.json is empty - falling back to products.json")
+    else:
+        print("::warning::data/catalog.json is missing - run scripts/build-catalog.py")
+    return json.loads((ROOT / "data" / "products.json").read_text(encoding="utf-8"))
 
 def main() -> int:
     products = load_catalog()

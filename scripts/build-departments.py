@@ -30,8 +30,12 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 SOURCES = [
-    "data/products.json",
-    "data/rakuten-products.json",
+    # One entry for every feed network, built by scripts/build-catalog.py.
+    # Adding a network means adding it to that script's SOURCES, not this one.
+    "data/catalog.json",
+    # These two are not in the master catalogue on purpose: Amazon rows carry
+    # no price or image by Amazon's own rules, and offers are not products.
+    # They are still real stock on real department pages, so they still count.
     "data/amazon-partners.json",
     "data/offers.json",
 ]
