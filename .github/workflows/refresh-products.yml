@@ -75,13 +75,32 @@ jobs:
           git config user.name  "EBF product refresh"
           git config user.email "noreply@blackfridaydealseveryday.com"
           git add data/products.json data/departments.json
+          git add data/build-info.json || true
           git add data/approved-not-selling.json || true
           if git diff --cached --quiet; then
             echo "Prices unchanged - nothing to publish."
             echo "published=no" >> "$GITHUB_OUTPUT"
           else
             git commit -m "Refresh CJ products $(date -u '+%Y-%m-%d %H:%M UTC')"
-            git push
+            # This job takes a few minutes, and it used to push straight at
+            # main. Any commit landing in the meantime rejected the push and
+            # the whole refresh was thrown away -- fresh prices fetched, then
+            # dropped on the floor, with nothing to show for it but a red
+            # cross nobody was watching. That happened on 27 Nov 2026.
+            #
+            # Rebase and retry. Only data files are touched here, so a rebase
+            # onto someone else's commit is safe.
+            pushed=no
+            for attempt in 1 2 3 4 5; do
+              if git push; then pushed=yes; break; fi
+              echo "push rejected (attempt $attempt) - rebasing onto the new main"
+              git pull --rebase --autostash origin main || exit 1
+              sleep $(( attempt * 5 ))
+            done
+            if [ "$pushed" != yes ]; then
+              echo "::error::could not publish the refresh after 5 attempts"
+              exit 1
+            fi
             echo "published=yes" >> "$GITHUB_OUTPUT"
           fi
 
