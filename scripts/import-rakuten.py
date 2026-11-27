@@ -71,12 +71,13 @@ I_CURRENCY = 25  # 26
 
 
 def parse(path):
-    """Return (merchant, rows) from one catalogue file, or raise on a bad file."""
+    """Return (mid, merchant, rows) from one catalogue file, or raise on a bad file."""
     text = pathlib.Path(path).read_text(encoding="utf-8", errors="replace")
     lines = [l for l in text.split("\n") if l]
     if not lines or not lines[0].startswith("HDR"):
         raise SystemExit("%s: no HDR record - not a Rakuten catalogue file" % path)
     hdr = lines[0].split("|")
+    mid = hdr[1].strip() if len(hdr) > 1 else ""
     merchant = hdr[2].strip() if len(hdr) > 2 else ""
     trl = [l for l in lines if l.startswith("TRL")]
     rows = [l.split("|") for l in lines if not l.startswith(("HDR", "TRL"))]
@@ -86,7 +87,7 @@ def parse(path):
     if claimed != len(rows):
         raise SystemExit("%s: trailer claims %d rows, file holds %d - truncated"
                          % (path, claimed, len(rows)))
-    return merchant, rows
+    return mid, merchant, rows
 
 
 def prices(row, title):
@@ -236,6 +237,21 @@ FALLBACK = [
 ]
 
 
+# Keyed by Rakuten MID, from the HDR record. A category map is specific to the
+# advertiser that wrote it: Anker's "C1000" means a power station, and would
+# mean nothing in a clothing retailer's catalogue.
+#
+# This matters because auto-enrollment is switched on, so a newly approved
+# advertiser's catalogue can appear on the FTP server without anyone deciding
+# to add it. Without this guard its rows would fall through to the fallback and
+# then to the default, and a shoe shop's stock would publish under Power &
+# Solar. An unknown MID is skipped with a loud message instead, so the only
+# cost of a new advertiser is that someone writes its map.
+MERCHANT_CATEGORIES = {
+    "53552": ANKER_CATEGORY,        # Anker SOLIX (also soundcore and eufy)
+}
+
+
 def classify(title, anker_cat):
     """(department, subcategory) or None to drop the row."""
     if MERCH.search(title):
@@ -256,13 +272,20 @@ def main():
     if not files:
         raise SystemExit(__doc__)
 
-    out, skipped = [], {}
+    out, skipped, unmapped = [], {}, []
 
     def skip(why):
         skipped[why] = skipped.get(why, 0) + 1
 
     for path in files:
-        merchant, rows = parse(path)
+        mid, merchant, rows = parse(path)
+        if mid not in MERCHANT_CATEGORIES:
+            print("::warning::skipping %s - MID %s (%s) has no category map in "
+                  "MERCHANT_CATEGORIES. Add one before publishing its stock, or "
+                  "it would all land under Power & Solar."
+                  % (pathlib.Path(path).name, mid, merchant or "unknown"))
+            unmapped.append("%s (MID %s)" % (merchant or "unknown", mid))
+            continue
         for row in rows:
             if len(row) < 26:
                 skip("short row")
@@ -347,6 +370,10 @@ def main():
     print("  dead images dropped: %d" % dropped)
     if skipped:
         print("  skipped:", skipped)
+    if unmapped:
+        print("  merchants with no category map (nothing imported for them):")
+        for m in unmapped:
+            print("    -", m)
 
 
 if __name__ == "__main__":

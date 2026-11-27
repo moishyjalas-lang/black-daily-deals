@@ -19,6 +19,7 @@ import json
 import random
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -27,6 +28,21 @@ SITE = "https://blackfridaydealseveryday.com"
 IMAGE_SAMPLE = 220          # per feed, unless --all
 THREADS = 24
 TIMEOUT = 15
+
+# Not every failed image fetch means the same thing, and treating them alike
+# is what made the daily self-check cry wolf.
+#
+# GONE means the merchant deleted the file: our copy of their catalogue is
+# stale and a shopper is looking at a grey box. That is our fault and it fails.
+#
+# TRANSIENT means the CDN was busy or throttling us. On 27 Nov 2026 eBay
+# answered 503 for 5 of 217 images -- 2.3%, just over the 2% line -- and failed
+# the whole run. Nothing was wrong with the site. Worse, 24 parallel probes are
+# themselves enough to make a CDN start throttling, so the check was partly
+# causing the failure it then reported. These are retried, and if they still
+# will not answer they warn instead of failing.
+GONE = {404, 410, 451}
+TRANSIENT = {0, 408, 425, 429, 500, 502, 503, 504, 509, 520, 521, 522, 524}
 
 failures: list[str] = []
 warnings: list[str] = []
@@ -56,8 +72,8 @@ def feed(name: str):
         return json.loads(r.read().decode())
 
 
-def head_ok(url: str) -> tuple[str, int]:
-    """A HEAD, falling back to a ranged GET: some CDNs refuse HEAD."""
+def _probe(url: str) -> int:
+    """One attempt: a HEAD, falling back to a ranged GET as some CDNs refuse HEAD."""
     for method in ("HEAD", "GET"):
         try:
             req = urllib.request.Request(url, method=method, headers={
@@ -66,14 +82,34 @@ def head_ok(url: str) -> tuple[str, int]:
             })
             with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
                 if r.status < 400:
-                    return url, r.status
+                    return r.status
         except urllib.error.HTTPError as e:
             if method == "GET" or e.code not in (403, 405):
-                return url, e.code
+                return e.code
         except Exception:                                     # noqa: BLE001
             if method == "GET":
-                return url, 0
-    return url, 0
+                return 0
+    return 0
+
+
+def head_ok(url: str, attempts: int = 3) -> tuple[str, int]:
+    """Fetch an image, retrying only the answers that deserve a second chance.
+
+    A 404 is final -- asking again will not bring the file back. A 503 or a
+    timeout is the CDN having a moment, so it gets retried with a growing,
+    jittered pause. The jitter matters: without it two dozen threads retry in
+    lockstep and throttle themselves all over again.
+    """
+    code = 0
+    for attempt in range(attempts):
+        if attempt:
+            time.sleep(attempt * 1.5 + random.random())
+        code = _probe(url)
+        if code and code < 400:
+            return url, code
+        if code not in TRANSIENT:
+            return url, code
+    return url, code
 
 
 # ------------------------------------------------------------ completeness
@@ -174,14 +210,29 @@ def check_images(name, rows, img_key="image", check_all=False):
     print(f"        fetching {len(picked)} of {len(urls)} unique images...")
     with ThreadPoolExecutor(max_workers=THREADS) as ex:
         results = list(ex.map(head_ok, picked))
-    broken = [f"{u.split('/')[2]}... -> {c}" for u, c in results if c == 0 or c >= 400]
-    rate = len(broken) / len(picked) * 100
-    # A couple of CDN refusals is noise; a real breakage shows up as a pattern.
-    check(f"{name}: product images load ({len(picked)} checked)", rate <= 2.0,
-          f"{len(broken)} failed ({rate:.1f}%), e.g. {'; '.join(broken[:4])}")
-    if broken and rate <= 2.0:
-        warn(f"{name}: a few images did not load",
-             f"{len(broken)} of {len(picked)}: {'; '.join(broken[:4])}")
+    def label(u, c):
+        return f"{u.split('/')[2]}... -> {c}"
+
+    gone = [label(u, c) for u, c in results if c in GONE]
+    # Still refusing after three tries. Not our data's fault, so it warns.
+    stubborn = [label(u, c) for u, c in results
+                if c in TRANSIENT or (c >= 400 and c not in GONE)]
+    gone_rate = len(gone) / len(picked) * 100
+
+    # Only images the merchant has actually deleted count against us. One or
+    # two can be a race with a catalogue update; a pattern means our copy is
+    # stale and shoppers are seeing grey boxes.
+    check(f"{name}: product images still exist ({len(picked)} checked)",
+          gone_rate <= 2.0,
+          f"{len(gone)} deleted by the merchant ({gone_rate:.1f}%), "
+          f"e.g. {'; '.join(gone[:4])}")
+    if gone and gone_rate <= 2.0:
+        warn(f"{name}: a few images have been deleted",
+             f"{len(gone)} of {len(picked)}: {'; '.join(gone[:4])}")
+    if stubborn:
+        warn(f"{name}: some images would not load (CDN, not our data)",
+             f"{len(stubborn)} of {len(picked)} after 3 tries: "
+             f"{'; '.join(stubborn[:4])}")
 
 
 def check_amazon_compliance(rows):

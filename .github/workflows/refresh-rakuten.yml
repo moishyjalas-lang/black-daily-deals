@@ -1,0 +1,228 @@
+# Pulls the Rakuten Product Catalog and publishes it, without needing anybody's
+# computer switched on.
+#
+# Until now this import ran from MJ's PC, because the Claude workspace cannot
+# reach aftp.linksynergy.com -- its egress allowlist covers package registries
+# and GitHub only. That is a limit of that workspace, not of the internet, and
+# GitHub's runners have no such allowlist. So the job belongs here.
+#
+# ONE-TIME SETUP: add the FTP password as a repository secret named
+# RAKUTEN_FTP_PASSWORD (Settings -> Secrets and variables -> Actions -> New
+# repository secret). The password is in the Rakuten case-416798 email. Until
+# that secret exists this workflow reports what it found and exits cleanly
+# rather than failing, so it does not send a red cross every night for
+# something that is not broken.
+#
+# Why this is a separate workflow from refresh-products.yml: Rakuten publishes
+# the catalogue once a day, at about 22:00 UTC. Pulling it every three hours
+# alongside CJ would be twenty-three wasted FTP logins a day against a file
+# that has not changed -- verified on 27 Nov, when a re-pull five hours later
+# came back byte-for-byte identical.
+name: Refresh Rakuten products
+
+on:
+  schedule:
+    # Rakuten delivered the first batch at 22:02 UTC. 23:37 leaves well over an
+    # hour of margin, and an odd minute avoids the top-of-hour crowd that makes
+    # GitHub's best-effort scheduler skip runs.
+    - cron: "37 23 * * *"
+  workflow_dispatch:
+  push:
+    # So a change to the importer or to this file is tested immediately rather
+    # than discovered at 23:37.
+    paths:
+      - ".github/workflows/refresh-rakuten.yml"
+      - "scripts/import-rakuten.py"
+      - "scripts/build-departments.py"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-rakuten
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Runs with or without the secret, so even the first run proves whether a
+      # GitHub runner can reach Rakuten at all. Passive FTP needs an outbound
+      # data connection on a high port as well as port 21, so both are checked:
+      # port 21 alone succeeding would be a misleading green light.
+      - name: Can a runner reach Rakuten's FTP server?
+        id: reach
+        run: |
+          python3 - <<'PROBE'
+          import ftplib, socket, sys
+          host = "aftp.linksynergy.com"
+          try:
+              ip = socket.gethostbyname(host)
+              print(f"DNS      {host} -> {ip}")
+          except Exception as e:
+              print(f"::error::DNS lookup failed: {e}")
+              sys.exit(1)
+          try:
+              with socket.create_connection((host, 21), timeout=20) as s:
+                  banner = s.recv(256).decode(errors="replace").strip()
+              print(f"PORT 21  open")
+              print(f"BANNER   {banner[:120]}")
+          except Exception as e:
+              print(f"::error::cannot reach {host}:21 from this runner: {e}")
+              sys.exit(1)
+          print("Control channel reachable. Passive data channel is exercised "
+                "by the download step, which is the real test.")
+          PROBE
+
+      - name: Download every catalogue for our SID
+        id: download
+        env:
+          RAKUTEN_FTP_USER: ${{ secrets.RAKUTEN_FTP_USER }}
+          RAKUTEN_FTP_PASSWORD: ${{ secrets.RAKUTEN_FTP_PASSWORD }}
+        run: |
+          if [ -z "$RAKUTEN_FTP_PASSWORD" ]; then
+            echo "::notice::RAKUTEN_FTP_PASSWORD is not set, so there is nothing to download yet."
+            echo "::notice::Add it under Settings -> Secrets and variables -> Actions."
+            echo "ready=no" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          mkdir -p /tmp/rakuten
+          python3 - <<'PY'
+          import ftplib, gzip, os, pathlib, sys
+
+          SID  = "4782524"
+          HOST = "aftp.linksynergy.com"
+          USER = os.environ.get("RAKUTEN_FTP_USER") or "rkp_" + SID
+          OUT  = pathlib.Path("/tmp/rakuten")
+
+          f = ftplib.FTP(HOST, timeout=120)
+          f.login(USER, os.environ["RAKUTEN_FTP_PASSWORD"])
+          f.set_pasv(True)
+
+          # A plain LIST returns nothing on this server. NLST returns
+          # everything. This cost real time to find, and is why the directory
+          # looked empty while support kept saying the files were there.
+          names = f.nlst()
+          print(f"{len(names)} entries in the FTP root")
+
+          # The complete catalogue for each advertiser, never the delta or the
+          # template file -- Rakuten's own support was explicit about that.
+          wanted = [n for n in names
+                    if n.endswith(f"_{SID}_mp.txt.gz")
+                    and "delta" not in n and "template" not in n]
+          if not wanted:
+              print("::warning::no full catalogue files found for our SID yet")
+              f.quit()
+              sys.exit(0)
+
+          ok = 0
+          for name in sorted(wanted):
+              gz = OUT / name
+              with open(gz, "wb") as fh:
+                  f.retrbinary("RETR " + name, fh.write)
+              # curl reports a short read on this server even for whole files,
+              # so the gzip CRC and the TRL trailer are what prove the download
+              # -- never the transfer's own exit status.
+              try:
+                  with gzip.open(gz, "rb") as g:
+                      data = g.read()
+              except OSError as e:
+                  print(f"::error::{name} failed its gzip check ({e}) - "
+                        f"treating the download as truncated")
+                  sys.exit(1)
+              txt = gz.with_suffix("")          # drop .gz
+              txt.write_bytes(data)
+              rows = [l for l in data.decode("utf-8", "replace").split("\n") if l]
+              trl = [l for l in rows if l.startswith("TRL")]
+              body = [l for l in rows if not l.startswith(("HDR", "TRL"))]
+              claimed = int(trl[0].split("|")[1]) if trl else -1
+              if claimed != len(body):
+                  print(f"::error::{name} trailer claims {claimed} rows, file "
+                        f"holds {len(body)} - truncated")
+                  sys.exit(1)
+              print(f"  {name}: {len(body)} rows, trailer matches")
+              ok += 1
+          f.quit()
+          print(f"{ok} catalogue(s) downloaded and verified")
+          PY
+          echo "ready=yes" >> "$GITHUB_OUTPUT"
+
+      - name: Import the catalogues
+        if: steps.download.outputs.ready == 'yes'
+        run: |
+          shopt -s nullglob
+          files=(/tmp/rakuten/*_mp.txt)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "::error::download reported success but produced no .txt files"
+            exit 1
+          fi
+          python3 scripts/import-rakuten.py "${files[@]}"
+
+      # The importer already proves the sale/retail column order on every
+      # discounted row. This is the separate question of whether the result is
+      # fit to publish, checked against the file about to be committed.
+      - name: Refuse to publish an empty or broken file
+        if: steps.download.outputs.ready == 'yes'
+        run: |
+          python3 - <<'CHECK'
+          import json, sys
+          d = json.load(open("data/rakuten-products.json"))
+          if len(d) < 200:
+              sys.exit("Only %d products came back - refusing to overwrite the site." % len(d))
+          bad = [p for p in d if not (p.get("title") and p.get("image")
+                                      and p.get("affiliate_url") and p.get("price"))]
+          if bad:
+              sys.exit("%d products are missing a title, photo, price or link." % len(bad))
+          # An invented discount is the one fault here that would mislead a
+          # shopper rather than just look broken, so it is checked again.
+          fake = [p for p in d if p.get("original_price")
+                  and float(p["original_price"]) <= float(p["price"])]
+          if fake:
+              sys.exit("%d products claim a saving against a lower was-price." % len(fake))
+          untracked = [p for p in d if "linksynergy.com" not in p["affiliate_url"]]
+          if untracked:
+              sys.exit("%d links are not Rakuten tracking links - they would earn nothing."
+                       % len(untracked))
+          print("OK: %d products, %d with a genuine was-price."
+                % (len(d), sum(1 for p in d if p.get("original_price"))))
+          CHECK
+
+      - name: Rebuild departments, deal pages and feeds
+        if: steps.download.outputs.ready == 'yes'
+        run: |
+          python3 scripts/build-departments.py
+          python3 scripts/build-deal-pages.py
+          python3 scripts/build-feeds.py
+
+      - name: Commit if anything changed
+        if: steps.download.outputs.ready == 'yes'
+        run: |
+          git config user.name  "EBF Rakuten refresh"
+          git config user.email "noreply@blackfridaydealseveryday.com"
+          git add data/rakuten-products.json data/departments.json
+          git add deal sitemap.xml feeds api || true
+          if git diff --cached --quiet; then
+            echo "Rakuten catalogue unchanged - nothing to publish."
+            exit 0
+          fi
+          git commit -m "Refresh Rakuten products $(date -u '+%Y-%m-%d %H:%M UTC')"
+          # Same rebase-and-retry as the CJ refresh. This job and that one can
+          # overlap, and a rejected push used to throw the whole refresh away.
+          # Only data files are touched, so rebasing onto another commit is safe.
+          pushed=no
+          for attempt in 1 2 3 4 5; do
+            if git push; then pushed=yes; break; fi
+            echo "push rejected (attempt $attempt) - rebasing onto the new main"
+            git pull --rebase --autostash origin main || exit 1
+            sleep $(( attempt * 5 ))
+          done
+          if [ "$pushed" != yes ]; then
+            echo "::error::could not publish the Rakuten refresh after 5 attempts"
+            exit 1
+          fi

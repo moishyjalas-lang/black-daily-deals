@@ -770,42 +770,17 @@ def main():
     (ROOT / "data" / "products.json").write_text(
         json.dumps(out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
-    # A tiny index of which departments have products, so the homepage and
-    # the category page can route links without downloading every product.
-    counts = {}
-    for p in out:
-        counts[p["category"]] = counts.get(p["category"], 0) + 1
-    # A department with partner offers in it is not empty either, so it
-    # counts here too - otherwise the homepage would still send Services
-    # straight out to Amazon while we have three VPN offers sitting on it.
-    try:
-        for o in json.loads((ROOT / "data" / "offers.json").read_text(encoding="utf-8")):
-            counts[o["category"]] = counts.get(o["category"], 0) + 1
-    except Exception:
-        pass
-    # Same for the accepted Amazon Creator Connections campaigns. They live in
-    # their own file because this script rewrites products.json wholesale, but
-    # they are real stock on real department pages, so the homepage must count
-    # them -- otherwise Shoes looks empty while 81 Amazon products sit on it.
-    try:
-        for a in json.loads(
-                (ROOT / "data" / "amazon-partners.json").read_text(encoding="utf-8")):
-            counts[a["category"]] = counts.get(a["category"], 0) + 1
-    except Exception:
-        pass
-    # And Rakuten, for the same reason: its products sit in their own file
-    # because this script rewrites products.json wholesale, but they are real
-    # stock on real department pages and must be counted here -- otherwise the
-    # homepage would route a shopper straight out to Amazon from a department
-    # that has 294 Anker products sitting on it.
-    try:
-        for a in json.loads(
-                (ROOT / "data" / "rakuten-products.json").read_text(encoding="utf-8")):
-            counts[a["category"]] = counts.get(a["category"], 0) + 1
-    except Exception:
-        pass
-    (ROOT / "data" / "departments.json").write_text(
-        json.dumps(counts, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    # Department counts now come from scripts/build-departments.py, which
+    # reads every stock file -- this one, Rakuten, the Amazon campaigns and
+    # the hand-placed offers -- rather than just products.json.
+    #
+    # It used to be inline here, which meant the Rakuten refresh could not
+    # rebuild the counts without a second copy of the same rule, and two
+    # copies of a counting rule drift apart. One file, both workflows.
+    subprocess.run([sys.executable, str(ROOT / "scripts" / "build-departments.py")],
+                   check=True)
+    counts = json.loads(
+        (ROOT / "data" / "departments.json").read_text(encoding="utf-8"))
 
     # When this last ran, so a stopped refresh is visible instead of silent.
     # GitHub's scheduler is best-effort: this job asks for every 3 hours and
