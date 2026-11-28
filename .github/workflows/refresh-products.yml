@@ -79,7 +79,15 @@ jobs:
       - name: Rebuild the master catalogue, the deal pages and the feeds
         run: |
           python3 scripts/build-catalog.py
+          # Remember every deal page that exists right now, BEFORE the rebuild
+          # wipes deal/. A product that has just dropped out of the feed is
+          # only on disk until the next line runs.
+          python3 scripts/build-ended-pages.py
           python3 scripts/build-deal-pages.py
+          # Put the ended pages back. A deal that has finished keeps its URL
+          # and says so, instead of 404ing every post and search result that
+          # ever pointed at it.
+          python3 scripts/build-ended-pages.py
           python3 scripts/build-feeds.py
 
       - name: Commit if anything changed
