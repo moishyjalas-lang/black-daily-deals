@@ -170,12 +170,20 @@ def check_amazon_tag() -> None:
 def check_unknown_urls_404() -> None:
     print("\n[2] Unknown URLs must not answer 200")
     for path in ("/this-page-does-not-exist-health-check",
-                 "/functions/v1/sender-sync",
-                 "/functions/v1/search.html?cat=travel",
                  "/wp-admin/",
                  "/deals/nonexistent-thing"):
         status, _ = fetch(path)
         check(f"404 for {path}", status == 404, f"got HTTP {status}")
+
+    # Google indexed phantom pages under /functions/ during the catch-all bug
+    # and still serves them in results, so a real visitor arrives on one. They
+    # must reach the homepage, not a dead end; the 301 also tells Google to
+    # swap the phantom URL for the homepage. follow=False so we see the
+    # redirect itself rather than the homepage's 200 at the end of it.
+    for path in ("/functions/v1/sender-sync",
+                 "/functions/v1/search.html?cat=travel"):
+        status, _ = fetch(path, follow=False)
+        check(f"301 to home for {path}", status == 301, f"got HTTP {status}")
 
 
 # ------------------------------------------------------- 3. real pages are up

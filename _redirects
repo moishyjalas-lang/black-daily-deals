@@ -19,3 +19,20 @@
 /supabase/*   /    301
 /.github/*    /    301
 /.gitignore   /    301
+
+# ---------------------------------------------------------------------------
+# Phantom pages Google indexed during the catch-all bug.
+#
+# Until 26 Nov every unknown URL answered HTTP 200 with the homepage, so Google
+# crawled and indexed an imaginary copy of the site under /functions/v1/ -- the
+# Supabase edge-function prefix, which was never part of this website. Making
+# those 404 stopped the crawl but stranded real people: on 29 Nov a visitor
+# searched for the site, Google handed him /functions/v1/sender-sync, he landed
+# on "That page isn't here" and concluded the site did not exist.
+#
+# A 301 to the homepage does both jobs: the visitor arrives on the site, and
+# Google replaces the phantom URL with the homepage rather than keeping a dead
+# one. This is one named prefix, NOT a catch-all -- every other unknown URL
+# still 404s, and health-check.py checks both halves of that.
+# ---------------------------------------------------------------------------
+/functions/*  /    301
