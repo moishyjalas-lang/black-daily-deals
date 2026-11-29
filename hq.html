@@ -34,7 +34,12 @@ button{font-family:inherit;cursor:pointer;}
 .gate-box h1{font-size:26px;color:var(--text);margin-bottom:10px;}
 .gate-box p{color:var(--muted);font-size:15px;line-height:1.55;margin-bottom:24px;}
 .gate-btn{background:linear-gradient(110deg,#c78b36,#f7d891 48%,#d39a42);color:var(--ink);border:none;
-  padding:13px 26px;border-radius:999px;font-size:15px;font-weight:700;display:inline-flex;align-items:center;gap:10px;}
+  padding:13px 26px;border-radius:999px;font-size:15px;font-weight:700;display:inline-flex;align-items:center;gap:10px;
+  /* The label used to wrap onto three lines inside the narrow gate card,
+     with the icon squashed to a sliver beside it. A sign-in button that
+     looks broken is the first thing anyone sees of this console. */
+  white-space:nowrap;cursor:pointer;}
+.gate-btn svg{flex:0 0 auto;}
 .gate-note{margin-top:18px;font-size:13px;color:#8a8070;}
 
 /* ===== APP SHELL ===== */
