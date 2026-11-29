@@ -488,7 +488,16 @@ def build(key, meta, items, all_depts, stamp):
     for i in shown:
         p, o = num(i.get("price")), num(i.get("original_price"))
         title = i.get("title") or "Deal"
-        href = f"/deal/{slug(title)}-{i.get('id')}"
+        # Catalogue products have a deal page of their own, built by
+        # build-deal-pages.py. The curated eBay and Amazon picks do NOT -- deal
+        # pages are generated from catalog.json alone. Linking them to
+        # /deal/<slug> would point every one of those cards at a 404, which is
+        # the exact class of mistake that put phantom URLs in Google in
+        # November. So an item that carries an offsite_url links straight out.
+        offsite = i.get("offsite_url")
+        href = offsite or f"/deal/{slug(title)}-{i.get('id')}"
+        rel = (' target="_blank" rel="sponsored nofollow noopener"'
+               if offsite else '')
         img = i.get("image") or ""
         shot = (f'<img src="{esc(img)}" alt="{esc(title)}" loading="lazy" '
                 f'onerror="this.closest(\'.card\').style.display=\'none\'">'
@@ -496,7 +505,7 @@ def build(key, meta, items, all_depts, stamp):
         badge = (f'<span class="off">{(o - p) / o * 100:.0f}% off</span>'
                  if p and o and o > p else "")
         was = f'<span class="was">{money(o)}</span>' if p and o and o > p else ""
-        cards.append(f"""      <a class="card" href="{esc(href)}">
+        cards.append(f"""      <a class="card" href="{esc(href)}"{rel}>
         <div class="shot">{shot}{badge}</div>
         <div class="info">
           <div class="name">{esc(title)}</div>
@@ -636,10 +645,74 @@ def build(key, meta, items, all_depts, stamp):
     return len(items), len(checkable), len(shown)
 
 
+EBAY_PICKS = ROOT / "data" / "ebay-picks.json"
+AMAZON_PICKS = ROOT / "data" / "amazon-picks.json"
+
+
+def extra_picks() -> list:
+    """The curated eBay and Amazon listings, in the catalogue's own shape.
+
+    These never reach catalog.json -- that file is built from the network
+    product feeds, and these are individual listings chosen by hand. But they
+    are real stock in real departments, and leaving them out is why
+    /deals/shoes/, /deals/tools/ and /deals/appliances/ answered 404 while
+    sitting on twelve listings each.
+
+    Two different sets of rules apply, and they are not interchangeable:
+
+      eBay    photo, title and price all go on the page. eBay permits it.
+      Amazon  NAME AND LINK ONLY. No price, no photo, ever. Copying an
+              Amazon price or hotlinking an Amazon image is what gets an
+              Associates account closed, and the account is worth more than
+              a prettier card. amazon-picks.json carries no price or image
+              field at all, which is deliberate -- there is nothing here to
+              accidentally render.
+
+    Both get offsite_url, so the card renderer links them straight to the
+    retailer instead of to a deal page that does not exist.
+    """
+    out = []
+
+    if EBAY_PICKS.exists():
+        for e in json.loads(EBAY_PICKS.read_text(encoding="utf-8")):
+            if not (e.get("id") and e.get("title") and e.get("url")):
+                continue
+            out.append({
+                "id": e["id"],
+                "title": e["title"],
+                "price": e.get("price"),          # eBay price is allowed
+                "image": e.get("img"),            # eBay image is allowed
+                "store": "eBay",
+                "category": e.get("category") or "other",
+                "offsite_url": e["url"],
+                "source": "ebay",
+                "checked": e.get("checked"),
+            })
+
+    if AMAZON_PICKS.exists():
+        for a in json.loads(AMAZON_PICKS.read_text(encoding="utf-8")):
+            if not (a.get("asin") and a.get("name") and a.get("url")):
+                continue
+            out.append({
+                "id": a["asin"],
+                "title": a["name"],
+                # No price and no image on purpose. See the docstring.
+                "store": a.get("store") or "Amazon",
+                "category": a.get("category") or "other",
+                "offsite_url": a["url"],
+                "source": "amazon",
+            })
+
+    return out
+
+
 def main() -> int:
     items = json.loads(CATALOG.read_text(encoding="utf-8"))
     if isinstance(items, dict):
         items = items.get("products") or items.get("items") or []
+
+    picks = extra_picks()
+    items = items + picks
 
     grouped: dict[str, list] = {}
     for i in items:
@@ -654,7 +727,11 @@ def main() -> int:
     stamp = datetime.now(timezone.utc)
     OUT.mkdir(parents=True, exist_ok=True)
 
-    print(f"Building department hubs (minimum {MIN_ITEMS} products)\n")
+    n_eb = sum(1 for i in picks if i.get("source") == "ebay")
+    n_am = sum(1 for i in picks if i.get("source") == "amazon")
+    print(f"Building department hubs (minimum {MIN_ITEMS} products)")
+    print(f"  catalogue {len(items) - len(picks):,} + eBay {n_eb} + "
+          f"Amazon {n_am} = {len(items):,} items\n")
     for key, meta in sorted(eligible.items()):
         n, c, shown = build(key, meta, grouped[key], eligible, stamp)
         print(f"  /deals/{key+'/':14} {n:>5} tracked  {c:>4} checkable  "
