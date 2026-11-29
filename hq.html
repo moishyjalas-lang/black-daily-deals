@@ -1074,6 +1074,74 @@ async function phImportBriefing(existingSubids, sites){
   return {added:added, dated:dated};
 }
 
+/* ---------------------------------------------------------------------------
+   Re-verify a waiting draft's price against the live catalog.
+
+   THE BUG THIS FIXES
+   build-briefing.py stamps every draft with price_checked_at = the moment the
+   BRIEFING ran, and the approve gate blocks anything older than six hours. The
+   briefing runs once, early each morning. So every draft was dead by early
+   afternoon and the queue showed "too old to approve" on all of it from then
+   until the next morning -- which is exactly when the owner actually works.
+   The hub had effectively never been usable in the evening.
+
+   The prices were not actually stale. The catalog re-reads every product from
+   the merchant feeds every few hours; only the draft's stamp was frozen.
+
+   WHY THIS IS SAFE
+   A stamp is refreshed ONLY when the product is still in the catalog AND the
+   exact price string in the draft's own text still matches the catalog's
+   current price. If the product has gone, or the price has moved by a cent,
+   nothing is touched and the draft stays blocked -- which is right, because
+   its text would then be quoting a price that no longer exists.
+
+   So this can only ever unblock a post whose price we have literally just
+   re-read from the merchant. It can never let a wrong price out.
+--------------------------------------------------------------------------- */
+function phMoney(v){
+  const n = Number(v);
+  if(!isFinite(n)) return '';
+  // Must match money() in scripts/make_post_images.py exactly, including the
+  // thousands separator and dropping ".00" on round numbers, or nothing matches.
+  return '$' + (Math.abs(n - Math.round(n)) < 0.005
+    ? Math.round(n).toLocaleString('en-US')
+    : n.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}));
+}
+
+async function phReverifyPrices(drafts){
+  const waiting = (drafts || []).filter(d => d.status === 'waiting' && d.deal_id);
+  if(!waiting.length) return 0;
+
+  let items = [], checkedAt = null;
+  try{
+    const [cat, info] = await Promise.all([
+      fetch('/data/catalog.json', {cache:'no-store'}).then(r => r.json()),
+      fetch('/data/build-info.json', {cache:'no-store'}).then(r => r.json())
+    ]);
+    items = Array.isArray(cat) ? cat : (cat.products || cat.items || []);
+    checkedAt = info && info.generated_at;
+  }catch(e){
+    return 0;                      // no catalog, no re-verification. Stay blocked.
+  }
+  if(!checkedAt || !items.length) return 0;
+
+  const byId = {};
+  items.forEach(it => { byId[String(it.id)] = it; });
+
+  let refreshed = 0;
+  for(const d of waiting){
+    const item = byId[String(d.deal_id)];
+    if(!item) continue;                                   // dropped from the feed
+    const priceNow = phMoney(item.price);
+    if(!priceNow || (d.body || '').indexOf(priceNow) === -1) continue;  // price moved
+    if(d.price_checked_at && new Date(d.price_checked_at) >= new Date(checkedAt)) continue;
+    const r = await sbWrite('PATCH', 'post_drafts?id=eq.' + d.id,
+                            { price_checked_at: checkedAt }, 'return=minimal');
+    if(r.ok){ d.price_checked_at = checkedAt; refreshed++; }
+  }
+  return refreshed;
+}
+
 async function phLoad(){
   const body = document.getElementById('ph_body');
   if(!body) return;
@@ -1097,6 +1165,11 @@ async function phLoad(){
       if(again.ok) draftsR.rows = again.rows;
     }
   }
+
+  // Prices move; the draft's stamp did not. Re-check the waiting ones against
+  // the live catalog before deciding anything is too old to approve.
+  const revived = await phReverifyPrices(draftsR.rows || []);
+  if(revived) toast('Re-checked ' + revived + ' price' + (revived === 1 ? '' : 's') + ' against the live catalog');
   if(!sitesR.ok || !draftsR.ok){
     body.innerHTML = `<div class="ph"><h3>Could not load the hub</h3>
       <p>Supabase replied ${esc(String(sitesR.status||draftsR.status))}. Check you are signed in as the owner.</p></div>`;
