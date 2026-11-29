@@ -32,3 +32,18 @@
 
 /assets/categories/*
   Cache-Control: public, max-age=600, must-revalidate
+
+# TraceMark: the text-and-data-mining reservation, on every response.
+#
+# APPENDED, not replacing this file. The cache rules above are what stop a
+# returning visitor seeing a stale page, and losing them to make room for a
+# policy header would be a bad trade. This is the trap TraceMark's own
+# STATIC-HOSTS.md warns about.
+#
+# Under TDMRep a response header outranks /.well-known/tdmrep.json, and the
+# meta tags on /ai-use-policy outrank both, so all three carry the same 1.
+# A 0 anywhere would silently cancel the reservation.
+
+/*
+  tdm-reservation: 1
+  tdm-policy: https://blackfridaydealseveryday.com/ai-use-policy

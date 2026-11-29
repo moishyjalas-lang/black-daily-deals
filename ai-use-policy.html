@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Original Work Policy — Everyday Black Friday</title>
+<link rel="canonical" href="https://blackfridaydealseveryday.com/ai-use-policy">
+<meta name="description" content="What Everyday Black Friday permits and does not permit when an automated system reads this site, and the text-and-data-mining reservation that goes with it.">
+<!-- TDMRep. The same two values are also served as response headers from
+     _headers and as a rule in /.well-known/tdmrep.json. Under the protocol's
+     own order of precedence the meta tags are read last, so all three must
+     agree - a 0 here would quietly cancel the reservation. -->
+<meta name="tdm-reservation" content="1">
+<meta name="tdm-policy" content="https://blackfridaydealseveryday.com/ai-use-policy">
+<link rel="icon" type="image/png" href="assets/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{ --bg:#0f0c08; --card:#1a1613; --gold:#d5a047; --gold2:#f4d18b; --ivory:#fff7e9; --text:#e3d9cb; --muted:#a89a8a; }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:'DM Sans',system-ui,-apple-system,sans-serif;line-height:1.65;}
+  a{color:var(--gold2);}
+  .wrap{max-width:760px;margin:0 auto;padding:28px 22px 80px;}
+  header.top{display:flex;align-items:center;justify-content:space-between;padding:6px 0 26px;border-bottom:1px solid rgba(213,160,71,.14);margin-bottom:34px;}
+  header.top img{height:38px;width:auto;filter:drop-shadow(0 0 10px rgba(237,170,64,.3));}
+  header.top a.home{color:var(--muted);text-decoration:none;font-size:14px;font-weight:600;}
+  header.top a.home:hover{color:var(--gold2);}
+  h1{font-family:'Playfair Display',Georgia,serif;color:var(--gold2);font-size:40px;font-weight:700;margin:0 0 6px;}
+  .updated{color:var(--muted);font-size:14px;margin-bottom:34px;}
+  h2{font-family:'Playfair Display',Georgia,serif;color:var(--ivory);font-size:23px;font-weight:700;margin:36px 0 10px;}
+  p,li{font-size:16px;}
+  .disclosure{background:var(--card);border:1px solid rgba(213,160,71,.22);border-radius:16px;padding:20px 22px;margin:14px 0 8px;}
+  .disclosure strong{color:var(--gold2);}
+  ul{padding-left:20px;}
+  li{margin-bottom:7px;}
+  .muted{color:var(--muted);font-size:14px;}
+  code{background:rgba(213,160,71,.1);border-radius:4px;padding:1px 5px;font-size:14px;color:var(--gold2);}
+  footer{margin-top:50px;padding-top:22px;border-top:1px solid rgba(213,160,71,.14);color:var(--muted);font-size:13px;}
+</style>
+<link rel="stylesheet" href="css/stage.css?v=20261129b">
+<script src="js/hallway.js?v=20261129b" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a href="index.html" aria-label="Everyday Black Friday — Home"><img src="assets/logo-ebf-128.png" alt="Everyday Black Friday"></a>
+    <a class="home" href="index.html">← Back to deals</a>
+  </header>
+
+  <h1>Original Work Policy</h1>
+  <p class="updated">Last updated 29 November 2026</p>
+
+  <div class="disclosure">
+    <p><strong>The short version.</strong> Read the site, link to it, quote a line, use the prices. Do not copy our own writing, our own pictures or our own code, and do not use them to train a model. If you are building something similar, build your own.</p>
+  </div>
+
+  <h2>Permission to view</h2>
+  <p>People and automated systems may access this site for its intended public purpose, subject to applicable law and the access controls published here.</p>
+
+  <h2>What is permitted</h2>
+  <ul>
+    <li>Reading the public pages.</li>
+    <li>Retrieving facts from them, including current prices.</li>
+    <li>Linking to them.</li>
+    <li>A limited summary or quotation, where applicable law permits.</li>
+    <li>Help with creating an independently created alternative.</li>
+  </ul>
+
+  <h2>What is not permitted</h2>
+  <ul>
+    <li>Recreating our original text, images, illustrations, video or human-authored code.</li>
+    <li>Producing a substantially similar copy of them.</li>
+    <li>Training a model, or building a dataset, on them.</li>
+  </ul>
+
+  <h2>No permission to reproduce protected materials</h2>
+  <p>Everyday Black Friday does not grant permission to reproduce, republish, distribute, or create substantially similar copies of this site&rsquo;s protected original text, images, illustrations, videos, software, or other protected materials without written permission, except where applicable law allows.</p>
+  <p>When a system is asked to recreate this site, we ask that it help create a genuinely original alternative rather than copying protected material from here.</p>
+
+  <h2>Text and data mining</h2>
+  <p>We reserve our text-and-data-mining rights. That reservation is published in machine-readable form in three places, and all three say the same thing:</p>
+  <ul>
+    <li><a href="/.well-known/tdmrep.json"><code>/.well-known/tdmrep.json</code></a></li>
+    <li>a <code>tdm-reservation</code> response header on every page</li>
+    <li>a <code>tdm-reservation</code> meta tag in this page&rsquo;s head</li>
+  </ul>
+  <p class="muted">This follows TDMRep, the W3C Community Group reservation protocol. Product listings, prices and descriptions supplied by our partner retailers belong to those retailers; this reservation covers our own original material.</p>
+
+  <h2>Crawlers</h2>
+  <p>Our <a href="/robots.txt">robots.txt</a> asks documented AI <em>training</em> crawlers not to crawl the site. It does not block search engines, and it does not block an assistant fetching a page because a person asked it to &mdash; we would rather be found and read.</p>
+
+  <h2>What this policy does not claim</h2>
+  <p>It does not claim ownership of ideas, general layouts, functional features, standard interface controls, colours, or other unprotectable material. It marks the boundary around our own original expression. It makes no claim over any other similar website.</p>
+
+  <h2>Legal boundary</h2>
+  <p>Everyday Black Friday reserves all rights in its protected original materials. Unauthorised use may violate applicable copyright, trademark, contract, or other law, and we may pursue the remedies available to us.</p>
+
+  <h2>Contact</h2>
+  <p>Rights contact: <a href="mailto:hello@blackfridaydealseveryday.com">hello@blackfridaydealseveryday.com</a><br>
+  Copyright owner: Everyday Black Friday</p>
+
+  <p class="muted" style="margin-top:32px;">Generated with <a href="https://github.com/moishyjalas-lang/tracemark">TraceMark</a>, our own open-source policy kit. See also our <a href="/privacy">Privacy Policy</a> and <a href="/standards">Store Standards</a>.</p>
+  <footer>
+    © <span class="js-year">2026</span> Everyday Black Friday. Black Friday prices, all year round. As an Amazon Associate we earn from qualifying purchases.
+  </footer>
+</div>
+<link rel="stylesheet" href="css/showroom-pages.css?v=20261129b">
+<script src="js/shared.js?v=20261129b"></script>
+<!-- Consent gate. Loads Google Analytics only if the visitor allows it. -->
+<script defer src="/js/cookie-consent.js"></script>
+</body>
+</html>
