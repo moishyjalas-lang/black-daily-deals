@@ -104,6 +104,7 @@ jobs:
           # catalogue, so it has to run after the catalogue is rebuilt
           # and before the sitemap is written.
           python3 scripts/build-black-friday.py
+          python3 scripts/build-about.py
           # The sitemap is built last, from what is actually on disk, so it can
           # exclude the ended pages (which carry noindex) and give every URL an
           # honest lastmod.
@@ -121,7 +122,7 @@ jobs:
           git add deal sitemap.xml feeds api || true
           git add sitemap-main.xml sitemap-guides.xml sitemap-deals.xml || true
           git add black-friday || true
-          git add deals categories.html || true
+          git add deals categories.html about || true
           git add sitemap-hubs.xml || true
           git add data/sitemap-state.json data/indexnow-state.json || true
           git add data/approved-not-selling.json || true

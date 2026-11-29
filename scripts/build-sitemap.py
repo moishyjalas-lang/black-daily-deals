@@ -145,6 +145,12 @@ def collect() -> dict[str, list[tuple[str, str]]]:
     for f in sorted((ROOT / "guides").glob("*.html")):
         consider(f, "sitemap-guides.xml")
 
+    # Top-level directories that are ordinary pages rather than hubs.
+    for name in ("about",):
+        f = ROOT / name / "index.html"
+        if f.exists():
+            consider(f, "sitemap-main.xml")
+
     # Seasonal hubs in their own top-level directory (black-friday, and
     # cyber-monday/prime-day when they come).
     for f in sorted(ROOT.glob("*/index.html")):
@@ -153,7 +159,7 @@ def collect() -> dict[str, list[tuple[str, str]]]:
         # would be a decision, not a fix, so it stays out and stays unchanged.
         if f.parent.name in {"deal", "deals", "guides", "data", "js", "css",
                              "assets", "scripts", "claude", "docs", "supabase",
-                             "ended", "showroom"}:
+                             "ended", "showroom", "about"}:
             continue
         consider(f, "sitemap-hubs.xml")
 
