@@ -308,18 +308,9 @@ def main() -> int:
 
     print(f"wrote {len(written)} deal pages into deal/")
 
-    # Sitemap: replace the generated block, leave everything else untouched.
-    sm_path = ROOT / "sitemap.xml"
-    sm = sm_path.read_text(encoding="utf-8")
-    block = BEGIN_SM + "\n" + "\n".join(
-        f"  <url><loc>{SITE}/deal/{u}</loc><changefreq>daily</changefreq>"
-        f"<priority>0.6</priority></url>" for u in written) + "\n  " + END_SM
-    if BEGIN_SM in sm:
-        sm = re.sub(re.escape(BEGIN_SM) + r".*?" + re.escape(END_SM), block, sm, flags=re.S)
-    else:
-        sm = sm.replace("</urlset>", block + "\n</urlset>")
-    sm_path.write_text(sm, encoding="utf-8")
-    print(f"sitemap: {len(written)} deal URLs listed")
+    # The sitemap is no longer written here. scripts/build-sitemap.py owns it,
+    # scans what is actually on disk, excludes noindex pages and carries an
+    # honest <lastmod>. Run it after this script.
     return 0
 
 

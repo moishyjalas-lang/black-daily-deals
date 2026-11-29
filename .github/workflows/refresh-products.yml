@@ -89,6 +89,10 @@ jobs:
           # ever pointed at it.
           python3 scripts/build-ended-pages.py
           python3 scripts/build-feeds.py
+          # The sitemap is built last, from what is actually on disk, so it can
+          # exclude the ended pages (which carry noindex) and give every URL an
+          # honest lastmod.
+          python3 scripts/build-sitemap.py
 
       - name: Commit if anything changed
         id: publish
@@ -99,6 +103,8 @@ jobs:
           git add data/feed-stamps.json || true
           git add data/build-info.json || true
           git add deal sitemap.xml feeds api || true
+          git add sitemap-main.xml sitemap-guides.xml sitemap-deals.xml || true
+          git add data/sitemap-state.json data/indexnow-state.json || true
           git add data/approved-not-selling.json || true
           if git diff --cached --quiet; then
             echo "Prices unchanged - nothing to publish."
@@ -150,4 +156,29 @@ jobs:
           if [ "$code" != "200" ]; then
             echo "::warning::The price-alert sweep did not return 200."
             exit 1
+          fi
+
+      - name: Tell Bing and friends what changed
+        # Runs AFTER the push on purpose: there is no point asking anyone to
+        # crawl a page that is not live yet. It is also why this step commits
+        # its own state file -- the commit step above has already run, so if the
+        # ping's state were left uncommitted the next run would resubmit the
+        # same URLs, which is exactly what Bing asks publishers not to do.
+        if: always()
+        run: |
+          sleep 60
+          if python3 scripts/indexnow-ping.py; then
+            if ! git diff --quiet -- data/indexnow-state.json 2>/dev/null; then
+              git config user.name  "EBF IndexNow"
+              git config user.email "noreply@blackfridaydealseveryday.com"
+              git add data/indexnow-state.json
+              git commit -m "IndexNow: record what was submitted"
+              for attempt in 1 2 3; do
+                git push && break
+                git pull --rebase --autostash origin main || exit 0
+              done
+            fi
+          else
+            echo "IndexNow ping failed - not fatal. The sitemap still carries"
+            echo "the change, and the state was not saved, so the next run retries."
           fi

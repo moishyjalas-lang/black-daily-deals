@@ -242,20 +242,46 @@ def check_affiliate_rel() -> None:
     blobs = [("js/shared.js", src)] + [
         (str(f.relative_to(ROOT)), f.read_text(errors="ignore")) for f in html_files
     ]
-    anchor = re.compile(r'<a\b[^>]*rel="([^"]*)"[^>]*>', re.I)
-    missing_nofollow, has_noreferrer = [], []
+    # An opening <a> tag can span several lines (shared.js builds them from
+    # concatenated strings), so match across newlines.
+    anchor = re.compile(r"<a\b[^>]*?>", re.I | re.S)
+
+    # Identify an affiliate link by where it POINTS, not by what it claims.
+    # The old check read the rel attribute and skipped any anchor that did not
+    # already say "sponsored" -- so a link missing the attribute entirely was
+    # invisible to it. That is exactly the bug it existed to catch, and one
+    # slipped through on index.html for weeks because of it.
+    AFFILIATE_HREF = re.compile(
+        r"affiliate_url"                      # the template variable
+        r"|dpbolvw\.net|tkqlhce\.com"         # CJ click domains
+        r"|anrdoezrs\.net|jdoqocy\.com|kqzyfj\.com"
+        r"|linksynergy\.com"                  # Rakuten
+        r"|amzn\.to|tag=[a-z0-9]+-20"         # Amazon
+        r"|ebay\.us|rover\.ebay\.com",        # eBay Partner Network
+        re.I,
+    )
+
+    missing_nofollow, has_noreferrer, unqualified = [], [], []
     total = 0
     for name, blob in blobs:
-        for rels in anchor.findall(blob):
-            r = rels.lower()
-            if "sponsored" not in r:
+        for tag in anchor.findall(blob):
+            if not AFFILIATE_HREF.search(tag):
                 continue
             total += 1
+            m = re.search(r'rel="([^"]*)"', tag, re.I)
+            rels = m.group(1) if m else ""
+            r = rels.lower()
+            snippet = " ".join(tag.split())[:90]
+            if "sponsored" not in r:
+                unqualified.append(f'{name}: {snippet}')
+                continue
             if "nofollow" not in r:
                 missing_nofollow.append(f'{name}: rel="{rels}"')
             if "noreferrer" in r:
                 has_noreferrer.append(f'{name}: rel="{rels}"')
-    print(f"        {total} sponsored anchors found")
+    print(f"        {total} affiliate anchors found (matched by href, not by rel)")
+    check("every affiliate link has rel=sponsored", not unqualified,
+          "; ".join(unqualified[:4]) + "  (Google asks affiliates to qualify these)")
     check("every sponsored link also has nofollow", not missing_nofollow,
           "; ".join(missing_nofollow[:4]))
     check("no sponsored link has noreferrer", not has_noreferrer,

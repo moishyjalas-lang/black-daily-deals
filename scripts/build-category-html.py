@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Write the department cards into categories.html as real HTML, and list those
-departments in sitemap.xml.
+departments on the categories page.
 
 Why this exists: categories.html built every card in JavaScript, so the raw
 response contained none of the department names. Googlebot does run JavaScript,
@@ -30,7 +30,6 @@ ROOT = Path(__file__).resolve().parent.parent
 CATALOG = ROOT / "js" / "catalog.js"
 DEPTS = ROOT / "data" / "departments.json"
 PAGE = ROOT / "categories.html"
-SITEMAP = ROOT / "sitemap.xml"
 SITE = "https://blackfridaydealseveryday.com"
 
 BEGIN = "<!-- BEGIN generated department cards - scripts/build-category-html.py -->"
@@ -130,22 +129,13 @@ def main() -> int:
 
     io.open(PAGE, "w", encoding="utf-8", newline="").write(page)
 
-    # Sitemap: the stocked departments, alongside the pages already listed.
-    sm = SITEMAP.read_text(encoding="utf-8")
-    sm = re.sub(r"\n?\s*<!-- departments -->.*?<!-- /departments -->", "", sm, flags=re.S)
-    entries = ["  <!-- departments -->"]
-    for c in cats:
-        entries.append("  <url>")
-        entries.append(f"    <loc>{SITE}/search?cat={c['slug']}</loc>")
-        entries.append("    <changefreq>daily</changefreq>")
-        entries.append("    <priority>0.8</priority>")
-        entries.append("  </url>")
-    entries.append("  <!-- /departments -->")
-    sm = sm.replace("</urlset>", "\n".join(entries) + "\n</urlset>")
-    SITEMAP.write_text(sm, encoding="utf-8")
+    # The sitemap is no longer written here. scripts/build-sitemap.py owns it.
+    # The /search?cat=... URLs this used to submit all declare
+    # canonical -> /search, so submitting them asked Google to crawl pages
+    # that then told it to index something else. Real category hubs with
+    # their own URLs are the fix; listing the query strings was not.
 
     print(f"wrote {len(cats)} department cards: " + ", ".join(c["slug"] for c in cats))
-    print(f"sitemap now lists {sm.count('<loc>')} URLs")
     return 0
 
 

@@ -1,0 +1,233 @@
+#!/usr/bin/env python3
+"""Build the sitemap index and its children. Single owner of the sitemap.
+
+WHY THIS REPLACES WHAT WAS HERE
+-------------------------------
+The sitemap used to be patched in place by two different build scripts, each
+regex-replacing its own marked block inside one flat sitemap.xml. That worked,
+but it had four problems:
+
+  1. NO <lastmod>. Google uses lastmod when it is consistently accurate, and
+     ignores <changefreq> and <priority> entirely -- which were the only two
+     hints the old sitemap carried. So the file was all decoration and no
+     signal.
+  2. ONE FLAT FILE. With ~1,500 URLs of three very different kinds in one
+     sitemap, Search Console reports a single indexed-vs-submitted ratio. That
+     number cannot answer the only question that matters for this site: are the
+     editorial pages getting indexed while the feed-built deal pages are not?
+     Split by type and the report answers it directly.
+  3. NOINDEX PAGES COULD BE LISTED. Nothing checked. Asking Google to crawl a
+     page that then says "do not index me" is a contradictory signal and wastes
+     the crawl.
+  4. TWO WRITERS, NO OWNER. Either script could clobber the other's work if the
+     markers drifted.
+
+This script scans what is actually on disk, reads each page's own robots meta,
+and writes the whole set. It is the only thing that writes a sitemap.
+
+HONEST lastmod
+--------------
+A lastmod that moves on every build is worse than none: Google learns to
+distrust it. So this fingerprints each page with the volatile parts stripped
+(asset version strings, build stamps, generated timestamps) and keeps the
+PREVIOUS date whenever the fingerprint is unchanged. The date moves only when
+the page's real content moves. State lives in data/sitemap-state.json.
+
+Run it last, after the page builders.
+
+USAGE
+    python3 scripts/build-sitemap.py
+    python3 scripts/build-sitemap.py --check   # report, write nothing
+"""
+from __future__ import annotations
+
+import hashlib
+import io
+import json
+import pathlib
+import re
+import sys
+from datetime import date
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+SITE = "https://blackfridaydealseveryday.com"
+STATE = ROOT / "data" / "sitemap-state.json"
+
+# A sitemap may hold 50,000 URLs; we are far under, so one child per type.
+CHILDREN = {
+    "sitemap-main.xml": "the pages a person would call the site",
+    "sitemap-guides.xml": "original editorial: the pages we want judged",
+    "sitemap-deals.xml": "live deal pages built from merchant feeds",
+}
+
+# Pages that exist but should never be in a sitemap, whatever their robots tag:
+# internal tools, and endpoints that are not content.
+NEVER = {
+    "hq.html", "profile.html", "alerts.html", "404.html",
+}
+
+# Volatile strings. If these are the only difference between two builds, the
+# page has not really changed and its lastmod must not move.
+VOLATILE = [
+    re.compile(r"\?v=[0-9a-z]+", re.I),                  # asset cache-busting
+    re.compile(r"\d{4}-\d{2}-\d{2}T[\d:.]+Z?"),          # ISO timestamps
+    re.compile(r"\d{4}-\d{2}-\d{2}"),                    # plain dates
+    re.compile(r"Updated[^<\n]{0,40}", re.I),            # "Updated 27 November"
+    re.compile(r"<!--.*?-->", re.S),                     # build comments
+]
+
+
+def fingerprint(html: str) -> str:
+    s = html
+    for pat in VOLATILE:
+        s = pat.sub("", s)
+    s = re.sub(r"\s+", " ", s)
+    return hashlib.sha256(s.encode("utf-8", "ignore")).hexdigest()[:16]
+
+
+def is_noindex(html: str) -> bool:
+    m = re.search(r'<meta\s+name=["\']robots["\'][^>]*content=["\']([^"\']*)',
+                  html, re.I)
+    return bool(m) and "noindex" in m.group(1).lower()
+
+
+def canonical_of(html: str) -> str | None:
+    m = re.search(r'<link[^>]+rel=["\']canonical["\'][^>]+href=["\']([^"\']+)',
+                  html, re.I)
+    return m.group(1).strip() if m else None
+
+
+def url_for(path: pathlib.Path) -> str:
+    """The clean URL a file is served at. The site strips .html via _redirects."""
+    rel = path.relative_to(ROOT).as_posix()
+    if rel == "index.html":
+        return f"{SITE}/"
+    if rel.endswith("/index.html"):
+        return f"{SITE}/{rel[:-len('/index.html')]}/"
+    if rel.endswith(".html"):
+        return f"{SITE}/{rel[:-5]}"
+    return f"{SITE}/{rel}"
+
+
+def collect() -> dict[str, list[tuple[str, str]]]:
+    """Returns child filename -> list of (url, fingerprint), noindex excluded."""
+    groups: dict[str, list[tuple[str, str]]] = {k: [] for k in CHILDREN}
+    skipped_noindex = 0
+    skipped_canon = 0
+
+    def consider(f: pathlib.Path, bucket: str) -> None:
+        nonlocal skipped_noindex, skipped_canon
+        try:
+            html = io.open(f, encoding="utf-8", errors="ignore").read()
+        except OSError:
+            return
+        if is_noindex(html):
+            skipped_noindex += 1
+            return
+        url = url_for(f)
+        canon = canonical_of(html)
+        # A page whose canonical points elsewhere is asking not to be the
+        # indexed copy. Listing it would contradict its own tag.
+        if canon and canon.rstrip("/") != url.rstrip("/"):
+            skipped_canon += 1
+            return
+        groups[bucket].append((url, fingerprint(html)))
+
+    for f in sorted(ROOT.glob("*.html")):
+        if f.name in NEVER:
+            continue
+        consider(f, "sitemap-main.xml")
+
+    for f in sorted((ROOT / "guides").glob("*.html")):
+        consider(f, "sitemap-guides.xml")
+
+    # Hubs that live in their own directory (black-friday, cyber-monday, ...).
+    for f in sorted(ROOT.glob("*/index.html")):
+        if f.parent.name in {"deal", "guides", "data", "js", "css", "assets",
+                             "scripts", "claude", "docs", "supabase", "ended"}:
+            continue
+        consider(f, "sitemap-main.xml")
+
+    for f in sorted((ROOT / "deal").glob("*.html")):
+        consider(f, "sitemap-deals.xml")
+
+    print(f"  excluded {skipped_noindex} noindex page(s) "
+          f"and {skipped_canon} page(s) whose canonical points elsewhere")
+    return groups
+
+
+def main() -> int:
+    check_only = "--check" in sys.argv
+    print("Scanning pages on disk...")
+    groups = collect()
+
+    try:
+        prev = json.loads(STATE.read_text(encoding="utf-8")).get("pages", {})
+    except (OSError, ValueError):
+        prev = {}
+    today = date.today().isoformat()
+
+    state: dict[str, dict[str, str]] = {}
+    moved = unchanged = 0
+    for urls in groups.values():
+        for url, fp in urls:
+            was = prev.get(url)
+            if was and was.get("fp") == fp:
+                state[url] = was                      # keep the original date
+                unchanged += 1
+            else:
+                state[url] = {"fp": fp, "lastmod": today}
+                moved += 1
+
+    print(f"  {moved} page(s) new or changed, {unchanged} unchanged "
+          f"(their lastmod is left alone, so the signal stays trustworthy)")
+
+    written = []
+    for child, purpose in CHILDREN.items():
+        urls = groups[child]
+        if not urls:
+            continue
+        # "--" is not legal inside an XML comment. A sitemap that fails to
+        # parse is worse than no sitemap, so sanitise rather than trust.
+        safe = purpose.replace("--", "-")
+        lines = ['<?xml version="1.0" encoding="UTF-8"?>',
+                 f"<!-- {safe} -->",
+                 '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+        for url, _ in urls:
+            lines.append(f"  <url><loc>{url}</loc>"
+                         f"<lastmod>{state[url]['lastmod']}</lastmod></url>")
+        lines.append("</urlset>")
+        body = "\n".join(lines) + "\n"
+        if not check_only:
+            (ROOT / child).write_text(body, encoding="utf-8")
+        written.append((child, len(urls)))
+
+    idx = ['<?xml version="1.0" encoding="UTF-8"?>',
+           "<!-- Sitemap index. Split by page type on purpose: Search Console",
+           "     reports indexed-vs-submitted per child, which is the only way",
+           "     to see whether the editorial pages are being indexed while the",
+           "     feed-built deal pages are not. -->",
+           '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for child, _ in written:
+        idx.append(f"  <sitemap><loc>{SITE}/{child}</loc>"
+                   f"<lastmod>{today}</lastmod></sitemap>")
+    idx.append("</sitemapindex>")
+
+    if not check_only:
+        (ROOT / "sitemap.xml").write_text("\n".join(idx) + "\n", encoding="utf-8")
+        STATE.parent.mkdir(parents=True, exist_ok=True)
+        STATE.write_text(json.dumps({"pages": state}, indent=0, sort_keys=True)
+                         + "\n", encoding="utf-8")
+
+    total = sum(n for _, n in written)
+    print()
+    for child, n in written:
+        print(f"  {child:24} {n:5} URLs")
+    print(f"  {'sitemap.xml (index)':24} {len(written):5} children, {total} URLs total")
+    if check_only:
+        print("\n--check: nothing was written.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
