@@ -27,6 +27,23 @@
  *   1. everything from "javascript:" to the end of the minified line
  *   2. new bookmark in Chrome, paste it as the URL, name it "EBF collect"
  *
+ * COLLECTING SEVERAL SEARCHES AT ONCE
+ * One click per search page is slow, and it was the reason the first pass
+ * covered each department with a single broad query -- which is how the
+ * appliances department ended up full of repair parts. From an eBay page
+ * already open, a same-origin fetch can pull another search page and parse it
+ * with DOMParser, so one run can cover a dozen searches without navigating:
+ *
+ *   const html = await (await fetch(searchUrl, {credentials:'include'})).text();
+ *   const doc  = new DOMParser().parseFromString(html, 'text/html');
+ *   // then the same extraction below, against `doc` instead of `document`
+ *
+ * Two things that matter if you do this. Space the fetches out (about a
+ * second) -- this reads search pages a person could open themselves, and it
+ * should look like it. And use narrow, specific queries: "ninja air fryer"
+ * returns air fryers, while "air fryer blender coffee maker microwave"
+ * returns parts and accessories for all of them.
+ *
  * A note on what this is and is not: it reads the page that is already open
  * in front of you, the same listings a person would be looking at. It does
  * not crawl, follow pagination on its own, or run unattended.
