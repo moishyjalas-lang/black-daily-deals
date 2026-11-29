@@ -1,6 +1,15 @@
-# /deals  →  search page (the deals browse/search experience)
-/deals        /search.html    301
-/deals/       /search.html    301
+# /deals  →  the search view.
+#
+# Straight to /search, not to /search.html: the site 308-redirects .html to
+# the extensionless path, so pointing here at the .html made every visit a
+# two-hop chain. One hop is one hop.
+#
+# NOTE: these two rules carry no wildcard, which is load-bearing. The
+# department hubs live at /deals/<department>/ and must NOT be caught by
+# this. Verified live: /deals and /deals/ redirect, /deals/electronics/
+# answers 200.
+/deals        /search    301
+/deals/       /search    301
 
 # ---------------------------------------------------------------------------
 # Internal files are in this repo because the repo IS the website root on
