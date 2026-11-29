@@ -167,7 +167,7 @@ def submit(key: str, urls: list[str]) -> bool:
         return True
     meaning = {
         400: "bad request (malformed URL list)",
-        403: "key not valid for this host -- is the key file live at the root?",
+        403: "key not accepted yet. If the key file was published in the\n              last minute or two this is normal -- IndexNow has to fetch\n              and validate it first. Check it is live at the keyLocation,\n              then run again.",
         422: "a URL did not belong to this host, or the key did not match",
         429: "too many requests -- backing off",
     }.get(code, "unexpected response")
