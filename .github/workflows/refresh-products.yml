@@ -83,6 +83,13 @@ jobs:
           # page can show today's movement on the day it happens. Only
           # writes a point when a price actually changed.
           python3 scripts/track-prices.py
+          # Department hubs BEFORE the deal pages: each deal page's
+          # breadcrumb asks the filesystem whether its department has a
+          # hub yet, so the hubs have to exist first. The categories
+          # page is rebuilt for the same reason -- its cards link to a
+          # hub when there is one.
+          python3 scripts/build-department-hubs.py
+          python3 scripts/build-category-html.py
           # Remember every deal page that exists right now, BEFORE the rebuild
           # wipes deal/. A product that has just dropped out of the feed is
           # only on disk until the next line runs.
@@ -114,6 +121,8 @@ jobs:
           git add deal sitemap.xml feeds api || true
           git add sitemap-main.xml sitemap-guides.xml sitemap-deals.xml || true
           git add black-friday || true
+          git add deals categories.html || true
+          git add sitemap-hubs.xml || true
           git add data/sitemap-state.json data/indexnow-state.json || true
           git add data/approved-not-selling.json || true
           if git diff --cached --quiet; then

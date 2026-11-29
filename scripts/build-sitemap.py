@@ -56,6 +56,10 @@ STATE = ROOT / "data" / "sitemap-state.json"
 # A sitemap may hold 50,000 URLs; we are far under, so one child per type.
 CHILDREN = {
     "sitemap-main.xml": "the pages a person would call the site",
+    "sitemap-hubs.xml": "department and seasonal hubs: original writing plus "
+                        "server-rendered listings. These are the pages the "
+                        "search plan is betting on, so their indexed-count is "
+                        "tracked apart from everything else.",
     "sitemap-guides.xml": "original editorial: the pages we want judged",
     "sitemap-deals.xml": "live deal pages built from merchant feeds",
 }
@@ -141,12 +145,21 @@ def collect() -> dict[str, list[tuple[str, str]]]:
     for f in sorted((ROOT / "guides").glob("*.html")):
         consider(f, "sitemap-guides.xml")
 
-    # Hubs that live in their own directory (black-friday, cyber-monday, ...).
+    # Seasonal hubs in their own top-level directory (black-friday, and
+    # cyber-monday/prime-day when they come).
     for f in sorted(ROOT.glob("*/index.html")):
-        if f.parent.name in {"deal", "guides", "data", "js", "css", "assets",
-                             "scripts", "claude", "docs", "supabase", "ended"}:
+        # "showroom" is deliberate: it is a pitch page with no canonical and
+        # it has never been in the sitemap. Quietly starting to submit it now
+        # would be a decision, not a fix, so it stays out and stays unchanged.
+        if f.parent.name in {"deal", "deals", "guides", "data", "js", "css",
+                             "assets", "scripts", "claude", "docs", "supabase",
+                             "ended", "showroom"}:
             continue
-        consider(f, "sitemap-main.xml")
+        consider(f, "sitemap-hubs.xml")
+
+    # Department hubs, one level deeper: /deals/<department>/
+    for f in sorted(ROOT.glob("deals/*/index.html")):
+        consider(f, "sitemap-hubs.xml")
 
     for f in sorted((ROOT / "deal").glob("*.html")):
         consider(f, "sitemap-deals.xml")

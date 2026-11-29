@@ -64,7 +64,13 @@ def card(cat: dict, max_subs: int = 5) -> str:
     """One department card, matching cardHTML() in categories.html."""
     slug = cat["slug"]
     name = cat["name"]
-    href = f"search.html?cat={slug}"
+    # Point at the department's own hub when it has one: a real URL with its
+    # own title and server-rendered products, rather than a query string that
+    # canonicals away to /search. Subcategory chips below keep the search view,
+    # which is still the right tool for them.
+    hub = ROOT / "deals" / slug / "index.html"
+    href = f"/deals/{slug}/" if hub.exists() else f"search.html?cat={slug}"
+    sub_base = f"search.html?cat={slug}"
     out = ['    <div class="cat-card">']
     if cat.get("img"):
         img = "/" + str(cat["img"]).lstrip("/")
@@ -81,7 +87,7 @@ def card(cat: dict, max_subs: int = 5) -> str:
     out.append('        <div class="chips">')
     out.append(f'          <a class="chip all" href="{href}">Shop all</a>')
     for sub in (cat.get("subs") or [])[:max_subs]:
-        sub_href = esc_attr(f"{href}&sub={sub.replace(' ', '%20').replace('&', '%26')}")
+        sub_href = esc_attr(f"{sub_base}&sub={sub.replace(' ', '%20').replace('&', '%26')}")
         out.append(f'          <a class="chip" href="{sub_href}">{esc(sub)}</a>')
     out.append("        </div>")
     out.append("      </div>")

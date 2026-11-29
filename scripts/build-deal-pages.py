@@ -58,6 +58,20 @@ def money(v) -> str:
         return ""
 
 
+
+def dept_url(cat: str) -> str:
+    """Link a department to its real hub when one exists, otherwise to the
+    search view.
+
+    Checking the filesystem rather than hard-coding a list means this stays
+    correct on its own: a department that grows past the hub builder's minimum
+    starts getting linked the moment its page appears, and one that is removed
+    stops. build-department-hubs.py therefore has to run BEFORE this script.
+    """
+    if cat and (ROOT / "deals" / str(cat) / "index.html").exists():
+        return f"/deals/{cat}/"
+    return f"/search?cat={cat}"
+
 def page(p, cat_name: str, history: dict | None = None) -> str:
     title = p.get("title") or "Deal"
     store = p.get("store") or ""
@@ -116,7 +130,7 @@ def page(p, cat_name: str, history: dict | None = None) -> str:
             {"@type": "ListItem", "position": 1, "name": "Categories",
              "item": f"{SITE}/categories"},
             {"@type": "ListItem", "position": 2, "name": cat_name,
-             "item": f"{SITE}/search?cat={p.get('category','')}"},
+             "item": f"{SITE}{dept_url(p.get('category',''))}"},
             {"@type": "ListItem", "position": 3, "name": title},
         ],
     }
@@ -205,7 +219,7 @@ def page(p, cat_name: str, history: dict | None = None) -> str:
     <a class="home" href="/">← All deals</a>
   </header>
 
-  <p class="crumb"><a href="/categories">Categories</a> › <a href="/search?cat={esc(p.get('category',''))}">{esc(cat_name)}</a></p>
+  <p class="crumb"><a href="/categories">Categories</a> › <a href="{esc(dept_url(p.get('category','')))}">{esc(cat_name)}</a></p>
 
   <div class="deal">
     <div class="shot">
@@ -225,7 +239,7 @@ def page(p, cat_name: str, history: dict | None = None) -> str:
 
   {price_history.render(p.get("id"), history or {})}
 
-  <p class="more">More in <a href="/search?cat={esc(p.get('category',''))}">{esc(cat_name)}</a>, or see <a href="/">today's deals</a>.</p>
+  <p class="more">More in <a href="{esc(dept_url(p.get('category','')))}">{esc(cat_name)}</a>, or see <a href="/">today's deals</a>.</p>
 
   <footer>
     © <span>2026</span> Everyday Black Friday. As an Amazon Associate and affiliate partner, we may earn a commission when you buy through our links — at no extra cost to you.
