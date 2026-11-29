@@ -96,6 +96,25 @@ def page(p, cat_name: str) -> str:
     if not ld["offers"]["price"]:
         ld["offers"].pop("price")
 
+    # BreadcrumbList. The site had no breadcrumb markup anywhere, on any page.
+    # It mirrors the crumb that is actually VISIBLE below, and starts at
+    # Categories for that reason -- Google requires the markup to match the
+    # page, and the visible crumb has no Home step.
+    #
+    # The last item deliberately carries no "item" URL: it is the page the
+    # reader is already on, which is how Google documents it.
+    crumb_ld = {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Categories",
+             "item": f"{SITE}/categories"},
+            {"@type": "ListItem", "position": 2, "name": cat_name,
+             "item": f"{SITE}/search?cat={p.get('category','')}"},
+            {"@type": "ListItem", "position": 3, "name": title},
+        ],
+    }
+
     was_html = f'<span class="price-was">{money(was)}</span>' if was else ""
     save_html = (f'<span class="price-save">Save {money(saving)}</span>'
                  if show_save else "")
@@ -127,6 +146,7 @@ def page(p, cat_name: str) -> str:
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+<script type="application/ld+json">{json.dumps(crumb_ld, ensure_ascii=False)}</script>
 <style>
   :root{{ --bg:#0f0c08; --card:#1a1613; --gold:#d5a047; --gold2:#f4d18b;
          --ivory:#fff7e9; --text:#e3d9cb; --muted:#a89a8a; }}
