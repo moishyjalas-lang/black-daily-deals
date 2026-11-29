@@ -79,6 +79,10 @@ jobs:
       - name: Rebuild the master catalogue, the deal pages and the feeds
         run: |
           python3 scripts/build-catalog.py
+          # Record what the prices did BEFORE the pages are built, so a
+          # page can show today's movement on the day it happens. Only
+          # writes a point when a price actually changed.
+          python3 scripts/track-prices.py
           # Remember every deal page that exists right now, BEFORE the rebuild
           # wipes deal/. A product that has just dropped out of the feed is
           # only on disk until the next line runs.
@@ -105,6 +109,7 @@ jobs:
           git config user.email "noreply@blackfridaydealseveryday.com"
           git add data/products.json data/catalog.json data/departments.json
           git add data/feed-stamps.json || true
+          git add data/price-history.json || true
           git add data/build-info.json || true
           git add deal sitemap.xml feeds api || true
           git add sitemap-main.xml sitemap-guides.xml sitemap-deals.xml || true

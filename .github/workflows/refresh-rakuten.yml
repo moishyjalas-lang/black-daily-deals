@@ -211,6 +211,10 @@ jobs:
         if: steps.changed.outputs.changed == 'yes'
         run: |
           python3 scripts/build-catalog.py
+          # Record what the prices did BEFORE the pages are built, so a
+          # page can show today's movement on the day it happens. Only
+          # writes a point when a price actually changed.
+          python3 scripts/track-prices.py
           python3 scripts/build-departments.py
           python3 scripts/build-deal-pages.py
           python3 scripts/build-feeds.py
@@ -230,6 +234,7 @@ jobs:
           git config user.email "noreply@blackfridaydealseveryday.com"
           git add data/rakuten-products.json data/catalog.json data/departments.json
           git add data/feed-stamps.json || true
+          git add data/price-history.json || true
           git add deal sitemap.xml feeds api || true
           git add sitemap-main.xml sitemap-guides.xml sitemap-deals.xml || true
           git add black-friday || true

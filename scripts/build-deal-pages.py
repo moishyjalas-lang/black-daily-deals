@@ -25,7 +25,13 @@ import html
 import json
 import re
 import shutil
+import sys
 from pathlib import Path
+
+# price_history lives beside this script. Make scripts/ importable so the
+# builder works whether it is run from the repo root or from scripts/.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import price_history  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "deal"
@@ -52,7 +58,7 @@ def money(v) -> str:
         return ""
 
 
-def page(p, cat_name: str) -> str:
+def page(p, cat_name: str, history: dict | None = None) -> str:
     title = p.get("title") or "Deal"
     store = p.get("store") or ""
     img = p.get("image") or ""
@@ -186,6 +192,7 @@ def page(p, cat_name: str) -> str:
             padding:14px 18px;border-radius:12px;}}
   .btn-view:hover{{filter:brightness(1.06);}}
   .note{{font-size:12.5px;color:var(--muted);margin:0;}}
+{price_history.CSS}
   .more{{margin-top:30px;font-size:14.5px;}}
   footer{{margin-top:38px;padding-top:18px;border-top:1px solid rgba(213,160,71,.14);
          font-size:12.5px;color:var(--muted);}}
@@ -215,6 +222,8 @@ def page(p, cat_name: str) -> str:
       <p class="note">Price shown is the one {esc(store)} listed when we last checked. Prices change — the store's page is always the final word.</p>
     </div>
   </div>
+
+  {price_history.render(p.get("id"), history or {})}
 
   <p class="more">More in <a href="/search?cat={esc(p.get('category',''))}">{esc(cat_name)}</a>, or see <a href="/">today's deals</a>.</p>
 
@@ -317,13 +326,26 @@ def main() -> int:
     OUT.mkdir(parents=True)
 
     written = []
+    # Price history, loaded once. Missing or unreadable is not fatal:
+    # the renderer simply stays silent, which is its default anyway.
+    history = {}
+    hp = ROOT / "data" / "price-history.json"
+    if hp.exists():
+        try:
+            history = json.loads(hp.read_text(encoding="utf-8")).get("products", {})
+        except (OSError, ValueError) as e:
+            print(f"  price history unreadable, skipping it: {e}")
+    with_hist = sum(1 for v in history.values() if len(v.get("points", [])) >= 2)
+    print(f"price history: {len(history)} products tracked, "
+          f"{with_hist} with 2+ recorded prices")
+
     for p in products:
         if not p.get("id") or not p.get("affiliate_url"):
             continue
         c = aliases.get(p.get("category"), p.get("category"))
         name = names.get(c, p.get("category") or "")
         path = f"{slug(p.get('title'))}-{p['id']}"
-        (OUT / f"{path}.html").write_text(page(p, name), encoding="utf-8")
+        (OUT / f"{path}.html").write_text(page(p, name, history), encoding="utf-8")
         written.append(path)
 
     print(f"wrote {len(written)} deal pages into deal/")
