@@ -37,7 +37,7 @@ jobs:
         run: pip install --quiet pillow requests
 
       - name: Build today's briefing
-        run: python3 scripts/build-briefing.py --count 5 --sites pinterest,x
+        run: python3 scripts/build-briefing.py --count 5 --sites pinterest,x,instagram,shorts
 
       - name: Refuse to publish an empty or broken briefing
         run: |
