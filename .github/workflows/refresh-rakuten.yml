@@ -171,10 +171,37 @@ jobs:
         if: steps.download.outputs.ready == 'yes'
         run: |
           python3 - <<'CHECK'
-          import json, sys
+          import json, subprocess, sys
           d = json.load(open("data/rakuten-products.json"))
-          if len(d) < 200:
-              sys.exit("Only %d products came back - refusing to overwrite the site." % len(d))
+          new = len(d)
+          # What was on disk before the import overwrote it? git still has it.
+          try:
+              prev = len(json.loads(subprocess.run(
+                  ["git", "show", "HEAD:data/rakuten-products.json"],
+                  capture_output=True, text=True, check=True).stdout))
+          except Exception:
+              prev = 0
+          # A hard floor, for a feed that came back essentially empty.
+          if new < 25:
+              sys.exit("Only %d products came back - refusing to overwrite the site." % new)
+          # Then judge the drop against what we already had, rather than against
+          # a fixed number. The old check was "fewer than 200 products, stop".
+          # That was written when Anker SOLIX, our only Rakuten advertiser with
+          # a feed, carried about 270. Their catalogue has since shrunk to 194,
+          # so the guard began failing every single run and the Rakuten prices
+          # stopped refreshing -- not because anything was broken, but because
+          # a number written down once had gone out of date.
+          #
+          # A proportional guard is also the stricter one: it catches a feed
+          # falling from 1,000 to 250, which "fewer than 200" would wave past.
+          # Truncation is already caught upstream, where the file is rejected
+          # unless Rakuten's own trailer row count matches what we received.
+          if prev and new < prev * 0.65:
+              sys.exit("%d products, down from %d (%d%%) - too big a drop to publish "
+                       "unlooked-at." % (new, prev, round(100.0 * new / prev)))
+          if prev and new < prev * 0.85:
+              print("::warning::%d products, down from %d - the advertiser has "
+                    "dropped %d lines." % (new, prev, prev - new))
           bad = [p for p in d if not (p.get("title") and p.get("image")
                                       and p.get("affiliate_url") and p.get("price"))]
           if bad:
