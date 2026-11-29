@@ -1,10 +1,10 @@
 /* Everyday Black Friday — cookie consent.
  * A REAL consent gate (not a fake banner): it remembers the visitor's choice
  * and only releases non-essential tech when they allow it. Essential always
- * runs. Today the site loads nothing non-essential (analytics is cookie-free),
- * so apply() is a ready hook — when we add a pixel/tracker later, it loads
- * ONLY inside the allowed branch, so "Essential Only" genuinely means nothing
- * extra fires. Self-contained: injects its own styles + markup. Matches the
+ * runs. Google Analytics 4 loads ONLY inside the allowed branch, so "Essential
+ * Only" genuinely means no GA cookie is ever set. Self-contained: injects its
+ * own styles + markup, and uses absolute paths so it also works on /deal/
+ * pages. Matches the
  * brand (gold, Playfair). Edit text/colors here anytime.
  */
 (function () {
@@ -20,10 +20,29 @@
     try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch (e) {}
     apply(prefs);
   }
-  // Release non-essential tech ONLY when allowed. (Nothing today.)
+  // Google Analytics 4. Loaded ONLY from inside the allowed branch below, so
+  // "Essential Only" genuinely means no GA cookie is ever set. Added 29 Nov 2026
+  // because the site had no analytics at all and affiliate networks were judging
+  // us on a placeholder figure of 499 visitors.
+  var GA_ID = 'G-KQWKG4HXZ6';
+  var gaStarted = false;
+  function startAnalytics() {
+    if (gaStarted || window.gtag) { return; }
+    gaStarted = true;
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+    document.head.appendChild(s);
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    window.gtag('config', GA_ID);
+  }
+
+  // Release non-essential tech ONLY when allowed.
   function apply(prefs) {
     if (prefs && prefs.analytics) {
-      // e.g. load an analytics/pixel script here when we ever add one.
+      startAnalytics();
     }
     // Rejected categories are simply never loaded.
   }
@@ -50,9 +69,9 @@
 
   var HTML =
     '<div class="ebf-cc-card">' +
-      '<div class="ebf-cc-logo"><img src="assets/logo-ebf-128.png" alt="Everyday Black Friday" width="128" height="128" loading="eager"></div>' +
+      '<div class="ebf-cc-logo"><img src="/assets/logo-ebf-128.png" alt="Everyday Black Friday" width="128" height="128" loading="eager"></div>' +
       '<h2 class="ebf-cc-h">We value your privacy.</h2>' +
-      '<p class="ebf-cc-p">We use cookies to improve your experience, analyze traffic, and for affiliate partnerships. You can manage choices or read our <a href="privacy.html">Privacy Policy</a>.</p>' +
+      '<p class="ebf-cc-p">We use cookies to improve your experience, analyze traffic, and for affiliate partnerships. You can manage choices or read our <a href="/privacy.html">Privacy Policy</a>.</p>' +
       '<div class="ebf-cc-btns">' +
         '<button id="ebf-cc-essential" type="button">Essential Only</button>' +
         '<button id="ebf-cc-accept" type="button">Accept All</button>' +

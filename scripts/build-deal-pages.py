@@ -255,6 +255,8 @@ def page(p, cat_name: str) -> str:
   }}).catch(function(){{}});
 }})();
 </script>
+<!-- Consent gate. Loads Google Analytics only if the visitor allows it. -->
+<script defer src="/js/cookie-consent.js"></script>
 </body>
 </html>
 """

@@ -156,6 +156,8 @@ PAGE = """<!doctype html>
     commission when you buy through our links — at no extra cost to you.
   </footer>
 </div>
+<!-- Consent gate. Loads Google Analytics only if the visitor allows it. -->
+<script defer src="/js/cookie-consent.js"></script>
 </body>
 </html>
 """
