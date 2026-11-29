@@ -223,7 +223,17 @@ jobs:
           python3 scripts/build-department-hubs.py
           python3 scripts/build-category-html.py
           python3 scripts/build-departments.py
+          # Remember every deal page that exists right now, BEFORE the rebuild
+          # wipes deal/. A product that has just dropped out of the Rakuten
+          # feed is only on disk until the next line runs. This workflow ran
+          # without these two lines for a while, which is how pages Google had
+          # already indexed could turn into 404s overnight.
+          python3 scripts/build-ended-pages.py
           python3 scripts/build-deal-pages.py
+          # Put the ended pages back. A deal that has finished keeps its URL
+          # and says so, instead of 404ing every post and search result that
+          # ever pointed at it.
+          python3 scripts/build-ended-pages.py
           python3 scripts/build-feeds.py
           # The seasonal hub recomputes its own statistics from the
           # catalogue, so it has to run after the catalogue is rebuilt
