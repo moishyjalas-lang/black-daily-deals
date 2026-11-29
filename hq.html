@@ -39,7 +39,10 @@ button{font-family:inherit;cursor:pointer;}
      with the icon squashed to a sliver beside it. A sign-in button that
      looks broken is the first thing anyone sees of this console. */
   white-space:nowrap;cursor:pointer;}
-.gate-btn svg{flex:0 0 auto;}
+/* icon() emits an SVG with only a viewBox and no width or height, so every
+   other place in this file sizes it explicitly. This rule was missing, which
+   is why the icon squashed; sizing it is the actual fix, not flex alone. */
+.gate-btn svg{width:18px;height:18px;flex:0 0 auto;}
 .gate-note{margin-top:18px;font-size:13px;color:#8a8070;}
 
 /* ===== APP SHELL ===== */
