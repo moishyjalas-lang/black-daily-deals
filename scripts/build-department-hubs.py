@@ -366,6 +366,509 @@ centimetres against the actual space before buying.</p>
         guides=[("spotting-a-fake-discount",
                  "How to tell a real discount from a fake one")],
     ),
+    "tools": dict(
+        name="Tools",
+        heading="Tool deals",
+        lead="Cordless tools, hand tools and the one number that decides "
+             "whether a cheap tool was cheap.",
+        body="""
+<h2>You are not buying a tool, you are joining a battery platform</h2>
+<p>A cordless tool&rsquo;s price has almost nothing to do with the tool. A
+&ldquo;bare tool&rdquo; or &ldquo;tool only&rdquo; listing has no battery and
+no charger in the box, and it is usually half the price of the same tool in a
+kit. That is a genuine bargain if you already own batteries from that brand,
+and a trap if you do not, because the battery and charger will cost more than
+the saving.</p>
+<p>So the first question is which platform, not which tool. Once you own two
+Milwaukee M18 batteries, every M18 bare tool is cheap forever. The same is
+true of DeWalt 20V MAX, Makita LXT and Ryobi ONE+. Mixing platforms means
+buying the expensive part twice.</p>
+<h2>&ldquo;For DeWalt&rdquo; is not DeWalt</h2>
+<p>A lot of listings read like a brand name and are not one. &ldquo;Impact
+wrench for DeWalt 20V battery&rdquo; is a third-party tool that accepts a
+DeWalt battery; it carries none of DeWalt&rsquo;s warranty and none of its
+quality control. Those are filtered out of this page on purpose. If a famous
+brand appears at a third of the usual price, read the title again for the
+word <em>for</em>.</p>
+<h2>Brushless is worth paying for, torque figures are not</h2>
+<p>A brushless motor has no carbon brushes to wear out, runs cooler and gets
+noticeably more work out of the same battery. It is one of the few
+specifications where the marketing and the engineering agree.</p>
+<p>Torque is the opposite. Nobody measures it the same way, newton-metres get
+quoted as peak figures nothing sustains, and an unbranded &ldquo;1800Nm&rdquo;
+impact wrench will not out-pull a Milwaukee rated at half that. Compare torque
+between tools of the same brand and ignore it across brands.</p>
+""",
+        guides=[("spotting-a-fake-discount",
+                 "How to tell a real discount from a fake one")],
+    ),
+    "shoes": dict(
+        name="Shoes",
+        heading="Shoe deals",
+        lead="Trainers, boots and the reason the discounted sizes are the "
+             "ones left.",
+        body="""
+<h2>The discount is usually a size, not a sale</h2>
+<p>When a shoe is heavily reduced in one or two sizes only, that is the end of
+a run rather than a promotion. The common sizes sold at full price and what
+remains is the tail. That is not a reason to avoid it &mdash; it is a reason to
+check the size before you get attached to the price.</p>
+<h2>Brands do not share a size</h2>
+<p>Shoe sizing follows the <em>last</em>, the shape the shoe is built around,
+and every maker uses their own. A 10 in one brand is a comfortable 10 and in
+another is tight across the toes. Nike tends to run narrow, New Balance offers
+genuine width fittings, and a brand you have never worn is a guess however
+carefully you read the chart. Where a listing has reviews, the people saying
+&ldquo;order half a size up&rdquo; are the most useful thing on the page.</p>
+<h2>Check the returns before the price</h2>
+<p>With shoes the return policy is part of the purchase, because the odds of
+the first pair fitting are not high. A slightly dearer listing that takes
+returns is cheaper than a bargain you cannot send back.</p>
+<h2>Last season&rsquo;s colour is this season&rsquo;s shoe</h2>
+<p>The deepest discounts on good shoes are almost always a colourway being
+cleared, not an older or lesser model. The sole, the upper and the fit are
+identical. You are being paid to not mind the colour.</p>
+""",
+        guides=[("spotting-a-fake-discount",
+                 "How to tell a real discount from a fake one")],
+    ),
+    "appliances": dict(
+        name="Appliances",
+        heading="Appliance deals",
+        lead="Kitchen and laundry machines, where the sticker price is the "
+             "smallest number involved.",
+        body="""
+<h2>The price on the machine is not the price of the machine</h2>
+<p>For anything large, delivery, installation, taking the old one away and
+sometimes a new hose or vent are all separate, and together they routinely add
+more than the discount. Work out the total before comparing two listings, and
+check whether &ldquo;free delivery&rdquo; means to your kitchen or to the
+kerb.</p>
+<h2>Measure the doorway, not the gap</h2>
+<p>The alcove is the measurement everyone takes and the doorway is the one
+that stops the delivery. Measure the narrowest point on the route in, including
+the turn at the top of the stairs, and compare it with the crated depth rather
+than the machine&rsquo;s own.</p>
+<h2>Running cost outlives the saving</h2>
+<p>A fridge or washing machine runs for ten years or more, and the gap between
+an efficient one and a thirsty one over that time is usually larger than
+anything you saved at the till. The energy label is the only specification on
+the box that keeps costing you money after the purchase.</p>
+<h2>Small appliances: find the consumable first</h2>
+<p>Coffee machines, vacuum cleaners and air purifiers are frequently priced
+attractively because the pods, bags and filters are where the money is. Look up
+what a year of refills costs before deciding the machine is a bargain.</p>
+""",
+        guides=[("what-refurbished-really-means",
+                 "What &ldquo;refurbished&rdquo; actually means")],
+    ),
+    "fashion": dict(
+        name="Fashion",
+        heading="Clothing deals",
+        lead="Jackets, coats and everyday clothing, where the fabric tells "
+             "you more than the label.",
+        body="""
+<h2>Read the fabric before the brand</h2>
+<p>The composition label decides how a garment wears, and it is the one piece
+of information no amount of marketing can soften. Wool holds its shape and
+warms when damp; acrylic pills at the cuffs within a season. A high-street coat
+in a wool blend will usually outlast a designer one in polyester, whatever the
+original prices suggested.</p>
+<h2>Outerwear: the rating matters more than the look</h2>
+<p>A waterproof jacket quotes a figure in millimetres for how much water
+pressure the fabric resists, and a breathability figure for how much moisture
+it lets back out. Anything described as &ldquo;water resistant&rdquo; with no
+number will wet through in sustained rain. For a coat meant for standing about
+in winter, fill power is the equivalent number for down.</p>
+<h2>Sizing is set by the market, not the tape</h2>
+<p>Clothing sized for one country does not transfer. The same nominal size can
+differ by two inches across the chest between a US and a European maker, and
+imported listings are frequently sized to their own market without saying so.
+Where a listing gives actual garment measurements, use those and ignore the
+letter.</p>
+""",
+        guides=[("spotting-a-fake-discount",
+                 "How to tell a real discount from a fake one")],
+    ),
+    "sports": dict(
+        name="Sports",
+        heading="Sports and fitness deals",
+        lead="Home gym kit, bikes and the equipment whose real cost is the "
+             "floor it stands on.",
+        body="""
+<h2>Weight is priced by the pound, so shipping decides the deal</h2>
+<p>Dumbbells, plates and kettlebells are close to a commodity: the iron costs
+what iron costs. The price per pound, delivered, is the only comparison worth
+making, and a listing with free delivery on sixty pounds of steel is often
+cheaper than a lower sticker price that adds freight at checkout.</p>
+<h2>Adjustable sets save space and cost more per pound</h2>
+<p>A single adjustable dumbbell replaces a rack and takes a fraction of the
+room, and you pay for that in both money and mechanism &mdash; more moving
+parts, more to go wrong, and a limit on how roughly it can be dropped. Fixed
+weights are cheaper, tougher and need somewhere to live.</p>
+<h2>Check the frame rating, not the advertised weight</h2>
+<p>Benches, racks and treadmills quote a maximum user weight that is the
+number to read, because it is usually tested with the load centred and still.
+For anything you will press or run on, leave real headroom rather than buying
+to the limit.</p>
+<h2>Bikes arrive in a box</h2>
+<p>Almost every bike shipped to a home needs the bars, pedals, saddle and front
+wheel fitted and the brakes and gears adjusted. Factor in a shop&rsquo;s build
+fee if that is not something you want to learn on your own brakes.</p>
+""",
+        guides=[("spotting-a-fake-discount",
+                 "How to tell a real discount from a fake one")],
+    ),
+    "toys": dict(
+        name="Toys",
+        heading="Toy deals",
+        lead="Games, building sets and figures, where the thing to check is "
+             "whether the box is complete.",
+        body="""
+<h2>Retired sets are not discounted, they are collectable</h2>
+<p>With building sets and collectable figures, a line that has gone out of
+production stops following normal retail logic and starts following supply.
+A set that cost sixty pounds new can ask twice that a year after it is
+retired, and that is not a seller being opportunistic &mdash; it is the market.
+If a current set looks cheap, it is a deal. If a retired one does, read the
+listing twice for the words <em>used</em>, <em>incomplete</em> or
+<em>no box</em>.</p>
+<h2>Complete, boxed, and sealed are three different things</h2>
+<p>&ldquo;Complete&rdquo; means all the pieces are there. &ldquo;Boxed&rdquo;
+means the box came too, in some condition. &ldquo;Sealed&rdquo; means it has
+never been opened, and for anything collectable that is most of the value. A
+listing that says one of the three is not quietly claiming the others.</p>
+<h2>The age on the box is about small parts, not difficulty</h2>
+<p>Age ratings on toys are largely a choking-hazard judgement rather than a
+statement about how hard something is. A set marked 8+ may be well within a
+capable six-year-old&rsquo;s reach; the rating is telling you about the pieces
+on the floor, not the instructions.</p>
+""",
+        guides=[("spotting-a-fake-discount",
+                 "How to tell a real discount from a fake one")],
+    ),
+    "travel": dict(
+        name="Travel",
+        heading="Luggage and travel deals",
+        lead="Cases, backpacks and the measurement that decides whether you "
+             "pay at the gate.",
+        body="""
+<h2>Cabin size is set by the airline, not the case</h2>
+<p>&ldquo;Cabin approved&rdquo; on a suitcase means approved by somebody, and
+the airlines do not agree with each other. The figure to check is the external
+dimension <em>including wheels and handles</em>, because that is what the
+sizer at the gate measures. A case sold as carry-on can be two centimetres too
+deep for a budget airline and fine everywhere else.</p>
+<h2>Weight you carry is weight you cannot pack</h2>
+<p>Hold allowances are total, so every extra pound of empty case is a pound of
+clothes left at home. The gap between a light case and a heavy one of the same
+size is frequently four or five pounds &mdash; a third of a budget airline&rsquo;s
+cabin allowance, spent on the case itself.</p>
+<h2>Hard or soft, and the thing nobody mentions</h2>
+<p>Polycarbonate survives being thrown; aluminium dents and keeps going;
+fabric has outside pockets and squeezes into an overhead bin that a hard shell
+will not. The part that actually fails first on all of them is the wheels, and
+a case with sealed single wheels will usually outlast one with cheap spinners,
+whatever the shell is made of.</p>
+""",
+        guides=[("spotting-a-fake-discount",
+                 "How to tell a real discount from a fake one")],
+    ),
+    "power": dict(
+        name="Power",
+        heading="Portable power deals",
+        lead="Power stations, solar panels and batteries, where the big "
+             "number is the wrong one.",
+        body="""
+<h2>Watt-hours is the tank, watts is the tap</h2>
+<p>A power station is advertised on capacity in watt-hours, and what decides
+whether it is any use to you is the continuous output in watts. A large battery
+with a modest inverter will charge a laptop for days and refuse to start a
+kettle. Find the wattage of the thing you actually want to plug in, check it
+against the <em>continuous</em> rating, and treat the surge figure as a bonus
+rather than a promise.</p>
+<h2>LiFePO4 lasts years longer than the alternative</h2>
+<p>Two chemistries are sold side by side at similar prices. Lithium iron
+phosphate, written LiFePO4 or LFP, typically survives three thousand charge
+cycles or more. Standard lithium-ion manages a few hundred. For something you
+charge weekly that is the difference between a decade and two years, and it is
+often the only meaningful difference between two units.</p>
+<h2>Solar panels are rated in laboratory sunshine</h2>
+<p>A 200W panel produces 200W pointed straight at summer noon with no haze.
+Real output across a real day is commonly half that, so sizing a setup from
+the sticker figure leaves people wondering why it never fills up. Also check
+the connector matches the station: a mismatch means an adapter nobody mentioned.</p>
+""",
+        guides=[("what-refurbished-really-means",
+                 "What &ldquo;refurbished&rdquo; actually means")],
+    ),
+    "office-school": dict(
+        name="Office &amp; school",
+        heading="Office and school deals",
+        lead="Printers, chairs and desks, where the purchase price is the "
+             "beginning of the cost.",
+        body="""
+<h2>Printers are sold at a loss and paid for in ink</h2>
+<p>This is the clearest example in retail of a cheap device with an expensive
+appetite. A printer at a startling price is frequently the one with the
+smallest, dearest cartridges, and a year of ink can cost more than the machine.
+Before buying, find the page yield of the cartridges and the price of a set,
+and work out the cost per page. Tank-based printers cost more up front and
+less per page by a wide margin.</p>
+<h2>A chair is bought for the eighth hour, not the first</h2>
+<p>Every office chair is comfortable for ten minutes. The things that matter
+late in the day are adjustable lumbar support, a seat whose depth can be
+changed, and armrests that move. A chair with a fixed back and fixed arms at a
+third of the price is not a bargain if it is the reason you stop working at
+four.</p>
+<h2>Check the gas lift rating on anything cheap</h2>
+<p>The single most common failure in a budget chair is the gas cylinder, which
+sinks slowly and cannot be adjusted back up. A chair quoting a class 3 or class
+4 cylinder is telling you it was built to last; one that says nothing usually
+is not.</p>
+""",
+        guides=[("spotting-a-fake-discount",
+                 "How to tell a real discount from a fake one")],
+    ),
+    "books": dict(
+        name="Books",
+        heading="Book deals",
+        lead="Hardbacks, cookbooks and the editions where condition is the "
+             "whole price.",
+        body="""
+<h2>The edition decides the price far more than the title</h2>
+<p>A first printing, a book-club edition and a later paperback of the same book
+can differ tenfold in price and be word-for-word identical to read. If you want
+to read it, the cheapest readable copy is the right answer. If you want to own
+it, the number line on the copyright page and the dust jacket matter more than
+anything in the description.</p>
+<h2>&ldquo;Good&rdquo; is a defined grade, not an opinion</h2>
+<p>Used-book grading is more standardised than most people expect. <em>Very
+good</em> means minor wear and no markings. <em>Good</em> means it has
+obviously been read and may have a name inside. <em>Acceptable</em> means it
+holds together. Those words are doing real work, and a seller who uses them
+precisely is usually accurate about the rest.</p>
+<h2>Textbooks: check the ISBN, not the title</h2>
+<p>Textbook editions change the page numbering and the problem sets, so the
+previous edition at a tenth of the price is only a bargain if nobody is
+setting homework from it. The ISBN is the only reliable way to be sure two
+copies are the same book.</p>
+""",
+        guides=[("spotting-a-fake-discount",
+                 "How to tell a real discount from a fake one")],
+    ),
+    "food": dict(
+        name="Food &amp; drink",
+        heading="Food and drink deals",
+        lead="Coffee, tea and pantry items, where the price per ounce is the "
+             "only honest comparison.",
+        body="""
+<h2>Work out the price per ounce, every time</h2>
+<p>Pack sizes in food are chosen to make comparison hard. A larger box is not
+reliably cheaper per unit, and the multipack is sometimes dearer than the
+singles. The arithmetic takes ten seconds and is the only way to know which
+listing is actually cheaper.</p>
+<h2>Check the date before the discount</h2>
+<p>The deepest discounts on food are usually short-dated stock, which is
+perfectly good value if you will get through it and waste if you will not. A
+case of something with eight weeks left is a bargain for a family and a
+mistake for one person. Listings that do not state a date are worth asking
+about.</p>
+<h2>Coffee: roast date beats best-before</h2>
+<p>Coffee does not spoil, it goes flat, and it does most of that in the first
+month after roasting. A bag with a roast date on it is from somebody who cares
+about that; a bag with only a best-before a year out has probably been sitting
+a while. Whole beans keep their flavour far longer than ground.</p>
+""",
+        guides=[("spotting-a-fake-discount",
+                 "How to tell a real discount from a fake one")],
+    ),
+    "everyday": dict(
+        name="Everyday",
+        heading="Household and everyday deals",
+        lead="Cleaning, storage and the dull things that are worth buying "
+             "properly once.",
+        body="""
+<h2>Concentrate is cheaper than water</h2>
+<p>Most cleaning products are mainly water, and you are paying to ship it. A
+concentrate that makes five bottles is nearly always better value than five
+bottles, and it is less to store. The comparison to make is cost per made-up
+litre, not cost per container.</p>
+<h2>Buy storage to the shelf, not to the thing</h2>
+<p>Storage boxes are sold on capacity and fail on dimensions. Measure the
+shelf, the cupboard or the space under the bed first, including the lip at the
+front, and work backwards. A box that holds more and does not fit holds
+nothing.</p>
+<h2>The things worth paying up for are the ones you hold</h2>
+<p>For most household goods the cheap version is fine. The exceptions are the
+ones where you feel the difference every time: a decent mop head, a kettle that
+does not drip, scissors that cut. Those get used daily for years, and the gap
+between adequate and good is a few pounds spread across a very long time.</p>
+""",
+        guides=[("spotting-a-fake-discount",
+                 "How to tell a real discount from a fake one")],
+    ),
+    "baby": dict(
+        name="Baby",
+        heading="Baby and nursery deals",
+        lead="Strollers, car seats and monitors, with the one category where "
+             "a bargain is the wrong goal.",
+        body="""
+<h2>Car seats are the exception to everything else on this site</h2>
+<p>Buy a car seat new, from a seller you can identify, and check the expiry
+date moulded into the shell. A seat that has been in a collision can look
+perfect and no longer work, and there is no way to tell by looking. Seats also
+expire &mdash; the plastic degrades &mdash; which is why the date is stamped on
+them. This is the one thing where we would rather you ignored a discount.</p>
+<h2>Strollers: measure the boot, folded</h2>
+<p>The folded dimensions are the specification that decides whether a stroller
+works for your life, and they are the one buried furthest down the listing.
+Measure the car boot, and if you use public transport, think about the weight
+you will be lifting one-handed with a baby in the other arm.</p>
+<h2>Monitors: the picture is not the point</h2>
+<p>What goes wrong with baby monitors is range and interference, not
+resolution. A unit on its own dedicated frequency is more reliable through
+walls than one sharing household wi-fi, and for anything that connects to an
+app, check what happens when the internet drops &mdash; some keep working
+locally and some simply stop.</p>
+""",
+        guides=[("spotting-a-fake-discount",
+                 "How to tell a real discount from a fake one")],
+    ),
+    "jewelry-watches": dict(
+        name="Jewellery &amp; watches",
+        heading="Jewellery and watch deals",
+        lead="Watches and jewellery, where the hallmark and the movement "
+             "are the specification.",
+        body="""
+<h2>Movement first: quartz, automatic or solar</h2>
+<p>A quartz watch keeps better time than almost any mechanical one, costs less
+and needs a battery every few years. An automatic winds itself from your wrist,
+will drift several seconds a day, and can be serviced forever. Solar-charged
+quartz splits the difference and needs nothing. None is better than the others
+&mdash; but they are different purchases, and the price gap between a quartz
+and an automatic of the same brand is mostly this and not quality.</p>
+<h2>Gold is described by law, so read the words exactly</h2>
+<p>&ldquo;14k gold&rdquo; is solid gold alloy. &ldquo;Gold filled&rdquo; is a
+thick bonded layer that lasts years. &ldquo;Gold plated&rdquo; is microns thick
+and wears through. &ldquo;Gold tone&rdquo; contains no gold at all. Those terms
+are regulated and sellers use them carefully; the difference between the first
+and the last is a factor of fifty in value.</p>
+<h2>Water resistance is not a depth rating</h2>
+<p>&ldquo;30m water resistant&rdquo; does not mean you can swim thirty metres
+down &mdash; it is a static pressure test, and that rating means splashes only.
+50m survives a shower, 100m is fine for swimming, and 200m is where diving
+starts. The number is far more conservative than it sounds.</p>
+""",
+        guides=[("spotting-a-fake-discount",
+                 "How to tell a real discount from a fake one")],
+    ),
+    "mattresses": dict(
+        name="Mattresses &amp; bedding",
+        heading="Mattress and bedding deals",
+        lead="Mattresses, pillows and sheets, where the trial period is "
+             "worth more than the discount.",
+        body="""
+<h2>The trial period is the specification that matters</h2>
+<p>Nobody can tell whether a mattress suits them in a showroom, and firmness
+ratings are not comparable between makers &mdash; one company&rsquo;s medium is
+another&rsquo;s firm. A mattress with a hundred-night trial and free returns is
+worth more than a firmer discount with no way out, because the only real test
+takes a fortnight of sleeping on it.</p>
+<h2>Density tells you how long foam lasts</h2>
+<p>Memory foam is sold on thickness and ages according to density, measured in
+pounds per cubic foot. Below about three pounds, foam softens and develops a
+dip within a couple of years however thick it started. Density is frequently
+left out of the listing, and its absence is itself informative.</p>
+<h2>Sheets: thread count stopped meaning anything</h2>
+<p>Thread count was a useful measure until manufacturers began counting
+multi-ply threads several times over, which is how 1,000-count sheets made of
+thin yarn exist. Long-staple cotton &mdash; Egyptian, Supima or just
+&ldquo;long staple&rdquo; &mdash; is the thing that makes sheets feel good and
+survive washing. A 300-count long-staple sheet beats an 800-count one made of
+short fibres.</p>
+""",
+        guides=[("spotting-a-fake-discount",
+                 "How to tell a real discount from a fake one")],
+    ),
+    "seasonal": dict(
+        name="Seasonal",
+        heading="Christmas and seasonal deals",
+        lead="Decorations and lights, where the timing of the purchase is "
+             "half the saving.",
+        body="""
+<h2>Seasonal goods have two prices, and neither is in season</h2>
+<p>Decorations are dearest in the fortnight everyone wants them and cheapest in
+the week after. If you can buy a year ahead, that is where the real discount
+lives &mdash; frequently seventy per cent, for storing a box in the loft. The
+pre-season discounts are real but modest.</p>
+<h2>Lights: look for the rating, not the count</h2>
+<p>String lights are advertised on how many bulbs they have. What decides
+whether they survive a winter outdoors is the IP rating: IP44 handles rain,
+IP65 handles being hosed. A set with no rating is an indoor set, whatever the
+picture shows it draped over.</p>
+<h2>Check what connects to what</h2>
+<p>Lights sold as connectable usually connect only to others from the same
+range, and the maximum number of sets you may chain together is a real
+electrical limit rather than a suggestion. Exceeding it is the standard way to
+make a whole run fail halfway through December.</p>
+""",
+        guides=[("spotting-a-fake-discount",
+                 "How to tell a real discount from a fake one")],
+    ),
+    "music": dict(
+        name="Music",
+        heading="Musical instrument and audio deals",
+        lead="Guitars, keyboards and headphones, where what is missing from "
+             "the box is the real cost.",
+        body="""
+<h2>The instrument is rarely the whole purchase</h2>
+<p>An electric guitar needs an amplifier and a cable; a keyboard with
+&ldquo;88 keys&rdquo; frequently arrives without a stand, a sustain pedal or a
+power supply; a microphone needs an interface before a computer will hear it.
+None of this is a trick &mdash; it is how the trade packages things &mdash; but
+it means a cheap instrument can cost half again before it makes a sound.</p>
+<h2>Weighted keys and velocity sensitivity are different things</h2>
+<p>A keyboard that responds to how hard you hit it is velocity sensitive, and
+almost all of them are. One whose keys have real weight and resistance is
+hammer-action or weighted, and that is the expensive part. For anyone learning
+piano properly, weighted keys are the specification worth paying for; for
+everything else they are optional heft.</p>
+<h2>Headphones: open or closed decides where you can use them</h2>
+<p>Closed-back headphones keep sound in, which is what you want on a train or
+when recording. Open-back sound more spacious and leak in both directions, so
+they are for a quiet room alone. Impedance matters too: high-impedance studio
+headphones plugged into a phone will be disappointingly quiet.</p>
+""",
+        guides=[("what-refurbished-really-means",
+                 "What &ldquo;refurbished&rdquo; actually means")],
+    ),
+    "crafts": dict(
+        name="Crafts",
+        heading="Craft and hobby deals",
+        lead="Sewing, yarn and art materials, where the cheap version wastes "
+             "the expensive part.",
+        body="""
+<h2>Materials are cheap next to the hours you put in</h2>
+<p>This is the department where buying down costs the most. A jumper takes
+weeks to knit, and the difference between pleasant yarn and scratchy yarn is a
+few pounds across the whole garment. The same is true of paper, canvas and
+thread: the material is a small fraction of the project, and it decides whether
+the project was worth doing.</p>
+<h2>Yarn: buy the whole quantity in one dye lot</h2>
+<p>Yarn is dyed in batches and the same shade differs visibly between lots.
+Buying enough for the whole piece at once, from one listing, is the only way to
+avoid a stripe halfway up. Work out the yardage you need rather than the number
+of balls, because ball weights vary.</p>
+<h2>Check what the set does not include</h2>
+<p>Craft bundles are frequently priced attractively because the consumable is
+missing &mdash; a cutting machine without blades or mats, a paint set without
+the medium, a sewing machine with one needle. Find the price of the consumables
+before deciding the bundle is good value.</p>
+""",
+        guides=[("spotting-a-fake-discount",
+                 "How to tell a real discount from a fake one")],
+    ),
 }
 
 
