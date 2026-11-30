@@ -63,7 +63,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 CATALOG = ROOT / "data" / "catalog.json"
 OUT = ROOT / "deals"
 SITE = ORIGIN
-ASSET_V = "v=20261130x"
+ASSET_V = "v=20261130y"
 
 # Below this, a "department" is a handful of products and an indexable page
 # for it would be a thin page with a nicer URL. See the note above.
@@ -1016,6 +1016,11 @@ CSS = """
   h1{font-family:'Playfair Display',Georgia,serif;color:var(--gold2);
      font-size:38px;font-weight:700;margin:0 0 8px;line-height:1.18;}
   .updated{color:var(--muted);font-size:14px;margin-bottom:24px;}
+  /* The title block sits on the open showroom, above the first frosted
+     panel, and the sky behind it is the brightest part of the scene.
+     A shadow keeps it legible without putting a slab over the view. */
+  h1,.standfirst,.updated,.crumb{text-shadow:0 2px 10px rgba(8,6,4,.85),
+                                 0 0 26px rgba(8,6,4,.6);}
   .standfirst{font-size:18.5px;color:var(--ivory);margin-bottom:30px;}
   h2{font-family:'Playfair Display',Georgia,serif;color:var(--ivory);
      font-size:24px;font-weight:700;margin:40px 0 12px;}
