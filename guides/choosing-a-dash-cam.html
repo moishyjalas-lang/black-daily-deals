@@ -41,6 +41,7 @@
   footer a{color:var(--muted);}
 </style>
 <link rel="stylesheet" href="../css/stage.css?v=20261124e">
+<link rel="stylesheet" href="../css/subscribe.css?v=20261124e">
 </head>
 <body>
 <div class="wrap">
@@ -146,6 +147,19 @@
   rules, since neither we nor the manufacturer can tell you what applies where
   you drive.</p>
 
+<section class="ebf-sub" aria-labelledby="ebfSubTitle">
+  <div class="ebf-sub__icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+  <div class="ebf-sub__text">
+    <div class="ebf-sub__title" id="ebfSubTitle">The week&rsquo;s best deals, by email</div>
+    <div class="ebf-sub__desc">One email a week, free &mdash; the biggest genuine price drops we have found, with what each one actually used to cost. Everyday Plus members get them daily. Unsubscribe in one click.</div>
+    <div class="ebf-sub__say" role="status" aria-live="polite"></div>
+  </div>
+  <form class="ebf-sub__form" novalidate>
+    <label class="ebf-sub__label" for="ebfSubEmail" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Your email address</label>
+    <input class="ebf-sub__input" id="ebfSubEmail" name="email" type="email" placeholder="Enter your email address" autocomplete="email" required>
+    <button class="ebf-sub__btn" type="submit">Subscribe<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
+  </form>
+</section>
   <footer>
     Everyday Black Friday &middot; <a href="../standards.html">Our standards</a> &middot;
     <a href="../privacy.html">Privacy</a><br>
@@ -153,5 +167,6 @@
     That never changes what we tell you here.
   </footer>
 </div>
+<script src="../js/subscribe.js?v=20261124e" defer></script>
 </body>
 </html>

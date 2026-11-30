@@ -36,6 +36,7 @@ import price_history  # noqa: E402
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from site_config import ORIGIN  # noqa: E402
+import subscribe_block  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "deal"
@@ -169,6 +170,7 @@ def page(p, cat_name: str, history: dict | None = None) -> str:
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+{subscribe_block.head_tags()}
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 <script type="application/ld+json">{json.dumps(crumb_ld, ensure_ascii=False)}</script>
 <style>
@@ -245,6 +247,8 @@ def page(p, cat_name: str, history: dict | None = None) -> str:
 
   <p class="more">More in <a href="{esc(dept_url(p.get('category','')))}">{esc(cat_name)}</a>, or see <a href="/">today's deals</a>.</p>
 
+{subscribe_block.block()}
+
   <footer>
     © <span>2026</span> Everyday Black Friday. As an Amazon Associate and affiliate partner, we may earn a commission when you buy through our links — at no extra cost to you.
   </footer>
@@ -304,6 +308,7 @@ def page(p, cat_name: str, history: dict | None = None) -> str:
 </script>
 <!-- Consent gate. Loads Google Analytics only if the visitor allows it. -->
 <script defer src="/js/cookie-consent.js"></script>
+{subscribe_block.script_tag()}
 </body>
 </html>
 """

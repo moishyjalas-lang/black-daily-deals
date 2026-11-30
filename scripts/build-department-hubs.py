@@ -55,6 +55,7 @@ from datetime import datetime, timezone
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from site_config import ORIGIN  # noqa: E402
+import subscribe_block  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -1185,6 +1186,7 @@ def build(key, meta, items, all_depts, stamp):
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>{CSS}</style>
 <link rel="stylesheet" href="/css/stage.css?{ASSET_V}">
+{subscribe_block.head_tags(ASSET_V)}
 <script type="application/ld+json">{json.dumps(crumb, ensure_ascii=False)}</script>
 <script type="application/ld+json">{json.dumps(itemlist, ensure_ascii=False)}</script>
 </head>
@@ -1222,6 +1224,8 @@ def build(key, meta, items, all_depts, stamp):
 
   <p class="others"><strong>Other departments:</strong> {others}</p>
 
+{subscribe_block.block()}
+
   <footer>
     &copy; {stamp.year} Everyday Black Friday &middot;
     <a href="/standards.html">Our standards</a> &middot;
@@ -1231,6 +1235,7 @@ def build(key, meta, items, all_depts, stamp):
     deals appear here or what the numbers above say.
   </footer>
 </div>
+{subscribe_block.script_tag(ASSET_V)}
 </body>
 </html>
 """

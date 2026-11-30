@@ -19,6 +19,7 @@ from datetime import date
 import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from site_config import ORIGIN  # noqa: E402
+import subscribe_block  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "guides"
@@ -73,6 +74,7 @@ def page(title, description, slug, updated, body, back_label="All guides", back_
   footer a{{color:var(--muted);}}
 </style>
 <link rel="stylesheet" href="../css/stage.css?{ASSET_V}">
+{subscribe_block.head_tags(ASSET_V, prefix="../")}
 </head>
 <body>
 <div class="wrap">
@@ -84,6 +86,7 @@ def page(title, description, slug, updated, body, back_label="All guides", back_
   <h1>{title}</h1>
   <div class="updated">Updated {updated}</div>
 {body}
+{subscribe_block.block()}
   <footer>
     Everyday Black Friday &middot; <a href="../standards.html">Our standards</a> &middot;
     <a href="../privacy.html">Privacy</a><br>
@@ -91,6 +94,7 @@ def page(title, description, slug, updated, body, back_label="All guides", back_
     That never changes what we tell you here.
   </footer>
 </div>
+{subscribe_block.script_tag(ASSET_V, prefix="../")}
 </body>
 </html>
 """
