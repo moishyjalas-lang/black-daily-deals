@@ -908,15 +908,23 @@ Object.assign(window.EBF, {
             'transition:width .42s cubic-bezier(.22,1,.36,1);cursor:text;}',
           '.nav-search.ebf-cs.ebf-open .ebf-cs-shell{',
             'box-shadow:0 0 0 3px rgba(216,169,79,.18),0 6px 18px rgba(0,0,0,.45);}',
+          /* Two different magnifiers across the site: the homepage wraps it in
+             <span class="search-icon">, while search.html drops a bare <svg>
+             in at position:absolute;left:14px. Only the first was handled, so
+             on the results page the icon was painted straight over the word
+             "Search". Both are laid out as a normal first child now. */
           '.nav-search.ebf-cs .search-icon{position:static;transform:none;',
             'flex:0 0 40px;display:flex;align-items:center;justify-content:center;}',
+          '.nav-search.ebf-cs .ebf-cs-shell > svg{position:static !important;',
+            'left:auto !important;top:auto !important;transform:none !important;',
+            'flex:0 0 36px;margin-left:12px;}',
           /* NOT a shrinking flex child. As a flex item it was squeezed to
              nothing in the collapsed state and re-laid-out on every frame of
              the opening, so the letters crushed into each other. Its width is
              set once, to the final width, before the shell opens -- the text
              is laid out a single time and the shell simply reveals it. */
           '.nav-search.ebf-cs input{flex:0 0 auto;min-width:0;width:0;',
-            'background:transparent;border:0;box-shadow:none;padding:0 14px 0 0;',
+            'background:transparent;border:0;box-shadow:none;padding:0 14px 0 4px;',
             'height:38px;opacity:0;pointer-events:none;',
             'transition:opacity .2s ease .16s;}',
           '.nav-search.ebf-cs.ebf-open input{opacity:1;pointer-events:auto;}',
