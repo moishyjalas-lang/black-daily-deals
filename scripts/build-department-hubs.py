@@ -1181,6 +1181,9 @@ def build(key, meta, items, all_depts, stamp):
 <meta property="og:title" content="{esc(meta['heading'])}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{SITE}/deals/{key}/">
+<meta property="og:site_name" content="Everyday Black Friday">
+<meta property="og:image" content="{SITE}/assets/hero-ebf.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">

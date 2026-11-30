@@ -41,6 +41,13 @@ def page(title, description, slug, updated, body, back_label="All guides", back_
 <title>{title} &mdash; Everyday Black Friday</title>
 <meta name="description" content="{description}">
 <link rel="canonical" href="{ORIGIN}/guides/{slug}">
+<meta property="og:type" content="article">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{description}">
+<meta property="og:url" content="{ORIGIN}/guides/{slug}">
+<meta property="og:site_name" content="Everyday Black Friday">
+<meta property="og:image" content="{ORIGIN}/assets/hero-ebf.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="../assets/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
