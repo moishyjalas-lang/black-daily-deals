@@ -63,7 +63,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 CATALOG = ROOT / "data" / "catalog.json"
 OUT = ROOT / "deals"
 SITE = ORIGIN
-ASSET_V = "v=20261130u"
+ASSET_V = "v=20261130v"
 
 # Below this, a "department" is a handful of products and an indexable page
 # for it would be a thin page with a nicer URL. See the note above.
@@ -371,8 +371,8 @@ centimetres against the actual space before buying.</p>
                  "How to tell a real discount from a fake one")],
     ),
     "business-industrial": dict(
-        name="Business &amp; Industrial",
-        heading="Business &amp; industrial deals",
+        name="Business & Industrial",
+        heading="Business & industrial deals",
         lead="Warehouse, safety and commercial kitchen kit, and the two costs "
              "that are not on the price tag.",
         body="""
@@ -409,8 +409,8 @@ is unrated gear, and the only time you find out is the time it matters.</p>
                  "How to tell a real discount from a fake one")],
     ),
     "collectibles-art": dict(
-        name="Collectibles &amp; Art",
-        heading="Collectibles &amp; art deals",
+        name="Collectibles & Art",
+        heading="Collectibles & art deals",
         lead="Cards, coins, figures and prints &mdash; and why the grade, not "
              "the item, is usually what you are paying for.",
         body="""
@@ -696,7 +696,7 @@ the connector matches the station: a mismatch means an adapter nobody mentioned.
                  "What &ldquo;refurbished&rdquo; actually means")],
     ),
     "office-school": dict(
-        name="Office &amp; school",
+        name="Office & school",
         heading="Office and school deals",
         lead="Printers, chairs and desks, where the purchase price is the "
              "beginning of the cost.",
@@ -751,7 +751,7 @@ copies are the same book.</p>
                  "How to tell a real discount from a fake one")],
     ),
     "food": dict(
-        name="Food &amp; drink",
+        name="Food & drink",
         heading="Food and drink deals",
         lead="Coffee, tea and pantry items, where the price per ounce is the "
              "only honest comparison.",
@@ -829,7 +829,7 @@ locally and some simply stop.</p>
                  "How to tell a real discount from a fake one")],
     ),
     "jewelry-watches": dict(
-        name="Jewellery &amp; watches",
+        name="Jewellery & watches",
         heading="Jewellery and watch deals",
         lead="Watches and jewellery, where the hallmark and the movement "
              "are the specification.",
@@ -857,7 +857,7 @@ starts. The number is far more conservative than it sounds.</p>
                  "How to tell a real discount from a fake one")],
     ),
     "mattresses": dict(
-        name="Mattresses &amp; bedding",
+        name="Mattresses & bedding",
         heading="Mattress and bedding deals",
         lead="Mattresses, pillows and sheets, where the trial period is "
              "worth more than the discount.",
@@ -1057,11 +1057,19 @@ CSS = """
            border-radius:16px;padding:18px 20px;margin:24px 0;}
   .callout strong{color:var(--gold2);}
   .note{font-size:13px;color:var(--muted);}
-  .others{margin:34px 0 0;font-size:15px;}
+  .others{margin:18px 0 0;font-size:14px;padding:16px 20px;
+          background:linear-gradient(140deg,rgba(32,25,18,.58),rgba(22,18,14,.54));
+          backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+          border:1px solid rgba(201,154,78,.18);border-radius:16px;}
   /* The reading block under the products. Small, muted, and set apart with a
      rule, so the page leads with deals and this is there for whoever wants it. */
-  .readmore{margin:40px 0 0;padding-top:22px;
-            border-top:1px solid rgba(213,160,71,.16);}
+  /* Frosted, like the About and Guides pages. Bare prose on the bright
+     part of the showroom floor was close to unreadable. */
+  .readmore{margin:40px 0 0;padding:22px 22px 24px;
+            background:linear-gradient(140deg,rgba(32,25,18,.62),rgba(22,18,14,.58));
+            backdrop-filter:blur(16px) saturate(1.05);
+            -webkit-backdrop-filter:blur(16px) saturate(1.05);
+            border:1px solid rgba(201,154,78,.22);border-radius:18px;}
   .readmore p,.readmore li{font-size:14px;color:var(--muted);}
   .readmore h2{font-size:17px;margin:22px 0 7px;color:var(--gold2);}
   .readmore h3{font-size:15px;margin:16px 0 5px;}
@@ -1230,7 +1238,7 @@ def build(key, meta, items, all_depts, stamp):
 
   <p class="crumb"><a href="/">Home</a> &rsaquo; <a href="/categories">Departments</a> &rsaquo; {esc(meta['name'])}</p>
 
-  <h1>{meta['heading']}</h1>
+  <h1>{esc(meta['heading'])}</h1>
   <div class="updated">Prices checked {checked}</div>
   <p class="standfirst">{meta['lead']}</p>
 
