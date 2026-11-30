@@ -925,6 +925,11 @@ Object.assign(window.EBF, {
              right edge, which is the crowding MJ reported. Search matters
              more than a follow button on a phone, and the follow bar above
              the footer still carries all four on every page. */
+          /* Open: the crossable icons go invisible, keeping their space, so
+             the box never sits on top of anything readable. */
+          '.nav-right.ebf-cs-stepaside .ebf-nav-x{visibility:hidden;}',
+          '.nav-search.ebf-cs .ebf-cs-shell{transition:width .28s cubic-bezier(.4,0,.2,1),',
+            'left .28s cubic-bezier(.4,0,.2,1);}',
           '@media(max-width:700px){',
             '.nav-search.ebf-cs{display:block !important;}',
             '.nav-right .ebf-nav-x{display:none !important;}',
@@ -947,49 +952,85 @@ Object.assign(window.EBF, {
          first: the end of the nav bar, or the window. So it covers the icons
          and stops, at any screen width, phone included -- no media query to
          get wrong and no fixed width to overflow. */
-      const roomToTheRight = () => {
-        const shellLeft = shell.getBoundingClientRect().left;
-        const bar = wrap.closest('nav') || wrap.parentNode;
-        const barRight = bar.getBoundingClientRect().right;
-        /* clientWidth first: window.innerWidth reads 0 in some embedded and
-           background contexts, and a 0 there used to mean "no room", which
-           made the box refuse to open at all. A search box that will not open
-           is worse than one that opens a little wide, so an unusable
-           measurement falls back rather than blocking. */
-        const vw = document.documentElement.clientWidth || window.innerWidth || 0;
-        const limits = [];
-        if (barRight > shellLeft) limits.push(barRight);
-        if (vw > shellLeft) limits.push(vw - 8);
-        if (!limits.length) return 320;          /* nothing measurable: sane default */
-        return Math.max(0, Math.min.apply(null, limits) - shellLeft - 4);
+      /* Where can it grow without landing on anything?
+         MJ's screenshot had the open box sitting on top of "Get Alerts": I
+         was letting it run to the end of the nav bar. Measured on the live
+         homepage at 1280, the circle is at 861, the four follow icons run
+         905-1071, and Get Alerts starts at 1081. So the real right-hand
+         boundary is Get Alerts, not the edge of the bar.
+
+         The four icons are the one thing it may cross, and while it is open
+         they are made invisible rather than covered -- their space stays
+         reserved, so nothing shifts and nothing legible is hidden underneath.
+
+         His own idea does the rest: if the room on the right is not enough,
+         it opens leftward as well, from the circle outward both ways. On a
+         390px phone the right side has 87px and the left has over 100, so
+         both sides together are what make it usable there. */
+      const edges = () => {
+        const vw   = document.documentElement.clientWidth || window.innerWidth || 0;
+        const nr   = document.querySelector('.nav-right');
+        const bar  = wrap.closest('nav') || wrap.parentNode;
+        const here = shell.getBoundingClientRect();
+
+        let right = vw > 0 ? vw - 8 : here.right + 320;
+        if (nr) {
+          [...nr.children].forEach(c => {
+            if (c.classList && c.classList.contains('ebf-nav-x')) return;  /* crossable */
+            const b = c.getBoundingClientRect();
+            if (b.width > 0 && b.left >= here.right - 1) right = Math.min(right, b.left - 10);
+          });
+        }
+
+        /* Nothing to the left may be covered either, so the boundary is
+           whatever visible thing ends closest to the circle. */
+        let left = 8;
+        [...bar.querySelectorAll('a,button,img,span')].forEach(el => {
+          if (wrap.contains(el) || (nr && nr.contains(el))) return;
+          const b = el.getBoundingClientRect();
+          if (b.width > 0 && b.right <= here.left + 1) left = Math.max(left, b.right + 10);
+        });
+
+        return { left, right, here };
+      };      const WANT = 380, FLOOR = 170;
+      const place = () => {
+        const { left: leftLimit, right: rightLimit, here } = edges();
+        const wrapLeft = wrap.getBoundingClientRect().left;
+        let start = here.left;
+        const roomRight = rightLimit - start;
+        /* Short on the right? Take the difference out of the left, as far as
+           the left boundary allows -- opening from the circle both ways. */
+        if (roomRight < WANT) start = Math.max(leftLimit, start - (WANT - roomRight));
+        const width = Math.max(Math.min(rightLimit - start, WANT), Math.min(FLOOR, rightLimit - leftLimit));
+        shell.style.left  = Math.round(start - wrapLeft) + 'px';
+        shell.style.width = Math.round(width) + 'px';
       };
       const open = () => {
-        /* Always opens. On a very narrow screen it takes the room it has
-           down to a 170px floor, which is still a usable box, instead of
-           refusing. */
-        const room = roomToTheRight();
-        shell.style.width = Math.max(170, Math.min(380, room)) + 'px';
+        place();
         wrap.classList.add('ebf-open');
+        const nr = document.querySelector('.nav-right');
+        if (nr) nr.classList.add('ebf-cs-stepaside');
         setTimeout(() => { try { input.focus(); } catch (_) {} }, 60);
       };
+
       /* A box with something typed in it stays open: on the results page the
          search is the thing being used, and collapsing it there would hide
          the shopper's own query from them. */
-      const close = () => {
-        if (input.value.trim()) return;
+      const reset = () => {
         wrap.classList.remove('ebf-open');
-        shell.style.width = '';          /* back to the 40px circle in CSS */
+        shell.style.width = '';
+        shell.style.left = '';
+        const nr = document.querySelector('.nav-right');
+        if (nr) nr.classList.remove('ebf-cs-stepaside');
       };
+      const close = () => { if (!input.value.trim()) reset(); };
 
       shell.addEventListener('click', e => {
         if (!wrap.classList.contains('ebf-open')) { e.preventDefault(); open(); }
       });
       input.addEventListener('focus', open);
       input.addEventListener('keydown', e => {
-        if (e.key === 'Escape') {
-          input.value = ''; input.blur();
-          wrap.classList.remove('ebf-open'); shell.style.width = '';
-        }
+        if (e.key === 'Escape') { input.value = ''; input.blur(); reset(); }
       });
       document.addEventListener('click', e => { if (!wrap.contains(e.target)) close(); });
 
@@ -1004,9 +1045,7 @@ Object.assign(window.EBF, {
       };
       const sync = () => {
         if (!hasQuery()) return;
-        const room = roomToTheRight();
-        shell.style.width = Math.max(170, Math.min(380, room)) + 'px';
-        wrap.classList.add('ebf-open');
+        open();
       };
       sync();
       setTimeout(sync, 0);
@@ -1015,8 +1054,7 @@ Object.assign(window.EBF, {
          is measured again rather than keeping a width from the old width. */
       window.addEventListener('resize', () => {
         if (!wrap.classList.contains('ebf-open')) return;
-        const room = roomToTheRight();
-        shell.style.width = Math.max(170, Math.min(380, room)) + 'px';
+        place();
       });
     } catch (_) { /* a nav tweak must never take the page down */ }
   },
