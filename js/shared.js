@@ -1122,6 +1122,19 @@ Object.assign(window.EBF, {
           '.nav-link{padding-left:9px !important;padding-right:9px !important;}',
           '.nav-links{gap:0 !important;}',
         '}',
+        /* Phone. Measured at 390: logo 153 + search 44 + buttons 238 +
+           burger 44 came to 533px of nav in a 390px window, so search,
+           categories and alerts scrolled sideways. The buttons keep their
+           icons and lose their words -- targeted by structure, not by class,
+           because these pages spell the same button three different ways
+           (btn-signin, signin-btn, btn-alerts) and a class list would miss
+           one again, which is exactly what happened at 1080. */
+        '@media(max-width:700px){',
+          '.nav-right a,.nav-right button{font-size:0 !important;gap:0 !important;',
+            'padding-left:11px !important;padding-right:11px !important;}',
+          '.nav-right a svg,.nav-right button svg{width:18px;height:18px;}',
+          '.nav-logo img{height:30px !important;}',
+        '}',
         '@media(max-width:1080px){',
           '.btn-alerts{font-size:0 !important;gap:0 !important;padding:9px 12px !important;}',
           '.btn-alerts svg{width:17px;height:17px;}',
