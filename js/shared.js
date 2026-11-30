@@ -930,7 +930,16 @@ Object.assign(window.EBF, {
           '.nav-right.ebf-cs-stepaside .ebf-nav-x{visibility:hidden;}',
           '.nav-search.ebf-cs .ebf-cs-shell{transition:width .28s cubic-bezier(.4,0,.2,1),',
             'left .28s cubic-bezier(.4,0,.2,1);}',
+          /* Below 700px the bar has no room for it: measured live, the open
+             box came out 54px wide on four of the five pages, which is not a
+             search box, it is a slot. So on a narrow screen it leaves the bar
+             when it opens and takes its own full-width row underneath --
+             covering nothing, because nothing is there. */
           '@media(max-width:700px){',
+            '.nav-search.ebf-cs.ebf-open .ebf-cs-shell{position:fixed;',
+              'left:10px !important;right:10px;top:var(--ebf-cs-top,62px);',
+              'width:auto !important;transform:none;height:44px;z-index:9000;}',
+            '.nav-search.ebf-cs.ebf-open .ebf-cs-shell input{opacity:1;}',
             '.nav-search.ebf-cs{display:block !important;}',
             '.nav-right .ebf-nav-x{display:none !important;}',
           '}'
@@ -993,7 +1002,18 @@ Object.assign(window.EBF, {
 
         return { left, right, here };
       };      const WANT = 380, FLOOR = 170;
+      const NARROW = () => (document.documentElement.clientWidth || window.innerWidth || 0) <= 700;
       const place = () => {
+        if (NARROW()) {
+          /* Full-width row under the bar. Its top is the bar's own bottom, so
+             it follows the real header height instead of a guessed number. */
+          const bar = wrap.closest('nav') || wrap.parentNode;
+          const bottom = Math.round(bar.getBoundingClientRect().bottom + 6);
+          shell.style.setProperty('--ebf-cs-top', bottom + 'px');
+          shell.style.left = '';
+          shell.style.width = '';
+          return;
+        }
         const { left: leftLimit, right: rightLimit, here } = edges();
         const wrapLeft = wrap.getBoundingClientRect().left;
         let start = here.left;
