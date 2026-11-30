@@ -20,6 +20,8 @@ Exit: 0 all passed, 1 something is wrong.
 """
 
 import ast
+import glob
+import os
 import hashlib
 import json
 import pathlib
@@ -452,6 +454,76 @@ def check_local_data_intact() -> None:
           "; ".join(bad[:3]))
 
 
+def check_every_link_tracked() -> None:
+    """Every affiliate link in our data must carry OUR tracking id.
+
+    An untracked link still sells the product -- the shopper is served, the
+    store is paid, and we earn nothing. A link carrying SOMEONE ELSE'S id is
+    worse: we send the traffic and another publisher is paid for it. Neither
+    shows up as an error anywhere, which is why this is checked rather than
+    assumed.
+
+    Written 30 Nov 2026 during the tracking audit. On Rakuten the id in the
+    link is an encoded site id, not the raw SID, so the value below is ours
+    (SID 4782524, site 622360): the feed files are named
+    <advertiser>_4782524_mp.txt.gz and are served only to our own FTP login,
+    so a link inside one is encoded for our account. If a future feed or a
+    hand-made link ever carries a different id, this check fires -- that is
+    the leak it exists to catch.
+
+    No link is ever fetched. Fetching a CJ or Rakuten click URL registers a
+    real click, and a click we did not earn is a false click on our record.
+    """
+    print("\n[7d] Every affiliate link is tracked to us")
+    AMZ  = "everydaybl079-20"
+    CJ   = "101933046"
+    EBAY = "5339254662"
+    RAK  = "AliXMDf02eI"
+    CJ_HOSTS = ("dpbolvw.net", "tkqlhce.com", "anrdoezrs.net",
+                "jdoqocy.com", "kqzyfj.com", "emjcd.com")
+    bad, total = [], 0
+    for f in sorted(glob.glob(str(ROOT / "data" / "*.json"))):
+        try:
+            d = json.load(open(f, encoding="utf-8"))
+        except Exception:
+            continue                      # check_data_files owns parse errors
+        items = d if isinstance(d, list) else (
+            d.get("products") or d.get("items") or d.get("deals") or [])
+        if not isinstance(items, list):
+            continue
+        for it in items:
+            if not isinstance(it, dict):
+                continue
+            u = next((it[k] for k in ("url", "link", "affiliate_url", "buy_url")
+                      if isinstance(it.get(k), str) and it[k].startswith("http")), None)
+            if not u:
+                continue
+            name = os.path.basename(f)
+            title = str(it.get("title") or it.get("name") or "?")[:40]
+            if "amazon." in u:
+                total += 1
+                if ("tag=" + AMZ) not in u:
+                    bad.append(f"{name}: Amazon link without our tag -- {title}")
+            elif any(h in u for h in CJ_HOSTS):
+                total += 1
+                if CJ not in u:
+                    bad.append(f"{name}: CJ link without PID {CJ} -- {title}")
+            elif "ebay." in u:
+                total += 1
+                if ("campid=" + EBAY) not in u:
+                    bad.append(f"{name}: eBay link without campid {EBAY} -- {title}")
+            elif "linksynergy.com" in u:
+                total += 1
+                m = re.search(r"[?&]id=([^&]+)", u)
+                if not m:
+                    bad.append(f"{name}: Rakuten link with no id at all -- {title}")
+                elif m.group(1) != RAK:
+                    bad.append(f"{name}: Rakuten link carries id={m.group(1)}, "
+                               f"not ours -- {title}")
+    check(f"all {total} affiliate links carry our tracking", not bad,
+          "; ".join(bad[:3]))
+
+
 def check_scripts_resolve_helpers() -> None:
     """No script may call a shared helper it never imported.
 
@@ -611,7 +683,7 @@ def main() -> int:
                check_canonicals, check_canonical_host,
                check_affiliate_rel, check_no_secrets,
                check_data_files, check_local_data_intact,
-               check_scripts_resolve_helpers,
+               check_scripts_resolve_helpers, check_every_link_tracked,
                check_db_tags, check_internal_files_blocked,
                check_repo_private):
         try:
