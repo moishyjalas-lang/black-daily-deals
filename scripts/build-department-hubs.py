@@ -1189,6 +1189,10 @@ def build(key, meta, items, all_depts, stamp):
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>{CSS}</style>
 <link rel="stylesheet" href="/css/stage.css?{ASSET_V}">
+<!-- The showroom hallway. It belongs behind these pages exactly as it
+     does behind the rest of the site -- flat black here while every
+     other page has the room behind it is the thing that looks wrong. -->
+<script src="/js/hallway.js?{ASSET_V}" defer></script>
 {subscribe_block.head_tags(ASSET_V)}
 <script type="application/ld+json">{json.dumps(crumb, ensure_ascii=False)}</script>
 <script type="application/ld+json">{json.dumps(itemlist, ensure_ascii=False)}</script>
