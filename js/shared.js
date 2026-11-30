@@ -892,7 +892,12 @@ Object.assign(window.EBF, {
         st.textContent = [
           '.nav-search.ebf-cs{flex:0 0 44px;width:44px;max-width:44px;',
             'min-width:44px;position:relative;margin:0 0 0 auto;}',
-          '.nav-search.ebf-cs .ebf-cs-shell{position:absolute;right:0;top:50%;',
+          /* Anchored LEFT, so opening grows rightward ACROSS the icons.
+             right:0 was the bug: pinned at its right edge it grew the other
+             way, over the logo side, which is what MJ saw on every page. The
+             open width is measured in JS, because a fixed 380px starting this
+             close to the right edge runs off the screen. */
+          '.nav-search.ebf-cs .ebf-cs-shell{position:absolute;left:0;top:50%;',
             'transform:translateY(-50%);height:40px;width:40px;border-radius:999px;',
             'display:flex;align-items:center;overflow:hidden;z-index:70;',
             'border:1px solid transparent;',
@@ -902,7 +907,6 @@ Object.assign(window.EBF, {
             'inset 0 1px rgba(255,255,255,.08);',
             'transition:width .28s cubic-bezier(.4,0,.2,1);cursor:text;}',
           '.nav-search.ebf-cs.ebf-open .ebf-cs-shell{',
-            'width:min(380px,calc(100vw - 150px));',
             'box-shadow:0 0 0 3px rgba(216,169,79,.18),0 6px 18px rgba(0,0,0,.45);}',
           '.nav-search.ebf-cs .search-icon{position:static;transform:none;',
             'flex:0 0 40px;display:flex;align-items:center;justify-content:center;}',
@@ -911,9 +915,7 @@ Object.assign(window.EBF, {
             'height:38px;opacity:0;pointer-events:none;',
             'transition:opacity .18s ease;}',
           '.nav-search.ebf-cs.ebf-open input{opacity:1;pointer-events:auto;}',
-          '@media(max-width:700px){',
-            '.nav-search.ebf-cs.ebf-open .ebf-cs-shell{',
-            'width:min(320px,calc(100vw - 90px));}}'
+          ''
         ].join('');
         document.head.appendChild(st);
       }
@@ -927,21 +929,44 @@ Object.assign(window.EBF, {
       wrap.appendChild(shell);
       wrap.classList.add('ebf-cs');
 
+      /* How far right can it go before it leaves the screen? Measured at the
+         moment of opening, from the circle's own left edge to whichever comes
+         first: the end of the nav bar, or the window. So it covers the icons
+         and stops, at any screen width, phone included -- no media query to
+         get wrong and no fixed width to overflow. */
+      const roomToTheRight = () => {
+        const shellLeft = shell.getBoundingClientRect().left;
+        const bar = wrap.closest('nav') || wrap.parentNode;
+        const barRect = bar.getBoundingClientRect();
+        const limit = Math.min(barRect.right, window.innerWidth - 8);
+        return Math.max(0, limit - shellLeft - 4);
+      };
       const open = () => {
+        const room = roomToTheRight();
+        /* Below the floor there is no usable box, so it stays a button rather
+           than becoming a slot too small to read your own query in. */
+        if (room >= 170) shell.style.width = Math.min(380, room) + 'px';
         wrap.classList.add('ebf-open');
         setTimeout(() => { try { input.focus(); } catch (_) {} }, 60);
       };
       /* A box with something typed in it stays open: on the results page the
          search is the thing being used, and collapsing it there would hide
          the shopper's own query from them. */
-      const close = () => { if (!input.value.trim()) wrap.classList.remove('ebf-open'); };
+      const close = () => {
+        if (input.value.trim()) return;
+        wrap.classList.remove('ebf-open');
+        shell.style.width = '';          /* back to the 40px circle in CSS */
+      };
 
       shell.addEventListener('click', e => {
         if (!wrap.classList.contains('ebf-open')) { e.preventDefault(); open(); }
       });
       input.addEventListener('focus', open);
       input.addEventListener('keydown', e => {
-        if (e.key === 'Escape') { input.value = ''; input.blur(); wrap.classList.remove('ebf-open'); }
+        if (e.key === 'Escape') {
+          input.value = ''; input.blur();
+          wrap.classList.remove('ebf-open'); shell.style.width = '';
+        }
       });
       document.addEventListener('click', e => { if (!wrap.contains(e.target)) close(); });
 
@@ -954,10 +979,22 @@ Object.assign(window.EBF, {
         try { return !!(new URLSearchParams(location.search).get('q') || '').trim(); }
         catch (_) { return false; }
       };
-      const sync = () => { if (hasQuery()) wrap.classList.add('ebf-open'); };
+      const sync = () => {
+        if (!hasQuery()) return;
+        const room = roomToTheRight();
+        if (room >= 170) shell.style.width = Math.min(380, room) + 'px';
+        wrap.classList.add('ebf-open');
+      };
       sync();
       setTimeout(sync, 0);
       window.addEventListener('load', sync);
+      /* Turning a phone sideways changes the room available, so an open box
+         is measured again rather than keeping a width from the old width. */
+      window.addEventListener('resize', () => {
+        if (!wrap.classList.contains('ebf-open')) return;
+        const room = roomToTheRight();
+        shell.style.width = room >= 170 ? Math.min(380, room) + 'px' : '';
+      });
     } catch (_) { /* a nav tweak must never take the page down */ }
   },
 
