@@ -7,12 +7,18 @@
 name: Refresh CJ products
 
 on:
-  schedule:
-    # Asks for every three hours, UTC. GitHub's scheduler is best-effort and
-    # skips runs under load -- at every six hours this was actually running
-    # about twice a day, leaving prices up to thirteen hours stale. Asking
-    # more often does not guarantee more runs, but it raises the floor.
-    - cron: "17 */3 * * *"
+  # GitHub's own schedule is gone from here on purpose. Supabase Cron fires
+  # this workflow through the GitHub API instead (ops.fire_workflow, job
+  # "ebf-refresh-products"), which is reliable rather than best-effort and leaves a row in
+  # ops.workflow_dispatch_log saying what happened.
+  #
+  # Both schedules ran side by side for a day to prove the new one. Keeping
+  # them both would mean two runs of the same job, two git pushes racing each
+  # other, and the rebase conflicts that come with that.
+  #
+  # To put the old schedule back, add:
+  #     schedule:
+  #       - cron: "17 */3 * * *"
   workflow_dispatch:        # so it can also be run by hand from the Actions tab
 
 permissions:

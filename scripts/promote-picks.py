@@ -242,8 +242,20 @@ def accessory_of(title: str, cat: str) -> bool:
         return False
     head = head_of(title)
     t = terms.search(head)
-    a = ACCESSORY.search(head)
-    return bool(t and a and a.start() > t.start())
+    if not t:
+        return False
+    # Any accessory word in the head means the accessory is the product,
+    # whichever side of the department's word it falls on. Word order caught
+    # "Washer Dryer Stand"; it missed "1/4in Jack to 1/8in Mono Adapter Mic
+    # Guitar Headset", which led the music page with a cable.
+    #
+    # The overlap guard is what keeps this honest: an accessory word that sits
+    # INSIDE the department term is part of the product's own name. "Stand
+    # Mixer" is an appliance, not a stand.
+    for a in ACCESSORY.finditer(head):
+        if a.end() <= t.start() or a.start() >= t.end():
+            return True
+    return False
 
 
 def belongs(title: str, cat: str) -> bool:
