@@ -63,7 +63,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 CATALOG = ROOT / "data" / "catalog.json"
 OUT = ROOT / "deals"
 SITE = ORIGIN
-ASSET_V = "v=20261130i"
+ASSET_V = "v=20261130k"
 
 # Below this, a "department" is a handful of products and an indexable page
 # for it would be a thin page with a nicer URL. See the note above.
@@ -1052,6 +1052,19 @@ CSS = """
   .callout strong{color:var(--gold2);}
   .note{font-size:13px;color:var(--muted);}
   .others{margin:34px 0 0;font-size:15px;}
+  /* The reading block under the products. Small, muted, and set apart with a
+     rule, so the page leads with deals and this is there for whoever wants it. */
+  .readmore{margin:40px 0 0;padding-top:22px;
+            border-top:1px solid rgba(213,160,71,.16);}
+  .readmore p,.readmore li{font-size:14px;color:var(--muted);}
+  .readmore h2{font-size:17px;margin:22px 0 7px;color:var(--gold2);}
+  .readmore h3{font-size:15px;margin:16px 0 5px;}
+  .readmore strong{color:var(--text);}
+  .readmore .figs{grid-template-columns:repeat(auto-fit,minmax(118px,1fr));
+                  gap:10px;margin:0 0 6px;}
+  .readmore .fig{padding:10px 10px;border-radius:12px;}
+  .readmore .fig b{font-size:19px;}
+  .readmore .fig span{font-size:11.5px;}
   footer{margin-top:50px;padding-top:22px;
          border-top:1px solid rgba(213,160,71,.14);color:var(--muted);
          font-size:13px;}
@@ -1138,10 +1151,6 @@ def build(key, meta, items, all_depts, stamp):
         for k, v in sorted(all_depts.items(), key=lambda x: x[1]["name"])
         if k != key
     )
-    guide_links = "".join(
-        f'<li><a href="/guides/{s}">{t}</a></li>' for s, t in meta["guides"]
-    )
-
     crumb = {
         "@context": "https://schema.org", "@type": "BreadcrumbList",
         "itemListElement": [
@@ -1210,24 +1219,24 @@ def build(key, meta, items, all_depts, stamp):
   <div class="updated">Prices checked {checked}</div>
   <p class="standfirst">{meta['lead']}</p>
 
-  <div class="figs">
-{chr(10).join('    ' + f for f in figs)}
-  </div>
-  <p class="note">Computed from our own catalogue when this page was built.</p>
-
-  {arith}
-
-{meta['body']}
-  <h2>What we are tracking right now</h2>
-  <p>{len(shown)} of {len(items):,}, discounted ones first. Each links to its
-  own page, where the live price and whatever history we have recorded sit.</p>
-
   <div class="grid">
 {chr(10).join(cards)}
   </div>
 
-  <h2>Worth reading first</h2>
-  <ul>{guide_links}</ul>
+  <!-- Everything below is reading, and it sits under the products because
+       that is what a shopper came for. It is set small and quiet on purpose:
+       it used to open the page in full-size white text, which pushed the
+       products off the first screen entirely. -->
+  <div class="readmore">
+    <div class="figs">
+{chr(10).join('      ' + f for f in figs)}
+    </div>
+    <p class="note">Computed from our own catalogue when this page was built.</p>
+
+    {arith}
+
+{meta['body']}
+  </div>
 
   <p class="others"><strong>Other departments:</strong> {others}</p>
 

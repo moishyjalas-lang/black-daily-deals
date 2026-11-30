@@ -38,8 +38,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="js/shared.js?v=20261130i" defer></script>
-<script src="js/catalog.js?v=20261130i" defer></script>
+<script src="js/shared.js?v=20261130k" defer></script>
+<script src="js/catalog.js?v=20261130k" defer></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
 :root{
@@ -75,7 +75,11 @@ body{
 /* ───── NAVBAR ───── */
 nav{
   position:sticky;top:0;z-index:200;
-  background:linear-gradient(180deg,rgba(21,18,15,0.95),rgba(16,16,15,0.95));
+  /* Was 95% opaque, which read as a black band sitting on top of the
+     showroom. Warmer and see-through now, so the room shows behind it
+     and it belongs to the page instead of covering it. The blur below
+     keeps the links readable over a busy photo. */
+  background:linear-gradient(180deg,rgba(32,25,17,0.58),rgba(24,19,14,0.52));
   backdrop-filter:blur(16px);
   -webkit-backdrop-filter:blur(16px);
   border-bottom:1px solid rgba(139,99,47,0.45);
@@ -99,11 +103,11 @@ nav{
 .nav-link{
   padding:8px 14px;border-radius:6px;
   text-decoration:none;font-size:14px;font-weight:500;
-  color:var(--muted);transition:color 0.2s,background 0.2s;
+  color:var(--gold2);transition:color 0.2s,background 0.2s;
   white-space:nowrap;display:flex;align-items:center;gap:5px;
 }
-.nav-link:hover{color:#fff;background:#1a1a1a;}
-.nav-link.active{color:var(--gold);}
+.nav-link:hover{color:#fff;background:rgba(213,160,71,.16);}
+.nav-link.active{color:#fff6e4;background:rgba(213,160,71,.14);}
 .nav-link svg{opacity:0.6;}
 .nav-search{
   flex:1;min-width:0;max-width:480px;
@@ -666,11 +670,11 @@ footer{
   .reveal{opacity:1 !important;transform:none !important;animation:none !important;}
 }
 </style>
-<link rel="stylesheet" href="css/stage.css?v=20261130i">
-<link rel="stylesheet" href="css/showroom-pages.css?v=20261130i">
-<script src="js/hallway.js?v=20261130i" defer></script>
-<script src="js/supabase-config.js?v=20261130i"></script>
-<script src="js/supabase-client.js?v=20261130i"></script>
+<link rel="stylesheet" href="css/stage.css?v=20261130k">
+<link rel="stylesheet" href="css/showroom-pages.css?v=20261130k">
+<script src="js/hallway.js?v=20261130k" defer></script>
+<script src="js/supabase-config.js?v=20261130k"></script>
+<script src="js/supabase-client.js?v=20261130k"></script>
 </head>
 <body>
 
@@ -1429,7 +1433,7 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 });
 </script>
-<script src="js/cookie-consent.js?v=20261130i"></script>
+<script src="js/cookie-consent.js?v=20261130k"></script>
 
 <script>
 /* Hide any deal section that has nothing real to show. Runs after the deal

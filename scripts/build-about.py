@@ -58,7 +58,7 @@ CATALOG = ROOT / "data" / "catalog.json"
 HISTORY = ROOT / "data" / "price-history.json"
 OUT = ROOT / "about"
 SITE = ORIGIN
-ASSET_V = "v=20261130i"
+ASSET_V = "v=20261130k"
 CONTACT = "hello@blackfridaydealseveryday.com"
 
 
@@ -199,6 +199,7 @@ def main() -> int:
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>{CSS}</style>
 <link rel="stylesheet" href="/css/stage.css?{ASSET_V}">
+<script src="/js/hallway.js?{ASSET_V}" defer></script>
 <script type="application/ld+json">{json.dumps(org, ensure_ascii=False)}</script>
 <script type="application/ld+json">{json.dumps(crumb, ensure_ascii=False)}</script>
 </head>

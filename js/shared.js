@@ -905,15 +905,20 @@ Object.assign(window.EBF, {
             'linear-gradient(135deg,#c78b36,#f7d891 50%,#d39a42) border-box;',
             'box-shadow:0 2px 9px rgba(186,118,40,.30),',
             'inset 0 1px rgba(255,255,255,.08);',
-            'transition:width .28s cubic-bezier(.4,0,.2,1);cursor:text;}',
+            'transition:width .42s cubic-bezier(.22,1,.36,1);cursor:text;}',
           '.nav-search.ebf-cs.ebf-open .ebf-cs-shell{',
             'box-shadow:0 0 0 3px rgba(216,169,79,.18),0 6px 18px rgba(0,0,0,.45);}',
           '.nav-search.ebf-cs .search-icon{position:static;transform:none;',
             'flex:0 0 40px;display:flex;align-items:center;justify-content:center;}',
-          '.nav-search.ebf-cs input{flex:1 1 auto;min-width:0;width:100%;',
+          /* NOT a shrinking flex child. As a flex item it was squeezed to
+             nothing in the collapsed state and re-laid-out on every frame of
+             the opening, so the letters crushed into each other. Its width is
+             set once, to the final width, before the shell opens -- the text
+             is laid out a single time and the shell simply reveals it. */
+          '.nav-search.ebf-cs input{flex:0 0 auto;min-width:0;width:0;',
             'background:transparent;border:0;box-shadow:none;padding:0 14px 0 0;',
             'height:38px;opacity:0;pointer-events:none;',
-            'transition:opacity .18s ease;}',
+            'transition:opacity .2s ease .16s;}',
           '.nav-search.ebf-cs.ebf-open input{opacity:1;pointer-events:auto;}',
           /* Three pages -- search, categories, alerts -- hide .nav-search
              entirely below 700px in their own CSS. That was a fair call when
@@ -928,8 +933,8 @@ Object.assign(window.EBF, {
           /* Open: the crossable icons go invisible, keeping their space, so
              the box never sits on top of anything readable. */
           '.nav-right.ebf-cs-stepaside .ebf-nav-x{visibility:hidden;}',
-          '.nav-search.ebf-cs .ebf-cs-shell{transition:width .28s cubic-bezier(.4,0,.2,1),',
-            'left .28s cubic-bezier(.4,0,.2,1);}',
+          '.nav-search.ebf-cs .ebf-cs-shell{transition:width .42s cubic-bezier(.22,1,.36,1),',
+            'left .42s cubic-bezier(.22,1,.36,1),box-shadow .3s ease;}',
           /* Below 700px the bar has no room for it: measured live, the open
              box came out 54px wide on four of the five pages, which is not a
              search box, it is a slot. So on a narrow screen it leaves the bar
@@ -1012,6 +1017,8 @@ Object.assign(window.EBF, {
           shell.style.setProperty('--ebf-cs-top', bottom + 'px');
           shell.style.left = '';
           shell.style.width = '';
+          const vwNow = document.documentElement.clientWidth || window.innerWidth || 360;
+          input.style.width = Math.max(60, vwNow - 20 - 46) + 'px';
           return;
         }
         const { left: leftLimit, right: rightLimit, here } = edges();
@@ -1024,6 +1031,9 @@ Object.assign(window.EBF, {
         const width = Math.max(Math.min(rightLimit - start, WANT), Math.min(FLOOR, rightLimit - leftLimit));
         shell.style.left  = Math.round(start - wrapLeft) + 'px';
         shell.style.width = Math.round(width) + 'px';
+        /* 46px covers the magnifier and the right-hand padding. Set before the
+           box moves, so the text is measured once at its final size. */
+        input.style.width = Math.max(60, Math.round(width) - 46) + 'px';
       };
       const open = () => {
         place();
@@ -1040,6 +1050,7 @@ Object.assign(window.EBF, {
         wrap.classList.remove('ebf-open');
         shell.style.width = '';
         shell.style.left = '';
+        input.style.width = '';
         const nr = document.querySelector('.nav-right');
         if (nr) nr.classList.remove('ebf-cs-stepaside');
       };
