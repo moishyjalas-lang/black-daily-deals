@@ -1466,3 +1466,167 @@ document.addEventListener('DOMContentLoaded',function(){try{document.querySelect
       host.hidden = false;
     });
 })();
+
+/* ============================================================
+   Price notes: "lowest we've recorded", from our own records only
+   ------------------------------------------------------------
+   data/price-history.json has been filling up on every refresh run for a
+   while and nothing on the site ever showed it to a visitor. This is the
+   one feature camelcamelcamel is built on, and DealNews's credibility is
+   the same thing in words ("lowest price we could find").
+
+   Two hard rules, because a wrong price claim is worse than no claim:
+
+   1. Every number here is a price WE recorded ourselves, on a date we
+      recorded it. Nothing is estimated, inferred, or taken from a store's
+      own "was" price. The wording always says "we've recorded" so a
+      shopper knows exactly what the claim covers -- our window, not all
+      of time, and not the whole internet.
+
+   2. Fewer than two separate days of history means we know nothing yet, so
+      we print nothing. Tracking only began recently, so for the first days
+      no card will show a note at all. That is correct, not broken: the
+      notes switch themselves on, product by product, as real history
+      accumulates. Do not "fix" this by loosening the check.
+
+   Painted by a MutationObserver rather than by editing dealCard and the
+   other card builders. Cards get rendered from a dozen places on this site
+   and the last time a change had to be made in every one of them, five of
+   the seven got edited and the price alerts went blind to 340 products.
+   One observer covers every render path, present and future.
+   ============================================================ */
+(function () {
+  var hist = null;          /* id -> {first,last,lo,hi,points} */
+  var loaded = false;
+
+  function fmt(n) { return '$' + Number(n).toFixed(2); }
+
+  function shortDate(iso) {
+    var p = String(iso || '').split('-');
+    if (p.length < 3) return '';
+    var m = ['Jan','Feb','Mar','Apr','May','Jun',
+             'Jul','Aug','Sep','Oct','Nov','Dec'][Number(p[1]) - 1];
+    return m ? m + ' ' + Number(p[2]) : '';
+  }
+
+  /* The note for one product, or '' when we can't say anything true. */
+  function noteFor(id, price) {
+    if (!hist || !id || !(price > 0)) return '';
+    var h = hist[id];
+    if (!h || !Array.isArray(h.points)) return '';
+
+    /* Distinct days, not raw points -- several readings on one day is still
+       one day of knowledge. */
+    var days = {}, i;
+    for (i = 0; i < h.points.length; i++) days[h.points[i][0]] = 1;
+    if (Object.keys(days).length < 2) return '';
+
+    var lo = Array.isArray(h.lo) ? Number(h.lo[0]) : NaN;
+    var loOn = Array.isArray(h.lo) ? h.lo[1] : '';
+
+    /* At or below the lowest we ever logged. Half a cent of slack so a
+       rounding difference doesn't hide a genuine match. */
+    if (isFinite(lo) && price <= lo + 0.005) {
+      var since = shortDate(h.first);
+      return 'Lowest price we\'ve recorded' + (since ? ' since ' + since : '');
+    }
+
+    /* Otherwise: cheaper than the last price we logged before today. */
+    var prev = null;
+    for (i = h.points.length - 1; i >= 0; i--) {
+      if (h.points[i][0] !== h.last) { prev = h.points[i]; break; }
+    }
+    if (prev) {
+      var was = Number(prev[1]);
+      if (isFinite(was) && was - price >= 1) {
+        var on = shortDate(prev[0]);
+        return 'Down ' + fmt(was - price) + ' from the ' + fmt(was) +
+               ' we recorded' + (on ? ' on ' + on : '');
+      }
+    }
+
+    /* Mention the low only when it is genuinely below today's price. */
+    if (isFinite(lo) && lo < price) {
+      var loDay = shortDate(loOn);
+      return 'We\'ve seen it as low as ' + fmt(lo) +
+             (loDay ? ' on ' + loDay : '');
+    }
+    return '';
+  }
+
+  function style() {
+    if (document.getElementById('ebf-price-note-css')) return;
+    var s = document.createElement('style');
+    s.id = 'ebf-price-note-css';
+    s.textContent =
+      '.ebf-price-note{display:block;margin-top:4px;font-size:12px;' +
+      'line-height:1.35;color:#6b6b6b;font-weight:600;}' +
+      '.ebf-price-note.low{color:#1a7f4b;}' +
+      '@media (prefers-color-scheme:dark){.ebf-price-note{color:#9a9a9a;}' +
+      '.ebf-price-note.low{color:#4fc98a;}}';
+    document.head.appendChild(s);
+  }
+
+  /* Price shown on the card, so the note can never contradict it. */
+  function shownPrice(card) {
+    var el = card.querySelector('.price-now, .ebf-tc-now');
+    if (!el) return NaN;
+    var m = String(el.textContent).replace(/,/g, '').match(/([0-9]+(?:\.[0-9]+)?)/);
+    return m ? Number(m[1]) : NaN;
+  }
+
+  function paint(card) {
+    if (!card || card.getAttribute('data-ph-done')) return;
+    card.setAttribute('data-ph-done', '1');
+    var id = card.getAttribute('data-id');
+    var txt = noteFor(id, shownPrice(card));
+    if (!txt) return;
+    var host = card.querySelector('.card-price');
+    if (!host) return;
+    var span = document.createElement('span');
+    span.className = 'ebf-price-note' + (txt.indexOf('Lowest') === 0 ? ' low' : '');
+    span.textContent = txt;
+    host.appendChild(span);
+  }
+
+  function paintAll(root) {
+    if (!loaded) return;
+    var cards = (root || document).querySelectorAll
+      ? (root || document).querySelectorAll('.deal-card[data-id]') : [];
+    for (var i = 0; i < cards.length; i++) paint(cards[i]);
+  }
+
+  function watch() {
+    if (!window.MutationObserver) return;
+    new MutationObserver(function (muts) {
+      for (var i = 0; i < muts.length; i++) {
+        var added = muts[i].addedNodes;
+        for (var j = 0; j < added.length; j++) {
+          var n = added[j];
+          if (n.nodeType !== 1) continue;
+          if (n.classList && n.classList.contains('deal-card')) paint(n);
+          else paintAll(n);
+        }
+      }
+    }).observe(document.documentElement, { childList: true, subtree: true });
+  }
+
+  fetch('data/price-history.json')
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .catch(function () { return null; })
+    .then(function (j) {
+      hist = (j && j.products) || null;
+      loaded = true;
+      if (!hist) return;
+      style();
+      paintAll(document);
+    });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', watch);
+  } else { watch(); }
+
+  /* Exposed so a page can repaint after it swaps a grid wholesale. */
+  window.EBF_PRICE_NOTES = { repaint: function () { paintAll(document); },
+                             noteFor: noteFor };
+})();

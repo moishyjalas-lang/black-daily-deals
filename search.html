@@ -6,6 +6,12 @@
 <meta name="fo-verify" content="a48edb20-cf6b-4f83-9ebb-0020a77ab556" />
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Search results – Everyday Black Friday</title>
+<meta name="robots" content="noindex,follow">
+<!-- noindex because this page renders its results in the browser: a
+     crawler sees about 100 words of empty shell, which Google reported
+     as a Soft 404 on 29 Nov 2026. The 29 department hubs under /deals/
+     are the indexable version of the same thing -- server-rendered,
+     with real buying advice. "follow" keeps every link here crawlable. -->
 <link rel="canonical" href="https://blackfridaydealseveryday.com/search">
 <meta name="description" content="Search thousands of deals across electronics, home, fashion, auto, and more — Black Friday prices and price drops all year round at Everyday Black Friday.">
 <meta name="theme-color" content="#0c0b0a">
@@ -908,15 +914,16 @@ function seoHead(){
   const canon = document.querySelector('link[rel="canonical"]');
   if(canon) canon.href = qs ? base + '?' + qs : base;
 
-  // A free-text search is an endless space of URLs and not a page worth
-  // indexing. A department is. Only ?q= is held back, never the bare page.
-  let robots = document.querySelector('meta[name="robots"]');
-  if(searchQuery){
-    if(!robots){ robots = document.createElement('meta'); robots.name = 'robots'; document.head.appendChild(robots); }
-    robots.content = 'noindex,follow';
-    return;
-  }
-  if(robots) robots.remove();
+  // This page is never indexed, and the static tag in <head> says so. That
+  // tag used to be stripped right here so a ?cat= page could be indexed,
+  // which was the right call when a department had no page of its own.
+  // It has one now: /deals/<slug>/ is server-rendered and carries real
+  // buying advice, while this page renders in the browser and shows a
+  // crawler an empty shell. Google reported that shell as a Soft 404.
+  //
+  // So the tag stays put. The title and description below are still
+  // rewritten, for the person reading the tab rather than for a crawler.
+  if(searchQuery) return;
   if(!cats.length) return;
 
   const name = activeType || activeSub || cats.map(label).join(' & ');
