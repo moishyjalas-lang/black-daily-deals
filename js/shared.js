@@ -1120,6 +1120,9 @@ Object.assign(window.EBF, {
           /* the bar's own side padding is the last 16px, and it buys the
              14px that still hung over the edge at 1024 */
           'nav{padding-left:16px !important;padding-right:16px !important;}',
+          /* the wordmark beside the mark, which is ~100px and says what
+             the mark beside it already says */
+          '.nav-logo .wordmark{display:none !important;}',
         '}'
       ].join('');
       document.head.appendChild(st);
