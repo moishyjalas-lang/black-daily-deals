@@ -915,7 +915,20 @@ Object.assign(window.EBF, {
             'height:38px;opacity:0;pointer-events:none;',
             'transition:opacity .18s ease;}',
           '.nav-search.ebf-cs.ebf-open input{opacity:1;pointer-events:auto;}',
-          ''
+          /* Three pages -- search, categories, alerts -- hide .nav-search
+             entirely below 700px in their own CSS. That was a fair call when
+             it was a full-width box that did not fit; it is not fair now that
+             it is a 44px button, and it left a phone shopper on the search
+             page with no search box at all. So it is shown again.
+             The four follow icons go the other way on a narrow screen: they
+             measured 390px of nav inside a 390px viewport, hanging off the
+             right edge, which is the crowding MJ reported. Search matters
+             more than a follow button on a phone, and the follow bar above
+             the footer still carries all four on every page. */
+          '@media(max-width:700px){',
+            '.nav-search.ebf-cs{display:block !important;}',
+            '.nav-right .ebf-nav-x{display:none !important;}',
+          '}'
         ].join('');
         document.head.appendChild(st);
       }
