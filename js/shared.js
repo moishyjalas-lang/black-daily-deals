@@ -945,7 +945,19 @@ Object.assign(window.EBF, {
       });
       document.addEventListener('click', e => { if (!wrap.contains(e.target)) close(); });
 
-      if (input.value.trim()) wrap.classList.add('ebf-open');
+      /* On the results page the page's own script fills this input from the
+         URL after we run, so the box was collapsing over the shopper's own
+         query. Open it if there is a query either in the field or in the URL,
+         and look again once the page has had its turn. */
+      const hasQuery = () => {
+        if (input.value.trim()) return true;
+        try { return !!(new URLSearchParams(location.search).get('q') || '').trim(); }
+        catch (_) { return false; }
+      };
+      const sync = () => { if (hasQuery()) wrap.classList.add('ebf-open'); };
+      sync();
+      setTimeout(sync, 0);
+      window.addEventListener('load', sync);
     } catch (_) { /* a nav tweak must never take the page down */ }
   },
 

@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="js/shared.js?v=20261130a" defer></script>
+<script src="js/shared.js?v=20261130b" defer></script>
 <style>
 :root{
   --bg:#0c0b0a;--surface:#141210;--panel:#171614;--card:#1a1613;--card-top:#241c13;
@@ -289,11 +289,11 @@ nav{position:sticky;top:0;z-index:100;background:linear-gradient(180deg,rgba(21,
 }
 @media(max-width:560px){.deals-grid{grid-template-columns:1fr;}.nav-search{display:none;}.toolbar,.results-hero-inner,.search-page{padding-left:16px;padding-right:16px;}}
 </style>
-<link rel="stylesheet" href="css/stage.css?v=20261130a">
-<link rel="stylesheet" href="css/showroom-pages.css?v=20261130a">
-<script src="js/hallway.js?v=20261130a" defer></script>
-<script src="js/supabase-config.js?v=20261130a"></script>
-<script src="js/supabase-client.js?v=20261130a"></script>
+<link rel="stylesheet" href="css/stage.css?v=20261130b">
+<link rel="stylesheet" href="css/showroom-pages.css?v=20261130b">
+<script src="js/hallway.js?v=20261130b" defer></script>
+<script src="js/supabase-config.js?v=20261130b"></script>
+<script src="js/supabase-client.js?v=20261130b"></script>
 </head>
 <body>
 
@@ -463,7 +463,7 @@ nav{position:sticky;top:0;z-index:100;background:linear-gradient(180deg,rgba(21,
   </div>
 </div>
 
-<script src="js/catalog.js?v=20261130a"></script>
+<script src="js/catalog.js?v=20261130b"></script>
 <script>
 /* ===== State ===== */
 let ALL_DEALS = [];
@@ -836,6 +836,24 @@ function renderDeals(){
         return;
       }
     }
+    /* A search that matches nothing is where related items matter most, so
+       the shopper gets somewhere to go instead of a dead end. */
+    if (searchQuery.trim()) {
+      const rel = relatedDeals(searchQuery, [], 12);
+      if (rel.length) {
+        grid.innerHTML =
+          `<div class="amz-note">
+             <h3>Nothing matched &ldquo;${esc(searchQuery.trim())}&rdquo;</h3>
+             <p>We only list a product once a store we're approved with actually stocks it.
+                Here's what we do have that's closest to what you searched for.</p>
+           </div>` +
+          `<div class="lvl-head related"><h2>Closest we have</h2>` +
+          `<span>across every department</span></div>` +
+          rel.map(d => EBF.dealCard(d)).join('');
+        renderPagination(0);
+        return;
+      }
+    }
     grid.innerHTML=`<div class="empty">
       <div class="ico"><svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/><path d="M15.5 4.5l2 2M18 3l1.5 1.5" stroke-width="1.2"/></svg></div>
       <h3>No matching deals yet</h3>
@@ -868,8 +886,11 @@ function renderDeals(){
      you might also want these" rather than elbowing in among the real
      matches. They are labelled, because a shopper should always be able to
      tell what they asked for from what we suggested. */
+  /* On the last page, and also on a thin result set, where almost nobody
+     pages and the suggestion is worth most. */
+  const lastPage = Math.max(1, Math.ceil(deals.length / PER_PAGE));
   if (searchQuery.trim() &&
-      currentPage === Math.max(1, Math.ceil(deals.length / PER_PAGE))) {
+      (currentPage === lastPage || deals.length <= 18)) {
     const rel = relatedDeals(searchQuery, deals, 12);
     if (rel.length) {
       grid.innerHTML +=
@@ -1018,6 +1039,6 @@ window.addEventListener('DOMContentLoaded',()=>{
   loadDeals();
 });
 </script>
-<script src="js/cookie-consent.js?v=20261130a"></script>
+<script src="js/cookie-consent.js?v=20261130b"></script>
 </body>
 </html>
