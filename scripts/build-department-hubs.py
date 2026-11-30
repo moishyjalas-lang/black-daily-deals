@@ -63,7 +63,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 CATALOG = ROOT / "data" / "catalog.json"
 OUT = ROOT / "deals"
 SITE = ORIGIN
-ASSET_V = "v=20261130v"
+ASSET_V = "v=20261130w"
 
 # Below this, a "department" is a handful of products and an indexable page
 # for it would be a thin page with a nicer URL. See the note above.
@@ -1081,7 +1081,11 @@ CSS = """
   .readmore .fig span{font-size:11.5px;}
   footer{margin-top:50px;padding-top:22px;
          border-top:1px solid rgba(213,160,71,.14);color:var(--muted);
-         font-size:13px;}
+         font-size:13px;
+          padding:18px 20px;border-radius:16px;
+          background:linear-gradient(140deg,rgba(32,25,18,.58),rgba(22,18,14,.54));
+          backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+          border:1px solid rgba(201,154,78,.16);}
   footer a{color:var(--muted);}
   @media(max-width:600px){ h1{font-size:30px;} .standfirst{font-size:17px;} }
 """
