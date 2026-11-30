@@ -49,6 +49,67 @@
  * not crawl, follow pagination on its own, or run unattended.
  */
 
+/* ---------------------------------------------------------------------------
+ * CHECKING WHETHER A PUBLISHED LISTING IS STILL LIVE
+ *
+ * eBay listings end. Nothing on our side noticed, so a department page could
+ * keep showing a card that leads to "this listing has ended" until that whole
+ * department happened to be collected again. eBay blocks server-side
+ * requests, so no workflow can ask. Only a browser can.
+ *
+ * HOW A DEAD LISTING IS RECOGNISED
+ * Three machine signals, read off real pages rather than guessed at:
+ *
+ *                          a live item          a listing that is gone
+ *   HTTP status            200                  404
+ *   og:type                ebay-objects:item    ebay-objects:ecommerce
+ *   JSON-LD availability   InStock              absent
+ *
+ * Prose was tried first and is useless here: eBay's own 404 page carries the
+ * words "Buy It Now" in its recommendations, so searching for buyable-looking
+ * text marks a dead listing alive. The meta tag and the JSON-LD are also
+ * language-independent, which prose never is.
+ *
+ * ANYTHING UNREADABLE IS "UNKNOWN", AND UNKNOWN IS LEFT ALONE.
+ * A false "ended" hides a product that is still for sale, which is worse than
+ * leaving one dead card up for another day. So a network error, a 5xx, or a
+ * page whose markers cannot be found all count as unknown and report nothing.
+ * If eBay changes its markup, this check goes quiet instead of emptying the
+ * departments.
+ *
+ * WHAT HAPPENS TO A DEAD ROW
+ * The ids are POSTed back as { ended: [...] }. The row is kept -- it is the
+ * record of what was collected and when it died -- and the export view hides
+ * rows with ended_at set, so promote-picks stops choosing them without having
+ * to know the rule. Collecting that listing again from a live search page
+ * clears the mark, because appearing in live results is proof of life.
+ *
+ *   async function stillLive(id) {
+ *     const res = await fetch('https://www.ebay.com/itm/' + id);
+ *     if (res.status === 404) return 'ended';
+ *     if (!res.ok) return 'unknown';
+ *     const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+ *     const og = doc.querySelector('meta[property="og:type"]');
+ *     const ogv = og && og.getAttribute('content');
+ *     if (ogv && ogv !== 'ebay-objects:item') return 'ended';
+ *     let av = null;
+ *     for (const s of doc.querySelectorAll('script[type="application/ld+json"]')) {
+ *       const m = (s.textContent || '').match(/"availability"\s*:\s*"([^"]+)"/);
+ *       if (m) { av = m[1].split('/').pop(); break; }
+ *     }
+ *     if (av && av !== 'InStock') return 'ended';
+ *     if (ogv === 'ebay-objects:item' && av === 'InStock') return 'live';
+ *     return 'unknown';
+ *   }
+ *
+ * The published picks are public, so the list to check needs no key:
+ *   fetch('https://blackfridaydealseveryday.com/data/ebay-picks.json')
+ *
+ * Check the department you just collected -- about 60 ids, under a minute at
+ * one page every 650ms. Checking all of them in one run means thousands of
+ * page loads, which is neither necessary nor polite.
+ * ------------------------------------------------------------------------- */
+
 (async function () {
   const ENDPOINT = 'https://ncdmhmgkurfphdrjvhin.supabase.co/functions/v1/pick-inbox';
 
