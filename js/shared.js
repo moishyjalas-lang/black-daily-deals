@@ -961,6 +961,35 @@ Object.assign(window.EBF, {
     } catch (_) { /* a nav tweak must never take the page down */ }
   },
 
+  /* A small Contact link in the footer of every page.
+     index, categories and membership carry it in their own footer markup, and
+     search.html and alerts.html have no <footer> element at all, so this adds
+     it wherever it is missing and leaves the rest alone. */
+  contactLinkInFooter() {
+    try {
+      if (document.querySelector('a[href*="contact.html"]')) return;
+      const anchor = document.querySelector('footer')
+                  || document.getElementById('ebf-partners');
+      if (!anchor) return;
+      const row = document.createElement('div');
+      row.className = 'ebf-contact-row';
+      row.innerHTML =
+        '<a href="contact.html">Contact Us</a>' +
+        '<span aria-hidden="true">\u00b7</span>' +
+        '<a href="privacy.html">Privacy</a>' +
+        '<span aria-hidden="true">\u00b7</span>' +
+        '<a href="standards.html">Our Standards</a>';
+      const css = document.createElement('style');
+      css.textContent =
+        '.ebf-contact-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;' +
+        'align-items:center;margin:14px 0 4px;font-size:13px;color:#a89a8a;}' +
+        '.ebf-contact-row a{color:#a89a8a;text-decoration:none;}' +
+        '.ebf-contact-row a:hover{color:#f4d18b;text-decoration:underline;}';
+      document.head.appendChild(css);
+      anchor.parentNode.insertBefore(row, anchor.nextSibling);
+    } catch (_) { /* a footer link must never take the page down */ }
+  },
+
   comingSoonLinks() {
     if (document.getElementById('ebf-follow')) return;
     // search.html and alerts.html have no <footer> element, so requiring one
@@ -1096,6 +1125,7 @@ Object.assign(window.EBF, {
     this.loadAnnouncement();
     this.followButtonInNav();
     this.compactSearchInNav();
+    this.contactLinkInFooter();
     /* Chrome can retire a push subscription on its own and hand the service
        worker a replacement. Listen on every page, not just the alerts page,
        or a shopper whose subscription rotated would go quiet without either
