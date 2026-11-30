@@ -53,7 +53,7 @@
 
 (async function () {
   const ENDPOINT = 'https://ncdmhmgkurfphdrjvhin.supabase.co/functions/v1/pick-inbox';
-  const PICKS = 'https://blackfridaydealseveryday.com/data/ebay-picks.json';
+  const PICKS = 'https://www.blackfridaydealseveryday.com/data/ebay-picks.json';
   const GAP_MS = 400;
 
   let token = localStorage.getItem('ebfPickToken');

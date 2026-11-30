@@ -22,6 +22,11 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
+import sys
+import pathlib as _pl
+sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+from site_config import ORIGIN  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 FONT_DIR = ROOT / "assets" / "fonts"
 LOGO = ROOT / "assets" / "logo-ebf.png"
@@ -34,7 +39,9 @@ GOLD_SOFT = (168, 126, 56)
 WHITE     = (255, 255, 255)
 MUTED     = (150, 140, 126)
 CARD_BG   = (255, 255, 255)
-SITE_URL  = "blackfridaydealseveryday.com"
+# Derived from site.canonical_origin so a host change moves the image
+# URLs too. The watermark shows the host without the scheme.
+SITE_URL  = ORIGIN.split("://", 1)[-1]
 # Thresholds. These belong in site_settings once the hub exists -- a "2% OFF"
 # badge makes a deals site look weak, so small discounts simply go unbadged.
 MIN_DISCOUNT_PILL = 10   # percent

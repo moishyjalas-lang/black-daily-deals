@@ -9,11 +9,22 @@
 name: Morning briefing
 
 on:
-  schedule:
-    # 06:41 Eastern in winter. Off the hour on purpose: most schedules run at
-    # :00 and GitHub's scheduler is best-effort, so the hour is the busiest
-    # and the most likely to be skipped.
-    - cron: "41 11 * * *"
+  # GitHub's own schedule is gone from here on purpose. Supabase Cron fires
+  # this workflow through the GitHub API instead (ops.fire_workflow, job
+  # "ebf-morning-briefing"), which is reliable rather than best-effort and
+  # leaves a row in ops.workflow_dispatch_log saying what happened.
+  #
+  # This one kept its GitHub schedule a few hours longer than the others,
+  # because its Supabase job had never appeared in the dispatch log -- its
+  # first daily run at 11:41 UTC had simply not come around yet, and removing
+  # a schedule on the strength of a job that has never fired is how a briefing
+  # stops arriving with nothing to show why. So it was fired by hand at
+  # 01:26 UTC on 30 Nov: dispatch logged, GitHub run completed, success.
+  # Proven, so the duplicate goes.
+  #
+  # To put the old schedule back, add:
+  #     schedule:
+  #       - cron: "41 11 * * *"
   workflow_dispatch:
 
 permissions:

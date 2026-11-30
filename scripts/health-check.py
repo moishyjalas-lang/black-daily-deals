@@ -256,8 +256,14 @@ def check_canonical_host() -> None:
              else "https://blackfridaydealseveryday.com")
 
     offenders = []
+    # The first version of this check globbed only the obvious places and
+    # passed while .well-known/tdmrep.json still named the old host -- the one
+    # file whose whole purpose is to state a URL correctly. Data files and
+    # dot-folders are in the list now.
     for pat in ("*.html", "deals/*/index.html", "deal/*.html", "guides/*.html",
-                "robots.txt", "llms.txt", "_headers", "sitemap*.xml"):
+                "robots.txt", "llms.txt", "_headers", "sitemap*.xml",
+                ".well-known/*.json", "data/*.json", "functions/*.js",
+                "js/*.js", "scripts/ebay-*.js", "scripts/ebay-*.txt"):
         for f in ROOT.glob(pat):
             try:
                 body = f.read_text(encoding="utf-8", errors="ignore")

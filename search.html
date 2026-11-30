@@ -12,7 +12,7 @@
      as a Soft 404 on 29 Nov 2026. The 29 department hubs under /deals/
      are the indexable version of the same thing -- server-rendered,
      with real buying advice. "follow" keeps every link here crawlable. -->
-<link rel="canonical" href="https://blackfridaydealseveryday.com/search">
+<link rel="canonical" href="https://www.blackfridaydealseveryday.com/search">
 <meta name="description" content="Search thousands of deals across electronics, home, fashion, auto, and more — Black Friday prices and price drops all year round at Everyday Black Friday.">
 <meta name="theme-color" content="#0c0b0a">
 <link rel="icon" href="assets/favicon-32.png">
@@ -904,7 +904,7 @@ function goPage(p){
 // was told and dropped all ten. This gives each one its own identity.
 function seoHead(){
   const label = s => (CATS.find(([slug]) => slug === s) || [,''])[1] || s;
-  const base = 'https://blackfridaydealseveryday.com/search';
+  const base = 'https://www.blackfridaydealseveryday.com/search';
   const cats = [...activeCats];
   const p = new URLSearchParams();
   if(cats.length) p.set('cat', cats.join(','));

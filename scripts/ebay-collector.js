@@ -103,7 +103,7 @@
  *   }
  *
  * The published picks are public, so the list to check needs no key:
- *   fetch('https://blackfridaydealseveryday.com/data/ebay-picks.json')
+ *   fetch('https://www.blackfridaydealseveryday.com/data/ebay-picks.json')
  *
  * Check the department you just collected -- about 60 ids, under a minute at
  * one page every 650ms. Checking all of them in one run means thousands of
