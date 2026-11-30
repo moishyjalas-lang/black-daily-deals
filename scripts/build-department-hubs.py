@@ -63,7 +63,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 CATALOG = ROOT / "data" / "catalog.json"
 OUT = ROOT / "deals"
 SITE = ORIGIN
-ASSET_V = "v=20261130r"
+ASSET_V = "v=20261130s"
 
 # Below this, a "department" is a handful of products and an indexable page
 # for it would be a thin page with a nicer URL. See the note above.

@@ -1122,7 +1122,12 @@ Object.assign(window.EBF, {
           'nav{padding-left:16px !important;padding-right:16px !important;}',
           /* the wordmark beside the mark, which is ~100px and says what
              the mark beside it already says */
+          /* .wordmark only exists on the homepage -- the other pages build
+             their logo differently -- so this helps there and the gap
+             between the nav's own sections covers the rest everywhere. */
           '.nav-logo .wordmark{display:none !important;}',
+          'nav{gap:8px !important;}',
+          '.nav-links{margin-left:0 !important;}',
         '}'
       ].join('');
       document.head.appendChild(st);
