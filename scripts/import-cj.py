@@ -82,6 +82,15 @@ STORES = [
     # the feed ships German editions beside the English ones and
     # english_only() drops them. 98 rows in total, so the cap is the feed.
     ("Abelssoft Int",        "6260179",     98,  "computers"),
+    # Five stores we were already approved for and simply were not importing.
+    # check-approved.py had been reporting them as "worth adding" in every
+    # six-hourly run; nobody read it. 12,302 products between them.
+    ("Diecast",              "2357926",    180,  "collectibles-art"),
+    ("Flowers Fast",         "231679",     140,  "garden"),
+    ("Cashmere Boutique",    "1989180",    120,  "fashion"),
+    ("Budget Pet Care",      "4250177",    160,  "pets"),
+    # 54 rows in the whole feed, so the cap is the feed.
+    ("GroundLuxe",           "7681501",     54,  "home"),
     # Abracadabra NYC (7889430) is joined and has 28,974 products, but the
     # feed is a costume shop and a large share of it is lingerie and
     # "sexy" costumes - bra tops, see-through vests, leg garters. Left out
