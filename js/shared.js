@@ -1117,6 +1117,9 @@ Object.assign(window.EBF, {
         '@media(max-width:1080px){',
           '.btn-alerts{font-size:0 !important;gap:0 !important;padding:9px 12px !important;}',
           '.btn-alerts svg{width:17px;height:17px;}',
+          /* the bar's own side padding is the last 16px, and it buys the
+             14px that still hung over the edge at 1024 */
+          'nav{padding-left:16px !important;padding-right:16px !important;}',
         '}'
       ].join('');
       document.head.appendChild(st);
