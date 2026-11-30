@@ -63,7 +63,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 CATALOG = ROOT / "data" / "catalog.json"
 OUT = ROOT / "deals"
 SITE = ORIGIN
-ASSET_V = "v=20261130m"
+ASSET_V = "v=20261130n"
 
 # Below this, a "department" is a handful of products and an indexable page
 # for it would be a thin page with a nicer URL. See the note above.
@@ -1033,7 +1033,11 @@ CSS = """
         border-radius:16px;overflow:hidden;text-decoration:none;
         color:var(--text);display:flex;flex-direction:column;}
   .card:hover{border-color:rgba(213,160,71,.5);}
-  .card.noshot .info{padding-top:14px;}
+  /* A text-only card shares a grid row with photo cards, so it stretches
+     to their height. Centring its content makes that read as a tile
+     rather than a card with a hole in it. */
+  .card.noshot .info{padding:18px 14px;height:100%;display:flex;
+                     flex-direction:column;justify-content:center;}
   .card.noshot .off{position:static;display:inline-block;margin-bottom:7px;}
   .shot{position:relative;background:#fff;height:166px;display:flex;
         align-items:center;justify-content:center;}
