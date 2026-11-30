@@ -30,7 +30,10 @@ import time
 import urllib.error
 import urllib.request
 
-SITE = "https://blackfridaydealseveryday.com"
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from site_config import ORIGIN  # noqa: E402
+
+SITE = ORIGIN
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TIMEOUT = 30
 
@@ -234,6 +237,50 @@ def check_canonicals() -> None:
 
 
 # ------------------------------------------------- 5. affiliate link hygiene
+def check_canonical_host() -> None:
+    """Every file in the repo must name the configured host, not the other one.
+
+    Both www and the bare domain serve this site, so the one that is not
+    site.canonical_origin must appear nowhere as a self-link. A page whose
+    canonical names one host, linked from a sitemap that names the other, is
+    worse than either choice made consistently -- and it is a mistake that
+    deploys silently, because every page still loads.
+
+    This runs against the files on disk, so a half-finished host change fails
+    here rather than reaching Google. scripts/set-canonical-host.py is the
+    fix: it rewrites the hand-written pages, and a rebuild does the rest.
+    """
+    print("\n[4b] Canonical host is consistent")
+    other = ("https://www.blackfridaydealseveryday.com"
+             if "//www." not in SITE
+             else "https://blackfridaydealseveryday.com")
+
+    offenders = []
+    for pat in ("*.html", "deals/*/index.html", "deal/*.html", "guides/*.html",
+                "robots.txt", "llms.txt", "_headers", "sitemap*.xml"):
+        for f in ROOT.glob(pat):
+            try:
+                body = f.read_text(encoding="utf-8", errors="ignore")
+            except OSError:
+                continue
+            if other in body:
+                offenders.append(f.relative_to(ROOT).as_posix())
+
+    check(f"no file names {other}",
+          not offenders,
+          f"{len(offenders)} file(s) do, e.g. " + ", ".join(sorted(offenders)[:4]))
+
+    # And the pages that carry a canonical must all agree with the setting.
+    wrong = []
+    for f in sorted(ROOT.glob("*.html")):
+        body = f.read_text(encoding="utf-8", errors="ignore")
+        m = re.search(r'<link[^>]+rel="canonical"[^>]+href="(https://[^"/]+)', body)
+        if m and m.group(1) != SITE:
+            wrong.append(f"{f.name} -> {m.group(1)}")
+    check("hand-written pages canonicalise to the configured host",
+          not wrong, "; ".join(wrong[:4]))
+
+
 def check_affiliate_rel() -> None:
     print("\n[5] Affiliate link rel attributes")
     # Anchors built in shared.js render every product card on the site.
@@ -459,7 +506,8 @@ def main() -> int:
     print(SITE)
     print("=" * 66)
     for fn in (check_amazon_tag, check_unknown_urls_404, check_real_pages,
-               check_canonicals, check_affiliate_rel, check_no_secrets,
+               check_canonicals, check_canonical_host,
+               check_affiliate_rel, check_no_secrets,
                check_data_files, check_db_tags, check_internal_files_blocked,
                check_repo_private):
         try:

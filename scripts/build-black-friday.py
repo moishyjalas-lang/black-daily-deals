@@ -49,10 +49,14 @@ import pathlib
 import statistics
 from datetime import datetime, timezone
 
+import sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from site_config import ORIGIN  # noqa: E402
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CATALOG = ROOT / "data" / "catalog.json"
 OUT = ROOT / "black-friday"
-SITE = "https://blackfridaydealseveryday.com"
+SITE = ORIGIN
 ASSET_V = "v=20261124e"
 
 # Show a deal on the hub only if its discount is at least this big. A hub of

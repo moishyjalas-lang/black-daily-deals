@@ -49,8 +49,11 @@ import re
 import sys
 from datetime import date
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from site_config import ORIGIN  # noqa: E402
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SITE = "https://blackfridaydealseveryday.com"
+SITE = ORIGIN
 STATE = ROOT / "data" / "sitemap-state.json"
 
 # A sitemap may hold 50,000 URLs; we are far under, so one child per type.

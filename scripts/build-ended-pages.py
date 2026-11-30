@@ -30,12 +30,16 @@ import re
 import subprocess
 from pathlib import Path
 
+import sys
+import pathlib
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from site_config import ORIGIN  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "deal"
 CATALOG = ROOT / "data" / "catalog.json"
 ARCHIVE = ROOT / "data" / "ended-deals.json"
-SITE = "https://blackfridaydealseveryday.com"
-
+SITE = ORIGIN
 ID_RE = re.compile(r"^(?P<slug>.+)-(?P<id>[a-z0-9]+)$")
 
 

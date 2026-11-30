@@ -53,12 +53,15 @@ import statistics
 import sys
 from datetime import datetime, timezone
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from site_config import ORIGIN  # noqa: E402
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 CATALOG = ROOT / "data" / "catalog.json"
 OUT = ROOT / "deals"
-SITE = "https://blackfridaydealseveryday.com"
+SITE = ORIGIN
 ASSET_V = "v=20261124e"
 
 # Below this, a "department" is a handful of products and an indexable page

@@ -26,12 +26,15 @@ import re
 import sys
 from pathlib import Path
 
+import pathlib
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from site_config import ORIGIN  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 CATALOG = ROOT / "js" / "catalog.js"
 DEPTS = ROOT / "data" / "departments.json"
 PAGE = ROOT / "categories.html"
-SITE = "https://blackfridaydealseveryday.com"
-
+SITE = ORIGIN
 BEGIN = "<!-- BEGIN generated department cards - scripts/build-category-html.py -->"
 END = "<!-- END generated department cards -->"
 

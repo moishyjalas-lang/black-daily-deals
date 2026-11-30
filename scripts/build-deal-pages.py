@@ -30,12 +30,16 @@ from pathlib import Path
 
 # price_history lives beside this script. Make scripts/ importable so the
 # builder works whether it is run from the repo root or from scripts/.
+import pathlib
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import price_history  # noqa: E402
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from site_config import ORIGIN  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "deal"
-SITE = "https://blackfridaydealseveryday.com"
+SITE = ORIGIN
 CACHE_V = "20261127e"
 
 BEGIN_SM = "<!-- BEGIN generated deal pages - scripts/build-deal-pages.py -->"

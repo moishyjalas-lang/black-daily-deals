@@ -28,8 +28,13 @@ import shutil
 from datetime import datetime, timezone
 from pathlib import Path
 
+import sys
+import pathlib
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from site_config import ORIGIN  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
-SITE = "https://blackfridaydealseveryday.com"
+SITE = ORIGIN
 PAGE_SIZE = 100
 FEED_ITEMS = 100
 

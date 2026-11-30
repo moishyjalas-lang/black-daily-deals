@@ -23,11 +23,15 @@ import re
 import sys
 from pathlib import Path
 
+import pathlib
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from make_post_images import Deal, publish, money  # noqa: E402
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from site_config import ORIGIN  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
-SITE = "https://blackfridaydealseveryday.com"
+SITE = ORIGIN
 CATALOG = ROOT / "data" / "catalog.json"
 OUT = ROOT / "data" / "briefing.json"
 

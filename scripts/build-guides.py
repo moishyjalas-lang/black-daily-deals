@@ -16,6 +16,10 @@ import pathlib
 import re
 from datetime import date
 
+import sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from site_config import ORIGIN  # noqa: E402
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "guides"
 CRLF = "\r\n"
@@ -35,7 +39,7 @@ def page(title, description, slug, updated, body, back_label="All guides", back_
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{title} &mdash; Everyday Black Friday</title>
 <meta name="description" content="{description}">
-<link rel="canonical" href="https://blackfridaydealseveryday.com/guides/{slug}">
+<link rel="canonical" href="{ORIGIN}/guides/{slug}">
 <link rel="icon" type="image/png" href="../assets/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -515,9 +519,10 @@ def build():
                  "and what actually matters when you buy fragrance, refurbished tech or a dash cam.",
                  "", updated, index_body,
                  back_label="Back to deals", back_href="../index.html")
-    io.open(OUT / "index.html", "w", encoding="utf-8", newline="").write(
-        index.replace('<link rel="canonical" href="https://blackfridaydealseveryday.com/guides/">',
-                      '<link rel="canonical" href="https://blackfridaydealseveryday.com/guides/">'))
+    # The index page's own canonical is /guides/, not /guides/index.
+    index = index.replace(f'<link rel="canonical" href="{ORIGIN}/guides/">',
+                          f'<link rel="canonical" href="{ORIGIN}/guides/">')
+    io.open(OUT / "index.html", "w", encoding="utf-8", newline="").write(index)
     written.append("index.html")
 
     for name in written:

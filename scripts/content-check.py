@@ -24,7 +24,11 @@ import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
-SITE = "https://blackfridaydealseveryday.com"
+import pathlib
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from site_config import ORIGIN  # noqa: E402
+
+SITE = ORIGIN
 IMAGE_SAMPLE = 220          # per feed, unless --all
 THREADS = 24
 TIMEOUT = 15
