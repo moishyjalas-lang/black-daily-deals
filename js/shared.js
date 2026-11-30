@@ -863,6 +863,92 @@ Object.assign(window.EBF, {
     } catch (_) { /* never let a nav tweak break the page */ }
   },
 
+  /* The nav search box used to be the only thing in the bar allowed to
+     shrink: `.nav-search` is flex:1 with min-width:0, while `.nav-right`
+     (four follow icons, Get Alerts, Sign In) is flex-shrink:0. So as the
+     window narrowed, everything else held its size and the search box was
+     squeezed towards nothing -- which is why it read as "the search doesn't
+     work". The search itself was always fine; you just could not get at it.
+
+     So it becomes a small round button that sits beside the icons, and
+     opens out across them when you click it. The gold rim is on it in both
+     states and is the same gradient the follow buttons use, so it belongs
+     with them rather than looking bolted on.
+
+     Each page writes its own <nav> and gives the input a different id
+     (mainSearch, searchInput, nav-search-input, main-search), so this
+     works off `.nav-search input` and never touches how a page submits. */
+  compactSearchInNav() {
+    try {
+      const wrap = document.querySelector('.nav-search');
+      if (!wrap || wrap.dataset.ebfCompact) return;
+      const input = wrap.querySelector('input');
+      if (!input) return;
+      wrap.dataset.ebfCompact = '1';
+
+      if (!document.getElementById('ebf-compact-search-css')) {
+        const st = document.createElement('style');
+        st.id = 'ebf-compact-search-css';
+        st.textContent = [
+          '.nav-search.ebf-cs{flex:0 0 44px;width:44px;max-width:44px;',
+            'min-width:44px;position:relative;margin:0 0 0 auto;}',
+          '.nav-search.ebf-cs .ebf-cs-shell{position:absolute;right:0;top:50%;',
+            'transform:translateY(-50%);height:40px;width:40px;border-radius:999px;',
+            'display:flex;align-items:center;overflow:hidden;z-index:70;',
+            'border:1px solid transparent;',
+            'background:linear-gradient(#16130f,#16130f) padding-box,',
+            'linear-gradient(135deg,#c78b36,#f7d891 50%,#d39a42) border-box;',
+            'box-shadow:0 2px 9px rgba(186,118,40,.30),',
+            'inset 0 1px rgba(255,255,255,.08);',
+            'transition:width .28s cubic-bezier(.4,0,.2,1);cursor:text;}',
+          '.nav-search.ebf-cs.ebf-open .ebf-cs-shell{',
+            'width:min(380px,calc(100vw - 150px));',
+            'box-shadow:0 0 0 3px rgba(216,169,79,.18),0 6px 18px rgba(0,0,0,.45);}',
+          '.nav-search.ebf-cs .search-icon{position:static;transform:none;',
+            'flex:0 0 40px;display:flex;align-items:center;justify-content:center;}',
+          '.nav-search.ebf-cs input{flex:1 1 auto;min-width:0;width:100%;',
+            'background:transparent;border:0;box-shadow:none;padding:0 14px 0 0;',
+            'height:38px;opacity:0;pointer-events:none;',
+            'transition:opacity .18s ease;}',
+          '.nav-search.ebf-cs.ebf-open input{opacity:1;pointer-events:auto;}',
+          '@media(max-width:700px){',
+            '.nav-search.ebf-cs.ebf-open .ebf-cs-shell{',
+            'width:min(320px,calc(100vw - 90px));}}'
+        ].join('');
+        document.head.appendChild(st);
+      }
+
+      /* Wrap whatever the page already put in there -- the magnifier and the
+         input -- rather than rebuilding it, so each page keeps its own
+         placeholder, its own id and its own submit handler. */
+      const shell = document.createElement('div');
+      shell.className = 'ebf-cs-shell';
+      while (wrap.firstChild) shell.appendChild(wrap.firstChild);
+      wrap.appendChild(shell);
+      wrap.classList.add('ebf-cs');
+
+      const open = () => {
+        wrap.classList.add('ebf-open');
+        setTimeout(() => { try { input.focus(); } catch (_) {} }, 60);
+      };
+      /* A box with something typed in it stays open: on the results page the
+         search is the thing being used, and collapsing it there would hide
+         the shopper's own query from them. */
+      const close = () => { if (!input.value.trim()) wrap.classList.remove('ebf-open'); };
+
+      shell.addEventListener('click', e => {
+        if (!wrap.classList.contains('ebf-open')) { e.preventDefault(); open(); }
+      });
+      input.addEventListener('focus', open);
+      input.addEventListener('keydown', e => {
+        if (e.key === 'Escape') { input.value = ''; input.blur(); wrap.classList.remove('ebf-open'); }
+      });
+      document.addEventListener('click', e => { if (!wrap.contains(e.target)) close(); });
+
+      if (input.value.trim()) wrap.classList.add('ebf-open');
+    } catch (_) { /* a nav tweak must never take the page down */ }
+  },
+
   comingSoonLinks() {
     if (document.getElementById('ebf-follow')) return;
     // search.html and alerts.html have no <footer> element, so requiring one
@@ -997,6 +1083,7 @@ Object.assign(window.EBF, {
     // load announcement
     this.loadAnnouncement();
     this.followButtonInNav();
+    this.compactSearchInNav();
     /* Chrome can retire a push subscription on its own and hand the service
        worker a replacement. Listen on every page, not just the alerts page,
        or a shopper whose subscription rotated would go quiet without either

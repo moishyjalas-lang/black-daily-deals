@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="js/shared.js?v=20261129b" defer></script>
+<script src="js/shared.js?v=20261130a" defer></script>
 <style>
 :root{
   --bg:#0c0b0a;--surface:#141210;--panel:#171614;--card:#1a1613;--card-top:#241c13;
@@ -213,6 +213,10 @@ nav{position:sticky;top:0;z-index:100;background:linear-gradient(180deg,rgba(21,
 .lvl-regular .btn-view{background:transparent;color:var(--gold2);border:1px solid var(--gold-deep);box-shadow:none;}
 .lvl-head{grid-column:1/-1;display:flex;align-items:baseline;gap:12px;margin:14px 0 2px;padding-bottom:10px;border-bottom:1px solid rgba(139,99,47,.35);}
 .lvl-head:first-child{margin-top:0;}
+/* The related band sits apart from the real matches: more space above it
+   and a gold rule, so nobody mistakes a suggestion for what they searched. */
+.lvl-head.related{margin-top:34px;border-top:1px solid rgba(216,169,79,.35);padding-top:20px;}
+.lvl-head.related h2{color:var(--gold2,#f4d18b);}
 .lvl-head h2{font-family:'Playfair Display',Georgia,serif;font-size:24px;font-weight:600;color:var(--ivory);}
 .lvl-head.bf h2{font-size:30px;color:var(--gold2);text-shadow:0 0 18px rgba(217,169,79,.3);}
 .lvl-head span{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);}
@@ -285,11 +289,11 @@ nav{position:sticky;top:0;z-index:100;background:linear-gradient(180deg,rgba(21,
 }
 @media(max-width:560px){.deals-grid{grid-template-columns:1fr;}.nav-search{display:none;}.toolbar,.results-hero-inner,.search-page{padding-left:16px;padding-right:16px;}}
 </style>
-<link rel="stylesheet" href="css/stage.css?v=20261129b">
-<link rel="stylesheet" href="css/showroom-pages.css?v=20261129b">
-<script src="js/hallway.js?v=20261129b" defer></script>
-<script src="js/supabase-config.js?v=20261129b"></script>
-<script src="js/supabase-client.js?v=20261129b"></script>
+<link rel="stylesheet" href="css/stage.css?v=20261130a">
+<link rel="stylesheet" href="css/showroom-pages.css?v=20261130a">
+<script src="js/hallway.js?v=20261130a" defer></script>
+<script src="js/supabase-config.js?v=20261130a"></script>
+<script src="js/supabase-client.js?v=20261130a"></script>
 </head>
 <body>
 
@@ -459,7 +463,7 @@ nav{position:sticky;top:0;z-index:100;background:linear-gradient(180deg,rgba(21,
   </div>
 </div>
 
-<script src="js/catalog.js?v=20261129b"></script>
+<script src="js/catalog.js?v=20261130a"></script>
 <script>
 /* ===== State ===== */
 let ALL_DEALS = [];
@@ -644,9 +648,57 @@ function baseFiltered(){
   if(minRating) d=d.filter(x=>(x.rating||0)>=minRating);
   const r=document.getElementById('retailer-select').value;
   if(r) d=d.filter(x=>x.store===r);
-  if(searchQuery.trim()){ const q=searchQuery.toLowerCase(); d=d.filter(x=>x.title.toLowerCase().includes(q)||x.store.toLowerCase().includes(q)||(x.brand||'').toLowerCase().includes(q)||(x.subcategory||'').toLowerCase().includes(q)||(x.type||'').toLowerCase().includes(q)); }
+  if(searchQuery.trim()){ d=d.filter(x=>strongMatch(x,searchWords(searchQuery))); }
   return d;
 }
+/* ---- Search matching -------------------------------------------------
+   It used to be a single substring test, so "dash cam" worked and "cam
+   dash" or "dash camera" found nothing. Now every word has to appear
+   somewhere in the product's text, in any order. */
+function searchWords(q){
+  return String(q).toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>1);
+}
+function hay(x){
+  return (x.title+' '+x.store+' '+(x.brand||'')+' '+(x.subcategory||'')+
+          ' '+(x.type||'')+' '+(x.category||'')).toLowerCase();
+}
+function strongMatch(x,words){
+  if(!words.length) return true;
+  const h=hay(x);
+  return words.every(w=>h.includes(w));
+}
+
+/* Things worth seeing next to what you asked for, including from other
+   departments -- a dash cam search should be able to surface a car charger.
+
+   Two ways in, in order: a product that matches only some of the words,
+   and a product from the same department or subcategory as the matches we
+   did find. No guessing and no outside service: it reads the same catalogue
+   the page already has. */
+function relatedDeals(query, shown, limit){
+  const words = searchWords(query);
+  if(!words.length) return [];
+  const seen = new Set(shown.map(d=>d.id));
+  const cats = new Set(), subs = new Set();
+  shown.slice(0,40).forEach(d=>{ if(d.category) cats.add(d.category);
+                                 if(d.subcategory) subs.add(d.subcategory); });
+  const scored = [];
+  for(const x of ALL_DEALS){
+    if(!x || seen.has(x.id)) continue;
+    const h = hay(x);
+    const hits = words.filter(w=>h.includes(w)).length;
+    let score = 0;
+    if(hits) score += hits * 10;                       // shares some words
+    if(x.subcategory && subs.has(x.subcategory)) score += 6;
+    if(x.category && cats.has(x.category)) score += 3;
+    if(!score) continue;
+    score += Math.min(x.discount||0, 60) / 20;         // nudge real bargains up
+    scored.push([score, x]);
+  }
+  scored.sort((a,b)=>b[0]-a[0]);
+  return scored.slice(0, limit||12).map(r=>r[1]);
+}
+
 function getFiltered(){
   let d=baseFiltered();
   if(activeSub) d=d.filter(x=>x.subcategory===activeSub);
@@ -812,6 +864,20 @@ function renderDeals(){
       && currentPage === Math.max(1, Math.ceil(deals.length / PER_PAGE))) {
     grid.innerHTML += ebayBand([...activeCats]);
   }
+  /* Related items go under the last page of a search, so they read as "and
+     you might also want these" rather than elbowing in among the real
+     matches. They are labelled, because a shopper should always be able to
+     tell what they asked for from what we suggested. */
+  if (searchQuery.trim() &&
+      currentPage === Math.max(1, Math.ceil(deals.length / PER_PAGE))) {
+    const rel = relatedDeals(searchQuery, deals, 12);
+    if (rel.length) {
+      grid.innerHTML +=
+        `<div class="lvl-head related"><h2>You might also like</h2>` +
+        `<span>related to &ldquo;${esc(searchQuery.trim())}&rdquo;, including other departments</span></div>` +
+        rel.map(d => EBF.dealCard(d)).join('');
+    }
+  }
   renderPagination(deals.length);
 }
 
@@ -952,6 +1018,6 @@ window.addEventListener('DOMContentLoaded',()=>{
   loadDeals();
 });
 </script>
-<script src="js/cookie-consent.js?v=20261129b"></script>
+<script src="js/cookie-consent.js?v=20261130a"></script>
 </body>
 </html>
