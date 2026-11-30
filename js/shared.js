@@ -1090,6 +1090,39 @@ Object.assign(window.EBF, {
     } catch (_) { /* a nav tweak must never take the page down */ }
   },
 
+  /* The nav bar only fitted at 1440 and wider. Measured on the live search
+     page: 1292px of content, so at 1280 it ran 12px past the edge and clipped
+     Sign In, and at 1024 it ran 268px past. The burger that rescues it only
+     appears at 860, so every common laptop width was broken.
+
+     Three steps down, giving the width back in the order the shopper misses
+     it least: the follow icons first (they are also in the bar above the
+     footer, on every page), then the link padding, then the word "Get" and
+     the "Alerts" label, which leaves its bell. Nothing is removed that is not
+     reachable somewhere else on the page.
+
+     Lives here because all six pages carrying this nav would otherwise each
+     need the same fix, and they already disagree about their breakpoints. */
+  navFitsOnScreen() {
+    try {
+      if (document.getElementById('ebf-nav-fit')) return;
+      const st = document.createElement('style');
+      st.id = 'ebf-nav-fit';
+      st.textContent = [
+        '@media(max-width:1400px){.nav-right .ebf-nav-x{display:none !important;}}',
+        '@media(max-width:1180px){',
+          '.nav-link{padding-left:9px !important;padding-right:9px !important;}',
+          '.nav-links{gap:0 !important;}',
+        '}',
+        '@media(max-width:1080px){',
+          '.btn-alerts{font-size:0 !important;gap:0 !important;padding:9px 12px !important;}',
+          '.btn-alerts svg{width:17px;height:17px;}',
+        '}'
+      ].join('');
+      document.head.appendChild(st);
+    } catch (_) { /* a nav tweak must never take the page down */ }
+  },
+
   /* A small Contact link in the footer of every page.
      index, categories and membership carry it in their own footer markup, and
      search.html and alerts.html have no <footer> element at all, so this adds
@@ -1255,6 +1288,7 @@ Object.assign(window.EBF, {
     this.followButtonInNav();
     this.compactSearchInNav();
     this.contactLinkInFooter();
+    this.navFitsOnScreen();
     /* Chrome can retire a push subscription on its own and hand the service
        worker a replacement. Listen on every page, not just the alerts page,
        or a shopper whose subscription rotated would go quiet without either
