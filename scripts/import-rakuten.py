@@ -42,6 +42,8 @@ Usage:
 import hashlib
 import json
 import pathlib
+
+from safe_write import write_text
 import re
 import sys
 

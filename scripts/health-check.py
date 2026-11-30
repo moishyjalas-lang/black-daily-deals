@@ -19,6 +19,7 @@ Run:  python3 scripts/health-check.py
 Exit: 0 all passed, 1 something is wrong.
 """
 
+import ast
 import hashlib
 import json
 import pathlib
@@ -451,6 +452,49 @@ def check_local_data_intact() -> None:
           "; ".join(bad[:3]))
 
 
+def check_scripts_resolve_helpers() -> None:
+    """No script may call a shared helper it never imported.
+
+    Added 30 Nov 2026 after a real break. The atomic-write change swapped
+    `path.write_text(...)` for `write_text(path, ...)` in import-rakuten.py
+    but the import line never landed. py_compile passed, because the name is
+    only undefined at run time, and the nightly Rakuten refresh died with
+    NameError: name 'write_text' is not defined.
+
+    A syntax check is not a run check. This walks the AST instead and fails
+    if a bare helper call has no matching import.
+    """
+    print("\n[7c] Scripts import the helpers they call")
+    here = pathlib.Path(__file__).resolve().parent
+    helpers = ("write_text", "write_json")
+    bad = []
+    checked = 0
+    for f in sorted(here.glob("*.py")):
+        if f.name == "safe_write.py":
+            continue
+        try:
+            tree = ast.parse(f.read_text(encoding="utf-8"))
+        except SyntaxError as e:
+            bad.append(f"{f.name}: will not parse ({e})")
+            continue
+        used, bound = set(), set()
+        for n in ast.walk(tree):
+            if isinstance(n, ast.Name):
+                (used if isinstance(n.ctx, ast.Load) else bound).add(n.id)
+            elif isinstance(n, (ast.Import, ast.ImportFrom)):
+                for a in n.names:
+                    bound.add((a.asname or a.name).split(".")[0])
+            elif isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef,
+                                ast.ClassDef)):
+                bound.add(n.name)
+        checked += 1
+        for h in helpers:
+            if h in used and h not in bound:
+                bad.append(f"{f.name}: calls {h}() but never imports it")
+    check(f"all {checked} scripts resolve their helpers", not bad,
+          "; ".join(bad[:3]))
+
+
 # -------------------------------------------- 8. the database's own Amazon tags
 def check_db_tags() -> None:
     """The site renders the `deals` table live, so its tags matter as much as
@@ -567,6 +611,7 @@ def main() -> int:
                check_canonicals, check_canonical_host,
                check_affiliate_rel, check_no_secrets,
                check_data_files, check_local_data_intact,
+               check_scripts_resolve_helpers,
                check_db_tags, check_internal_files_blocked,
                check_repo_private):
         try:
