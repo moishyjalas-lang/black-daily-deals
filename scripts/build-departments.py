@@ -46,6 +46,18 @@ CATALOG_FALLBACK = [
 EXTRAS = [
     "data/amazon-partners.json",
     "data/offers.json",
+    # Curated eBay and Amazon picks. These are not in the master catalogue --
+    # they have no deal page of their own and link straight to the retailer --
+    # but they are real cards on a real department page, so they are real
+    # stock by the only definition that matters here.
+    #
+    # Leaving them out is what made 14 of the 27 department pages unreachable:
+    # the pages were built and live, every one of them full of products, and
+    # the category page would not list a single one because this file said
+    # they were empty. Nothing failed. The pages just existed where no shopper
+    # could find them.
+    "data/ebay-picks.json",
+    "data/amazon-picks.json",
 ]
 
 

@@ -1250,6 +1250,16 @@ def main() -> int:
         for k in unwritten:
             print(f"    {k:14} {len(grouped[k])} items")
 
+    # Tell the rest of the site which departments have a hub page, so a tile
+    # or a link can open the real page instead of search.html?cat=... -- which
+    # declares canonical -> /search and is therefore not indexable at all.
+    # Written from what was actually built on this run, so a new department
+    # becomes linkable the moment it has a page and never before.
+    hubs = ROOT / "data" / "department-hubs.json"
+    hubs.write_text(json.dumps(sorted(eligible), indent=1) + "\n",
+                    encoding="utf-8")
+    print(f"  wrote data/department-hubs.json with {len(eligible)} slugs")
+
     print(f"\nwrote {len(eligible)} hub pages into deals/")
     return 0
 

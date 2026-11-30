@@ -901,7 +901,7 @@ footer{
      have nothing for still goes out to Amazon's live deals for it, tagged, so
      no tile is ever a dead end. HAVE comes from data/departments.json, a tiny
      index, so the homepage never downloads the whole product file. */
-  var AMZ={}, HAVE=null;
+  var AMZ={}, HAVE=null, HUBS=null;
   function renderCats(){
     var grid=document.getElementById('catGrid');
     if(!grid||!window.EBF_CATALOG||!window.EBF_CATALOG.cats||!window.EBF_CATALOG.cats.length) return;
@@ -915,7 +915,15 @@ footer{
          page shows our own products first and puts the Amazon and eBay links
          in a box underneath. */
       var mine=!!(HAVE && HAVE[c.slug]);
-      return '<a class="cat-tile" href="search.html?cat='+encodeURIComponent(c.slug)+'"'+(mine?' data-stocked="1"':'')+'>'
+      /* A department with its own hub page opens that page. The hub is a
+         real indexable URL with buying advice on it; search.html?cat=...
+         declares canonical -> /search, so Google never indexes it. HUBS is
+         written by scripts/build-department-hubs.py from the pages it
+         actually built, so a tile can never point at a 404. */
+      var href=(HUBS && HUBS.indexOf(c.slug)>=0)
+        ? '/deals/'+c.slug+'/'
+        : 'search.html?cat='+encodeURIComponent(c.slug);
+      return '<a class="cat-tile" href="'+href+'"'+(mine?' data-stocked="1"':'')+'>'
         +'<div class="cat-thumb"><img src="/'+String(c.img||'').replace(/^\/?/,'')+'" alt="'+c.name+'" loading="lazy"></div>'
         +'<div class="cat-info"><div class="cat-name-row"><span class="cat-name">'+c.name+'</span>'+arrow+'</div><div class="cat-subs">'+subs+'</div></div>'
         +'</a>';
@@ -933,10 +941,12 @@ footer{
     try { renderCats(); } catch(err){ console.error('cat tiles: first render failed', err); }
     Promise.all([
       fetch('data/amazon-categories.json').then(function(r){ return r.ok ? r.json() : []; }).catch(function(){ return []; }),
-      fetch('data/departments.json?t=' + Date.now()).then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; })
+      fetch('data/departments.json?t=' + Date.now()).then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; }),
+      fetch('data/department-hubs.json?t=' + Date.now()).then(function(r){ return r.ok ? r.json() : []; }).catch(function(){ return []; })
     ]).then(function(res){
       (res[0]||[]).forEach(function(x){ if(x && x.category && x.url) AMZ[x.category]=x.url; });
       HAVE = res[1] || {};
+      HUBS = res[2] || [];
       try { renderCats(); } catch(err){ console.error('cat tiles: render failed', err); }
     });
   }
