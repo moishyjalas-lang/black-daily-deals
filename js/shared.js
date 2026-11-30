@@ -937,15 +937,25 @@ Object.assign(window.EBF, {
       const roomToTheRight = () => {
         const shellLeft = shell.getBoundingClientRect().left;
         const bar = wrap.closest('nav') || wrap.parentNode;
-        const barRect = bar.getBoundingClientRect();
-        const limit = Math.min(barRect.right, window.innerWidth - 8);
-        return Math.max(0, limit - shellLeft - 4);
+        const barRight = bar.getBoundingClientRect().right;
+        /* clientWidth first: window.innerWidth reads 0 in some embedded and
+           background contexts, and a 0 there used to mean "no room", which
+           made the box refuse to open at all. A search box that will not open
+           is worse than one that opens a little wide, so an unusable
+           measurement falls back rather than blocking. */
+        const vw = document.documentElement.clientWidth || window.innerWidth || 0;
+        const limits = [];
+        if (barRight > shellLeft) limits.push(barRight);
+        if (vw > shellLeft) limits.push(vw - 8);
+        if (!limits.length) return 320;          /* nothing measurable: sane default */
+        return Math.max(0, Math.min.apply(null, limits) - shellLeft - 4);
       };
       const open = () => {
+        /* Always opens. On a very narrow screen it takes the room it has
+           down to a 170px floor, which is still a usable box, instead of
+           refusing. */
         const room = roomToTheRight();
-        /* Below the floor there is no usable box, so it stays a button rather
-           than becoming a slot too small to read your own query in. */
-        if (room >= 170) shell.style.width = Math.min(380, room) + 'px';
+        shell.style.width = Math.max(170, Math.min(380, room)) + 'px';
         wrap.classList.add('ebf-open');
         setTimeout(() => { try { input.focus(); } catch (_) {} }, 60);
       };
@@ -982,7 +992,7 @@ Object.assign(window.EBF, {
       const sync = () => {
         if (!hasQuery()) return;
         const room = roomToTheRight();
-        if (room >= 170) shell.style.width = Math.min(380, room) + 'px';
+        shell.style.width = Math.max(170, Math.min(380, room)) + 'px';
         wrap.classList.add('ebf-open');
       };
       sync();
@@ -993,7 +1003,7 @@ Object.assign(window.EBF, {
       window.addEventListener('resize', () => {
         if (!wrap.classList.contains('ebf-open')) return;
         const room = roomToTheRight();
-        shell.style.width = room >= 170 ? Math.min(380, room) + 'px' : '';
+        shell.style.width = Math.max(170, Math.min(380, room)) + 'px';
       });
     } catch (_) { /* a nav tweak must never take the page down */ }
   },
