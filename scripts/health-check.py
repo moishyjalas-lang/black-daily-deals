@@ -286,6 +286,34 @@ def check_canonical_host() -> None:
     check("hand-written pages canonicalise to the configured host",
           not wrong, "; ".join(wrong[:4]))
 
+    # A BARE host, with no scheme in front of it, is the version that slips
+    # through. indexnow-ping.py held `HOST = "blackfridaydealseveryday.com"`
+    # and survived the move to www untouched by every check above, because
+    # they all grep for "https://". IndexNow answers a mismatched host with
+    # 422 for the whole batch, so that one line would have silently ended the
+    # site's only route into Bing's index.
+    bare = other.split("://", 1)[-1]
+    allowed = {
+        # states both hosts on purpose: it is the thing that rewrites them
+        "scripts/set-canonical-host.py",
+        "scripts/health-check.py",
+        # the host it redirects FROM, which is the point of the file
+        "functions/_middleware.js",
+    }
+    stragglers = []
+    for pat in ("scripts/*.py", "scripts/*.js", "functions/*.js", "js/*.js"):
+        for f in ROOT.glob(pat):
+            rel = f.relative_to(ROOT).as_posix()
+            if rel in allowed:
+                continue
+            body = f.read_text(encoding="utf-8", errors="ignore")
+            for quote in ('"', "'"):
+                if quote + bare in body:
+                    stragglers.append(rel)
+                    break
+    check(f"no script hardcodes the bare host {bare}",
+          not stragglers, ", ".join(sorted(set(stragglers))[:4]))
+
 
 def check_affiliate_rel() -> None:
     print("\n[5] Affiliate link rel attributes")

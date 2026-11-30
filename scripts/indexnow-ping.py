@@ -55,10 +55,21 @@ import sys
 import urllib.error
 import urllib.request
 
+import sys as _sys
+import pathlib as _pl
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+from site_config import ORIGIN  # noqa: E402
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITEMAP = ROOT / "sitemap.xml"
 STATE = ROOT / "data" / "indexnow-state.json"
-HOST = "blackfridaydealseveryday.com"
+# Derived from site.canonical_origin, never written out. IndexNow returns
+# 422 when a submitted URL does not belong to the declared host, so a
+# stale value here does not warn -- it rejects every URL in the batch.
+# This was hardcoded as the bare apex and survived the move to www
+# precisely because it has no https:// in front of it, which is what
+# every check was grepping for.
+HOST = ORIGIN.split("://", 1)[-1]
 ENDPOINT = "https://api.indexnow.org/IndexNow"
 
 # A single POST may carry up to 10,000 URLs.
