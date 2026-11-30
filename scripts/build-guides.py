@@ -27,7 +27,7 @@ CRLF = "\r\n"
 
 IMPACT = "<meta name='impact-site-verification' value='ac371493-8e8e-4fb8-b971-11acd17ab92c'>"
 FOVERIFY = '<meta name="fo-verify" content="a48edb20-cf6b-4f83-9ebb-0020a77ab556" />'
-ASSET_V = "v=20261130k"
+ASSET_V = "v=20261130m"
 
 
 def page(title, description, slug, updated, body, back_label="All guides", back_href="index.html"):
@@ -58,6 +58,18 @@ def page(title, description, slug, updated, body, back_label="All guides", back_
   body{{margin:0;background:var(--bg);color:var(--text);font-family:'DM Sans',system-ui,-apple-system,sans-serif;line-height:1.7;}}
   a{{color:var(--gold2);}}
   .wrap{{max-width:760px;margin:0 auto;padding:28px 22px 80px;}}
+  /* The room shows through the page, which is the point -- but bare prose
+     sitting straight on a bright photo is not readable. This is the same
+     frosted glass the deal cards and the standards panels already use, so
+     the words stay sharp and the room stays visible behind them. */
+  .wrap{{background:linear-gradient(140deg,rgba(32,25,18,.62),rgba(22,18,14,.58));
+        backdrop-filter:blur(16px) saturate(1.05);
+        -webkit-backdrop-filter:blur(16px) saturate(1.05);
+        border:1px solid rgba(201,154,78,.22);border-radius:22px;
+        margin-top:22px;margin-bottom:40px;}}
+  @media(max-width:700px){{ .wrap{{border-radius:0;border-left:0;border-right:0;
+        margin-top:0;}} }}
+
   header.top{{display:flex;align-items:center;justify-content:space-between;padding:6px 0 26px;border-bottom:1px solid rgba(213,160,71,.14);margin-bottom:34px;}}
   header.top img{{height:38px;width:auto;filter:drop-shadow(0 0 10px rgba(237,170,64,.3));}}
   header.top a.home{{color:var(--muted);text-decoration:none;font-size:14px;font-weight:600;}}

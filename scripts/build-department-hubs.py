@@ -63,7 +63,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 CATALOG = ROOT / "data" / "catalog.json"
 OUT = ROOT / "deals"
 SITE = ORIGIN
-ASSET_V = "v=20261130k"
+ASSET_V = "v=20261130m"
 
 # Below this, a "department" is a handful of products and an indexable page
 # for it would be a thin page with a nicer URL. See the note above.
@@ -1033,6 +1033,8 @@ CSS = """
         border-radius:16px;overflow:hidden;text-decoration:none;
         color:var(--text);display:flex;flex-direction:column;}
   .card:hover{border-color:rgba(213,160,71,.5);}
+  .card.noshot .info{padding-top:14px;}
+  .card.noshot .off{position:static;display:inline-block;margin-bottom:7px;}
   .shot{position:relative;background:#fff;height:166px;display:flex;
         align-items:center;justify-content:center;}
   .shot img{max-width:100%;max-height:166px;object-fit:contain;}
@@ -1114,9 +1116,18 @@ def build(key, meta, items, all_depts, stamp):
         badge = (f'<span class="off">{(o - p) / o * 100:.0f}% off</span>'
                  if p and o and o > p else "")
         was = f'<span class="was">{money(o)}</span>' if p and o and o > p else ""
-        cards.append(f"""      <a class="card" href="{esc(href)}"{rel}>
-        <div class="shot">{shot}{badge}</div>
+        # No photo means no white slab. Amazon items carry no stored image,
+        # by Amazon's own licence terms, and the picture area stayed white --
+        # so the top row of a department read as three broken cards. Without a
+        # photo the card is simply a text card on the page's own glass, and
+        # the discount badge moves in beside the name.
+        shot_block = (f'<div class="shot">{shot}{badge}</div>' if shot
+                      else '')
+        name_badge = '' if shot else badge
+        cards.append(f"""      <a class="card{'' if shot else ' noshot'}" href="{esc(href)}"{rel}>
+        {shot_block}
         <div class="info">
+          {name_badge}
           <div class="name">{esc(title)}</div>
           <div class="store">{esc(i.get('store') or '')}</div>
           <div class="price">{money(p) if p else ''}{was}</div>

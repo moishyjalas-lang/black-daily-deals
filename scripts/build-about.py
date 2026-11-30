@@ -58,7 +58,7 @@ CATALOG = ROOT / "data" / "catalog.json"
 HISTORY = ROOT / "data" / "price-history.json"
 OUT = ROOT / "about"
 SITE = ORIGIN
-ASSET_V = "v=20261130k"
+ASSET_V = "v=20261130m"
 CONTACT = "hello@blackfridaydealseveryday.com"
 
 
@@ -82,6 +82,18 @@ CSS = """
        font-family:'DM Sans',system-ui,-apple-system,sans-serif;line-height:1.75;}
   a{color:var(--gold2);}
   .wrap{max-width:740px;margin:0 auto;padding:28px 22px 80px;}
+  /* The room shows through the page, which is the point -- but bare prose
+     sitting straight on a bright photo is not readable. This is the same
+     frosted glass the deal cards and the standards panels already use, so
+     the words stay sharp and the room stays visible behind them. */
+  .wrap{background:linear-gradient(140deg,rgba(32,25,18,.62),rgba(22,18,14,.58));
+        backdrop-filter:blur(16px) saturate(1.05);
+        -webkit-backdrop-filter:blur(16px) saturate(1.05);
+        border:1px solid rgba(201,154,78,.22);border-radius:22px;
+        margin-top:22px;margin-bottom:40px;}
+  @media(max-width:700px){ .wrap{border-radius:0;border-left:0;border-right:0;
+        margin-top:0;} }
+
   header.top{display:flex;align-items:center;justify-content:space-between;
              padding:6px 0 26px;border-bottom:1px solid rgba(213,160,71,.14);
              margin-bottom:32px;}
