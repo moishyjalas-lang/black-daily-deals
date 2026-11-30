@@ -91,6 +91,26 @@ AGAINST_STANDARDS = re.compile(
     re.I,
 )
 
+# Political merchandise, of every side.
+#
+# The collectibles search turned up a "FREEDOM Coin, 1oz Golden Token,
+# Signed" branded to a political movement. Two separate reasons to keep it
+# off: a general deals site that sells campaign merchandise picks a fight
+# with half of its own audience, and a novelty "golden token" sold beside
+# real bullion is the exact thing the collectibles page warns readers about.
+#
+# This list names figures and movements from across the spectrum on purpose.
+# A filter that caught one side would be a political act of its own.
+POLITICAL = re.compile(
+    r"\b(?:trump|maga|biden|kamala|harris\s+walz|obama|desantis|newsom|"
+    r"aoc|pelosi|ramaswamy|vivek|hillary|clinton\s+campaign|bernie\s+sanders|"
+    r"turning\s+point\s+usa|charlie\s+kirk|antifa|proud\s+boys|"
+    r"make\s+america|let\s+freedom|patriot\s+coin|freedom\s+coin|"
+    r"campaign\s+(?:coin|button|pin|hat|flag)|"
+    r"(?:democrat|republican)\s+(?:party|campaign|coin|pin|hat|flag))\b",
+    re.I,
+)
+
 # A nudge in the ranking, never a requirement: plenty of good listings in
 # crafts or food carry no brand at all.
 KNOWN_BRANDS = re.compile(
@@ -153,6 +173,8 @@ DEPT_TERMS = {
     "baby": r"baby|infant|toddler|newborn|stroller|car\s*seat|crib|bassinet|diaper|nursing|pacifier|high\s*chair|baby\s*carrier|swaddle|playpen|\bbib\b|breast\s*pump|changing\s*(?:pad|table)|nursery",
     "beauty": r"makeup|lipstick|mascara|eyeshadow|foundation|concealer|skincare|serum|moisturi[sz]|cleanser|toner|shampoo|conditioner|perfume|fragrance|cologne|nail\s*(?:polish|kit)|body\s*lotion|face\s*(?:cream|mask)|hair\s*(?:dryer|straight|curl)|clipper|trimmer|razor|\bspa\b|palette|cosmetic",
     "books": r"\bbook|hardcover|paperback|cookbook|novel|textbook|box(?:ed)?\s*set|encyclopedia|biography|\bmanga\b|comic",
+    "business-industrial": r"shelving|pallet|hand\s*truck|\bdolly\b|workbench|work\s*bench|safety\s*(?:glass|goggle|vest|helmet)|hard\s*hat|work\s*gloves|respirator|ear\s*muffs|\bcommercial\b|industrial|label\s*printer|thermal\s*printer|cash\s*(?:register|drawer)|\bcasters\b|storage\s*rack|\bbin\b|conveyor|hose\s*reel|floor\s*(?:scrubber|sweeper)|utility\s*cart|\bsteamer\b|\bfryer\b|griddle|prep\s*table|stainless\s*steel\s*table",
+    "collectibles-art": r"funko|\bpop!?\b|trading\s*cards?|booster|\bgraded\b|\bpsa\b|\bbgs\b|\bcgc\b|\bcoins?\b|bullion|\bsilver\b|\bbar\b|numismatic|antique|vintage|memorabilia|figurine|\bstatue\b|collectible|\bprint\b|canvas|poster|wall\s*art|\bpainting\b|lithograph|sculpture|\bstamps?\b|autograph|signed\b|\bbobblehead\b|\bdiecast\b",
     "computers": r"laptop|desktop|chromebook|macbook|\bimac\b|monitor|keyboard|\bmouse\b|\bssd\b|hard\s*drive|\bhdd\b|\bram\b|memory|graphics\s*card|\bgpu\b|\bcpu\b|processor|motherboard|docking|printer|scanner|router|webcam|\bnas\b|thunderbolt|\busb-?c\b|\bpc\b",
     "crafts": r"yarn|thread|fabric|sewing|knit|crochet|\bbead|scrapbook|\bpaint|paint\s*brush|canvas|glue|craft|embroider|quilt|rubber\s*stamp|die\s*cut|resin|polymer\s*clay|cricut|vinyl\s*sheet|cross\s*stitch|macrame|loom",
     "electronics": r"\btv\b|television|headphone|earbud|speaker|soundbar|tablet|\bipad\b|camera|drone|smart\s*watch|projector|\bconsole\b|bluetooth|phone|smartphone|\bkindle\b|webcam|microphone|turntable|radio|\bgps\b|e-?reader|streaming\s*(?:stick|device)|\bhdmi\b",
@@ -202,6 +224,13 @@ DEPT_EXCLUDE = {
                   r"\brollers?\b|\bmovers?\b|\bbanner\b|\bsigns?\b|\bdolly\b|\bmat\b|\btray\b|\bcover\b|\bfilter\b|\bknob\b|\bgasket\b|\bhose\b|\bliner\b|\bsleeve\b|parchment|\bbasket\b|\bshelf\b|replacement",
     "mattresses": r"\bpet\b|\bdog\b|\bcat\b|crib|doll",
     "baby": r"\bdog\b|\bcat\b|\bpet\b",
+    # These are the storage and display trade that rides along with every
+    # collectibles search. A card sleeve is not a collectible.
+    "collectibles-art": r"\bsleeves?\b|top\s*loader|toploader|card\s*saver|"
+                        r"binder|\balbum\b|display\s*(?:case|stand|shelf)|"
+                        r"acrylic\s*case|\bframe\b|\beasel\b|storage\s*box|"
+                        r"\bmagnifier\b|\btweezers\b",
+    "business-industrial": r"\bdecals?\b|\bstickers?\b|\bbanner\b",
 }
 DEPT_EXCLUDE = {k: re.compile(v, re.I) for k, v in DEPT_EXCLUDE.items()}
 
@@ -345,7 +374,7 @@ def choose(rows: list) -> dict:
     by_cat: dict[str, list] = {}
     dropped = {"borrowed_brand": 0, "not_one_product": 0,
                "against_standards": 0, "short_title": 0, "duplicate": 0,
-               "no_price": 0, "wrong_department": 0}
+               "no_price": 0, "wrong_department": 0, "political": 0}
 
     for r in rows:
         title = (r.get("title") or "").strip()
@@ -359,6 +388,8 @@ def choose(rows: list) -> dict:
             dropped["not_one_product"] += 1; continue
         if AGAINST_STANDARDS.search(title):
             dropped["against_standards"] += 1; continue
+        if POLITICAL.search(title):
+            dropped["political"] += 1; continue
         if not belongs(title, r["category"]):
             dropped["wrong_department"] += 1; continue
         by_cat.setdefault(r["category"], []).append(r)

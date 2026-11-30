@@ -366,6 +366,95 @@ centimetres against the actual space before buying.</p>
         guides=[("spotting-a-fake-discount",
                  "How to tell a real discount from a fake one")],
     ),
+    "business-industrial": dict(
+        name="Business &amp; Industrial",
+        heading="Business &amp; industrial deals",
+        lead="Warehouse, safety and commercial kitchen kit, and the two costs "
+             "that are not on the price tag.",
+        body="""
+<h2>Freight is not shipping, and it is not free</h2>
+<p>Shelving, pallet trucks, work benches and most commercial kitchen
+equipment travel by freight, not by parcel carrier. Three things follow from
+that, and none of them appear next to the price. Delivery can cost more than
+a cheap item is worth. It arrives kerbside on a pallet, so somebody has to
+get it off the lorry and through a door. And a liftgate, an indoor delivery
+or a residential address are usually extra.</p>
+<p>So read the shipping line before the price line. A &ldquo;$99&rdquo;
+shelving bay with $180 of freight is a $279 shelving bay, and the identical
+bay from a local supplier at $200 collected is the cheaper one.</p>
+<h2>&ldquo;Commercial&rdquo; describes the duty, not just the quality</h2>
+<p>Commercial kitchen equipment is built to run all day, which is why it is
+worth buying &mdash; and it is also built for a commercial building. A
+commercial fryer or griddle may want a 240V circuit, a gas connection a
+plumber has to make, or an extraction hood the law requires. A commercial
+dishwasher may need a water softener to survive.</p>
+<p>None of that makes it a bad buy. It makes it a buy you check the socket
+for first. If the listing does not state voltage, phase and connection type,
+that is the question to ask the seller before bidding, not after.</p>
+<h2>Safety gear has standards, and standards have numbers</h2>
+<p>Safety equipment is the one category where a specification on the label is
+worth more than any description. Eye protection should carry ANSI Z87.1 or
+EN 166. Gloves rated for cuts carry an ANSI or EN 388 cut level, and
+&ldquo;heavy duty&rdquo; is not a cut level. A hard hat has a manufacture date
+stamped inside the shell and a service life measured in years from that date,
+so a &ldquo;new old stock&rdquo; helmet can be expired in the box.</p>
+<p>Unmarked gear at a third of the price is not the same product cheaper. It
+is unrated gear, and the only time you find out is the time it matters.</p>
+""",
+        guides=[("spotting-a-fake-discount",
+                 "How to tell a real discount from a fake one")],
+    ),
+    "collectibles-art": dict(
+        name="Collectibles &amp; Art",
+        heading="Collectibles &amp; art deals",
+        lead="Cards, coins, figures and prints &mdash; and why the grade, not "
+             "the item, is usually what you are paying for.",
+        body="""
+<h2>With cards, you are buying the grade</h2>
+<p>A graded card and the same card ungraded are two different products at two
+different prices. Grading means a company such as PSA, BGS or CGC has
+examined it, assigned a number and sealed it in a tamper-evident holder, and
+the number moves the price enormously &mdash; the gap between a 9 and a 10 on
+the same card can be several multiples.</p>
+<p>What a seller calls the condition is not a grade. &ldquo;Mint&rdquo;,
+&ldquo;near mint&rdquo; and &ldquo;pack fresh&rdquo; in a title are opinions,
+and centring, surface and corner wear that a photograph hides are exactly what
+a grader looks for. Buying ungraded is fine if you are paying an ungraded
+price. Paying near graded money for an ungraded card is the common way to lose
+on this page.</p>
+<h2>Sealed has to mean sealed by the maker</h2>
+<p>Resealing is an established trade, not a rare scam, and a resealed box of
+cards or a resealed collectible looks right in a photograph. The things that
+give it away are physical: wrapper seams that do not match the factory
+pattern, a box weight that is light against a known figure, shrink wrap that
+is loose at the corners.</p>
+<p>If you cannot inspect it, the protection is the seller &mdash; long
+history, high feedback, returns accepted &mdash; and not the word
+&ldquo;sealed&rdquo; in the title.</p>
+<h2>Coins split into two completely different purchases</h2>
+<p>A bullion coin is a lump of metal in a recognisable shape, and its value is
+the metal. Compare it to the current spot price for the weight and purity, and
+treat anything far below spot as a warning rather than a bargain, because
+nobody sells metal below metal. A numismatic coin is valued for its date,
+mint, rarity and condition instead, and there the grade matters as much as it
+does with cards.</p>
+<p>Both are counterfeited, and the fakes are good. Weight and dimensions are
+the cheap first check, because a convincing fake is usually the wrong density.
+For anything expensive, buy it already certified by a grading service or buy
+it from a dealer who will take it back.</p>
+<h2>&ldquo;Limited edition&rdquo; without a number is marketing</h2>
+<p>A real limited edition states the size of the edition &mdash; 1 of 500,
+and ideally numbered on the piece. &ldquo;Limited edition&rdquo; on its own
+means the maker stopped making it at some point, which is true of almost
+everything.</p>
+<p>The same caution applies to the word <em>print</em>, which covers a poster
+run off by the thousand and a signed lithograph from a numbered edition. The
+difference is in the edition size, the signature and the paper, so a listing
+that mentions none of them is selling you the cheaper one.</p>
+""",
+        guides=[("spotting-a-fake-discount",
+                 "How to tell a real discount from a fake one")],
+    ),
     "tools": dict(
         name="Tools",
         heading="Tool deals",
