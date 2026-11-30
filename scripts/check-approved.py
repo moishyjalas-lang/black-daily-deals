@@ -129,6 +129,22 @@ def importer_advertiser_ids():
     return ids
 
 
+# Advertisers we are joined to and will never import, on store policy.
+# They are not a volume question, so counting their products and listing
+# them as "worth adding" every six hours is how the decision gets made
+# again by someone who did not make it the first time. The report names
+# them under their own heading, with the reason, and never recommends
+# them.
+REFUSED = {
+    "7889430": "Abracadabra NYC - costume shop; a large share of the feed "
+               "is lingerie and 'sexy' costumes. Family deals site. "
+               "MJ, 30 Nov 2026: 'we don't have anything with them'.",
+    "2871603": "Trinity Road Websites - Catholic devotional goods. CJ files "
+               "them under Apparel & Accessories, so importing would fill "
+               "fashion with rosaries. Left out on MJ's call.",
+}
+
+
 def main():
     selling = importer_advertiser_ids()
     joined = joined_advertisers()
@@ -136,11 +152,14 @@ def main():
         sys.exit("CJ returned no joined advertisers - refusing to write a "
                  "report that would wrongly look like everything was dropped.")
 
-    worth_adding, empty, unknown, already = [], [], [], []
+    worth_adding, empty, unknown, already, refused = [], [], [], [], []
 
     for aid, name in sorted(joined, key=lambda x: x[1].lower()):
         if aid in selling:
             already.append({"name": name, "id": aid})
+            continue
+        if aid in REFUSED:
+            refused.append({"name": name, "id": aid, "why": REFUSED[aid]})
             continue
         n = product_count(aid)
         row = {"name": name, "id": aid, "products": n}
@@ -158,6 +177,7 @@ def main():
         "joined_total": len(joined),
         "selling_now": already,
         "worth_adding": worth_adding,
+        "refused_on_policy": refused,
         "empty_feeds": empty,
         "could_not_check": unknown,
     }
