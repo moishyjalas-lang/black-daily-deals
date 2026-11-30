@@ -355,8 +355,8 @@ def main():
     except Exception as e:
         print("  (image check skipped: %s)" % e)
 
-    (ROOT / "data" / "rakuten-products.json").write_text(
-        json.dumps(out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    write_text(ROOT / "data" / "rakuten-products.json",
+        json.dumps(out, indent=1, ensure_ascii=False) + "\n")
 
     bycat = {}
     for p in out:

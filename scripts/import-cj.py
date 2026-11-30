@@ -12,6 +12,7 @@ Token: scripts/.cj-token  (gitignored, never committed)
 """
 import json, subprocess, sys, os, re, html, hashlib
 from pathlib import Path
+from safe_write import write_text
 
 ROOT = Path(__file__).resolve().parent.parent
 CID  = "8132289"        # CJ company id
@@ -31,7 +32,10 @@ STORES = [
     ("GameFly",              "1132500",    120,  "videogames"),
     ("Canada Pet Care",      "4247933",     90,  "pets"),
     ("Best Vet Care",        "4247934",     90,  "pets"),
-    ("Rexing",               "5357356",     94,  "auto"),
+    # Cap raised 30 Nov from 94 to the whole feed: 55% of Rexing rows carry a
+    # real sale price, which makes it one of only three stores on the whole
+    # account that can produce a genuine discount.
+    ("Rexing",               "5357356",    183,  "auto"),
     ("Click & Grow",         "4297609",     80,  "garden"),
     # DHGate has 6.2 million products and would otherwise become most of the
     # site. MJ's call: a few departments only. Home and Crafts are where
@@ -43,7 +47,13 @@ STORES = [
     # Approved since launch but never imported, so the site showed nothing
     # from them. Perfumania sends no Google category at all, so beauty is
     # forced the same way Tech For Less forces electronics.
-    ("Perfumania.com",       "904674",     140,  "beauty"),
+    # Cap raised 30 Nov from 140 to 400. Measured against CJ's own feed,
+    # 91% of Perfumania rows carry a real sale price - by far the highest on
+    # the account - and there are 5,788 of them. The site had 1,452 products
+    # but only 149 at 25% off or better, and three stores held 97% of those.
+    # This is the cheapest way to multiply real discounts. Held at 400 rather
+    # than taking thousands so beauty does not swamp the other departments.
+    ("Perfumania.com",       "904674",     400,  "beauty"),
     # SwitchBot's feed is mostly the European store: of the first 100 rows
     # only 19 are priced in dollars. The currency guard above drops the rest,
     # so the scan budget is raised to find the US ones.
@@ -54,7 +64,7 @@ STORES = [
     # category ("Software") but ships German and French editions of the same
     # product in the same feed, which english_only() drops. Department is
     # forced because "Software" maps nowhere on its own.
-    ("Corel Corporation",    "998086",     120,  "computers"),
+    ("Corel Corporation",    "998086",     160,  "computers"),
     # Three subscription rows and no Google category at all, so services is
     # forced. This is the whole feed, not a sample.
     ("NordVPN",              "4837117",     10,  "services"),
@@ -767,8 +777,8 @@ def main():
     # A product nobody can see a picture of does not belong on a deals site.
     out, _dropped = drop_dead_images(out)
 
-    (ROOT / "data" / "products.json").write_text(
-        json.dumps(out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    write_text(ROOT / "data" / "products.json",
+        json.dumps(out, indent=1, ensure_ascii=False) + "\n")
 
     # Department counts now come from scripts/build-departments.py, which
     # reads every stock file -- this one, Rakuten, the Amazon campaigns and
@@ -788,13 +798,13 @@ def main():
     # between, which during Black Friday week means advertising a sale that
     # has ended -- the exact thing our own buying guide warns shoppers about.
     import datetime as _dt
-    (ROOT / "data" / "build-info.json").write_text(
+    write_text(ROOT / "data" / "build-info.json",
         json.dumps({
             "generated_at": _dt.datetime.now(_dt.timezone.utc)
                                .strftime("%Y-%m-%dT%H:%M:%SZ"),
             "products": len(out),
             "departments": len(counts),
-        }, indent=1) + "\n", encoding="utf-8")
+        }, indent=1) + "\n")
 
     print("%-22s %6s %8s" % ("STORE", "KEPT", "SCANNED"))
     for name, kept, scanned, err in report:

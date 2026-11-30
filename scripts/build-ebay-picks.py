@@ -20,6 +20,8 @@ checked date beside its price.
 """
 import json
 import pathlib
+
+from safe_write import write_json
 import re
 import sys
 from datetime import date
@@ -85,8 +87,7 @@ def main():
         existing = [x for x in json.loads(OUT.read_text(encoding="utf-8"))
                     if x.get("category") != cat]
     merged = existing + items
-    OUT.write_text(json.dumps(merged, indent=1, ensure_ascii=False) + "\n",
-                   encoding="utf-8")
+    write_json(OUT, merged)
     print(f"{cat}: wrote {len(items)} items ({len(merged)} total)")
 
 

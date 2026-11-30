@@ -413,7 +413,8 @@ def check_data_files() -> None:
     print("\n[7] Live data files parse and are not empty")
     for name in ("data/amazon-partners.json", "data/ebay-picks.json",
                  "data/config.json", "data/departments.json",
-                 "data/amazon-campaigns.json"):
+                 "data/amazon-campaigns.json", "data/catalog.json",
+                 "data/department-hubs.json"):
         status, body = fetch("/" + name)
         if status != 200:
             check(f"{name} reachable", False, f"HTTP {status}")
@@ -425,6 +426,29 @@ def check_data_files() -> None:
             continue
         check(f"{name} parses and has content", bool(obj),
               "parsed but empty")
+
+
+def check_local_data_intact() -> None:
+    """Every JSON file in data/ on disk must parse.
+
+    Added 30 Nov 2026 after an import was interrupted mid-run. Nothing broke
+    that time, but no script in this repo wrote atomically, so a kill a
+    second later would have left a truncated catalogue that the next build
+    would have shipped. scripts/safe_write.py stops that happening; this
+    check is the belt to its braces, and it runs before anything is pushed.
+    """
+    print("\n[7b] Every data file on disk parses")
+    here = pathlib.Path(__file__).resolve().parent.parent / "data"
+    files = sorted(here.glob("*.json"))
+    check("data/ has JSON files", bool(files), "none found")
+    bad = []
+    for f in files:
+        try:
+            json.loads(f.read_text(encoding="utf-8"))
+        except Exception as e:
+            bad.append(f"{f.name}: {str(e)[:60]}")
+    check(f"all {len(files)} data files parse", not bad,
+          "; ".join(bad[:3]))
 
 
 # -------------------------------------------- 8. the database's own Amazon tags
@@ -542,7 +566,8 @@ def main() -> int:
     for fn in (check_amazon_tag, check_unknown_urls_404, check_real_pages,
                check_canonicals, check_canonical_host,
                check_affiliate_rel, check_no_secrets,
-               check_data_files, check_db_tags, check_internal_files_blocked,
+               check_data_files, check_local_data_intact,
+               check_db_tags, check_internal_files_blocked,
                check_repo_private):
         try:
             fn()

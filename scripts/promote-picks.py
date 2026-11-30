@@ -31,6 +31,8 @@ for somebody to add by hand.
 """
 import json
 import pathlib
+
+from safe_write import write_json
 import re
 import sys
 import urllib.error
@@ -441,8 +443,7 @@ def main() -> int:
                  "overwrite ebay-picks.json with that. Something is wrong "
                  "with the inbox or the filters.")
 
-    OUT.write_text(json.dumps(picks, indent=1, ensure_ascii=False) + "\n",
-                   encoding="utf-8")
+    write_json(OUT, picks)
 
     print(f"inbox: {len(rows)} candidates")
     print("dropped: " + ", ".join(f"{k} {v}" for k, v in dropped.items() if v))

@@ -54,6 +54,8 @@ Usage:
 """
 import json
 import pathlib
+
+from safe_write import write_json
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -141,8 +143,7 @@ def main() -> int:
                   f"importers again, or delete data/catalog.json if the drop is real.")
             return 1
 
-    OUT.write_text(json.dumps(merged, indent=1, ensure_ascii=False) + "\n",
-                   encoding="utf-8")
+    write_json(OUT, merged)
 
     bysrc, withwas = {}, 0
     for p in merged:
