@@ -63,7 +63,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 CATALOG = ROOT / "data" / "catalog.json"
 OUT = ROOT / "deals"
 SITE = ORIGIN
-ASSET_V = "v=20261130y"
+ASSET_V = "v=20261130z"
 
 # Below this, a "department" is a handful of products and an indexable page
 # for it would be a thin page with a nicer URL. See the note above.
@@ -1063,7 +1063,7 @@ CSS = """
   .callout strong{color:var(--gold2);}
   .note{font-size:13px;color:var(--muted);}
   .others{margin:18px 0 0;font-size:14px;padding:16px 20px;
-          background:linear-gradient(140deg,rgba(32,25,18,.58),rgba(22,18,14,.54));
+          background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
           backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
           border:1px solid rgba(201,154,78,.18);border-radius:16px;}
   /* The reading block under the products. Small, muted, and set apart with a
@@ -1071,10 +1071,10 @@ CSS = """
   /* Frosted, like the About and Guides pages. Bare prose on the bright
      part of the showroom floor was close to unreadable. */
   .readmore{margin:40px 0 0;padding:22px 22px 24px;
-            background:linear-gradient(140deg,rgba(32,25,18,.62),rgba(22,18,14,.58));
+            background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
             backdrop-filter:blur(16px) saturate(1.05);
             -webkit-backdrop-filter:blur(16px) saturate(1.05);
-            border:1px solid rgba(201,154,78,.22);border-radius:18px;}
+            border:1px solid rgba(201,154,78,.20);border-radius:18px;}
   .readmore p,.readmore li{font-size:14px;color:var(--muted);}
   .readmore h2{font-size:17px;margin:22px 0 7px;color:var(--gold2);}
   .readmore h3{font-size:15px;margin:16px 0 5px;}
@@ -1088,7 +1088,7 @@ CSS = """
          border-top:1px solid rgba(213,160,71,.14);color:var(--muted);
          font-size:13px;
           padding:18px 20px;border-radius:16px;
-          background:linear-gradient(140deg,rgba(32,25,18,.58),rgba(22,18,14,.54));
+          background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
           backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
           border:1px solid rgba(201,154,78,.16);}
   footer a{color:var(--muted);}

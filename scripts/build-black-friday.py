@@ -57,7 +57,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 CATALOG = ROOT / "data" / "catalog.json"
 OUT = ROOT / "black-friday"
 SITE = ORIGIN
-ASSET_V = "v=20261130y"
+ASSET_V = "v=20261130z"
 
 # Show a deal on the hub only if its discount is at least this big. A hub of
 # 8%-off items is not a Black Friday page.
@@ -217,10 +217,10 @@ def main() -> int:
      sitting straight on a bright photo is not readable. This is the same
      frosted glass the deal cards and the standards panels already use, so
      the words stay sharp and the room stays visible behind them. */
-  .wrap{background:linear-gradient(140deg,rgba(32,25,18,.62),rgba(22,18,14,.58));
+  .wrap{background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
         backdrop-filter:blur(16px) saturate(1.05);
         -webkit-backdrop-filter:blur(16px) saturate(1.05);
-        border:1px solid rgba(201,154,78,.22);border-radius:22px;
+        border:1px solid rgba(201,154,78,.20);border-radius:22px;
         margin-top:22px;margin-bottom:40px;}
   @media(max-width:700px){ .wrap{border-radius:0;border-left:0;border-right:0;
         margin-top:0;} }
