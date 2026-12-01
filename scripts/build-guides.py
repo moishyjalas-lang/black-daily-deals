@@ -27,7 +27,7 @@ CRLF = "\r\n"
 
 IMPACT = "<meta name='impact-site-verification' value='ac371493-8e8e-4fb8-b971-11acd17ab92c'>"
 FOVERIFY = '<meta name="fo-verify" content="a48edb20-cf6b-4f83-9ebb-0020a77ab556" />'
-ASSET_V = "v=20261201a"
+ASSET_V = "v=20261201b"
 
 
 def page(title, description, slug, updated, body, back_label="All guides", back_href="index.html"):

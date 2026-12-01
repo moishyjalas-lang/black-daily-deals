@@ -916,6 +916,9 @@ Object.assign(window.EBF, {
           '.nav-search.ebf-cs:not(.ebf-open) .ebf-cs-shell > svg,',
           '.nav-search.ebf-cs:not(.ebf-open) .search-icon{',
             'margin-left:0 !important;margin-right:0 !important;flex:0 0 auto;}',
+          /* The closed input is 0 wide but keeps 18px of padding, which still
+             takes up room in the row and pushed the icon 9px left of centre. */
+          '.nav-search.ebf-cs:not(.ebf-open) input{padding:0 !important;}',
           /* Two different magnifiers across the site: the homepage wraps it in
              <span class="search-icon">, while search.html drops a bare <svg>
              in at position:absolute;left:14px. Only the first was handled, so
