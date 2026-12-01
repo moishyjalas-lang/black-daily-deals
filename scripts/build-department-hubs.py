@@ -69,6 +69,8 @@ ASSET_V = "v=20261130z"
 # for it would be a thin page with a nicer URL. See the note above.
 MIN_ITEMS = 20
 MAX_CARDS = 48
+PICK_RESERVE = 6  # minimum curated eBay/Amazon picks guaranteed to show,
+                  # even in a department crowded with real discounts
 
 UNFIT = ("vape", "bong", "hookah", "shisha", "e-cig", "dab rig", "smoking pipe",
          "sexy", "erotic", "lingerie", "sex toy", "vibrator", "dildo",
@@ -1114,7 +1116,22 @@ def build(key, meta, items, all_depts, stamp):
     disc_ids = {id(x) for x in disc}
     rest = sorted((i for i in items if id(i) not in disc_ids),
                   key=lambda i: (num(i.get("price")) or 0))
-    shown = (disc + rest)[:MAX_CARDS]
+    combined = disc + rest
+    shown = combined[:MAX_CARDS]
+
+    # A department with 48+ real discounts (electronics, say) fills every
+    # slot before a curated eBay or Amazon pick is ever reached, so a pick
+    # never shows there -- not these earbud cases, not any pick, in any
+    # department this crowded. Top up to a small guaranteed minimum only
+    # when the normal cut left fewer than that; a department with room to
+    # spare already carries its picks in `rest` and is left untouched.
+    picks_shown = sum(1 for i in shown if i.get("source") in ("ebay", "amazon"))
+    if picks_shown < PICK_RESERVE:
+        more_picks = [i for i in combined[MAX_CARDS:]
+                      if i.get("source") in ("ebay", "amazon")]
+        top_up = more_picks[:PICK_RESERVE - picks_shown]
+        if top_up:
+            shown = shown[:MAX_CARDS - len(top_up)] + top_up
 
     cards = []
     for i in shown:
