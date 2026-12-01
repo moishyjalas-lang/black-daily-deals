@@ -87,13 +87,6 @@ STORES = [
     # six-hourly run; nobody read it. 12,302 products between them.
     ("Diecast",              "2357926",    180,  "collectibles-art"),
     ("Flowers Fast",         "231679",     140,  "garden"),
-    # Keeps about 7. CJ reports 1,018 products but only serves ~134 rows
-    # to the products API, and 113 of those carry image URLs that 404,
-    # so the image check bins them -- correctly, because a card with a
-    # broken photo is worse than no card. Nothing to tune here: a wider
-    # scan budget does not help when the API stops serving rows. This is
-    # the merchant's feed to fix, and it is worth telling them.
-    ("Cashmere Boutique",    "1989180",    120,  "fashion"),
     ("Budget Pet Care",      "4250177",    160,  "pets"),
     # 54 rows in the whole feed, so the cap is the feed.
     ("GroundLuxe",           "7681501",     54,  "home"),

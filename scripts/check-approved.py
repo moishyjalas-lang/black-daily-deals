@@ -139,6 +139,11 @@ REFUSED = {
     "7889430": "Abracadabra NYC - costume shop; a large share of the feed "
                "is lingerie and 'sexy' costumes. Family deals site. "
                "MJ, 30 Nov 2026: 'we don't have anything with them'.",
+    "1989180": "Cashmere Boutique - dropped 1 Dec 2026. 113 of the first "
+               "123 rows carried image URLs that 404, leaving 7 products, and "
+               "their public reviews allege cheap knock-offs photographed with "
+               "other retailers' images. Seven products is not worth the risk "
+               "to a site whose whole claim is that the prices are real.",
     "2871603": "Trinity Road Websites - Catholic devotional goods. CJ files "
                "them under Apparel & Accessories, so importing would fill "
                "fashion with rosaries. Left out on MJ's call.",
