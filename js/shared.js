@@ -908,6 +908,14 @@ Object.assign(window.EBF, {
             'transition:width .42s cubic-bezier(.22,1,.36,1);cursor:text;}',
           '.nav-search.ebf-cs.ebf-open .ebf-cs-shell{',
             'box-shadow:0 0 0 3px rgba(216,169,79,.18),0 6px 18px rgba(0,0,0,.45);}',
+          /* Closed, it is a 40px circle and the magnifier is the only thing in
+             it, so it centres. The offsets below exist to sit the icon to the
+             LEFT of the text once the box opens; left on while closed they
+             pushed it low and right of the ring's centre. */
+          '.nav-search.ebf-cs:not(.ebf-open) .ebf-cs-shell{justify-content:center;}',
+          '.nav-search.ebf-cs:not(.ebf-open) .ebf-cs-shell > svg,',
+          '.nav-search.ebf-cs:not(.ebf-open) .search-icon{',
+            'margin-left:0 !important;margin-right:0 !important;flex:0 0 auto;}',
           /* Two different magnifiers across the site: the homepage wraps it in
              <span class="search-icon">, while search.html drops a bare <svg>
              in at position:absolute;left:14px. Only the first was handled, so
