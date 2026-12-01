@@ -1326,17 +1326,35 @@ def extra_picks() -> list:
     Two different sets of rules apply, and they are not interchangeable:
 
       eBay    photo, title and price all go on the page. eBay permits it.
-      Amazon  NAME AND LINK ONLY. No price, no photo, ever. Copying an
+      Amazon  NAME AND LINK ONLY from Amazon itself. No price, ever, and
+              never an image hosted on Amazon's own CDN -- copying an
               Amazon price or hotlinking an Amazon image is what gets an
-              Associates account closed, and the account is worth more than
-              a prettier card. amazon-picks.json carries no price or image
-              field at all, which is deliberate -- there is nothing here to
-              accidentally render.
+              Associates account closed, and the account is worth more
+              than a prettier card. An amazon-picks.json entry MAY carry
+              an "image" field, but only if it points at the brand's own
+              site (e.g. a manufacturer's product-page photo on their own
+              domain) -- never Amazon's. AMAZON_IMAGE_BLOCKLIST below is
+              the hard check that enforces this at build time.
 
     Both get offsite_url, so the card renderer links them straight to the
     retailer instead of to a deal page that does not exist.
     """
     out = []
+
+    AMAZON_IMAGE_BLOCKLIST = (
+        "media-amazon.com", "images-amazon.com", "ssl-images-amazon.com",
+        "m.media-amazon.com", "images-na.ssl-images-amazon.com",
+        "amazon.com", "amazon.co", "amzn.to",
+    )
+
+    def safe_brand_image(url):
+        """Only ever return an image URL that is NOT hosted by Amazon."""
+        if not url:
+            return None
+        low = url.lower()
+        if any(bad in low for bad in AMAZON_IMAGE_BLOCKLIST):
+            return None
+        return url
 
     if EBAY_PICKS.exists():
         for e in json.loads(EBAY_PICKS.read_text(encoding="utf-8")):
@@ -1361,7 +1379,8 @@ def extra_picks() -> list:
             out.append({
                 "id": a["asin"],
                 "title": a["name"],
-                # No price and no image on purpose. See the docstring.
+                # No price, ever. Image only if it's not Amazon-hosted. See docstring.
+                "image": safe_brand_image(a.get("image")),
                 "store": a.get("store") or "Amazon",
                 "category": a.get("category") or "other",
                 "offsite_url": a["url"],
