@@ -87,7 +87,10 @@ STORES = [
     # six-hourly run; nobody read it. 12,302 products between them.
     ("Diecast",              "2357926",    180,  "collectibles-art"),
     ("Flowers Fast",         "231679",     140,  "garden"),
-    ("Cashmere Boutique",    "1989180",    120,  "fashion"),
+    # 113 of the first 123 rows had dead image URLs, so only 7 survived.
+    # Their feed is 1,018 rows, so scan deep and let the image check
+    # pick the ones that still resolve rather than giving up at 123.
+    ("Cashmere Boutique",    "1989180",    120,  "fashion", None, 900),
     ("Budget Pet Care",      "4250177",    160,  "pets"),
     # 54 rows in the whole feed, so the cap is the feed.
     ("GroundLuxe",           "7681501",     54,  "home"),
