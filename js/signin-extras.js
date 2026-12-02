@@ -118,11 +118,14 @@
   /* ================= 2. The gold frame ================= */
 
   var FCSS = [
-    /* Our own Google button: a gold ring and glow, no layout change. */
-    '.ebf-gframe{position:relative;border-radius:50px;padding:2px;',
-      'background:linear-gradient(135deg,#f4d699,#c78b36 45%,#f7d891);',
-      'box-shadow:0 0 18px rgba(216,169,79,.4);display:block;}',
-    '.ebf-gframe > *{width:100%;display:flex;}',
+    /* A ring drawn OUTSIDE the button with box-shadow, so the button keeps
+       its exact size and position. The first version wrapped the button in a
+       padded element, which made it bigger than the space the page had left
+       for it and clipped the top off inside the sign-in box. A shadow cannot
+       do that: it takes no layout room at all. */
+    '.ebf-gframed{border-radius:50px!important;',
+      'box-shadow:0 0 0 2px #e6b65a,0 0 0 4px rgba(230,182,90,.22),',
+      '0 0 20px rgba(216,169,79,.45)!important;}',
     /* Google One Tap, only where the browser lets a page see it. */
     '#credential_picker_container,#credential_picker_iframe{',
       'border-radius:14px!important;',
@@ -137,12 +140,8 @@
       var txt = (b.textContent || '').trim().toLowerCase();
       if (txt.indexOf('continue with google') === -1 &&
           txt.indexOf('sign in with google') === -1) continue;
-      if (b.parentNode && b.parentNode.classList &&
-          b.parentNode.classList.contains('ebf-gframe')) continue;   // already framed
-      var f = document.createElement('span');
-      f.className = 'ebf-gframe';
-      b.parentNode.insertBefore(f, b);
-      f.appendChild(b);
+      if (b.classList.contains('ebf-gframed')) continue;
+      b.classList.add('ebf-gframed');
     }
   }
 
