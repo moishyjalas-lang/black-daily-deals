@@ -1441,7 +1441,7 @@ Object.assign(window.EBF, {
     if (!document.getElementById('ebf-anim-css')) {
       const s = document.createElement('style');
       s.id = 'ebf-anim-css';
-      s.textContent = '@keyframes ebfSlideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}} .nav-avatar{width:28px;height:28px;border-radius:50%;object-fit:cover;border:2px solid #FFD700;}';
+      s.textContent = '@keyframes ebfSlideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}} .nav-avatar{width:28px;height:28px;border-radius:50%;object-fit:cover;border:2px solid #e6b65a;}';
       document.head.appendChild(s);
     }
   }
