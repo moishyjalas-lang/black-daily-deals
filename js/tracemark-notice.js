@@ -62,12 +62,12 @@
     '#ebf-tm *{box-sizing:border-box;}',
     /* The same radial gold wash the site uses, so the card belongs here. */
     '.ebf-tm-card{position:relative;border-radius:16px;padding:18px 18px 15px;',
-      'border:1px solid rgba(228,180,86,.62);',
+      'border:1px solid rgba(233,186,90,.8);',
       'box-shadow:0 22px 54px rgba(0,0,0,.66),0 0 0 1px rgba(0,0,0,.5),',
       'inset 0 1px rgba(255,255,255,.06),0 0 26px rgba(201,146,46,.17);',
       'background:radial-gradient(ellipse 120% 90% at 0% 0%,rgba(150,98,32,.26),transparent 62%),',
       'radial-gradient(ellipse 100% 80% at 100% 100%,rgba(120,74,26,.18),transparent 60%),#241f1b;}',
-    '.ebf-tm-card:before{content:"";position:absolute;left:0;right:0;top:0;height:3px;',
+    '.ebf-tm-card:before{content:"";position:absolute;left:0;right:0;top:0;height:5px;',
       'border-radius:16px 16px 0 0;',
       'background:linear-gradient(90deg,#c78b36,#f7d891 48%,#c78b36);}',
     '.ebf-tm-top{display:flex;align-items:flex-start;gap:11px;margin-bottom:10px;}',
@@ -88,6 +88,11 @@
     '.ebf-tm-sealtxt b{color:#f0c978;}',
     '.ebf-tm-p{font-size:12.5px;line-height:1.6;color:#e2d8ca;margin:0 0 14px;}',
     '.ebf-tm-p b{color:#fbe6b6;font-weight:700;}',
+    /* The consequence line: red-edged so the eye lands on it last and hardest. */
+    '.ebf-tm-warn{margin:0 0 14px;padding:9px 11px;border-radius:9px;',
+      'border:1px solid rgba(201,74,46,.5);border-left:3px solid #d1512f;',
+      'background:rgba(94,34,20,.3);color:#f0cfc2;font-size:11.5px;line-height:1.5;',
+      'font-weight:600;letter-spacing:.01em;}',
     '.ebf-tm-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;}',
     '.ebf-tm-ok{background:linear-gradient(180deg,#f4d699,#e6b65a);color:#2a2012;',
       'border:1px solid transparent;border-radius:40px;padding:9px 20px;font-size:13.5px;',
@@ -123,22 +128,26 @@
         '<div class="ebf-tm-top">' +
           '<span class="ebf-tm-mark">' + MARK + '</span>' +
           '<div>' +
-            '<p class="ebf-tm-kicker">Protected work</p>' +
-            '<h2 class="ebf-tm-h">Copying is prohibited.</h2>' +
+            '<p class="ebf-tm-kicker">Copyright enforced</p>' +
+            '<h2 class="ebf-tm-h">Do not copy this site.</h2>' +
           '</div>' +
         '</div>' +
         '<div class="ebf-tm-rule"></div>' +
-        '<p class="ebf-tm-p">All content on this site &mdash; the writing, the images, the ' +
-          'price data and the design &mdash; is protected by copyright. <b>Unauthorised ' +
-          'copying, scraping, or use for AI training is prohibited and may result in legal ' +
-          'action.</b> Reading, sharing and linking are welcome.</p>' +
+        '<p class="ebf-tm-p">All text, images, price data, code and design on this site are ' +
+          'the property of Everyday Black Friday and are protected by copyright. ' +
+          '<b>Copying, scraping, mirroring, republishing, or using any of it to train an AI ' +
+          'model is prohibited.</b> Our text-and-data-mining rights are expressly reserved in ' +
+          'machine-readable form, so no automated system can claim it did not know.</p>' +
+        '<p class="ebf-tm-warn">Infringement may be met with DMCA takedown notices to your ' +
+          'host and to search engines, and pursued to the fullest extent permitted by law.</p>' +
         '<div class="ebf-tm-row">' +
           '<button class="ebf-tm-ok" type="button" id="ebf-tm-ok">I agree</button>' +
           '<a class="ebf-tm-read" href="/ai-use-policy">Read the full policy</a>' +
         '</div>' +
         '<div class="ebf-tm-seal">' +
           '<span class="ebf-tm-mark">' + MARK + '</span>' +
-          '<span class="ebf-tm-sealtxt">Protected by <b>TraceMark&trade;</b></span>' +
+          '<span class="ebf-tm-sealtxt">Protected by <b>TraceMark&trade;</b> &middot; ' +
+            'rights reserved</span>' +
         '</div>' +
       '</div>';
   }
