@@ -1098,6 +1098,33 @@ CSS = """
 """
 
 
+# Partner offer cards live in data/offers.json and render on /search.html?cat=X.
+# Until 2 Dec 2026 not one of the 30 hub pages linked there, so the only route
+# to them was categories.html -- which meant a 40% pet sale ending that weekend
+# sat where almost nobody would see it. Each hub now links to its own category,
+# but only when that category actually has a live offer, so the link never
+# points at an empty page.
+_OFFERS_CACHE = None
+
+
+def live_offers(key):
+    """How many unexpired offers this department has, and their store names."""
+    global _OFFERS_CACHE
+    if _OFFERS_CACHE is None:
+        try:
+            raw = json.loads((ROOT / "data" / "offers.json").read_text(encoding="utf-8"))
+        except Exception:
+            raw = []
+        today = datetime.now(timezone.utc).date().isoformat()
+        _OFFERS_CACHE = {}
+        for o in raw:
+            ends = o.get("ends")
+            if ends and ends < today:
+                continue
+            _OFFERS_CACHE.setdefault(o.get("category"), []).append(o.get("store", ""))
+    return _OFFERS_CACHE.get(key, [])
+
+
 def build(key, meta, items, all_depts, stamp):
     items = [i for i in items if fit(i)]
     checkable = []
@@ -1195,6 +1222,21 @@ def build(key, meta, items, all_depts, stamp):
                  f"&mdash; only a price. That is worth knowing, and it is why "
                  f"we say so rather than printing a percentage.</p>")
 
+    # The partner-offer line. Named stores, because "2 offers" tells a shopper
+    # nothing and the store name is the reason to click.
+    offers_here = live_offers(key)
+    if offers_here:
+        names = ", ".join(esc(n) for n in offers_here[:3])
+        more = f" and {len(offers_here) - 3} more" if len(offers_here) > 3 else ""
+        offer_line = (
+            f'  <p class="standfirst" style="margin-top:-6px">'
+            f'<a href="/search.html?cat={esc(key)}" '
+            f'style="color:#e9bf72;font-weight:600;text-decoration:underline">'
+            f'Current offers from {names}{more} &rarr;</a></p>'
+        )
+    else:
+        offer_line = ""
+
     others = " &middot; ".join(
         f'<a href="/deals/{k}/">{esc(v["name"])}</a>'
         for k, v in sorted(all_depts.items(), key=lambda x: x[1]["name"])
@@ -1267,7 +1309,7 @@ def build(key, meta, items, all_depts, stamp):
   <h1>{esc(meta['heading'])}</h1>
   <div class="updated">Prices checked {checked}</div>
   <p class="standfirst">{meta['lead']}</p>
-
+{offer_line}
   <div class="grid">
 {chr(10).join(cards)}
   </div>
