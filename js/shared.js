@@ -1228,7 +1228,7 @@ Object.assign(window.EBF, {
             '<path d="M9 17c0-4 2.8-7 7-7s7 3 7 7c0 3.7-2.2 6.3-5.5 7.4M11 22c1.2 1.4 3 2.2 5 2.2 3.4 0 6.2-2.3 6.2-5.5M12 17c0-2.4 1.6-4.3 4-4.3s4 1.9 4 4.3c0 1.9-1 3.5-2.6 4.2M14.3 20.5c.5.3 1.1.5 1.7.5 1.3 0 2.3-.9 2.3-2.2" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"/>' +
             '<path d="M16 14.4v3.2m-1.6-1.6h3.2" stroke="currentColor" stroke-linecap="round" stroke-width="1.4"/>' +
           '</svg>' +
-          '<span><b>Original work</b> \u00b7 do not copy or train on it</span>' +
+          '<span><b>Protected by TraceMark\u2122</b> \u00b7 copying and AI training prohibited</span>' +
         '</a>';
       anchor.parentNode.insertBefore(row, anchor.nextSibling);
     } catch (_) { /* a footer badge must never take the page down */ }

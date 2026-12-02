@@ -61,23 +61,33 @@
     '#ebf-tm.ebf-tm-show{opacity:1;transform:translateY(0);}',
     '#ebf-tm *{box-sizing:border-box;}',
     /* The same radial gold wash the site uses, so the card belongs here. */
-    '.ebf-tm-card{position:relative;border-radius:16px;padding:18px 18px 16px;',
-      'border:1px solid rgba(213,160,71,.3);',
-      'box-shadow:0 20px 48px rgba(0,0,0,.55),inset 0 1px rgba(255,255,255,.04);',
+    '.ebf-tm-card{position:relative;border-radius:16px;padding:18px 18px 15px;',
+      'border:1px solid rgba(228,180,86,.62);',
+      'box-shadow:0 22px 54px rgba(0,0,0,.66),0 0 0 1px rgba(0,0,0,.5),',
+      'inset 0 1px rgba(255,255,255,.06),0 0 26px rgba(201,146,46,.17);',
       'background:radial-gradient(ellipse 120% 90% at 0% 0%,rgba(150,98,32,.26),transparent 62%),',
       'radial-gradient(ellipse 100% 80% at 100% 100%,rgba(120,74,26,.18),transparent 60%),#241f1b;}',
-    '.ebf-tm-card:before{content:"";position:absolute;left:18px;right:18px;top:0;height:1px;',
-      'background:linear-gradient(90deg,transparent,rgba(244,209,139,.55),transparent);}',
+    '.ebf-tm-card:before{content:"";position:absolute;left:0;right:0;top:0;height:3px;',
+      'border-radius:16px 16px 0 0;',
+      'background:linear-gradient(90deg,#c78b36,#f7d891 48%,#c78b36);}',
     '.ebf-tm-top{display:flex;align-items:flex-start;gap:11px;margin-bottom:10px;}',
     '.ebf-tm-mark{width:28px;height:28px;flex:0 0 28px;color:#e9bf72;margin-top:2px;}',
     '.ebf-tm-mark svg{width:100%;height:100%;display:block;}',
     '.ebf-tm-kicker{font-size:9.5px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;',
-      'color:#a89a8a;margin:0 0 3px;}',
-    '.ebf-tm-h{font-family:"Playfair Display",Georgia,serif;font-size:16.5px;font-weight:700;',
-      'color:#f4d18b;margin:0;line-height:1.25;}',
-    '.ebf-tm-rule{height:1px;margin:0 0 12px;',
-      'background:linear-gradient(90deg,rgba(213,160,71,.32),transparent);}',
-    '.ebf-tm-p{font-size:13px;line-height:1.6;color:#ddd3c5;margin:0 0 14px;}',
+      'color:#f0c978;margin:0 0 3px;}',
+    '.ebf-tm-h{font-family:"Playfair Display",Georgia,serif;font-size:17.5px;font-weight:700;',
+      'color:#fbe6b6;margin:0;line-height:1.22;text-shadow:0 0 16px rgba(226,172,74,.3);}',
+    '.ebf-tm-rule{height:2px;margin:0 0 12px;border-radius:2px;',
+      'background:linear-gradient(90deg,rgba(236,186,94,.85),rgba(199,139,54,.35) 55%,transparent);}',
+    /* The seal at the foot: his own mark, named as what it is. */
+    '.ebf-tm-seal{display:flex;align-items:center;gap:7px;margin:13px 0 0;padding-top:11px;',
+      'border-top:1px solid rgba(213,160,71,.2);}',
+    '.ebf-tm-seal .ebf-tm-mark{width:19px;height:19px;flex:0 0 19px;margin:0;}',
+    '.ebf-tm-sealtxt{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;',
+      'font-weight:800;color:#c7b492;}',
+    '.ebf-tm-sealtxt b{color:#f0c978;}',
+    '.ebf-tm-p{font-size:12.5px;line-height:1.6;color:#e2d8ca;margin:0 0 14px;}',
+    '.ebf-tm-p b{color:#fbe6b6;font-weight:700;}',
     '.ebf-tm-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;}',
     '.ebf-tm-ok{background:linear-gradient(180deg,#f4d699,#e6b65a);color:#2a2012;',
       'border:1px solid transparent;border-radius:40px;padding:9px 20px;font-size:13.5px;',
@@ -109,21 +119,26 @@
   function markup() {
     return '' +
       '<div class="ebf-tm-card">' +
-        '<button class="ebf-tm-x" type="button" id="ebf-tm-x" aria-label="Close">×</button>' +
+        '<button class="ebf-tm-x" type="button" id="ebf-tm-x" aria-label="Close">&#215;</button>' +
         '<div class="ebf-tm-top">' +
           '<span class="ebf-tm-mark">' + MARK + '</span>' +
           '<div>' +
-            '<p class="ebf-tm-kicker">Original work notice</p>' +
-            '<h2 class="ebf-tm-h">Please don’t copy our work.</h2>' +
+            '<p class="ebf-tm-kicker">Protected work</p>' +
+            '<h2 class="ebf-tm-h">Copying is prohibited.</h2>' +
           '</div>' +
         '</div>' +
         '<div class="ebf-tm-rule"></div>' +
-        '<p class="ebf-tm-p">The writing, pictures, price checks and design on this site are ' +
-          'our own. You are welcome to read, share and link to any of it. Copying the pages, ' +
-          'or using them to train a model, is not permitted without our permission.</p>' +
+        '<p class="ebf-tm-p">All content on this site &mdash; the writing, the images, the ' +
+          'price data and the design &mdash; is protected by copyright. <b>Unauthorised ' +
+          'copying, scraping, or use for AI training is prohibited and may result in legal ' +
+          'action.</b> Reading, sharing and linking are welcome.</p>' +
         '<div class="ebf-tm-row">' +
           '<button class="ebf-tm-ok" type="button" id="ebf-tm-ok">I agree</button>' +
           '<a class="ebf-tm-read" href="/ai-use-policy">Read the full policy</a>' +
+        '</div>' +
+        '<div class="ebf-tm-seal">' +
+          '<span class="ebf-tm-mark">' + MARK + '</span>' +
+          '<span class="ebf-tm-sealtxt">Protected by <b>TraceMark&trade;</b></span>' +
         '</div>' +
       '</div>';
   }
