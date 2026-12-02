@@ -11,6 +11,14 @@
      own order of precedence the meta tags are read last, so all three must
      agree - a 0 here would quietly cancel the reservation. -->
 <meta name="tdm-reservation" content="1">
+<!-- TraceMark content-use level. no-training is the strongest level that
+     still allows a person's assistant to fetch a page when they ask for it.
+     The only level above it, no-automated-use, asks for no automated access
+     at all - that would also turn away the AI shopping traffic this site is
+     built to attract, so it is deliberately NOT used. See
+     github.com/moishyjalas-lang/tracemark USE-LEVELS.md -->
+<meta name="tracemark-use-level" content="no-training">
+<meta name="tracemark-policy" content="https://www.blackfridaydealseveryday.com/ai-use-policy">
 <meta name="tdm-policy" content="https://www.blackfridaydealseveryday.com/ai-use-policy">
 <link rel="icon" type="image/png" href="assets/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -52,6 +60,12 @@
   <p class="updated">Last updated 29 November 2026</p>
 
   <div class="disclosure">
+    <p><strong>Declared level: <code>no-training</code>.</strong> This is the
+    strongest level in our policy kit that still lets an assistant fetch a page
+    when a person asks it to. It permits reading, searching and linking, and
+    refuses copying and model training outright. The one level above it asks for
+    no automated access at all; we do not use it, because we would rather be
+    found and read.</p>
     <p><strong>The short version.</strong> Read the site, link to it, quote a line, use the prices. Do not copy our own writing, our own pictures or our own code, and do not use them to train a model. If you are building something similar, build your own.</p>
   </div>
 
@@ -109,5 +123,7 @@
 <script src="js/shared.js?v=20261202b"></script>
 <!-- Consent gate. Loads Google Analytics only if the visitor allows it. -->
 <script defer src="/js/cookie-consent.js"></script>
+<script defer src="/js/tracemark-notice.js?v=20261202a"></script>
+<script defer src="/js/signin-extras.js?v=20261202a"></script>
 </body>
 </html>

@@ -1,0 +1,179 @@
+/* Everyday Black Friday — two small things around signing in.
+ *
+ * 1. THE WELCOME. A small card that appears once, just after someone signs
+ *    in, greets them by name and fades on its own. No close button: it is a
+ *    greeting, not a decision, so making someone dismiss it would be rude.
+ *    It is NOT the original-work notice, which is a separate card with
+ *    buttons and lives in tracemark-notice.js.
+ *
+ *    It needs no hook in the sign-in code. It remembers which account it last
+ *    welcomed; when the signed-in account differs from that, the sign-in just
+ *    happened. Signing out clears it, so signing back in is welcomed again.
+ *
+ * 2. THE GOLD FRAME around the Google button, so it looks like ours instead
+ *    of a stock widget. Two places:
+ *      - our own "Continue with Google" button in the sign-in box, which we
+ *        can always style;
+ *      - Google's One Tap prompt, which we often CANNOT. Modern Chrome draws
+ *        that prompt as part of the browser itself (FedCM), and a page cannot
+ *        reach inside browser chrome. Where Google still renders it as an
+ *        element on the page, the frame is applied; where it does not, this
+ *        does nothing and breaks nothing. That is a browser limit, not a bug.
+ */
+(function () {
+
+  /* ================= 1. The welcome ================= */
+
+  var LAST = 'ebf_welcome_last';
+  var SHOW_MS = 5200;
+
+  function user() {
+    try { return (window.EBF && window.EBF.getUser) ? window.EBF.getUser() : null; }
+    catch (e) { return null; }
+  }
+
+  /* A first name if we have one, and nothing invented if we do not. */
+  function firstName(u) {
+    try {
+      var raw = (u.user_metadata && (u.user_metadata.full_name || u.user_metadata.name))
+                || u.name || '';
+      if (!raw && u.email) raw = String(u.email).split('@')[0].replace(/[._+-].*$/, '');
+      raw = String(raw).trim().split(/\s+/)[0];
+      if (!raw || raw.length > 20) return '';
+      if (!/^[A-Za-z'À-ɏ-]+$/.test(raw)) return '';
+      return raw.charAt(0).toUpperCase() + raw.slice(1);
+    } catch (e) { return ''; }
+  }
+
+  var WCSS = [
+    '#ebf-wel{position:fixed;right:20px;bottom:20px;z-index:99992;max-width:312px;',
+      'opacity:0;transform:translateY(12px);transition:opacity .4s ease,transform .4s ease;',
+      'font-family:"DM Sans",system-ui,-apple-system,sans-serif;pointer-events:none;}',
+    '#ebf-wel.ebf-wel-show{opacity:1;transform:translateY(0);}',
+    '.ebf-wel-card{position:relative;border-radius:15px;padding:15px 18px;',
+      'border:1px solid rgba(213,160,71,.32);',
+      'box-shadow:0 18px 44px rgba(0,0,0,.5),inset 0 1px rgba(255,255,255,.05);',
+      'background:radial-gradient(ellipse 130% 100% at 100% 0%,rgba(158,105,34,.3),transparent 62%),#241f1b;',
+      'display:flex;align-items:center;gap:12px;}',
+    '.ebf-wel-card:before{content:"";position:absolute;left:16px;right:16px;top:0;height:1px;',
+      'background:linear-gradient(90deg,transparent,rgba(244,209,139,.6),transparent);}',
+    '.ebf-wel-logo{height:30px;width:auto;flex:0 0 auto;',
+      'filter:drop-shadow(0 0 8px rgba(237,170,64,.35));}',
+    '.ebf-wel-h{font-family:"Playfair Display",Georgia,serif;font-size:16px;font-weight:700;',
+      'color:#f4d18b;margin:0 0 2px;line-height:1.2;}',
+    '.ebf-wel-p{font-size:12.5px;line-height:1.45;color:#c9bfb1;margin:0;}',
+    '@media(max-width:560px){#ebf-wel{left:12px;right:12px;bottom:12px;max-width:none;}}',
+    '@media(prefers-reduced-motion:reduce){#ebf-wel{transition:none;}}'
+  ].join('');
+
+  function showWelcome(name) {
+    if (document.getElementById('ebf-wel')) return;
+
+    var style = document.createElement('style');
+    style.textContent = WCSS;
+    document.head.appendChild(style);
+
+    var head = name ? ('Welcome back, ' + name + '.') : 'You’re signed in.';
+
+    var wrap = document.createElement('div');
+    wrap.id = 'ebf-wel';
+    wrap.setAttribute('role', 'status');
+    wrap.setAttribute('aria-live', 'polite');
+    wrap.innerHTML =
+      '<div class="ebf-wel-card">' +
+        '<img class="ebf-wel-logo" src="/assets/logo-ebf-128.png" alt="" width="128" height="128">' +
+        '<div>' +
+          '<p class="ebf-wel-h">' + head + '</p>' +
+          '<p class="ebf-wel-p">Your alerts and saved deals follow you here.</p>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(wrap);
+
+    requestAnimationFrame(function () { wrap.classList.add('ebf-wel-show'); });
+
+    // Fades itself. No button to press.
+    setTimeout(function () {
+      wrap.classList.remove('ebf-wel-show');
+      setTimeout(function () {
+        if (wrap && wrap.parentNode) wrap.parentNode.removeChild(wrap);
+      }, 500);
+    }, SHOW_MS);
+  }
+
+  function checkWelcome() {
+    var u = user();
+    var seenId = '';
+    try { seenId = localStorage.getItem(LAST) || ''; } catch (e) {}
+
+    if (!u || !u.id) {
+      // Signed out: forget, so the next sign-in is welcomed again.
+      if (seenId) { try { localStorage.removeItem(LAST); } catch (e) {} }
+      return;
+    }
+    if (String(u.id) === seenId) return;        // already welcomed this account
+    try { localStorage.setItem(LAST, String(u.id)); } catch (e) {}
+    setTimeout(function () { showWelcome(firstName(u)); }, 700);
+  }
+
+  /* ================= 2. The gold frame ================= */
+
+  var FCSS = [
+    /* Our own Google button: a gold ring and glow, no layout change. */
+    '.ebf-gframe{position:relative;border-radius:50px;padding:2px;',
+      'background:linear-gradient(135deg,#f4d699,#c78b36 45%,#f7d891);',
+      'box-shadow:0 0 18px rgba(216,169,79,.4);display:block;}',
+    '.ebf-gframe > *{width:100%;display:flex;}',
+    /* Google One Tap, only where the browser lets a page see it. */
+    '#credential_picker_container,#credential_picker_iframe{',
+      'border-radius:14px!important;',
+      'box-shadow:0 0 0 2px rgba(216,169,79,.85),0 18px 44px rgba(0,0,0,.5)!important;',
+      'overflow:hidden!important;}'
+  ].join('');
+
+  function frameGoogleButtons() {
+    var btns = document.querySelectorAll('button,a');
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      var txt = (b.textContent || '').trim().toLowerCase();
+      if (txt.indexOf('continue with google') === -1 &&
+          txt.indexOf('sign in with google') === -1) continue;
+      if (b.parentNode && b.parentNode.classList &&
+          b.parentNode.classList.contains('ebf-gframe')) continue;   // already framed
+      var f = document.createElement('span');
+      f.className = 'ebf-gframe';
+      b.parentNode.insertBefore(f, b);
+      f.appendChild(b);
+    }
+  }
+
+  function init() {
+    var style = document.createElement('style');
+    style.textContent = FCSS;
+    document.head.appendChild(style);
+
+    frameGoogleButtons();
+    checkWelcome();
+
+    /* The sign-in box is built on demand and One Tap arrives late, so watch
+       for both instead of running once and hoping. Cheap: it only looks at
+       nodes that were actually added. */
+    try {
+      var mo = new MutationObserver(function () { frameGoogleButtons(); });
+      mo.observe(document.body, { childList: true, subtree: true });
+      setTimeout(function () { mo.disconnect(); }, 60000);
+    } catch (e) { /* old browser: the first pass already ran */ }
+
+    /* A sign-in can finish without a page load, so re-check for a while. */
+    var n = 0;
+    var t = setInterval(function () {
+      checkWelcome();
+      if (++n > 40) clearInterval(t);
+    }, 1500);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();

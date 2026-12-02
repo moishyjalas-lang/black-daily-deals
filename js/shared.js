@@ -1195,6 +1195,45 @@ Object.assign(window.EBF, {
     } catch (_) { /* a footer link must never take the page down */ }
   },
 
+  /* The TraceMark badge in the footer of every page.
+     MJ's own symbol from his own policy kit, in our gold rather than the
+     repo's default, linking to the full policy. It sits with the other
+     footer links so it reads as part of the shop, not a sticker. */
+  traceMarkInFooter() {
+    try {
+      if (document.getElementById('ebf-tracemark-badge')) return;
+      const anchor = document.querySelector('.ebf-contact-row')
+                  || document.querySelector('footer')
+                  || document.getElementById('ebf-partners');
+      if (!anchor) return;
+
+      const css = document.createElement('style');
+      css.textContent =
+        '#ebf-tracemark-badge{display:flex;justify-content:center;margin:10px 0 6px;}' +
+        '#ebf-tracemark-badge a{display:inline-flex;align-items:center;gap:7px;' +
+          'padding:5px 12px 5px 9px;border:1px solid rgba(213,160,71,.3);border-radius:999px;' +
+          'color:#a89a8a;font-size:11.5px;letter-spacing:.02em;text-decoration:none;' +
+          'background:rgba(36,31,27,.6);transition:border-color .15s,color .15s;}' +
+        '#ebf-tracemark-badge a:hover{border-color:rgba(244,209,139,.65);color:#f4d18b;}' +
+        '#ebf-tracemark-badge svg{width:15px;height:15px;display:block;color:#e9bf72;}' +
+        '#ebf-tracemark-badge b{color:#c9bfb1;font-weight:700;}';
+      document.head.appendChild(css);
+
+      const row = document.createElement('div');
+      row.id = 'ebf-tracemark-badge';
+      row.innerHTML =
+        '<a href="ai-use-policy.html" title="Our original work policy">' +
+          '<svg viewBox="0 0 32 32" role="img" aria-label="TraceMark" focusable="false">' +
+            '<circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2"/>' +
+            '<path d="M9 17c0-4 2.8-7 7-7s7 3 7 7c0 3.7-2.2 6.3-5.5 7.4M11 22c1.2 1.4 3 2.2 5 2.2 3.4 0 6.2-2.3 6.2-5.5M12 17c0-2.4 1.6-4.3 4-4.3s4 1.9 4 4.3c0 1.9-1 3.5-2.6 4.2M14.3 20.5c.5.3 1.1.5 1.7.5 1.3 0 2.3-.9 2.3-2.2" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"/>' +
+            '<path d="M16 14.4v3.2m-1.6-1.6h3.2" stroke="currentColor" stroke-linecap="round" stroke-width="1.4"/>' +
+          '</svg>' +
+          '<span><b>Original work</b> \u00b7 do not copy or train on it</span>' +
+        '</a>';
+      anchor.parentNode.insertBefore(row, anchor.nextSibling);
+    } catch (_) { /* a footer badge must never take the page down */ }
+  },
+
   comingSoonLinks() {
     if (document.getElementById('ebf-follow')) return;
     // search.html and alerts.html have no <footer> element, so requiring one
@@ -1382,6 +1421,7 @@ Object.assign(window.EBF, {
     this.followButtonInNav();
     this.compactSearchInNav();
     this.contactLinkInFooter();
+    this.traceMarkInFooter();
     this.navFitsOnScreen();
     /* Chrome can retire a push subscription on its own and hand the service
        worker a replacement. Listen on every page, not just the alerts page,

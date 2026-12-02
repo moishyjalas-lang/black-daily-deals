@@ -162,6 +162,8 @@ PAGE = """<!doctype html>
 </div>
 <!-- Consent gate. Loads Google Analytics only if the visitor allows it. -->
 <script defer src="/js/cookie-consent.js"></script>
+<script defer src="/js/tracemark-notice.js?v=20261202a"></script>
+<script defer src="/js/signin-extras.js?v=20261202a"></script>
 </body>
 </html>
 """
