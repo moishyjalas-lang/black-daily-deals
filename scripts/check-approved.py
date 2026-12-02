@@ -17,6 +17,17 @@ and returns zero products with every filter removed, and time was spent
 chasing it before that was established. A merchant with no feed is finished,
 not pending, and this file says so in writing so it is not chased again.
 
+CJ answered this in writing on 1 Dec 2026, case #01931481: an advertiser can
+publish promotional links, product listings, or both, and several of ours have
+chosen links only. CJ named Tenergy, Trampoline Parts and Supply,
+SilverRushStyle, NordPass and Surfshark. So an EMPTY FEED here is a settled
+answer, not a pending one, and no subscription or wait changes it - CJ said
+plainly that creating a Product Feed Export subscription does not make product
+data appear if the advertiser never provided any. These stores earn through
+their promotional links instead, which is what data/offers.json is for. Do not
+open another support case about them; ask the advertiser directly via
+Account > Inbox if it is worth asking at all.
+
 Writes data/approved-not-selling.json and prints a summary. It never changes
 the importer or the site - it only reports.
 """
@@ -69,23 +80,44 @@ def joined_advertisers():
     answers questions about products, and an advertiser with no products
     would simply not appear there - which is exactly the case we want to
     catch rather than miss.
-    """
-    url = "%s?%s" % (LOOKUP, urllib.parse.urlencode({
-        "requestor-cid": CID,
-        "advertiser-ids": "joined",
-    }))
-    body = curl(url)
-    try:
-        root = ET.fromstring(body)
-    except ET.ParseError:
-        sys.exit("CJ advertiser lookup did not return XML:\n" + body[:400])
 
+    This call MUST be paginated. CJ's advertiser-lookup defaults to 25
+    records per page and gives no indication that it truncated anything --
+    no count, no next-page marker, just 25 rows. This function asked for one
+    page and took what came, so for as long as the account had more than 25
+    joined advertisers it silently reported only the first 25. On 2 Dec 2026
+    that hid four joined advertisers, two of which had products we were not
+    importing: GroundLuxe (54) and Abelssoft (98). The whole point of this
+    file is to find money sitting idle, and a truncated list made it report
+    "nothing worth adding" while two feeds sat there.
+    """
     out = []
-    for adv in root.iter("advertiser"):
-        aid = (adv.findtext("advertiser-id") or "").strip()
-        name = (adv.findtext("advertiser-name") or "").strip()
-        if aid:
-            out.append((aid, name or ("advertiser " + aid)))
+    seen = set()
+    for page in range(1, 21):          # 20 pages x 100 = 2,000, far above need
+        url = "%s?%s" % (LOOKUP, urllib.parse.urlencode({
+            "requestor-cid": CID,
+            "advertiser-ids": "joined",
+            "page-number": page,
+            "records-per-page": 100,
+        }))
+        body = curl(url)
+        try:
+            root = ET.fromstring(body)
+        except ET.ParseError:
+            if page == 1:
+                sys.exit("CJ advertiser lookup did not return XML:\n" + body[:400])
+            break                      # a later page failing is the end of the list
+
+        rows = 0
+        for adv in root.iter("advertiser"):
+            aid = (adv.findtext("advertiser-id") or "").strip()
+            name = (adv.findtext("advertiser-name") or "").strip()
+            rows += 1
+            if aid and aid not in seen:
+                seen.add(aid)
+                out.append((aid, name or ("advertiser " + aid)))
+        if rows < 100:                 # a short page is the last page
+            break
     return out
 
 
