@@ -1236,7 +1236,11 @@ def build(key, meta, items, all_depts, stamp):
         for o in offers_here:
             ends = o.get("ends")
             when = ""
-            if ends:
+            # Several hand-written blurbs already end with "Ends 6 December."
+            # Printing the date line as well says it twice in two different
+            # styles, which looks like a mistake because it is one.
+            blurb_has_date = re.search(r"\bends\b", o.get("blurb", ""), re.I)
+            if ends and not blurb_has_date:
                 try:
                     d = datetime.strptime(ends, "%Y-%m-%d")
                     left = (d.date() - datetime.now(timezone.utc).date()).days
