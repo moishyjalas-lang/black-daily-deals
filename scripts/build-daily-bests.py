@@ -192,7 +192,7 @@ def main() -> int:
       <div>
         <p class="db-kicker">Updated {esc(nice)}</p>
         <h2 class="section-title" id="db-h">The EBF Daily Bests</h2>
-        <p class="db-sub">The single biggest genuine saving in every department, picked fresh each day.</p>
+        <p class="db-sub">One pick from every department, chosen fresh each day \u2014 and where a store gives us its own was-price, the biggest genuine saving it has.</p>
       </div>
       <a class="section-link" href="search.html?sort=discount">See every deal
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
