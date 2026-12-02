@@ -143,33 +143,87 @@ UNFIT = ("banger", "dab rig", "dabber", "bong", "vape", "e-cig", "hookah",
 # listing, and it makes the whole page look cheap.
 MIN_MARKETPLACE_PRICE = 12.0
 
-# Products whose category the STORES forced-department gets wrong.
-# Key = stable product ID, value = correct department slug.
-# Use this sparingly — only when the store-level forced dept is wrong for
-# a specific SKU and there is no clean per-store rule that fixes it.
-ID_CATEGORY_OVERRIDES = {
-    # Rexing forced to "auto" for dash cams, but these are electronics:
-    # Projectors
-    "g810046606216": "electronics",   # PV6 Smart DLP Projector
-    "g810046604885": "electronics",   # PRD615 Smart Home Projector
-    "g810046606223": "electronics",   # PV7 Pro Smart DLP Projector
-    # Action / body cameras
-    "g810046604809": "electronics",   # A1 Two Way Action Camera
-    "m5357356-p3-mini-b5pcs": "electronics",  # P3 Mini FHD Body Camera (5-pack)
-    "m5357356-p3-mini-b3pcs": "electronics",  # P3 Mini FHD Body Camera (3-pack)
-    "g810046601396": "electronics",   # Mount for P1 & P2 Body Camera
-    # Doorbell camera
-    "g810046604861": "electronics",   # SDB1 Smart Wireless Video Doorbell Camera
-    # Night vision / binoculars
-    "g810046604762": "electronics",   # B1 Night Vision Goggles Binoculars
-    "g810046606582": "electronics",   # B1 Mini 1080p Night Vision Digital Binoculars
-    # Trail cameras & accessories
-    "g810046604700": "electronics",   # H3 Electronic Animal Caller Trail Cam
-    "g810046604717": "electronics",   # Woodlens H6 Dual Camera Trail Cam
-    "g810046604977": "electronics",   # Universal Solar Panel For Trail Cameras
-    "g850012807667": "electronics",   # Woodlens H2 4K Wi-Fi Trail Camera
-    "g810046604687": "electronics",   # H1 Blackhawk Night Vision Trail Camera
+# A store-level forced department is a blunt instrument: it is right for the
+# bulk of a feed and wrong for the tail. Rexing is forced to Auto because it
+# is a dash-cam company, but it also sells projectors and trail cameras, and
+# those were landing under Auto. Tech For Less is forced to Electronics, but
+# the feed is almost entirely laptop parts, SSDs and network gear, which
+# belong under Computers.
+#
+# This used to be fixed by listing offending product IDs by hand, which meant
+# every new SKU the feed added came back wrong. These read the product name
+# instead, so a trail camera added next week files itself.
+#
+# Rules are per store and tested in order; the first match wins. The rule that
+# keeps products where they are comes FIRST, because "car charger" and
+# "dash cam" contain words the later rules would otherwise claim.
+STORE_DEPT_RULES = {
+    "Rexing": [
+        # Anything that names the car stays in Auto.
+        (r"dash ?cam|dashboard camera|\bcar\b|tesla|j1772|\bccs\b|vehicle|"
+         r"jump starter|\bmirror|\bobd\b|tire inflator|12v|6v/12v|"
+         r"cigarette lighter|fm transmitter|backup camera|multimedia receiver|"
+         r"rear camera|hardwire kit|gps logger|battery charger", "auto"),
+        # Hunting, home and desk gear that is not car equipment.
+        (r"projector|trail ?cam|night vision|binocular|body camera|"
+         r"action camera|doorbell|wireless charging|charging station|"
+         r"solar panel|animal caller|game camera|security camera|"
+         r"docking station|memory card|power bank", "electronics"),
+    ],
+    "Tech For Less": [
+        # One plumbing SKU in a refurbished-IT feed.
+        (r"sink drain|\bfaucet\b|\btoilet\b|pop-up style|downlight|"
+         r"recessed trim|light bulb|led bulb|lighting fixture", "home"),
+        # A propane hose came off the same pallet; it is grill equipment.
+        (r"propane|\bgrill\b|\bbbq\b|barbecue", "garden"),
+        # Consumer electronics stay in Electronics. Tested before the
+        # computer-hardware net below, which would otherwise claim a
+        # surveillance camera on "camera" and earbuds on "charging case".
+        (r"megapixel|\bdslr\b|mirrorless|camcorder|thermostat|"
+         r"digital signage|\btelevision\b|sound ?bar|smart (home|plug|bulb)|"
+         r"action camera|earbud|headphone|floodlight|surveillance|"
+         r"screen protector", "electronics"),
+        # Everything else in this feed is computer or network hardware.
+        (r"notebook|laptop|desktop|workstation|chromebook|macbook|"
+         r"core ultra|\bvpro\b|lpddr|\d+\s*[gt]b\b|"
+         r"solid state|\bsolid\b|hard d(isk|rive)|\bhdd\b|\bssd\b|\bemmc\b|"
+         r"storage drive|\bm\.2\b|flash card|memory (card|module)|card reader|"
+         r"\bdimm\b|\bram\b|ethernet|network|\brouter\b|rackmount|\brack\b|"
+         r"server|transceiver|\bsfp\b|\bpatch\b|fiber|"
+         r"motherboard|riser card|processor|\bcpu\b|heatsink|cooling fan|"
+         r"graphics card|\bgpu\b|keyboard|\bmouse\b|web ?cam|camera module|"
+         r"headset|printer|toner|cartridge|scanner|monitor|displayport|"
+         r"\bhdmi\b|\bkvm\b|usb (hub|extender|card)|power suppl|\bups\b|"
+         r"battery|\blcd\b|bezel|(bottom |base )assembly|d-shell|"
+         r"lid back cover|\bhinge|wireless card|host bus|circuit board|"
+         r"daughterboard|docking|\bmount\b|mount arm|privacy screen|"
+         r"\bcable\b|adapter|extension cord|power distr|busbar|thermal paper|"
+         r"cash drawer|proximity (reader|tag)|fingerprint reader|"
+         r"user station|security card|trusted platform|"
+         r"\bvinyl\b|\blabel\b|caster kit|air shroud|"
+         r"touchscreen|screen assembly|"
+         # the feed truncates long titles, so "Internal Hard Drive" arrives as
+         # "Internal Hard" and the words that identify it are the ones left.
+         r"internal hard|\bqsfp\b|all.in.one|\bpc\b|palmrest|touchpad|"
+         r"antenna module|rs-232|db-9|rj-45|\bcase\b|"
+         r"qsfp|duplex|multimode|lc-lc|cat5e|cat6|chassis|wi.?fi card|"
+         r"\bink\b|stylus|speakers? for|controller", "computers"),
+    ],
 }
+
+
+def dept_from_title(store, title, slug):
+    """Correct a store's forced department from what the product name says."""
+    low = (title or "").lower()
+    for pattern, dept in STORE_DEPT_RULES.get(store, []):
+        if re.search(pattern, low):
+            return dept
+    return slug
+
+
+# Last resort, for a single SKU no per-store rule can reach.
+# Key = stable product ID, value = correct department slug.
+ID_CATEGORY_OVERRIDES = {}
 
 # Products that must never appear on the site, regardless of category.
 # DHGate smoking paraphernalia confirmed in the feed.
@@ -181,6 +235,27 @@ ID_BLOCKLIST = {
     "l3992613-8e00ab116e9d",
     "l3992613-7909be898853",
 }
+
+# Tech For Less is a refurbished-IT liquidator, so the tail of its feed is
+# whatever else came off the pallet: music CDs, a drum skin, and rows whose
+# whole title is a part number. Listing those IDs by hand does not work -
+# the cap refills from further down the feed and a new one takes its place.
+# These are rules, so they hold as the feed changes.
+STORE_DROP_RULES = {
+    "Tech For Less": (
+        r"\bcds?\b|\bdvds?\b|\bblu.?ray\b|vinyl record|"
+        r"drum head|drum skin|guitar|\bcymbal\b"
+    ),
+}
+
+# A title that is a brand plus a part number tells the shopper nothing, and a
+# card they cannot identify is worse than no card. Two real words is the bar.
+PART_NUMBER_GUARD = {"Tech For Less"}
+
+
+def mostly_part_number(title):
+    words = [w for w in re.findall(r"[A-Za-z]+", title or "") if len(w) >= 3]
+    return len(words) < 2
 
 def readable(title):
     """Marketplace feeds are full of keyword soup and half-translated titles.
@@ -474,6 +549,36 @@ TITLE_SUBS = {
          r"pc fresh|ssd fresh|startupstar|washandgo|cleverprint", "PC Tune-Up & Repair"),
         (r"coreldraw|painter|happycard", "Design & Creative"),
         (r"pdf|wordperfect|office", "Office & PDF"),
+        # Tech For Less moved into this department (see STORE_DEPT_RULES),
+        # and it is hardware, not software. Without these the whole store
+        # would sit in Computers with no subcategory and no way to browse it.
+        # Tested after the software brand names above, which are specific,
+        # and before the "ai" catch-all, which is not.
+        (r"notebook|laptop|desktop|workstation|chromebook|macbook|"
+         r"core ultra|\bvpro\b|thin client|all.in.one|\bpc\b",
+         "Laptops & Desktops"),
+        (r"ethernet|network|\brouter\b|transceiver|\bsfp\b|\bpatch\b|"
+         r"fiber|rackmount|\brack\b|server|busbar|power distr|"
+         r"transfer switch|caster kit|qsfp|antenna module|duplex|"
+         r"multimode|lc-lc|cat5e|cat6|wi.?fi card", "Networking & Server"),
+        (r"solid state|\bssd\b|hard d(isk|rive)|\bhdd\b|\bemmc\b|"
+         r"storage drive|\bm\.2\b|flash card|memory (card|module)|"
+         r"\bdimm\b|\bram\b|internal hard", "Storage & Memory"),
+        (r"battery|\blcd\b|bezel|(bottom |base )assembly|d-shell|"
+         r"lid back cover|\bhinge|wireless card|host bus|circuit board|"
+         r"daughterboard|motherboard|riser card|processor|\bcpu\b|"
+         r"heatsink|cooling fan|graphics card|\bgpu\b|air shroud|"
+         r"screen assembly|touchscreen|power suppl|security card|"
+         r"trusted platform|power button|palmrest|touchpad|chassis|"
+         r"speakers? for", "Parts & Upgrades"),
+        (r"keyboard|\bmouse\b|web ?cam|camera module|headset|printer|"
+         r"toner|cartridge|scanner|monitor|displayport|\bhdmi\b|\bkvm\b|"
+         r"usb (hub|extender|card)|\bups\b|docking|\bmount\b|mount arm|"
+         r"privacy screen|\bcable\b|adapter|extension cord|thermal paper|"
+         r"cash drawer|proximity (reader|tag)|fingerprint reader|"
+         r"user station|\bvinyl\b|\blabel\b|card reader|rs-232|db-9|"
+         r"rj-45|\bcase\b|\bink\b|stylus|controller",
+         "Peripherals & Accessories"),
         (r"easy ai|\bai\b", "Office & PDF"),
     ],
     "electronics": [
@@ -730,6 +835,13 @@ def main():
                 # Per-product category override: applies after the store-level
                 # forced dept, so individual SKUs can be corrected without
                 # changing the whole store's mapping.
+                drop = STORE_DROP_RULES.get(name)
+                if drop and re.search(drop, title.lower()):   continue
+                if name in PART_NUMBER_GUARD and mostly_part_number(title):
+                    continue
+                # The store's forced department is right for the bulk of a
+                # feed and wrong for its tail: correct it from the name.
+                slug = dept_from_title(name, title, slug)
                 slug = ID_CATEGORY_OVERRIDES.get(pid, slug)
                 low = title.lower()
                 if any(w in low for w in BLOCK):         continue
