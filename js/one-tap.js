@@ -1,0 +1,187 @@
+/* Everyday Black Friday — Google One Tap sign-in.
+ *
+ * WHAT THIS IS
+ * The small "Continue as <name>" box that appears by itself in the corner for
+ * a visitor who is already signed in to Google in this browser. One tap and
+ * they have an account here, without hunting for a Register button and without
+ * leaving the page. The existing "Sign in with Google" button still works and
+ * is untouched; this is an extra door, not a replacement.
+ *
+ * THE RULES IT FOLLOWS (MJ's, set 2 Dec 2026)
+ *   - only for someone who is NOT already signed in to this site
+ *   - never before the cookie banner has been answered; two pop-ups at once
+ *     is how a site loses a visitor in the first three seconds
+ *   - if they close it, leave them alone: Chrome's own FedCM embargo stops it
+ *     coming straight back, and the cooldown below stops us asking again for
+ *     a week even in browsers that have no embargo
+ *   - never sign anyone in silently: auto_select is off, so nothing happens
+ *     until the person actually taps
+ *
+ * THE NONCE, WHICH IS THE PART THAT GOES WRONG IN PRODUCTION
+ * Google is given the SHA-256 hex of a fresh random nonce and bakes that hash
+ * into the signed ID token. Supabase is given the RAW nonce; it hashes what we
+ * send and compares the two. Sending the same value to both is what produces
+ * the "Nonces mismatch" error, and sending none at all makes Supabase reject
+ * the token outright. Without this, a token lifted from another site could be
+ * replayed here, so the check is worth getting right rather than switching off
+ * with Supabase's "Skip nonce check" toggle.
+ *
+ * NOTHING SECRET IS IN THIS FILE. A Google OAuth client ID is designed to be
+ * public and ships in the page source of every site that uses Google sign-in.
+ * The client SECRET lives only in the Supabase dashboard and is never here.
+ */
+(function () {
+  'use strict';
+
+  var CLIENT_ID = '90527749846-4h8fc65b7vcc51keavrkperqbfun96br.apps.googleusercontent.com';
+  var GSI       = 'https://accounts.google.com/gsi/client';
+  var CONSENT   = 'ebf_cookie_consent';   // written by js/cookie-consent.js
+  var SESSION   = 'ebf_sb_session';       // written by js/shared.js
+  var ASKED     = 'ebf_onetap_asked';     // ours: when we last offered
+  var COOLDOWN  = 7 * 24 * 60 * 60 * 1000;
+  var WAIT_MS   = 60000;                  // stop waiting for the banner after a minute
+
+  function get(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+
+  /* Someone already signed in to the site must never see this. */
+  function signedIn() {
+    var raw = get(SESSION);
+    if (!raw) return false;
+    try { return !!JSON.parse(raw).access_token; } catch (e) { return false; }
+  }
+
+  function answeredCookieBanner() {
+    return !!get(CONSENT);
+  }
+
+  function asRecentlyAsked() {
+    var t = Number(get(ASKED) || 0);
+    return t > 0 && (Date.now() - t) < COOLDOWN;
+  }
+
+  function markAsked() {
+    try { localStorage.setItem(ASKED, String(Date.now())); } catch (e) {}
+  }
+
+  /* A fresh nonce: the raw value for Supabase, its SHA-256 hex for Google. */
+  async function makeNonce() {
+    var bytes = new Uint8Array(32);
+    crypto.getRandomValues(bytes);
+    var raw = btoa(String.fromCharCode.apply(null, bytes));
+    var digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+    var hashed = Array.from(new Uint8Array(digest))
+      .map(function (b) { return b.toString(16).padStart(2, '0'); })
+      .join('');
+    return { raw: raw, hashed: hashed };
+  }
+
+  function loadGoogleScript() {
+    return new Promise(function (resolve, reject) {
+      if (window.google && window.google.accounts && window.google.accounts.id) {
+        return resolve();
+      }
+      var s = document.createElement('script');
+      s.src = GSI;
+      s.async = true;
+      s.defer = true;
+      s.onload = function () { resolve(); };
+      s.onerror = function () { reject(new Error('Google sign-in script did not load')); };
+      document.head.appendChild(s);
+    });
+  }
+
+  /* Trade Google's signed ID token for a Supabase session.
+   * The site has no Supabase library, so this is the plain REST call that
+   * supabase-js makes underneath: POST /auth/v1/token?grant_type=id_token.
+   */
+  async function exchange(credential, rawNonce) {
+    var cfg = window.EBF_SUPABASE || {};
+    if (!cfg.url || !cfg.publishableKey) throw new Error('Supabase is not configured on this page');
+    var res = await fetch(cfg.url + '/auth/v1/token?grant_type=id_token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: cfg.publishableKey },
+      body: JSON.stringify({ provider: 'google', id_token: credential, nonce: rawNonce })
+    });
+    var body = await res.json().catch(function () { return {}; });
+    if (!res.ok || !body.access_token) {
+      throw new Error(body.error_description || body.msg || body.error || 'sign-in was refused');
+    }
+    return body;
+  }
+
+  /* A failed exchange must not look like a success. The session is only
+   * written once Supabase has actually handed one back. */
+  async function onCredential(response, rawNonce) {
+    try {
+      var session = await exchange(response.credential, rawNonce);
+      var store = {
+        access_token: session.access_token,
+        refresh_token: session.refresh_token || '',
+        at: Date.now()
+      };
+      try { localStorage.setItem(SESSION, JSON.stringify(store)); } catch (e) {}
+
+      var user = null;
+      if (window.EBF && typeof window.EBF.loadSbUser === 'function') {
+        user = await window.EBF.loadSbUser();
+      }
+      var name = (user && user.name ? String(user.name).split(' ')[0] : '') ||
+                 (session.user && session.user.user_metadata && session.user.user_metadata.name
+                   ? String(session.user.user_metadata.name).split(' ')[0] : '');
+      if (window.EBF && typeof window.EBF.showToast === 'function') {
+        window.EBF.showToast('Welcome' + (name ? ', ' + name : '') + '!', 'success');
+      }
+      // Let the rest of the page react exactly as it does after the redirect.
+      document.dispatchEvent(new CustomEvent('ebf:signed-in', { detail: { via: 'one-tap' } }));
+    } catch (err) {
+      // Quiet on purpose: the visitor did not ask for this box, so a red error
+      // over a page they are reading would be worse than nothing. The ordinary
+      // Sign in button is still there and still works.
+      if (window.console) console.warn('[one-tap] ' + err.message);
+    }
+  }
+
+  async function start() {
+    if (!CLIENT_ID || CLIENT_ID.indexOf('.apps.googleusercontent.com') === -1) return;
+    if (!window.crypto || !crypto.subtle) return;   // needs HTTPS
+    if (signedIn() || asRecentlyAsked()) return;
+
+    try { await loadGoogleScript(); } catch (e) { return; }
+    if (!(window.google && google.accounts && google.accounts.id)) return;
+
+    var nonce = await makeNonce();
+    google.accounts.id.initialize({
+      client_id: CLIENT_ID,
+      callback: function (r) { onCredential(r, nonce.raw); },
+      nonce: nonce.hashed,
+      auto_select: false,          // never sign anyone in without a tap
+      cancel_on_tap_outside: true,
+      context: 'signup',
+      itp_support: true
+      // use_fedcm_for_prompt is deliberately absent: Google deprecated the flag
+      // and ignores it. On Chrome the prompt is the browser's own FedCM chooser.
+    });
+
+    markAsked();
+    google.accounts.id.prompt();
+  }
+
+  /* Wait for the cookie banner to be answered, then offer. */
+  function waitForConsentThenStart() {
+    if (signedIn()) return;
+    if (answeredCookieBanner()) { start(); return; }
+    var began = Date.now();
+    var timer = setInterval(function () {
+      if (answeredCookieBanner()) { clearInterval(timer); start(); }
+      else if (Date.now() - began > WAIT_MS) { clearInterval(timer); }
+    }, 500);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', waitForConsentThenStart);
+  } else {
+    waitForConsentThenStart();
+  }
+})();
