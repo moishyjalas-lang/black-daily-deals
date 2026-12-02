@@ -1658,13 +1658,26 @@ document.addEventListener('DOMContentLoaded',function(){try{document.querySelect
     '</div>';
   }
 
+  // An offer with an "ends" date stops showing itself the day after. Until
+  // 2 Dec 2026 nothing here had an end date, so a Perfumania card went on
+  // saying "their Black Friday sale is live now" into December, pointing at a
+  // link CJ had already retired. A date in the file is cheaper than
+  // remembering.
+  function live(o){
+    if(!o.ends) return true;                 // no date given means evergreen
+    var t = Date.parse(o.ends + 'T23:59:59Z');
+    return isNaN(t) ? true : Date.now() <= t;
+  }
+
   function paint(){
     var grid = document.getElementById('deals-grid');
     if(!grid) return;
     var cat = currentCat();
     // No category chosen means the shopper is browsing or searching
     // everything, and a wall of partner offers there would be noise.
-    var mine = cat ? offers.filter(function(o){ return o.category === cat; }) : [];
+    var mine = cat ? offers.filter(function(o){
+      return o.category === cat && live(o);
+    }) : [];
 
     if(!host){
       host = document.createElement('section');

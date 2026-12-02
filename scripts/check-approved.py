@@ -182,6 +182,71 @@ REFUSED = {
 }
 
 
+def live_link_ids(advertiser_id):
+    """Every text-link id CJ currently serves for this advertiser.
+
+    A retired link keeps working as a URL but earns nothing and can land the
+    shopper on a dead page, and CJ gives no notice when one goes. The only
+    way to know is to ask what is live and compare.
+    """
+    url = "https://link-search.api.cj.com/v2/link-search?" + urllib.parse.urlencode({
+        "website-id": PID,
+        "advertiser-ids": advertiser_id,
+        "link-type": "text link",
+        "records-per-page": 100,
+        "page-number": 1,
+    })
+    body = curl(url)
+    try:
+        root = ET.fromstring(body)
+    except ET.ParseError:
+        return None
+    return {(l.findtext("link-id") or "").strip() for l in root.iter("link")}
+
+
+def audit_offers():
+    """Check data/offers.json: are the links still live, and has any expired?
+
+    Added 2 Dec 2026, after two of the six offer cards turned out to point at
+    links CJ had retired - Perfumania's Black Friday link and SwitchBot's -
+    and the Perfumania card was still announcing a sale that had finished
+    five days earlier. Nothing was watching, so nothing said so.
+    """
+    path = ROOT / "data" / "offers.json"
+    try:
+        offers = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+
+    today = datetime.now(timezone.utc).date().isoformat()
+    cache, problems = {}, []
+
+    for o in offers:
+        store = o.get("store", "?")
+        ends = o.get("ends")
+        if ends and ends < today:
+            problems.append({"store": store, "id": o.get("id"),
+                             "problem": "expired", "detail": "ended " + ends})
+
+        aid = o.get("advertiserId")
+        m = re.search(r"click-\d+-(\d+)-", o.get("url", ""))
+        if not aid or not m:
+            problems.append({"store": store, "id": o.get("id"),
+                             "problem": "unverifiable",
+                             "detail": "no advertiserId or no CJ link id in the url"})
+            continue
+        if aid not in cache:
+            cache[aid] = live_link_ids(aid)
+        live = cache[aid]
+        if live is None:
+            continue                      # CJ did not answer; not evidence of a dead link
+        if m.group(1) not in live:
+            problems.append({"store": store, "id": o.get("id"),
+                             "problem": "dead_link",
+                             "detail": "CJ no longer serves link " + m.group(1)})
+    return problems
+
+
 def main():
     selling = importer_advertiser_ids()
     joined = joined_advertisers()
@@ -217,6 +282,7 @@ def main():
         "refused_on_policy": refused,
         "empty_feeds": empty,
         "could_not_check": unknown,
+        "offer_problems": audit_offers(),
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
@@ -242,6 +308,15 @@ def main():
         print("Could not check (CJ did not answer cleanly) - will retry next run:")
         for r in unknown:
             print("   %-34s id %s" % (r["name"][:34], r["id"]))
+    problems = report["offer_problems"]
+    if problems:
+        print()
+        print("PARTNER OFFER CARDS NEEDING ATTENTION (data/offers.json):")
+        for r in problems:
+            print("   %-16s %-14s %s" % (r["store"][:16], r["problem"], r["detail"]))
+    else:
+        print()
+        print("Partner offer cards: all links live, none expired.")
     print()
     print("Written to %s" % OUT.relative_to(ROOT))
 
