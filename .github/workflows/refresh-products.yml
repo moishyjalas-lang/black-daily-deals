@@ -136,6 +136,12 @@ jobs:
           # and before the sitemap is written.
           python3 scripts/build-black-friday.py
           python3 scripts/build-about.py
+          # The EBF Daily Bests: one pick from every department written INTO
+          # index.html, because the homepage's deals arrive by script and a
+          # crawler was seeing empty grids. Needs the rebuilt catalogue above.
+          # Also writes data/daily-bests.json, which the members' daily email
+          # is built from, so the email and the homepage cannot disagree.
+          python3 scripts/build-daily-bests.py
           # The sitemap is built last, from what is actually on disk, so it can
           # exclude the ended pages (which carry noindex) and give every URL an
           # honest lastmod.

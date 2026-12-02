@@ -42,19 +42,176 @@ Disallow: /data/
 # Full reasoning: /ai-use-policy  --  Reservation: /.well-known/tdmrep.json
 # ---------------------------------------------------------------------------
 
-User-agent: GPTBot
+# BEGIN AI training crawlers - scripts/build-robots-ai.py
+#
+# Generated from github.com/ai-robots-txt/ai.robots.txt, filtered to
+# crawlers that take the site to TRAIN a model. Re-run the script to
+# refresh. Hand edits here are overwritten; change the script instead.
+#
+# 52 blocked. 43 deliberately allowed, because they are
+# search crawlers or agents fetching a page because a shopper asked -
+# that traffic is the growth plan. Google-Extended and Amazonbot are
+# allowed on purpose. 114 of unclear purpose are left allowed:
+# a bot wrongly blocked costs real shoppers.
+#
+# Reasoning: /ai-use-policy   Reservation: /.well-known/tdmrep.json
+
+User-agent: AgentTimes
 Disallow: /
 
-User-agent: ClaudeBot
+User-agent: AI2Bot
+Disallow: /
+
+User-agent: Ai2Bot-Dolma
+Disallow: /
+
+User-agent: anthropic-ai
 Disallow: /
 
 User-agent: Applebot-Extended
 Disallow: /
 
-User-agent: MistralAI-Training
+User-agent: Awario
+Disallow: /
+
+User-agent: Brightbot 1.0
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: ChatGLM-Spider
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: CloudVertexBot
+Disallow: /
+
+User-agent: cohere-training-data-crawler
+Disallow: /
+
+User-agent: Cotoyogi
+Disallow: /
+
+User-agent: Datenbank Crawler
+Disallow: /
+
+User-agent: DeepSeekBot
+Disallow: /
+
+User-agent: Echobot Bot
+Disallow: /
+
+User-agent: ElevenlabsCrawler
+Disallow: /
+
+User-agent: FacebookBot
+Disallow: /
+
+User-agent: Factset_spyderbot
+Disallow: /
+
+User-agent: FriendlyCrawler
+Disallow: /
+
+User-agent: GPTBot
+Disallow: /
+
+User-agent: Hunyuan
+Disallow: /
+
+User-agent: ICC-Crawler
+Disallow: /
+
+User-agent: imageSpider
+Disallow: /
+
+User-agent: ISSCyberRiskCrawler
+Disallow: /
+
+User-agent: Kangaroo Bot
+Disallow: /
+
+User-agent: KimiBot
+Disallow: /
+
+User-agent: laion-huggingface-processor
+Disallow: /
+
+User-agent: LCC
+Disallow: /
+
+User-agent: Lightpanda
+Disallow: /
+
+User-agent: Linguee Bot
 Disallow: /
 
 User-agent: meta-externalagent
 Disallow: /
+
+User-agent: Meta-ExternalAgent
+Disallow: /
+
+User-agent: MistralAI-Index
+Disallow: /
+
+User-agent: MistralAI-Training
+Disallow: /
+
+User-agent: MoonshotBot
+Disallow: /
+
+User-agent: MyCentralAIScraperBot
+Disallow: /
+
+User-agent: NagetBot
+Disallow: /
+
+User-agent: netEstate Imprint Crawler
+Disallow: /
+
+User-agent: newsai
+Disallow: /
+
+User-agent: OAI-AdsBot
+Disallow: /
+
+User-agent: PanguBot
+Disallow: /
+
+User-agent: Scrapy
+Disallow: /
+
+User-agent: Sidetrade indexer bot
+Disallow: /
+
+User-agent: Spider
+Disallow: /
+
+User-agent: TikTokSpider
+Disallow: /
+
+User-agent: Timpibot
+Disallow: /
+
+User-agent: WARDBot
+Disallow: /
+
+User-agent: Webzio-Extended
+Disallow: /
+
+User-agent: webzio-extended
+Disallow: /
+
+User-agent: YiBot
+Disallow: /
+
+# END AI training crawlers
 
 Sitemap: https://www.blackfridaydealseveryday.com/sitemap.xml
