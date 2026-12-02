@@ -43,6 +43,7 @@ import urllib.parse
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
+from collections import Counter
 
 ROOT = Path(__file__).resolve().parent.parent
 CID = "8132289"
@@ -52,6 +53,7 @@ OFFERS = ROOT / "data" / "offers.json"
 HELD = ROOT / "data" / "offers-held.json"
 
 CLAIM_CEILING = 70          # percent; at or above this a person decides
+HEADLINE_MAX  = 80          # characters, cut on a word boundary
 
 
 def token():
@@ -78,19 +80,39 @@ def curl(url):
 def departments():
     """advertiserId -> department, taken from what the site already decided.
 
-    Two sources, both already in the repo: the importer's STORES list, which
-    names the department for every advertiser we sell, and the existing offer
-    cards. An advertiser in neither is skipped rather than guessed at - putting
-    a watch shop in Food because nobody said otherwise is worse than leaving it
-    out and saying so.
+    The importer's STORES list names a forced department per advertiser, but
+    that is only where a store's products START. Title rules move most of
+    Tech For Less into Computers, so its offer card belongs there too - a
+    card on the Electronics hub pointing at a store whose products all live
+    under Computers sends the shopper to the wrong shelf.
+
+    So the catalogue wins: whichever department actually holds most of a
+    store's products is the one its card goes on. Hand-written cards are a
+    person's decision and override both.
     """
-    out = {}
+    out, names = {}, {}
     src = (ROOT / "scripts" / "import-cj.py").read_text(encoding="utf-8")
-    for m in re.finditer(r'\(\s*"[^"]+",\s*"(\d+)",\s*\d+,\s*"([a-z-]+)"', src):
-        out[m.group(1)] = m.group(2)
+    for m in re.finditer(r'\(\s*"([^"]+)",\s*"(\d+)",\s*\d+,\s*"([a-z-]+)"', src):
+        names[m.group(1)] = m.group(2)
+        out[m.group(2)] = m.group(3)
+
+    # where each store's products really ended up
+    try:
+        catalog = json.loads((ROOT / "data" / "catalog.json").read_text(encoding="utf-8"))
+        counts = {}
+        for prod in catalog:
+            counts.setdefault(prod.get("store"), Counter())[prod.get("category")] += 1
+        for store, tally in counts.items():
+            aid = names.get(store)
+            if aid and tally:
+                out[aid] = tally.most_common(1)[0][0]
+    except Exception:
+        pass
+
+    # a person's own choice beats both
     try:
         for o in json.loads(OFFERS.read_text(encoding="utf-8")):
-            if o.get("advertiserId") and o.get("category"):
+            if o.get("advertiserId") and o.get("category") and o.get("source") != "auto":
                 out[o["advertiserId"]] = o["category"]
     except Exception:
         pass
@@ -216,9 +238,29 @@ def headline_from(link):
     ad = re.sub(r"\s+", " ", link["ad"]).strip()
     # first sentence or clause, whichever comes first and reads as a headline
     head = re.split(r"(?<=[.!])\s+|\s+[-\u2013\u2014]\s+", ad)[0].strip(" .!-")
-    if len(head) < 12 or len(head) > 70:
-        head = ad[:70].rstrip(" .,-")
+    if len(head) < 12 or len(head) > HEADLINE_MAX:
+        head = ad[:HEADLINE_MAX]
+        # never cut a word in half: "Top Selle" on a card reads as a bug
+        if len(ad) > HEADLINE_MAX and " " in head:
+            head = head[:head.rfind(" ")]
+        head = head.rstrip(" .,-")
     return head
+
+
+def blurb_from(ad, head):
+    """What the advertiser said that the headline has not already said.
+
+    The headline is taken from the opening of the same copy, so printing the
+    copy whole underneath it repeats the line word for word - one card read
+    "Diecast Models Wholesale Sale Here" twice, the second time with an
+    exclamation mark. If nothing is left worth reading, the card shows the
+    headline alone.
+    """
+    text = re.sub(r"\s+", " ", ad).strip()
+    if head and text.lower().startswith(head.lower()):
+        rest = text[len(head):].lstrip(" .!,:;-\u2013\u2014")
+        text = rest if len(rest) >= 20 else ""
+    return text[:240]
 
 
 def score(link):
@@ -270,7 +312,7 @@ def main():
             "category": dept,
             "title": name,
             "headline": headline_from(best),
-            "blurb": best["ad"][:240],
+            "blurb": blurb_from(best["ad"], headline_from(best)),
             "cta": "Shop " + name,
             "url": best["click"],
             "source": "auto",

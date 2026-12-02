@@ -1249,6 +1249,12 @@ def build(key, meta, items, all_depts, stamp):
                                 f'color:#f0c475">Ends {d.strftime("%-d %B")}</span>')
                 except ValueError:
                     when = ""
+            # A card whose copy adds nothing beyond its headline shows the
+            # headline alone rather than an empty line under it.
+            blurb = o.get("blurb", "").strip()
+            blurb_line = (
+                f'<span style="display:block;font-size:13.5px;line-height:1.5">'
+                f'{esc(blurb)}</span>' if blurb else '')
             tiles.append(
                 f'      <a href="{esc(o.get("url", ""))}" target="_blank" '
                 f'rel="sponsored nofollow noopener" '
@@ -1258,8 +1264,7 @@ def build(key, meta, items, all_depts, stamp):
                 f'text-transform:uppercase;color:#9b8f7d">{esc(o.get("store", ""))}</span>'
                 f'<strong style="display:block;margin:6px 0 6px;font-size:17px;color:#f4d18b;'
                 f'font-family:\'Playfair Display\',Georgia,serif">{esc(o.get("headline", ""))}</strong>'
-                f'<span style="display:block;font-size:13.5px;line-height:1.5">'
-                f'{esc(o.get("blurb", ""))}</span>{when}'
+                f'{blurb_line}{when}'
                 f'<span style="display:block;margin-top:10px;font-size:13px;font-weight:600;'
                 f'color:#e9bf72">{esc(o.get("cta", "Visit store"))} &rarr;</span></a>')
         offer_line = (
