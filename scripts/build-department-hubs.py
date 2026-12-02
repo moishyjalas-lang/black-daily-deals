@@ -1121,7 +1121,10 @@ def live_offers(key):
             ends = o.get("ends")
             if ends and ends < today:
                 continue
-            _OFFERS_CACHE.setdefault(o.get("category"), []).append(o.get("store", ""))
+            bucket = _OFFERS_CACHE.setdefault(o.get("category"), [])
+            store = o.get("store", "")
+            if store and store not in bucket:   # a store with two cards is one name
+                bucket.append(store)
     return _OFFERS_CACHE.get(key, [])
 
 

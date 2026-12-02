@@ -75,6 +75,20 @@ jobs:
           CJ_PAT: ${{ secrets.CJ_PAT }}
         run: python3 scripts/check-approved.py
 
+      # Partner offer cards, refreshed from CJ's own list of live promotions.
+      # This has to run AFTER check-approved.py, which writes the approved list
+      # it reads, and BEFORE the hub rebuild below, which prints the offers
+      # line on each department page. Allowed to fail for the same reason as
+      # the step above: fresh prices matter more than this week's coupons, and
+      # a CJ hiccup must not take the product refresh down with it. Cards a
+      # person wrote are never touched; anything advertising 70% or more is
+      # held in data/offers-held.json for approval rather than published.
+      - name: Refresh the partner offer cards
+        continue-on-error: true
+        env:
+          CJ_PAT: ${{ secrets.CJ_PAT }}
+        run: python3 scripts/refresh-offers.py
+
       # The deal pages and the public feeds are built FROM products.json, so
       # they are rebuilt in the same run. Before this, the feeds were written
       # once by hand and sat six days stale pointing at pages that had never
@@ -149,6 +163,11 @@ jobs:
           git add sitemap-hubs.xml || true
           git add data/sitemap-state.json data/indexnow-state.json || true
           git add data/approved-not-selling.json || true
+          # The offer cards and the held-for-approval queue. Without these two
+          # lines refresh-offers.py would run every six hours, update the files
+          # in the runner, and throw the result away -- the job would look
+          # healthy and change nothing on the site.
+          git add data/offers.json data/offers-held.json || true
           if git diff --cached --quiet; then
             echo "Prices unchanged - nothing to publish."
             echo "published=no" >> "$GITHUB_OUTPUT"
