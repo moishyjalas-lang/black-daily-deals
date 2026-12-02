@@ -38,7 +38,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="js/shared.js?v=20261202a" defer></script>
+<script src="js/shared.js?v=20261202b" defer></script>
 <script src="js/catalog.js?v=20261201b" defer></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
@@ -461,9 +461,25 @@ footer{
 .footer-brand .logo-wrap{margin-bottom:12px;}
 .footer-brand .logo-wrap img{height:36px;width:auto;}
 .footer-brand p{font-size:13px;color:var(--muted);max-width:220px;line-height:1.6;}
-.footer-col h4{font-size:12px;font-weight:700;color:var(--gold2);margin-bottom:16px;letter-spacing:0.1em;text-transform:uppercase;}
-.footer-col a{display:block;font-size:13px;color:var(--muted);text-decoration:none;margin-bottom:10px;transition:color 0.2s;}
-.footer-col a:hover{color:#fff;}
+/* The footer is the last thing on the page, so it may as well be finished.
+   Headings in the brand serif over a short engraved rule that fades out, and
+   a small gold diamond that slides in beside a link on hover - the same gem
+   used elsewhere on the site. Matches the partner nameplates above it. */
+.footer-col h4{position:relative;font-family:'Playfair Display',Georgia,serif;
+  font-size:14.5px;font-weight:600;color:#e8c87d;margin-bottom:15px;
+  letter-spacing:0.055em;text-transform:none;padding-bottom:9px;}
+.footer-col h4::after{content:"";position:absolute;left:0;bottom:0;width:28px;height:1px;
+  background:linear-gradient(90deg,rgba(201,162,77,.85),rgba(201,162,77,0));}
+.footer-col a{position:relative;display:block;font-size:13px;color:#b7ab95;
+  text-decoration:none;margin-bottom:9px;
+  transition:color .2s ease,padding-left .2s ease;}
+.footer-col a::before{content:"\25C6";position:absolute;left:0;top:0;font-size:7.5px;
+  line-height:1.6;color:#c9a24d;opacity:0;transition:opacity .2s ease;}
+.footer-col a:hover{color:#f3cd7e;padding-left:14px;}
+.footer-col a:hover::before{opacity:1;}
+@media(prefers-reduced-motion:reduce){
+  .footer-col a,.footer-col a::before{transition:none;}
+}
 .footer-bottom{
   display:flex;align-items:center;justify-content:space-between;
   padding-top:24px;border-top:1px solid #161616;

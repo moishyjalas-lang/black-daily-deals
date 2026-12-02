@@ -1265,12 +1265,44 @@ Object.assign(window.EBF, {
     // if two callers got here first.
     if (this._partnersStarted || document.getElementById('ebf-partners')) return;
     this._partnersStarted = true;
-    EBF.fetchCatalog()
-      .then(all => {
+    Promise.all([
+      EBF.fetchCatalog(),
+      fetch('/data/offers.json').then(r => r.ok ? r.json() : []).catch(() => [])
+    ])
+      .then(([all, offers]) => {
         if (!all || !all.length) return;
         const counts = {};
         all.forEach(p => { if (p.store) counts[p.store] = (counts[p.store] || 0) + 1; });
-        const stores = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+
+        // A partner we carry products from, biggest range first.
+        const partners = Object.keys(counts)
+          .sort((a, b) => counts[b] - counts[a])
+          .map(s => ({ name: s, n: counts[s],
+                       href: 'search.html?store=' + encodeURIComponent(s) }));
+
+        /* Stores that pay us but send no product feed used to be invisible
+           here, because this list was built from the product file alone. CJ
+           confirmed in writing that several of our advertisers publish
+           promotional links only, so "has no products" does not mean "is not
+           a partner" -- Trampoline Parts, Tenergy, Swan & Edgar and
+           SilverRushStyle are all approved and all earn. They are listed too
+           now, pointing at the department carrying their offer.
+
+           Matched loosely on purpose: the catalogue says "Perfumania.com" and
+           "zChocolat.com" where the offer file says "Perfumania" and
+           "zChocolat", and listing both would put each of them up twice. */
+        const key = v => String(v).toLowerCase().replace(/\.com\b/g, '').replace(/[^a-z0-9]/g, '');
+        const seen = new Set(partners.map(p => key(p.name)));
+        const today = new Date().toISOString().slice(0, 10);
+        (offers || []).forEach(o => {
+          if (!o || !o.store || !o.category) return;
+          if (o.ends && o.ends < today) return;
+          if (seen.has(key(o.store))) return;
+          seen.add(key(o.store));
+          partners.push({ name: o.store, n: null, href: '/deals/' + o.category + '/' });
+        });
+
+        const stores = partners;
         if (!stores.length) return;
 
         if (!document.getElementById('ebf-partners-css')) {
@@ -1283,14 +1315,30 @@ Object.assign(window.EBF, {
             "#ebf-partners h2{font-family:'Playfair Display',Georgia,serif;font-size:19px;" +
             'font-weight:600;color:#f3e6cf;margin:0 0 4px;letter-spacing:.01em;}' +
             '#ebf-partners p{color:#9d9078;font-size:13px;margin:0 0 18px;}' +
-            '#ebf-partners .pt-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;}' +
-            '#ebf-partners a{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;' +
-            'border:1px solid rgba(139,99,47,.45);border-radius:11px;text-decoration:none;' +
-            'background:linear-gradient(145deg,#241c13,#171412 70%);color:#e9dcc6;font-size:13.5px;' +
-            'font-weight:600;transition:border-color .18s,transform .15s,box-shadow .18s;}' +
-            '#ebf-partners a:hover{border-color:rgba(226,176,92,.8);transform:translateY(-2px);' +
-            'box-shadow:0 10px 24px rgba(0,0,0,.45),0 0 18px rgba(213,151,59,.18);}' +
-            '#ebf-partners .pt-n{color:#9d9078;font-weight:500;font-size:12px;}';
+            '#ebf-partners .pt-row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;}' +
+            /* Engraved nameplates: a brass plaque, not a chip. The second
+               hairline inside the border is what reads as engraving, and the
+               squarer corner is what stops it looking like a tag. */
+            '#ebf-partners a{position:relative;display:inline-flex;align-items:baseline;gap:9px;' +
+            'padding:11px 19px;border-radius:5px;text-decoration:none;' +
+            'border:1px solid rgba(201,162,77,.55);' +
+            'background:linear-gradient(145deg,#241c13,#171412 72%);' +
+            'box-shadow:inset 0 0 0 1px rgba(201,162,77,.16),0 2px 10px rgba(0,0,0,.45);' +
+            "font-family:'Playfair Display',Georgia,serif;color:#e8c87d;font-size:14.5px;" +
+            'letter-spacing:.055em;' +
+            'transition:border-color .2s,transform .18s,box-shadow .2s,color .2s;}' +
+            '#ebf-partners a:hover{border-color:rgba(243,205,126,.95);color:#f7dca0;' +
+            'transform:translateY(-2px);' +
+            'box-shadow:inset 0 0 0 1px rgba(243,205,126,.4),' +
+            '0 12px 26px rgba(0,0,0,.5),0 0 22px rgba(213,151,59,.26);}' +
+            /* The count stays in the body face and stays quiet: it is a
+               detail on the plate, not part of the engraving. */
+            "#ebf-partners .pt-n{font-family:'DM Sans',system-ui,sans-serif;color:#9d9078;" +
+            'font-weight:500;font-size:11.5px;letter-spacing:0;}' +
+            '#ebf-partners .pt-offer{font-family:\'DM Sans\',system-ui,sans-serif;' +
+            'color:#c9a24d;font-weight:600;font-size:10.5px;letter-spacing:.08em;' +
+            'text-transform:uppercase;}' +
+            '@media(max-width:560px){#ebf-partners a{font-size:13.5px;padding:10px 15px;}}';
           document.head.appendChild(st);
         }
 
@@ -1304,8 +1352,11 @@ Object.assign(window.EBF, {
           '<p>Every store we work with directly. Open one to see all of its deals.</p>' +
           '<div class="pt-row">' +
           stores.map(s =>
-            '<a href="search.html?store=' + encodeURIComponent(s) + '">' +
-            esc(s) + '<span class="pt-n">' + counts[s] + '</span></a>').join('') +
+            '<a href="' + esc(s.href) + '">' + esc(s.name) +
+            (s.n === null
+              ? '<span class="pt-offer">offers</span>'
+              : '<span class="pt-n">' + s.n + '</span>') +
+            '</a>').join('') +
           '</div></div>';
 
         const foot = document.querySelector('footer');
