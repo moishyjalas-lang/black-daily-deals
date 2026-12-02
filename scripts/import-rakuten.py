@@ -45,6 +45,7 @@ import pathlib
 
 from safe_write import write_text
 import re
+from classify import classify as shared_classify
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -266,7 +267,15 @@ def classify(title, anker_cat):
     for rx, dest in FALLBACK:
         if rx.search(title):
             return dest
-    return ("electronics", "Power & Solar")
+    # Last resort: the shared sorter, the same one every CJ product goes
+    # through. This used to return ("electronics", "Power & Solar") for
+    # anything it had not seen, which is the same bug the CJ importer had -
+    # a default department dressed up as an answer. A product nobody can
+    # place goes on the needs-sorting list instead.
+    dept, how = shared_classify(title, "")
+    if how == "unplaced":
+        return None
+    return (dept, "")
 
 
 def main():

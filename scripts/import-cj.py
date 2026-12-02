@@ -12,7 +12,9 @@ Token: scripts/.cj-token  (gitignored, never committed)
 """
 import json, subprocess, sys, os, re, html, hashlib
 from pathlib import Path
+from collections import Counter
 from safe_write import write_text
+from classify import classify
 
 ROOT = Path(__file__).resolve().parent.parent
 CID  = "8132289"        # CJ company id
@@ -21,7 +23,8 @@ ENDPOINT = "https://ads.api.cj.com/query"
 
 # Stores we are approved for that have a feed worth using.
 # cap   = most products to take from that store
-# dept  = force every product into this department (None = decide per product)
+# dept  = NO LONGER USED. Left in place only as a record of what each feed
+#         looked like when it was added; every product is sorted by what it is.
 # only  = if set, keep a product ONLY if it lands in one of these departments
 # scan  = how many rows to look through (CJ stops serving past ~10,000)
 STORES = [
@@ -143,87 +146,17 @@ UNFIT = ("banger", "dab rig", "dabber", "bong", "vape", "e-cig", "hookah",
 # listing, and it makes the whole page look cheap.
 MIN_MARKETPLACE_PRICE = 12.0
 
-# A store-level forced department is a blunt instrument: it is right for the
-# bulk of a feed and wrong for the tail. Rexing is forced to Auto because it
-# is a dash-cam company, but it also sells projectors and trail cameras, and
-# those were landing under Auto. Tech For Less is forced to Electronics, but
-# the feed is almost entirely laptop parts, SSDs and network gear, which
-# belong under Computers.
+# Sorting lives in scripts/classify.py now, and it is the same for every
+# store. Until 2 Dec 2026 each store here was pinned to a department and every
+# product it sent went there whatever it actually was - Flowers Fast's
+# chocolate gift baskets into Garden, GameFly's action figures and DVDs into
+# Video games, Tech For Less's Cisco routers into Electronics. Patching that
+# store by store does not hold: the next feed arrives with the same problem.
 #
-# This used to be fixed by listing offending product IDs by hand, which meant
-# every new SKU the feed added came back wrong. These read the product name
-# instead, so a trail camera added next week files itself.
-#
-# Rules are per store and tested in order; the first match wins. The rule that
-# keeps products where they are comes FIRST, because "car charger" and
-# "dash cam" contain words the later rules would otherwise claim.
-STORE_DEPT_RULES = {
-    "Rexing": [
-        # Anything that names the car stays in Auto.
-        (r"dash ?cam|dashboard camera|\bcar\b|tesla|j1772|\bccs\b|vehicle|"
-         r"jump starter|\bmirror|\bobd\b|tire inflator|12v|6v/12v|"
-         r"cigarette lighter|fm transmitter|backup camera|multimedia receiver|"
-         r"rear camera|hardwire kit|gps logger|battery charger", "auto"),
-        # Hunting, home and desk gear that is not car equipment.
-        (r"projector|trail ?cam|night vision|binocular|body camera|"
-         r"action camera|doorbell|wireless charging|charging station|"
-         r"solar panel|animal caller|game camera|security camera|"
-         r"docking station|memory card|power bank", "electronics"),
-    ],
-    "Tech For Less": [
-        # One plumbing SKU in a refurbished-IT feed.
-        (r"sink drain|\bfaucet\b|\btoilet\b|pop-up style|downlight|"
-         r"recessed trim|light bulb|led bulb|lighting fixture", "home"),
-        # A propane hose came off the same pallet; it is grill equipment.
-        (r"propane|\bgrill\b|\bbbq\b|barbecue", "garden"),
-        # Consumer electronics stay in Electronics. Tested before the
-        # computer-hardware net below, which would otherwise claim a
-        # surveillance camera on "camera" and earbuds on "charging case".
-        (r"megapixel|\bdslr\b|mirrorless|camcorder|thermostat|"
-         r"digital signage|\btelevision\b|sound ?bar|smart (home|plug|bulb)|"
-         r"action camera|earbud|headphone|floodlight|surveillance|"
-         r"screen protector", "electronics"),
-        # Everything else in this feed is computer or network hardware.
-        (r"notebook|laptop|desktop|workstation|chromebook|macbook|"
-         r"core ultra|\bvpro\b|lpddr|\d+\s*[gt]b\b|"
-         r"solid state|\bsolid\b|hard d(isk|rive)|\bhdd\b|\bssd\b|\bemmc\b|"
-         r"storage drive|\bm\.2\b|flash card|memory (card|module)|card reader|"
-         r"\bdimm\b|\bram\b|ethernet|network|\brouter\b|rackmount|\brack\b|"
-         r"server|transceiver|\bsfp\b|\bpatch\b|fiber|"
-         r"motherboard|riser card|processor|\bcpu\b|heatsink|cooling fan|"
-         r"graphics card|\bgpu\b|keyboard|\bmouse\b|web ?cam|camera module|"
-         r"headset|printer|toner|cartridge|scanner|monitor|displayport|"
-         r"\bhdmi\b|\bkvm\b|usb (hub|extender|card)|power suppl|\bups\b|"
-         r"battery|\blcd\b|bezel|(bottom |base )assembly|d-shell|"
-         r"lid back cover|\bhinge|wireless card|host bus|circuit board|"
-         r"daughterboard|docking|\bmount\b|mount arm|privacy screen|"
-         r"\bcable\b|adapter|extension cord|power distr|busbar|thermal paper|"
-         r"cash drawer|proximity (reader|tag)|fingerprint reader|"
-         r"user station|security card|trusted platform|"
-         r"\bvinyl\b|\blabel\b|caster kit|air shroud|"
-         r"touchscreen|screen assembly|"
-         # the feed truncates long titles, so "Internal Hard Drive" arrives as
-         # "Internal Hard" and the words that identify it are the ones left.
-         r"internal hard|\bqsfp\b|all.in.one|\bpc\b|palmrest|touchpad|"
-         r"antenna module|rs-232|db-9|rj-45|\bcase\b|"
-         r"qsfp|duplex|multimode|lc-lc|cat5e|cat6|chassis|wi.?fi card|"
-         r"\bink\b|stylus|speakers? for|controller", "computers"),
-    ],
-}
-
-
-def dept_from_title(store, title, slug):
-    """Correct a store's forced department from what the product name says."""
-    low = (title or "").lower()
-    for pattern, dept in STORE_DEPT_RULES.get(store, []):
-        if re.search(pattern, low):
-            return dept
-    return slug
-
-
-# Last resort, for a single SKU no per-store rule can reach.
-# Key = stable product ID, value = correct department slug.
-ID_CATEGORY_OVERRIDES = {}
+# What stays here is the safety gate, which is a different question from
+# sorting. "only" says which departments we are willing to take from a given
+# marketplace at all, and that is a judgement about counterfeits and fitness,
+# not about what a product is.
 
 # Products that must never appear on the site, regardless of category.
 # DHGate smoking paraphernalia confirmed in the feed.
@@ -237,19 +170,9 @@ ID_BLOCKLIST = {
 }
 
 # Tech For Less is a refurbished-IT liquidator, so the tail of its feed is
-# whatever else came off the pallet: music CDs, a drum skin, and rows whose
-# whole title is a part number. Listing those IDs by hand does not work -
-# the cap refills from further down the feed and a new one takes its place.
-# These are rules, so they hold as the feed changes.
-STORE_DROP_RULES = {
-    "Tech For Less": (
-        r"\bcds?\b|\bdvds?\b|\bblu.?ray\b|vinyl record|"
-        r"drum head|drum skin|guitar|\bcymbal\b"
-    ),
-}
-
-# A title that is a brand plus a part number tells the shopper nothing, and a
-# card they cannot identify is worse than no card. Two real words is the bar.
+# whatever else came off the pallet. The music CDs and the drum skin used to
+# be dropped for want of a shelf; the sorter files them under Music now. What
+# is still worth refusing is a row whose whole title is a part number.
 PART_NUMBER_GUARD = {"Tech For Less"}
 
 
@@ -464,14 +387,9 @@ def stable_id(adv_id, gtin, mpn, link):
     return "l%s-%s" % (adv_id, h)
 
 
-def dept_for(gcat, forced):
-    if forced:
-        return forced
-    g = (gcat or "").lower()
-    for prefix, slug in CATMAP:
-        if g.startswith(prefix):
-            return slug
-    return None
+def dept_for(title, gcat):
+    """Which department, and on what evidence. See scripts/classify.py."""
+    return classify(title, gcat)
 
 # Most stores send no Google product category at all, so sub_for had nothing
 # to match on and 692 of 970 products ended up with no subcategory - they
@@ -782,9 +700,10 @@ def drop_dead_images(products, threads=24, timeout=12):
 
 
 def main():
+    unplaced, placed_how = [], Counter()
     out, seen, report = [], set(), []
     for row in STORES:
-        name, adv_id, cap, forced = row[0], row[1], row[2], row[3]
+        name, adv_id, cap = row[0], row[1], row[2]
         only = row[4] if len(row) > 4 else None
         scan_budget = row[5] if len(row) > 5 else 1000
         kept, offset, scanned = 0, 0, 0
@@ -829,20 +748,18 @@ def main():
                 # Drop products that must never appear, whatever their category.
                 if pid in ID_BLOCKLIST:                  continue
                 gcat = (x.get("googleProductCategory") or {}).get("name")
-                slug = dept_for(gcat, forced)
-                if not slug:                             continue
-                if only and slug not in only:            continue
-                # Per-product category override: applies after the store-level
-                # forced dept, so individual SKUs can be corrected without
-                # changing the whole store's mapping.
-                drop = STORE_DROP_RULES.get(name)
-                if drop and re.search(drop, title.lower()):   continue
                 if name in PART_NUMBER_GUARD and mostly_part_number(title):
                     continue
-                # The store's forced department is right for the bulk of a
-                # feed and wrong for its tail: correct it from the name.
-                slug = dept_from_title(name, title, slug)
-                slug = ID_CATEGORY_OVERRIDES.get(pid, slug)
+                slug, how = dept_for(title, gcat)
+                if how == "unplaced":
+                    # Never guess. A product nobody can place goes on a list
+                    # for a person to read, not onto the nearest shelf.
+                    unplaced.append({"store": name, "title": title,
+                                     "googleCategory": gcat or ""})
+                    continue
+                if not slug:                             continue
+                if only and slug not in only:            continue
+                placed_how[how] += 1
                 low = title.lower()
                 if any(w in low for w in BLOCK):         continue
                 if any(w in low for w in UNFIT):         continue
@@ -932,6 +849,10 @@ def main():
     by = {}
     for p in out:
         by[p["category"]] = by.get(p["category"], 0) + 1
+    write_text(ROOT / "data" / "needs-sorting.json",
+               json.dumps(unplaced, indent=1, ensure_ascii=False))
+    print("\nSORTED BY: " + ", ".join("%s %d" % (k, v) for k, v in placed_how.most_common()))
+    print("COULD NOT PLACE: %d  ->  data/needs-sorting.json" % len(unplaced))
     print("\nTOTAL PRODUCTS: %d  across %d departments" % (len(out), len(by)))
     for k, v in sorted(by.items(), key=lambda kv: -kv[1]):
         print("  %-14s %d" % (k, v))
