@@ -1196,8 +1196,8 @@ Object.assign(window.EBF, {
   },
 
   /* The TraceMark badge in the footer of every page.
-     MJ's own symbol from his own policy kit, in our gold rather than the
-     repo's default, linking to the full policy. It sits with the other
+     The TraceMark symbol in our gold rather than the kit's default,
+     linking to the full policy. It sits with the other
      footer links so it reads as part of the shop, not a sticker. */
   traceMarkInFooter() {
     try {

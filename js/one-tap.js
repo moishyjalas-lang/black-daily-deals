@@ -130,9 +130,12 @@
       var name = (user && user.name ? String(user.name).split(' ')[0] : '') ||
                  (session.user && session.user.user_metadata && session.user.user_metadata.name
                    ? String(session.user.user_metadata.name).split(' ')[0] : '');
-      if (window.EBF && typeof window.EBF.showToast === 'function') {
-        window.EBF.showToast('Welcome' + (name ? ', ' + name : '') + '!', 'success');
-      }
+      /* No toast here. showToast('success') paints a bright green box, which
+         is not our palette and looked like a different site's widget. The
+         welcome is now the gold card in signin-extras.js, which greets by
+         name and fades on its own. `name` is still read above because the
+         signed-in event below is what the rest of the page listens to. */
+      void name;
       // Let the rest of the page react exactly as it does after the redirect.
       document.dispatchEvent(new CustomEvent('ebf:signed-in', { detail: { via: 'one-tap' } }));
     } catch (err) {
