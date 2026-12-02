@@ -1121,10 +1121,7 @@ def live_offers(key):
             ends = o.get("ends")
             if ends and ends < today:
                 continue
-            bucket = _OFFERS_CACHE.setdefault(o.get("category"), [])
-            store = o.get("store", "")
-            if store and store not in bucket:   # a store with two cards is one name
-                bucket.append(store)
+            _OFFERS_CACHE.setdefault(o.get("category"), []).append(o)
     return _OFFERS_CACHE.get(key, [])
 
 
@@ -1225,17 +1222,49 @@ def build(key, meta, items, all_depts, stamp):
                  f"&mdash; only a price. That is worth knowing, and it is why "
                  f"we say so rather than printing a percentage.</p>")
 
-    # The partner-offer line. Named stores, because "2 offers" tells a shopper
-    # nothing and the store name is the reason to click.
+    # The partner offers, rendered HERE rather than linked to.
+    #
+    # They used to render only on /search.html?cat=X, and the host redirects
+    # every ?cat= URL to this page -- so for as long as that rule has existed,
+    # not one offer card has ever been reachable by anybody. A 40% pet sale
+    # ending this weekend was sitting in a place with no route to it. They are
+    # server-rendered into the hub now, which is the page shoppers actually
+    # land on and the one Google indexes.
     offers_here = live_offers(key)
     if offers_here:
-        names = ", ".join(esc(n) for n in offers_here[:3])
-        more = f" and {len(offers_here) - 3} more" if len(offers_here) > 3 else ""
+        tiles = []
+        for o in offers_here:
+            ends = o.get("ends")
+            when = ""
+            if ends:
+                try:
+                    d = datetime.strptime(ends, "%Y-%m-%d")
+                    left = (d.date() - datetime.now(timezone.utc).date()).days
+                    if 0 <= left <= 14:
+                        when = (f'<span style="display:block;margin-top:8px;font-size:12px;'
+                                f'color:#f0c475">Ends {d.strftime("%-d %B")}</span>')
+                except ValueError:
+                    when = ""
+            tiles.append(
+                f'      <a href="{esc(o.get("url", ""))}" target="_blank" '
+                f'rel="sponsored nofollow noopener" '
+                f'style="display:block;background:#2a2622;border:1px solid rgba(213,160,71,.22);'
+                f'border-radius:14px;padding:16px 18px;text-decoration:none;color:#e3d9cb">'
+                f'<span style="display:block;font-size:12px;letter-spacing:.04em;'
+                f'text-transform:uppercase;color:#9b8f7d">{esc(o.get("store", ""))}</span>'
+                f'<strong style="display:block;margin:6px 0 6px;font-size:17px;color:#f4d18b;'
+                f'font-family:\'Playfair Display\',Georgia,serif">{esc(o.get("headline", ""))}</strong>'
+                f'<span style="display:block;font-size:13.5px;line-height:1.5">'
+                f'{esc(o.get("blurb", ""))}</span>{when}'
+                f'<span style="display:block;margin-top:10px;font-size:13px;font-weight:600;'
+                f'color:#e9bf72">{esc(o.get("cta", "Visit store"))} &rarr;</span></a>')
         offer_line = (
-            f'  <p class="standfirst" style="margin-top:-6px">'
-            f'<a href="/search.html?cat={esc(key)}" '
-            f'style="color:#e9bf72;font-weight:600;text-decoration:underline">'
-            f'Current offers from {names}{more} &rarr;</a></p>'
+            '  <section style="margin:22px 0 10px">\n'
+            '    <h2 style="font-size:15px;margin:0 0 12px;color:#e3d9cb;font-weight:600">'
+            'Offers from our partners</h2>\n'
+            '    <div style="display:grid;gap:14px;'
+            'grid-template-columns:repeat(auto-fit,minmax(265px,1fr))">\n'
+            + "\n".join(tiles) + '\n    </div>\n  </section>'
         )
     else:
         offer_line = ""
