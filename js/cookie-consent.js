@@ -48,46 +48,38 @@
   }
 
   var CSS = [
-    /* A bar at the bottom, not a sheet over the site. This used to be
-       inset:0 with a 60% black fill and a 7px blur, so the whole page --
-       every page -- sat behind a dark pane until it was answered. The
-       consent question is the same; it just no longer takes the site
-       hostage to ask it. */
-    '#ebf-cc{position:fixed;left:0;right:0;bottom:0;z-index:99999;display:none;',
-      'align-items:flex-end;justify-content:center;padding:14px;background:none;',
-      'pointer-events:none;}',
+    /* DELIBERATE: a full-screen gate, not a bottom bar. The blurred pane over
+       the whole page is the design MJ asked for -- the visitor answers Accept
+       All or Essential Only before using the site. This was changed to a
+       bottom bar on 30 Nov 2026 because a department page looked dead behind
+       it; that page was actually dark because build-department-hubs.py never
+       loaded hallway.js, which was fixed in the same commit. The background is
+       there now, so the blur sits over the showroom instead of flat black.
+       Do not turn this back into a bar without MJ saying so. */
+    '#ebf-cc{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(12,10,8,.6);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);}',
     '#ebf-cc.ebf-cc-show{display:flex;}',
     '#ebf-cc *{box-sizing:border-box;}',
-    '.ebf-cc-card{width:100%;max-width:880px;background:#2a2622;pointer-events:auto;',
-      'border:1px solid rgba(213,160,71,.22);border-radius:18px;',
-      'padding:16px 20px;text-align:left;display:flex;align-items:center;gap:18px;',
-      'box-shadow:0 18px 50px rgba(0,0,0,.5);',
-      'font-family:"DM Sans",system-ui,-apple-system,sans-serif;}',
-    '.ebf-cc-copy{flex:1;min-width:0;}',
-    '.ebf-cc-logo{display:flex;align-items:center;flex:0 0 auto;}',
-    '.ebf-cc-logo img{height:30px;width:auto;filter:drop-shadow(0 0 10px rgba(237,170,64,.3));}',
-    '.ebf-cc-h{font-family:"Playfair Display",Georgia,serif;font-size:18px;font-weight:700;color:#f4d18b;margin:0 0 4px;}',
-    '.ebf-cc-p{font-size:14px;line-height:1.5;color:#e3d9cb;margin:0;}',
+    '.ebf-cc-card{width:100%;max-width:560px;background:#2a2622;border:1px solid rgba(213,160,71,.22);border-radius:24px;padding:36px 34px 30px;text-align:center;box-shadow:0 36px 90px rgba(0,0,0,.6);font-family:"DM Sans",system-ui,-apple-system,sans-serif;}',
+    '.ebf-cc-logo{display:flex;align-items:center;justify-content:center;margin-bottom:16px;}',
+    '.ebf-cc-logo img{height:42px;width:auto;filter:drop-shadow(0 0 10px rgba(237,170,64,.3));}',
+    '.ebf-cc-h{font-family:"Playfair Display",Georgia,serif;font-size:30px;font-weight:700;color:#f4d18b;margin:0 0 14px;}',
+    '.ebf-cc-p{font-size:16px;line-height:1.55;color:#e3d9cb;margin:0 0 26px;}',
     '.ebf-cc-p a{color:#e9bf72;text-decoration:underline;font-weight:600;}',
-    '.ebf-cc-btns{display:flex;gap:10px;justify-content:flex-end;flex:0 0 auto;}',
-    '.ebf-cc-btns button{padding:11px 18px;border-radius:40px;font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer;font-family:inherit;border:1px solid transparent;transition:transform .12s ease,filter .12s ease;}',
+    '.ebf-cc-btns{display:flex;gap:14px;justify-content:center;}',
+    '.ebf-cc-btns button{flex:1;max-width:220px;padding:15px 22px;border-radius:40px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;border:1px solid transparent;transition:transform .12s ease,filter .12s ease;}',
     '.ebf-cc-btns button:hover{transform:translateY(-1px);}',
     '.ebf-cc-essential{background:transparent;border-color:rgba(230,220,205,.35);color:#efe6d7;}',
     '.ebf-cc-essential:hover{border-color:rgba(230,220,205,.6);}',
     '.ebf-cc-accept{background:linear-gradient(180deg,#f4d699,#e6b65a);color:#2a2012;}',
     '.ebf-cc-accept:hover{filter:brightness(1.05);}',
-    '@media(max-width:700px){.ebf-cc-card{flex-direction:column;align-items:stretch;gap:12px;padding:16px;}',
-      '.ebf-cc-logo{display:none;}.ebf-cc-btns{justify-content:stretch;}',
-      '.ebf-cc-btns button{flex:1;}}'
+    '@media(max-width:480px){.ebf-cc-card{padding:28px 22px;}.ebf-cc-h{font-size:25px;}.ebf-cc-btns{flex-direction:column;}.ebf-cc-btns button{max-width:none;}}'
   ].join('');
 
   var HTML =
     '<div class="ebf-cc-card">' +
       '<div class="ebf-cc-logo"><img src="/assets/logo-ebf-128.png" alt="Everyday Black Friday" width="128" height="128" loading="eager"></div>' +
-      '<div class="ebf-cc-copy">' +
       '<h2 class="ebf-cc-h">We value your privacy.</h2>' +
       '<p class="ebf-cc-p">We use cookies to improve your experience, analyze traffic, and for affiliate partnerships. You can manage choices or read our <a href="/privacy.html">Privacy Policy</a>.</p>' +
-      '</div>' +
       '<div class="ebf-cc-btns">' +
         '<button id="ebf-cc-essential" type="button">Essential Only</button>' +
         '<button id="ebf-cc-accept" type="button">Accept All</button>' +
