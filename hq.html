@@ -1219,11 +1219,21 @@ function phCards(rows, sites, kind){
                  <button class="ph-btn" onclick="phLabels(${d.id})">Labels</button>
                  <button class="ph-btn" onclick="phMustSee(${d.id},${d.must_review?'false':'true'})">${d.must_review?'Unflag':'I must see this one'}</button>`;
     } else if(kind === 'approved'){
-      if(s.post_method === 'intent' && d.target_url){
+      const img = d.image_url ? `<a class="ph-btn" href="${esc(d.image_url)}" download target="_blank" rel="noopener">Download picture</a>` : '';
+      if(d.group_url){
+        /* Into a community or group board. No prefilled link can target a
+           group on any site, so this is the two-click route: copy it, open
+           the group, paste. The clipboard holds text or an image but not
+           both, which is why the picture is its own button. */
+        const pic = d.image_url ? `<button class="ph-btn" onclick="phCopyPicture(${d.id})">Copy picture</button>` : '';
+        actions = `<button class="ph-btn" onclick="phCopy(${d.id})">Copy text</button>${pic}${img}
+                   <a class="ph-btn go" href="${esc(d.group_url)}" target="_blank" rel="noopener">Open ${esc(d.group_name || 'the group')}</a>
+                   <button class="ph-btn go" onclick="phPostedByHand(${d.id})">I posted it</button>
+                   <button class="ph-btn" onclick="phSet(${d.id},'waiting')">Back to waiting</button>`;
+      } else if(s.post_method === 'intent' && d.target_url){
         actions = `<button class="ph-btn go" onclick="phPostNow(${d.id})">Post to ${esc(s.name)}</button>
                    <button class="ph-btn" onclick="phSet(${d.id},'waiting')">Back to waiting</button>`;
       } else {
-        const img = d.image_url ? `<a class="ph-btn" href="${esc(d.image_url)}" download target="_blank" rel="noopener">Download picture</a>` : '';
         actions = `<button class="ph-btn" onclick="phCopy(${d.id})">Copy text</button>${img}
                    <button class="ph-btn go" onclick="phPostedByHand(${d.id})">I posted it</button>`;
       }
@@ -1238,6 +1248,7 @@ function phCards(rows, sites, kind){
     return `<div class="ph-card${stale||expired?' stale':''}">
       <div class="ph-ttl">${esc((d.body||'').slice(0,90))}${(d.body||'').length>90?'…':''}</div>
       <div class="ph-meta">${esc(s.name||d.site_key)} · by ${esc(d.author)} · ${esc(phAgeText(age))}</div>
+      ${d.group_url ? `<div class="ph-meta">For <b>${esc(d.group_name || 'a group')}</b> — copy, open, paste.</div>` : ''}
       ${tags}${warn}
       <div>${actions}</div>
     </div>`;
@@ -1356,6 +1367,27 @@ async function phCopy(id){
   const text = (r.ok && r.rows[0] && r.rows[0].body) || '';
   try { await navigator.clipboard.writeText(text); toast('Post text copied'); }
   catch(e){ toast('Could not copy — select it by hand'); }
+}
+
+/* The clipboard holds text or an image, never both, so Copy picture is its
+   own button. Chrome can write a PNG; where the browser or the target site
+   will not take a pasted image, Download picture beside it is the fallback
+   and the message says so rather than failing silently. */
+async function phCopyPicture(id){
+  const r = await sbSelect('post_drafts?id=eq.' + id + '&select=image_url');
+  const url = (r.ok && r.rows[0] && r.rows[0].image_url) || '';
+  if(!url){ toast('This draft has no picture'); return; }
+  try {
+    if(!navigator.clipboard || !window.ClipboardItem) throw new Error('no image clipboard');
+    const res = await fetch(url, { cache: 'no-store' });
+    if(!res.ok) throw new Error('fetch ' + res.status);
+    let blob = await res.blob();
+    if(blob.type !== 'image/png') blob = new Blob([blob], { type: 'image/png' });
+    await navigator.clipboard.write([ new ClipboardItem({ 'image/png': blob }) ]);
+    toast('Picture copied — paste it into the post');
+  } catch(e){
+    toast('Could not copy the picture — use Download picture instead');
+  }
 }
 
 async function phSet(id, status){
