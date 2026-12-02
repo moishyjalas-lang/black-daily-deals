@@ -268,9 +268,15 @@ Object.assign(window.EBF, {
       document.body.appendChild(tc);
     }
     const t = document.createElement('div');
-    const bg = type === 'success' ? '#22c55e' : type === 'error' ? '#ff3b3b' : '#FFD700';
-    const color = type === 'info' ? '#000' : '#fff';
-    t.style.cssText = `background:${bg};color:${color};padding:12px 20px;border-radius:10px;font-size:14px;font-weight:600;box-shadow:0 4px 20px rgba(0,0,0,0.5);max-width:320px;animation:ebfSlideIn .25s ease;`;
+    // Only an error gets its own colour. Everything else is gold.
+    const accent = type === 'error' ? '#d1512f' : '#e6b65a';
+    t.style.cssText =
+      'position:relative;background:#241f1b;color:#e8e0d2;' +
+      'border:1px solid rgba(213,160,71,.32);border-left:3px solid ' + accent + ';' +
+      'padding:12px 18px;border-radius:11px;font-size:13.5px;font-weight:600;' +
+      'line-height:1.45;font-family:"DM Sans",system-ui,-apple-system,sans-serif;' +
+      'box-shadow:0 18px 42px rgba(0,0,0,.5),inset 0 1px rgba(255,255,255,.04);' +
+      'max-width:320px;animation:ebfSlideIn .25s ease;';
     t.textContent = msg;
     tc.appendChild(t);
     setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity .3s'; setTimeout(() => t.remove(), 300); }, 3500);
@@ -723,10 +729,10 @@ Object.assign(window.EBF, {
   showAnnouncementBanner(ann) {
     const colors = { info: '#1a3a5c', success: '#14532d', warning: '#78350f', promo: '#3b1f00' };
     const bg = colors[ann.type] || colors.info;
-    const border = ann.type === 'promo' ? '#FFD700' : '#444';
+    const border = ann.type === 'promo' ? '#e6b65a' : '#444';
     const html = `<div id="ebf-ann-banner" style="background:${bg};border-bottom:1px solid ${border};padding:12px 20px;text-align:center;position:relative;z-index:9000;">
       <span style="color:#fff;font-size:14px;font-weight:600;">${ann.title ? `<strong>${ann.title}:</strong> ` : ''}${ann.message}</span>
-      ${ann.cta_text && ann.cta_url ? `<a href="${ann.cta_url}" style="color:#FFD700;font-weight:700;margin-left:12px;text-decoration:none;">${ann.cta_text} →</a>` : ''}
+      ${ann.cta_text && ann.cta_url ? `<a href="${ann.cta_url}" style="color:#f4d18b;font-weight:700;margin-left:12px;text-decoration:none;">${ann.cta_text} →</a>` : ''}
       ${ann.dismissible ? `<button onclick="EBF.dismissAnnouncement('${ann.id}')" style="position:absolute;right:16px;top:50%;transform:translateY(-50%);background:none;border:none;color:#888;font-size:18px;cursor:pointer;line-height:1;">✕</button>` : ''}
     </div>`;
     const nav = document.querySelector('nav, header');
