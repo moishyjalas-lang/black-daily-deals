@@ -182,11 +182,15 @@ nav{
   border:1px solid var(--line,#3a2f20);border-radius:16px;overflow:hidden;
   transition:transform .18s,border-color .18s,box-shadow .18s;}
 .db-card:hover{transform:translateY(-4px);border-color:#e3b963;box-shadow:0 18px 44px rgba(0,0,0,.5);}
-/* flex:0 0 auto matters: without it the image box stretches to fill a card
-   whose title wrapped to one line instead of two, so squares came out at
-   217px, 247px and 212px in the same row. The body takes the slack. */
-.db-imgwrap{position:relative;aspect-ratio:1/1;background:#fff;display:block;flex:0 0 auto;}
-.db-imgwrap img{width:100%;height:100%;object-fit:contain;padding:14px;}
+/* The image is taken out of the flow on purpose. With the picture in normal
+   flow, height:100% cannot resolve against a parent whose own height comes
+   from aspect-ratio, so each photo's natural height drove the box instead and
+   the squares came out 217, 247 and 212 in one row. Absolute positioning lets
+   aspect-ratio alone decide, and flex:0 0 auto stops the box stretching to
+   fill a card whose title wrapped to one line. The body takes the slack. */
+.db-imgwrap{position:relative;aspect-ratio:1/1;background:#fff;display:block;flex:0 0 auto;
+  overflow:hidden;}
+.db-imgwrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:14px;}
 .db-badge{position:absolute;top:10px;left:10px;background:linear-gradient(180deg,#e0603a,#c4492a);
   color:#fff;font-weight:800;font-size:12px;padding:5px 10px;border-radius:999px;
   box-shadow:0 4px 14px rgba(224,96,58,.4);}
