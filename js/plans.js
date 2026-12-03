@@ -162,6 +162,93 @@
     return catCache;
   }
 
+  /* ---- suggesting deals for a section the owner named themselves -------
+   *
+   * A template section carries its own list of product types. A section the
+   * owner typed carries nothing, so the suggestions have to come from the
+   * name. This is the "AI style, without AI" MJ asked for: it is matching
+   * against our own type dictionary -- the same one the search box uses -- and
+   * nothing is guessed or invented.
+   */
+  var typeIdxCache = null;
+  async function typeIndex() {
+    if (typeIdxCache) return typeIdxCache;
+    try {
+      var r = await fetch('/data/type-index.json', { cache: 'no-cache' });
+      var d = await r.json();
+      var rows = Array.isArray(d) ? d : (d.types || []);
+      typeIdxCache = rows.filter(function (t) { return t && t.have > 0; })
+        .map(function (t) {
+          var bag = {};
+          (t.words || []).concat(t.name ? [t.name] : []).forEach(function (raw) {
+            tnorm(raw).split(' ').forEach(function (w) {
+              if (w.length > 2) bag[tstem(w)] = 1;
+            });
+          });
+          return { slug: t.slug, name: t.name, have: t.have, bag: bag };
+        });
+    } catch (e) { typeIdxCache = []; }
+    return typeIdxCache;
+  }
+
+  /* Words that name no product. Without them, "Things for the baby" scores
+   * every type containing "for" and the result is noise. */
+  var TSTOP = {};
+  ('the a an for of to in on with my our his her their some any all new other ' +
+   'things thing stuff items item gifts gift ideas idea list misc general ' +
+   'extra extras more need needs needed want wants first best good nice must ' +
+   'haves have bits few time').split(' ').forEach(function (w) { TSTOP[w] = 1; });
+
+  function tnorm(v) {
+    return String(v || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+  }
+  /* "watches" has to become "watch", not "watche": taking one letter off an
+   * "-es" plural after ch/sh/s/x/z leaves a word matching nothing, which is
+   * how a section called Watches found none of the smartwatches we stock. */
+  function tstem(w) {
+    if (/(?:ch|sh|s|x|z)es$/.test(w)) return w.slice(0, -2);
+    return (w.length > 3 && /[^s]s$/.test(w)) ? w.slice(0, -1) : w;
+  }
+  function twords(v) {
+    return tnorm(v).split(' ').filter(function (w) {
+      return w.length > 2 && !TSTOP[w];
+    }).map(tstem);
+  }
+
+  function tmatch(rows, phrase) {
+    var want = twords(phrase), out = [];
+    if (!want.length) return out;
+    rows.forEach(function (t) {
+      /* EVERY meaningful word must be in the type's own vocabulary. Accepting
+       * one word in common is how "Baby monitor" matched a blood-pressure
+       * monitor and "Office chair" matched Microsoft Office. */
+      for (var i = 0; i < want.length; i++) if (!t.bag[want[i]]) return;
+      out.push([(tnorm(t.name) === tnorm(phrase) ? 2000 : 0) + want.length * 100,
+                t.have, t.slug]);
+    });
+    return out;
+  }
+
+  async function typesFromName(name, limit) {
+    var rows = await typeIndex();
+    if (!rows.length) return [];
+    /* "Listening and sound" is two ideas, not one product: no single type
+     * holds both words, so demanding both finds nothing. Split and union. */
+    var parts = tnorm(name).split(/\b(?:and|or|plus)\b|[,&\/]/)
+      .filter(function (x) { return x && x.trim(); });
+    if (!parts.length) parts = [name];
+    var seen = {}, all = [];
+    parts.forEach(function (part) {
+      tmatch(rows, part).forEach(function (row) {
+        if (seen[row[2]]) return;
+        seen[row[2]] = 1; all.push(row);
+      });
+    });
+    all.sort(function (a, b) { return (b[0] - a[0]) || (b[1] - a[1]); });
+    return all.slice(0, limit || 6).map(function (x) { return x[2]; });
+  }
+
   function readiness(tpl, have) {
     var fill = tpl.sections.filter(function (s) {
       return (s.types || []).some(function (t) { return have[t] > 0; });
@@ -352,10 +439,30 @@
     sharePanel(p);
 
     var host = document.getElementById('secs');
-    host.innerHTML = secs.map(function (s) {
+
+    /* Anything whose section was deleted before this screen could move it.
+     * gp_items.section_id is ON DELETE SET NULL, so the gift itself survives a
+     * removed section -- but this page groups by section, so without a home
+     * for the orphans they would sit in the database contributing to the count
+     * at the top of the page while being impossible to see or delete. A gift
+     * the owner cannot see is worse than one that was never saved. */
+    var orphans = items.filter(function (it) { return !it.section_id; });
+
+    host.innerHTML = secs.map(function (s, idx) {
       var mine = bySec[s.id] || [];
       return '<div class="sec" data-sec="' + esc(s.id) + '">' +
-        '<h3>' + esc(s.title) + '</h3>' +
+        '<div class="row" style="justify-content:space-between;align-items:baseline">' +
+        '<h3 data-name="' + esc(s.id) + '" style="margin:0">' + esc(s.title) + '</h3>' +
+        '<div class="row" style="gap:6px">' +
+        (idx > 0
+          ? '<button class="mini" data-up="' + esc(s.id) + '" title="Move up">&uarr;</button>'
+          : '') +
+        (idx < secs.length - 1
+          ? '<button class="mini" data-down="' + esc(s.id) + '" title="Move down">&darr;</button>'
+          : '') +
+        '<button class="mini" data-ren="' + esc(s.id) + '">Rename</button>' +
+        '<button class="mini" data-del="' + esc(s.id) + '">Remove</button>' +
+        '</div></div>' +
         '<div class="cnt">' + (mine.length ? mine.length + ' added' : 'nothing yet') +
         '</div>' +
         (mine.length ? '<div class="items">' + mine.map(function (x) {
@@ -364,7 +471,137 @@
         '<div class="row" style="margin-top:11px">' +
         '<button class="mini" data-add="' + esc(s.id) + '">Add from our deals</button>' +
         '</div><div class="picker" data-for="' + esc(s.id) + '"></div></div>';
-    }).join('');
+    }).join('') +
+      (orphans.length
+        ? '<div class="sec"><h3 style="margin:0 0 4px">Not in a section</h3>' +
+          '<div class="cnt">' + orphans.length + ' left over from a section you ' +
+          'removed. Put them back with <strong>Move</strong>, or delete them.</div>' +
+          '<div class="items">' + orphans.map(function (x) {
+            return itemCard(x, vmapPlan);
+          }).join('') + '</div></div>'
+        : '') +
+      '<div class="panel" style="margin-top:20px">' +
+      '<label for="ns">Add a section of your own</label>' +
+      '<div class="row"><input id="ns" type="text" maxlength="60" ' +
+      'placeholder="e.g. Things for the kitchen">' +
+      '<button class="btn" id="nsgo">Add</button></div>' +
+      '<p class="note" style="margin:8px 0 0">The name is what we search our ' +
+      'deals by, so plain words work best.</p></div>';
+
+    /* Positions are rewritten from scratch on every move rather than swapped
+     * in pairs. Swapping two rows leaves duplicate positions behind the first
+     * time two sections ever share one, and then the order is whatever the
+     * database feels like. Renumbering cannot drift. */
+    async function renumber(ordered) {
+      for (var i = 0; i < ordered.length; i++) {
+        await sb('gp_sections?id=eq.' + encodeURIComponent(ordered[i].id),
+                 { method: 'PATCH', prefer: 'return=minimal',
+                   body: { position: (i + 1) * 10 } });
+      }
+    }
+
+    function move(sid, by) {
+      var i = secs.map(function (x) { return x.id; }).indexOf(sid);
+      var j = i + by;
+      if (i < 0 || j < 0 || j >= secs.length) return;
+      var next = secs.slice();
+      next.splice(j, 0, next.splice(i, 1)[0]);
+      renumber(next).then(function () { plan(id); })
+        .catch(function (e) { toast('Could not reorder: ' + e.message, 'error'); });
+    }
+
+    Array.prototype.forEach.call(host.querySelectorAll('[data-up]'), function (b) {
+      b.addEventListener('click', function () { b.disabled = true; move(b.getAttribute('data-up'), -1); });
+    });
+    Array.prototype.forEach.call(host.querySelectorAll('[data-down]'), function (b) {
+      b.addEventListener('click', function () { b.disabled = true; move(b.getAttribute('data-down'), 1); });
+    });
+
+    /* Rename happens in place. A browser prompt() is blocked in some of them
+     * and looks nothing like the rest of the site. */
+    Array.prototype.forEach.call(host.querySelectorAll('[data-ren]'), function (b) {
+      b.addEventListener('click', function () {
+        var sid = b.getAttribute('data-ren');
+        var h = host.querySelector('[data-name="' + sid + '"]');
+        if (!h || h.getAttribute('data-editing')) return;
+        var was = h.textContent;
+        h.setAttribute('data-editing', '1');
+        h.innerHTML = '<input id="rn" type="text" maxlength="60" value="' + esc(was) +
+          '" style="font-size:inherit;max-width:320px">';
+        var f = document.getElementById('rn');
+        f.focus();
+        f.select();
+        async function save() {
+          var v = (f.value || '').trim();
+          if (!v || v === was) { plan(id); return; }
+          try {
+            await sb('gp_sections?id=eq.' + encodeURIComponent(sid),
+                     { method: 'PATCH', prefer: 'return=minimal',
+                       body: { title: v.slice(0, 60) } });
+            plan(id);
+          } catch (e) { toast('Could not rename: ' + e.message, 'error'); plan(id); }
+        }
+        f.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter') save();
+          if (ev.key === 'Escape') plan(id);
+        });
+        f.addEventListener('blur', save);
+      });
+    });
+
+    /* Removing a section must never take gifts down with it, and must never
+     * leave them stranded either. Anything in it moves to the section above,
+     * or below when it is the first -- and if it is the only section left, the
+     * gifts are told plainly where they will end up. */
+    Array.prototype.forEach.call(host.querySelectorAll('[data-del]'), function (b) {
+      b.addEventListener('click', async function () {
+        var sid = b.getAttribute('data-del');
+        var sec = secs.filter(function (x) { return x.id === sid; })[0];
+        var mine = bySec[sid] || [];
+        var i = secs.map(function (x) { return x.id; }).indexOf(sid);
+        var into = secs[i - 1] || secs[i + 1] || null;
+
+        var warn = 'Remove "' + (sec ? sec.title : 'this section') + '"?';
+        if (mine.length) {
+          warn += '\n\n' + mine.length + ' gift' + (mine.length === 1 ? '' : 's') +
+            (into
+              ? ' will move to "' + into.title + '". Nothing is deleted.'
+              : ' will be left without a section. They stay on the plan and you ' +
+                'can still see them.');
+        }
+        if (!confirm(warn)) return;
+        b.disabled = true;
+        try {
+          if (mine.length && into) {
+            await sb('gp_items?section_id=eq.' + encodeURIComponent(sid),
+                     { method: 'PATCH', prefer: 'return=minimal',
+                       body: { section_id: into.id } });
+          }
+          await sb('gp_sections?id=eq.' + encodeURIComponent(sid), { method: 'DELETE' });
+          plan(id);
+        } catch (e) { b.disabled = false; toast('Could not remove: ' + e.message, 'error'); }
+      });
+    });
+
+    var nsgo = document.getElementById('nsgo');
+    if (nsgo) nsgo.addEventListener('click', async function () {
+      var f = document.getElementById('ns');
+      var v = (f.value || '').trim();
+      if (!v) { f.focus(); return; }
+      nsgo.disabled = true;
+      try {
+        await sb('gp_sections', {
+          method: 'POST', prefer: 'return=minimal',
+          body: { plan_id: id, title: v.slice(0, 60),
+                  position: (secs.length + 1) * 10 }
+        });
+        plan(id);
+      } catch (e) { nsgo.disabled = false; toast('Could not add: ' + e.message, 'error'); }
+    });
+    var nsf = document.getElementById('ns');
+    if (nsf) nsf.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' && nsgo) nsgo.click();
+    });
 
     Array.prototype.forEach.call(host.querySelectorAll('[data-add]'), function (b) {
       b.addEventListener('click', function () {
@@ -587,8 +824,11 @@
 
     var cat = await catalogue();
     var vmap = await verdicts();
+    /* A section the owner typed has no types of its own, so they come from
+     * its name. Template sections keep the types the template gave them. */
+    if (!types || !types.length) types = await typesFromName(sec.title);
     var want = {};
-    types.forEach(function (t) { want[t] = 1; });
+    (types || []).forEach(function (t) { want[t] = 1; });
     var hits = cat.filter(function (d) {
       return d.ptype && want[d.ptype] && d.ptype_status === 'ok';
     }).sort(function (a, b) { return Number(a.price) - Number(b.price); });
