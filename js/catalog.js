@@ -1378,7 +1378,12 @@ window.EBF_CATALOG = {
     "Laptops",
     "Monitors",
     "Printers",
-    "Office Supplies"
+    "Office Supplies",
+    "Laptops & Desktops",
+    "Peripherals & Accessories",
+    "Parts & Upgrades",
+    "Networking & Server",
+    "Storage & Memory"
    ],
    "subImg": {
     "Security & Privacy": "assets/categories/type/software-and-apps--security-software.jpg",
@@ -1390,7 +1395,12 @@ window.EBF_CATALOG = {
     "Laptops": "assets/categories/type/computers-and-accessories--laptops.jpg",
     "Monitors": "assets/categories/type/computers-and-accessories--monitors.jpg",
     "Printers": "assets/categories/type/computers-and-accessories--printers.jpg",
-    "Office Supplies": "assets/categories/type/office-and-school--school-supplies.jpg"
+    "Office Supplies": "assets/categories/type/office-and-school--school-supplies.jpg",
+    "Laptops & Desktops": "assets/categories/type/computers-and-accessories--laptops.jpg",
+    "Peripherals & Accessories": "assets/categories/type/computers-and-accessories--keyboards-and-mice.jpg",
+    "Parts & Upgrades": "assets/categories/type/computers-and-accessories--computer-parts.jpg",
+    "Networking & Server": "assets/categories/type/computers-and-accessories--networking.jpg",
+    "Storage & Memory": "assets/categories/type/computers-and-accessories--external-storage.jpg"
    }
   },
   {
