@@ -44,6 +44,7 @@ Run after stamp-types.py, before the pages are built.
 """
 from __future__ import annotations
 
+import collections
 import json
 import re
 from collections import defaultdict
@@ -82,6 +83,30 @@ def key_for(title: str) -> str:
     return re.sub(r"\s+", " ", low).strip()
 
 
+# A barcode has to look like one. Merchants send placeholders, and a short or
+# all-zero value would silently glue unrelated products together.
+def usable_gtin(g: str) -> bool:
+    g = (g or "").strip()
+    if not (8 <= len(g) <= 14) or not g.isdigit():
+        return False
+    return len(set(g)) > 2          # 0000000000, 1111111111 and friends
+
+
+def plausible_pair(a: str, b: str) -> bool:
+    """Two titles that share a barcode should still look like the same thing.
+
+    Merchants reuse one GTIN across a whole product line -- every size of the
+    same shampoo, say. The barcode is proof only when it is used properly, so
+    the titles must also overlap. Without this guard one bad feed row can
+    report a $200 "saving" between two unrelated products.
+    """
+    wa = {w for w in re.split(r"\W+", a.lower()) if len(w) > 2}
+    wb = {w for w in re.split(r"\W+", b.lower()) if len(w) > 2}
+    if not wa or not wb:
+        return False
+    return len(wa & wb) / min(len(wa), len(wb)) >= 0.5
+
+
 def main() -> int:
     offers = defaultdict(list)
     by_gtin = defaultdict(list)
@@ -110,8 +135,21 @@ def main() -> int:
                    "ptype": it.get("ptype")}
             offers[key_for(title)].append(rec)
             g = (it.get("gtin") or "").strip()
-            if g:
+            if usable_gtin(g):
                 by_gtin[g].append(rec)
+
+    # Barcode groups first: a GTIN is proof that two listings are the same
+    # product, where a title is only evidence. Anything it finds is merged into
+    # the title groups below, keyed by barcode so the two cannot double up.
+    gtin_hits = 0
+    for g, recs in by_gtin.items():
+        if len({r["store"] for r in recs}) < 2:
+            continue
+        base = recs[0]["title"]
+        if not all(plausible_pair(base, r["title"]) for r in recs[1:]):
+            continue
+        offers["gtin:" + g] = recs
+        gtin_hits += 1
 
     groups = []
     for key, recs in offers.items():
@@ -130,6 +168,7 @@ def main() -> int:
         if saving < MIN_SAVING:
             continue
         groups.append({
+            "matched_by": "barcode" if key.startswith("gtin:") else "title",
             "title": cheapest["title"],
             "ptype": cheapest.get("ptype"),
             "cheapest": {k: cheapest[k] for k in ("store", "price", "url", "id")},
@@ -150,7 +189,10 @@ def main() -> int:
         "groups": groups,
     }, indent=1) + "\n")
 
-    print(f"{len(groups)} products carried by 2+ shops with a real gap")
+    by_how = collections.Counter(g["matched_by"] for g in groups)
+    print(f"{len(groups)} products carried by 2+ shops with a real gap "
+          f"({by_how['barcode']} proved by barcode, {by_how['title']} by title)")
+    print(f"barcode groups spanning 2+ shops: {gtin_hits}")
     if groups:
         total = sum(g["saving"] for g in groups)
         print(f"biggest gaps (cheapest shop wins):")
@@ -161,8 +203,8 @@ def main() -> int:
             print(f"       ${g['cheapest']['price']:,.2f} at "
                   f"{g['cheapest']['store']}   vs {others}")
         print(f"\ntotal gap across all matches: ${total:,.2f}")
-    print(f"products carrying a GTIN: {sum(len(v) for v in by_gtin.values())} "
-          f"(barcode matching switches on as CJ re-imports)")
+    print(f"listings carrying a usable barcode: "
+          f"{sum(len(v) for v in by_gtin.values())}")
     return 0
 
 
