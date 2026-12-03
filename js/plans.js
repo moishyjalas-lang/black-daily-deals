@@ -659,8 +659,10 @@
           return itemCard(x, vmapPlan);
         }).join('') + '</div>' : '') +
         '<div class="row" style="margin-top:11px">' +
-        '<button class="mini" data-add="' + esc(s.id) + '">Add from our deals</button>' +
-        '</div><div class="picker" data-for="' + esc(s.id) + '"></div></div>';
+        '<button class="mini" data-add="' + esc(s.id) + '">Add from our deals</button> ' +
+        '<button class="mini" data-link="' + esc(s.id) + '">Paste a link</button>' +
+        '</div><div class="picker" data-for="' + esc(s.id) + '"></div>' +
+        '<div class="picker" data-link-for="' + esc(s.id) + '"></div></div>';
     }).join('') +
       (orphans.length
         ? '<div class="sec"><h3 style="margin:0 0 4px">Not in a section</h3>' +
@@ -799,6 +801,117 @@
         var sec = secs.filter(function (x) { return x.id === sid; })[0];
         picker(id, sec, typesFor[sec.title] || []);
       });
+    });
+    Array.prototype.forEach.call(host.querySelectorAll('[data-link]'), function (b) {
+      b.addEventListener('click', function () {
+        linkForm(id, b.getAttribute('data-link'));
+      });
+    });
+  }
+
+  /* ---- a link from any shop, not just ours ----------------------------
+   *
+   * Step 5 of the spec. The real gate is a trigger on gp_items in the
+   * database, because this table is written straight through the API and
+   * anything checked only here can be stepped over with the browser console.
+   * What follows is for the person's sake, not for safety: it says no in plain
+   * words instead of showing them a raw database error.
+   *
+   * No price is asked for, deliberately. We cannot see the shop's page, so any
+   * figure here would be a number we are showing without being able to stand
+   * behind it, and for an Amazon link showing a hand-typed price would breach
+   * their terms outright. The helper clicks through and sees the real price at
+   * the shop, which is the only price anyone can trust.
+   */
+  var UNFIT_PHRASES = ['dab rig', 'rolling paper', 'smoking pipe',
+    'nectar collector', 'sex toy', 'adult toy', 'cock ring', 'butt plug',
+    'anal plug', 'nipple clamp', 'g-spot', 'g spot', 'masturbat'];
+  /* Whole words only. Matched loose, "sex" blocks every Unisex Fragrance we
+   * sell -- and perfume is our biggest department by a long way. */
+  var UNFIT_WORDS = ['banger', 'dabber', 'bong', 'bongs', 'vape', 'vapes',
+    'vaping', 'e-cig', 'ecig', 'hookah', 'shisha', 'ashtray', 'sexy',
+    'erotic', 'lingerie', 'vibrator', 'dildo', 'penis', 'clitoris'];
+
+  function unfit(text) {
+    var hay = ' ' + String(text || '').toLowerCase()
+      .replace(/[^a-z0-9+]+/g, ' ').replace(/\s+/g, ' ') + ' ';
+    var raw = String(text || '').toLowerCase();
+    for (var i = 0; i < UNFIT_PHRASES.length; i++) {
+      if (raw.indexOf(UNFIT_PHRASES[i]) > -1) return true;
+    }
+    for (var j = 0; j < UNFIT_WORDS.length; j++) {
+      if (hay.indexOf(' ' + UNFIT_WORDS[j].replace(/[^a-z0-9+]/g, ' ') + ' ') > -1) return true;
+    }
+    return false;
+  }
+
+  function shopOf(url) {
+    try {
+      var h = new URL(url).hostname.replace(/^www\./, '');
+      return h.split('.')[0].charAt(0).toUpperCase() + h.split('.')[0].slice(1);
+    } catch (e) { return ''; }
+  }
+
+  function linkForm(planId, sid) {
+    var box = document.querySelector('.picker[data-link-for="' + sid + '"]');
+    if (!box) return;
+    if (box.innerHTML) { box.innerHTML = ''; return; }
+    box.innerHTML =
+      '<div class="panel" style="margin-top:12px">' +
+      '<label for="lu-' + esc(sid) + '">The link</label>' +
+      '<input id="lu-' + esc(sid) + '" type="url" ' +
+      'placeholder="https://&hellip; paste it from the shop">' +
+      '<div style="height:12px"></div>' +
+      '<label for="ln-' + esc(sid) + '">What is it</label>' +
+      '<input id="ln-' + esc(sid) + '" type="text" maxlength="120" ' +
+      'placeholder="e.g. the blue high chair">' +
+      '<div style="height:14px"></div>' +
+      '<div class="row"><button class="btn" id="lg-' + esc(sid) + '">Add it</button></div>' +
+      '<p class="note" style="margin:10px 0 0">This is your own link to someone ' +
+      'else&rsquo;s shop. We do not track its price and we earn nothing from it ' +
+      '&mdash; your family just taps through and buys it there.</p></div>';
+
+    var u = document.getElementById('lu-' + sid);
+    var n = document.getElementById('ln-' + sid);
+    var g = document.getElementById('lg-' + sid);
+    u.focus();
+
+    g.addEventListener('click', async function () {
+      var url = (u.value || '').trim();
+      var name = (n.value || '').trim();
+      if (!/^https?:\/\/[^/@\s]+(\/|$)/i.test(url)) {
+        toast('That does not look like a shop link. It should start with https://', 'error');
+        u.focus(); return;
+      }
+      if (!name) { toast('Give it a name so your family knows what it is.', 'info'); n.focus(); return; }
+      if (unfit(name) || unfit(url)) {
+        toast('We cannot put that on a family gift list.', 'error');
+        return;
+      }
+      g.disabled = true;
+      try {
+        await sb('gp_items', {
+          method: 'POST', prefer: 'return=minimal',
+          body: {
+            plan_id: planId, section_id: sid,
+            title: name.slice(0, 120), url: url,
+            store: shopOf(url) || null
+          }
+        });
+        plan(planId);
+      } catch (e) {
+        g.disabled = false;
+        /* The trigger is the thing that actually decides. If it refused, say
+         * what it means rather than showing its message. */
+        toast(/store policy/i.test(e.message)
+          ? 'We cannot put that on a family gift list.'
+          : (/shop link/i.test(e.message)
+             ? 'That does not look like a shop link.'
+             : 'Could not add it: ' + e.message), 'error');
+      }
+    });
+    [u, n].forEach(function (f) {
+      f.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') g.click(); });
     });
   }
 
@@ -979,7 +1092,8 @@
       '<div class="st">' + esc(i.store || '') + '</div>' +
       verdictLine(itemProductId(i), window.__gpV) +
       (i.url ? '<div class="st"><a href="' + esc(i.url) + '" target="_blank" ' +
-               'rel="sponsored nofollow noopener">See it at the shop</a></div>' : '') +
+               'rel="' + (itemProductId(i) ? 'sponsored ' : '') +
+               'nofollow noopener noreferrer">See it at the shop</a></div>' : '') +
       act + '</div></div>';
   }
 
@@ -990,8 +1104,14 @@
     return '<div class="it"><div class="shot">' + shot + '</div><div class="inf">' +
       '<div class="nm">' + esc(it.title) + '</div>' +
       (it.price ? '<div class="pr">' + money(it.price) + '</div>' : '') +
-      '<div class="st">' + esc(it.store || '') + '</div>' +
-      verdictLine(itemProductId(it), vmap) + '</div></div>';
+      '<div class="st">' + esc(it.store || '') +
+      (itemProductId(it) ? '' : ' &middot; your own link') + '</div>' +
+      verdictLine(itemProductId(it), vmap) +
+      (it.url && !itemProductId(it)
+        ? '<div class="st"><a href="' + esc(it.url) + '" target="_blank" ' +
+          'rel="nofollow noopener noreferrer">Open the shop&rsquo;s page</a></div>'
+        : '') +
+      '</div></div>';
   }
 
   /* Items added from our catalogue keep the shop link, and the catalogue id is
