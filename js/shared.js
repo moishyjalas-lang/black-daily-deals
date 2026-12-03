@@ -774,6 +774,21 @@ Object.assign(window.EBF, {
   YT_URL: 'https://www.youtube.com/@EBFDailydeals',
   PIN_URL: 'https://www.pinterest.com/ebfdailydeals/',
 
+  /* The Facebook Page, created 3 Dec 2026. Facebook hands out the numeric
+     profile.php?id= address until a Page sets a username; this is that real
+     address and it resolves, so the button works today. If a username is set
+     later, swap this one line for the /EBFDailyDeals form -- nothing else
+     here depends on the shape of it. */
+  FB_URL: 'https://www.facebook.com/profile.php?id=61596889812858',
+
+  /* Facebook's official 'f' mark, from the same simple-icons package as the
+     others and NOT redrawn. Meta's brand guidelines allow the mark in
+     Facebook Blue, white or black -- black is the one that works on our gold
+     button, so it inherits the button's dark text colour the way X and
+     Instagram do, rather than being tinted to some in-between shade. */
+  FB_MARK: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">' +
+           '<path fill="currentColor" d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg>',
+
   /* X's official mark, taken from the simple-icons package rather than drawn
      from memory, and never recoloured -- X's brand rules allow black or white
      only, so it sits black on our gold and is not tinted. */
@@ -865,6 +880,8 @@ Object.assign(window.EBF, {
       right.insertBefore(make(this.IG_URL, this.IG_MARK, 'Follow us on Instagram'),
                          right.firstChild);
       right.insertBefore(make(this.X_URL, this.X_MARK, 'Follow us on X'),
+                         right.firstChild);
+      right.insertBefore(make(this.FB_URL, this.FB_MARK, 'Follow us on Facebook'),
                          right.firstChild);
     } catch (_) { /* never let a nav tweak break the page */ }
   },
@@ -1253,6 +1270,10 @@ Object.assign(window.EBF, {
     wrap.innerHTML =
       '<div class="ebf-follow-in">' +
         '<span class="ebf-follow-k">Follow the deals</span>' +
+        '<a class="ebf-follow-btn" href="' + this.FB_URL + '" target="_blank" ' +
+           'rel="me noopener" aria-label="Follow Everyday Black Friday on Facebook">' +
+          this.FB_MARK + '<span>EBF Daily Deals</span>' +
+        '</a>' +
         '<a class="ebf-follow-btn" href="' + this.X_URL + '" target="_blank" ' +
            'rel="me noopener" aria-label="Follow Everyday Black Friday on X">' +
           this.X_MARK + '<span>@EBFDailyde</span>' +
