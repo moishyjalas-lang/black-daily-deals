@@ -699,10 +699,59 @@ def drop_dead_images(products, threads=24, timeout=12):
     return kept, removed
 
 
+# A store approved and never added to STORES earns nothing. Perfumania was
+# approved since launch and contributed nothing while all 140 perfumes on the
+# site came from one other shop; nobody noticed for weeks. The hand-typed list
+# above is the single remaining manual step in the whole pipeline, and it is
+# the step that failed.
+#
+# So any advertiser check-approved.py has found approved, with products in its
+# feed, and not already listed above is imported automatically. That report is
+# written on every refresh and already does the hard parts: it excludes the
+# advertisers refused on store policy (its REFUSED table) and the ones whose
+# feed is genuinely empty, which CJ confirmed in writing for Tenergy,
+# Trampoline Parts, SilverRushStyle, NordPass and Surfshark -- those have no
+# product data and never will.
+#
+# It runs after this script in the workflow, so the list is one refresh old. A
+# newly approved store therefore appears within hours rather than whenever
+# somebody remembers. No department is set for an auto-added store: classify.py
+# reads each product's own title and Google category, and anything it cannot
+# place goes to needs-sorting rather than being guessed into a shelf.
+AUTO_CAP = 120          # a new shop cannot flood the site on its first import
+AUTO_SCAN = 1200
+APPROVED_REPORT = ROOT / "data" / "approved-not-selling.json"
+
+
+def auto_discovered(existing_ids):
+    if not APPROVED_REPORT.exists():
+        return []
+    try:
+        rows = (json.loads(APPROVED_REPORT.read_text()) or {}).get("worth_adding") or []
+    except Exception:
+        return []
+    found = []
+    for r in rows:
+        aid = str(r.get("id") or "").strip()
+        name = (r.get("name") or "").strip()
+        if not aid or not name or aid in existing_ids:
+            continue
+        found.append((name, aid, AUTO_CAP, None, None, AUTO_SCAN))
+    return found
+
+
 def main():
     unplaced, placed_how = [], Counter()
     out, seen, report = [], set(), []
-    for row in STORES:
+    auto = auto_discovered({str(r[1]) for r in STORES})
+    if auto:
+        print("auto-added from the approved list (no department forced):")
+        for r in auto:
+            print(f"  + {r[0]} ({r[1]}), cap {r[2]}")
+    else:
+        print("auto-discovery: no approved advertiser with a feed is missing "
+              "from STORES")
+    for row in list(STORES) + auto:
         name, adv_id, cap = row[0], row[1], row[2]
         only = row[4] if len(row) > 4 else None
         scan_budget = row[5] if len(row) > 5 else 1000
