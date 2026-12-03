@@ -78,6 +78,25 @@
     return txt ? JSON.parse(txt) : null;
   }
 
+  async function rpc(fn, args, auth) {
+    return sb('rpc/' + fn, { method: 'POST', body: args || {},
+                             auth: auth !== false });
+  }
+
+  /* A key that identifies this browser to the plan, and nothing else. It is
+   * not an account and it is never shown to the owner -- it only lets a
+   * helper release or update the hold they made themselves. */
+  function guestKey() {
+    var k = '';
+    try { k = localStorage.getItem('ebf_gp_guest') || ''; } catch (e) {}
+    if (k.length < 16) {
+      k = (Math.random().toString(36) + Math.random().toString(36) +
+           Math.random().toString(36)).replace(/0\./g, '').slice(0, 28);
+      try { localStorage.setItem('ebf_gp_guest', k); } catch (e) {}
+    }
+    return k;
+  }
+
   /* ---- the three data sources ---------------------------------------- */
 
   async function templates() {
@@ -303,8 +322,11 @@
       '<p class="standfirst">' + items.length + ' thing' +
       (items.length === 1 ? '' : 's') + ' on the list across ' + secs.length +
       ' sections. Nothing here is shared with anyone yet.</p>' +
+      '<div id="share"></div>' +
       '<div id="secs"></div>' +
       '<p style="margin-top:26px"><a class="btn ghost" href="/plans/">All your plans</a></p>';
+
+    sharePanel(p);
 
     var host = document.getElementById('secs');
     host.innerHTML = secs.map(function (s) {
@@ -326,6 +348,184 @@
         picker(id, sec, typesFor[sec.title] || []);
       });
     });
+  }
+
+  /* The owner's sharing controls. Surprise mode is on by default, and what it
+   * means is stated plainly rather than hidden behind a switch: with it on the
+   * site will not tell the owner anything about reservations, including how
+   * many -- "3 of your 20 are taken" plus a glance at the list is most of the
+   * surprise gone. */
+  async function sharePanel(p) {
+    var box = document.getElementById('share');
+    if (!box) return;
+    var link = p.share_token
+      ? location.origin + '/plans/?s=' + p.share_token : '';
+    box.innerHTML =
+      '<div class="panel"><h2 style="margin:0 0 10px;font-size:20px">Share it</h2>' +
+      (link
+        ? '<div class="row"><input id="lk" type="text" readonly value="' + esc(link) + '">' +
+          '</div><div class="row" style="margin-top:10px">' +
+          '<button class="btn" id="cp">Copy link</button>' +
+          '<button class="btn ghost" id="rv">Stop sharing</button></div>' +
+          '<p class="note" style="margin-top:10px">Anyone with this link can see ' +
+          'the list and claim something. It is listed nowhere and search engines ' +
+          'are told to ignore it.</p>'
+        : '<p class="note" style="margin:0 0 12px">Nobody can see this plan yet.</p>' +
+          '<button class="btn" id="en">Make a link to share</button>') +
+      '<div style="height:18px"></div>' +
+      '<label style="display:flex;gap:11px;align-items:flex-start;cursor:pointer">' +
+      '<input type="checkbox" id="sm" ' + (p.surprise_mode ? 'checked' : '') +
+      ' style="width:17px;height:17px;margin-top:3px;accent-color:#e6b65a">' +
+      '<span style="font-weight:400;color:var(--text);font-size:14px">' +
+      '<strong style="color:var(--gold2)">Surprise mode</strong><br>' +
+      'We will not tell you what has been claimed, by whom, or even how many. ' +
+      'Your family still see what is left, so nobody buys the same thing twice.' +
+      '</span></label></div>';
+
+    var en = document.getElementById('en');
+    if (en) en.addEventListener('click', async function () {
+      en.disabled = true;
+      try {
+        var r = await rpc('gp_enable_sharing', { p_plan: p.id });
+        p.share_token = (r && r[0] && r[0].share_token) || null;
+        sharePanel(p);
+      } catch (e) { en.disabled = false; toast('Could not make a link: ' + e.message, 'error'); }
+    });
+    var rv = document.getElementById('rv');
+    if (rv) rv.addEventListener('click', async function () {
+      rv.disabled = true;
+      try {
+        await rpc('gp_revoke_sharing', { p_plan: p.id });
+        p.share_token = null;
+        sharePanel(p);
+        toast('That link no longer works.', 'info');
+      } catch (e) { rv.disabled = false; toast(e.message, 'error'); }
+    });
+    var cp = document.getElementById('cp');
+    if (cp) cp.addEventListener('click', function () {
+      var f = document.getElementById('lk');
+      f.select();
+      try { document.execCommand('copy'); toast('Link copied.', 'success'); }
+      catch (e) { toast('Copy it from the box.', 'info'); }
+    });
+    var sm = document.getElementById('sm');
+    if (sm) sm.addEventListener('change', async function () {
+      try {
+        await sb('gp_plans?id=eq.' + encodeURIComponent(p.id),
+                 { method: 'PATCH', prefer: 'return=minimal',
+                   body: { surprise_mode: sm.checked } });
+        p.surprise_mode = sm.checked;
+      } catch (e) { sm.checked = !sm.checked; toast(e.message, 'error'); }
+    });
+  }
+
+  /* ---- the helper's view, reached only by the share link -------------- */
+
+  async function helper(token) {
+    view.innerHTML = '<p class="note">Opening the list&hellip;</p>';
+    var d, mine;
+    try {
+      d = await rpc('gp_shared_plan', { p_token: token }, false);
+      if (!d || !d.plan) throw new Error('gone');
+      mine = await rpc('gp_my_reservations',
+                       { p_token: token, p_guest_key: guestKey() }, false);
+    } catch (e) {
+      view.innerHTML = '<h1>This link has expired</h1><p class="standfirst">' +
+        'The person who made this list has stopped sharing it, or the link ran ' +
+        'out. Ask them for a new one.</p>';
+      return;
+    }
+    var held = {};
+    (mine || []).forEach(function (r) { held[r.item_id] = r; });
+
+    var bySec = {};
+    (d.items || []).forEach(function (i) {
+      (bySec[i.section_id] = bySec[i.section_id] || []).push(i);
+    });
+
+    var left = (d.items || []).filter(function (i) {
+      return (i.taken || 0) < (i.quantity || 1);
+    }).length;
+
+    view.innerHTML =
+      '<p class="crumb">You were invited to help with</p>' +
+      '<h1>' + esc(d.plan.title) + '</h1>' +
+      '<p class="standfirst">' + left + ' of ' + (d.items || []).length +
+      ' still to go. Claim something and nobody else will buy the same thing.' +
+      '</p>' +
+      '<div class="frost"><strong>Nothing here is paid for through us.</strong> ' +
+      'Claiming an item just marks it so two people do not buy it twice. You ' +
+      'buy it at the shop, in your own time. A claim is held for 7 days.</div>' +
+      (d.plan.surprise_mode
+        ? '<div class="frost">The person who made this list has <strong>surprise ' +
+          'mode on</strong>, so they cannot see what has been claimed or by whom.</div>'
+        : '') +
+      '<div id="hsecs"></div>';
+
+    var host = document.getElementById('hsecs');
+    host.innerHTML = (d.sections || []).map(function (s) {
+      var items = bySec[s.id] || [];
+      if (!items.length) return '';
+      return '<div class="sec"><h3>' + esc(s.title) + '</h3>' +
+        '<div class="items">' + items.map(function (i) {
+          return helperCard(i, held[i.id]);
+        }).join('') + '</div></div>';
+    }).join('');
+
+    Array.prototype.forEach.call(host.querySelectorAll('[data-res]'), function (b) {
+      b.addEventListener('click', async function () {
+        var id = b.getAttribute('data-res');
+        var act = b.getAttribute('data-act');
+        b.disabled = true;
+        try {
+          var r;
+          if (act === 'reserve') {
+            r = await rpc('gp_reserve', { p_token: token, p_item: id,
+                                          p_guest_key: guestKey(), p_qty: 1 }, false);
+            if (r && r.ok === false) { toast('Somebody just claimed that one.', 'info'); }
+          } else {
+            r = await rpc('gp_update_reservation',
+                          { p_token: token, p_item: id, p_guest_key: guestKey(),
+                            p_status: act === 'bought' ? 'purchased' : 'released' }, false);
+          }
+          helper(token);
+        } catch (e) {
+          b.disabled = false;
+          toast(e.message, 'error');
+        }
+      });
+    });
+  }
+
+  function helperCard(i, hold) {
+    var taken = i.taken || 0, qty = i.quantity || 1;
+    var gone = taken >= qty && !hold;
+    var shot = i.image
+      ? '<img src="' + esc(i.image) + '" alt="' + esc(i.title) + '" loading="lazy">'
+      : '<div class="nope">Price and photo stay on the shop&rsquo;s own page</div>';
+    var act;
+    if (hold && hold.status === 'purchased') {
+      act = '<div class="st" style="color:#f4d18b;font-weight:700">You bought this</div>';
+    } else if (hold) {
+      act = '<div class="st" style="color:#f4d18b;font-weight:700">You claimed this</div>' +
+            '<div class="act"><button class="mini on" data-res="' + esc(i.id) +
+            '" data-act="bought">I bought it</button> ' +
+            '<button class="mini" data-res="' + esc(i.id) +
+            '" data-act="release">Let it go</button></div>';
+    } else if (gone) {
+      act = '<div class="st">Someone&rsquo;s got this</div>';
+    } else {
+      act = '<div class="act"><button class="mini" data-res="' + esc(i.id) +
+            '" data-act="reserve">I\u2019ll get this</button></div>';
+    }
+    return '<div class="it" style="' + (gone ? 'opacity:.55' : '') + '">' +
+      '<div class="shot">' + shot + '</div><div class="inf">' +
+      '<div class="nm">' + esc(i.title) + '</div>' +
+      (i.price ? '<div class="pr">' + money(i.price) + '</div>' : '') +
+      '<div class="st">' + esc(i.store || '') + '</div>' +
+      (i.url ? '<div class="st"><a href="' + esc(i.url) + '" target="_blank" ' +
+               'rel="sponsored nofollow noopener">See it at the shop</a></div>' : '') +
+      act + '</div></div>';
   }
 
   function itemCard(it) {
@@ -414,6 +614,8 @@
         'available right now.</p>';
       return;
     }
+    var shared = qs('s');
+    if (shared) return helper(shared);
     var p = qs('p');
     if (p) plan(p); else home();
   }
