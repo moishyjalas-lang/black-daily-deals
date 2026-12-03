@@ -173,6 +173,17 @@ jobs:
           # honest lastmod.
           python3 scripts/build-sitemap.py
 
+      # Nothing below this line runs if a link is broken. On 3 Dec 2026 Google
+      # reported 54 "Not found (404)" pages: 898 internal links pointed at
+      # /deal/ pages that were never built, and two sitemap entries named type
+      # pages a prune had deleted. Both renderers carried a comment warning
+      # about exactly that trap, and a comment is not a check. This is the
+      # check. It needs no network -- a link either resolves to a file in this
+      # repo or it does not -- and it runs AFTER every build step and BEFORE
+      # the commit, so a build that would 404 never reaches the live site.
+      - name: Refuse to publish links to pages that do not exist
+        run: python3 scripts/check-links.py
+
       - name: Commit if anything changed
         id: publish
         run: |

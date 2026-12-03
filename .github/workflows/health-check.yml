@@ -64,6 +64,15 @@ jobs:
       - name: Check the live site
         run: python3 scripts/health-check.py
 
+      - name: Check nothing links to a page that does not exist
+        # The refresh workflows gate on this before they publish, but a
+        # hand-made commit goes straight past them -- which is exactly how two
+        # deleted type pages stayed in the sitemap on 3 Dec 2026. This catches
+        # it whatever put it there. Reads the repo, not the live site, so it
+        # runs regardless of whether the deploy has landed.
+        if: always()
+        run: python3 scripts/check-links.py
+
       - name: Check the catalogue
         # Runs even if the first one failed, because they find different
         # classes of problem and seeing both at once is worth more than
