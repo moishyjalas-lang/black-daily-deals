@@ -402,6 +402,21 @@ HOW_WE_PICK = """
 def page(type_slug, spec, items, history, stamp, siblings, matches):
     items = sorted(items, key=lambda i: i["_price"])
     shown = items[:MAX_CARDS]
+
+    # Always show a product we can compare across shops, even when it falls
+    # outside the cheapest MAX_CARDS. /type/perfume/ holds 461 products and the
+    # $50 barcode-proved gap sat at position 90-odd, so the single most
+    # convincing thing on the page was invisible. A comparison is the only
+    # saving this site can prove today; it does not get buried by a sort.
+    if matches:
+        on_page = {id(i) for i in shown}
+        extra = [i for i in items[MAX_CARDS:]
+                 if str(i.get("id")) in matches and id(i) not in on_page]
+        if extra:
+            extra.sort(key=lambda i: -(matches[str(i["id"])].get("saving") or 0))
+            keep = extra[:6]
+            shown = shown[:MAX_CARDS - len(keep)] + keep
+            shown.sort(key=lambda i: i["_price"])
     best = shown[0] if shown else None
     cards = [card(it, history, is_best=(it is best), matches=matches)
              for it in shown]
@@ -573,6 +588,10 @@ def index_page(built, stamp):
      kinds of product across {total:,} tracked deals. Pick the thing you
      want and see our cheapest one.</p>
 
+  <p class="others"><strong>The only savings we can prove today:</strong>
+     <a href="/compare/">the same thing, cheaper at another shop</a> &mdash;
+     both prices live, checkable in two clicks.</p>
+
   <div class="tsearch">
     <label for="tq">What are you looking for?</label>
     <input id="tq" type="search" autocomplete="off" placeholder="crib, blender, dog bed, laptop&hellip;"
@@ -644,6 +663,147 @@ def write_search_index(built, groups):
     return sum(1 for r in rows if not r["have"])
 
 
+def compare_page(stamp):
+    """/compare/ -- every product we hold at two or more shops.
+
+    This page exists because it is the only page on the site that can state a
+    saving in dollars today. Everything else has to wait for about 20 days of
+    our own recorded price history before a percentage is honest. Here both
+    prices are live, both links go to the real listings, and a reader can check
+    the claim in two clicks.
+
+    Nothing is ranked by commission. The order is the size of the gap.
+    """
+    f = DATA / "price-matches.json"
+    if not f.exists():
+        return 0
+    try:
+        data = json.loads(f.read_text())
+    except Exception:
+        return 0
+    groups = data.get("groups") or []
+    if not groups:
+        return 0
+
+    rows = []
+    for g in groups:
+        cheap, others = g["cheapest"], g["others"]
+        alt = " &middot; ".join(
+            f'<a href="{esc(o["url"])}" target="_blank" rel="sponsored nofollow noopener">'
+            f'{esc(o["store"])} {money(o["price"])}</a>' for o in others)
+        proof = ("Proved by barcode" if g.get("matched_by") == "barcode"
+                 else "Same product name at both shops")
+        rows.append(f"""    <div class="cmprow">
+      <div class="cmptitle">{esc(g["title"])}</div>
+      <div class="cmpwin"><a href="{esc(cheap["url"])}" target="_blank" rel="sponsored nofollow noopener">{esc(cheap["store"])} &mdash; {money(cheap["price"])}</a>
+        <span class="save">{money(g["saving"])} less</span></div>
+      <div class="cmpalt">also at {alt}</div>
+      <div class="cmpwhy">{proof}</div>
+    </div>""")
+
+    checked = stamp.strftime("%d %B %Y")
+    by_barcode = sum(1 for g in groups if g.get("matched_by") == "barcode")
+    desc = (f"{len(groups)} products we carry at two or more shops, with the "
+            f"cheaper one named. Both prices are live. Checked {checked}.")[:300]
+
+    body = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The same thing, cheaper at another shop &mdash; Everyday Black Friday</title>
+<meta name="description" content="{esc(desc)}">
+<link rel="canonical" href="{SITE}/compare/">
+<meta name="robots" content="index,follow">
+<link rel="icon" type="image/png" href="/assets/favicon-32.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The same thing, cheaper at another shop">
+<meta property="og:description" content="{esc(desc)}">
+<meta property="og:url" content="{SITE}/compare/">
+<meta property="og:site_name" content="Everyday Black Friday">
+<meta property="og:image" content="{SITE}/assets/hero-ebf.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>{CSS}
+  .cmprow{{border:1px solid rgba(213,160,71,.22);border-radius:16px;
+          background:var(--card);padding:16px 18px;margin-bottom:13px;}}
+  .cmptitle{{font-size:15px;font-weight:600;color:var(--ivory);
+            line-height:1.35;margin-bottom:9px;}}
+  .cmpwin{{font-size:15.5px;font-weight:700;}}
+  .cmpwin a{{color:var(--gold2);text-decoration:none;}}
+  .cmpwin a:hover{{text-decoration:underline;}}
+  .save{{display:inline-block;background:linear-gradient(180deg,#f4d699,#e6b65a);
+        color:#2a2012;font-size:12px;font-weight:800;border-radius:7px;
+        padding:3px 9px;margin-left:9px;}}
+  .cmpalt{{font-size:13.5px;color:var(--muted);margin-top:7px;}}
+  .cmpalt a{{color:var(--muted);}}
+  .cmpwhy{{font-size:11.5px;color:#8d8275;margin-top:8px;
+          letter-spacing:.03em;text-transform:uppercase;font-weight:700;}}
+</style>
+<link rel="stylesheet" href="/css/stage.css?{ASSET_V}">
+<script src="/js/hallway.js?{ASSET_V}" defer></script>
+{subscribe_block.head_tags(ASSET_V)}
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a href="/" aria-label="Everyday Black Friday &mdash; Home"><img src="/assets/logo-ebf-128.png" alt="Everyday Black Friday"></a>
+    <a class="home" href="/">&larr; All deals</a>
+  </header>
+
+  <p class="crumb"><a href="/">Home</a> &rsaquo; Same thing, cheaper</p>
+
+  <h1>The same thing, cheaper at another shop</h1>
+  <div class="updated">Prices checked {checked}</div>
+  <p class="standfirst">{len(groups)} products we carry at more than one shop,
+     with the cheaper one named. Both prices are live right now, so you can
+     check every line below in two clicks.</p>
+
+{chr(10).join(rows)}
+
+  <div class="readmore">
+    <h2>Why this is the only page here with dollar savings on it</h2>
+    <p>Everywhere else on this site we will not print a saving, because a
+    saving is only true measured against a price that really was charged for a
+    decent stretch of time. We began recording our own prices on
+    <strong>29 November 2026</strong>, and until we hold about a month of them
+    any percentage would be guesswork dressed up as a fact. We also refuse to
+    use the &ldquo;was&rdquo; price a shop sends us: when PriceSpy checked,
+    around 15% of Black Friday listings had been marked up first so the
+    discount would look bigger.</p>
+    <p>This page is different. It compares two prices that are both live now,
+    at two shops we actually work with. Nothing historical, nothing anybody
+    claimed. {by_barcode} of these {len(groups)} are matched by the
+    manufacturer&rsquo;s barcode, which is proof the two listings are the same
+    product even when the shops word the name differently. The rest match on
+    an identical product name, quantity included &mdash; four doses is never
+    compared against six.</p>
+    <p>The order is the size of the gap. We earn a commission on some links and
+    it never changes which shop we put first.</p>
+  </div>
+
+{subscribe_block.block()}
+
+  <footer>
+    &copy; {stamp.year} Everyday Black Friday &middot;
+    <a href="/standards.html">Our standards</a> &middot;
+    <a href="/privacy.html">Privacy</a><br>
+    As an Amazon Associate and affiliate partner we earn a commission when you
+    buy through our links, at no extra cost to you. That never changes which
+    deals appear here or what the numbers above say.
+  </footer>
+</div>
+{subscribe_block.script_tag(ASSET_V)}
+</body>
+</html>
+"""
+    d = ROOT / "compare"
+    d.mkdir(parents=True, exist_ok=True)
+    io.open(d / "index.html", "w", encoding="utf-8", newline="").write(body)
+    return len(groups)
+
+
 def main() -> int:
     stamp = datetime.now(timezone.utc)
     products = load_products()
@@ -672,6 +832,7 @@ def main() -> int:
     built = [(t, len(eligible[t])) for t in order]
     index_page(built, stamp)
     no_stock = write_search_index(built, groups)
+    compared = compare_page(stamp)
 
     # Remove pages for types that no longer qualify.
     #
@@ -708,6 +869,7 @@ def main() -> int:
     print(f"cross-shop comparisons shown on cards: {shown_matches}")
     print(f"search index: {len(pt.TYPES)} types, {no_stock} of them with "
           f"nothing in stock (the box says so)")
+    print(f"/compare/ built with {compared} cross-shop rows")
     print(f"products placed: {sum(n for _, n in built):,}")
     skipped = {t: len(i) for t, i in groups.items()
                if len(i) < MIN_PRODUCTS}

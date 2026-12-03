@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The same thing, cheaper at another shop &mdash; Everyday Black Friday</title>
+<meta name="description" content="25 products we carry at two or more shops, with the cheaper one named. Both prices are live. Checked 03 December 2026.">
+<link rel="canonical" href="https://www.blackfridaydealseveryday.com/compare/">
+<meta name="robots" content="index,follow">
+<link rel="icon" type="image/png" href="/assets/favicon-32.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The same thing, cheaper at another shop">
+<meta property="og:description" content="25 products we carry at two or more shops, with the cheaper one named. Both prices are live. Checked 03 December 2026.">
+<meta property="og:url" content="https://www.blackfridaydealseveryday.com/compare/">
+<meta property="og:site_name" content="Everyday Black Friday">
+<meta property="og:image" content="https://www.blackfridaydealseveryday.com/assets/hero-ebf.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{ --bg:#0f0c08; --card:#1a1613; --gold:#d5a047; --gold2:#f4d18b;
+         --ivory:#fff7e9; --text:#e3d9cb; --muted:#a89a8a; }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font-family:'DM Sans',system-ui,-apple-system,sans-serif;line-height:1.7;}
+  a{color:var(--gold2);}
+  .wrap{max-width:900px;margin:0 auto;padding:28px 22px 80px;}
+  header.top{display:flex;align-items:center;justify-content:space-between;
+             padding:6px 0 26px;border-bottom:1px solid rgba(213,160,71,.14);
+             margin-bottom:30px;}
+  header.top img{height:38px;width:auto;
+                 filter:drop-shadow(0 0 10px rgba(237,170,64,.3));}
+  header.top a.home{color:var(--muted);text-decoration:none;font-size:14px;
+                    font-weight:600;}
+  .crumb{font-size:13px;color:var(--muted);margin:0 0 18px;}
+  .crumb a{color:var(--muted);text-decoration:none;}
+  .crumb a:hover{color:var(--gold2);}
+  h1{font-family:'Playfair Display',Georgia,serif;color:var(--gold2);
+     font-size:38px;font-weight:700;margin:0 0 8px;line-height:1.18;}
+  .updated{color:var(--muted);font-size:14px;margin-bottom:24px;}
+  h1,.standfirst,.updated,.crumb{text-shadow:0 2px 10px rgba(8,6,4,.85),
+                                 0 0 26px rgba(8,6,4,.6);}
+  .standfirst{font-size:18.5px;color:var(--ivory);margin-bottom:30px;}
+  h2{font-family:'Playfair Display',Georgia,serif;color:var(--ivory);
+     font-size:24px;font-weight:700;margin:40px 0 12px;}
+  p,li{font-size:16px;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
+        gap:16px;margin:22px 0 10px;}
+  .card{background:var(--card);border:1px solid rgba(213,160,71,.22);
+        border-radius:16px;overflow:hidden;text-decoration:none;
+        color:var(--text);display:flex;flex-direction:column;}
+  .card:hover{border-color:rgba(213,160,71,.5);}
+  /* The one we would point a friend at. A ring, not a different colour --
+     it has to look like the same family of card. */
+  .card.best{border-color:rgba(213,160,71,.62);
+             box-shadow:0 0 0 1px rgba(230,182,90,.28),
+                        0 10px 28px rgba(0,0,0,.42);}
+  .card.noshot .info{padding:18px 14px;height:100%;display:flex;
+                     flex-direction:column;justify-content:center;}
+  .card.noshot .off{position:static;display:inline-block;margin-bottom:7px;}
+  .shot{position:relative;background:#fff;height:166px;display:flex;
+        align-items:center;justify-content:center;}
+  .shot img{max-width:100%;max-height:166px;object-fit:contain;}
+  .off{position:absolute;top:9px;left:9px;background:var(--gold2);
+       color:#1a1208;font-size:11.5px;font-weight:800;border-radius:7px;
+       padding:3px 8px;}
+  .info{padding:13px 14px 15px;}
+  .name{font-size:14.5px;font-weight:600;color:var(--ivory);line-height:1.35;
+        margin-bottom:5px;display:-webkit-box;-webkit-line-clamp:2;
+        -webkit-box-orient:vertical;overflow:hidden;}
+  .store{font-size:12.5px;color:var(--muted);margin-bottom:8px;}
+  .price{font-size:18px;font-weight:700;color:var(--gold2);}
+  .cmp{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.4;}
+  .cmp.good{color:var(--gold2);font-weight:600;}
+  .others,.readmore{margin:18px 0 0;font-size:14px;padding:16px 20px;
+          background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
+          backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+          border:1px solid rgba(201,154,78,.18);border-radius:16px;}
+  .readmore{margin-top:40px;padding:22px 22px 24px;border-radius:18px;}
+  .readmore p,.readmore li{font-size:14px;color:var(--muted);}
+  .readmore h2{font-size:17px;margin:22px 0 7px;color:var(--gold2);}
+  .readmore strong{color:var(--text);}
+  .tsearch{margin:26px 0 30px;padding:20px 22px;border-radius:18px;
+           background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
+           backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+           border:1px solid rgba(201,154,78,.20);}
+  .tsearch label{display:block;font-size:12.5px;font-weight:700;
+                 color:var(--gold2);margin-bottom:8px;}
+  .tsearch input{width:100%;box-sizing:border-box;background:#16130f;
+                 border:1px solid #6b542f;color:var(--ivory);padding:13px 15px;
+                 border-radius:10px;font-size:16px;font-family:inherit;}
+  .tsearch input:focus{outline:none;border-color:var(--gold);}
+  #tqout{margin-top:12px;}
+  #tqout a{display:block;padding:9px 12px;border-radius:10px;
+           border:1px solid rgba(213,160,71,.22);background:var(--card);
+           text-decoration:none;color:var(--ivory);font-size:14.5px;
+           font-weight:600;margin-bottom:7px;}
+  #tqout a:hover{border-color:rgba(213,160,71,.5);}
+  #tqout a span{display:block;font-size:12px;color:var(--muted);
+                font-weight:400;margin-top:2px;}
+  #tqout .none{font-size:14px;color:var(--muted);padding:4px 2px;}
+  .tsearch .note{font-size:12.5px;color:var(--muted);margin:10px 0 0;}
+  .tlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(206px,1fr));
+         gap:11px;margin:22px 0 10px;list-style:none;padding:0;}
+  .tlist a{display:block;background:var(--card);
+           border:1px solid rgba(213,160,71,.22);border-radius:13px;
+           padding:13px 15px;text-decoration:none;color:var(--ivory);
+           font-size:14.5px;font-weight:600;}
+  .tlist a:hover{border-color:rgba(213,160,71,.5);}
+  .tlist span{display:block;font-size:12px;color:var(--muted);font-weight:400;
+              margin-top:2px;}
+  footer{margin-top:50px;padding-top:22px;color:var(--muted);font-size:13px;
+         padding:18px 20px;border-radius:16px;
+         background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
+         backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+         border:1px solid rgba(201,154,78,.16);}
+  footer a{color:var(--muted);}
+  @media(max-width:600px){ h1{font-size:30px;} .standfirst{font-size:17px;} }
+
+  .cmprow{border:1px solid rgba(213,160,71,.22);border-radius:16px;
+          background:var(--card);padding:16px 18px;margin-bottom:13px;}
+  .cmptitle{font-size:15px;font-weight:600;color:var(--ivory);
+            line-height:1.35;margin-bottom:9px;}
+  .cmpwin{font-size:15.5px;font-weight:700;}
+  .cmpwin a{color:var(--gold2);text-decoration:none;}
+  .cmpwin a:hover{text-decoration:underline;}
+  .save{display:inline-block;background:linear-gradient(180deg,#f4d699,#e6b65a);
+        color:#2a2012;font-size:12px;font-weight:800;border-radius:7px;
+        padding:3px 9px;margin-left:9px;}
+  .cmpalt{font-size:13.5px;color:var(--muted);margin-top:7px;}
+  .cmpalt a{color:var(--muted);}
+  .cmpwhy{font-size:11.5px;color:#8d8275;margin-top:8px;
+          letter-spacing:.03em;text-transform:uppercase;font-weight:700;}
+</style>
+<link rel="stylesheet" href="/css/stage.css?v=20261201b">
+<script src="/js/hallway.js?v=20261201b" defer></script>
+<link rel="stylesheet" href="/css/subscribe.css?v=20261201b">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a href="/" aria-label="Everyday Black Friday &mdash; Home"><img src="/assets/logo-ebf-128.png" alt="Everyday Black Friday"></a>
+    <a class="home" href="/">&larr; All deals</a>
+  </header>
+
+  <p class="crumb"><a href="/">Home</a> &rsaquo; Same thing, cheaper</p>
+
+  <h1>The same thing, cheaper at another shop</h1>
+  <div class="updated">Prices checked 03 December 2026</div>
+  <p class="standfirst">25 products we carry at more than one shop,
+     with the cheaper one named. Both prices are live right now, so you can
+     check every line below in two clicks.</p>
+
+    <div class="cmprow">
+      <div class="cmptitle">Mancera Cedrat Boise Perfume for Women by Mancera Eau de Parfum Spray 4.0 oz</div>
+      <div class="cmpwin"><a href="https://www.kqzyfj.com/click-101933046-16941446?url=https%3A%2F%2Fwww.fragranceshop.com%2Fproduct%2Fmancera-cedrat-boise-for-women%2F%3Fattribute_pa_size%3Deau-de-parfum-spray-4-0-oz%26wmc-currency%3DUSD&amp;cjsku=FS89488ga" target="_blank" rel="sponsored nofollow noopener">FragranceShop.com &mdash; $79.95</a>
+        <span class="save">$50 less</span></div>
+      <div class="cmpalt">also at <a href="https://www.jdoqocy.com/click-101933046-17335854?url=https%3A%2F%2Fperfumania.com%2Fproducts%2Fcedrat-boise-perfume%3Fvariant%3D41547670290565&amp;cjsku=41547670290565" target="_blank" rel="sponsored nofollow noopener">Perfumania.com $129.95</a></div>
+      <div class="cmpwhy">Proved by barcode</div>
+    </div>
+    <div class="cmprow">
+      <div class="cmptitle">Ariana Grande Moonlight Perfume for Women by Ariana Grande Eau de Parfum Spray 3.4 oz (100ml)</div>
+      <div class="cmpwin"><a href="https://www.jdoqocy.com/click-101933046-16941446?url=https%3A%2F%2Fwww.fragranceshop.com%2Fproduct%2Fariana-grande-moonlight-for-women%2F%3Fattribute_pa_size%3Deau-de-parfum-spray-3-4-oz%26wmc-currency%3DUSD&amp;cjsku=FS90342ga" target="_blank" rel="sponsored nofollow noopener">FragranceShop.com &mdash; $32.95</a>
+        <span class="save">$27 less</span></div>
+      <div class="cmpalt">also at <a href="https://www.anrdoezrs.net/click-101933046-17335854?url=https%3A%2F%2Fperfumania.com%2Fproducts%2Fmoonlight-eau-de-parfum-spray-for-women-by-ariana-grande%3Fvariant%3D31839395577989&amp;cjsku=31839395577989" target="_blank" rel="sponsored nofollow noopener">Perfumania.com $59.95</a></div>
+      <div class="cmpwhy">Proved by barcode</div>
+    </div>
+    <div class="cmprow">
+      <div class="cmptitle">360 Collection Cologne for Men by Perry Ellis Eau de Toilette Spray 3.3 oz (100ml)</div>
+      <div class="cmpwin"><a href="https://www.kqzyfj.com/click-101933046-16941446?url=https%3A%2F%2Fwww.fragranceshop.com%2Fproduct%2F360-collection-for-men%2F%3Fattribute_pa_size%3Deau-de-toilette-spray-3-3-oz%26wmc-currency%3DUSD&amp;cjsku=FS89615ga" target="_blank" rel="sponsored nofollow noopener">FragranceShop.com &mdash; $22.95</a>
+        <span class="save">$12.30 less</span></div>
+      <div class="cmpalt">also at <a href="https://www.anrdoezrs.net/click-101933046-17335854?url=https%3A%2F%2Fperfumania.com%2Fproducts%2F3collection-by-perry-ellis-for-men-eau-de-toilette-spray%3Fvariant%3D31839529697413&amp;cjsku=31839529697413" target="_blank" rel="sponsored nofollow noopener">Perfumania.com $35.25</a></div>
+      <div class="cmpwhy">Proved by barcode</div>
+    </div>
+    <div class="cmprow">
+      <div class="cmptitle">Credelio For Dogs 50 To 100 Lbs (900mg) Blue 12 Doses</div>
+      <div class="cmpwin"><a href="https://www.jdoqocy.com/click-101933046-13313337?url=https%3A%2F%2Fwww.budgetpetcare.com%2Fcredelio-for-dogs-50-to-100-lbs-900mg-blue-pack%2Fdog-flea-and-tick-treatment-441-1816.aspx%3Futm_source%3Dcjfeed&amp;cjsku=1816" target="_blank" rel="sponsored nofollow noopener">Budget Pet Care &mdash; $196.89</a>
+        <span class="save">$9.84 less</span></div>
+      <div class="cmpalt">also at <a href="https://www.anrdoezrs.net/click-101933046-13313386?url=https%3A%2F%2Fwww.canadapetcare.com%2Fcredelio-pack%2Fdogs-flea-and-tick-control-treatment-435-1612.aspx%3Futm_source%3Dcjfeed&amp;cjsku=1612" target="_blank" rel="sponsored nofollow noopener">Canada Pet Care $206.73</a></div>
+      <div class="cmpwhy">Same product name at both shops</div>
+    </div>
+    <div class="cmprow">
+      <div class="cmptitle">Selehold (Generic Revolution) For Large Dogs 44-88lbs (Green) 240mg/2.0ml 12 Pack</div>
+      <div class="cmpwin"><a href="https://www.tkqlhce.com/click-101933046-13314714?url=https%3A%2F%2Fwww.bestvetcare.com%2Fheartwormers%2Fselehold-generic-revolution-for-dogs%2Fpack-532-2370.aspx%3Futm_source%3Dcjfeed&amp;cjsku=2370" target="_blank" rel="sponsored nofollow noopener">Best Vet Care &mdash; $156.31</a>
+        <span class="save">$9.47 less</span></div>
+      <div class="cmpalt">also at <a href="https://www.dpbolvw.net/click-101933046-13313386?url=https%3A%2F%2Fwww.canadapetcare.com%2Fselehold-generic-revolution-pack%2Fdogs-heartwormers-treatment-739-2619.aspx%3Futm_source%3Dcjfeed&amp;cjsku=2619" target="_blank" rel="sponsored nofollow noopener">Canada Pet Care $165.78</a></div>
+      <div class="cmpwhy">Same product name at both shops</div>
+    </div>
+    <div class="cmprow">
+      <div class="cmptitle">K9 Advantix Small Dogs/Pups 1-10 Lbs (Green) 12 Doses + 4 Free</div>
+      <div class="cmpwin"><a href="https://www.anrdoezrs.net/click-101933046-13314714?url=https%3A%2F%2Fwww.bestvetcare.com%2Fflea-and-tick%2Fk9-advantix-for-dogs%2Fpack-8-552.aspx%3Futm_source%3Dcjfeed&amp;cjsku=552" target="_blank" rel="sponsored nofollow noopener">Best Vet Care &mdash; $128.59</a>
+        <span class="save">$7.79 less</span></div>
+      <div class="cmpalt">also at <a href="https://www.tkqlhce.com/click-101933046-13313337?url=https%3A%2F%2Fwww.budgetpetcare.com%2Fk9-advantix-small-dogspups-1-10-lbs-green-pack%2Fdog-flea-and-tick-treatment-8-63.aspx%3Futm_source%3Dcjfeed&amp;cjsku=63" target="_blank" rel="sponsored nofollow noopener">Budget Pet Care $129.89</a> &middot; <a href="https://www.kqzyfj.com/click-101933046-13313386?url=https%3A%2F%2Fwww.canadapetcare.com%2Fk9-advantix-pack%2Fdogs-flea-and-tick-control-treatment-8-3268.aspx%3Futm_source%3Dcjfeed&amp;cjsku=3268" target="_blank" rel="sponsored nofollow noopener">Canada Pet Care $136.38</a></div>
+      <div class="cmpwhy">Same product name at both shops</div>
+    </div>
+    <div class="cmprow">
+      <div class="cmptitle">Milpro Allwormer For Dogs 0.5 - 5 Kg (Up To 11lbs) 24 Tablets</div>
+      <div class="cmpwin"><a href="https://www.anrdoezrs.net/click-101933046-13313337?url=https%3A%2F%2Fwww.budgetpetcare.com%2Fmilpro-allwormer-for-dogs-05-5-kg-up-to-11lbs-pack%2Fdog-wormers-treatment-1006-3451.aspx%3Futm_source%3Dcjfeed&amp;cjsku=3451" target="_blank" rel="sponsored nofollow noopener">Budget Pet Care &mdash; $149.89</a>
+        <span class="save">$7.49 less</span></div>
+      <div class="cmpalt">also at <a href="https://www.kqzyfj.com/click-101933046-13313386?url=https%3A%2F%2Fwww.canadapetcare.com%2Fmilpro-allwormer-pack%2Fdogs-wormers-treatment-881-3081.aspx%3Futm_source%3Dcjfeed&amp;cjsku=3081" target="_blank" rel="sponsored nofollow noopener">Canada Pet Care $157.38</a></div>
+      <div class="cmpwhy">Same product name at both shops</div>
+    </div>
+    <div class="cmprow">
+      <div class="cmptitle">Bravecto Topical For X-Small Dogs (4.4 - 9.9 Lbs) Yellow 3 Doses</div>
+      <div class="cmpwin"><a href="https://www.kqzyfj.com/click-101933046-13313337?url=https%3A%2F%2Fwww.budgetpetcare.com%2Fbravecto-topical-for-x-small-dogs-44-99-lbs-yellow-pack%2Fdog-flea-and-tick-treatment-438-1918.aspx%3Futm_source%3Dcjfeed&amp;cjsku=1918" target="_blank" rel="sponsored nofollow noopener">Budget Pet Care &mdash; $117.89</a>
+        <span class="save">$5.89 less</span></div>
+      <div class="cmpalt">also at <a href="https://www.tkqlhce.com/click-101933046-13313386?url=https%3A%2F%2Fwww.canadapetcare.com%2Fbravecto-topical-pack%2Fdogs-flea-and-tick-control-treatment-432-1677.aspx%3Futm_source%3Dcjfeed&amp;cjsku=1677" target="_blank" rel="sponsored nofollow noopener">Canada Pet Care $123.78</a></div>
+      <div class="cmpwhy">Same product name at both shops</div>
+    </div>
+    <div class="cmprow">
+      <div class="cmptitle">Interceptor For Small Dogs 11-25 Lbs (Green) 12 Chews</div>
+      <div class="cmpwin"><a href="https://www.kqzyfj.com/click-101933046-13314714?url=https%3A%2F%2Fwww.bestvetcare.com%2Fheartwormers%2Finterceptor-for-dogs%2Fpack-54-207.aspx%3Futm_source%3Dcjfeed&amp;cjsku=207" target="_blank" rel="sponsored nofollow noopener">Best Vet Care &mdash; $91.96</a>
+        <span class="save">$5.57 less</span></div>
+      <div class="cmpalt">also at <a href="https://www.kqzyfj.com/click-101933046-13313386?url=https%3A%2F%2Fwww.canadapetcare.com%2Finterceptor-plus-pack%2Fdogs-heartwormers-treatment-753-2708.aspx%3Futm_source%3Dcjfeed&amp;cjsku=2708" target="_blank" rel="sponsored nofollow noopener">Canada Pet Care $97.53</a></div>
+      <div class="cmpwhy">Proved by barcode</div>
+    </div>
+    <div class="cmprow">
+      <div class="cmptitle">Nexgard Combo For Cats 5.5lbs - 16.5lbs 6 Pack</div>
+      <div class="cmpwin"><a href="https://www.jdoqocy.com/click-101933046-13313337?url=https%3A%2F%2Fwww.budgetpetcare.com%2Fnexgard-combo-for-cats-55lbs-165lbs-pack%2Fcat-flea-and-tick-treatment-751-2952.aspx%3Futm_source%3Dcjfeed&amp;cjsku=2952" target="_blank" rel="sponsored nofollow noopener">Budget Pet Care &mdash; $96.89</a>
+        <span class="save">$4.84 less</span></div>
+      <div class="cmpalt">also at <a href="https://www.dpbolvw.net/click-101933046-13313386?url=https%3A%2F%2Fwww.canadapetcare.com%2Fnexgard-combo-pack%2Fcats-flea-and-tick-control-treatment-738-2603.aspx%3Futm_source%3Dcjfeed&amp;cjsku=2603" target="_blank" rel="sponsored nofollow noopener">Canada Pet Care $101.73</a></div>
+      <div class="cmpwhy">Same product name at both shops</div>
+    </div>
+    <div class="cmprow">
+      <div class="cmptitle">Nexgard Chewables For Small Dogs 4-10lbs (Orange) 11mg 6 Chews</div>
+      <div class="cmpwin"><a href="https://www.tkqlhce.com/click-101933046-13314714?url=https%3A%2F%2Fwww.bestvetcare.com%2Fflea-and-tick%2Fnexgard-for-dogs%2Fpack-279-617.aspx%3Futm_source%3Dcjfeed&amp;cjsku=617" target="_blank" rel="sponsored nofollow noopener">Best Vet Care &mdash; $67.21</a>
+        <span class="save">$4.07 less</span></div>
+      <div class="cmpalt">also at <a href="https://www.jdoqocy.com/click-101933046-13313386?url=https%3A%2F%2Fwww.canadapetcare.com%2Fnexgard-pack%2Fdogs-flea-and-tick-control-treatment-279-617.aspx%3Futm_source%3Dcjfeed&amp;cjsku=617" target="_blank" rel="sponsored nofollow noopener">Canada Pet Care $71.28</a></div>
+      <div class="cmpwhy">Same product name at both shops</div>
+    </div>
+    <div class="cmprow">
+      <div class="cmptitle">Simparica Trio For Dogs 2.8-5.5 Lbs (Yellow) 6 Chews</div>
+      <div class="cmpwin"><a href="https://www.tkqlhce.com/click-101933046-13313337?url=https%3A%2F%2Fwww.budgetpetcare.com%2Fsimparica-trio-for-dogs-28-55-lbs-yellow-pack%2Fdog-flea-and-tick-treatment-514-2407.aspx%3Futm_source%3Dcjfeed&amp;cjsku=2407" target="_blank" rel="sponsored nofollow noopener">Budget Pet Care &mdash; $75.89</a>
+        <span class="save">$3.79 less</span></div>
+      <div class="cmpalt">also at <a href="https://www.jdoqocy.com/click-101933046-13313386?url=https%3A%2F%2Fwww.canadapetcare.com%2Fsimparica-trio-pack%2Fdogs-flea-and-tick-control-treatment-492-2135.aspx%3Futm_source%3Dcjfeed&amp;cjsku=2135" target="_blank" rel="sponsored nofollow noopener">Canada Pet Care $79.68</a></div>
+      <div class="cmpwhy">Proved by barcode</div>
+    </div>
+    <div class="cmprow">
+      <div class="cmptitle">Bravecto For Extra Large Dogs 88-123lbs (Pink) 1 Chew</div>
+      <div class="cmpwin"><a href="https://www.dpbolvw.net/click-101933046-13314714?url=https%3A%2F%2Fwww.bestvetcare.com%2Fflea-and-tick%2Fbravecto-for-dogs%2Fpack-278-609.aspx%3Futm_source%3Dcjfeed&amp;cjsku=609" target="_blank" rel="sponsored nofollow noopener">Best Vet Care &mdash; $57.31</a>
+        <span class="save">$3.47 less</span></div>
+      <div class="cmpalt">also at <a href="https://www.anrdoezrs.net/click-101933046-13313386?url=https%3A%2F%2Fwww.canadapetcare.com%2Fbravecto-pack%2Fdogs-flea-and-tick-control-treatment-278-609.aspx%3Futm_source%3Dcjfeed&amp;cjsku=609" target="_blank" rel="sponsored nofollow noopener">Canada Pet Care $60.78</a></div>
+      <div class="cmpwhy">Same product name at both shops</div>
+    </div>
+    <div class="cmprow">
+      <div class="cmptitle">Revolution For Medium Dogs 20.1-40lbs (Red) 3 Doses</div>
+      <div class="cmpwin"><a href="https://www.dpbolvw.net/click-101933046-13313337?url=https%3A%2F%2Fwww.budgetpetcare.com%2Frevolution-for-medium-dogs-201-40lbs-red-pack%2Fdog-flea-and-tick-treatment-431-1560.aspx%3Futm_source%3Dcjfeed&amp;cjsku=1560" target="_blank" rel="sponsored nofollow noopener">Budget Pet Care &mdash; $64.89</a>
+        <span class="save">$3.24 less</span></div>
+      <div class="cmpalt">also at <a href="https://www.anrdoezrs.net/click-101933046-13313386?url=https%3A%2F%2Fwww.canadapetcare.com%2Frevolution-pack%2Fdogs-heartwormers-treatment-12-99.aspx%3Futm_source%3Dcjfeed&amp;cjsku=99" target="_blank" rel="sponsored nofollow noopener">Canada Pet Care $68.13</a></div>
+      <div class="cmpwhy">Same product name at both shops</div>
+    </div>
+    <div class="cmprow">
+      <div class="cmptitle">Orthoplex Plus For Dogs &amp; Cats 200 Ml</div>
+      <div class="cmpwin"><a href="https://www.kqzyfj.com/click-101933046-13314714?url=https%3A%2F%2Fwww.bestvetcare.com%2Fjoint-care%2Forthoplex-plus-for-dogs%2Fpack-578-2464.aspx%3Futm_source%3Dcjfeed&amp;cjsku=2464" target="_blank" rel="sponsored nofollow noopener">Best Vet Care &mdash; $42.46</a>
+        <span class="save">$2.57 less</span></div>
+      <div class="cmpalt">also at <a href="https://www.dpbolvw.net/click-101933046-13313386?url=https%3A%2F%2Fwww.canadapetcare.com%2Forthoplex-plus-pack%2Fdogs-joint-care-treatment-759-2728.aspx%3Futm_source%3Dcjfeed&amp;cjsku=2728" target="_blank" rel="sponsored nofollow noopener">Canada Pet Care $45.03</a></div>
+      <div class="cmpwhy">Same product name at both shops</div>
+    </div>
+    <div class="cmprow">
+      <div class="cmptitle">Advantage Multi (Advocate) Medium Dogs 9.1-20 Lbs (Aqua) 12 Doses</div>
+      <div class="cmpwin"><a href="https://www.anrdoezrs.net/click-101933046-13314714?url=https%3A%2F%2Fwww.bestvetcare.com%2Fheartwormers%2Fadvantage-multi-advocate-for-dogs%2Fpack-5-47.aspx%3Futm_source%3Dcjfeed&amp;cjsku=47" target="_blank" rel="sponsored nofollow noopener">Best Vet Care &mdash; $210.76</a>
+        <span class="save">$2.13 less</span></div>
+      <div class="cmpalt">also at <a href="https://www.anrdoezrs.net/click-101933046-13313337?url=https%3A%2F%2Fwww.budgetpetcare.com%2Fadvantage-multi-advocate-medium-dogs-91-20-lbs-aqua-pack%2Fdog-heartwormer-treatment-301-807.aspx%3Futm_source%3Dcjfeed&amp;cjsku=807" target="_blank" rel="sponsored nofollow noopener">Budget Pet Care $212.89</a></div>
+      <div class="cmpwhy">Same product name at both shops</div>
+    </div>
+    <div class="cmprow">
+      <div class="cmptitle">Effipro Duo Spot-On For Cats (Green) 4 Pack</div>
+      <div class="cmpwin"><a href="https://www.dpbolvw.net/click-101933046-13313337?url=https%3A%2F%2Fwww.budgetpetcare.com%2Feffipro-duo-spot-on-for-cats-green-pack%2Fcat-flea-and-tick-treatment-327-988.aspx%3Futm_source%3Dcjfeed&amp;cjsku=988" target="_blank" rel="sponsored nofollow noopener">Budget Pet Care &mdash; $39.89</a>
+        <span class="save">$1.99 less</span></div>
+      <div class="cmpalt">also at <a href="https://www.kqzyfj.com/click-101933046-13313386?url=https%3A%2F%2Fwww.canadapetcare.com%2Feffipro-duo-spot-on-pack%2Fcats-flea-and-tick-control-treatment-295-787.aspx%3Futm_source%3Dcjfeed&amp;cjsku=787" target="_blank" rel="sponsored nofollow noopener">Canada Pet Care $41.88</a></div>
+      <div class="cmpwhy">Same product name at both shops</div>
+    </div>
+    <div class="cmprow">
+      <div class="cmptitle">Paw Digesticare 150 Gms 1 Pack</div>
+      <div class="cmpwin"><a href="https://www.kqzyfj.com/click-101933046-13314714?url=https%3A%2F%2Fwww.bestvetcare.com%2Fdietary-and-medication%2Fpaw-digesticare-for-supplements%2Fpack-697-2881.aspx%3Futm_source%3Dcjfeed&amp;cjsku=2881" target="_blank" rel="sponsored nofollow noopener">Best Vet Care &mdash; $32.56</a>
+        <span class="save">$1.97 less</span></div>
+      <div class="cmpalt">also at <a href="https://www.kqzyfj.com/click-101933046-13313386?url=https%3A%2F%2Fwww.canadapetcare.com%2Fpaw-digesticare-pack%2Fsupplements-dietary-and-medication-treatment-905-3144.aspx%3Futm_source%3Dcjfeed&amp;cjsku=3144" target="_blank" rel="sponsored nofollow noopener">Canada Pet Care $34.53</a></div>
+      <div class="cmpwhy">Same product name at both shops</div>
+    </div>
+    <div class="cmprow">
+      <div class="cmptitle">Simparica Chewables For Dogs 11.1-22 Lbs (Caramel) 3 Doses</div>
+      <div class="cmpwin"><a href="https://www.tkqlhce.com/click-101933046-13313337?url=https%3A%2F%2Fwww.budgetpetcare.com%2Fsimparica-chewables-for-dogs-111-22-lbs-caramel-pack%2Fdog-flea-and-tick-treatment-323-966.aspx%3Futm_source%3Dcjfeed&amp;cjsku=966" target="_blank" rel="sponsored nofollow noopener">Budget Pet Care &mdash; $38.89</a>
+        <span class="save">$1.94 less</span></div>
+      <div class="cmpalt">also at <a href="https://www.anrdoezrs.net/click-101933046-13313386?url=https%3A%2F%2Fwww.canadapetcare.com%2Fsimparica-chewables-pack%2Fdogs-flea-and-tick-control-treatment-292-767.aspx%3Futm_source%3Dcjfeed&amp;cjsku=767" target="_blank" rel="sponsored nofollow noopener">Canada Pet Care $40.83</a></div>
+      <div class="cmpwhy">Proved by barcode</div>
+    </div>
+    <div class="cmprow">
+      <div class="cmptitle">Profender Small Cats &amp; Kittens (0.35 Ml) 2.2-5.5 Lbs 2 Doses</div>
+      <div class="cmpwin"><a href="https://www.kqzyfj.com/click-101933046-13314714?url=https%3A%2F%2Fwww.bestvetcare.com%2Fwormers%2Fprofender-for-cats%2Fpack-26-235.aspx%3Futm_source%3Dcjfeed&amp;cjsku=235" target="_blank" rel="sponsored nofollow noopener">Best Vet Care &mdash; $23.65</a>
+        <span class="save">$1.43 less</span></div>
+      <div class="cmpalt">also at <a href="https://www.jdoqocy.com/click-101933046-13313386?url=https%3A%2F%2Fwww.canadapetcare.com%2Fprofender-pack%2Fcats-wormers-treatment-26-235.aspx%3Futm_source%3Dcjfeed&amp;cjsku=235" target="_blank" rel="sponsored nofollow noopener">Canada Pet Care $25.08</a></div>
+      <div class="cmpwhy">Same product name at both shops</div>
+    </div>
+    <div class="cmprow">
+      <div class="cmptitle">Bravecto For Medium Dogs 22- 44 Lbs (Green) 3 Chews</div>
+      <div class="cmpwin"><a href="https://www.jdoqocy.com/click-101933046-13314714?url=https%3A%2F%2Fwww.bestvetcare.com%2Fflea-and-tick%2Fbravecto-for-dogs%2Fpack-278-1028.aspx%3Futm_source%3Dcjfeed&amp;cjsku=1028" target="_blank" rel="sponsored nofollow noopener">Best Vet Care &mdash; $128.59</a>
+        <span class="save">$1.30 less</span></div>
+      <div class="cmpalt">also at <a href="https://www.anrdoezrs.net/click-101933046-13313337?url=https%3A%2F%2Fwww.budgetpetcare.com%2Fbravecto-for-medium-dogs-22-44-lbs-green-pack%2Fdog-flea-and-tick-treatment-317-929.aspx%3Futm_source%3Dcjfeed&amp;cjsku=929" target="_blank" rel="sponsored nofollow noopener">Budget Pet Care $129.89</a></div>
+      <div class="cmpwhy">Same product name at both shops</div>
+    </div>
+    <div class="cmprow">
+      <div class="cmptitle">Gcs Joint Care Advanced Cat Gel 50 Ml</div>
+      <div class="cmpwin"><a href="https://www.anrdoezrs.net/click-101933046-13313337?url=https%3A%2F%2Fwww.budgetpetcare.com%2Fgcs-joint-care-advanced-cat-gel-pack%2Fcat-joint-care-treatment-747-2815.aspx%3Futm_source%3Dcjfeed&amp;cjsku=2815" target="_blank" rel="sponsored nofollow noopener">Budget Pet Care &mdash; $25.89</a>
+        <span class="save">$1.29 less</span></div>
+      <div class="cmpalt">also at <a href="https://www.tkqlhce.com/click-101933046-13313386?url=https%3A%2F%2Fwww.canadapetcare.com%2Fgcs-joint-care-advanced-cat-gel-pack%2Fcats-joint-care-treatment-734-2483.aspx%3Futm_source%3Dcjfeed&amp;cjsku=2483" target="_blank" rel="sponsored nofollow noopener">Canada Pet Care $27.18</a></div>
+      <div class="cmpwhy">Same product name at both shops</div>
+    </div>
+    <div class="cmprow">
+      <div class="cmptitle">Petkin Doggy Sunmist Spf15 Sunscreen For Dogs 120 Ml</div>
+      <div class="cmpwin"><a href="https://www.kqzyfj.com/click-101933046-13314714?url=https%3A%2F%2Fwww.bestvetcare.com%2Fskin-care%2Fpetkin-doggy-sunmist-spf15-sunscreen-for-dogs%2Fpack-635-2717.aspx%3Futm_source%3Dcjfeed&amp;cjsku=2717" target="_blank" rel="sponsored nofollow noopener">Best Vet Care &mdash; $20.68</a>
+        <span class="save">$1.25 less</span></div>
+      <div class="cmpalt">also at <a href="https://www.jdoqocy.com/click-101933046-13313386?url=https%3A%2F%2Fwww.canadapetcare.com%2Fpetkin-doggy-sunmist-spf15-sunscreen-pack%2Fdogs-skin-treatment-842-2979.aspx%3Futm_source%3Dcjfeed&amp;cjsku=2979" target="_blank" rel="sponsored nofollow noopener">Canada Pet Care $21.93</a></div>
+      <div class="cmpwhy">Same product name at both shops</div>
+    </div>
+    <div class="cmprow">
+      <div class="cmptitle">Dorwest Kelp Seaweed Tablets For Dogs And Cats 100 Tablets</div>
+      <div class="cmpwin"><a href="https://www.dpbolvw.net/click-101933046-13313337?url=https%3A%2F%2Fwww.budgetpetcare.com%2Fdorwest-kelp-seaweed-tablets-for-dogs-and-cats-pack%2Fdog-behavioural-treatment-764-3006.aspx%3Futm_source%3Dcjfeed&amp;cjsku=3006" target="_blank" rel="sponsored nofollow noopener">Budget Pet Care &mdash; $22.89</a>
+        <span class="save">$1.14 less</span></div>
+      <div class="cmpalt">also at <a href="https://www.kqzyfj.com/click-101933046-13313386?url=https%3A%2F%2Fwww.canadapetcare.com%2Fdorwest-kelp-seaweed-tablets-for-dogs-and-cats-pack%2Fdogs-behavioral-treatment-751-2653.aspx%3Futm_source%3Dcjfeed&amp;cjsku=2653" target="_blank" rel="sponsored nofollow noopener">Canada Pet Care $24.03</a></div>
+      <div class="cmpwhy">Same product name at both shops</div>
+    </div>
+    <div class="cmprow">
+      <div class="cmptitle">Drontal For Large Cats 6kg (13.2lbs) 2 Tablets</div>
+      <div class="cmpwin"><a href="https://www.jdoqocy.com/click-101933046-13313337?url=https%3A%2F%2Fwww.budgetpetcare.com%2Fdrontal-for-large-cats-6kg-132lbs-pack%2Fcat-wormers-treatment-315-3213.aspx%3Futm_source%3Dcjfeed&amp;cjsku=3213" target="_blank" rel="sponsored nofollow noopener">Budget Pet Care &mdash; $21.89</a>
+        <span class="save">$1.09 less</span></div>
+      <div class="cmpalt">also at <a href="https://www.anrdoezrs.net/click-101933046-13313386?url=https%3A%2F%2Fwww.canadapetcare.com%2Fdrontal-pack%2Fcats-wormers-treatment-70-2840.aspx%3Futm_source%3Dcjfeed&amp;cjsku=2840" target="_blank" rel="sponsored nofollow noopener">Canada Pet Care $22.98</a></div>
+      <div class="cmpwhy">Same product name at both shops</div>
+    </div>
+
+  <div class="readmore">
+    <h2>Why this is the only page here with dollar savings on it</h2>
+    <p>Everywhere else on this site we will not print a saving, because a
+    saving is only true measured against a price that really was charged for a
+    decent stretch of time. We began recording our own prices on
+    <strong>29 November 2026</strong>, and until we hold about a month of them
+    any percentage would be guesswork dressed up as a fact. We also refuse to
+    use the &ldquo;was&rdquo; price a shop sends us: when PriceSpy checked,
+    around 15% of Black Friday listings had been marked up first so the
+    discount would look bigger.</p>
+    <p>This page is different. It compares two prices that are both live now,
+    at two shops we actually work with. Nothing historical, nothing anybody
+    claimed. 6 of these 25 are matched by the
+    manufacturer&rsquo;s barcode, which is proof the two listings are the same
+    product even when the shops word the name differently. The rest match on
+    an identical product name, quantity included &mdash; four doses is never
+    compared against six.</p>
+    <p>The order is the size of the gap. We earn a commission on some links and
+    it never changes which shop we put first.</p>
+  </div>
+
+<section class="ebf-sub" aria-labelledby="ebfSubTitle">
+  <div class="ebf-sub__icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+  <div class="ebf-sub__text">
+    <div class="ebf-sub__title" id="ebfSubTitle">The week&rsquo;s best deals, by email</div>
+    <div class="ebf-sub__desc">One email a week, free &mdash; the biggest genuine price drops we have found, with what each one actually used to cost. Everyday Plus members get them daily. Unsubscribe in one click.</div>
+    <div class="ebf-sub__say" role="status" aria-live="polite"></div>
+  </div>
+  <form class="ebf-sub__form" novalidate>
+    <label class="ebf-sub__label" for="ebfSubEmail" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Your email address</label>
+    <input class="ebf-sub__input" id="ebfSubEmail" name="email" type="email" placeholder="Enter your email address" autocomplete="email" required>
+    <button class="ebf-sub__btn" type="submit">Subscribe<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
+  </form>
+</section>
+
+  <footer>
+    &copy; 2026 Everyday Black Friday &middot;
+    <a href="/standards.html">Our standards</a> &middot;
+    <a href="/privacy.html">Privacy</a><br>
+    As an Amazon Associate and affiliate partner we earn a commission when you
+    buy through our links, at no extra cost to you. That never changes which
+    deals appear here or what the numbers above say.
+  </footer>
+</div>
+<script src="/js/subscribe.js?v=20261201b" defer></script>
+</body>
+</html>
