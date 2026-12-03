@@ -158,6 +158,41 @@ def load_products():
     return list(best.values())
 
 
+def load_matches():
+    """product id -> what the same product costs at our other shops.
+
+    From match-offers.py. This is the one saving on the site that needs no
+    price history: both prices are live now, so "the same item is $8.75 less
+    at Best Vet Care" is checkable by clicking two links. It is also the only
+    place a figure in dollars may appear next to a product, because it is the
+    only figure we can prove today.
+    """
+    f = DATA / "price-matches.json"
+    if not f.exists():
+        return {}
+    try:
+        groups = (json.loads(f.read_text()) or {}).get("groups") or []
+    except Exception:
+        return {}
+    out = {}
+    for g in groups:
+        cheap = g.get("cheapest") or {}
+        others = g.get("others") or []
+        if cheap.get("id") is not None:
+            out[str(cheap["id"])] = {"role": "cheapest",
+                                     "shops": g.get("shops"),
+                                     "saving": g.get("saving")}
+        for o in others:
+            if o.get("id") is None:
+                continue
+            out[str(o["id"])] = {"role": "dearer",
+                                 "store": cheap.get("store"),
+                                 "price": cheap.get("price"),
+                                 "saving": round((o.get("price") or 0)
+                                                 - (cheap.get("price") or 0), 2)}
+    return out
+
+
 def load_history():
     f = DATA / "price-history.json"
     if not f.exists():
@@ -198,7 +233,7 @@ def low_note(item, history):
     return f"Lowest since {when}"
 
 
-def card(item, history, is_best):
+def card(item, history, is_best, matches=None):
     title = item.get("title") or "Deal"
     price = item["_price"]
     offsite = item.get("offsite_url") or item.get("url")
@@ -219,6 +254,17 @@ def card(item, history, is_best):
             tag = f'<span class="off">{esc(note)}</span>'
     shot_block = f'<div class="shot">{shot}{tag}</div>' if shot else ""
     name_tag = "" if shot else tag
+
+    # The same product at another of our shops. Both prices are live, so this
+    # is stated in dollars -- no percentage, nothing historical.
+    m = (matches or {}).get(str(item.get("id"))) or {}
+    compare = ""
+    if m.get("role") == "cheapest" and m.get("shops"):
+        compare = (f'<div class="cmp good">Cheapest of the {m["shops"]} shops '
+                   f'we have carrying it</div>')
+    elif m.get("role") == "dearer" and m.get("store"):
+        compare = (f'<div class="cmp">{money(m["saving"])} less at '
+                   f'{esc(m["store"])}</div>')
     return f"""      <a class="card{'' if shot else ' noshot'}{' best' if is_best else ''}" href="{esc(href)}"{rel}>
         {shot_block}
         <div class="info">
@@ -226,6 +272,7 @@ def card(item, history, is_best):
           <div class="name">{esc(title)}</div>
           <div class="store">{esc(item.get('store') or '')}</div>
           <div class="price">{money(price)}</div>
+          {compare}
         </div>
       </a>"""
 
@@ -283,6 +330,8 @@ CSS = """
         -webkit-box-orient:vertical;overflow:hidden;}
   .store{font-size:12.5px;color:var(--muted);margin-bottom:8px;}
   .price{font-size:18px;font-weight:700;color:var(--gold2);}
+  .cmp{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.4;}
+  .cmp.good{color:var(--gold2);font-weight:600;}
   .others,.readmore{margin:18px 0 0;font-size:14px;padding:16px 20px;
           background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
           backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
@@ -291,6 +340,26 @@ CSS = """
   .readmore p,.readmore li{font-size:14px;color:var(--muted);}
   .readmore h2{font-size:17px;margin:22px 0 7px;color:var(--gold2);}
   .readmore strong{color:var(--text);}
+  .tsearch{margin:26px 0 30px;padding:20px 22px;border-radius:18px;
+           background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
+           backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+           border:1px solid rgba(201,154,78,.20);}
+  .tsearch label{display:block;font-size:12.5px;font-weight:700;
+                 color:var(--gold2);margin-bottom:8px;}
+  .tsearch input{width:100%;box-sizing:border-box;background:#16130f;
+                 border:1px solid #6b542f;color:var(--ivory);padding:13px 15px;
+                 border-radius:10px;font-size:16px;font-family:inherit;}
+  .tsearch input:focus{outline:none;border-color:var(--gold);}
+  #tqout{margin-top:12px;}
+  #tqout a{display:block;padding:9px 12px;border-radius:10px;
+           border:1px solid rgba(213,160,71,.22);background:var(--card);
+           text-decoration:none;color:var(--ivory);font-size:14.5px;
+           font-weight:600;margin-bottom:7px;}
+  #tqout a:hover{border-color:rgba(213,160,71,.5);}
+  #tqout a span{display:block;font-size:12px;color:var(--muted);
+                font-weight:400;margin-top:2px;}
+  #tqout .none{font-size:14px;color:var(--muted);padding:4px 2px;}
+  .tsearch .note{font-size:12.5px;color:var(--muted);margin:10px 0 0;}
   .tlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(206px,1fr));
          gap:11px;margin:22px 0 10px;list-style:none;padding:0;}
   .tlist a{display:block;background:var(--card);
@@ -330,11 +399,12 @@ HOW_WE_PICK = """
 """
 
 
-def page(type_slug, spec, items, history, stamp, siblings):
+def page(type_slug, spec, items, history, stamp, siblings, matches):
     items = sorted(items, key=lambda i: i["_price"])
     shown = items[:MAX_CARDS]
     best = shown[0] if shown else None
-    cards = [card(it, history, is_best=(it is best)) for it in shown]
+    cards = [card(it, history, is_best=(it is best), matches=matches)
+             for it in shown]
 
     name = spec["name"]
     title_h = f"The best {name.lower()} deals we have"
@@ -503,6 +573,16 @@ def index_page(built, stamp):
      kinds of product across {total:,} tracked deals. Pick the thing you
      want and see our cheapest one.</p>
 
+  <div class="tsearch">
+    <label for="tq">What are you looking for?</label>
+    <input id="tq" type="search" autocomplete="off" placeholder="crib, blender, dog bed, laptop&hellip;"
+           aria-describedby="tqhelp">
+    <div id="tqout" role="status" aria-live="polite"></div>
+    <p id="tqhelp" class="note">Type a thing, not a department. If we do not
+       carry it we will say so rather than show you an empty page.</p>
+  </div>
+  <script src="/js/type-search.js?{ASSET_V}" defer></script>
+
 {chr(10).join(blocks)}
 
   <div class="readmore">
@@ -528,10 +608,47 @@ def index_page(built, stamp):
     io.open(OUT / "index.html", "w", encoding="utf-8", newline="").write(body)
 
 
+def write_search_index(built, groups):
+    """The index the search box uses: every type, its words, and whether we
+    actually carry it.
+
+    The dictionary's phrases ARE the synonym list -- "cot bed" finds cribs,
+    "crock pot" finds slow cookers -- so no second word list has to be kept in
+    step with the first.
+
+    Types we do NOT stock are included on purpose, with have:0. A shopper who
+    searches for a blender should be told we have none rather than shown an
+    empty page or nothing at all, and the list of what people search for and
+    we lack is the affiliate-target list writing itself.
+    """
+    have = dict(built)
+    rows = []
+    for slug, spec in pt.TYPES.items():
+        n = have.get(slug, 0)
+        rows.append({
+            "slug": slug,
+            "name": spec["name"],
+            "words": sorted({w.lower() for w in spec["phrases"]}
+                            | {spec["name"].lower()}),
+            "have": n,
+            "url": f"/type/{slug}/" if n else "",
+        })
+    rows.sort(key=lambda r: (-r["have"], r["name"]))
+    (DATA / "type-index.json").write_text(json.dumps({
+        "note": "Search index for the product-type box. 'have' is how many "
+                "products we carry; 0 means we stock none and the box says so "
+                "instead of pretending.",
+        "updated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "types": rows,
+    }, indent=1) + "\n")
+    return sum(1 for r in rows if not r["have"])
+
+
 def main() -> int:
     stamp = datetime.now(timezone.utc)
     products = load_products()
     history = load_history()
+    matches = load_matches()
 
     groups = {}
     for it in products:
@@ -549,12 +666,20 @@ def main() -> int:
     for t in order:
         siblings = [s for s in order if s != t
                     and set(pt.TYPES[s]["depts"]) & set(pt.TYPES[t]["depts"])]
-        page(t, pt.TYPES[t], eligible[t], history, stamp, siblings)
+        page(t, pt.TYPES[t], eligible[t], history, stamp, siblings,
+             matches)
 
     built = [(t, len(eligible[t])) for t in order]
     index_page(built, stamp)
+    no_stock = write_search_index(built, groups)
 
+    shown_matches = sum(
+        1 for items in eligible.values() for it in items
+        if str(it.get("id")) in matches)
     print(f"built {len(built)} type pages at /type/<slug>/ plus /type/")
+    print(f"cross-shop comparisons shown on cards: {shown_matches}")
+    print(f"search index: {len(pt.TYPES)} types, {no_stock} of them with "
+          f"nothing in stock (the box says so)")
     print(f"products placed: {sum(n for _, n in built):,}")
     skipped = {t: len(i) for t, i in groups.items()
                if len(i) < MIN_PRODUCTS}

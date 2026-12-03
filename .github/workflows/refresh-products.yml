@@ -109,6 +109,10 @@ jobs:
           # settled gets no type and lands in data/types-review.json for a
           # person -- it is never pushed to the nearest type.
           python3 scripts/stamp-types.py
+          # The same product at two of our shops, and which is cheaper. This
+          # is the only saving on the site that needs no price history: both
+          # prices are live, so the gap is checkable by clicking two links.
+          python3 scripts/match-offers.py
           # A page per product type -- /type/crib/, /type/blender/ -- built
           # from the types stamped above. Must run before build-sitemap.py so
           # the new pages are in the sitemap the same build.

@@ -71,6 +71,8 @@
         -webkit-box-orient:vertical;overflow:hidden;}
   .store{font-size:12.5px;color:var(--muted);margin-bottom:8px;}
   .price{font-size:18px;font-weight:700;color:var(--gold2);}
+  .cmp{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.4;}
+  .cmp.good{color:var(--gold2);font-weight:600;}
   .others,.readmore{margin:18px 0 0;font-size:14px;padding:16px 20px;
           background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
           backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
@@ -79,6 +81,26 @@
   .readmore p,.readmore li{font-size:14px;color:var(--muted);}
   .readmore h2{font-size:17px;margin:22px 0 7px;color:var(--gold2);}
   .readmore strong{color:var(--text);}
+  .tsearch{margin:26px 0 30px;padding:20px 22px;border-radius:18px;
+           background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
+           backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+           border:1px solid rgba(201,154,78,.20);}
+  .tsearch label{display:block;font-size:12.5px;font-weight:700;
+                 color:var(--gold2);margin-bottom:8px;}
+  .tsearch input{width:100%;box-sizing:border-box;background:#16130f;
+                 border:1px solid #6b542f;color:var(--ivory);padding:13px 15px;
+                 border-radius:10px;font-size:16px;font-family:inherit;}
+  .tsearch input:focus{outline:none;border-color:var(--gold);}
+  #tqout{margin-top:12px;}
+  #tqout a{display:block;padding:9px 12px;border-radius:10px;
+           border:1px solid rgba(213,160,71,.22);background:var(--card);
+           text-decoration:none;color:var(--ivory);font-size:14.5px;
+           font-weight:600;margin-bottom:7px;}
+  #tqout a:hover{border-color:rgba(213,160,71,.5);}
+  #tqout a span{display:block;font-size:12px;color:var(--muted);
+                font-weight:400;margin-top:2px;}
+  #tqout .none{font-size:14px;color:var(--muted);padding:4px 2px;}
+  .tsearch .note{font-size:12.5px;color:var(--muted);margin:10px 0 0;}
   .tlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(206px,1fr));
          gap:11px;margin:22px 0 10px;list-style:none;padding:0;}
   .tlist a{display:block;background:var(--card);
@@ -123,6 +145,7 @@
           <div class="name">Ultrum Line-Up Spot On For Small Dogs Up To 22 Lbs (Blue) 2 Pack</div>
           <div class="store">Budget Pet Care</div>
           <div class="price">$12.89</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/ultrum-line-up-spot-on-for-xlarge-dogs-above-88-lbs-orange-2-m4250177-ultrum-line-up-spot-on-1305">
@@ -132,6 +155,7 @@
           <div class="name">Ultrum Line-Up Spot On For Xlarge Dogs Above 88 Lbs (Orange) 2 Pack</div>
           <div class="store">Budget Pet Care</div>
           <div class="price">$15.89</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/bob-martin-multicare-condition-tablets-for-medium-dogs-50-ta-m4247934-bob-martin-multicare-condition-tablets-2">
@@ -141,6 +165,7 @@
           <div class="name">Bob Martin Multicare Condition Tablets For Medium Dogs 50 Tablets</div>
           <div class="store">Best Vet Care</div>
           <div class="price">$16.72</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/veloxa-chewable-tablets-for-small-medium-dogs-up-to-22lbs-10-m4247934-veloxa-894">
@@ -150,6 +175,7 @@
           <div class="name">Veloxa Chewable Tablets For Small/Medium Dogs Up To 22lbs (10 Kg) 4 Tablets</div>
           <div class="store">Best Vet Care</div>
           <div class="price">$18.70</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/bob-martin-multicare-condition-tablets-for-small-dogs-and-pu-m4247933-bob-martin-multicare-condition-tablets-2">
@@ -159,6 +185,7 @@
           <div class="name">Bob Martin Multicare Condition Tablets For Small Dogs And Puppies 100 Tablets</div>
           <div class="store">Canada Pet Care</div>
           <div class="price">$19.83</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/coximed-100-tablets-1-pack-m4250177-coximed-1242">
@@ -168,6 +195,7 @@
           <div class="name">Coximed 100 Tablets 1 Pack</div>
           <div class="store">Budget Pet Care</div>
           <div class="price">$19.89</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/medimune-tablets-for-dogs-and-cats-30-tablets-m4250177-medimune-tablets-for-dogs-and-cats-2788">
@@ -177,6 +205,7 @@
           <div class="name">Medimune Tablets For Dogs And Cats 30 Tablets</div>
           <div class="store">Budget Pet Care</div>
           <div class="price">$19.89</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/lamberts-calming-tablets-for-dogs-90-tablets-m4247933-lamberts-calming-tablets-for-dogs-2176">
@@ -186,6 +215,7 @@
           <div class="name">Lamberts Calming Tablets For Dogs 90 Tablets</div>
           <div class="store">Canada Pet Care</div>
           <div class="price">$20.88</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/medpet-4-in-1-100-tablets-1-pack-m4247933-medpet-4-in-1-570">
@@ -195,6 +225,7 @@
           <div class="name">Medpet 4 In 1 100 Tablets 1 Pack</div>
           <div class="store">Canada Pet Care</div>
           <div class="price">$20.88</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/dorwest-digestive-tablets-for-dogs-and-cats100-tablets-g313107550553">
@@ -204,6 +235,7 @@
           <div class="name">Dorwest Digestive Tablets For Dogs And Cats100 Tablets</div>
           <div class="store">Best Vet Care</div>
           <div class="price">$22.66</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/dorwest-kelp-seaweed-tablets-for-dogs-and-cats100-tablets-m4247934-dorwest-kelp-seaweed-tablets-for-dogs-an">
@@ -213,6 +245,7 @@
           <div class="name">Dorwest Kelp Seaweed Tablets For Dogs And Cats100 Tablets</div>
           <div class="store">Best Vet Care</div>
           <div class="price">$22.66</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/scullcap-valerian-tablets-for-dogs-and-cats-100-tablets-m4247933-scullcap-valerian-tablets-2626">
@@ -222,6 +255,7 @@
           <div class="name">Scullcap &amp; Valerian Tablets For Dogs And Cats 100 Tablets</div>
           <div class="store">Canada Pet Care</div>
           <div class="price">$22.98</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/profender-small-cats-kittens-0-35-ml-2-2-5-5-lbs-2-doses-m4247934-profender-235">
@@ -231,6 +265,7 @@
           <div class="name">Profender Small Cats &amp; Kittens (0.35 Ml) 2.2-5.5 Lbs 2 Doses</div>
           <div class="store">Best Vet Care</div>
           <div class="price">$23.65</div>
+          <div class="cmp good">Cheapest of the 2 shops we have carrying it</div>
         </div>
       </a>
       <a class="card" href="/deal/dorwest-kelp-seaweed-tablets-for-dogs-and-cats-100-tablets-m4247933-dorwest-kelp-seaweed-tablets-for-dogs-an">
@@ -240,6 +275,7 @@
           <div class="name">Dorwest Kelp Seaweed Tablets For Dogs And Cats 100 Tablets</div>
           <div class="store">Canada Pet Care</div>
           <div class="price">$24.03</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/arthrimed-tablets-for-dogs-cats-30-tablets-m4250177-arthrimed-tablets-1341">
@@ -249,6 +285,7 @@
           <div class="name">Arthrimed Tablets For Dogs &amp; Cats 30 Tablets</div>
           <div class="store">Budget Pet Care</div>
           <div class="price">$24.89</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/cazitel-tablets-for-cats-4-tablets-m4250177-cazitel-tablets-1123">
@@ -258,6 +295,7 @@
           <div class="name">Cazitel Tablets For Cats 4 Tablets</div>
           <div class="store">Budget Pet Care</div>
           <div class="price">$24.89</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/dorwest-raspberry-leaf-tablets-for-dogs-and-cats-100-tablets-m4250177-dorwest-raspberry-leaf-tablets-3241">
@@ -267,6 +305,7 @@
           <div class="name">Dorwest Raspberry Leaf Tablets For Dogs And Cats 100 Tablets</div>
           <div class="store">Budget Pet Care</div>
           <div class="price">$24.89</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/drontal-plus-chewables-for-dogs-up-to-35kg-red-77lbs-2-chews-m4247934-drontal-plus-2528">
@@ -276,6 +315,7 @@
           <div class="name">Drontal Plus Chewables For Dogs Up To 35kg (Red) - 77lbs 2 Chews</div>
           <div class="store">Best Vet Care</div>
           <div class="price">$25.63</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/ultrum-line-up-spot-on-for-medium-dogs-22-44-lbs-green-6-pac-m4250177-ultrum-line-up-spot-on-1895">
@@ -285,6 +325,7 @@
           <div class="name">Ultrum Line-Up Spot On For Medium Dogs 22-44 Lbs (Green) 6 Pack</div>
           <div class="store">Budget Pet Care</div>
           <div class="price">$26.89</div>
+          <div class="cmp good">Cheapest of the 2 shops we have carrying it</div>
         </div>
       </a>
       <a class="card" href="/deal/nuheart-generic-heartgard-medium-dogs-26-50lbs-green-6-table-m4247934-nuheart-707">
@@ -294,6 +335,7 @@
           <div class="name">Nuheart (Generic Heartgard) Medium Dogs 26-50lbs (Green) 6 Tablet</div>
           <div class="store">Best Vet Care</div>
           <div class="price">$29.59</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/simparica-chewables-for-dogs-5-6-11-lbs-purple-3-doses-g87219120200">
@@ -303,6 +345,7 @@
           <div class="name">Simparica Chewables For Dogs 5.6-11 Lbs (Purple) 3 Doses</div>
           <div class="store">Budget Pet Care</div>
           <div class="price">$35.89</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/glucon-m-120-120-tablets-m4247933-glucon-m-120-2480">
@@ -312,6 +355,7 @@
           <div class="name">Glucon-M (120) 120 Tablets</div>
           <div class="store">Canada Pet Care</div>
           <div class="price">$38.73</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/advantage-cats-over-9lbs-purple-4-doses-m4250177-advantage-26">
@@ -321,6 +365,7 @@
           <div class="name">Advantage Cats Over 9lbs (Purple) 4 Doses</div>
           <div class="store">Budget Pet Care</div>
           <div class="price">$38.89</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/simparica-chewables-for-dogs-11-1-22-lbs-caramel-3-doses-g87219120101">
@@ -330,6 +375,7 @@
           <div class="name">Simparica Chewables For Dogs 11.1-22 Lbs (Caramel) 3 Doses</div>
           <div class="store">Budget Pet Care</div>
           <div class="price">$38.89</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/frontline-plus-large-dogs-45-88-lbs-purple-3-doses-g643996060452">
@@ -339,6 +385,7 @@
           <div class="name">Frontline Plus Large Dogs 45-88 Lbs (Purple) 3 Doses</div>
           <div class="store">Best Vet Care</div>
           <div class="price">$41.47</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/heartgard-plus-chewables-for-medium-dogs-26-50lbs-green-6-do-m4247934-heartgard-plus-110">
@@ -348,6 +395,7 @@
           <div class="name">Heartgard Plus Chewables For Medium Dogs 26-50lbs (Green) 6 Doses</div>
           <div class="store">Best Vet Care</div>
           <div class="price">$41.47</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/ultrum-line-up-spot-on-for-xlarge-dogs-above-88-lbs-orange-6-m4250177-ultrum-line-up-spot-on-1899">
@@ -357,6 +405,7 @@
           <div class="name">Ultrum Line-Up Spot On For Xlarge Dogs Above 88 Lbs (Orange) 6 Pack</div>
           <div class="store">Budget Pet Care</div>
           <div class="price">$41.89</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/advantage-large-dogs-21-55lbs-red-4-doses-g780231638974">
@@ -366,6 +415,7 @@
           <div class="name">Advantage Large Dogs 21-55lbs (Red) 4 Doses</div>
           <div class="store">Best Vet Care</div>
           <div class="price">$42.46</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/antezole-liquid-suspension-for-dogs-cats-100-ml-m4250177-antezole-liquid-suspension-1324">
@@ -375,6 +425,7 @@
           <div class="name">Antezole Liquid Suspension For Dogs &amp; Cats 100 Ml</div>
           <div class="store">Budget Pet Care</div>
           <div class="price">$43.89</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/k9-advantix-large-dogs-21-55-lbs-red-4-doses-g891962001514">
@@ -384,6 +435,7 @@
           <div class="name">K9 Advantix Large Dogs 21-55 Lbs (Red) 4 Doses</div>
           <div class="store">Budget Pet Care</div>
           <div class="price">$44.89</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/advantage-extra-large-dogs-over-55-lbs-blue-4-doses-g891962001330">
@@ -393,6 +445,7 @@
           <div class="name">Advantage Extra Large Dogs Over 55 Lbs (Blue) 4 Doses</div>
           <div class="store">Budget Pet Care</div>
           <div class="price">$45.89</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/droncit-spot-on-for-cats-8-pack-m4250177-droncit-spot-on-1151">
@@ -402,6 +455,7 @@
           <div class="name">Droncit Spot On For Cats 8 Pack</div>
           <div class="store">Budget Pet Care</div>
           <div class="price">$45.89</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/advantage-multi-advocate-medium-dogs-9-1-20-lbs-aqua-3-doses-m4250177-advantage-multi-advocate-805">
@@ -411,6 +465,7 @@
           <div class="name">Advantage Multi (Advocate) Medium Dogs 9.1-20 Lbs (Aqua) 3 Doses</div>
           <div class="store">Budget Pet Care</div>
           <div class="price">$48.89</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/profender-medium-cats-0-70-ml-5-5-11-lbs-3-doses-1-free-m4250177-profender-1463">
@@ -420,6 +475,7 @@
           <div class="name">Profender Medium Cats (0.70 Ml) 5.5-11 Lbs 3 Doses + 1 Free</div>
           <div class="store">Budget Pet Care</div>
           <div class="price">$48.89</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/advantage-multi-advocate-cats-over-10lbs-purple-3-doses-m4247933-advantage-multi-advocate-58">
@@ -429,6 +485,7 @@
           <div class="name">Advantage Multi (Advocate) Cats Over 10lbs (Purple) 3 Doses</div>
           <div class="store">Canada Pet Care</div>
           <div class="price">$49.23</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/bravecto-spot-on-for-large-cats-13-8-lbs-27-5-lbs-purple-1-p-g400527655712">
@@ -438,6 +495,7 @@
           <div class="name">Bravecto Spot On For Large Cats 13.8 Lbs - 27.5 Lbs (Purple) 1 Pack</div>
           <div class="store">Canada Pet Care</div>
           <div class="price">$52.38</div>
+          <div class="cmp">$2.49 less at Budget Pet Care</div>
         </div>
       </a>
   </div>

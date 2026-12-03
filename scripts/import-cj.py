@@ -798,6 +798,16 @@ def main():
                     # guess from titles. Kept now, raw and unparsed, because
                     # product_types.py gates every type guess against it.
                     "gpc": gcat or None,
+                    # The barcode and the manufacturer's part number. Both were
+                    # read on every import to build the stable id and then
+                    # dropped -- the same mistake as the category above. A GTIN
+                    # is the only thing that proves two listings in two
+                    # different shops are the SAME product, which is what
+                    # "who sells this cheapest" needs. Without it stored, no
+                    # amount of matching code can work.
+                    "gtin": (re.sub(r"[^0-9]", "", x.get("gtin") or "")
+                             or None),
+                    "mpn": ((x.get("mpn") or "").strip() or None),
                     "source": "cj",
                 })
                 kept += 1

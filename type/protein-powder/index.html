@@ -71,6 +71,8 @@
         -webkit-box-orient:vertical;overflow:hidden;}
   .store{font-size:12.5px;color:var(--muted);margin-bottom:8px;}
   .price{font-size:18px;font-weight:700;color:var(--gold2);}
+  .cmp{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.4;}
+  .cmp.good{color:var(--gold2);font-weight:600;}
   .others,.readmore{margin:18px 0 0;font-size:14px;padding:16px 20px;
           background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
           backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
@@ -79,6 +81,26 @@
   .readmore p,.readmore li{font-size:14px;color:var(--muted);}
   .readmore h2{font-size:17px;margin:22px 0 7px;color:var(--gold2);}
   .readmore strong{color:var(--text);}
+  .tsearch{margin:26px 0 30px;padding:20px 22px;border-radius:18px;
+           background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
+           backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+           border:1px solid rgba(201,154,78,.20);}
+  .tsearch label{display:block;font-size:12.5px;font-weight:700;
+                 color:var(--gold2);margin-bottom:8px;}
+  .tsearch input{width:100%;box-sizing:border-box;background:#16130f;
+                 border:1px solid #6b542f;color:var(--ivory);padding:13px 15px;
+                 border-radius:10px;font-size:16px;font-family:inherit;}
+  .tsearch input:focus{outline:none;border-color:var(--gold);}
+  #tqout{margin-top:12px;}
+  #tqout a{display:block;padding:9px 12px;border-radius:10px;
+           border:1px solid rgba(213,160,71,.22);background:var(--card);
+           text-decoration:none;color:var(--ivory);font-size:14.5px;
+           font-weight:600;margin-bottom:7px;}
+  #tqout a:hover{border-color:rgba(213,160,71,.5);}
+  #tqout a span{display:block;font-size:12px;color:var(--muted);
+                font-weight:400;margin-top:2px;}
+  #tqout .none{font-size:14px;color:var(--muted);padding:4px 2px;}
+  .tsearch .note{font-size:12.5px;color:var(--muted);margin:10px 0 0;}
   .tlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(206px,1fr));
          gap:11px;margin:22px 0 10px;list-style:none;padding:0;}
   .tlist a{display:block;background:var(--card);
@@ -123,6 +145,7 @@
           <div class="name">Levels Nutrition Whey Protein Powder, Vanilla Bean, 24g Protein, 12 Count</div>
           <div class="store"></div>
           <div class="price">$18</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/myprotein-impact-whey-protein-vanilla-1-71-lbs-impact-creati-336861149830">
@@ -132,6 +155,7 @@
           <div class="name">Myprotein Impact Whey Protein Vanilla 1.71 Lbs + Impact Creatine 50 Servings</div>
           <div class="store"></div>
           <div class="price">$24.50</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/jocko-fuel-whey-protein-powder-chocolate-22g-protein-21-serv-117497425837">
@@ -141,6 +165,7 @@
           <div class="name">🆕Jocko Fuel Whey Protein Powder, Chocolate, 22g Protein, 21 Servings 5/27&amp;Up</div>
           <div class="store"></div>
           <div class="price">$27.89</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/mhp-super-premium-whey-protein-hydrolysate-isolate-concentra-226241933131">
@@ -150,6 +175,7 @@
           <div class="name">MHP Super Premium Whey Protein Hydrolysate Isolate Concentrate Whey Pick Flavor</div>
           <div class="store"></div>
           <div class="price">$31.49</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/100-whey-protein-plus-vanilla-cream-1-80-lbs-816-g-134843116034">
@@ -159,6 +185,7 @@
           <div class="name">100% Whey Protein Plus, Vanilla Cream, 1.80 lbs (816 g)</div>
           <div class="store"></div>
           <div class="price">$34.63</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/triple-chocolate-whey-protein-powder-2-19-lb-extreme-gainer-307306024775">
@@ -168,6 +195,7 @@
           <div class="name">Triple Chocolate Whey Protein Powder - 2.19 lb Extreme Gainer for Muscle Growth</div>
           <div class="store"></div>
           <div class="price">$38.94</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/100-pure-grass-fed-whey-protein-powder-unflavored-non-gmo-14-356736875594">
@@ -177,6 +205,7 @@
           <div class="name">100 Pure Grass Fed Whey Protein Powder Unflavored Non GMO 14 Servings</div>
           <div class="store"></div>
           <div class="price">$39.79</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/naked-whey-grass-fed-whey-protein-powder-2lb-vanilla-fast-fr-227569339083">
@@ -186,6 +215,7 @@
           <div class="name">NAKED WHEY Grass Fed Whey Protein Powder - 2LB Vanilla FAST FREE SHIP 7/28</div>
           <div class="store"></div>
           <div class="price">$44.99</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/naked-whey-protein-powder-vanilla-flavor-all-natural-grass-f-366759039081">
@@ -195,6 +225,7 @@
           <div class="name">NAKED WHEY Protein Powder Vanilla flavor - All Natural Grass Fed 5 Pounds</div>
           <div class="store"></div>
           <div class="price">$69.95</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/universal-nutrition-animal-whey-isolate-loaded-protein-powde-383374344774">
@@ -204,6 +235,7 @@
           <div class="name">Universal Nutrition Animal Whey Isolate Loaded Protein Powder - 54 Servings</div>
           <div class="store"></div>
           <div class="price">$72.95</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/nutrabio-100-whey-protein-isolate-protein-powder-25-g-protei-227632241250">
@@ -213,6 +245,7 @@
           <div class="name">NutraBio 100% Whey Protein Isolate Protein Powder 25 g Protein - Smores - 05/28</div>
           <div class="store"></div>
           <div class="price">$79.99</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/naked-whey-5-lb-unflavored-grass-fed-whey-protein-powder-25g-307254332983">
@@ -222,6 +255,7 @@
           <div class="name">Naked Whey 5 LB Unflavored Grass Fed Whey Protein Powder 25g Protein</div>
           <div class="store"></div>
           <div class="price">$82.75</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/isopure-zero-carb-whey-protein-isolate-powder-creamy-vanilla-137840716431">
@@ -231,6 +265,7 @@
           <div class="name">Isopure Zero Carb Whey Protein Isolate Powder Creamy Vanilla 4.5 lb EXP 07/27</div>
           <div class="store"></div>
           <div class="price">$94.05</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/nutricost-whey-protein-isolate-unflavored-5lbs-protein-powde-112556990922">
@@ -240,6 +275,7 @@
           <div class="name">Nutricost Whey Protein Isolate (Unflavored) 5LBS - Protein Powder</div>
           <div class="store"></div>
           <div class="price">$124.98</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/2x-naked-nutrition-unflavored-whey-protein-powder-5lb-grass-227569274680">
@@ -249,6 +285,7 @@
           <div class="name">2x Naked Nutrition UNFLAVORED WHEY PROTEIN POWDER - 5LB - GRASS FED 7/2028</div>
           <div class="store"></div>
           <div class="price">$157.49</div>
+          
         </div>
       </a>
   </div>

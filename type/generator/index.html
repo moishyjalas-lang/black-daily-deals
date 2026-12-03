@@ -71,6 +71,8 @@
         -webkit-box-orient:vertical;overflow:hidden;}
   .store{font-size:12.5px;color:var(--muted);margin-bottom:8px;}
   .price{font-size:18px;font-weight:700;color:var(--gold2);}
+  .cmp{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.4;}
+  .cmp.good{color:var(--gold2);font-weight:600;}
   .others,.readmore{margin:18px 0 0;font-size:14px;padding:16px 20px;
           background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
           backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
@@ -79,6 +81,26 @@
   .readmore p,.readmore li{font-size:14px;color:var(--muted);}
   .readmore h2{font-size:17px;margin:22px 0 7px;color:var(--gold2);}
   .readmore strong{color:var(--text);}
+  .tsearch{margin:26px 0 30px;padding:20px 22px;border-radius:18px;
+           background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
+           backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+           border:1px solid rgba(201,154,78,.20);}
+  .tsearch label{display:block;font-size:12.5px;font-weight:700;
+                 color:var(--gold2);margin-bottom:8px;}
+  .tsearch input{width:100%;box-sizing:border-box;background:#16130f;
+                 border:1px solid #6b542f;color:var(--ivory);padding:13px 15px;
+                 border-radius:10px;font-size:16px;font-family:inherit;}
+  .tsearch input:focus{outline:none;border-color:var(--gold);}
+  #tqout{margin-top:12px;}
+  #tqout a{display:block;padding:9px 12px;border-radius:10px;
+           border:1px solid rgba(213,160,71,.22);background:var(--card);
+           text-decoration:none;color:var(--ivory);font-size:14.5px;
+           font-weight:600;margin-bottom:7px;}
+  #tqout a:hover{border-color:rgba(213,160,71,.5);}
+  #tqout a span{display:block;font-size:12px;color:var(--muted);
+                font-weight:400;margin-top:2px;}
+  #tqout .none{font-size:14px;color:var(--muted);padding:4px 2px;}
+  .tsearch .note{font-size:12.5px;color:var(--muted);margin:10px 0 0;}
   .tlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(206px,1fr));
          gap:11px;margin:22px 0 10px;list-style:none;padding:0;}
   .tlist a{display:block;background:var(--card);
@@ -123,6 +145,7 @@
           <div class="name">Home Backup Kit (120V/240V, 30 Amp Cable, 10-Circuit Transfer Switch + Cable, For S5000) Home Backup Kit</div>
           <div class="store">Anker SOLIX</div>
           <div class="price">$499.99</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/10-circuit-manual-transfer-switch-120v-240v-10-circuit-trans-r5355218287541327539745527">
@@ -132,6 +155,7 @@
           <div class="name">10-Circuit Manual Transfer Switch (120V/240V, 10-Circuit Transfer Switch + 30 Amp Cable, For S5000 &amp; 2× F3000 + Double Power Hub)</div>
           <div class="store">Anker SOLIX</div>
           <div class="price">$789.99</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/10-circuit-manual-transfer-switch-120v-240v-50-amp-for-f3800-r53552670565364992086700">
@@ -141,6 +165,7 @@
           <div class="name">10-Circuit Manual Transfer Switch(120V/240V, 50 Amp, For F3800, 2× F3800 Plus)</div>
           <div class="store">Anker SOLIX</div>
           <div class="price">$859.99</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/anker-solix-smart-generator-5500-for-s5000-smart-generator-5-r5355211775029424948918121">
@@ -150,6 +175,7 @@
           <div class="name">Anker SOLIX Smart Generator 5500 (For S5000) Smart Generator 5500</div>
           <div class="store">Anker SOLIX</div>
           <div class="price">$1,600</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/anker-solix-smart-generator-5500-tri-fuel-smart-generator-55-r535521862280030893782808">
@@ -159,6 +185,7 @@
           <div class="name">Anker SOLIX Smart Generator 5500 (Tri-Fuel) Smart Generator 5500</div>
           <div class="store">Anker SOLIX</div>
           <div class="price">$1,999</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/anker-solix-smart-generator-5500-smart-generator-5500-r5355211399485666448426818">
@@ -168,6 +195,7 @@
           <div class="name">Anker SOLIX Smart Generator 5500 Smart Generator 5500</div>
           <div class="store">Anker SOLIX</div>
           <div class="price">$1,999</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/anker-solix-s5000-transfer-switch-r535522829408363102792469">
@@ -177,6 +205,7 @@
           <div class="name">Anker SOLIX S5000 + Transfer Switch</div>
           <div class="store">Anker SOLIX</div>
           <div class="price">$4,199.99</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/e10-power-module-battery-transfer-switch-r535521711114378084083890">
@@ -186,6 +215,7 @@
           <div class="name">E10 (Power Module + Battery) + Transfer Switch</div>
           <div class="store">Anker SOLIX</div>
           <div class="price">$5,049</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/e10-smart-generator-5500-tri-fuel-r5355215363294217028287895">
@@ -195,6 +225,7 @@
           <div class="name">E10 + Smart Generator 5500 (Tri-Fuel)</div>
           <div class="store">Anker SOLIX</div>
           <div class="price">$5,998</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/anker-solix-e10-smart-inlet-box-smart-generator-5500-tri-fue-r535522427815023524453836">
@@ -204,6 +235,7 @@
           <div class="name">Anker SOLIX E10 + Smart Inlet Box + Smart Generator 5500 (Tri-Fuel)</div>
           <div class="store">Anker SOLIX</div>
           <div class="price">$6,298</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/anker-solix-s5000-expansion-battery-transfer-switch-r5355212336862855618038080">
@@ -213,6 +245,7 @@
           <div class="name">Anker SOLIX S5000 + Expansion Battery + Transfer Switch</div>
           <div class="store">Anker SOLIX</div>
           <div class="price">$6,699.99</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/e10-power-dock-smart-generator-5500-tri-fuel-r5355212602656384732357540">
@@ -222,6 +255,7 @@
           <div class="name">E10 + Power Dock + Smart Generator 5500 (Tri-Fuel)</div>
           <div class="store">Anker SOLIX</div>
           <div class="price">$7,798</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/e10-power-module-2-battery-smart-generator-5500-r535526223412985018724348">
@@ -231,6 +265,7 @@
           <div class="name">E10 (Power Module + 2× Battery) + Smart Generator 5500</div>
           <div class="store">Anker SOLIX</div>
           <div class="price">$7,998</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/e10-power-module-2-battery-power-dock-smart-generator-5500-r5355214099535013890371766">
@@ -240,6 +275,7 @@
           <div class="name">E10 (Power Module + 2× Battery) + Power Dock + Smart Generator 5500</div>
           <div class="store">Anker SOLIX</div>
           <div class="price">$9,798</div>
+          
         </div>
       </a>
   </div>

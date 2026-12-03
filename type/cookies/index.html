@@ -71,6 +71,8 @@
         -webkit-box-orient:vertical;overflow:hidden;}
   .store{font-size:12.5px;color:var(--muted);margin-bottom:8px;}
   .price{font-size:18px;font-weight:700;color:var(--gold2);}
+  .cmp{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.4;}
+  .cmp.good{color:var(--gold2);font-weight:600;}
   .others,.readmore{margin:18px 0 0;font-size:14px;padding:16px 20px;
           background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
           backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
@@ -79,6 +81,26 @@
   .readmore p,.readmore li{font-size:14px;color:var(--muted);}
   .readmore h2{font-size:17px;margin:22px 0 7px;color:var(--gold2);}
   .readmore strong{color:var(--text);}
+  .tsearch{margin:26px 0 30px;padding:20px 22px;border-radius:18px;
+           background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
+           backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+           border:1px solid rgba(201,154,78,.20);}
+  .tsearch label{display:block;font-size:12.5px;font-weight:700;
+                 color:var(--gold2);margin-bottom:8px;}
+  .tsearch input{width:100%;box-sizing:border-box;background:#16130f;
+                 border:1px solid #6b542f;color:var(--ivory);padding:13px 15px;
+                 border-radius:10px;font-size:16px;font-family:inherit;}
+  .tsearch input:focus{outline:none;border-color:var(--gold);}
+  #tqout{margin-top:12px;}
+  #tqout a{display:block;padding:9px 12px;border-radius:10px;
+           border:1px solid rgba(213,160,71,.22);background:var(--card);
+           text-decoration:none;color:var(--ivory);font-size:14.5px;
+           font-weight:600;margin-bottom:7px;}
+  #tqout a:hover{border-color:rgba(213,160,71,.5);}
+  #tqout a span{display:block;font-size:12px;color:var(--muted);
+                font-weight:400;margin-top:2px;}
+  #tqout .none{font-size:14px;color:var(--muted);padding:4px 2px;}
+  .tsearch .note{font-size:12.5px;color:var(--muted);margin:10px 0 0;}
   .tlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(206px,1fr));
          gap:11px;margin:22px 0 10px;list-style:none;padding:0;}
   .tlist a{display:block;background:var(--card);
@@ -123,6 +145,7 @@
           <div class="name">Kedem Tea Biscuits Classic Cookies Lightly Flavored Perfect for Coffee or Tea</div>
           <div class="store"></div>
           <div class="price">$13.67</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/florida-lemon-inspired-cookies-6-ounce-premium-snack-for-cof-306126889329">
@@ -132,6 +155,7 @@
           <div class="name">Florida Lemon Inspired Cookies 6 Ounce Premium Snack for Coffee Tea or Desserts</div>
           <div class="store"></div>
           <div class="price">$14.59</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/classic-almond-italian-biscotti-cookies-gourmet-coffee-tea-d-326940275433">
@@ -141,6 +165,7 @@
           <div class="name">Classic Almond Italian Biscotti Cookies, Gourmet Coffee &amp; Tea Dipping Snack, ...</div>
           <div class="store"></div>
           <div class="price">$21.53</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/gullon-tea-coffee-cookies-8-rolls-total-pack-of-2-boxes-cris-406621364182">
@@ -150,6 +175,7 @@
           <div class="name">Gullon Tea &amp; Coffee Cookies 8 Rolls Total Pack of 2 Boxes Crispy Biscuits</div>
           <div class="store"></div>
           <div class="price">$32.90</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/peek-freans-family-digestive-biscuits-300g-crunchy-tea-cooki-147347359283">
@@ -159,6 +185,7 @@
           <div class="name">Peek Freans Family Digestive Biscuits 300g Crunchy Tea Cookies</div>
           <div class="store"></div>
           <div class="price">$35.10</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/gull-n-balconi-assorted-cookies-biscuits-tea-coffee-mixmilk-377546196519">
@@ -168,6 +195,7 @@
           <div class="name">Gullón &amp; Balconi Assorted Cookies &amp; Biscuits: Tea &amp; Coffee, Mixmilk, Coconut</div>
           <div class="store"></div>
           <div class="price">$35.99</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/cooper-street-twice-baked-biscotti-cookies-variety-pack-5-pa-117454741022">
@@ -177,6 +205,7 @@
           <div class="name">Cooper Street Twice Baked Biscotti Cookies Variety Pack 5 Pack 5oz Each Lig...</div>
           <div class="store"></div>
           <div class="price">$46.43</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/ginger-snaps-cookies-original-26-4-oz-perfect-with-coffee-or-227529020108">
@@ -186,6 +215,7 @@
           <div class="name">Ginger Snaps Cookies, Original, 26.4 Oz - Perfect with Coffee or Tea</div>
           <div class="store"></div>
           <div class="price">$48.38</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/delicious-ginger-snap-cookies-flavor-perfect-for-tea-coffee-880109341005">
@@ -195,6 +225,7 @@
           <div class="name">Delicious Ginger Snap Cookies - Flavor, Perfect for Tea &amp; Coffee, 42 Oz</div>
           <div class="store"></div>
           <div class="price">$58.39</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/voortman-turnovers-cookies-strawberry-300g-soft-baked-sweet-158361591959">
@@ -204,6 +235,7 @@
           <div class="name">Voortman Turnovers Cookies Strawberry 300g Soft Baked Sweet Fruit Snacks 8 Pack</div>
           <div class="store"></div>
           <div class="price">$64.97</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/peek-freans-digestive-cookies-biscuits-300g-canadian-importe-158332382252">
@@ -213,6 +245,7 @@
           <div class="name">Peek Freans Digestive Cookies Biscuits 300g Canadian Imported Snacks (8 Packs)</div>
           <div class="store"></div>
           <div class="price">$69.97</div>
+          
         </div>
       </a>
   </div>

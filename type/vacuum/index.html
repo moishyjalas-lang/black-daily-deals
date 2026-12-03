@@ -71,6 +71,8 @@
         -webkit-box-orient:vertical;overflow:hidden;}
   .store{font-size:12.5px;color:var(--muted);margin-bottom:8px;}
   .price{font-size:18px;font-weight:700;color:var(--gold2);}
+  .cmp{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.4;}
+  .cmp.good{color:var(--gold2);font-weight:600;}
   .others,.readmore{margin:18px 0 0;font-size:14px;padding:16px 20px;
           background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
           backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
@@ -79,6 +81,26 @@
   .readmore p,.readmore li{font-size:14px;color:var(--muted);}
   .readmore h2{font-size:17px;margin:22px 0 7px;color:var(--gold2);}
   .readmore strong{color:var(--text);}
+  .tsearch{margin:26px 0 30px;padding:20px 22px;border-radius:18px;
+           background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
+           backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+           border:1px solid rgba(201,154,78,.20);}
+  .tsearch label{display:block;font-size:12.5px;font-weight:700;
+                 color:var(--gold2);margin-bottom:8px;}
+  .tsearch input{width:100%;box-sizing:border-box;background:#16130f;
+                 border:1px solid #6b542f;color:var(--ivory);padding:13px 15px;
+                 border-radius:10px;font-size:16px;font-family:inherit;}
+  .tsearch input:focus{outline:none;border-color:var(--gold);}
+  #tqout{margin-top:12px;}
+  #tqout a{display:block;padding:9px 12px;border-radius:10px;
+           border:1px solid rgba(213,160,71,.22);background:var(--card);
+           text-decoration:none;color:var(--ivory);font-size:14.5px;
+           font-weight:600;margin-bottom:7px;}
+  #tqout a:hover{border-color:rgba(213,160,71,.5);}
+  #tqout a span{display:block;font-size:12px;color:var(--muted);
+                font-weight:400;margin-top:2px;}
+  #tqout .none{font-size:14px;color:var(--muted);padding:4px 2px;}
+  .tsearch .note{font-size:12.5px;color:var(--muted);margin:10px 0 0;}
   .tlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(206px,1fr));
          gap:11px;margin:22px 0 10px;list-style:none;padding:0;}
   .tlist a{display:block;background:var(--card);
@@ -123,6 +145,7 @@
           <div class="name">Dyson PencilVac Fluffy Cordless Stick Vacuum, Lightweight 2.86 lb, 50 Air Watts</div>
           <div class="store"></div>
           <div class="price">$228</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/dyson-ultra-slim-lightweight-maneuverable-pencilvac-fluffy-c-366592765613">
@@ -132,6 +155,7 @@
           <div class="name">Dyson Ultra-Slim Lightweight &amp; Maneuverable PencilVac Fluffy Cordless Vacuum</div>
           <div class="store"></div>
           <div class="price">$234.99</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/dyson-dyson-v8-400473-01-stick-vacuum-cleaner-227619508549">
@@ -141,6 +165,7 @@
           <div class="name">Dyson Dyson V8 400473-01 Stick Vacuum Cleaner</div>
           <div class="store"></div>
           <div class="price">$266</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/dyson-cyclone-v10-cordless-stick-vacuum-cleaner-sv58-a-nicke-407306980766">
@@ -150,6 +175,7 @@
           <div class="name">Dyson Cyclone V10 Cordless Stick Vacuum Cleaner SV58-A Nickel/Copper New Sealed</div>
           <div class="store"></div>
           <div class="price">$297.49</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/dyson-ball-animal-3-upright-vacuum-cleaner-up30-corded-bagle-407310005329">
@@ -159,6 +185,7 @@
           <div class="name">Dyson Ball Animal 3 Upright Vacuum Cleaner UP30 Corded Bagless Pet Hair - New</div>
           <div class="store"></div>
           <div class="price">$299.99</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/dyson-v8-cyclone-cordless-stick-vacuum-30-more-suction-power-117519938206">
@@ -168,6 +195,7 @@
           <div class="name">Dyson V8 Cyclone Cordless Stick Vacuum, 30% More Suction Power, 60-Minute</div>
           <div class="store"></div>
           <div class="price">$312</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/dyson-ball-animal-total-clean-vacuum-cleaner-800450410283">
@@ -177,6 +205,7 @@
           <div class="name">Dyson Ball Animal Total Clean Vacuum Cleaner</div>
           <div class="store"></div>
           <div class="price">$341.99</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/dyson-ball-animal-3-extra-upright-vacuum-bagless-multi-surfa-407335064532">
@@ -186,6 +215,7 @@
           <div class="name">Dyson Ball Animal 3 Extra Upright Vacuum: Bagless Multi-Surface Cleaner Pet Hair</div>
           <div class="store"></div>
           <div class="price">$359.99</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/dyson-cordless-vacuum-cleaner-digital-slim-nickel-nickel-exp-377132693137">
@@ -195,6 +225,7 @@
           <div class="name">Dyson cordless vacuum cleaner digital slim (nickel/nickel) Express</div>
           <div class="store"></div>
           <div class="price">$369.78</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/dyson-cyclone-v10-animal-cordless-vacuum-cleaner-with-7-atta-800803188504">
@@ -204,6 +235,7 @@
           <div class="name">Dyson Cyclone V10 Animal + Cordless Vacuum Cleaner with 7 Attachments - NEW!</div>
           <div class="store"></div>
           <div class="price">$373.15</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/new-dyson-v8-absolute-cordless-vacuum-silver-hepa-40-min-run-237127665013">
@@ -213,6 +245,7 @@
           <div class="name">NEW Dyson V8 Absolute Cordless Vacuum Silver HEPA 40 Min Runtime SEALED</div>
           <div class="store"></div>
           <div class="price">$404.99</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/dyson-v15s-detect-submarine-wet-and-dry-vacuum-820311087893">
@@ -222,6 +255,7 @@
           <div class="name">Dyson V15s Detect Submarine Wet and Dry Vacuum</div>
           <div class="store"></div>
           <div class="price">$562.46</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/dyson-gen5detect-cordless-vacuum-cleaner-hepa-purple-447930-880157611831">
@@ -231,6 +265,7 @@
           <div class="name">Dyson Gen5detect Cordless Vacuum Cleaner HEPA Purple 447930-01 SV23</div>
           <div class="store"></div>
           <div class="price">$589.50</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/dyson-v16-piston-animal-cordless-vacuum-new-sealed-800803701879">
@@ -240,6 +275,7 @@
           <div class="name">Dyson V16 Piston Animal Cordless Vacuum - New, sealed!</div>
           <div class="store"></div>
           <div class="price">$702.99</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/dyson-piston-animal-cordless-stick-vacuum-9-8-clean-path-pic-168811793795">
@@ -249,6 +285,7 @@
           <div class="name">Dyson Piston Animal Cordless Stick Vacuum 9.8&quot; Clean Path Pickup 1</div>
           <div class="store"></div>
           <div class="price">$705.59</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/dyson-v15s-detect-submarine-absolute-stick-vacuum-yellow-nic-800740169633">
@@ -258,6 +295,7 @@
           <div class="name">Dyson V15s Detect Submarine ABSOLUTE Stick Vacuum - Yellow/Nickel - NEW!</div>
           <div class="store"></div>
           <div class="price">$711.55</div>
+          
         </div>
       </a>
       <a class="card" href="/deal/eufy-robot-vacuum-omni-s2-r535525392394564007205900">
@@ -267,6 +305,7 @@
           <div class="name">eufy Robot Vacuum Omni S2</div>
           <div class="store">Anker SOLIX</div>
           <div class="price">$1,599.99</div>
+          
         </div>
       </a>
   </div>
