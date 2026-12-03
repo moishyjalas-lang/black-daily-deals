@@ -1,0 +1,261 @@
+#!/usr/bin/env python3
+"""
+The gift-planner section on the homepage, built from real stock.
+
+Written INTO index.html at build time, the same way scripts/build-daily-bests.py
+writes the Daily Bests strip, and for the same two reasons:
+
+  * Googlebot downloads index.html and does not run our JavaScript, so a block
+    assembled in the browser is an empty grid as far as Search is concerned.
+  * a photograph has to be a REAL merchant photograph of something we actually
+    sell today. The first version of this section was hand-written with three
+    text-only cards and no pictures, which is both dull and against the rule
+    that nothing on this site stands in for a real image.
+
+Every tile here is a department we genuinely stock, with a real product
+photograph from that department and the real number of deals in it. If a
+department is thin it does not get a tile, so the section cannot advertise a
+shelf we cannot fill.
+
+Amazon products are excluded. Amazon images may only be used through the
+Product Advertising API, which we do not have, so none of their photographs
+appear anywhere we build.
+
+  python3 scripts/build-gift-plans-section.py     # after build-catalog.py
+"""
+from __future__ import annotations
+
+import collections
+import html
+import json
+import pathlib
+import re
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+CATALOG = ROOT / "data" / "catalog.json"
+PAGE = ROOT / "index.html"
+
+BEGIN = "<!-- BEGIN Gift plans - scripts/build-gift-plans-section.py -->"
+END = "<!-- END Gift plans -->"
+
+# Where the section is placed when the markers are not there yet: immediately
+# before the Daily Bests strip, which puts it under the hero and the statement
+# line without touching either.
+ANCHOR = "<!-- BEGIN EBF Daily Bests - scripts/build-daily-bests.py -->"
+
+# Plain English for a department slug, and the gift it suggests. The wording is
+# ours; the photograph and the count underneath it come from the catalogue.
+DEPARTMENTS = {
+    "beauty": ("Beauty and fragrance", "Perfume, skincare, the good stuff"),
+    "pets": ("For the pet", "Beds, toys, food and treats"),
+    "health": ("Health and vitamins", "Supplements and everyday care"),
+    "garden": ("Garden and plants", "Living plants, flowers, tools"),
+    "electronics": ("Electronics", "Headphones, cameras, gadgets"),
+    "computers": ("Computers and office", "Laptops, screens, desk kit"),
+    "collectibles-art": ("Collectibles and art", "Models, prints, figures"),
+    "home": ("For the home", "Kitchen, bedroom, bathroom"),
+    "auto": ("Car and garage", "Dash cams, chargers, tools"),
+    "toys": ("Toys and games", "For the little ones"),
+    "videogames": ("Video games", "Consoles, games, controllers"),
+    "books": ("Books", "Something to read"),
+    "food": ("Food and treats", "Hampers, chocolate, coffee"),
+    "music": ("Music", "Instruments and records"),
+    "tools": ("Tools", "For the person who fixes things"),
+    "sports": ("Sport and outdoors", "Kit for getting out"),
+    "baby": ("For the baby", "Everything a new arrival needs"),
+}
+
+# A department needs this many sellable products before it gets a tile. Below
+# it the tile leads somewhere nearly empty, which looks broken to a shopper and
+# reads as a soft 404 to Google.
+MIN_STOCK = 20
+MAX_TILES = 12
+
+# A photograph has to be a real hosted image. A data: URI or a relative path is
+# not a merchant photo.
+GOOD_IMG = re.compile(r"^https://", re.I)
+
+# Amazon's own image CDNs. Excluding the Amazon STORE is not enough: a feed
+# from another merchant can carry a photograph hosted on Amazon's servers, and
+# hotlinking one of those is the same breach whoever is selling the product.
+# Exactly one product in the catalogue does this today -- a Corel title whose
+# image sits on images-na.ssl-images-amazon.com -- and the first run of this
+# script picked it as the hero for Computers.
+AMAZON_IMG_HOSTS = (
+    "ssl-images-amazon.com", "images-amazon.com", "media-amazon.com",
+    "m.media-amazon.com", "images-na.ssl-images-amazon.com",
+)
+
+
+def amazon_hosted(url: str) -> bool:
+    try:
+        host = url.split("/")[2].lower()
+    except IndexError:
+        return False
+    return any(host == h or host.endswith("." + h) for h in AMAZON_IMG_HOSTS)
+
+
+def esc(v: object) -> str:
+    return html.escape(str(v or ""), quote=True)
+
+
+def sellable(rows: list[dict]) -> list[dict]:
+    out = []
+    for r in rows:
+        if not isinstance(r, dict):
+            continue
+        store = (r.get("store") or "").lower()
+        if "amazon" in store:
+            continue  # their images need the API we do not have
+        img = r.get("image") or ""
+        try:
+            price = float(r.get("price") or 0)
+        except (TypeError, ValueError):
+            continue
+        if price <= 0 or not r.get("affiliate_url") or not GOOD_IMG.match(img):
+            continue
+        if amazon_hosted(img):
+            continue
+        if not r.get("title"):
+            continue
+        out.append(r)
+    return out
+
+
+def pick_photo(items: list[dict]) -> dict | None:
+    """One product to stand for the department.
+
+    Preferred: a settled product type and a genuine merchant was-price, which
+    in practice is the listing whose photography is a proper studio shot
+    rather than a phone picture on a white wall. Falls back to the dearest
+    item, for the same reason.
+    """
+    settled = [i for i in items if i.get("ptype_status") == "ok"]
+    pool = settled or items
+    withwas = [i for i in pool if i.get("original_price")]
+    pool = withwas or pool
+    return max(pool, key=lambda i: float(i.get("price") or 0), default=None)
+
+
+def build() -> str:
+    rows = json.loads(CATALOG.read_text(encoding="utf-8"))
+    items = sellable(rows)
+    by_dept: dict[str, list[dict]] = collections.defaultdict(list)
+    for i in items:
+        if i.get("category"):
+            by_dept[i["category"]].append(i)
+
+    tiles = []
+    for slug, group in sorted(by_dept.items(), key=lambda kv: -len(kv[1])):
+        if slug not in DEPARTMENTS or len(group) < MIN_STOCK:
+            continue
+        label, blurb = DEPARTMENTS[slug]
+        hero = pick_photo(group)
+        if not hero:
+            continue
+        tiles.append(
+            f'      <a class="gp-tile" href="/plans/">\n'
+            f'        <span class="gp-shot"><img src="{esc(hero["image"])}" '
+            f'alt="{esc(label)} — for example {esc(hero["title"])[:90]}" '
+            f'loading="lazy" decoding="async" width="300" height="300"\n'
+            f'          onerror="this.closest(\'.gp-tile\').style.display=\'none\'"></span>\n'
+            f'        <span class="gp-txt"><strong>{esc(label)}</strong>'
+            f'<em>{esc(blurb)}</em>'
+            f'<b>{len(group):,} deals</b></span>\n'
+            f'      </a>'
+        )
+        if len(tiles) >= MAX_TILES:
+            break
+
+    if not tiles:
+        return ""
+
+    total = sum(len(g) for s, g in by_dept.items()
+                if s in DEPARTMENTS and len(g) >= MIN_STOCK)
+
+    return f"""{BEGIN}
+<!-- Built from data/catalog.json. Every photograph is a real merchant image of
+     a product we sell today, every count is the real number of sellable deals
+     in that department, and no Amazon image appears. Rebuild this whenever the
+     catalogue is rebuilt; do not hand-edit it. -->
+<section class="section gp-section" id="gift-plans" aria-labelledby="gp-h">
+  <div class="gp-wrap">
+    <p class="gp-kicker">New &middot; free</p>
+    <h2 id="gp-h">One gift list the whole family can share</h2>
+    <p class="gp-lede">
+      Pick the occasion, or name your own. Every section fills itself from the
+      {total:,} deals we track right now, at the price the shop is charging.
+      Share one private link and your family claim what they are buying &mdash;
+      so nobody buys the same thing twice, and you still get the surprise.
+    </p>
+    <div class="gp-grid">
+{chr(10).join(tiles)}
+    </div>
+    <div class="gp-cta">
+      <a class="gp-go" href="/plans/">Start a gift plan</a>
+      <span class="gp-note">Free. Nothing is bought through us &mdash; you buy
+        at the shop, in your own time.</span>
+    </div>
+  </div>
+</section>
+<style>
+.gp-section{{padding:54px 0 58px}}
+.gp-wrap{{max-width:1180px;margin:0 auto;padding:0 22px}}
+.gp-kicker{{margin:0 0 8px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--gold2,#e6b65a);font-weight:700}}
+.gp-section h2{{margin:0 0 12px;font-size:clamp(25px,3.6vw,37px);line-height:1.14;
+  color:var(--text,#fff7e9)}}
+.gp-lede{{margin:0 0 26px;max-width:66ch;font-size:16px;line-height:1.6;
+  color:var(--muted,#c9bda8)}}
+.gp-grid{{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}}
+.gp-tile{{display:flex;flex-direction:column;border:1px solid #6b542f;border-radius:13px;
+  overflow:hidden;background:#16130f;text-decoration:none;transition:border-color .16s,transform .16s}}
+.gp-tile:hover,.gp-tile:focus-visible{{border-color:var(--gold2,#e6b65a);transform:translateY(-2px)}}
+.gp-shot{{display:block;aspect-ratio:1/1;background:#211c14;overflow:hidden}}
+.gp-shot img{{width:100%;height:100%;object-fit:cover;display:block}}
+.gp-txt{{display:flex;flex-direction:column;gap:3px;padding:11px 13px 13px}}
+.gp-txt strong{{color:var(--text,#fff7e9);font-size:14.5px;line-height:1.25}}
+.gp-txt em{{font-style:normal;color:var(--muted,#c9bda8);font-size:12.5px;line-height:1.35}}
+.gp-txt b{{color:var(--gold2,#e6b65a);font-size:12px;font-weight:700;margin-top:2px}}
+.gp-cta{{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:26px}}
+.gp-go{{display:inline-block;background:var(--gold2,#e6b65a);color:#1a1509;font-weight:700;
+  padding:13px 26px;border-radius:10px;text-decoration:none;font-size:15px}}
+.gp-go:hover{{filter:brightness(1.07)}}
+.gp-note{{font-size:13px;color:var(--muted,#c9bda8);max-width:44ch}}
+@media (max-width:640px){{
+  .gp-grid{{grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:11px}}
+  .gp-section{{padding:40px 0 44px}}
+}}
+</style>
+{END}"""
+
+
+def main() -> int:
+    if not CATALOG.exists():
+        print("::warning::data/catalog.json is missing - run build-catalog.py")
+        return 0
+    block = build()
+    if not block:
+        print("no department cleared the stock bar - index.html left alone")
+        return 0
+
+    page = PAGE.read_text(encoding="utf-8")
+    if BEGIN in page and END in page:
+        page = re.sub(re.escape(BEGIN) + r".*?" + re.escape(END), lambda _: block,
+                      page, flags=re.S)
+    elif ANCHOR in page:
+        page = page.replace(ANCHOR, block + "\n\n" + ANCHOR, 1)
+    else:
+        print("::warning::could not find the Daily Bests anchor in index.html")
+        return 0
+
+    PAGE.write_text(page, encoding="utf-8")
+    tiles = block.count('class="gp-tile"')
+    print(f"Gift plans section: {tiles} departments with real photos "
+          f"written into index.html")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -826,53 +826,120 @@ footer{
   </div>
 </section>
 
-<!-- Gift plans. Everything claimed here is built and live: the occasions
-     open themselves from our own stock, sections can be renamed and added,
-     a link from any shop goes through the store-policy filter, and a shared
-     plan hides who claimed what from the owner. Nothing here is aspirational,
-     and no figure is quoted that we cannot stand behind. -->
-<section class="section" id="gift-plans" aria-labelledby="gp-h"
-         style="padding:52px 0">
-  <div style="max-width:1140px;margin:0 auto;padding:0 22px">
-    <p class="statement-kicker" style="margin:0 0 8px">New &middot; free</p>
-    <h2 id="gp-h" style="margin:0 0 12px;font-size:clamp(26px,4vw,38px);
-        line-height:1.15;color:var(--text,#fff7e9)">
-      One gift list the whole family can share
-    </h2>
-    <p style="margin:0 0 26px;max-width:62ch;font-size:16px;line-height:1.6;
-       color:var(--muted,#c9bda8)">
-      Pick the occasion, or name your own. Each section fills itself from
-      deals we actually track, with the real price. Share one private link and
-      your family can claim what they are buying &mdash; so nobody buys the
-      same thing twice, and you still get the surprise.
+<!-- BEGIN Gift plans - scripts/build-gift-plans-section.py -->
+<!-- Built from data/catalog.json. Every photograph is a real merchant image of
+     a product we sell today, every count is the real number of sellable deals
+     in that department, and no Amazon image appears. Rebuild this whenever the
+     catalogue is rebuilt; do not hand-edit it. -->
+<section class="section gp-section" id="gift-plans" aria-labelledby="gp-h">
+  <div class="gp-wrap">
+    <p class="gp-kicker">New &middot; free</p>
+    <h2 id="gp-h">One gift list the whole family can share</h2>
+    <p class="gp-lede">
+      Pick the occasion, or name your own. Every section fills itself from the
+      2,242 deals we track right now, at the price the shop is charging.
+      Share one private link and your family claim what they are buying &mdash;
+      so nobody buys the same thing twice, and you still get the surprise.
     </p>
-    <div style="display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(224px,1fr));margin:0 0 28px">
-      <div style="border:1px solid #6b542f;border-radius:12px;padding:16px 18px;background:#16130f">
-        <strong style="display:block;color:var(--gold2,#e6b65a);margin-bottom:5px">Any occasion</strong>
-        <span style="font-size:14px;line-height:1.5;color:var(--muted,#c9bda8)">
-          A new baby, a wedding, or something you name yourself.</span>
-      </div>
-      <div style="border:1px solid #6b542f;border-radius:12px;padding:16px 18px;background:#16130f">
-        <strong style="display:block;color:var(--gold2,#e6b65a);margin-bottom:5px">Real prices</strong>
-        <span style="font-size:14px;line-height:1.5;color:var(--muted,#c9bda8)">
-          Every suggestion is a deal we track, priced as the shop has it.</span>
-      </div>
-      <div style="border:1px solid #6b542f;border-radius:12px;padding:16px 18px;background:#16130f">
-        <strong style="display:block;color:var(--gold2,#e6b65a);margin-bottom:5px">Surprise kept</strong>
-        <span style="font-size:14px;line-height:1.5;color:var(--muted,#c9bda8)">
-          With surprise mode on we never tell you who claimed what.</span>
-      </div>
+    <div class="gp-grid">
+      <a class="gp-tile" href="/plans/">
+        <span class="gp-shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/files/Herod_Parfums_de_Marly.jpg?v=1730207858" alt="Beauty and fragrance — for example Herod Cologne - 4.2 oz." loading="lazy" decoding="async" width="300" height="300"
+          onerror="this.closest('.gp-tile').style.display='none'"></span>
+        <span class="gp-txt"><strong>Beauty and fragrance</strong><em>Perfume, skincare, the good stuff</em><b>554 deals</b></span>
+      </a>
+      <a class="gp-tile" href="/plans/">
+        <span class="gp-shot"><img src="https://www.bestvetcare.com/images_new/NEW_PROD/popantel-for-dogs-40-kgs-88-lbs-1600.jpg" alt="For the pet — for example Popantel Allwormer For Dogs 40 Kg (88 Lbs) 50 Tablets" loading="lazy" decoding="async" width="300" height="300"
+          onerror="this.closest('.gp-tile').style.display='none'"></span>
+        <span class="gp-txt"><strong>For the pet</strong><em>Beds, toys, food and treats</em><b>340 deals</b></span>
+      </a>
+      <a class="gp-tile" href="/plans/">
+        <span class="gp-shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/I0084589larger.jpg?v=1628177564" alt="Health and vitamins — for example Clear Skin Probiotic Cleanser by Eminence for Unisex - 8.4 oz Cleanser - Default Title" loading="lazy" decoding="async" width="300" height="300"
+          onerror="this.closest('.gp-tile').style.display='none'"></span>
+        <span class="gp-txt"><strong>Health and vitamins</strong><em>Supplements and everyday care</em><b>247 deals</b></span>
+      </a>
+      <a class="gp-tile" href="/plans/">
+        <span class="gp-shot"><img src="https://cdn.shopify.com/s/files/1/0156/0137/files/smart-garden-9-pro-holiday-bundle-white.jpg?v=1795606300" alt="Garden and plants — for example Smart Garden 9 PRO Holiday Bundle" loading="lazy" decoding="async" width="300" height="300"
+          onerror="this.closest('.gp-tile').style.display='none'"></span>
+        <span class="gp-txt"><strong>Garden and plants</strong><em>Living plants, flowers, tools</em><b>232 deals</b></span>
+      </a>
+      <a class="gp-tile" href="/plans/">
+        <span class="gp-shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/E10_PCS_2PACK_5.png?v=1778058068" alt="Electronics — for example E10 Ultra Off-Grid Kit + 20× 440W Rigid Solar Panel" loading="lazy" decoding="async" width="300" height="300"
+          onerror="this.closest('.gp-tile').style.display='none'"></span>
+        <span class="gp-txt"><strong>Electronics</strong><em>Headphones, cameras, gadgets</em><b>219 deals</b></span>
+      </a>
+      <a class="gp-tile" href="/plans/">
+        <span class="gp-shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/125df761-e76b-47a0-ac60-98c1033d7845.jpeg?v=639281422925852695" alt="Computers and office — for example Vertiv VR3107SP 48U Steel Server Rack Enclosure" loading="lazy" decoding="async" width="300" height="300"
+          onerror="this.closest('.gp-tile').style.display='none'"></span>
+        <span class="gp-txt"><strong>Computers and office</strong><em>Laptops, screens, desk kit</em><b>189 deals</b></span>
+      </a>
+      <a class="gp-tile" href="/plans/">
+        <span class="gp-shot"><img src="https://cdn11.bigcommerce.com/s-4df9uz5/products/39800/images/241545/HA6723-L__40705.1734726983.1280.1280.jpg?c=2" alt="Collectibles and art — for example Panavia Tornado IDS Fighter-Bomber Aircraft &quot;Norm 83B, 45+95, JaBoG 31 &#x27;Boelcke&" loading="lazy" decoding="async" width="300" height="300"
+          onerror="this.closest('.gp-tile').style.display='none'"></span>
+        <span class="gp-txt"><strong>Collectibles and art</strong><em>Models, prints, figures</em><b>178 deals</b></span>
+      </a>
+      <a class="gp-tile" href="/plans/">
+        <span class="gp-shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/listing_e0f22ca7-723e-41d8-a8c5-bc23e498c85c.png?v=1776924634" alt="For the home — for example eufy Robot Vacuum Omni S2" loading="lazy" decoding="async" width="300" height="300"
+          onerror="this.closest('.gp-tile').style.display='none'"></span>
+        <span class="gp-txt"><strong>For the home</strong><em>Kitchen, bedroom, bathroom</em><b>87 deals</b></span>
+      </a>
+      <a class="gp-tile" href="/plans/">
+        <span class="gp-shot"><img src="https://cdn.shopify.com/s/files/1/0556/5536/6846/files/R88_SD_SHWK.jpg?v=1763488312" alt="Car and garage — for example Rexing R88 4K Front + 4K Rear Dual Sony STARVIS Dash Cam with 5.8GHz WiFi GPS" loading="lazy" decoding="async" width="300" height="300"
+          onerror="this.closest('.gp-tile').style.display='none'"></span>
+        <span class="gp-txt"><strong>Car and garage</strong><em>Dash cams, chargers, tools</em><b>76 deals</b></span>
+      </a>
+      <a class="gp-tile" href="/plans/">
+        <span class="gp-shot"><img src="https://mediacdn.aent-m.com/prod-img/500/98/4237098-3163110.jpg" alt="Toys and games — for example Furyu - SPY X FAMILY - Noodle Stopper - Damian Desmond Figure" loading="lazy" decoding="async" width="300" height="300"
+          onerror="this.closest('.gp-tile').style.display='none'"></span>
+        <span class="gp-txt"><strong>Toys and games</strong><em>For the little ones</em><b>57 deals</b></span>
+      </a>
+      <a class="gp-tile" href="/plans/">
+        <span class="gp-shot"><img src="https://cms.gameflycdn.com/proxy/gf/boxart/640w/5050589.jpg" alt="Video games — for example Elden Ring: Tarnished Edition" loading="lazy" decoding="async" width="300" height="300"
+          onerror="this.closest('.gp-tile').style.display='none'"></span>
+        <span class="gp-txt"><strong>Video games</strong><em>Consoles, games, controllers</em><b>37 deals</b></span>
+      </a>
+      <a class="gp-tile" href="/plans/">
+        <span class="gp-shot"><img src="https://cms.gameflycdn.com/proxy/gf/boxart/640w/5043331.jpg" alt="Books — for example LongLegs" loading="lazy" decoding="async" width="300" height="300"
+          onerror="this.closest('.gp-tile').style.display='none'"></span>
+        <span class="gp-txt"><strong>Books</strong><em>Something to read</em><b>26 deals</b></span>
+      </a>
     </div>
-    <a href="/plans/" class="btn"
-       style="display:inline-block;background:var(--gold2,#e6b65a);color:#1a1509;
-       font-weight:700;padding:13px 26px;border-radius:10px;text-decoration:none;
-       font-size:15px">Start a gift plan</a>
-    <p style="margin:14px 0 0;font-size:13px;color:var(--muted,#c9bda8)">
-      Free, and nothing is bought through us &mdash; you buy at the shop, in
-      your own time.
-    </p>
+    <div class="gp-cta">
+      <a class="gp-go" href="/plans/">Start a gift plan</a>
+      <span class="gp-note">Free. Nothing is bought through us &mdash; you buy
+        at the shop, in your own time.</span>
+    </div>
   </div>
 </section>
+<style>
+.gp-section{padding:54px 0 58px}
+.gp-wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+.gp-kicker{margin:0 0 8px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--gold2,#e6b65a);font-weight:700}
+.gp-section h2{margin:0 0 12px;font-size:clamp(25px,3.6vw,37px);line-height:1.14;
+  color:var(--text,#fff7e9)}
+.gp-lede{margin:0 0 26px;max-width:66ch;font-size:16px;line-height:1.6;
+  color:var(--muted,#c9bda8)}
+.gp-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}
+.gp-tile{display:flex;flex-direction:column;border:1px solid #6b542f;border-radius:13px;
+  overflow:hidden;background:#16130f;text-decoration:none;transition:border-color .16s,transform .16s}
+.gp-tile:hover,.gp-tile:focus-visible{border-color:var(--gold2,#e6b65a);transform:translateY(-2px)}
+.gp-shot{display:block;aspect-ratio:1/1;background:#211c14;overflow:hidden}
+.gp-shot img{width:100%;height:100%;object-fit:cover;display:block}
+.gp-txt{display:flex;flex-direction:column;gap:3px;padding:11px 13px 13px}
+.gp-txt strong{color:var(--text,#fff7e9);font-size:14.5px;line-height:1.25}
+.gp-txt em{font-style:normal;color:var(--muted,#c9bda8);font-size:12.5px;line-height:1.35}
+.gp-txt b{color:var(--gold2,#e6b65a);font-size:12px;font-weight:700;margin-top:2px}
+.gp-cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:26px}
+.gp-go{display:inline-block;background:var(--gold2,#e6b65a);color:#1a1509;font-weight:700;
+  padding:13px 26px;border-radius:10px;text-decoration:none;font-size:15px}
+.gp-go:hover{filter:brightness(1.07)}
+.gp-note{font-size:13px;color:var(--muted,#c9bda8);max-width:44ch}
+@media (max-width:640px){
+  .gp-grid{grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:11px}
+  .gp-section{padding:40px 0 44px}
+}
+</style>
+<!-- END Gift plans -->
 
 <!-- BEGIN EBF Daily Bests - scripts/build-daily-bests.py -->
 <section class="section daily-bests" id="daily-bests" aria-labelledby="db-h">

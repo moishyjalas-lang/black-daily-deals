@@ -70,6 +70,26 @@ SOURCES = [
 # Every row must have all of these to be a product someone can buy.
 REQUIRED = ("id", "title", "image", "affiliate_url", "price")
 
+# Amazon's image CDNs. Excluding the Amazon STORE is not enough: a feed from a
+# completely different merchant can hand us a photograph hosted on Amazon's
+# servers, and hotlinking one of those breaches their terms whoever is selling
+# the product. One Corel title in the CJ feed does exactly this today, and it
+# was reaching every department, type and deal page that showed it.
+#
+# The row is dropped rather than stripped of its image, because `image` is in
+# REQUIRED: a product with no photograph is not one we put on the site.
+AMAZON_IMG_HOSTS = (
+    "ssl-images-amazon.com", "images-amazon.com", "media-amazon.com",
+)
+
+
+def amazon_hosted_image(url: str) -> bool:
+    try:
+        host = str(url).split("/")[2].lower()
+    except IndexError:
+        return False
+    return any(host == h or host.endswith("." + h) for h in AMAZON_IMG_HOSTS)
+
 # Refuse a catalogue this much smaller than the last good one.
 SHRINK_LIMIT = 0.30
 
@@ -96,6 +116,9 @@ def load(rel, label):
             dropped += 1
             continue
         if any(not row.get(k) for k in REQUIRED):
+            dropped += 1
+            continue
+        if amazon_hosted_image(row.get("image")):
             dropped += 1
             continue
         try:

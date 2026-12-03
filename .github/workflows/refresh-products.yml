@@ -163,6 +163,11 @@ jobs:
           # Also writes data/daily-bests.json, which the members' daily email
           # is built from, so the email and the homepage cannot disagree.
           python3 scripts/build-daily-bests.py
+          # The homepage gift-planner section: real merchant photographs and
+          # real per-department counts, written into index.html because
+          # Googlebot does not run our JavaScript. Must follow
+          # build-catalog.py, whose output it reads.
+          python3 scripts/build-gift-plans-section.py
           # The sitemap is built last, from what is actually on disk, so it can
           # exclude the ended pages (which carry noindex) and give every URL an
           # honest lastmod.
