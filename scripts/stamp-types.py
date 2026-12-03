@@ -61,8 +61,12 @@ def main():
             title = (it.get("title") or it.get("name") or "").strip()
             if not title:
                 continue
+            # The store matters: GameFly's film listings are titled "American
+            # Gangster" and name nothing, so classify_type needs the shop to
+            # reach its store fallback. Leaving this argument off was why the
+            # film type stayed empty on its first run.
             got = pt.classify_type(title, it.get("category"),
-                                   it.get("subcategory"))
+                                   it.get("subcategory"), it.get("store"))
             # a stale answer from a previous run must not survive a title change
             for k in ("ptype", "ptype_name", "ptype_status", "ptype_why"):
                 it.pop(k, None)

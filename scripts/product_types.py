@@ -123,6 +123,27 @@ SUB_FALLBACK = {
 }
 
 
+# (store, department) -> type, consulted LAST, only when the title and the
+# subcategory have both failed.
+#
+# Some titles name nothing a reader could use. GameFly's film listings are
+# literally "American Gangster" and "Belly (1998)" -- there is no word in them
+# that says "film", and no dictionary can fix that. What IS known is that
+# GameFly's books-department stock is films and its videogames-department stock
+# is games. That is the merchant's own filing, the same class of evidence as
+# the subcategory above, not a guess by us.
+#
+# An entry belongs here ONLY where a store's stock inside that one department
+# is genuinely all one kind of thing. GameFly also sells statues, but those
+# arrive in toys and collectibles, so they are untouched by these two rows.
+STORE_FALLBACK = {
+    ("gamefly", "books"): "movie",
+    ("gamefly", "videogames"): "video-game",
+    ("gamefly", "music"): "movie",
+    ("abelssoft int", "computers"): "software",
+}
+
+
 def _load():
     d = json.loads(TYPES_FILE.read_text())
     types = d["types"]
@@ -180,7 +201,7 @@ def _rejected(slug: str, full_norm: str) -> bool:
 
 
 def classify_type(title: str, department: str | None = None,
-                  subcategory: str | None = None):
+                  subcategory: str | None = None, store: str | None = None):
     """Return {'type','name','status','reason'} or None when there is no answer.
 
     `department` is the slug classify.py already assigned and `subcategory` its
@@ -236,6 +257,13 @@ def classify_type(title: str, department: str | None = None,
         if allowed is None or set(TYPES[slug]["depts"]) & allowed:
             return {"type": slug, "name": TYPES[slug]["name"], "status": "ok",
                     "reason": f"merchant filed it under {department}/{subcategory}"}
+
+    # Last: what this shop sells in this department.
+    slug = STORE_FALLBACK.get(((store or "").strip().lower(), department or ""))
+    if slug and not _rejected(slug, norm):
+        if allowed is None or set(TYPES[slug]["depts"]) & allowed:
+            return {"type": slug, "name": TYPES[slug]["name"], "status": "ok",
+                    "reason": f"everything {store} sells in {department} is this"}
     return None
 
 
@@ -261,7 +289,9 @@ GOLDEN = [
     ("Rexing BC500 Pro In-Car Baby Monitor/Car Cam 1080p IR Night Vision", "auto", "baby-monitor"),
     ("Vertiv NI30682 Geist rPDU Monitored", "computers", "surge-protector"),
     ("Lomani Cologne - 3.4 oz.", "beauty", "perfume"),
-    ("Click & Grow Holiday Herb Bundle", "garden", None),
+    # Click & Grow sells indoor grow kits of live herbs. This expected None
+    # only while the dictionary had no phrase for it; live-plant is correct.
+    ("Click & Grow Holiday Herb Bundle", "garden", "live-plant"),
     ("CoQ-10 Power Plex - 15 Capsules", "health", "vitamins"),
     ("Chief K1W220B Kontour Series Dynamic Wall Mount For Displays", "computers", "tv-mount"),
     ("Star Wars Instant Pot 6 qt Duo Pressure Cooker Mandalorian", "home", "slow-cooker"),
@@ -273,13 +303,32 @@ GOLDEN = [
     ("Wood Router Table with Fence", "tools", None),
     ("Dog Bed Cover Replacement Washable", "pets", None),
     ("Elevated Dog Bed Orthopedic Memory Foam", "pets", "dog-bed"),
+    # the clusters that made up most of the review pile
+    ("Anker SOLIX E10 Battery Module (B6000) 2x B6000 Battery Module", "power", "home-battery"),
+    ("Dell Latitude 7000 7440 14\" Notebook", "computers", "laptop"),
+    ("10 ft Certified DisplayPort 1.2 Cable with Latches M/M", "computers", "network-cable"),
+    ("APC AR8602A Cable Manager", "computers", "rack-gear"),
+    ("ATP Electronics 06XFX7 Internal Solid State Drive", "computers", "internal-drive"),
+    ("Anti-Embolism Stockings - Thigh-High Post Surgery Compression Socks", "health", "compression-socks"),
+    ("Bicep Tendonitis Brace | Upper Arm, Tricep Compression Band", "health", "arm-brace"),
+    ("CPAP Side Sleeper Pillow | Contoured Positional Wedge", "health", "wedge-pillow"),
+    ("Rexing CCS to Tesla Charging Adapter", "auto", "ev-charging"),
+    ("Rexing P2 FHD Body Camera 1080p Full HD With Type-C Port", "electronics", "body-camera"),
+    ("GroundLuxe Grounding Sheet (Fitted) Beige / Queen", "home", "grounding-sheet"),
+    ("GroundLuxe Eco-friendly Laundry Detergent Sheets", "home", "laundry-detergent"),
+    ("5 Inch Pink Watercolor Orchid - FedEx", "garden", "live-plant"),
+    ("Abelssoft Registry Cleaner 2025 | corrects Windows errors", "computers", "software"),
+    # "Rexing Hard Travel Case Replacement" is an accessory and must stay unlabelled
+    ("Rexing Hard Travel Case Replacement", "electronics", None),
 ]
 
 
 def self_test(verbose=True):
     passed, failed = 0, []
-    for title, dept, want in GOLDEN:
-        got = classify_type(title, dept)
+    for row in GOLDEN:
+        title, dept, want = row[0], row[1], row[2]
+        store = row[3] if len(row) > 3 else None
+        got = classify_type(title, dept, None, store)
         got_slug = got["type"] if got else None
         if got_slug == want:
             passed += 1
@@ -314,7 +363,7 @@ def coverage():
                 continue
             seen.add(title.lower()[:70])
             got = classify_type(title, it.get("category"),
-                                it.get("subcategory"))
+                                it.get("subcategory"), it.get("store"))
             if got:
                 status[got["status"]] += 1
                 per_type[got["type"]] += 1
