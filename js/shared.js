@@ -25,12 +25,12 @@ Object.assign(window.EBF, {
    * Falls back to data/products.json so a missing master list degrades to the
    * CJ catalogue instead of an empty page. Never rejects. */
   fetchCatalog: function () {
-    return fetch('data/catalog.json')
+    return fetch('/data/catalog.json')
       .then(function (r) { return r.ok ? r.json() : null; })
       .catch(function () { return null; })
       .then(function (rows) {
         if (Array.isArray(rows) && rows.length) return rows;
-        return fetch('data/products.json')
+        return fetch('/data/products.json')
           .then(function (r) { return r.ok ? r.json() : []; })
           .catch(function () { return []; });
       });
@@ -714,7 +714,7 @@ Object.assign(window.EBF, {
   /* ---- Announcement banner ---- */
   async loadAnnouncement() {
     try {
-      const r = await fetch('data/announcements.json?t=' + Date.now());
+      const r = await fetch('/data/announcements.json?t=' + Date.now());
       const ann = await r.json();
       if (!ann.active) return;
       // check dismissed
@@ -1707,9 +1707,9 @@ document.addEventListener('DOMContentLoaded',function(){try{document.querySelect
   }
 
   Promise.all([
-    fetch('data/amazon-categories.json').then(function(r){ return r.ok ? r.json() : []; }).catch(function(){ return []; }),
-    fetch('data/config.json').then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }),
-    fetch('data/ebay-categories.json').then(function(r){ return r.ok ? r.json() : []; }).catch(function(){ return []; })
+    fetch('/data/amazon-categories.json').then(function(r){ return r.ok ? r.json() : []; }).catch(function(){ return []; }),
+    fetch('/data/config.json').then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }),
+    fetch('/data/ebay-categories.json').then(function(r){ return r.ok ? r.json() : []; }).catch(function(){ return []; })
   ]).then(function(res){
     (res[0] || []).forEach(function(x){ if(x && x.category && x.url) urls[x.category] = x.url; });
     (res[2] || []).forEach(function(x){ if(x && x.category && x.url) ebay[x.category] = x.url; });
@@ -1805,7 +1805,7 @@ document.addEventListener('DOMContentLoaded',function(){try{document.querySelect
     }
   }
 
-  fetch('data/offers.json')
+  fetch('/data/offers.json')
     .then(function(r){ return r.ok ? r.json() : []; })
     .catch(function(){ return []; })
     .then(function(list){
@@ -2056,7 +2056,7 @@ document.addEventListener('DOMContentLoaded',function(){try{document.querySelect
     }).observe(document.documentElement, { childList: true, subtree: true });
   }
 
-  fetch('data/price-history.json')
+  fetch('/data/price-history.json')
     .then(function (r) { return r.ok ? r.json() : null; })
     .catch(function () { return null; })
     .then(function (j) {

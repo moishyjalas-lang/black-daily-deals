@@ -48,7 +48,7 @@
   }
 
   async function fallback() {
-    var r = await fetch('data/deals.json');
+    var r = await fetch('/data/deals.json');
     var j = await r.json();
     return Array.isArray(j) ? j.filter(showable) : [];
   }
@@ -104,7 +104,7 @@
       // seven readers were updated -- the price alerts were not.
       var rows = null;
       try {
-        var rc = await fetch('data/catalog.json');
+        var rc = await fetch('/data/catalog.json');
         if (rc.ok) {
           var crows = await rc.json();
           if (Array.isArray(crows) && crows.length) rows = crows;
@@ -113,7 +113,7 @@
       if (!rows) {
         // Fallback, so a checkout or deploy without catalog.json still shows
         // products rather than an empty site.
-        var r = await fetch('data/products.json');
+        var r = await fetch('/data/products.json');
         if (!r.ok) throw new Error('products ' + r.status);
         rows = await r.json();
         if (!Array.isArray(rows)) throw new Error('bad shape');
