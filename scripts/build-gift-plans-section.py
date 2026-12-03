@@ -123,19 +123,53 @@ def sellable(rows: list[dict]) -> list[dict]:
     return out
 
 
+# A homepage photograph may not be heavier than this. The first build picked a
+# 7.9 MB PNG for one tile and two more over 1 MB -- on a phone that is a slow,
+# expensive page, and Core Web Vitals feed the same Search ranking we are
+# trying to repair. Nothing here is worth 7.9 MB.
+MAX_IMG_BYTES = 600_000
+HEAD_TIMEOUT = 6
+
+
+def image_bytes(url: str) -> int | None:
+    """Content-Length from a HEAD request, or None if the host will not say.
+
+    Deliberately forgiving: a host that refuses HEAD, answers slowly or omits
+    the header must not cost us the tile. Unknown size is accepted -- the cap
+    is here to catch the 7.9 MB outlier, not to police every photograph.
+    """
+    try:
+        import urllib.request
+        req = urllib.request.Request(url, method="HEAD",
+                                     headers={"User-Agent": "EBF-build/1.0"})
+        with urllib.request.urlopen(req, timeout=HEAD_TIMEOUT) as r:
+            n = r.headers.get("Content-Length")
+            return int(n) if n and n.isdigit() else None
+    except Exception:
+        return None
+
+
 def pick_photo(items: list[dict]) -> dict | None:
     """One product to stand for the department.
 
     Preferred: a settled product type and a genuine merchant was-price, which
     in practice is the listing whose photography is a proper studio shot
-    rather than a phone picture on a white wall. Falls back to the dearest
-    item, for the same reason.
+    rather than a phone picture on a white wall. Dearest first, for the same
+    reason -- then the first candidate whose file is not absurdly heavy.
     """
     settled = [i for i in items if i.get("ptype_status") == "ok"]
     pool = settled or items
     withwas = [i for i in pool if i.get("original_price")]
     pool = withwas or pool
-    return max(pool, key=lambda i: float(i.get("price") or 0), default=None)
+    ranked = sorted(pool, key=lambda i: -float(i.get("price") or 0))
+
+    # Check a handful, not the whole department: this runs for every tile and
+    # a HEAD request each is enough latency already.
+    for cand in ranked[:12]:
+        size = image_bytes(cand["image"])
+        if size is None or size <= MAX_IMG_BYTES:
+            return cand
+    return ranked[0] if ranked else None
 
 
 def build() -> str:

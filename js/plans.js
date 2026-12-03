@@ -170,14 +170,25 @@
    * against our own type dictionary -- the same one the search box uses -- and
    * nothing is guessed or invented.
    */
-  var typeIdxCache = null;
-  async function typeIndex() {
-    if (typeIdxCache) return typeIdxCache;
+  /* The type rows themselves, each with a bag of its vocabulary, for matching
+   * a section name against our dictionary.
+   *
+   * This MUST NOT be called typeIndex(). It was, and that silently broke the
+   * occasion tiles: typeIndex() already existed above returning a MAP of
+   * slug -> stock count, readiness() looks up have[slug] in it, and two
+   * function declarations of one name means the later one wins. So every
+   * have[slug] came back undefined, every occasion counted 0 fillable
+   * sections, and all five tiles greyed out reading "we only stock 0 of 7
+   * sections" while the data behind them was perfectly fine. Birthday was
+   * 7 of 7. */
+  var typeRowsCache = null;
+  async function typeRows() {
+    if (typeRowsCache) return typeRowsCache;
     try {
       var r = await fetch('/data/type-index.json', { cache: 'no-cache' });
       var d = await r.json();
       var rows = Array.isArray(d) ? d : (d.types || []);
-      typeIdxCache = rows.filter(function (t) { return t && t.have > 0; })
+      typeRowsCache = rows.filter(function (t) { return t && t.have > 0; })
         .map(function (t) {
           var bag = {};
           (t.words || []).concat(t.name ? [t.name] : []).forEach(function (raw) {
@@ -187,8 +198,8 @@
           });
           return { slug: t.slug, name: t.name, have: t.have, bag: bag };
         });
-    } catch (e) { typeIdxCache = []; }
-    return typeIdxCache;
+    } catch (e) { typeRowsCache = []; }
+    return typeRowsCache;
   }
 
   /* Words that name no product. Without them, "Things for the baby" scores
@@ -231,7 +242,7 @@
   }
 
   async function typesFromName(name, limit) {
-    var rows = await typeIndex();
+    var rows = await typeRows();
     if (!rows.length) return [];
     /* "Listening and sound" is two ideas, not one product: no single type
      * holds both words, so demanding both finds nothing. Split and union. */
@@ -471,7 +482,7 @@
      * first section there is -- "housewarming" is vague, "Air fryer" is not. */
     var direct = await typesFromName(occasion, 1);
     if (direct.length) {
-      var rows = await typeIndex();
+      var rows = await typeRows();
       var hit = rows.filter(function (t) { return t.slug === direct[0]; })[0];
       if (hit) out.push(hit.name);
     }
