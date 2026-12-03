@@ -299,12 +299,21 @@
         '<span class="ready">' + line + '</span></button>';
     }).join('');
 
+    /* Anything not on the list. An occasion nobody wrote a template for -- an
+     * upsherin, a housewarming, a retirement -- is still a list of gifts, and
+     * the owner can now name and arrange their own sections, so there is
+     * nothing a template gives them that this cannot. */
+    var own = '<button class="tile" data-own="1">' +
+      '<b>Something else</b>' +
+      '<span class="blurb">Name the occasion yourself &mdash; anything at all.</span>' +
+      '<span class="ready">Starts from the departments we stock today</span></button>';
+
     view.innerHTML =
       '<h1>Gift plans</h1>' +
       '<p class="standfirst">One list a family can share, where every section ' +
       'fills itself from deals we actually track &mdash; with the real price, ' +
       'and no invented savings.</p>' +
-      '<div class="tiles">' + tiles + '</div>' +
+      '<div class="tiles">' + tiles + own + '</div>' +
       '<div class="frost"><strong>Why some occasions are greyed out.</strong> ' +
       'An occasion only opens once we stock enough of what it needs. Nobody ' +
       'sets that by hand: it is counted from our own shelves every time this ' +
@@ -315,6 +324,8 @@
       function (b) {
         b.addEventListener('click', function () { start(b.getAttribute('data-tpl')); });
       });
+    var ownBtn = view.querySelector('.tile[data-own]');
+    if (ownBtn) ownBtn.addEventListener('click', function () { startOwn(); });
 
     if (user) mine();
   }
@@ -393,6 +404,185 @@
           });
         }
         location.search = '?p=' + plan.id;
+      } catch (e) {
+        btn.disabled = false;
+        toast('Could not create the plan: ' + e.message, 'error');
+      }
+    });
+  }
+
+  /* The departments we can actually fill, in plain words. A starting section
+   * for a department holding four products is a section that will sit empty
+   * and make the plan look broken, so the stock decides which appear. */
+  var DEPT_LABEL = {
+    'beauty': 'Beauty and fragrance',
+    'pets': 'For the pet',
+    'health': 'Health and vitamins',
+    'garden': 'Garden and plants',
+    'electronics': 'Electronics',
+    'computers': 'Computers and office',
+    'collectibles-art': 'Collectibles and art',
+    'home': 'For the home',
+    'auto': 'Car and garage',
+    'toys': 'Toys and games',
+    'videogames': 'Video games',
+    'books': 'Books',
+    'food': 'Food and treats',
+    'music': 'Music',
+    'tools': 'Tools',
+    'sports': 'Sport and outdoors',
+    'baby': 'For the baby'
+  };
+  var MIN_DEPT_STOCK = 20;
+
+  /* Which departments to lead with for a few common occasions. Hand written,
+   * not inferred: "housewarming" and "retirement" mean nothing to a dictionary
+   * of product types, so without this every occasion starts with the same six
+   * departments in the same order -- correct, but it reads as though nobody
+   * thought about it. Only secular, everyday words are listed here, because
+   * the site does not carry religious wording; an occasion that is not in this
+   * list still works and simply starts with whatever we stock most of. */
+  var OCCASION_HINT = [
+    [/\bhousewarm|\bnew home\b|\bmoving\b|\bnew (?:flat|apartment|house)\b/,
+     ['home', 'garden', 'tools', 'food']],
+    [/\bretire|\bretirement\b/, ['garden', 'books', 'collectibles-art', 'health']],
+    [/\bwedding\b|\bengage|\bbridal\b/, ['home', 'beauty', 'garden', 'food']],
+    [/\banniversar/, ['beauty', 'home', 'collectibles-art', 'food']],
+    [/\bgraduat/, ['computers', 'electronics', 'books', 'beauty']],
+    [/\bpupp|\bkitten\b|\bnew (?:dog|cat|pet)\b/, ['pets', 'health', 'home']],
+    [/\bbirthday\b/, ['electronics', 'beauty', 'toys', 'videogames']],
+    [/\bget well\b|\brecover/, ['health', 'books', 'food']],
+    [/\bgarden|\ballotment\b/, ['garden', 'tools', 'home']],
+    [/\bgamer?\b|\bgaming\b/, ['videogames', 'computers', 'electronics']],
+    [/\bteacher\b|\bthank you\b/, ['books', 'beauty', 'food']],
+    [/\bbaby\b|\bnewborn\b|\bchristening\b/, ['baby', 'toys', 'health']]
+  ];
+
+  async function startingSections(occasion) {
+    var cat = await catalogue();
+    var count = {};
+    cat.forEach(function (d) {
+      var c = d.category;
+      if (c) count[c] = (count[c] || 0) + 1;
+    });
+    var out = [];
+
+    /* If what they typed names something we sell, that is the most useful
+     * first section there is -- "housewarming" is vague, "Air fryer" is not. */
+    var direct = await typesFromName(occasion, 1);
+    if (direct.length) {
+      var rows = await typeIndex();
+      var hit = rows.filter(function (t) { return t.slug === direct[0]; })[0];
+      if (hit) out.push(hit.name);
+    }
+
+    var lead = [];
+    var low = String(occasion || '').toLowerCase();
+    for (var i = 0; i < OCCASION_HINT.length; i++) {
+      if (OCCASION_HINT[i][0].test(low)) { lead = OCCASION_HINT[i][1]; break; }
+    }
+
+    /* A hinted department still has to clear the stock bar. Leading a
+     * housewarming with "For the home" is only an improvement while we have
+     * something to put in it -- and baby, hinted or not, currently holds one
+     * product. */
+    var ranked = Object.keys(count)
+      .filter(function (c) { return count[c] >= MIN_DEPT_STOCK && DEPT_LABEL[c]; })
+      .sort(function (a, b) { return count[b] - count[a]; });
+    var ordered = lead.filter(function (c) { return ranked.indexOf(c) > -1; })
+      .concat(ranked.filter(function (c) { return lead.indexOf(c) < 0; }));
+
+    ordered.slice(0, 6).forEach(function (c) {
+      if (out.indexOf(DEPT_LABEL[c]) < 0) out.push(DEPT_LABEL[c]);
+    });
+    return out.slice(0, 6);
+  }
+
+  async function startOwn() {
+    if (!(window.EBF && EBF.loadSbUser && await EBF.loadSbUser())) {
+      var m = document.getElementById('signInModal');
+      if (m) m.style.display = 'flex';
+      else if (window.EBF && EBF.openSignIn) EBF.openSignIn();
+      return;
+    }
+    view.innerHTML =
+      '<h1>Something else</h1>' +
+      '<p class="standfirst">Tell us the occasion. Everything can be changed ' +
+      'later, including the sections.</p>' +
+      '<div class="panel">' +
+      '<label for="oc">What is the occasion</label>' +
+      '<input id="oc" type="text" maxlength="60" ' +
+      'placeholder="e.g. an upsherin, a housewarming, a retirement">' +
+      '<div style="height:16px"></div>' +
+      '<label for="pt">What should we call the list</label>' +
+      '<input id="pt" type="text" maxlength="120" placeholder="e.g. Dov\u2019s upsherin">' +
+      '<div style="height:16px"></div>' +
+      '<label for="pd">When is it</label>' +
+      '<input id="pd" type="month">' +
+      '<p class="note" style="margin:7px 0 0">Month only. It is enough for ' +
+      'everyone to plan around, and a plan already names a family.</p>' +
+      '<div style="height:20px"></div>' +
+      '<div class="row"><button class="btn" id="go">Make the plan</button>' +
+      '<button class="btn ghost" id="back">Back</button></div></div>' +
+      '<div class="frost" id="pv">' +
+      'Type the occasion and we will show the sections it would start with.' +
+      '</div>';
+
+    document.getElementById('back').addEventListener('click', home);
+
+    /* Shown before anything is created, so the starting list is never a
+     * surprise -- and if we can fill nothing, it says so now rather than
+     * handing over an empty plan. */
+    var oc = document.getElementById('oc');
+    var pv = document.getElementById('pv');
+    var tmr = null;
+    async function preview() {
+      var secs = await startingSections(oc.value || '');
+      pv.innerHTML = secs.length
+        ? 'This plan would start with <strong>' + secs.length + ' sections</strong>: ' +
+          secs.map(esc).join(', ') + '. Rename, reorder or remove any of them, ' +
+          'and add your own.'
+        : 'We cannot fill any section from our own stock today, so this plan ' +
+          'would start empty. You can still add sections and search everything ' +
+          'we sell.';
+    }
+    oc.addEventListener('input', function () {
+      clearTimeout(tmr);
+      tmr = setTimeout(preview, 200);
+    });
+    preview();
+
+    document.getElementById('go').addEventListener('click', async function () {
+      var btn = this;
+      var occasion = (oc.value || '').trim();
+      if (!occasion) { oc.focus(); return; }
+      var title = (document.getElementById('pt').value || occasion).trim();
+      var month = document.getElementById('pd').value;
+      btn.disabled = true;
+      try {
+        var names = await startingSections(occasion);
+        /* occasion holds what they typed. It is not a template slug and no
+         * template will ever match it, so the plan screen simply finds no
+         * template types and every section suggests from its own name. */
+        var np = (await sb('gp_plans?select=id', {
+          method: 'POST', prefer: 'return=representation',
+          body: {
+            user_id: (await EBF.loadSbUser()).id,
+            title: title.slice(0, 120),
+            occasion: occasion.slice(0, 60),
+            event_date: month ? month + '-01' : null,
+            visibility: 'private'
+          }
+        }))[0];
+        if (names.length) {
+          await sb('gp_sections', {
+            method: 'POST', prefer: 'return=minimal',
+            body: names.map(function (n, i) {
+              return { plan_id: np.id, title: n, position: (i + 1) * 10 };
+            })
+          });
+        }
+        location.search = '?p=' + np.id;
       } catch (e) {
         btn.disabled = false;
         toast('Could not create the plan: ' + e.message, 'error');
