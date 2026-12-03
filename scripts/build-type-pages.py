@@ -673,6 +673,34 @@ def main() -> int:
     index_page(built, stamp)
     no_stock = write_search_index(built, groups)
 
+    # Remove pages for types that no longer qualify.
+    #
+    # A type can fall below the minimum between builds -- products sell out,
+    # the feed drops them, or a dictionary change moves them elsewhere. The
+    # page it built last time stays on disk and keeps serving, so the site
+    # ends up with live URLs that no longer reflect anything. That is exactly
+    # how phantom URLs got into Google in November: pages nobody meant to
+    # publish, found and indexed because nothing removed them.
+    #
+    # Only directories directly under type/ are touched, only when they hold
+    # nothing but the index.html this script wrote, and only when the slug is
+    # a type we know. Anything else is left alone.
+    kept = {t for t, _ in built}
+    pruned = []
+    for d in sorted(OUT.iterdir()):
+        if not d.is_dir() or d.name in kept or d.name not in pt.TYPES:
+            continue
+        files = list(d.iterdir())
+        if files and {f.name for f in files} != {"index.html"}:
+            continue          # something else lives here; do not touch it
+        for f in files:
+            f.unlink()
+        d.rmdir()
+        pruned.append(d.name)
+    if pruned:
+        print(f"removed {len(pruned)} page(s) whose type no longer qualifies: "
+              + ", ".join(f"/type/{x}/" for x in pruned))
+
     shown_matches = sum(
         1 for items in eligible.values() for it in items
         if str(it.get("id")) in matches)
