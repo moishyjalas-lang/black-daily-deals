@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gift plans &mdash; Everyday Black Friday</title>
+<meta name="description" content="Make a list for a birthday, a wedding, a new home, a new pet or a new baby. Every section fills itself from deals we actually track, with the real price.">
+<link rel="canonical" href="https://www.blackfridaydealseveryday.com/plans/">
+<!-- A plan names a family and a date. Nothing under /plans is indexed, and
+     this page is the front door, so it stays out of search too until the
+     sharing model is settled. The build spec of 1 Dec requires this. -->
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/png" href="/assets/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/stage.css?v=20261203a">
+<style>
+  :root{ --bg:#0f0c08; --card:#1a1613; --gold:#d5a047; --gold2:#f4d18b;
+         --ivory:#fff7e9; --text:#e3d9cb; --muted:#a89a8a; }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font-family:'DM Sans',system-ui,-apple-system,sans-serif;line-height:1.7;}
+  a{color:var(--gold2);}
+  .wrap{max-width:980px;margin:0 auto;padding:28px 22px 80px;}
+  header.top{display:flex;align-items:center;justify-content:space-between;
+             padding:6px 0 26px;border-bottom:1px solid rgba(213,160,71,.14);
+             margin-bottom:30px;}
+  header.top img{height:38px;width:auto;
+                 filter:drop-shadow(0 0 10px rgba(237,170,64,.3));}
+  header.top a.home{color:var(--muted);text-decoration:none;font-size:14px;
+                    font-weight:600;}
+  h1{font-family:'Playfair Display',Georgia,serif;color:var(--gold2);
+     font-size:38px;font-weight:700;margin:0 0 8px;line-height:1.18;}
+  h1,.standfirst,.crumb{text-shadow:0 2px 10px rgba(8,6,4,.85),0 0 26px rgba(8,6,4,.6);}
+  .crumb{font-size:13px;color:var(--muted);margin:0 0 18px;}
+  .crumb a{color:var(--muted);text-decoration:none;}
+  .standfirst{font-size:18.5px;color:var(--ivory);margin-bottom:30px;}
+  h2{font-family:'Playfair Display',Georgia,serif;color:var(--ivory);
+     font-size:24px;font-weight:700;margin:38px 0 12px;}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));
+         gap:16px;margin:22px 0 10px;}
+  .tile{background:var(--card);border:1px solid rgba(213,160,71,.22);
+        border-radius:16px;padding:19px 20px;text-align:left;cursor:pointer;
+        color:var(--text);font:inherit;display:flex;flex-direction:column;gap:7px;}
+  .tile:hover{border-color:rgba(213,160,71,.5);}
+  .tile.soon{opacity:.62;cursor:default;}
+  .tile b{font-family:'Playfair Display',Georgia,serif;color:var(--gold2);
+          font-size:20px;font-weight:600;}
+  .tile .blurb{font-size:13.5px;color:var(--muted);line-height:1.5;}
+  .tile .ready{font-size:12px;font-weight:700;color:var(--gold2);
+               letter-spacing:.02em;}
+  .tile.soon .ready{color:var(--muted);}
+  .panel{background:var(--card);border:1px solid rgba(213,160,71,.22);
+         border-radius:16px;padding:20px 22px;margin:18px 0;}
+  .frost{background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
+         backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+         border:1px solid rgba(201,154,78,.18);border-radius:16px;
+         padding:18px 20px;margin:18px 0;font-size:14px;}
+  label{display:block;font-size:12.5px;font-weight:700;color:var(--gold2);
+        margin-bottom:7px;}
+  input[type=text],input[type=month]{width:100%;box-sizing:border-box;
+        background:#16130f;border:1px solid #6b542f;color:var(--ivory);
+        padding:13px 15px;border-radius:10px;font-size:16px;font-family:inherit;}
+  input:focus{outline:none;border-color:var(--gold);}
+  .btn{display:inline-block;background:linear-gradient(180deg,#f4d699,#e6b65a);
+       color:#2a2012;border:none;border-radius:40px;padding:13px 26px;
+       font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;
+       text-decoration:none;}
+  .btn[disabled]{opacity:.55;cursor:default;}
+  .btn.ghost{background:transparent;border:1px solid rgba(230,220,205,.32);
+             color:#efe6d7;font-weight:600;}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;}
+  .sec{border:1px solid rgba(213,160,71,.18);border-radius:14px;
+       padding:16px 18px;margin-bottom:13px;background:#1b1611;}
+  .sec h3{margin:0 0 4px;font-size:16.5px;color:var(--ivory);font-weight:700;}
+  .sec .cnt{font-size:12.5px;color:var(--muted);}
+  .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));
+         gap:12px;margin:13px 0 4px;}
+  .it{border:1px solid rgba(213,160,71,.2);border-radius:13px;overflow:hidden;
+      background:var(--card);display:flex;flex-direction:column;}
+  .it .shot{position:relative;aspect-ratio:1/1;background:#fff;}
+  .it .shot img{position:absolute;inset:0;width:100%;height:100%;
+                object-fit:contain;}
+  .it .nope{position:absolute;inset:0;display:flex;align-items:center;
+            justify-content:center;text-align:center;padding:0 12px;
+            font-size:11.5px;color:var(--muted);background:#241f1b;}
+  .it .inf{padding:11px 12px 12px;display:flex;flex-direction:column;gap:4px;
+           flex:1 1 auto;}
+  .it .nm{font-size:13px;font-weight:600;color:var(--ivory);line-height:1.35;}
+  .it .pr{font-size:15px;font-weight:800;color:var(--gold2);}
+  .it .st{font-size:11.5px;color:var(--muted);}
+  .it .act{margin-top:auto;padding-top:8px;}
+  .mini{font-size:12.5px;font-weight:700;border-radius:40px;padding:7px 13px;
+        border:1px solid rgba(230,220,205,.26);background:transparent;
+        color:#efe6d7;cursor:pointer;font-family:inherit;}
+  .mini.on{background:linear-gradient(180deg,#f4d699,#e6b65a);color:#2a2012;
+           border-color:transparent;}
+  .empty{font-size:13.5px;color:var(--muted);padding:6px 0 2px;}
+  .note{font-size:12.5px;color:var(--muted);}
+  .plist a{display:block;background:var(--card);
+           border:1px solid rgba(213,160,71,.22);border-radius:13px;
+           padding:14px 16px;text-decoration:none;color:var(--ivory);
+           font-size:15px;font-weight:600;margin-bottom:9px;}
+  .plist a span{display:block;font-size:12.5px;color:var(--muted);
+                font-weight:400;margin-top:2px;}
+  footer{margin-top:50px;padding:18px 20px;border-radius:16px;color:var(--muted);
+         font-size:13px;
+         background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
+         backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+         border:1px solid rgba(201,154,78,.16);}
+  footer a{color:var(--muted);}
+  @media(max-width:600px){ h1{font-size:30px;} .standfirst{font-size:17px;} }
+</style>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="/js/shared.js?v=20261202b" defer></script>
+<script src="/js/one-tap.js?v=20261202c" defer></script>
+<script src="/js/hallway.js?v=20261201b" defer></script>
+<script src="/js/supabase-config.js?v=20261201b"></script>
+<script src="/js/plans.js?v=20261203a" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a href="/" aria-label="Everyday Black Friday &mdash; Home"><img src="/assets/logo-ebf-128.png" alt="Everyday Black Friday"></a>
+    <a class="home" href="/">&larr; All deals</a>
+  </header>
+
+  <p class="crumb"><a href="/">Home</a> &rsaquo; Gift plans</p>
+
+  <div id="view"><p class="note">Loading&hellip;</p></div>
+
+  <footer>
+    &copy; <span id="yr">2026</span> Everyday Black Friday &middot;
+    <a href="/standards.html">Our standards</a> &middot;
+    <a href="/privacy.html">Privacy</a><br>
+    We earn a commission on some links, at no extra cost to you. It never
+    changes which deal we put first in a section.
+  </footer>
+</div>
+</body>
+</html>
