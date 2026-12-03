@@ -237,7 +237,12 @@ def card(item, history, is_best, matches=None):
     title = item.get("title") or "Deal"
     price = item["_price"]
     offsite = item.get("offsite_url") or item.get("url")
-    href = (offsite if item.get("source") in ("ebay", "amazon") and offsite
+    # Keyed off `source` before, which is null on all 1,731 eBay picks, so
+    # every pick fell through to a /deal/ page that build-deal-pages.py never
+    # builds -- it works from catalog.json, and the picks are not in it.
+    # affiliate_url is what actually tells the two apart.
+    has_deal_page = bool(item.get("affiliate_url"))
+    href = (offsite if offsite and not has_deal_page
             else f"/deal/{slugify(title)}-{item.get('id')}")
     rel = (' target="_blank" rel="sponsored nofollow noopener"'
            if href.startswith("http") else "")

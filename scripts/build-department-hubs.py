@@ -1152,7 +1152,12 @@ def build(key, meta, items, all_depts, stamp):
     # department this crowded. Top up to a small guaranteed minimum only
     # when the normal cut left fewer than that; a department with room to
     # spare already carries its picks in `rest` and is left untouched.
-    picks_shown = sum(1 for i in shown if i.get("source") in ("ebay", "amazon"))
+    # Same cause: `source` is null on every pick, so this counted none of them
+    # and the reserve never topped anything up.
+    def _is_pick(i):
+        return (i.get("source") in ("ebay", "amazon")
+                or (not i.get("affiliate_url") and i.get("url")))
+    picks_shown = sum(1 for i in shown if _is_pick(i))
     if picks_shown < PICK_RESERVE:
         more_picks = [i for i in combined[MAX_CARDS:]
                       if i.get("source") in ("ebay", "amazon")]
@@ -1170,7 +1175,20 @@ def build(key, meta, items, all_depts, stamp):
         # /deal/<slug> would point every one of those cards at a 404, which is
         # the exact class of mistake that put phantom URLs in Google in
         # November. So an item that carries an offsite_url links straight out.
-        offsite = i.get("offsite_url")
+        # The guard below used to read offsite_url alone. Not one eBay pick
+        # carries that field: all 1,731 keep their link in `url`, and `source`
+        # is null on every one of them. So the guard never fired, every pick
+        # card linked to /deal/<slug>-<id>, and build-deal-pages.py had built
+        # no such page -- 898 dead internal links, 54 of which Google had
+        # found and reported as "Not found (404)" by 3 Dec 2026. Exactly the
+        # phantom-URL mistake the comment above warns about, reintroduced
+        # through a field name.
+        #
+        # affiliate_url is the dependable test: all 2,269 catalogue products
+        # have it and none has `url`; the picks are the precise inverse. A
+        # missing `source` can no longer produce a dead link.
+        offsite = i.get("offsite_url") or (
+            i.get("url") if not i.get("affiliate_url") else None)
         href = offsite or f"/deal/{slug(title)}-{i.get('id')}"
         rel = (' target="_blank" rel="sponsored nofollow noopener"'
                if offsite else '')
