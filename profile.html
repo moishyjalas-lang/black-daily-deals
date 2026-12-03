@@ -128,20 +128,20 @@ nav{position:sticky;top:0;z-index:1000;background:linear-gradient(180deg,rgba(32
 
 <!-- NAV -->
 <nav>
-  <a class="nav-logo" href="index.html">
+  <a class="nav-logo" href="/">
     <img class="nav-logo-img" src="assets/logo-ebf-128.png" alt="Everyday Black Friday logo">
     <span class="nav-logo-wm"><span class="w1">Everyday</span><span class="w2">Black Friday</span></span>
   </a>
   <div class="nav-links">
-    <a class="nav-link" href="index.html">Home</a>
+    <a class="nav-link" href="/">Home</a>
     <a class="nav-link" href="/black-friday/">Black Friday</a>
     <a class="nav-link" href="/about/">About</a>
-    <a class="nav-link" href="categories.html">Categories</a>
-    <a class="nav-link" href="search.html">Deals</a>
+    <a class="nav-link" href="/categories">Categories</a>
+    <a class="nav-link" href="/search">Deals</a>
     <a class="nav-link" href="guides/">Guides</a>
-    <a class="nav-link" href="alerts.html">Alerts</a>
+    <a class="nav-link" href="/alerts">Alerts</a>
     <a class="nav-link" href="/plans/">Gift Plans</a>
-    <a class="nav-link" href="membership.html">Pro</a>
+    <a class="nav-link" href="/membership">Pro</a>
   </div>
   <div class="nav-search">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
@@ -185,7 +185,7 @@ nav{position:sticky;top:0;z-index:1000;background:linear-gradient(180deg,rgba(32
         <div style="margin-top:10px;"><span class="profile-badge">⭐ Free Member</span></div>
       </div>
       <div class="profile-actions">
-        <a href="membership.html" class="btn-outline" style="text-decoration:none;display:inline-block;text-align:center;">Upgrade to Pro</a>
+        <a href="/membership" class="btn-outline" style="text-decoration:none;display:inline-block;text-align:center;">Upgrade to Pro</a>
         <button class="btn-danger" onclick="signOut()">Sign Out</button>
       </div>
     </div>
@@ -214,7 +214,7 @@ nav{position:sticky;top:0;z-index:1000;background:linear-gradient(180deg,rgba(32
     <div class="section-card">
       <div class="section-header">
         <div class="section-title">❤️ Wishlist</div>
-        <a class="section-link" href="search.html">Browse Deals →</a>
+        <a class="section-link" href="/search">Browse Deals →</a>
       </div>
       <div id="wishlist-preview"></div>
     </div>
@@ -223,7 +223,7 @@ nav{position:sticky;top:0;z-index:1000;background:linear-gradient(180deg,rgba(32
     <div class="section-card">
       <div class="section-header">
         <div class="section-title">🔔 Deal Alerts</div>
-        <a class="section-link" href="alerts.html">Manage Alerts →</a>
+        <a class="section-link" href="/alerts">Manage Alerts →</a>
       </div>
       <div id="watchlist-preview"></div>
     </div>
@@ -294,16 +294,16 @@ nav{position:sticky;top:0;z-index:1000;background:linear-gradient(180deg,rgba(32
       <div>
         <div style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.8px;text-transform:uppercase;margin-bottom:12px;">Shop</div>
         <div style="display:flex;flex-direction:column;gap:8px;">
-          <a href="categories.html" style="color:var(--muted);text-decoration:none;font-size:13px;">All Categories</a>
-          <a href="search.html" style="color:var(--muted);text-decoration:none;font-size:13px;">Today's Deals</a>
+          <a href="/categories" style="color:var(--muted);text-decoration:none;font-size:13px;">All Categories</a>
+          <a href="/search" style="color:var(--muted);text-decoration:none;font-size:13px;">Today's Deals</a>
         </div>
       </div>
       <div>
         <div style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.8px;text-transform:uppercase;margin-bottom:12px;">Account</div>
         <div style="display:flex;flex-direction:column;gap:8px;">
-          <a href="profile.html" style="color:var(--gold);text-decoration:none;font-size:13px;">Profile</a>
-          <a href="alerts.html" style="color:var(--muted);text-decoration:none;font-size:13px;">Alerts</a>
-          <a href="membership.html" style="color:var(--muted);text-decoration:none;font-size:13px;">Go Pro</a>
+          <a href="/profile" style="color:var(--gold);text-decoration:none;font-size:13px;">Profile</a>
+          <a href="/alerts" style="color:var(--muted);text-decoration:none;font-size:13px;">Alerts</a>
+          <a href="/membership" style="color:var(--muted);text-decoration:none;font-size:13px;">Go Pro</a>
         </div>
       </div>
     </div>
@@ -399,7 +399,7 @@ function savePref(key, val) {
 function renderWishlistPreview(wishlist) {
   const container = document.getElementById('wishlist-preview');
   if (!wishlist.length) {
-    container.innerHTML = `<div class="empty-state"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><p>No wishlist items yet. <a href="search.html" style="color:var(--gold);">Browse deals</a> and tap the heart to save.</p></div>`;
+    container.innerHTML = `<div class="empty-state"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><p>No wishlist items yet. <a href="/search" style="color:var(--gold);">Browse deals</a> and tap the heart to save.</p></div>`;
     return;
   }
   const preview = wishlist.slice(0, 5);
@@ -417,13 +417,13 @@ function renderWishlistPreview(wishlist) {
       </button>
     </div>
   `).join('')}</div>
-  ${wishlist.length > 5 ? `<div style="text-align:center;margin-top:12px;"><a href="search.html" style="color:var(--gold);font-size:13px;">View all ${wishlist.length} items →</a></div>` : ''}`;
+  ${wishlist.length > 5 ? `<div style="text-align:center;margin-top:12px;"><a href="/search" style="color:var(--gold);font-size:13px;">View all ${wishlist.length} items →</a></div>` : ''}`;
 }
 
 function renderWatchlistPreview(watchlist) {
   const container = document.getElementById('watchlist-preview');
   if (!watchlist.length) {
-    container.innerHTML = `<div class="empty-state"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><p>No alerts set. <a href="alerts.html" style="color:var(--gold);">Set up deal alerts</a> to get notified when prices drop.</p></div>`;
+    container.innerHTML = `<div class="empty-state"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><p>No alerts set. <a href="/alerts" style="color:var(--gold);">Set up deal alerts</a> to get notified when prices drop.</p></div>`;
     return;
   }
   container.innerHTML = `<div class="wishlist-items">${watchlist.slice(0,3).map(a => `
@@ -437,7 +437,7 @@ function renderWatchlistPreview(watchlist) {
       </div>
     </div>
   `).join('')}</div>
-  ${watchlist.length > 3 ? `<div style="text-align:center;margin-top:12px;"><a href="alerts.html" style="color:var(--gold);font-size:13px;">Manage all ${watchlist.length} alerts →</a></div>` : ''}`;
+  ${watchlist.length > 3 ? `<div style="text-align:center;margin-top:12px;"><a href="/alerts" style="color:var(--gold);font-size:13px;">Manage all ${watchlist.length} alerts →</a></div>` : ''}`;
 }
 
 function removeWishlistItem(id) {
