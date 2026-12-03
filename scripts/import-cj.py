@@ -791,6 +791,13 @@ def main():
                     "category": slug,
                     "subcategory": _sub,
                     "type": type_from_title(slug, _sub, title),
+                    # The merchant's own Google category. Read since the first
+                    # import to pick a department, then thrown away -- which
+                    # meant the one trustworthy statement of what a product IS
+                    # was discarded on every refresh, leaving the type layer to
+                    # guess from titles. Kept now, raw and unparsed, because
+                    # product_types.py gates every type guess against it.
+                    "gpc": gcat or None,
                     "source": "cj",
                 })
                 kept += 1

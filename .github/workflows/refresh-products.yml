@@ -103,6 +103,12 @@ jobs:
           # page can show today's movement on the day it happens. Only
           # writes a point when a price actually changed.
           python3 scripts/track-prices.py
+          # Write each product's type onto the product (crib, blender, dog
+          # bed) BEFORE any page is built, because the type pages and the
+          # plan sections are built from it. A product whose type cannot be
+          # settled gets no type and lands in data/types-review.json for a
+          # person -- it is never pushed to the nearest type.
+          python3 scripts/stamp-types.py
           # Department hubs BEFORE the deal pages: each deal page's
           # breadcrumb asks the filesystem whether its department has a
           # hub yet, so the hubs have to exist first. The categories
