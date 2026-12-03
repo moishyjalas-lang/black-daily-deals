@@ -97,6 +97,11 @@
   .mini.on{background:linear-gradient(180deg,#f4d699,#e6b65a);color:#2a2012;
            border-color:transparent;}
   .empty{font-size:13.5px;color:var(--muted);padding:6px 0 2px;}
+  /* The price verdict. Gold where it helps a buyer, muted where it warns --
+     never red, because a price going up is not an error. */
+  .vd{font-size:11.5px;line-height:1.4;margin-top:5px;color:var(--gold2);
+      font-weight:600;}
+  .vd.rose{color:var(--muted);font-weight:500;}
   .note{font-size:12.5px;color:var(--muted);}
   .plist a{display:block;background:var(--card);
            border:1px solid rgba(213,160,71,.22);border-radius:13px;
@@ -117,7 +122,7 @@
 <script src="/js/one-tap.js?v=20261202c" defer></script>
 <script src="/js/hallway.js?v=20261201b" defer></script>
 <script src="/js/supabase-config.js?v=20261201b"></script>
-<script src="/js/plans.js?v=20261203b" defer></script>
+<script src="/js/plans.js?v=20261203c" defer></script>
 </head>
 <body>
 <div class="wrap">

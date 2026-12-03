@@ -255,6 +255,9 @@ jobs:
           # settled gets no type and lands in data/types-review.json for a
           # person -- it is never pushed to the nearest type.
           python3 scripts/stamp-types.py
+          # One honest sentence per product, from our own recorded prices.
+          # Must run after track-prices.py, which writes the history it reads.
+          python3 scripts/build-price-verdicts.py
           # What we do NOT sell: the kinds of product the dictionary knows and
           # the catalogue has none of. This is the affiliate-target list, and
           # it writes itself from the data rather than from anyone's opinion.

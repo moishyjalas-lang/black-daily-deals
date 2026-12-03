@@ -130,6 +130,28 @@
     return idxCache;
   }
 
+  /* One honest sentence per product, from our own recorded prices. Built by
+   * scripts/build-price-verdicts.py. A product with nothing true to say about
+   * it is simply absent from the file rather than given a hedge, so "no
+   * verdict" and "nothing worth saying" are the same thing here. */
+  var verdictCache = null;
+  async function verdicts() {
+    if (verdictCache) return verdictCache;
+    try {
+      var r = await fetch('/data/price-verdicts.json', { cache: 'no-cache' });
+      var d = await r.json();
+      verdictCache = d.verdicts || {};
+    } catch (e) { verdictCache = {}; }
+    return verdictCache;
+  }
+
+  function verdictLine(id, map) {
+    var v = map && map[id];
+    if (!v) return '';
+    var tone = (v.kind === 'rise') ? 'rose' : 'good';
+    return '<div class="vd ' + tone + '">' + esc(v.line) + '</div>';
+  }
+
   async function catalogue() {
     if (catCache) return catCache;
     var r = await fetch('/data/catalog.json', { cache: 'no-cache' });
@@ -308,6 +330,7 @@
       return;
     }
 
+    var vmapPlan = await verdicts();
     var tpl = (await templates()).filter(function (t) { return t.slug === p.occasion; })[0];
     var typesFor = {};
     if (tpl) tpl.sections.forEach(function (s) { typesFor[s.name] = s.types || []; });
@@ -335,7 +358,9 @@
         '<h3>' + esc(s.title) + '</h3>' +
         '<div class="cnt">' + (mine.length ? mine.length + ' added' : 'nothing yet') +
         '</div>' +
-        (mine.length ? '<div class="items">' + mine.map(itemCard).join('') + '</div>' : '') +
+        (mine.length ? '<div class="items">' + mine.map(function (x) {
+          return itemCard(x, vmapPlan);
+        }).join('') + '</div>' : '') +
         '<div class="row" style="margin-top:11px">' +
         '<button class="mini" data-add="' + esc(s.id) + '">Add from our deals</button>' +
         '</div><div class="picker" data-for="' + esc(s.id) + '"></div></div>';
@@ -429,6 +454,8 @@
       if (!d || !d.plan) throw new Error('gone');
       mine = await rpc('gp_my_reservations',
                        { p_token: token, p_guest_key: guestKey() }, false);
+      var vmapHelp = await verdicts();
+      window.__gpV = vmapHelp;
     } catch (e) {
       view.innerHTML = '<h1>This link has expired</h1><p class="standfirst">' +
         'The person who made this list has stopped sharing it, or the link ran ' +
@@ -523,19 +550,29 @@
       '<div class="nm">' + esc(i.title) + '</div>' +
       (i.price ? '<div class="pr">' + money(i.price) + '</div>' : '') +
       '<div class="st">' + esc(i.store || '') + '</div>' +
+      verdictLine(itemProductId(i), window.__gpV) +
       (i.url ? '<div class="st"><a href="' + esc(i.url) + '" target="_blank" ' +
                'rel="sponsored nofollow noopener">See it at the shop</a></div>' : '') +
       act + '</div></div>';
   }
 
-  function itemCard(it) {
+  function itemCard(it, vmap) {
     var shot = it.image
       ? '<img src="' + esc(it.image) + '" alt="' + esc(it.title) + '" loading="lazy">'
       : '<div class="nope">Price and photo stay on the shop&rsquo;s own page</div>';
     return '<div class="it"><div class="shot">' + shot + '</div><div class="inf">' +
       '<div class="nm">' + esc(it.title) + '</div>' +
       (it.price ? '<div class="pr">' + money(it.price) + '</div>' : '') +
-      '<div class="st">' + esc(it.store || '') + '</div></div></div>';
+      '<div class="st">' + esc(it.store || '') + '</div>' +
+      verdictLine(itemProductId(it), vmap) + '</div></div>';
+  }
+
+  /* Items added from our catalogue keep the shop link, and the catalogue id is
+   * the tail of our own /deal/<slug>-<id> URL. That is the only id a saved
+   * item carries, so it is how a verdict is matched back to the product. */
+  function itemProductId(it) {
+    var m = /\/deal\/[^/]*-([a-z0-9][a-z0-9-]*)$/i.exec(it.url || '');
+    return m ? m[1] : '';
   }
 
   /* The picker: our own deals, narrowed to the product types this section is
@@ -549,20 +586,52 @@
     box.innerHTML = '<p class="note">Looking through our deals&hellip;</p>';
 
     var cat = await catalogue();
+    var vmap = await verdicts();
     var want = {};
     types.forEach(function (t) { want[t] = 1; });
     var hits = cat.filter(function (d) {
       return d.ptype && want[d.ptype] && d.ptype_status === 'ok';
     }).sort(function (a, b) { return Number(a.price) - Number(b.price); });
 
-    if (!hits.length) {
-      box.innerHTML = '<p class="empty">We do not stock anything for this ' +
-        'section yet, so there is nothing honest to offer. It will fill itself ' +
-        'when we do &mdash; you can still add your own link later.</p>';
-      return;
+    /* The section's own types come first, but a section is a suggestion, not
+     * a cage. The spec's step 4 is "our catalogue, searched", so anything we
+     * sell can go in any section. */
+    function draw(list, note) {
+      box.innerHTML =
+        '<div class="row" style="margin:12px 0 4px">' +
+        '<input id="pq-' + esc(sec.id) + '" type="search" ' +
+        'placeholder="Or search everything we sell…" ' +
+        'style="flex:999 1 240px;min-width:0;background:#16130f;' +
+        'border:1px solid #6b542f;color:#fff7e9;padding:11px 14px;' +
+        'border-radius:10px;font-size:15px;font-family:inherit"></div>' +
+        (list.length
+          ? '<div class="items">' + list.slice(0, 12).map(cardFor).join('') +
+            '</div><p class="note">' + note + '</p>'
+          : '<p class="empty">' + note + '</p>');
+
+      var q = document.getElementById('pq-' + sec.id);
+      var timer = null;
+      q.addEventListener('input', function () {
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          var term = q.value.trim().toLowerCase();
+          if (term.length < 2) { draw(hits, baseNote); q.focus(); return; }
+          var found = cat.filter(function (d) {
+            return String(d.title).toLowerCase().indexOf(term) > -1;
+          }).sort(function (a, b) { return Number(a.price) - Number(b.price); });
+          draw(found, found.length
+            ? 'Cheapest first. ' + found.length + ' match “' + esc(term) +
+              '”; showing ' + Math.min(12, found.length) + '.'
+            : 'Nothing we sell matches “' + esc(term) + '”. We may ' +
+              'not carry it yet.');
+          q.value = term; q.focus();
+          var v = q.value; q.value = ''; q.value = v;
+        }, 140);
+      });
+      wire(list);
     }
 
-    box.innerHTML = '<div class="items">' + hits.slice(0, 12).map(function (d, i) {
+    function cardFor(d, i) {
       var amz = /amazon/i.test(d.store || '');
       return '<div class="it"><div class="shot">' +
         (d.image && !amz
@@ -571,14 +640,21 @@
         '</div><div class="inf"><div class="nm">' + esc(d.title) + '</div>' +
         (amz ? '' : '<div class="pr">' + money(d.price) + '</div>') +
         '<div class="st">' + esc(d.store || '') + '</div>' +
+        verdictLine(d.id, vmap) +
         '<div class="act"><button class="mini" data-pick="' + i + '">Add</button></div>' +
         '</div></div>';
-    }).join('') + '</div><p class="note">Cheapest first. ' + hits.length +
-      ' we could offer; showing 12.</p>';
+    }
 
-    Array.prototype.forEach.call(box.querySelectorAll('[data-pick]'), function (b) {
+    var baseNote = hits.length
+      ? 'Cheapest first. ' + hits.length + ' we could offer; showing ' +
+        Math.min(12, hits.length) + '.'
+      : 'We do not stock anything for this section yet, so there is nothing ' +
+        'honest to offer here. Search below for anything else we sell.';
+
+    function wire(list) {
+      Array.prototype.forEach.call(box.querySelectorAll('[data-pick]'), function (b) {
       b.addEventListener('click', async function () {
-        var d = hits[Number(b.getAttribute('data-pick'))];
+        var d = list[Number(b.getAttribute('data-pick'))];
         b.disabled = true;
         b.textContent = 'Adding…';
         var amz = /amazon/i.test(d.store || '');
@@ -605,7 +681,10 @@
           toast('Could not add that: ' + e.message, 'error');
         }
       });
-    });
+      });
+    }
+
+    draw(hits, baseNote);
   }
 
   function route() {
