@@ -170,6 +170,13 @@ def collect() -> dict[str, list[tuple[str, str]]]:
     for f in sorted(ROOT.glob("deals/*/index.html")):
         consider(f, "sitemap-hubs.xml")
 
+    # Product-type pages, same depth: /type/<slug>/. These are the pages that
+    # answer "click crib, see our best crib", and they are the closest thing
+    # this site has to the search a shopper actually types. The /type/ index
+    # itself is picked up by the top-level glob above.
+    for f in sorted(ROOT.glob("type/*/index.html")):
+        consider(f, "sitemap-hubs.xml")
+
     for f in sorted((ROOT / "deal").glob("*.html")):
         consider(f, "sitemap-deals.xml")
 

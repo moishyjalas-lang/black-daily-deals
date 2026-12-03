@@ -255,6 +255,10 @@ jobs:
           # settled gets no type and lands in data/types-review.json for a
           # person -- it is never pushed to the nearest type.
           python3 scripts/stamp-types.py
+          # A page per product type -- /type/crib/, /type/blender/ -- built
+          # from the types stamped above. Must run before build-sitemap.py so
+          # the new pages are in the sitemap the same build.
+          python3 scripts/build-type-pages.py
           # Department hubs BEFORE the deal pages: each deal page's
           # breadcrumb asks the filesystem whether its department has a
           # hub yet, so the hubs have to exist first. The categories

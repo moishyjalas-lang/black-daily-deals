@@ -1,0 +1,569 @@
+#!/usr/bin/env python3
+"""A page per product type: click crib, see our best crib.
+
+WHY THIS PAGE EXISTS
+--------------------
+A department hub answers "show me pet deals". Nobody shops that way. They want
+a crib, or a blender, or a dog bed, and they want our best one without reading
+48 cards. stamp-types.py now puts a type on every product, so that question can
+finally be answered: this builds /type/<slug>/ for each type we actually stock.
+
+WHAT IT MAY AND MAY NOT CLAIM
+-----------------------------
+Price logging began 29 Nov 2026. A percentage saving is only honest once there
+are about 20 observed days inside a 30-day window -- that is the EU's Article
+6a standard and it also satisfies FTC 16 CFR 233.1, and it is the rule the
+research settled on. We are nowhere near 20 days, so:
+
+  * NO percentages anywhere on this page.
+  * NO strikethrough prices.
+  * NO use of the merchant's own "was" price, which is the number PriceSpy
+    found inflated on roughly 15% of Black Friday listings.
+
+What it may say is what we actually know:
+
+  "Lowest price we track"      the cheapest one we hold for this type, right now
+  "Lowest since <date>"        this product has never been cheaper in OUR OWN
+                               recorded history, and that history is long
+                               enough to mean something (MIN_DAYS below)
+  "Price held at $X since ..."  handled by price_history.py on the deal page
+
+Every one of those is checkable against data/price-history.json. When the
+history matures the percentage claims switch on by themselves, in one place,
+by raising nothing more than a date check.
+
+ONLY CONFIDENT TYPES GET A SLOT
+-------------------------------
+A product counts here only if its type was settled with the department in
+agreement (ptype_status == "ok"). "provisional" products are real products but
+their type is a weaker guess, so they are never allowed to BE the best deal for
+a type -- that is the one place a wrong label would be read as a promise.
+
+Run:
+    python3 scripts/build-type-pages.py
+"""
+from __future__ import annotations
+
+import html
+import io
+import json
+import pathlib
+import re
+import sys
+from datetime import date, datetime, timezone
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from site_config import ORIGIN  # noqa: E402
+import subscribe_block  # noqa: E402
+import product_types as pt  # noqa: E402
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+DATA = ROOT / "data"
+OUT = ROOT / "type"
+SITE = ORIGIN
+ASSET_V = "v=20261201b"
+
+POOLS = ["catalog.json", "products.json", "rakuten-products.json",
+         "ebay-picks.json"]
+
+# A type needs this many confidently-typed products before it gets a page.
+# Below it the page is one card and reads as a mistake.
+MIN_PRODUCTS = 3
+MAX_CARDS = 36
+# Days of our own recorded history before "lowest since <date>" means anything.
+# At a 2-day window every product is trivially at its own low.
+MIN_DAYS_FOR_LOW = 7
+
+UNFIT = ("vape", "bong", "hookah", "shisha", "e-cig", "dab rig", "smoking pipe",
+         "nicotine", "tobacco pipe")
+
+
+def esc(t) -> str:
+    return html.escape(str(t if t is not None else ""), quote=True)
+
+
+def num(v):
+    """A price, from a number or from a string like "$79.99".
+
+    The eBay pool stores prices as strings with a currency symbol, and a plain
+    float() rejected every one of them -- all 789 eBay products vanished from
+    these pages before the counts were checked against the data.
+    """
+    if isinstance(v, str):
+        v = re.sub(r"[^0-9.]", "", v)
+    try:
+        f = float(v)
+        return f if f > 0 else None
+    except (TypeError, ValueError):
+        return None
+
+
+def money(v) -> str:
+    return f"${v:,.2f}".replace(".00", "") if v else ""
+
+
+def slugify(t: str, limit: int = 60) -> str:
+    s = re.sub(r"[^a-z0-9]+", "-", (t or "").lower()).strip("-")
+    return s[:limit].strip("-") or "item"
+
+
+def fit(item) -> bool:
+    low = (item.get("title") or "").lower()
+    return not any(w in low for w in UNFIT)
+
+
+# The same product reaches us from more than one pool (catalog.json and
+# products.json overlap heavily). Deduping on title alone and keeping whichever
+# copy came first threw away confidently-typed products in favour of
+# provisional duplicates of the same thing -- it cut the number of pages from
+# 76 to 30 before anyone noticed. So a duplicate REPLACES the one already held
+# when it is better: a settled type beats a provisional one, and at equal
+# status the cheaper price wins, since that is what the page is for.
+RANK = {"ok": 2, "provisional": 1}
+
+
+def load_products():
+    best = {}
+    for name in POOLS:
+        f = DATA / name
+        if not f.exists():
+            continue
+        try:
+            items = json.loads(f.read_text())
+        except Exception:
+            continue
+        if not isinstance(items, list):
+            continue
+        for it in items:
+            if not isinstance(it, dict) or not it.get("ptype"):
+                continue
+            title = (it.get("title") or "").strip()
+            img = it.get("image") or it.get("img") or ""
+            price = num(it.get("price"))
+            if not title or not price or not fit(it):
+                continue
+            it["_img"] = img
+            it["_price"] = price
+            key = title.lower()[:70]
+            held = best.get(key)
+            if held is None:
+                best[key] = it
+                continue
+            mine = (RANK.get(it.get("ptype_status"), 0), -price,
+                    1 if img else 0)
+            theirs = (RANK.get(held.get("ptype_status"), 0), -held["_price"],
+                      1 if held["_img"] else 0)
+            if mine > theirs:
+                best[key] = it
+    return list(best.values())
+
+
+def load_history():
+    f = DATA / "price-history.json"
+    if not f.exists():
+        return {}
+    try:
+        return (json.loads(f.read_text()) or {}).get("products", {}) or {}
+    except Exception:
+        return {}
+
+
+def low_note(item, history):
+    """'Lowest since <date>' -- but only when our own history is long enough.
+
+    Returns "" for everything today, by design: the longest window we hold is
+    3 days. It starts producing notes on its own once products cross
+    MIN_DAYS_FOR_LOW, with no code change.
+    """
+    h = history.get(str(item.get("id")))
+    if not h:
+        return ""
+    first, last = h.get("first"), h.get("last")
+    lo = h.get("lo") or []
+    if not (first and last and lo):
+        return ""
+    try:
+        span = (date.fromisoformat(last) - date.fromisoformat(first)).days
+    except Exception:
+        return ""
+    if span < MIN_DAYS_FOR_LOW:
+        return ""
+    low_price = num(lo[0])
+    if not low_price or item["_price"] > low_price + 0.005:
+        return ""
+    try:
+        when = datetime.strptime(first, "%Y-%m-%d").strftime("%-d %B")
+    except Exception:
+        when = first
+    return f"Lowest since {when}"
+
+
+def card(item, history, is_best):
+    title = item.get("title") or "Deal"
+    price = item["_price"]
+    offsite = item.get("offsite_url") or item.get("url")
+    href = (offsite if item.get("source") in ("ebay", "amazon") and offsite
+            else f"/deal/{slugify(title)}-{item.get('id')}")
+    rel = (' target="_blank" rel="sponsored nofollow noopener"'
+           if href.startswith("http") else "")
+    img = item["_img"]
+    shot = (f'<img src="{esc(img)}" alt="{esc(title)}" loading="lazy" '
+            f'onerror="this.closest(\'.card\').style.display=\'none\'">'
+            if img else "")
+    tag = ""
+    if is_best:
+        tag = '<span class="off">Lowest price we track</span>'
+    else:
+        note = low_note(item, history)
+        if note:
+            tag = f'<span class="off">{esc(note)}</span>'
+    shot_block = f'<div class="shot">{shot}{tag}</div>' if shot else ""
+    name_tag = "" if shot else tag
+    return f"""      <a class="card{'' if shot else ' noshot'}{' best' if is_best else ''}" href="{esc(href)}"{rel}>
+        {shot_block}
+        <div class="info">
+          {name_tag}
+          <div class="name">{esc(title)}</div>
+          <div class="store">{esc(item.get('store') or '')}</div>
+          <div class="price">{money(price)}</div>
+        </div>
+      </a>"""
+
+
+CSS = """
+  :root{ --bg:#0f0c08; --card:#1a1613; --gold:#d5a047; --gold2:#f4d18b;
+         --ivory:#fff7e9; --text:#e3d9cb; --muted:#a89a8a; }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font-family:'DM Sans',system-ui,-apple-system,sans-serif;line-height:1.7;}
+  a{color:var(--gold2);}
+  .wrap{max-width:900px;margin:0 auto;padding:28px 22px 80px;}
+  header.top{display:flex;align-items:center;justify-content:space-between;
+             padding:6px 0 26px;border-bottom:1px solid rgba(213,160,71,.14);
+             margin-bottom:30px;}
+  header.top img{height:38px;width:auto;
+                 filter:drop-shadow(0 0 10px rgba(237,170,64,.3));}
+  header.top a.home{color:var(--muted);text-decoration:none;font-size:14px;
+                    font-weight:600;}
+  .crumb{font-size:13px;color:var(--muted);margin:0 0 18px;}
+  .crumb a{color:var(--muted);text-decoration:none;}
+  .crumb a:hover{color:var(--gold2);}
+  h1{font-family:'Playfair Display',Georgia,serif;color:var(--gold2);
+     font-size:38px;font-weight:700;margin:0 0 8px;line-height:1.18;}
+  .updated{color:var(--muted);font-size:14px;margin-bottom:24px;}
+  h1,.standfirst,.updated,.crumb{text-shadow:0 2px 10px rgba(8,6,4,.85),
+                                 0 0 26px rgba(8,6,4,.6);}
+  .standfirst{font-size:18.5px;color:var(--ivory);margin-bottom:30px;}
+  h2{font-family:'Playfair Display',Georgia,serif;color:var(--ivory);
+     font-size:24px;font-weight:700;margin:40px 0 12px;}
+  p,li{font-size:16px;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
+        gap:16px;margin:22px 0 10px;}
+  .card{background:var(--card);border:1px solid rgba(213,160,71,.22);
+        border-radius:16px;overflow:hidden;text-decoration:none;
+        color:var(--text);display:flex;flex-direction:column;}
+  .card:hover{border-color:rgba(213,160,71,.5);}
+  /* The one we would point a friend at. A ring, not a different colour --
+     it has to look like the same family of card. */
+  .card.best{border-color:rgba(213,160,71,.62);
+             box-shadow:0 0 0 1px rgba(230,182,90,.28),
+                        0 10px 28px rgba(0,0,0,.42);}
+  .card.noshot .info{padding:18px 14px;height:100%;display:flex;
+                     flex-direction:column;justify-content:center;}
+  .card.noshot .off{position:static;display:inline-block;margin-bottom:7px;}
+  .shot{position:relative;background:#fff;height:166px;display:flex;
+        align-items:center;justify-content:center;}
+  .shot img{max-width:100%;max-height:166px;object-fit:contain;}
+  .off{position:absolute;top:9px;left:9px;background:var(--gold2);
+       color:#1a1208;font-size:11.5px;font-weight:800;border-radius:7px;
+       padding:3px 8px;}
+  .info{padding:13px 14px 15px;}
+  .name{font-size:14.5px;font-weight:600;color:var(--ivory);line-height:1.35;
+        margin-bottom:5px;display:-webkit-box;-webkit-line-clamp:2;
+        -webkit-box-orient:vertical;overflow:hidden;}
+  .store{font-size:12.5px;color:var(--muted);margin-bottom:8px;}
+  .price{font-size:18px;font-weight:700;color:var(--gold2);}
+  .others,.readmore{margin:18px 0 0;font-size:14px;padding:16px 20px;
+          background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
+          backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+          border:1px solid rgba(201,154,78,.18);border-radius:16px;}
+  .readmore{margin-top:40px;padding:22px 22px 24px;border-radius:18px;}
+  .readmore p,.readmore li{font-size:14px;color:var(--muted);}
+  .readmore h2{font-size:17px;margin:22px 0 7px;color:var(--gold2);}
+  .readmore strong{color:var(--text);}
+  .tlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(206px,1fr));
+         gap:11px;margin:22px 0 10px;list-style:none;padding:0;}
+  .tlist a{display:block;background:var(--card);
+           border:1px solid rgba(213,160,71,.22);border-radius:13px;
+           padding:13px 15px;text-decoration:none;color:var(--ivory);
+           font-size:14.5px;font-weight:600;}
+  .tlist a:hover{border-color:rgba(213,160,71,.5);}
+  .tlist span{display:block;font-size:12px;color:var(--muted);font-weight:400;
+              margin-top:2px;}
+  footer{margin-top:50px;padding-top:22px;color:var(--muted);font-size:13px;
+         padding:18px 20px;border-radius:16px;
+         background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
+         backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+         border:1px solid rgba(201,154,78,.16);}
+  footer a{color:var(--muted);}
+  @media(max-width:600px){ h1{font-size:30px;} .standfirst{font-size:17px;} }
+"""
+
+HOW_WE_PICK = """
+    <h2>How we pick the one at the top</h2>
+    <p>The card with the ring is simply <strong>the lowest price we hold for
+    this exact kind of product right now</strong>. Nothing else decides it.
+    Not commission, not the shop, not how much a store says you are
+    saving.</p>
+    <p>You will not see a percentage on this page, and that is deliberate. A
+    saving is only true if it is measured against a price that really was
+    charged for a decent stretch of time. We started recording our own prices
+    on <strong>29 November 2026</strong>, and until we hold about a month of
+    them, any percentage we printed would be guesswork dressed up as a fact.
+    We also refuse to use the &ldquo;was&rdquo; price a shop sends us: when
+    PriceSpy checked, around 15% of Black Friday listings had been marked up
+    first so the discount would look bigger.</p>
+    <p>So for now this page tells you the price, who is selling it, and
+    nothing it cannot prove. As our own history fills in, honest notes start
+    appearing here on their own &mdash; beginning with
+    &ldquo;lowest since&rdquo; a date you can hold us to.</p>
+"""
+
+
+def page(type_slug, spec, items, history, stamp, siblings):
+    items = sorted(items, key=lambda i: i["_price"])
+    shown = items[:MAX_CARDS]
+    best = shown[0] if shown else None
+    cards = [card(it, history, is_best=(it is best)) for it in shown]
+
+    name = spec["name"]
+    title_h = f"The best {name.lower()} deals we have"
+    checked = stamp.strftime("%d %B %Y")
+    cheapest = money(best["_price"]) if best else ""
+    stores = sorted({(i.get("store") or "").strip() for i in items} - {""})
+
+    lead = (f"We are tracking {len(items)} "
+            f"{'option' if len(items) == 1 else 'options'} for "
+            f"{name.lower()}"
+            + (f" across {len(stores)} shops" if len(stores) > 1 else "")
+            + f". The cheapest right now is <strong>{cheapest}</strong>.")
+
+    sib = " &middot; ".join(
+        f'<a href="/type/{s}/">{esc(pt.TYPES[s]["name"])}</a>'
+        for s in siblings[:14])
+
+    desc = (f"Our best {name.lower()} deals, from {len(items)} tracked "
+            f"options. Cheapest {cheapest}. No invented percentages: "
+            f"prices only. Checked {checked}.")[:300]
+
+    crumb = {"@context": "https://schema.org", "@type": "BreadcrumbList",
+             "itemListElement": [
+                 {"@type": "ListItem", "position": 1, "name": "Home",
+                  "item": SITE},
+                 {"@type": "ListItem", "position": 2, "name": "Product types",
+                  "item": f"{SITE}/type/"},
+                 {"@type": "ListItem", "position": 3, "name": name,
+                  "item": f"{SITE}/type/{type_slug}/"}]}
+    itemlist = {"@context": "https://schema.org", "@type": "ItemList",
+                "name": title_h, "numberOfItems": len(shown),
+                "itemListElement": [
+                    {"@type": "ListItem", "position": n,
+                     "name": (i.get("title") or "Deal")[:110]}
+                    for n, i in enumerate(shown, 1)]}
+
+    body = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{esc(title_h)} &mdash; Everyday Black Friday</title>
+<meta name="description" content="{esc(desc)}">
+<link rel="canonical" href="{SITE}/type/{type_slug}/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="icon" type="image/png" href="/assets/favicon-32.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{esc(title_h)}">
+<meta property="og:description" content="{esc(desc)}">
+<meta property="og:url" content="{SITE}/type/{type_slug}/">
+<meta property="og:site_name" content="Everyday Black Friday">
+<meta property="og:image" content="{SITE}/assets/hero-ebf.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>{CSS}</style>
+<link rel="stylesheet" href="/css/stage.css?{ASSET_V}">
+<script src="/js/hallway.js?{ASSET_V}" defer></script>
+{subscribe_block.head_tags(ASSET_V)}
+<script type="application/ld+json">{json.dumps(crumb, ensure_ascii=False)}</script>
+<script type="application/ld+json">{json.dumps(itemlist, ensure_ascii=False)}</script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a href="/" aria-label="Everyday Black Friday &mdash; Home"><img src="/assets/logo-ebf-128.png" alt="Everyday Black Friday"></a>
+    <a class="home" href="/">&larr; All deals</a>
+  </header>
+
+  <p class="crumb"><a href="/">Home</a> &rsaquo; <a href="/type/">Product types</a> &rsaquo; {esc(name)}</p>
+
+  <h1>{esc(title_h)}</h1>
+  <div class="updated">Prices checked {checked}</div>
+  <p class="standfirst">{lead}</p>
+
+  <div class="grid">
+{chr(10).join(cards)}
+  </div>
+
+  <div class="readmore">
+{HOW_WE_PICK}
+  </div>
+
+  <p class="others"><strong>Looking for something else?</strong> {sib}
+     &middot; <a href="/type/">see every type</a></p>
+
+{subscribe_block.block()}
+
+  <footer>
+    &copy; {stamp.year} Everyday Black Friday &middot;
+    <a href="/standards.html">Our standards</a> &middot;
+    <a href="/privacy.html">Privacy</a><br>
+    As an Amazon Associate and affiliate partner we earn a commission when you
+    buy through our links, at no extra cost to you. That never changes which
+    deals appear here or what the numbers above say.
+  </footer>
+</div>
+{subscribe_block.script_tag(ASSET_V)}
+</body>
+</html>
+"""
+    d = OUT / type_slug
+    d.mkdir(parents=True, exist_ok=True)
+    io.open(d / "index.html", "w", encoding="utf-8", newline="").write(body)
+
+
+def index_page(built, stamp):
+    """One page listing every type we stock, grouped by department."""
+    by_dept = {}
+    for slug, count in built:
+        dept = (pt.TYPES[slug]["depts"] or ["other"])[0]
+        by_dept.setdefault(dept, []).append((slug, count))
+
+    blocks = []
+    for dept in sorted(by_dept):
+        rows = sorted(by_dept[dept], key=lambda r: pt.TYPES[r[0]]["name"])
+        tiles = "\n".join(
+            f'      <li><a href="/type/{s}/">{esc(pt.TYPES[s]["name"])}'
+            f'<span>{n} tracked</span></a></li>' for s, n in rows)
+        blocks.append(f'    <h2>{esc(dept.replace("-", " ").title())}</h2>\n'
+                      f'    <ul class="tlist">\n{tiles}\n    </ul>')
+
+    checked = stamp.strftime("%d %B %Y")
+    total = sum(n for _, n in built)
+    desc = (f"Every kind of product we track, {len(built)} of them across "
+            f"{total:,} deals. Prices only, no invented percentages. "
+            f"Checked {checked}.")[:300]
+
+    body = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Every kind of product we track &mdash; Everyday Black Friday</title>
+<meta name="description" content="{esc(desc)}">
+<link rel="canonical" href="{SITE}/type/">
+<meta name="robots" content="index,follow">
+<link rel="icon" type="image/png" href="/assets/favicon-32.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Every kind of product we track">
+<meta property="og:description" content="{esc(desc)}">
+<meta property="og:url" content="{SITE}/type/">
+<meta property="og:site_name" content="Everyday Black Friday">
+<meta property="og:image" content="{SITE}/assets/hero-ebf.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>{CSS}</style>
+<link rel="stylesheet" href="/css/stage.css?{ASSET_V}">
+<script src="/js/hallway.js?{ASSET_V}" defer></script>
+{subscribe_block.head_tags(ASSET_V)}
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a href="/" aria-label="Everyday Black Friday &mdash; Home"><img src="/assets/logo-ebf-128.png" alt="Everyday Black Friday"></a>
+    <a class="home" href="/">&larr; All deals</a>
+  </header>
+
+  <p class="crumb"><a href="/">Home</a> &rsaquo; Product types</p>
+
+  <h1>Every kind of product we track</h1>
+  <div class="updated">Prices checked {checked}</div>
+  <p class="standfirst">Not departments &mdash; actual things. {len(built)}
+     kinds of product across {total:,} tracked deals. Pick the thing you
+     want and see our cheapest one.</p>
+
+{chr(10).join(blocks)}
+
+  <div class="readmore">
+{HOW_WE_PICK}
+  </div>
+
+{subscribe_block.block()}
+
+  <footer>
+    &copy; {stamp.year} Everyday Black Friday &middot;
+    <a href="/standards.html">Our standards</a> &middot;
+    <a href="/privacy.html">Privacy</a><br>
+    As an Amazon Associate and affiliate partner we earn a commission when you
+    buy through our links, at no extra cost to you. That never changes which
+    deals appear here or what the numbers above say.
+  </footer>
+</div>
+{subscribe_block.script_tag(ASSET_V)}
+</body>
+</html>
+"""
+    OUT.mkdir(parents=True, exist_ok=True)
+    io.open(OUT / "index.html", "w", encoding="utf-8", newline="").write(body)
+
+
+def main() -> int:
+    stamp = datetime.now(timezone.utc)
+    products = load_products()
+    history = load_history()
+
+    groups = {}
+    for it in products:
+        # Only a confidently-typed product may stand for a type. A
+        # "provisional" label is a weaker guess, and the top card on this page
+        # reads as a promise.
+        if it.get("ptype_status") != "ok":
+            continue
+        groups.setdefault(it["ptype"], []).append(it)
+
+    eligible = {t: items for t, items in groups.items()
+                if len(items) >= MIN_PRODUCTS and t in pt.TYPES}
+    order = sorted(eligible, key=lambda t: pt.TYPES[t]["name"])
+
+    for t in order:
+        siblings = [s for s in order if s != t
+                    and set(pt.TYPES[s]["depts"]) & set(pt.TYPES[t]["depts"])]
+        page(t, pt.TYPES[t], eligible[t], history, stamp, siblings)
+
+    built = [(t, len(eligible[t])) for t in order]
+    index_page(built, stamp)
+
+    print(f"built {len(built)} type pages at /type/<slug>/ plus /type/")
+    print(f"products placed: {sum(n for _, n in built):,}")
+    skipped = {t: len(i) for t, i in groups.items()
+               if len(i) < MIN_PRODUCTS}
+    print(f"types with fewer than {MIN_PRODUCTS} products (no page): {len(skipped)}")
+    print("\nbiggest type pages:")
+    for t, n in sorted(built, key=lambda r: -r[1])[:14]:
+        print(f"  {n:5}  /type/{t}/")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

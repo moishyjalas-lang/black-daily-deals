@@ -1370,6 +1370,10 @@ def build(key, meta, items, all_depts, stamp):
 {meta['body']}
   </div>
 
+  <p class="others"><strong>Shopping for one thing?</strong>
+     <a href="/type/">Browse by product type</a> &mdash; crib, blender, dog
+     bed &mdash; and see our cheapest one of exactly that.</p>
+
   <p class="others"><strong>Other departments:</strong> {others}</p>
 
 {subscribe_block.block()}
