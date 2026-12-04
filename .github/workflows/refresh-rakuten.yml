@@ -342,6 +342,10 @@ jobs:
           git add deals categories.html about || true
           git add sitemap-hubs.xml || true
           git add data/sitemap-state.json data/indexnow-state.json || true
+          # Built by this job too, and committed by neither until 4 Dec.
+          # See the note in refresh-products.yml.
+          git add type compare || true
+          git add data/type-empty-since.json data/type-index.json || true
           if git diff --cached --quiet; then
             echo "Rakuten catalogue unchanged - nothing to publish."
             exit 0
