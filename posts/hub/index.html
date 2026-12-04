@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Posting hub</title>
+<style>
+:root{--gold:#d5a047;--ink:#141414;--paper:#f6f5f3;--line:#e3e0da;--muted:#6a6a6a;--green:#1a7f37}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header{background:var(--ink);color:#fff;padding:16px 20px}
+.brand{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:700}
+h1{margin:4px 0 0;font-size:20px}
+.sub{color:#b9b4ab;font-size:13px;margin-top:3px}
+.wrap{max-width:820px;margin:0 auto;padding:16px 14px 60px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.top{display:flex;gap:13px;align-items:flex-start}
+.shot{width:150px;height:84px;object-fit:cover;border-radius:8px;border:1px solid var(--line);flex:0 0 150px;background:#eee}
+.title{font-weight:700;font-size:15px;margin:0}
+.body{white-space:pre-wrap;font-size:13px;color:#444;margin:8px 0 0;max-height:4.6em;overflow:hidden}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;border-top:1px solid #f0ede8;padding-top:12px}
+button{font:inherit;font-weight:600;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:#fff;padding:8px 13px;font-size:13px}
+button:hover{border-color:#c9c4bb}
+button:disabled{opacity:.55;cursor:default}
+.go{background:var(--gold);border-color:#a07a2a;color:#1a1309}
+.one{background:#eef6f1;border-color:#bcd9c9;color:#15543c}
+.st{font-size:12.5px;color:var(--muted);margin-left:2px;align-self:center}
+.ok{color:var(--green);font-weight:700}
+.bad{color:#a32d2d;font-weight:700}
+.note{background:#efece6;border-radius:8px;padding:11px 13px;font-size:13px;color:#56514a;margin-bottom:14px;line-height:1.55}
+.warn{background:#fff4e2;border:1px solid #e9d4ab}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Everyday Black Friday</div>
+  <h1>Posting hub</h1>
+  <div class="sub" id="sub"></div>
+</header>
+<div class="wrap">
+  <div id="stale"></div>
+  <div class="note">
+    <strong>Gold buttons</strong> put the picture and the post on your clipboard together, then open the place.
+    Press <strong>Ctrl+V</strong> there.
+    <strong>Green buttons</strong> open the composer already filled in &mdash; nothing to paste.
+  </div>
+  <div id="feed"></div>
+</div>
+<script>
+var P = {"date": "2026-12-04", "today": "2026-12-04", "groups": [{"name": "X - Deals & steals", "platform": "x", "url": "https://x.com/i/communities/search?q=deals%20and%20steals", "categories": ["all"], "status": "allowed", "note": "Best fit for almost every category including electronics and solar. Replace this URL with the community's own link once joined."}, {"name": "X - Fragrance Fanatics", "platform": "x", "url": "https://x.com/i/communities/search?q=fragrance%20fanatics", "categories": ["perfume", "beauty"], "status": "allowed", "note": "Top pick for perfume. Replace with the community's own link once joined."}, {"name": "Our own Facebook Page", "platform": "facebook", "url": "https://www.facebook.com/profile.php?id=61596889812858", "categories": ["all"], "status": "allowed", "note": "Our own page - no permission needed."}], "bodyFor": {"x": "x", "facebook": "facebook_group", "reddit": "facebook_group", "telegram": "facebook_group", "discord": "facebook_group", "whatsapp": "facebook_group", "threads": "x"}, "prefill": {"x": "https://x.com/intent/tweet?text={text}", "threads": "https://www.threads.com/intent/post?text={text}"}, "deals": [{"title": "Lomani Cologne - 3.4 oz.", "img": "https://www.blackfridaydealseveryday.com/assets/post-images/g37361000059-x.png", "target": "https://www.blackfridaydealseveryday.com/deal/lomani-cologne-3-4-oz-g37361000059?s=b120401-pin-am", "bodies": {"pinterest": "Lomani Cologne - 3.4 oz. — now $12.45, down from $60, that is $47.55 off. At Perfumania.com. #ad https://www.blackfridaydealseveryday.com/deal/lomani-cologne-3-4-oz-g37361000059?s=b120401-pin-am", "x": "Lomani Cologne - 3.4 oz. — $12.45, was $60. Save $47.55. #ad https://www.blackfridaydealseveryday.com/deal/lomani-cologne-3-4-oz-g37361000059?s=b120401-x-am", "instagram": "Lomani Cologne - 3.4 oz. — now $12.45, down from $60, that is $47.55 off. At Perfumania.com. #ad", "shorts": "Lomani Cologne - 3.4 oz. — $12.45 (save $47.55). Full deal on our site. #ad", "facebook_group": "Lomani Cologne - 3.4 oz. is down to $12.45 from $60, a saving of $47.55. At Perfumania.com.\n\n#ad https://www.blackfridaydealseveryday.com/deal/lomani-cologne-3-4-oz-g37361000059?s=b120401-fbg-am"}}, {"title": "REXING W1 Multimedia Receiver W/ Backup Camera", "img": "https://www.blackfridaydealseveryday.com/assets/post-images/g810046606254-x.png", "target": "https://www.blackfridaydealseveryday.com/deal/rexing-w1-multimedia-receiver-w-backup-camera-g810046606254?s=b120402-pin-am", "bodies": {"pinterest": "REXING W1 Multimedia Receiver W/ Backup Camera — now $79.99, down from $329.99, that is $250 off. At Rexing. #ad https://www.blackfridaydealseveryday.com/deal/rexing-w1-multimedia-receiver-w-backup-camera-g810046606254?s=b120402-pin-am", "x": "REXING W1 Multimedia Receiver W/ Backup Camera — $79.99, was $329.99. Save $250. #ad https://www.blackfridaydealseveryday.com/deal/rexing-w1-multimedia-receiver-w-backup-camera-g810046606254?s=b120402-x-am", "instagram": "REXING W1 Multimedia Receiver W/ Backup Camera — now $79.99, down from $329.99, that is $250 off. At Rexing. #ad", "shorts": "REXING W1 Multimedia Receiver W/ Backup Camera — $79.99 (save $250). Full deal on our site. #ad", "facebook_group": "REXING W1 Multimedia Receiver W/ Backup Camera is down to $79.99 from $329.99, a saving of $250. At Rexing.\n\n#ad https://www.blackfridaydealseveryday.com/deal/rexing-w1-multimedia-receiver-w-backup-camera-g810046606254?s=b120402-fbg-am"}}, {"title": "Rexing Woodlens H6 Dual Camera Trail Cam 4K+FHD Ultra HD Video", "img": "https://www.blackfridaydealseveryday.com/assets/post-images/g810046604717-x.png", "target": "https://www.blackfridaydealseveryday.com/deal/rexing-woodlens-h6-dual-camera-trail-cam-4k-fhd-ultra-hd-vid-g810046604717?s=b120403-pin-am", "bodies": {"pinterest": "Rexing Woodlens H6 Dual Camera Trail Cam 4K+FHD Ultra HD Video — now $69.99, down from $259.99, that is $190 off. At Rexing. #ad https://www.blackfridaydealseveryday.com/deal/rexing-woodlens-h6-dual-camera-trail-cam-4k-fhd-ultra-hd-vid-g810046604717?s=b120403-pin-am", "x": "Rexing Woodlens H6 Dual Camera Trail Cam 4K+FHD Ultra HD Video — $69.99, was $259.99. Save $190. #ad https://www.blackfridaydealseveryday.com/deal/rexing-woodlens-h6-dual-camera-trail-cam-4k-fhd-ultra-hd-vid-g810046604717?s=b120403-x-am", "instagram": "Rexing Woodlens H6 Dual Camera Trail Cam 4K+FHD Ultra HD Video — now $69.99, down from $259.99, that is $190 off. At Rexing. #ad", "shorts": "Rexing Woodlens H6 Dual Camera Trail Cam 4K+FHD Ultra HD Video — $69.99 (save $190). Full deal on our site. #ad", "facebook_group": "Rexing Woodlens H6 Dual Camera Trail Cam 4K+FHD Ultra HD Video is down to $69.99 from $259.99, a saving of $190. At Rexing.\n\n#ad https://www.blackfridaydealseveryday.com/deal/rexing-woodlens-h6-dual-camera-trail-cam-4k-fhd-ultra-hd-vid-g810046604717?s=b120403-fbg-am"}}, {"title": "AfterShot Pro 3, Photo Editor (Upgrade)", "img": "https://www.blackfridaydealseveryday.com/assets/post-images/g735163150094-x.png", "target": "https://www.blackfridaydealseveryday.com/deal/aftershot-pro-3-photo-editor-upgrade-g735163150094?s=b120404-pin-am", "bodies": {"pinterest": "AfterShot Pro 3, Photo Editor (Upgrade) — now $34.99, down from $59.99, that is $25 off. At Corel Corporation. #ad https://www.blackfridaydealseveryday.com/deal/aftershot-pro-3-photo-editor-upgrade-g735163150094?s=b120404-pin-am", "x": "AfterShot Pro 3, Photo Editor (Upgrade) — $34.99, was $59.99. Save $25. #ad https://www.blackfridaydealseveryday.com/deal/aftershot-pro-3-photo-editor-upgrade-g735163150094?s=b120404-x-am", "instagram": "AfterShot Pro 3, Photo Editor (Upgrade) — now $34.99, down from $59.99, that is $25 off. At Corel Corporation. #ad", "shorts": "AfterShot Pro 3, Photo Editor (Upgrade) — $34.99 (save $25). Full deal on our site. #ad", "facebook_group": "AfterShot Pro 3, Photo Editor (Upgrade) is down to $34.99 from $59.99, a saving of $25. At Corel Corporation.\n\n#ad https://www.blackfridaydealseveryday.com/deal/aftershot-pro-3-photo-editor-upgrade-g735163150094?s=b120404-fbg-am"}}, {"title": "Pro-Advanced Urinary Formula™ - 120 Capsules", "img": "https://www.blackfridaydealseveryday.com/assets/post-images/g703308830408-x.png", "target": "https://www.blackfridaydealseveryday.com/deal/pro-advanced-urinary-formula-120-capsules-g703308830408?s=b120405-pin-am", "bodies": {"pinterest": "Pro-Advanced Urinary Formula™ - 120 Capsules — now $47.99, down from $79, that is $31.01 off. At Botanic Choice. #ad https://www.blackfridaydealseveryday.com/deal/pro-advanced-urinary-formula-120-capsules-g703308830408?s=b120405-pin-am", "x": "Pro-Advanced Urinary Formula™ - 120 Capsules — $47.99, was $79. Save $31.01. #ad https://www.blackfridaydealseveryday.com/deal/pro-advanced-urinary-formula-120-capsules-g703308830408?s=b120405-x-am", "instagram": "Pro-Advanced Urinary Formula™ - 120 Capsules — now $47.99, down from $79, that is $31.01 off. At Botanic Choice. #ad", "shorts": "Pro-Advanced Urinary Formula™ - 120 Capsules — $47.99 (save $31.01). Full deal on our site. #ad", "facebook_group": "Pro-Advanced Urinary Formula™ - 120 Capsules is down to $47.99 from $79, a saving of $31.01. At Botanic Choice.\n\n#ad https://www.blackfridaydealseveryday.com/deal/pro-advanced-urinary-formula-120-capsules-g703308830408?s=b120405-fbg-am"}}]};
+
+function esc(s){var d=document.createElement("div");d.textContent=s==null?"":s;return d.innerHTML;}
+
+/* The picture is loaded as an <img> and drawn to a canvas rather than fetched.
+   Same origin, so the canvas is clean and toBlob gives a real PNG. */
+function pictureBlob(url){
+  return new Promise(function(res,rej){
+    var im=new Image();
+    im.onload=function(){
+      try{
+        var c=document.createElement("canvas");
+        c.width=im.naturalWidth;c.height=im.naturalHeight;
+        c.getContext("2d").drawImage(im,0,0);
+        c.toBlob(function(b){b?res(b):rej(new Error("canvas was empty"));},"image/png");
+      }catch(e){rej(e);}
+    };
+    im.onerror=function(){rej(new Error("picture would not load"));};
+    im.src=url;
+  });
+}
+
+/* Both kinds go on in ONE write. ClipboardItem takes the pending picture as a
+   promise on purpose: awaiting it first would end the user gesture and Chrome
+   would refuse. The tab is opened after the write, never before, because
+   Chrome will not write to the clipboard of a page that has lost focus. */
+function copyBoth(text,img,open,btn,st){
+  var label=btn.textContent;btn.disabled=true;st.textContent="Copying…";
+  var done=function(msg,cls){
+    btn.disabled=false;btn.textContent=label;
+    st.innerHTML='<span class="'+cls+'">'+msg+"</span>";
+    if(open){window.open(open,"_blank","noopener");}
+  };
+  var txt=new Blob([text],{type:"text/plain"});
+  if(img&&window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){
+    navigator.clipboard.write([new ClipboardItem({"text/plain":txt,"image/png":pictureBlob(img)})])
+      .then(function(){done("Picture + post copied","ok");})
+      .catch(function(e){
+        navigator.clipboard.writeText(text)
+          .then(function(){done("Words only — "+(e.message||e),"bad");})
+          .catch(function(){btn.disabled=false;btn.textContent=label;st.innerHTML='<span class="bad">Nothing copied</span>';});
+      });
+    return;
+  }
+  navigator.clipboard.writeText(text)
+    .then(function(){done("Words copied","ok");})
+    .catch(function(){btn.disabled=false;btn.textContent=label;st.innerHTML='<span class="bad">Nothing copied</span>';});
+}
+
+document.getElementById("sub").textContent =
+  P.deals.length + " deals · " + P.groups.length + " place(s) · written for " + (P.date||"unknown");
+
+if(P.date && P.date !== P.today){
+  document.getElementById("stale").innerHTML =
+    '<div class="note warn"><strong>These posts are not from today.</strong> Written for ' +
+    esc(P.date) + ", and today is " + esc(P.today) +
+    ". Prices move — open the deal page and check before posting any of them.</div>";
+}
+
+var feed=document.getElementById("feed");
+P.deals.forEach(function(d){
+  var c=document.createElement("div");c.className="card";
+  var top=document.createElement("div");top.className="top";
+  if(d.img){var im=document.createElement("img");im.className="shot";im.src=d.img;im.alt="";im.loading="lazy";top.appendChild(im);}
+  var meta=document.createElement("div");meta.style.cssText="flex:1;min-width:0";
+  var t=document.createElement("p");t.className="title";t.textContent=d.title;
+  var b=document.createElement("p");b.className="body";b.textContent=d.bodies.x||"";
+  meta.appendChild(t);meta.appendChild(b);top.appendChild(meta);c.appendChild(top);
+
+  var row=document.createElement("div");row.className="btns";
+
+  Object.keys(P.prefill).forEach(function(pf){
+    var body=d.bodies[P.bodyFor[pf]||"x"];
+    if(!body) return;
+    var bt=document.createElement("button");bt.className="one";
+    bt.textContent="Open "+pf+" ready to post";
+    bt.addEventListener("click",function(){
+      window.open(P.prefill[pf].replace("{text}",encodeURIComponent(body)),"_blank","noopener");
+    });
+    row.appendChild(bt);
+  });
+
+  P.groups.forEach(function(g){
+    var body=d.bodies[P.bodyFor[g.platform]||"facebook_group"]||d.bodies.x;
+    if(!body) return;
+    var bt=document.createElement("button");bt.className="go";
+    bt.textContent="Copy + open "+g.name;
+    var st=document.createElement("span");st.className="st";
+    bt.addEventListener("click",function(){copyBoth(body,d.img,g.url,bt,st);});
+    row.appendChild(bt);row.appendChild(st);
+  });
+
+  if(!P.groups.length){
+    var s=document.createElement("span");s.className="st";
+    s.textContent="No groups added yet — they go in data/post-groups.json.";
+    row.appendChild(s);
+  }
+
+  c.appendChild(row);feed.appendChild(c);
+});
+</script>
+</body>
+</html>
