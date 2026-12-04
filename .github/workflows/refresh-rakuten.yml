@@ -35,6 +35,12 @@ on:
   #       - cron: "37 23 * * *"
   workflow_dispatch:
   push:
+    # Restricted to main on 4 Dec 2026. Without it ANY branch push touching a
+    # path below started a full production refresh ON THAT BRANCH, and because
+    # the job pushes whatever branch it is standing on, committed a catalogue
+    # refresh to it. It fired three times this afternoon on my own feature
+    # branch, each one racing the push that was trying to stop it.
+    branches: [main]
     # So a change to the importer or to this file is tested immediately rather
     # than discovered at 23:37.
     paths:
