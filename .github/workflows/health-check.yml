@@ -73,6 +73,21 @@ jobs:
         if: always()
         run: python3 scripts/check-links.py
 
+      - name: Check the scheduled work actually did something
+        # The seventeen checks above all inspect the SITE. This one inspects
+        # the MACHINERY, and it exists because on 3 Dec 2026 every one of them
+        # passed while the deal digest had run five days straight sending to
+        # nobody, the weekly digest had never run, and five consecutive
+        # digests carried an identical subject. A job that runs and achieves
+        # nothing still reports success, so success was never the thing to
+        # measure.
+        #
+        # Warnings print and pass. Only a critical finding fails the build,
+        # and a build failure is the alert: GitHub emails the repository
+        # owner. No new secret and no new mail path were needed for that.
+        if: always()
+        run: python3 scripts/check-jobs.py
+
       - name: Check the catalogue
         # Runs even if the first one failed, because they find different
         # classes of problem and seeing both at once is worth more than

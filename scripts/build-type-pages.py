@@ -69,6 +69,12 @@ POOLS = ["catalog.json", "products.json", "rakuten-products.json",
 # A type needs this many confidently-typed products before it gets a page.
 # Below it the page is one card and reads as a mistake.
 MIN_PRODUCTS = 3
+# A type that has been empty this long is not "temporarily out of stock", it
+# is gone. At that point a redirect to its department is the honest signal to
+# a search engine, and a better landing for a shopper, than a page that has
+# said "nothing in stock" for a month.
+REDIRECT_AFTER_DAYS = 30
+EMPTY_STATE = ROOT / "data" / "type-empty-since.json"
 MAX_CARDS = 36
 # Days of our own recorded history before "lowest since <date>" means anything.
 # At a 2-day window every product is trivially at its own low.
@@ -809,6 +815,186 @@ def compare_page(stamp):
     return len(groups)
 
 
+def out_of_stock_page(type_slug, spec, stamp, siblings,
+                      eligible=None, history=None, matches=None):
+    """Write a real page for a type we have nothing in stock for.
+
+    WHY THIS EXISTS, instead of deleting the directory.
+
+    Stock moves constantly. A type that had four products this morning can
+    have two tonight, and the old behaviour was to delete the page. That
+    turned a URL Google had indexed into a 404, and it happened again every
+    time stock moved -- so the site kept handing search engines dead pages it
+    had published itself.
+
+    Serving a real page that says we have nothing, carrying noindex,follow,
+    is the honest answer and the one search engines are built for:
+
+      * noindex  -- Google drops it from results instead of logging an error,
+                    and build-sitemap.py reads each page's own robots meta, so
+                    the page falls out of the sitemap with no change there.
+      * follow   -- the links out still pass value to the department and to
+                    the sibling types, which is where the shopper wants to go.
+
+    When stock returns, page() overwrites this with the real thing and the
+    index,follow tag comes back. Nothing has to remember that this happened.
+    """
+    name = spec["name"]
+    title_h = f"{name} deals"
+    desc = (f"We have no {name.lower()} deals in stock right now. "
+            f"Here is where to look instead.")[:300]
+    checked = stamp.strftime("%-d %B %Y")
+
+    sib = " &middot; ".join(
+        f'<a href="/type/{s}/">{esc(pt.TYPES[s]["name"])}</a>'
+        for s in siblings[:14]) or '<a href="/type/">every product type</a>'
+
+    # Related deals, so nobody lands on a page with nothing on it. These are
+    # honestly labelled as related -- they are NOT the thing the shopper
+    # searched for, and saying otherwise would be the kind of bait this site
+    # exists not to do. Taken from sibling types in the same department,
+    # cheapest first, at most two per type so one busy type cannot fill it.
+    related = []
+    if eligible:
+        for sl in siblings:
+            picked = sorted(eligible.get(sl, []),
+                            key=lambda i: i.get("_price") or 0)[:2]
+            for it in picked:
+                related.append((sl, it))
+            if len(related) >= 6:
+                break
+    related = related[:6]
+    cards_html = ""
+    if related:
+        rendered = [card(it, history or {}, False, matches) for _, it in related]
+        cards_html = (
+            '\n  <h2 class="others"><strong>Related deals we do have</strong></h2>'
+            '\n  <div class="grid">\n' + chr(10).join(rendered) + "\n  </div>")
+
+    depts = " &middot; ".join(
+        f'<a href="/deals/{d}/">{esc(d.replace("-", " ").title())}</a>'
+        for d in spec.get("depts", [])[:4])
+
+    crumb = {"@context": "https://schema.org", "@type": "BreadcrumbList",
+             "itemListElement": [
+                 {"@type": "ListItem", "position": 1, "name": "Home",
+                  "item": f"{SITE}/"},
+                 {"@type": "ListItem", "position": 2, "name": "Product types",
+                  "item": f"{SITE}/type/"},
+                 {"@type": "ListItem", "position": 3, "name": name,
+                  "item": f"{SITE}/type/{type_slug}/"}]}
+
+    body = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{esc(title_h)} &mdash; nothing in stock right now &mdash; Everyday Black Friday</title>
+<meta name="description" content="{esc(desc)}">
+<link rel="canonical" href="{SITE}/type/{type_slug}/">
+<meta name="robots" content="noindex,follow">
+<link rel="icon" type="image/png" href="/assets/favicon-32.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{esc(title_h)}">
+<meta property="og:description" content="{esc(desc)}">
+<meta property="og:url" content="{SITE}/type/{type_slug}/">
+<meta property="og:site_name" content="Everyday Black Friday">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>{CSS}</style>
+<link rel="stylesheet" href="/css/stage.css?{ASSET_V}">
+<script src="/js/hallway.js?{ASSET_V}" defer></script>
+{subscribe_block.head_tags(ASSET_V)}
+<script type="application/ld+json">{json.dumps(crumb, ensure_ascii=False)}</script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a href="/" aria-label="Everyday Black Friday &mdash; Home"><img src="/assets/logo-ebf-128.png" alt="Everyday Black Friday"></a>
+    <a class="home" href="/">&larr; All deals</a>
+  </header>
+
+  <p class="crumb"><a href="/">Home</a> &rsaquo; <a href="/type/">Product types</a> &rsaquo; {esc(name)}</p>
+
+  <h1>{esc(title_h)}</h1>
+  <div class="updated">Checked {checked}</div>
+  <p class="standfirst">We have nothing in stock right now. We would rather
+     tell you that than show you an empty page or a deal that has ended.
+     When a {esc(name.lower())} worth listing turns up, it will appear here.</p>
+
+  {f'<p class="others"><strong>Browse the department:</strong> {depts}</p>' if depts else ''}
+{cards_html}
+
+  <p class="others"><strong>Or try a related type:</strong> {sib}
+     &middot; <a href="/type/">see every type</a></p>
+
+{subscribe_block.block()}
+
+  <footer>
+    &copy; {stamp.year} Everyday Black Friday &middot;
+    <a href="/standards.html">Our standards</a> &middot;
+    <a href="/privacy.html">Privacy</a><br>
+    As an Amazon Associate and affiliate partner we earn a commission when you
+    buy through our links, at no extra cost to you. That never changes which
+    deals appear here or what the numbers above say.
+  </footer>
+</div>
+{subscribe_block.script_tag(ASSET_V)}
+</body>
+</html>
+"""
+    d = OUT / type_slug
+    d.mkdir(parents=True, exist_ok=True)
+    io.open(d / "index.html", "w", encoding="utf-8", newline="").write(body)
+
+
+RBEGIN = "# BEGIN type redirects - scripts/build-type-pages.py"
+REND = "# END type redirects"
+
+
+def write_type_redirects(retired):
+    """Put 301s for long-dead type pages into _redirects, between markers.
+
+    _redirects is hand-maintained -- 47 rules with comments explaining each.
+    This only ever replaces the text between its own two markers, so nothing
+    a person wrote can be clobbered, and removing the block by hand removes
+    the feature.
+    """
+    path = ROOT / "_redirects"
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError:
+        return
+
+    if retired:
+        lines = [RBEGIN,
+                 "# Types with no stock for %d+ days. They come back here the"
+                 % REDIRECT_AFTER_DAYS,
+                 "# moment stock returns, because the page is rebuilt first",
+                 "# and this block is rewritten from scratch every build."]
+        lines += [f"/type/{t}/  /deals/{dep}/  301" for t, dep, _ in retired]
+        lines.append(REND)
+        block = chr(10).join(lines)
+    else:
+        block = ""
+
+    if RBEGIN in text and REND in text:
+        start = text.index(RBEGIN)
+        end = text.index(REND) + len(REND)
+        text = text[:start] + block + text[end:]
+    elif block:
+        text = text.rstrip(chr(10)) + chr(10) * 2 + block
+    else:
+        return
+    # Removing the block leaves the blank lines that separated it. Normalise
+    # the tail so the file does not grow a blank line on every build that has
+    # nothing to retire.
+    text = text.rstrip(chr(10)) + chr(10)
+    path.write_text(text, encoding="utf-8")
+
+
 def main() -> int:
     stamp = datetime.now(timezone.utc)
     products = load_products()
@@ -852,20 +1038,83 @@ def main() -> int:
     # nothing but the index.html this script wrote, and only when the slug is
     # a type we know. Anything else is left alone.
     kept = {t for t, _ in built}
-    pruned = []
+
+    # How long each type has been empty. Without this the build cannot tell
+    # "sold out this morning" from "gone since October", and those deserve
+    # different answers.
+    try:
+        empty_since = json.loads(EMPTY_STATE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        empty_since = {}
+    today = stamp.date()
+
+    # Record any page that has just gone empty. Directories are only ever the
+    # way a type ENTERS this state; everything after that is driven by the
+    # state file, because a retired type has no directory left to notice and
+    # the first version of this wiped its own redirect on the very next build.
     for d in sorted(OUT.iterdir()):
         if not d.is_dir() or d.name in kept or d.name not in pt.TYPES:
             continue
         files = list(d.iterdir())
         if files and {f.name for f in files} != {"index.html"}:
             continue          # something else lives here; do not touch it
-        for f in files:
-            f.unlink()
-        d.rmdir()
-        pruned.append(d.name)
-    if pruned:
-        print(f"removed {len(pruned)} page(s) whose type no longer qualifies: "
-              + ", ".join(f"/type/{x}/" for x in pruned))
+        empty_since.setdefault(d.name, today.isoformat())
+
+    emptied, retired = [], []
+    for slug in sorted(empty_since):
+        if slug not in pt.TYPES or slug in kept:
+            continue
+        d = OUT / slug
+        files = list(d.iterdir()) if d.is_dir() else []
+        if files and {f.name for f in files} != {"index.html"}:
+            continue          # something else lives here; do not touch it
+
+        first = empty_since[slug]
+        try:
+            days = (today - date.fromisoformat(first)).days
+        except ValueError:
+            days = 0
+            empty_since[slug] = today.isoformat()
+
+        depts = pt.TYPES[slug].get("depts") or []
+        if days >= REDIRECT_AFTER_DAYS and depts:
+            # Empty for a month is not a stock gap. Hand the URL to the
+            # department: a 301 is a clean answer, where a page that has said
+            # "nothing in stock" for thirty days is just clutter. The entry
+            # stays in the state file so the redirect is rewritten on every
+            # later build, and disappears only when stock actually returns.
+            for f in files:
+                f.unlink()
+            if d.is_dir():
+                d.rmdir()
+            retired.append((slug, depts[0], days))
+            continue
+
+        sibs = [x for x in order
+                if set(pt.TYPES[x]["depts"]) & set(depts)]
+        out_of_stock_page(slug, pt.TYPES[slug], stamp, sibs,
+                          eligible, history, matches)
+        emptied.append((slug, days))
+
+    # A type back in stock is no longer empty; forget it so the clock restarts
+    # cleanly if it empties again later.
+    for t in list(empty_since):
+        if t in kept:
+            empty_since.pop(t, None)
+    EMPTY_STATE.parent.mkdir(parents=True, exist_ok=True)
+    EMPTY_STATE.write_text(json.dumps(empty_since, indent=1, sort_keys=True),
+                           encoding="utf-8")
+
+    write_type_redirects(retired)
+
+    if emptied:
+        print(f"{len(emptied)} page(s) now say nothing is in stock "
+              f"(noindex,follow with related deals, kept live rather than "
+              f"404'd): " + ", ".join(f"/type/{t}/ ({n}d)" for t, n in emptied))
+    if retired:
+        print(f"{len(retired)} page(s) empty {REDIRECT_AFTER_DAYS}+ days now "
+              f"301 to their department: "
+              + ", ".join(f"/type/{t}/ -> /deals/{dep}/" for t, dep, _ in retired))
 
     shown_matches = sum(
         1 for items in eligible.values() for it in items
