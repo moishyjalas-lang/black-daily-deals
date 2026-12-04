@@ -266,10 +266,6 @@ jobs:
           # is the only saving on the site that needs no price history: both
           # prices are live, so the gap is checkable by clicking two links.
           python3 scripts/match-offers.py
-          # A page per product type -- /type/crib/, /type/blender/ -- built
-          # from the types stamped above. Must run before build-sitemap.py so
-          # the new pages are in the sitemap the same build.
-          python3 scripts/build-type-pages.py
           # Department hubs BEFORE the deal pages: each deal page's
           # breadcrumb asks the filesystem whether its department has a
           # hub yet, so the hubs have to exist first. The categories
@@ -309,6 +305,22 @@ jobs:
           # The sitemap is built last, from what is actually on disk, so it can
           # exclude the ended pages (which carry noindex) and give every URL an
           # honest lastmod.
+          # A page per product type -- /type/crib/, /type/blender/.
+          #
+          # Moved here on 4 Dec 2026. It used to run immediately after
+          # match-offers.py, which is BEFORE promote-picks.py and before
+          # build-ended-pages.py -- the steps that decide which deals are
+          # still live. So the type pages were built from a view of the
+          # catalogue that had not finished changing, and then linked to
+          # deals that were archived seconds later in the same job. That is
+          # where Daily self-check #72's "17 internal links point at a page
+          # that does not exist" came from; committing the pages (the other
+          # half of this branch) would have shipped the wrong pages faithfully.
+          #
+          # Still before build-sitemap.py, which is the one ordering rule
+          # this step has: the sitemap reads each page's robots meta, so the
+          # pages must exist and be final first.
+          python3 scripts/build-type-pages.py
           python3 scripts/build-sitemap.py
 
       # Nothing below this line runs if a link is broken. On 3 Dec 2026 Google
