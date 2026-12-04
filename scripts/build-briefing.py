@@ -35,12 +35,19 @@ SITE = ORIGIN
 CATALOG = ROOT / "data" / "catalog.json"
 OUT = ROOT / "data" / "briefing.json"
 
-# Which sites a briefing drafts for, and how long the text may run.
+# Which sites a briefing drafts for, how long the text may run, and which
+# rendered picture it uses. "image" is a key of make_post_images.SIZES, NOT the
+# site key -- Facebook groups reuse the landscape 1200x675 picture rather than
+# adding a fifth size. Two reasons: it is already the right shape for a group
+# feed, and check-dead-deals.py matches posted pictures against a hardcoded
+# VARIANTS tuple, so a new size name there would silently stop ended deals
+# being detected for this site.
 SITES = {
-    "pinterest": {"limit": 480, "code": "pin"},
-    "x":         {"limit": 230, "code": "x"},
-    "instagram": {"limit": 900, "code": "ig"},
-    "shorts":    {"limit": 300, "code": "yt"},
+    "pinterest":      {"limit": 480,  "code": "pin", "image": "pinterest"},
+    "x":              {"limit": 230,  "code": "x",   "image": "x"},
+    "instagram":      {"limit": 900,  "code": "ig",  "image": "instagram"},
+    "shorts":         {"limit": 300,  "code": "yt",  "image": "shorts"},
+    "facebook_group": {"limit": 1200, "code": "fbg", "image": "x"},
 }
 
 MIN_DISCOUNT = 20          # below this it is not worth a post
@@ -131,6 +138,30 @@ def draft_text(item: dict, site: str, url: str, variation: int = 0) -> str:
                 body += f". Save {save}"
         return f"{body}. #ad {url}"
 
+    if site == "facebook_group":
+        # A group post is read by a person scrolling a feed of other people's
+        # posts, so it opens with the thing itself rather than a headline, and
+        # the link sits on its own line where it is easy to tap. #ad is first
+        # in the tail because a group reader should see it without expanding
+        # a truncated post.
+        head = shorten(d.title, 140)
+        if variation == 1:
+            line = f"Still live: {head} at {price}"
+            if was:
+                line += f", down from {was}"
+        elif variation == 2:
+            line = f"{pct}% off the {head} — {price} right now" if pct else f"{head} — {price} right now"
+        else:
+            line = f"{head} is down to {price}"
+            if was:
+                line += f" from {was}"
+            if save:
+                line += f", a saving of {save}"
+        line += "."
+        if store:
+            line += f" At {store}."
+        return f"{line}\n\n#ad {url}"
+
     if site == "shorts":
         head = shorten(d.title, 90)
         if variation == 1:
@@ -181,7 +212,9 @@ def build(count: int, sites: list[str], seed: int | None = None) -> dict:
     drafts = []
     for n, item in enumerate(chosen, 1):
         try:
-            urls = publish(item, sites)
+            # one render per distinct picture: facebook_group and x share one
+            wanted = sorted({SITES[k]["image"] for k in sites})
+            urls = publish(item, wanted)
         except Exception as e:                      # a dead image URL, say
             print(f"  skipped {item.get('id')}: {e}")
             continue
@@ -202,7 +235,7 @@ def build(count: int, sites: list[str], seed: int | None = None) -> dict:
                 "author": "claude",
                 "status": "waiting",
                 "target_url": url,
-                "image_url": urls.get(site, ""),
+                "image_url": urls.get(SITES[site]["image"], ""),
                 "price_checked_at": now.isoformat(),
                 "expires_at": expires,
             })
