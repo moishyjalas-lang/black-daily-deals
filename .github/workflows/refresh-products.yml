@@ -120,10 +120,6 @@ jobs:
           # is the only saving on the site that needs no price history: both
           # prices are live, so the gap is checkable by clicking two links.
           python3 scripts/match-offers.py
-          # A page per product type -- /type/crib/, /type/blender/ -- built
-          # from the types stamped above. Must run before build-sitemap.py so
-          # the new pages are in the sitemap the same build.
-          python3 scripts/build-type-pages.py
           # Department hubs BEFORE the deal pages: each deal page's
           # breadcrumb asks the filesystem whether its department has a
           # hub yet, so the hubs have to exist first. The categories
@@ -171,6 +167,22 @@ jobs:
           # The sitemap is built last, from what is actually on disk, so it can
           # exclude the ended pages (which carry noindex) and give every URL an
           # honest lastmod.
+          # A page per product type -- /type/crib/, /type/blender/.
+          #
+          # Moved here on 4 Dec 2026. It used to run immediately after
+          # match-offers.py, which is BEFORE promote-picks.py and before
+          # build-ended-pages.py -- the steps that decide which deals are
+          # still live. So the type pages were built from a view of the
+          # catalogue that had not finished changing, and then linked to
+          # deals that were archived seconds later in the same job. That is
+          # where Daily self-check #72's "17 internal links point at a page
+          # that does not exist" came from; committing the pages (the other
+          # half of this branch) would have shipped the wrong pages faithfully.
+          #
+          # Still before build-sitemap.py, which is the one ordering rule
+          # this step has: the sitemap reads each page's robots meta, so the
+          # pages must exist and be final first.
+          python3 scripts/build-type-pages.py
           python3 scripts/build-sitemap.py
 
       # Nothing below this line runs if a link is broken. On 3 Dec 2026 Google
@@ -206,6 +218,19 @@ jobs:
           git add sitemap-hubs.xml || true
           git add data/sitemap-state.json data/indexnow-state.json || true
           git add data/approved-not-selling.json || true
+          # The type pages and /compare/ are BUILT by this job (above) and
+          # were never committed by it, so they only ever reached the site
+          # when a human happened to commit them -- and meanwhile they sat
+          # untracked on the runner, which is what broke run #65 on 4 Dec:
+          # the push was rejected, the rebase tried to check out main's copy
+          # of type/cleanser/index.html, and refused because an untracked
+          # copy was in the way. --autostash does not cover untracked files.
+          # Committing them fixes the staleness and the crash together.
+          git add type compare || true
+          # The empty-since clock behind the 30-day type-page retirement.
+          # Without this the clock resets on every CI run and no page would
+          # ever reach thirty days.
+          git add data/type-empty-since.json data/type-index.json || true
           # The offer cards and the held-for-approval queue. Without these two
           # lines refresh-offers.py would run every six hours, update the files
           # in the runner, and throw the result away -- the job would look
@@ -222,8 +247,11 @@ jobs:
             # dropped on the floor, with nothing to show for it but a red
             # cross nobody was watching. That happened on 27 Nov 2026.
             #
-            # Rebase and retry. Only data files are touched here, so a rebase
-            # onto someone else's commit is safe.
+            # Rebase and retry. This used to say "only data files are
+            # touched here, so a rebase is safe". That stopped being true
+            # once the job started building type pages, and run #65 died on
+            # exactly that. Everything this job generates is staged above
+            # now, so nothing is left untracked for the rebase to trip on.
             pushed=no
             for attempt in 1 2 3 4 5; do
               if git push; then pushed=yes; break; fi

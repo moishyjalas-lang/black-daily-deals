@@ -1,0 +1,80 @@
+# Runs on every pull request, BEFORE the merge button is usable.
+#
+# Written on 4 Dec 2026, after a night that cost two jobs and a morning.
+#
+# The failure it exists to prevent: a change is tested in a workspace, looks
+# green, gets merged, and the real system runs it for the first time in
+# production. Last night's merge bundled a watchdog, the type pages, the
+# redirects and a sitemap rebuild. Refresh CJ products #65 died on it, and
+# Daily self-check #72 the next morning reported 17 internal links pointing
+# at pages that did not exist. Both were discoverable from the repository's
+# own files. Neither was discovered, because nothing ran against the branch.
+#
+# Deliberately NOT a copy of the daily self-check. That job mostly fetches
+# the LIVE site, and a branch is not deployed, so running it here would
+# report on main's deployment no matter what the branch changed - green when
+# the branch is broken, red when the branch is innocent. A check that cannot
+# fail for the right reason is worse than no check (bug register, Class H).
+#
+# So this gate only runs what can be judged from the files in the branch:
+# rebuild everything generated, then prove nothing links to a page that does
+# not exist. That is precisely the class of fault that got through.
+name: Pull request check
+
+on:
+  pull_request:
+    branches: [main]
+  # So a branch can be checked before the PR is opened, too.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # No secrets anywhere in this job. Every script below reads the
+      # catalogue that is already committed, so the gate stays runnable on a
+      # fork and cannot leak a key.
+      - name: Rebuild everything this branch generates
+        run: |
+          set -e
+          python3 scripts/build-type-pages.py
+          python3 scripts/build-sitemap.py
+
+      # The guard itself. 25,265 link instances on 4 Dec; it reads the files
+      # on disk, so it judges the branch and not the deployment.
+      - name: Nothing links to a page that does not exist
+        run: python3 scripts/check-links.py
+
+      # A generated file that the branch did not commit is the exact bug of
+      # 3-4 Dec: built on every run, staged by nobody, stale on the site with
+      # nothing saying so. If the rebuild above changed a tracked file, or
+      # produced an untracked one, this branch is shipping something it has
+      # not committed.
+      - name: Every generated page is actually committed
+        run: |
+          # Scoped to the pages and sitemaps, which are a pure function of
+          # the committed catalogue, so a difference here always means a
+          # real uncommitted page.
+          #
+          # data/ is deliberately out of scope: type-index.json carries a
+          # build timestamp and type-empty-since.json carries today's date,
+          # so both move on every run for reasons that are not faults. A
+          # gate that goes red on every pull request gets ignored, and then
+          # it protects nothing (bug register, Class H).
+          dirty="$(git status --porcelain -- type compare 'sitemap*.xml')"
+          if [ -n "$dirty" ]; then
+            echo "::error::rebuilding produced pages this branch has not committed"
+            echo "Run scripts/build-type-pages.py and scripts/build-sitemap.py, then commit:"
+            echo "$dirty"
+            exit 1
+          fi
+          echo "clean - the committed pages match what the builders produce"
