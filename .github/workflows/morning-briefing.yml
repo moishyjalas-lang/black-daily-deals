@@ -71,11 +71,24 @@ jobs:
           print("OK: %d deals, %d drafts, all complete and labelled." % (b.get("deals", 0), len(d)))
           CHECK
 
+      # Lays the finished drafts out as plain text at one fixed address, so
+      # MJ can tell Grok to read it and hand him the posts instead of opening
+      # the posting hub. Renders what the check above has already passed -- it
+      # writes no post text of its own and invents no prices.
+      - name: Publish the posts where Grok can read them
+        run: python3 scripts/build-posts-feed.py
+
       - name: Commit the briefing and its pictures
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/briefing.json assets/post-images
+          # posts/today.txt is BUILT by the step above. On 3-4 Dec 2026 both
+          # refresh jobs built the type pages and committed neither, so they
+          # were generated every run and shipped by nobody. Same trap, so the
+          # generated file is staged in the same breath as the thing it is
+          # generated from.
+          git add posts
           if git diff --cached --quiet; then
             echo "Nothing changed today."
           else
