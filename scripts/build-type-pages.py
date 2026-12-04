@@ -809,6 +809,117 @@ def compare_page(stamp):
     return len(groups)
 
 
+def out_of_stock_page(type_slug, spec, stamp, siblings):
+    """Write a real page for a type we have nothing in stock for.
+
+    WHY THIS EXISTS, instead of deleting the directory.
+
+    Stock moves constantly. A type that had four products this morning can
+    have two tonight, and the old behaviour was to delete the page. That
+    turned a URL Google had indexed into a 404, and it happened again every
+    time stock moved -- so the site kept handing search engines dead pages it
+    had published itself.
+
+    Serving a real page that says we have nothing, carrying noindex,follow,
+    is the honest answer and the one search engines are built for:
+
+      * noindex  -- Google drops it from results instead of logging an error,
+                    and build-sitemap.py reads each page's own robots meta, so
+                    the page falls out of the sitemap with no change there.
+      * follow   -- the links out still pass value to the department and to
+                    the sibling types, which is where the shopper wants to go.
+
+    When stock returns, page() overwrites this with the real thing and the
+    index,follow tag comes back. Nothing has to remember that this happened.
+    """
+    name = spec["name"]
+    title_h = f"{name} deals"
+    desc = (f"We have no {name.lower()} deals in stock right now. "
+            f"Here is where to look instead.")[:300]
+    checked = stamp.strftime("%-d %B %Y")
+
+    sib = " &middot; ".join(
+        f'<a href="/type/{s}/">{esc(pt.TYPES[s]["name"])}</a>'
+        for s in siblings[:14]) or '<a href="/type/">every product type</a>'
+
+    depts = " &middot; ".join(
+        f'<a href="/deals/{d}/">{esc(d.replace("-", " ").title())}</a>'
+        for d in spec.get("depts", [])[:4])
+
+    crumb = {"@context": "https://schema.org", "@type": "BreadcrumbList",
+             "itemListElement": [
+                 {"@type": "ListItem", "position": 1, "name": "Home",
+                  "item": f"{SITE}/"},
+                 {"@type": "ListItem", "position": 2, "name": "Product types",
+                  "item": f"{SITE}/type/"},
+                 {"@type": "ListItem", "position": 3, "name": name,
+                  "item": f"{SITE}/type/{type_slug}/"}]}
+
+    body = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{esc(title_h)} &mdash; nothing in stock right now &mdash; Everyday Black Friday</title>
+<meta name="description" content="{esc(desc)}">
+<link rel="canonical" href="{SITE}/type/{type_slug}/">
+<meta name="robots" content="noindex,follow">
+<link rel="icon" type="image/png" href="/assets/favicon-32.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{esc(title_h)}">
+<meta property="og:description" content="{esc(desc)}">
+<meta property="og:url" content="{SITE}/type/{type_slug}/">
+<meta property="og:site_name" content="Everyday Black Friday">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>{CSS}</style>
+<link rel="stylesheet" href="/css/stage.css?{ASSET_V}">
+<script src="/js/hallway.js?{ASSET_V}" defer></script>
+{subscribe_block.head_tags(ASSET_V)}
+<script type="application/ld+json">{json.dumps(crumb, ensure_ascii=False)}</script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a href="/" aria-label="Everyday Black Friday &mdash; Home"><img src="/assets/logo-ebf-128.png" alt="Everyday Black Friday"></a>
+    <a class="home" href="/">&larr; All deals</a>
+  </header>
+
+  <p class="crumb"><a href="/">Home</a> &rsaquo; <a href="/type/">Product types</a> &rsaquo; {esc(name)}</p>
+
+  <h1>{esc(title_h)}</h1>
+  <div class="updated">Checked {checked}</div>
+  <p class="standfirst">We have nothing in stock right now. We would rather
+     tell you that than show you an empty page or a deal that has ended.
+     When a {esc(name.lower())} worth listing turns up, it will appear here.</p>
+
+  {f'<p class="others"><strong>Browse the department:</strong> {depts}</p>' if depts else ''}
+
+  <p class="others"><strong>Or try a related type:</strong> {sib}
+     &middot; <a href="/type/">see every type</a></p>
+
+{subscribe_block.block()}
+
+  <footer>
+    &copy; {stamp.year} Everyday Black Friday &middot;
+    <a href="/standards.html">Our standards</a> &middot;
+    <a href="/privacy.html">Privacy</a><br>
+    As an Amazon Associate and affiliate partner we earn a commission when you
+    buy through our links, at no extra cost to you. That never changes which
+    deals appear here or what the numbers above say.
+  </footer>
+</div>
+{subscribe_block.script_tag(ASSET_V)}
+</body>
+</html>
+"""
+    d = OUT / type_slug
+    d.mkdir(parents=True, exist_ok=True)
+    io.open(d / "index.html", "w", encoding="utf-8", newline="").write(body)
+
+
 def main() -> int:
     stamp = datetime.now(timezone.utc)
     products = load_products()
@@ -852,20 +963,21 @@ def main() -> int:
     # nothing but the index.html this script wrote, and only when the slug is
     # a type we know. Anything else is left alone.
     kept = {t for t, _ in built}
-    pruned = []
+    emptied = []
     for d in sorted(OUT.iterdir()):
         if not d.is_dir() or d.name in kept or d.name not in pt.TYPES:
             continue
         files = list(d.iterdir())
         if files and {f.name for f in files} != {"index.html"}:
             continue          # something else lives here; do not touch it
-        for f in files:
-            f.unlink()
-        d.rmdir()
-        pruned.append(d.name)
-    if pruned:
-        print(f"removed {len(pruned)} page(s) whose type no longer qualifies: "
-              + ", ".join(f"/type/{x}/" for x in pruned))
+        sibs = [s for s in order
+                if set(pt.TYPES[s]["depts"]) & set(pt.TYPES[d.name]["depts"])]
+        out_of_stock_page(d.name, pt.TYPES[d.name], stamp, sibs)
+        emptied.append(d.name)
+    if emptied:
+        print(f"{len(emptied)} page(s) now say nothing is in stock "
+              f"(noindex,follow, kept live rather than 404'd): "
+              + ", ".join(f"/type/{x}/" for x in emptied))
 
     shown_matches = sum(
         1 for items in eligible.values() for it in items
