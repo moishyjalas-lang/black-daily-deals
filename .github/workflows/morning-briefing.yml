@@ -78,6 +78,14 @@ jobs:
       - name: Publish the posts where Grok can read them
         run: python3 scripts/build-posts-feed.py
 
+      # One button per place MJ posts by hand: copies the real product picture
+      # and the post together, then opens that group. It has to live on our own
+      # site - a Claude chat panel is refused clipboard access outright
+      # ("write permission denied", tested 4 Dec), and an artifact's CSP can
+      # never reach this domain. Same origin here, so both work.
+      - name: Build the posting hub
+        run: python3 scripts/build-posting-hub.py
+
       - name: Commit the briefing and its pictures
         run: |
           git config user.name  "github-actions[bot]"
