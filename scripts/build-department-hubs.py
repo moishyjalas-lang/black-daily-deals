@@ -62,6 +62,64 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 CATALOG = ROOT / "data" / "catalog.json"
 OUT = ROOT / "deals"
+HISTORY = ROOT / "data" / "price-history.json"
+
+# ---------------------------------------------------------------------------
+# THE INDEXABILITY GATE
+#
+# Google refused /deals/books/, /deals/tools/ and /deals/seasonal/ outright --
+# "Crawled - currently not indexed" -- while indexing other hubs. Those three
+# had 82, 66 and 60 products and ZERO with a verifiable previous price. A deals
+# page that can show no deal is, in Google's words, an affiliate page with "no
+# original content or added value", and a site judged that way is held back as
+# a whole: our hand-written dash cam guide was refused too.
+#
+# So a hub earns its place in the index. It does not get one by existing.
+#
+# A product counts as SUBSTANTIVE when it carries information the merchant feed
+# does not already give every other affiliate:
+#   * a verifiable previous price from the feed (a real discount), OR
+#   * our own recorded price history -- 14+ days of observation, or any
+#     product whose price we have actually seen change.
+#
+# Below the bar the page still exists and still serves shoppers. It simply
+# carries noindex, and build-sitemap.py drops it automatically because that
+# script reads each page's own robots meta. The two can never disagree.
+#
+# This reverses itself. Price history accrues every 3 hours, so a thin hub
+# re-qualifies on its own once the data is there. Nobody has to remember.
+# ---------------------------------------------------------------------------
+MIN_ITEMS = 25          # judgement, not a Google number. Tune on results.
+MIN_SUBSTANTIVE = 10    # likewise.
+HISTORY_DAYS = 14
+
+_HIST = None
+
+
+def _history():
+    """Product id -> record. Missing or unreadable file is not fatal: the gate
+    then falls back to merchant discounts alone, which is the old behaviour."""
+    global _HIST
+    if _HIST is None:
+        try:
+            raw = json.loads(HISTORY.read_text(encoding="utf-8"))
+            _HIST = raw.get("products", raw) if isinstance(raw, dict) else {}
+        except Exception:
+            _HIST = {}
+    return _HIST
+
+
+def _has_own_data(pid) -> bool:
+    rec = _history().get(str(pid))
+    if not rec:
+        return False
+    if len(rec.get("points") or []) >= 2:
+        return True          # we have watched this price move
+    try:
+        first = datetime.fromisoformat(rec["first"]).date()
+        return (datetime.now(timezone.utc).date() - first).days >= HISTORY_DAYS
+    except Exception:
+        return False
 SITE = ORIGIN
 ASSET_V = "v=20261201b"
 
@@ -1133,6 +1191,16 @@ def build(key, meta, items, all_depts, stamp):
         if p and o and o > p:
             checkable.append((i, p, o, (o - p) / o * 100.0))
 
+    # The gate. See THE INDEXABILITY GATE at the top of this file.
+    _disc_ids = {id(i) for i, _, _, _ in checkable}
+    substantive = [i for i in items
+                   if id(i) in _disc_ids or _has_own_data(i.get("id"))]
+    indexable = len(items) >= MIN_ITEMS and len(substantive) >= MIN_SUBSTANTIVE
+    robots = ("index,follow,max-image-preview:large" if indexable
+              else "noindex,follow")
+    print(f"    {key:<20} {len(items):>4} items, {len(substantive):>4} substantive"
+          f"  -> {'INDEX' if indexable else 'noindex (too thin)'}")
+
     median = statistics.median([d for _, _, _, d in checkable]) if checkable else None
     best = max((d for _, _, _, d in checkable), default=None)
 
@@ -1334,7 +1402,7 @@ def build(key, meta, items, all_depts, stamp):
 <title>{esc(meta['heading'])} &mdash; Everyday Black Friday</title>
 <meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{SITE}/deals/{key}/">
-<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="robots" content="{robots}">
 <link rel="icon" type="image/png" href="/assets/favicon-32.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{esc(meta['heading'])}">
