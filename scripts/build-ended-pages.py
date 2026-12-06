@@ -128,7 +128,16 @@ PAGE = """<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title} — deal ended | Everyday Black Friday</title>
 <meta name="robots" content="noindex,follow">
-<link rel="canonical" href="{site}/">
+<!-- No canonical here, deliberately. Until 6 Dec 2026 this page carried
+     noindex AND rel=canonical pointing at the homepage. John Mueller:
+     "You shouldn't mix noindex and rel=canonical as they're very
+     contradictory pieces of information for us." noindex says do not
+     index this; a canonical to the homepage says index that instead and
+     treat this as a duplicate of it -- which it is not. Thousands of
+     unrelated ended products all claiming to duplicate the homepage is
+     also a poor duplicate claim in its own right.
+     A noindex page needs no canonical. One clear signal is better than
+     two that disagree. -->
 <meta name="description" content="This deal has ended. See today's live deals at Everyday Black Friday.">
 <style>
  :root{{--bg:#0f0c08;--gold:#d5a047;--soft:#a87e38;--ink:#e8e0d2;--mut:#968f7e;--line:#2a2219}}

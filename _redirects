@@ -45,10 +45,3 @@
 # still 404s, and health-check.py checks both halves of that.
 # ---------------------------------------------------------------------------
 /functions/*  /    301
-
-# TEMPORARY 410 EXPERIMENT -- one URL, reverted immediately after.
-# Cloudflare Pages _redirects officially supports 301/302/303/307/308; a
-# tested write-up reports 410 is silently ignored, another source lists it
-# as supported. We need to know which is true before designing anything
-# around it. This line is the experiment.
-/deal/360-red-cologne-1-7-oz-g844061000544  /  410
