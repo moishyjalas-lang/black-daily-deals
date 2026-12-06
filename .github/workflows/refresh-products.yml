@@ -215,6 +215,14 @@ jobs:
           git add sitemap-main.xml sitemap-guides.xml sitemap-deals.xml || true
           git add black-friday || true
           git add deals categories.html about || true
+          # index.html is REBUILT on every run by build-daily-bests.py and
+          # build-gift-plans-section.py, and was never staged. So the link
+          # check above passed on a freshly rebuilt homepage that was then
+          # thrown away, and the repo kept a homepage still linking to
+          # products that had left the feed and whose deal pages had just
+          # been deleted. A green tick on work that is discarded. Found
+          # 6 Dec 2026.
+          git add index.html data/daily-bests.json || true
           git add sitemap-hubs.xml || true
           git add data/sitemap-state.json data/indexnow-state.json || true
           git add data/approved-not-selling.json || true
@@ -274,6 +282,14 @@ jobs:
       # Allowed to fail without taking the product refresh down with it: fresh
       # prices on the site matter more than one round of alerts, and the sweep
       # is safe to repeat, so the next run picks up whatever this one missed.
+      - name: Refuse to finish having built something and not committed it
+        # The guard for the bug found on 6 Dec: index.html was rebuilt every
+        # run, passed the link check, and was then discarded because nothing
+        # staged it. Reported success for weeks. If a build script starts
+        # writing a file nobody thought to stage, this is what says so.
+        if: always()
+        run: python3 scripts/check-all-committed.py
+
       - name: Alert the people watching anything that dropped
         continue-on-error: true
         run: |

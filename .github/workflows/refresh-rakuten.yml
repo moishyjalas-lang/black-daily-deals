@@ -308,6 +308,19 @@ jobs:
           # and before the sitemap is written.
           python3 scripts/build-black-friday.py
           python3 scripts/build-about.py
+          # The EBF Daily Bests: one pick from every department written INTO
+          # index.html. These two were missing from this workflow until
+          # 6 Dec 2026, and that is what made this run fail while the CJ one
+          # passed: both write product links into index.html, so a Rakuten
+          # refresh that changed the catalogue left the homepage pointing at
+          # products whose deal pages had just been removed. The link check
+          # below then correctly refused to publish. Keep this list in step
+          # with refresh-products.yml -- if a build script writes into
+          # index.html, BOTH refresh workflows have to run it.
+          python3 scripts/build-daily-bests.py
+          # The homepage gift-planner section: real per-department counts
+          # written into index.html, for the same reason.
+          python3 scripts/build-gift-plans-section.py
           # The sitemap is built last, from what is actually on disk, so it can
           # exclude the ended pages (which carry noindex) and give every URL an
           # honest lastmod.
@@ -358,6 +371,10 @@ jobs:
           git add sitemap-main.xml sitemap-guides.xml sitemap-deals.xml || true
           git add black-friday || true
           git add deals categories.html about || true
+          # Same as refresh-products.yml: index.html is rebuilt on every run
+          # and must be committed, or the homepage on the site disagrees with
+          # the catalogue it was built from.
+          git add index.html data/daily-bests.json || true
           git add sitemap-hubs.xml || true
           git add data/sitemap-state.json data/indexnow-state.json || true
           # Built by this job too, and committed by neither until 4 Dec.
@@ -383,6 +400,11 @@ jobs:
             echo "::error::could not publish the Rakuten refresh after 5 attempts"
             exit 1
           fi
+
+      - name: Refuse to finish having built something and not committed it
+        # See refresh-products.yml and scripts/check-all-committed.py.
+        if: always()
+        run: python3 scripts/check-all-committed.py
 
       - name: Tell Bing and friends what changed
         # Runs AFTER the push on purpose: there is no point asking anyone to

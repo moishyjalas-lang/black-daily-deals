@@ -54,6 +54,12 @@ jobs:
       - name: Nothing links to a page that does not exist
         run: python3 scripts/check-links.py
 
+      # Catch a workflow edit that gives one refresh path a build step and
+      # not the other, before it reaches main. See check-workflows.py for the
+      # failure this prevents.
+      - name: The two refresh workflows have not drifted apart
+        run: python3 scripts/check-workflows.py
+
       # A generated file that the branch did not commit is the exact bug of
       # 3-4 Dec: built on every run, staged by nobody, stale on the site with
       # nothing saying so. If the rebuild above changed a tracked file, or
