@@ -37,10 +37,31 @@
     <a class="home" href="/">&larr; Back to deals</a>
   </header>
 
-  <p class="code">Error 404</p>
-  <h1>That page isn&rsquo;t here</h1>
+  <p class="code" id="code">Error 404</p>
+  <h1 id="head">That page isn&rsquo;t here</h1>
   <p class="lead">The link may be out of date, or a deal may have ended. Everything
   else is still where you left it &mdash; here are the places worth starting from.</p>
+
+  <!-- A deal that has ended is the commonest way anyone reaches this page, and
+       a bare "not found" reads like the site is broken. The STATUS stays 404 --
+       that is what tells Google to drop the address, and it is the whole point
+       of deleting ended pages. Only the wording changes, and only for /deal/
+       links, so the person understands they have not hit a fault: the deal is
+       simply over, and here is where the live ones are. -->
+  <script>
+    (function () {
+      try {
+        if (!/^\/deal\//.test(location.pathname)) return;
+        var c = document.getElementById('code'),
+            h = document.getElementById('head'),
+            l = document.querySelector('.lead');
+        if (c) c.textContent = 'Deal ended';
+        if (h) h.textContent = 'This deal is used up';
+        if (l) l.textContent = 'That one has finished and the page has been '
+          + 'retired. Plenty of live deals are waiting \u2014 start here.';
+      } catch (e) { /* the page is already useful without this */ }
+    })();
+  </script>
 
   <ul class="links">
     <li><a href="/">Today&rsquo;s deals<span>The front page, updated every day</span></a></li>

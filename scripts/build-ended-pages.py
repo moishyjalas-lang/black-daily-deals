@@ -41,6 +41,68 @@ CATALOG = ROOT / "data" / "catalog.json"
 ARCHIVE = ROOT / "data" / "ended-deals.json"
 SITE = ORIGIN
 ID_RE = re.compile(r"^(?P<slug>.+)-(?P<id>[a-z0-9]+)$")
+HISTORY = ROOT / "data" / "price-history.json"
+
+# ---------------------------------------------------------------------------
+# WHICH ENDED DEALS KEEP A PAGE
+#
+# This archive was built after "389 pages went that way in two days" -- indexed
+# URLs going dark and a visitor concluding the site did not exist. That was the
+# right call for pages Google was actively sending people to.
+#
+# It is the wrong call for all 6,300 of them. Checked 6 Dec 2026: 119 carry
+# recorded price history, 6,189 carry nothing but the words "this deal has
+# ended". Google's thin-affiliation policy describes that second group exactly,
+# and a site that is mostly empty pages is judged on the average.
+#
+# So the rule is now: an ended deal keeps its page only if we have something of
+# our own to say about it -- a recorded price history. Everything else is
+# removed, and the address returns a real 404, which is what tells Google to
+# drop it. 404.html detects a /deal/ path and says "This deal is used up"
+# rather than a bare error, so a person who still arrives is looked after.
+#
+# The 119 are not really dead deals: they are the first product records, and
+# they are what the site should eventually be built around.
+# ---------------------------------------------------------------------------
+HISTORY_DAYS = 14
+_HIST = None
+
+
+def _history():
+    global _HIST
+    if _HIST is None:
+        try:
+            raw = json.loads(HISTORY.read_text(encoding="utf-8"))
+            _HIST = raw.get("products", raw) if isinstance(raw, dict) else {}
+        except Exception:
+            _HIST = {}          # unreadable: keep every page, never mass-delete
+    return _HIST
+
+
+def worth_keeping(did) -> bool:
+    """True when we hold price data of our own for this product."""
+    if not _history():
+        return True             # no history file -> keep everything, fail safe
+    rec = _history().get(str(did))
+    if not rec:
+        return False
+    if len(rec.get("points") or []) >= 2:
+        return True
+    try:
+        first = dt.datetime.fromisoformat(rec["first"]).date()
+        return (dt.datetime.now(dt.timezone.utc).date() - first).days >= HISTORY_DAYS
+    except Exception:
+        return False
+
+
+def is_ended_stub(path) -> bool:
+    """Only ever delete a page this script itself wrote. A live deal page has
+    no noindex; an ended stub always does. Checked before every unlink."""
+    try:
+        return 'content="noindex,follow"' in path.read_text(
+            encoding="utf-8", errors="replace")
+    except Exception:
+        return False
 
 
 def read_archive() -> dict:
@@ -208,15 +270,20 @@ def main():
         }
 
     OUT.mkdir(parents=True, exist_ok=True)
-    written = 0
+    written = removed = kept = 0
     for did, e in archive.items():
         if did in live_ids:
             continue
         p = OUT / e["file"]
-        if p.exists():
-            continue                      # a real live page is always worth more
-        p.write_text(PAGE.format(title=e["title"], site=SITE), encoding="utf-8")
-        written += 1
+        if worth_keeping(did):
+            kept += 1
+            if not p.exists():
+                p.write_text(PAGE.format(title=e["title"], site=SITE),
+                             encoding="utf-8")
+                written += 1
+        elif p.exists() and is_ended_stub(p):
+            p.unlink()                    # 404 from here on; see the note above
+            removed += 1
 
     ARCHIVE.write_text(json.dumps({
         "checked_at": dt.datetime.now(dt.timezone.utc).isoformat(),
@@ -226,7 +293,8 @@ def main():
             key=lambda x: x["noticed_at"], reverse=True),
     }, indent=1))
 
-    print(f"live deals: {len(live_ids)} | ended pages kept alive: {written} "
+    print(f"live deals: {len(live_ids)} | ended with history kept: {kept} "
+          f"(new pages {written}) | ended without history removed: {removed} "
           f"| archive: {sum(1 for i in archive if i not in live_ids)}")
 
 
