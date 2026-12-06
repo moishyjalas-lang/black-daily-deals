@@ -116,12 +116,16 @@ def pick_pages(deals: int):
     return ordered
 
 
-def audit(pw, path, click=True):
+def audit(pw, path, click=True, mobile=False):
     """Open one page, record what breaks, optionally click its controls."""
     result = {"path": path, "status": None, "js": [], "req": [], "foreign": [],
               "clicks": [], "links": [], "note": ""}
     browser = pw.chromium.launch()
-    ctx = browser.new_context(viewport={"width": 1280, "height": 900})
+    # Most visitors to a deals site are on a phone, and a layout or script
+    # fault can exist on one width and not the other.
+    view = {"width": 390, "height": 844} if mobile else {"width": 1280, "height": 900}
+    ctx = browser.new_context(viewport=view, is_mobile=mobile,
+                              has_touch=mobile)
     page = ctx.new_page()
 
     def note_js(text):
@@ -296,17 +300,21 @@ def main():
     ap.add_argument("--deals", type=int, default=8)
     ap.add_argument("--url", action="append")
     ap.add_argument("--no-click", action="store_true")
+    ap.add_argument("--mobile", action="store_true",
+                    help="audit at a 390x844 phone viewport")
     args = ap.parse_args()
 
     from playwright.sync_api import sync_playwright
 
     pages = args.url if args.url else pick_pages(args.deals)
-    print("auditing %d pages on %s\n" % (len(pages), SITE))
+    print("auditing %d pages on %s  [%s]\n"
+          % (len(pages), SITE, "mobile 390px" if args.mobile else "desktop 1280px"))
 
     bad, foreign_total, results = [], 0, []
     with sync_playwright() as pw:
         for path in pages:
-            res = audit(pw, path, click=not args.no_click)
+            res = audit(pw, path, click=not args.no_click,
+                        mobile=args.mobile)
             results.append(res)
             foreign_total += len(res["foreign"])
             broken = (res["status"] != 200) or res["js"] or res["req"]
