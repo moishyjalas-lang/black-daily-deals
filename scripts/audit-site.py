@@ -32,9 +32,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://www.blackfridaydealseveryday.com"
 
-# Hosts we do not control. A merchant's image CDN refusing a hotlink is worth
+# Which hosts are ours. A merchant's image CDN refusing a hotlink is worth
 # seeing but is not our bug, so it is reported separately.
-OURS = ("blackfridaydealseveryday.com",)
+#
+# Derived from SITE rather than typed out: health-check.py forbids any script
+# from hardcoding the bare host, because the site moved to www and a bare-host
+# literal left behind sends traffic through a redirect. This script tripped
+# that rule on its first run -- the check was right and I was wrong.
+_HOST = SITE.split("://", 1)[1]
+OURS = (_HOST, _HOST.replace("www.", "", 1))
 
 # Requests that are expected to fail or be blocked and are not site faults.
 IGNORE_REQ = re.compile(
