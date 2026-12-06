@@ -76,7 +76,14 @@ def card(cat: dict, max_subs: int = 5) -> str:
     sub_base = f"search.html?cat={slug}"
     out = ['    <div class="cat-card">']
     if cat.get("img"):
-        img = "/" + str(cat["img"]).lstrip("/")
+        # Only our own asset paths get a leading slash. An absolute URL must
+        # be left alone -- slashing it produces "/https://..." , a 404 against
+        # our own domain, which is exactly the bug found in this page's
+        # assetSrc() on 6 Dec 2026. Today every cat["img"] is a local asset,
+        # so this is a guard rather than a live fix.
+        _raw = str(cat["img"])
+        img = _raw if re.match(r"^(?:[a-z][a-z0-9+.-]*:|//)", _raw, re.I) \
+            else "/" + _raw.lstrip("/")
         out.append(
             f'      <a class="cat-photo" href="{href}">'
             f'<img src="{esc(img)}" alt="{esc(name)}" loading="lazy" onerror="this.remove()"></a>'

@@ -805,7 +805,17 @@ const extAttrs = () => '';
 // pick a real product photo for a category or subcategory: the biggest deal that has a photo
 function coverOf(list){ return (list||[]).filter(d => d.image).sort((a,b) => (b.discount||0)-(a.discount||0))[0]; }
 const esc = t => String(t).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
-const assetSrc = src => String(src || '').replace(/^\/?/, '/');
+/* Force a leading slash on OUR OWN asset paths ("assets/x.jpg" -> "/assets/x.jpg")
+   but never on a URL that is already absolute. This used to slash everything,
+   so a merchant's product photo became "/https://cdn.shopify.com/..." -- a 404
+   against our own domain, and onerror="this.remove()" then deleted the
+   thumbnail without a trace. Three subcategory chips on this page were
+   silently losing their picture that way. Found 6 Dec 2026. */
+const assetSrc = src => {
+  const s = String(src || '');
+  if (!s) return s;
+  return /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(s) ? s : s.replace(/^\/?/, '/');
+};
 const imgTag = (src, alt, cls) => `<img${cls ? ` class="${cls}"` : ''} src="${esc(assetSrc(src))}" alt="${esc(alt)}" loading="lazy" onerror="this.remove()">`;
 function cardHTML(c, groups){
   const g = groups[c.slug] || {};
