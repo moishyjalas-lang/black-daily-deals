@@ -223,6 +223,21 @@ jobs:
           # been deleted. A green tick on work that is discarded. Found
           # 6 Dec 2026.
           git add index.html data/daily-bests.json || true
+          # Five more with the same fault, found the same day: tracked in
+          # git, rebuilt on every run, staged by neither workflow, so the
+          # committed copies had been frozen since 3 Dec while the scripts
+          # regenerated and discarded them every three hours.
+          #   ebay-picks.json  - what the collect bookmark publishes to the
+          #                      site, so picks since 3 Dec never landed
+          #   stock-gaps.json  - the affiliate-target report the store wish
+          #                      list is built from; its own doc claims it
+          #                      refreshes with the feeds
+          #   price-verdicts, price-matches, types-review - read in-run by
+          #                      the page builders, so the pages were right
+          #                      and only the committed copies were stale
+          git add data/ebay-picks.json data/stock-gaps.json || true
+          git add data/price-verdicts.json data/price-matches.json || true
+          git add data/types-review.json || true
           git add sitemap-hubs.xml || true
           git add data/sitemap-state.json data/indexnow-state.json || true
           git add data/approved-not-selling.json || true
