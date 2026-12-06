@@ -63,8 +63,11 @@ OUT = ROOT / "data" / "catalog.json"
 
 # Add a network here and every consumer picks it up. Nothing else to edit.
 SOURCES = [
-    {"path": "data/products.json",         "label": "CJ Affiliate"},
-    {"path": "data/rakuten-products.json", "label": "Rakuten Advertising"},
+    {"path": "data/products.json",          "label": "CJ Affiliate"},
+    {"path": "data/rakuten-products.json",  "label": "Rakuten Advertising"},
+    # Banggood's own API rather than a network feed. Absent until API
+    # permission is granted (their step 2), which load() reports and skips.
+    {"path": "data/banggood-products.json", "label": "Banggood (direct API)"},
 ]
 
 # Every row must have all of these to be a product someone can buy.

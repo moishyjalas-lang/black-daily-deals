@@ -38,6 +38,7 @@ CATALOG = "data/catalog.json"
 CATALOG_FALLBACK = [
     "data/products.json",
     "data/rakuten-products.json",
+    "data/banggood-products.json",
 ]
 
 # Not in the master catalogue on purpose: Amazon rows carry no price or image
