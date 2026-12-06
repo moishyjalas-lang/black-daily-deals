@@ -73,6 +73,25 @@ jobs:
         if: always()
         run: python3 scripts/check-links.py
 
+      - name: Click through the live site in a real browser
+        # check-links.py proves every href resolves to a file on disk. It
+        # cannot see a fault that only happens in a browser -- which is
+        # exactly what the categories-page bug of 6 Dec 2026 was: an image
+        # src mangled by JavaScript into a 404 against our own domain, with
+        # onerror="this.remove()" deleting the evidence. The data, the HTML
+        # and every static check were all clean.
+        #
+        # continue-on-error on purpose, for now. It drives the LIVE site, so
+        # a merchant CDN hiccup or a slow deploy could fail it for reasons
+        # that are not ours. A daily red cross nobody trusts is worse than no
+        # check. Promote it to blocking once it has run clean for a week.
+        if: always()
+        continue-on-error: true
+        run: |
+          python3 -m pip install --quiet playwright
+          python3 -m playwright install --with-deps chromium
+          python3 scripts/audit-site.py --deals 6
+
       - name: Check the two refresh workflows have not drifted apart
         # On 6 Dec 2026 the Rakuten refresh failed every run while the CJ one
         # passed, and no Python file was at fault: refresh-rakuten.yml had
