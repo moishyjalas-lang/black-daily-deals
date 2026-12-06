@@ -1346,7 +1346,10 @@ Object.assign(window.EBF, {
         const partners = Object.keys(counts)
           .sort((a, b) => counts[b] - counts[a])
           .map(s => ({ name: s, n: counts[s],
-                       href: 'search.html?store=' + encodeURIComponent(s) }));
+                       // "/search" not "search.html": the site moved to
+                       // extensionless URLs and search.html now answers 308,
+                       // so every partner chip was costing a redirect hop.
+                       href: '/search?store=' + encodeURIComponent(s) }));
 
         /* Stores that pay us but send no product feed used to be invisible
            here, because this list was built from the product file alone. CJ
@@ -1367,7 +1370,19 @@ Object.assign(window.EBF, {
           if (o.ends && o.ends < today) return;
           if (seen.has(key(o.store))) return;
           seen.add(key(o.store));
-          partners.push({ name: o.store, n: null, href: '/deals/' + o.category + '/' });
+          /* Was '/deals/' + o.category + '/'. That assumed every department
+             has a hub page, and build-department-hubs.py only builds one for
+             departments with at least MIN_ITEMS products. "services" has 11,
+             so it has no hub -- and this strip was putting a link to a 404 on
+             the homepage. Found 6 Dec 2026 by walking the live site; every
+             static check passed it, because the href is built in JavaScript
+             and the page it points at was never supposed to exist.
+
+             /search?cat= always exists and shows that department's products,
+             so it cannot rot when a department grows past the threshold or
+             falls back under it. */
+          partners.push({ name: o.store, n: null,
+                          href: '/search?cat=' + encodeURIComponent(o.category) });
         });
 
         const stores = partners;

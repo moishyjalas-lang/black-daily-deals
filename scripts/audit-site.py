@@ -119,7 +119,7 @@ def pick_pages(deals: int):
 def audit(pw, path, click=True):
     """Open one page, record what breaks, optionally click its controls."""
     result = {"path": path, "status": None, "js": [], "req": [], "foreign": [],
-              "clicks": [], "note": ""}
+              "clicks": [], "links": [], "note": ""}
     browser = pw.chromium.launch()
     ctx = browser.new_context(viewport={"width": 1280, "height": 900})
     page = ctx.new_page()
@@ -166,6 +166,15 @@ def audit(pw, path, click=True):
             result["note"] = "%d product links" % cards
             if cards == 0:
                 result["js"].append("NO PRODUCTS RENDERED on a product page")
+
+        # Every internal link with the words on it, so the caller can check
+        # where each one actually lands and spot a set of different-looking
+        # links that all go to the same place -- the classic templating fault
+        # where a loop forgets its index and every card points at item one.
+        result["links"] = page.eval_on_selector_all("a[href]", """els => els.map(e => ({
+            text: (e.innerText || e.getAttribute('aria-label') || '').trim().slice(0, 40),
+            href: e.getAttribute('href') || ''
+        })).filter(l => l.href && !/^(#|mailto:|tel:|javascript:)/.test(l.href))""")
 
         if click:
             result["clicks"] = click_controls(page, result)
@@ -217,6 +226,71 @@ def click_controls(page, result):
     return pressed
 
 
+def check_destinations(results, cap=350):
+    """Where do the links actually land, and do too many land in one place?
+
+    Two different faults:
+      1. a link that 404s or redirects somewhere unrelated
+      2. a page full of links that LOOK different and all go to the same URL,
+         which is what a loop that forgot its index produces. check-links.py
+         cannot see this one at all: every href resolves perfectly, they are
+         just all the same href.
+    """
+    import concurrent.futures
+
+    per_page, every = {}, {}
+    for r in results:
+        groups = {}
+        for l in r["links"]:
+            href = l["href"]
+            if href.startswith("http") and not any(o in href for o in OURS):
+                continue                                   # outbound, not ours
+            if not href.startswith(("/", "http")):
+                href = "/" + href.lstrip("./")
+            dest = href.split("#")[0]
+            groups.setdefault(dest, set()).add(l["text"])
+            every.setdefault(dest, r["path"])
+        per_page[r["path"]] = groups
+
+    # 1. different words, same destination
+    collapsed = []
+    for path, groups in per_page.items():
+        for dest, labels in groups.items():
+            labels = {t for t in labels if t}
+            # Destinations that MANY different labels are supposed to share.
+            # /plans/ is the gift planner: its homepage tiles are departments
+            # (books, beauty, auto) while the planner itself is addressed by
+            # occasion (?p=birthday, ?p=new-baby). Different namespaces, so
+            # one shared link is correct and deep-linking a department slug
+            # would open nothing. Checked against gp_templates, 6 Dec 2026.
+            shared_on_purpose = ("/", "/search", "/search.html", "/plans/")
+            if len(labels) >= 4 and dest not in shared_on_purpose:
+                collapsed.append((path, dest, sorted(labels)[:4], len(labels)))
+
+    # 2. does each destination actually resolve
+    todo = [d for d in list(every)[:cap] if d.startswith("/")]
+    broken = []
+
+    def head(d):
+        url = SITE + d
+        try:
+            req = urllib.request.Request(url, method="HEAD", headers={
+                "User-Agent": "EBF-site-audit/1.0 (+%s)" % SITE})
+            with urllib.request.urlopen(req, timeout=25) as r:
+                return d, r.status, r.url
+        except urllib.error.HTTPError as e:
+            return d, e.code, url
+        except Exception as e:                              # noqa: BLE001
+            return d, "ERR %s" % type(e).__name__, url
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
+        for dest, status, final in ex.map(head, todo):
+            if status != 200:
+                broken.append((dest, status, every.get(dest, "?")))
+
+    return todo, broken, collapsed
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--deals", type=int, default=8)
@@ -254,6 +328,26 @@ def main():
     clicks = sum(len(r["clicks"]) for r in results)
     print("\n%d pages, %d controls pressed" % (len(results), clicks))
     print("foreign (merchant CDN) failures, not our bug: %d" % foreign_total)
+
+    print("\n--- where the links actually land ---")
+    checked, broken, collapsed = check_destinations(results)
+    print("%d distinct internal destinations checked live" % len(checked))
+    if broken:
+        print("\n::error::%d link destination(s) do not return 200" % len(broken))
+        for dest, status, where in broken[:15]:
+            print("   %-6s %-52s (linked from %s)" % (status, dest[:52], where))
+        bad.append("link destinations")
+    else:
+        print("   OK  every destination returns 200")
+
+    if collapsed:
+        print("\n::warning::%d place(s) where many differently-labelled links "
+              "share one destination" % len(collapsed))
+        for path, dest, labels, n in collapsed[:8]:
+            print("   %s -> %s" % (path[:28], dest[:46]))
+            print("      %d labels incl: %s" % (n, ", ".join(labels)[:90]))
+    else:
+        print("   OK  no page has many different links collapsing to one URL")
 
     (ROOT / "data" / "site-audit.json").write_text(
         json.dumps(results, indent=1)[:2_000_000] + "\n", encoding="utf-8")
