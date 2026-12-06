@@ -108,15 +108,24 @@ def _nonce(n=16):
                    for _ in range(n))
 
 
-def _signature(params, secret, order="value"):
+def _signature(params, secret, order="key"):
     """MD5 of the signing string.
 
-    Banggood's PDF is garbled in the section that matters. It describes
-    sorting "the values" lexicographically and joining them as key=value
-    pairs with '&'. That is unusual -- almost every API of this shape sorts by
-    KEY -- so both are implemented and get_token() tries one then the other
-    rather than guessing which the server wants. Whichever succeeds is printed,
-    so this note can be replaced with a fact after the first live call.
+    Settled 6 Dec 2026 from Banggood's own PHP sample (banggoodAPI.php):
+
+        $preArr = array_merge($this->__params, ['api_secret' => $secret]);
+        ksort($preArr);
+        $signature = http_build_query($preArr);
+        $this->__params['signature'] = md5($signature);
+
+    So: sort by KEY, then url-encode as key=value&key=value, then MD5. Their
+    PDF describes sorting "the values", which is why this used to try both --
+    the PDF is wrong, and the code is the authority. Value-ordering is kept
+    only as a fallback in case an older endpoint still wants it.
+
+    http_build_query percent-encodes, so urlencode is used rather than a plain
+    join: identical for the integers here, but not if a secret ever contains a
+    character that needs escaping.
     """
     items = dict(params)
     items["api_secret"] = secret
@@ -124,7 +133,7 @@ def _signature(params, secret, order="value"):
         pairs = sorted(items.items(), key=lambda kv: str(kv[1]))
     else:
         pairs = sorted(items.items(), key=lambda kv: kv[0])
-    raw = "&".join("%s=%s" % (k, v) for k, v in pairs)
+    raw = urllib.parse.urlencode(pairs)
     return hashlib.md5(raw.encode("utf-8")).hexdigest()
 
 
@@ -145,7 +154,7 @@ def _get(path, params=None, token=None, timeout=20):
 def get_token(api_key, api_secret):
     """Fetch an access token. Returns (token, expires_at, signing_order)."""
     last = None
-    for order in ("value", "key"):
+    for order in ("key", "value"):
         params = {
             "api_key": api_key,
             "noncestr": _nonce(),
