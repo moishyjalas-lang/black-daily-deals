@@ -14,6 +14,24 @@ Disallow: /scripts/
 Disallow: /supabase/
 Disallow: /.github/
 
+# Faceted search. Google's own faceted-navigation guidance puts robots.txt
+# first: there is usually no good reason to let a crawler walk filter
+# combinations, because the combinations are effectively unlimited.
+#
+# This is deliberately NOT a blanket "Disallow: /search". A single-facet page
+# such as /search?cat=tools is a real category view, and Search Console is
+# currently reporting rising impressions for exactly that URL. Blocking the
+# lot would throw that away.
+#
+# So: one filter is allowed, more than one is not, and the two pure-noise
+# parameters are blocked outright. Googlebot supports * here.
+Disallow: /search?*&
+Disallow: /search?sort=
+Disallow: /search?store=
+Disallow: /search.html?*&
+Disallow: /search.html?sort=
+Disallow: /search.html?store=
+
 # The catalogue feed. The site's own pages load it, but there is no reason for
 # a crawler or an AI ingester to take the whole shelf in one request. The deal
 # pages themselves are in the sitemap and stay crawlable.
