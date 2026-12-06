@@ -68,6 +68,12 @@ OUT = ROOT / "data" / "banggood-products.json"
 TOTAL_CAP = 400
 PER_CATEGORY_CAP = 60
 
+# Their docs do not describe a page parameter for /product/list, but the
+# response carries page_total, so one is assumed and the result checked. This
+# is a hard stop in case the server ignores `page` and hands back page 1
+# forever -- without it a category of 2 products would loop until the cap.
+MAX_PAGES = 12
+
 # Seconds between calls. Their docs publish no rate limit, so this is
 # deliberately conservative: being throttled or banned on day one would cost
 # far more than the extra minutes.
@@ -212,6 +218,45 @@ def product_list(token, category_id, page=1):
     return _get("/product/list", p, token)
 
 
+def product_rows(token, category_id, label=""):
+    """Yield every product row in a category, page by page.
+
+    /product/list returns one page at a time. Reading only the first page --
+    which is what this did until the gap was spotted -- silently caps every
+    category at whatever Banggood puts on page one, so most of the catalogue
+    would never be seen and nothing would look wrong.
+
+    Stops on: an empty page, page_total reached, a repeat of the previous
+    page's first product id (the server ignoring `page`), or MAX_PAGES.
+    """
+    last_first = None
+    for page in range(1, MAX_PAGES + 1):
+        try:
+            d = product_list(token, category_id, page)
+        except Exception as e:                      # noqa: BLE001
+            print("  %s page %d: %s" % (label or category_id, page, e))
+            return
+        time.sleep(THROTTLE)
+        rows = _rows(d, "product_list", "products")
+        if not rows:
+            return
+        first = str((rows[0] or {}).get("product_id") or "")
+        if first and first == last_first:
+            # Same page served again: the server is ignoring `page`.
+            return
+        last_first = first
+        for r in rows:
+            yield r
+        total = (d or {}).get("page_total")
+        if isinstance(total, dict):
+            total = total.get("page_total")
+        try:
+            if total is not None and page >= int(total):
+                return
+        except (TypeError, ValueError):
+            pass
+
+
 def market_price(token, product_id):
     """The merchant's own previous price, or None.
 
@@ -281,14 +326,7 @@ def main():
         if len(out) >= TOTAL_CAP:
             break
         kept_here = 0
-        try:
-            d = product_list(token, cid)
-        except Exception as e:                      # noqa: BLE001
-            print("  %s (%s): %s" % (cname, cid, e))
-            continue
-        time.sleep(THROTTLE)
-
-        for x in _rows(d, "product_list", "products"):
+        for x in product_rows(token, cid, cname):
             if kept_here >= PER_CATEGORY_CAP or len(out) >= TOTAL_CAP:
                 break
             pid = str(x.get("product_id") or "").strip()

@@ -75,6 +75,7 @@ DETAIL = {
     "1001": {"market_price": "49.99", "warehouse_price": "28.99"},
     "1002": {"market_price": "13.50", "warehouse_price": "13.50"},  # no real cut
     "1008": {"market_price": "59.99", "warehouse_price": "39.99"},
+    "3001": {"market_price": "44.00", "warehouse_price": "31.00"},
 }
 
 
@@ -92,15 +93,36 @@ UNKNOWN_CAT_PRODUCTS = [
 ]
 
 
+# Only reachable by asking for page 2. If the importer reads page 1 alone,
+# this product never appears and most of the catalogue is silently invisible.
+PAGE_TWO_PRODUCTS = [
+    {"product_id": "3001", "product_name": "Lenovo Wireless Bluetooth Earbuds",
+     "product_url": "https://www.banggood.com/p-3001.html",
+     "product_price": "31.00", "view_image": "https://img.bg.com/3001.jpg"},
+]
+
+CALLS = []
+
+
 def fake_get(path, params=None, token=None, timeout=20):
     if path == "/getAccessToken":
         return {"result": {"access_token": "TESTTOKEN", "expires_in": 7200}}
     if path == "/product/category":
         return CATEGORIES
     if path == "/product/list":
-        if str((params or {}).get("category_id")) == "9900":
-            return {"result": {"product_list": UNKNOWN_CAT_PRODUCTS}}
-        return {"result": {"product_list": PRODUCTS}}
+        cid = str((params or {}).get("category_id"))
+        page = int((params or {}).get("page") or 1)
+        CALLS.append((cid, page))
+        if cid == "9900":
+            return {"result": {"product_list": UNKNOWN_CAT_PRODUCTS},
+                    "page_total": 1}
+        if page == 1:
+            return {"result": {"product_list": PRODUCTS}, "page_total": 2}
+        if page == 2:
+            return {"result": {"product_list": PAGE_TWO_PRODUCTS},
+                    "page_total": 2}
+        # Page 3 must never be requested: page_total said 2.
+        raise AssertionError("asked for page %d when page_total was 2" % page)
     if path == "/product/detail":
         pid = str((params or {}).get("product_id"))
         d = DETAIL.get(pid)
@@ -187,6 +209,16 @@ def run():
         titles = " | ".join(r["title"] for r in rows)
         check("  unplaceable item listed for a person to read",
               "Device Holder Stand" in titles)
+
+    print("\npagination")
+    p2 = by_id.get("bg3001")
+    check("product that exists only on page 2 was imported", bool(p2))
+    if p2:
+        check("  its was-price came through too", p2["original_price"] == 44.0)
+    check("page 2 of the mapped category was requested", ("2200", 2) in CALLS)
+    check("stopped at page_total, never asked for page 3",
+          ("2200", 3) not in CALLS)
+    check("single-page category not over-fetched", ("9900", 2) not in CALLS)
 
     print("\n%d checks, %d failed" % (len(total), len(fails)))
     if fails:
