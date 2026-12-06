@@ -770,7 +770,13 @@ Object.assign(window.EBF, {
    * "goes live next week" placeholder it used to be.
    */
   X_URL: 'https://x.com/EBFDailyde',
-  IG_URL: 'https://www.instagram.com/ebfdailydeals/',
+  /* DISABLED 6 Dec 2026. Instagram disabled @ebfdailydeals on 5 Dec and every
+     free appeal route is closed (claude/instagram-appeal-exhausted-6-dec.md).
+     The URL is kept, not deleted, because the account may be recovered.
+     TO RESTORE: uncomment the line below, then put back the two render
+     sites marked "IG button removed" in this file. Nothing else depends
+     on it. IG_MARK is retained and unused for the same reason. */
+  // IG_URL: 'https://www.instagram.com/ebfdailydeals/',
   YT_URL: 'https://www.youtube.com/@EBFDailydeals',
   PIN_URL: 'https://www.pinterest.com/ebfdailydeals/',
 
@@ -877,8 +883,7 @@ Object.assign(window.EBF, {
                          right.firstChild);
       right.insertBefore(make(this.YT_URL, this.YT_MARK, 'Watch us on YouTube'),
                          right.firstChild);
-      right.insertBefore(make(this.IG_URL, this.IG_MARK, 'Follow us on Instagram'),
-                         right.firstChild);
+      /* IG button removed 6 Dec 2026 -- account disabled. See IG_URL above. */
       right.insertBefore(make(this.X_URL, this.X_MARK, 'Follow us on X'),
                          right.firstChild);
       right.insertBefore(make(this.FB_URL, this.FB_MARK, 'Follow us on Facebook'),
@@ -1278,10 +1283,7 @@ Object.assign(window.EBF, {
            'rel="me noopener" aria-label="Follow Everyday Black Friday on X">' +
           this.X_MARK + '<span>@EBFDailyde</span>' +
         '</a>' +
-        '<a class="ebf-follow-btn" href="' + this.IG_URL + '" target="_blank" ' +
-           'rel="me noopener" aria-label="Follow Everyday Black Friday on Instagram">' +
-          this.IG_MARK + '<span>@ebfdailydeals</span>' +
-        '</a>' +
+        /* IG button removed 6 Dec 2026 -- account disabled. See IG_URL above. */
         '<a class="ebf-follow-btn" href="' + this.YT_URL + '" target="_blank" ' +
            'rel="me noopener" aria-label="Watch Everyday Black Friday on YouTube">' +
           this.YT_MARK + '<span>@EBFDailydeals</span>' +
