@@ -107,6 +107,15 @@ def page(p, cat_name: str, history: dict | None = None) -> str:
         "@context": "https://schema.org",
         "@type": "Product",
         "name": title,
+        # Search Console flagged "Missing field description" on 6 Dec 2026.
+        # The text already exists -- it is the meta description built above --
+        # it simply was never put in the structured data. Honest, from our own
+        # data, no new claim. The other four fields Google asks for
+        # (review, aggregateRating, offers.shippingDetails,
+        # offers.hasMerchantReturnPolicy) are deliberately NOT added: we have
+        # no reviews or ratings, and we neither ship the goods nor set the
+        # returns policy. See claude/google-structured-data-warnings-6-dec.md.
+        "description": desc,
         "image": [img] if img else [],
         "brand": {"@type": "Brand", "name": p.get("brand") or store},
         "offers": {
