@@ -41,6 +41,7 @@ Usage:
 """
 import hashlib
 import json
+import offer_rules
 import pathlib
 
 from safe_write import write_text
@@ -250,6 +251,8 @@ FALLBACK = [
 # then to the default, and a shoe shop's stock would publish under Power &
 # Solar. An unknown MID is skipped with a loud message instead, so the only
 # cost of a new advertiser is that someone writes its map.
+SEEN_AT = offer_rules.now_utc()
+
 ANKER_MID = "53552"
 
 # FragranceNet.com (MID 216). Its feed carries 36,432 rows in five categories,
@@ -406,7 +409,7 @@ def main():
             pid = (row[I_PID] or "").strip()
             if not pid:
                 pid = hashlib.sha256(url.encode()).hexdigest()[:16]
-            out.append({
+            offer = {
                 "id": "r" + pid,
                 "title": title,
                 "image": img if img.startswith("http") else "",
@@ -420,7 +423,22 @@ def main():
                 "subcategory": sub,
                 "type": "",
                 "source": "rakuten",
-            })
+                # What the source said, not what we hope. Rows whose
+                # availability was not in-stock were dropped further up, so
+                # every row that reaches here was reported in stock by the
+                # feed itself.
+                "availability": "in_stock",
+            }
+            # When this offer was actually seen, and when we stop trusting
+            # it. Without this every offer reads as "never verified" and the
+            # eligibility rules hold the whole catalogue back -- which is
+            # exactly what the 7 Dec report showed: 2,366 products, 0
+            # publishable. Rakuten hands us a downloaded merchant catalogue,
+            # so the window is merchant_file. The feed carries no sale end
+            # date of its own, so the expiry is ours and stamp() labels it as
+            # ours rather than passing it off as the merchant's promise.
+            offer_rules.stamp(offer, method="merchant_file", seen_at=SEEN_AT)
+            out.append(offer)
 
     # Best discounts lead the department, matching import-cj.py's ordering.
     out.sort(key=lambda p: (-(p["discount"] or 0), p["title"]))

@@ -10,7 +10,8 @@ build time and ship only the finished products - picture, price, tracked link.
 Run:  python3 scripts/import-cj.py
 Token: scripts/.cj-token  (gitignored, never committed)
 """
-import json, subprocess, sys, os, re, html, hashlib
+import json
+import offer_rules, subprocess, sys, os, re, html, hashlib
 from pathlib import Path
 from collections import Counter
 from safe_write import write_text
@@ -237,6 +238,8 @@ CATMAP = [
 # Second level of the Google category -> a subcategory name our catalog knows.
 # Keys are lowercased substrings of the Google product category path.
 # The first matching key wins, so put more specific strings before broader ones.
+SEEN_AT = offer_rules.now_utc()
+
 SUBMAP = {
     "pets": {
         "pet food":                "Pet Food",
@@ -827,7 +830,7 @@ def main():
                 else:
                     _sub = sub_for(slug, gcat) or sub_from_title(slug, title)
                 disc = x.get("discountPercentage")
-                out.append({
+                offer = {
                     "id": pid,
                     "title": title,
                     "image": secure(img),
@@ -858,7 +861,20 @@ def main():
                              or None),
                     "mpn": ((x.get("mpn") or "").strip() or None),
                     "source": "cj",
-                })
+                    # What CJ said, kept as said. Rows whose availability was
+                    # not in stock were dropped further up, and a row that
+                    # said nothing at all stays None rather than being
+                    # promoted to "in stock" by us.
+                    "availability": ("in_stock" if avail else None),
+                }
+                # When this offer was actually seen, and when we stop
+                # trusting it. Without this every offer reads as "never
+                # verified" and the eligibility rules hold the whole
+                # catalogue back -- the 7 Dec report showed 2,366 products
+                # and 0 publishable for exactly this reason. CJ is a network
+                # feed, so it gets the shortest window of the three.
+                offer_rules.stamp(offer, method="network_feed", seen_at=SEEN_AT)
+                out.append(offer)
                 kept += 1
                 if kept >= cap:
                     break
