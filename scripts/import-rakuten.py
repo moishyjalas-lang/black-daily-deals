@@ -250,23 +250,79 @@ FALLBACK = [
 # then to the default, and a shoe shop's stock would publish under Power &
 # Solar. An unknown MID is skipped with a loud message instead, so the only
 # cost of a new advertiser is that someone writes its map.
+ANKER_MID = "53552"
+
+# FragranceNet.com (MID 216). Its feed carries 36,432 rows in five categories,
+# counted by the 7 Dec run: Fragrance 23,142, Skincare 7,945, Haircare 4,217,
+# Candle 714, Aromatherapy 414. Names match the vocabulary import-cj.py already
+# uses for the beauty department, so these products sort alongside the CJ
+# fragrance shops instead of inventing a second set of category names.
+FRAGRANCENET_CATEGORY = {
+    "Fragrance":    ("beauty", "Fragrance"),
+    "Skincare":     ("beauty", "Skincare"),
+    "Haircare":     ("beauty", "Hair Care"),
+    # Candles and essential oils are home fragrance. classify.py already sends
+    # "home & garden > decor > home fragrances" to beauty, and Bath & Body is
+    # where that taxonomy puts scent you do not wear.
+    "Candle":       ("beauty", "Bath & Body"),
+    "Aromatherapy": ("beauty", "Bath & Body"),
+}
+
+# Verb Products (MID 49434), a hair care brand. 266 of its 270 rows sit under
+# one category. The other four are "Apparel & Accessories" (3) and "Luggage &
+# Bags" (1) -- a tote and a cap. Only beauty, computers, electronics, pets and
+# videogames have category vocabularies, so rather than invent a fashion
+# category name for four products they are left out of this map and go through
+# the shared sorter like any other product nobody has placed.
+VERB_CATEGORY = {
+    "Health & Beauty": ("beauty", "Hair Care"),
+}
+
+# Mapped and tested, deliberately not publishing yet.
+#
+# FragranceNet is 36,432 products. The whole catalogue today is 2,366, so
+# turning it on publishes about fifteen times the current site in one run:
+# 36,000 new deal pages, all of them in the sitemap at once, submitted to a
+# Google account that is still working through 1,490 indexed pages and has
+# already sent letters about what it sees. That is a decision about the
+# business, it is awkward to walk back once Google has crawled it, and it is
+# MJ's to make rather than mine.
+#
+# To turn a store on: move its line from HELD_PENDING_GO into
+# MERCHANT_CATEGORIES. Nothing else needs changing.
+HELD_PENDING_GO = {
+    "216":   FRAGRANCENET_CATEGORY,
+    "49434": VERB_CATEGORY,
+}
+
 MERCHANT_CATEGORIES = {
     "53552": ANKER_CATEGORY,        # Anker SOLIX (also soundcore and eufy)
 }
 
 
-def classify(title, anker_cat):
-    """(department, subcategory) or None to drop the row."""
-    if MERCH.search(title):
-        return None
-    for rx, dest in TITLE_OVERRIDES:
-        if rx.search(title):
-            return dest
-    if anker_cat in ANKER_CATEGORY:
-        return ANKER_CATEGORY[anker_cat]
-    for rx, dest in FALLBACK:
-        if rx.search(title):
-            return dest
+def classify(title, adv_cat, cat_map, anker=False):
+    """(department, subcategory) or None to drop the row.
+
+    cat_map is the MERCHANT'S OWN category map. This used to read
+    ANKER_CATEGORY directly, which meant a second merchant could be added to
+    MERCHANT_CATEGORIES, pass the gate, and then have its categories thrown
+    away -- every row falling through to the title rules written for Anker
+    power stations. MERCH, TITLE_OVERRIDES and FALLBACK are all Anker title
+    rules, so they only run for Anker: "Milk" means eufy nursing gear in that
+    catalogue and means something else entirely in a perfume feed.
+    """
+    if anker:
+        if MERCH.search(title):
+            return None
+        for rx, dest in TITLE_OVERRIDES:
+            if rx.search(title):
+                return dest
+    if adv_cat in cat_map:
+        return cat_map[adv_cat]
+    if anker:
+        for rx, dest in FALLBACK:
+            if rx.search(title):
+                return dest
     # Last resort: the shared sorter, the same one every CJ product goes
     # through. This used to return ("electronics", "Power & Solar") for
     # anything it had not seen, which is the same bug the CJ importer had -
@@ -290,6 +346,12 @@ def main():
 
     for path in files:
         mid, merchant, rows = parse(path)
+        if mid in HELD_PENDING_GO:
+            print("::notice::%s - MID %s (%s) is mapped and tested but held "
+                  "until MJ says go. Move its line from HELD_PENDING_GO into "
+                  "MERCHANT_CATEGORIES in this script to publish it."
+                  % (pathlib.Path(path).name, mid, merchant or "unknown"))
+            continue
         if mid not in MERCHANT_CATEGORIES:
             print("::warning::skipping %s - MID %s (%s) has no category map in "
                   "MERCHANT_CATEGORIES. Add one before publishing its stock, or "
@@ -333,7 +395,9 @@ def main():
                 skip("no price")
                 continue
 
-            dest = classify(title, (row[I_ADVCAT] or "").strip())
+            dest = classify(title, (row[I_ADVCAT] or "").strip(),
+                            MERCHANT_CATEGORIES[mid],
+                            anker=(mid == ANKER_MID))
             if dest is None:
                 skip("not a product")
                 continue

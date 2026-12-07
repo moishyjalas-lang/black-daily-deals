@@ -435,7 +435,36 @@ jobs:
           for attempt in 1 2 3 4 5; do
             if git push; then pushed=yes; break; fi
             echo "push rejected (attempt $attempt) - rebasing onto the new main"
-            git pull --rebase --autostash origin main || exit 1
+            if ! git pull --rebase --autostash origin main; then
+              # Every path this job writes is generated: data/, deal/, api/,
+              # the sitemaps and the pages built from the catalogue. A conflict
+              # in one of those is not a disagreement anyone can resolve by
+              # hand. The other run pushed a COMPLETE build of the same
+              # catalogue, so its copy of these files is already correct and
+              # this run's copy is superseded. Yielding is the right answer.
+              #
+              # Resetting drops data/feed-stamps.json too, which is the point:
+              # the stamp must not claim work that was thrown away, so the next
+              # run re-downloads the feed and republishes. Nothing is lost
+              # permanently -- at worst this store's fresh prices wait one
+              # cycle. Before this, the rebase conflicted and the run exited 1,
+              # which is where a large share of the failure emails came from.
+              #
+              # A conflict anywhere else is a real problem and still fails.
+              conflicts=$(git diff --name-only --diff-filter=U)
+              echo "conflicted files:"; echo "$conflicts"
+              outside=$(echo "$conflicts" | grep -vE '^(data/|deal/|api/|feeds/|black-friday/|deals/|about/|guides/|type/|compare/|plans/|sitemap[^/]*\.xml|categories\.html|index\.html)' || true)
+              git rebase --abort || true
+              if [ -n "$outside" ]; then
+                echo "::error::conflict outside the generated files, so this needs a person:"
+                echo "$outside"
+                exit 1
+              fi
+              git fetch origin main
+              git reset --hard origin/main
+              echo "::notice::another run published a complete build while this one was working, so this run yields to it. The feed stamps reset with it, so the next run re-imports and republishes."
+              exit 0
+            fi
             sleep $(( attempt * 5 ))
           done
           if [ "$pushed" != yes ]; then

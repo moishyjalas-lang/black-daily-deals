@@ -53,6 +53,14 @@ STEPS = [
         "exactly what happened on 7 Dec.",
     ),
     (
+        "Each store's products sort by its own categories",
+        ["python3", "scripts/test_rakuten_categories.py"],
+        "classify() used to read Anker's category map whatever merchant the "
+        "row came from, so a new store could be registered and still have "
+        "every category thrown away -- 36,000 perfumes sorted by rules "
+        "written for power stations.",
+    ),
+    (
         "The offer rules behave (MJ's acceptance test)",
         ["python3", "scripts/acceptance-add-store.py"],
         "One rule decides whether a deal may be shown on the storefront, the "
