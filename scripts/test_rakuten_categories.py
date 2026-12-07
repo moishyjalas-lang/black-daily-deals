@@ -64,9 +64,34 @@ def main():
     got = ir.classify("Milk Makeup Hydro Grip Primer", "Skincare", fn)
     check("'Milk' in a beauty feed stays beauty", got, ("beauty", "Skincare"))
 
-    print("\nHeld stores are mapped but not registered:")
-    check("216 held", "216" in ir.HELD_PENDING_GO and "216" not in ir.MERCHANT_CATEGORIES, True)
-    check("49434 held", "49434" in ir.HELD_PENDING_GO and "49434" not in ir.MERCHANT_CATEGORIES, True)
+    print("\nWho is switched on:")
+    # Verb went on 7 Dec: 250 of its 270 rows carry a real was-price.
+    check("Verb registered", "49434" in ir.MERCHANT_CATEGORIES, True)
+    # FragranceNet is held until MJ picks a route: all 36,432 of its rows are
+    # retail-only, so switching it on means 36,000 pages with no discount.
+    check("FragranceNet still held",
+          "216" in ir.HELD_PENDING_GO and "216" not in ir.MERCHANT_CATEGORIES, True)
+
+    print("\nVerb's real price shapes, which broke the run on 7 Dec:")
+    def prow(sale, retail, disc, dtype="amount"):
+        f = [""] * 26
+        f[12], f[13], f[10], f[11] = sale, retail, disc, dtype
+        return f
+    # Ghost Shampoo: both columns 10.00, discount blank. No discount, and no
+    # "was" price claimed -- not a swapped column.
+    check("identical prices, blank discount -> no was-price",
+          ir.prices(prow("10.00", "10.00", ""), "Ghost Shampoo"),
+          (10.0, None, None))
+    # A real markdown still reads as a real markdown.
+    check("a genuine discount still works",
+          ir.prices(prow("14.00", "20.00", "6.00"), "Verb Dry Shampoo"),
+          (14.0, 20.0, 30))
+    # Blank discount with DIFFERENT prices stays refused: which column is which?
+    try:
+        ir.prices(prow("8.00", "16.00", ""), "Mystery Oil")
+        check("ambiguous row still refused", "allowed", "refused")
+    except SystemExit:
+        check("ambiguous row still refused", "refused", "refused")
 
     if FAILED:
         print("\n%d check(s) failed" % len(FAILED))

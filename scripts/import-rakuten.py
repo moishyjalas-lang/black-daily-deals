@@ -115,6 +115,19 @@ def prices(row, title):
     if retail is None or retail <= 0:
         return sale, None, None
 
+    # A merchant that fills both price columns with the SAME number and
+    # leaves the discount blank is not a changed column order -- it is a
+    # product with no discount. Two identical numbers cannot be the wrong way
+    # round, so there is no mistake here for this guard to catch, and no
+    # "was" price is claimed either way.
+    #
+    # Verb Products' feed does this on seven rows, Ghost Shampoo among them;
+    # Anker's never did, which is why it only appeared the first time a
+    # second merchant went through. Narrow on purpose: a blank discount with
+    # DIFFERENT prices is genuinely ambiguous and still refuses.
+    if disc is None and retail == sale:
+        return sale, None, None
+
     if dtype == "amount":
         expect = retail - disc if disc is not None else None
     elif dtype.startswith("percent"):
@@ -300,13 +313,19 @@ VERB_CATEGORY = {
 #
 # To turn a store on: move its line from HELD_PENDING_GO into
 # MERCHANT_CATEGORIES. Nothing else needs changing.
+# FragranceNet stays here until MJ decides. Its 36,432 rows are every one
+# retail-only: not a single sale price, so not one discount. Switching it on
+# would put 36,000 full-price pages on a site called Everyday Black Friday
+# Deals. See claude/what-is-really-in-the-new-feeds-7-dec.md.
 HELD_PENDING_GO = {
-    "216":   FRAGRANCENET_CATEGORY,
-    "49434": VERB_CATEGORY,
+    "216": FRAGRANCENET_CATEGORY,
 }
 
 MERCHANT_CATEGORIES = {
     "53552": ANKER_CATEGORY,        # Anker SOLIX (also soundcore and eufy)
+    # Verb Products, switched on 7 Dec. 270 rows, 250 of them carrying a real
+    # was-price -- the best ratio of anything we carry.
+    "49434": VERB_CATEGORY,
 }
 
 
