@@ -53,6 +53,7 @@ Usage:
     python3 scripts/build-catalog.py
 """
 import json
+import offer_rules
 import pathlib
 
 from safe_write import write_json
@@ -155,6 +156,37 @@ def main() -> int:
         return 1
 
     # Best discounts first, the order the site shows and the feeds use.
+    # Freshness. An offer may only reach the storefront if we actually saw it
+    # recently enough to stand behind it. The rules live in offer_rules.py so
+    # the storefront, the posting hub and the text feed all use one
+    # definition, rather than each deciding for itself what counts as stale.
+    #
+    # This was built on 7 Dec and deliberately left switched off until both
+    # importers stamped, because at that point nothing was stamped and
+    # switching it on would have emptied the site. Confirmed live before
+    # turning it on: 2,365 of 2,365 products stamped, 2,166 CJ as
+    # network_feed, 199 Rakuten as merchant_file, 0 held.
+    #
+    # If a refresh stops running, offers age out and this holds them back --
+    # which is the point. The SHRINK_LIMIT check below is what stops that
+    # becoming a near-empty site published without anyone noticing.
+    fresh, stale = offer_rules.partition(merged)
+    if stale:
+        why = {}
+        for _offer, reason in stale:
+            key = reason.split("--")[0].strip()
+            why[key] = why.get(key, 0) + 1
+        print(f"  held back {len(stale)} of {len(merged)}:")
+        for reason, n in sorted(why.items(), key=lambda kv: -kv[1]):
+            print(f"    {n:6d}  {reason}")
+    merged = fresh
+
+    if not merged:
+        print("::error::every offer was held back as stale. The importers "
+              "have probably not run, or have stopped stamping what they "
+              "import. Refusing to publish an empty catalogue.")
+        raise SystemExit(1)
+
     merged.sort(key=lambda p: (-(p.get("discount") or 0), p.get("title") or ""))
 
     if OUT.exists():
