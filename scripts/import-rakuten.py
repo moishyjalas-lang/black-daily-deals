@@ -44,7 +44,6 @@ import json
 import offer_rules
 import os
 import pathlib
-import store_rollout
 
 from safe_write import write_text
 import re
@@ -295,15 +294,13 @@ VERB_CATEGORY = {
 #
 # To turn a store on: move its line from HELD_PENDING_GO into
 # MERCHANT_CATEGORIES. Nothing else needs changing.
-# Both switched on by MJ on 7 Dec. FragranceNet does not arrive all at once:
-# store_rollout.py releases it in daily batches, best deals first. Nothing is
-# held back permanently -- see that module for why.
-HELD_PENDING_GO = {}
+HELD_PENDING_GO = {
+    "216":   FRAGRANCENET_CATEGORY,
+    "49434": VERB_CATEGORY,
+}
 
 MERCHANT_CATEGORIES = {
     "53552": ANKER_CATEGORY,        # Anker SOLIX (also soundcore and eufy)
-    "216":   FRAGRANCENET_CATEGORY, # FragranceNet.com, 36,432 rows, staged
-    "49434": VERB_CATEGORY,         # Verb Products, 270 rows, all at once
 }
 
 
@@ -346,7 +343,7 @@ def main():
     if not files:
         raise SystemExit(__doc__)
 
-    out, skipped, unmapped, waiting = [], {}, [], {}
+    out, skipped, unmapped = [], {}, []
 
     def skip(why):
         skipped[why] = skipped.get(why, 0) + 1
@@ -380,7 +377,6 @@ def main():
             if len(seen) > 60:
                 print("      ... and %d more" % (len(seen) - 60))
             continue
-        file_offers = []
         for row in rows:
             if len(row) < 26:
                 skip("short row")
@@ -443,20 +439,7 @@ def main():
             # date of its own, so the expiry is ours and stamp() labels it as
             # ours rather than passing it off as the merchant's promise.
             offer_rules.stamp(offer, method="merchant_file", seen_at=SEEN_AT)
-            file_offers.append(offer)
-
-        # How much of this store may be published yet. A store at or under
-        # store_rollout.FULL_AT_ONCE goes in whole; a big new one arrives in
-        # daily batches, deepest genuine discounts first, so the site grows
-        # like a shop adding stock rather than 15x overnight.
-        publish, hold = store_rollout.take(file_offers, mid)
-        if hold:
-            # Not row[I_MERCHANT]: row is whatever the loop last bound, and
-            # is undefined for a file with no rows at all.
-            waiting[(merchant or "").strip() or mid] = len(hold)
-            print("    %s: publishing %d of %d now, %d still to come"
-                  % (merchant or mid, len(publish), len(file_offers), len(hold)))
-        out.extend(publish)
+            out.append(offer)
 
     # Best discounts lead the department, matching import-cj.py's ordering.
     out.sort(key=lambda p: (-(p["discount"] or 0), p["title"]))
