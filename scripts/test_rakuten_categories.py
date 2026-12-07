@@ -64,9 +64,12 @@ def main():
     got = ir.classify("Milk Makeup Hydro Grip Primer", "Skincare", fn)
     check("'Milk' in a beauty feed stays beauty", got, ("beauty", "Skincare"))
 
-    print("\nHeld stores are mapped but not registered:")
-    check("216 held", "216" in ir.HELD_PENDING_GO and "216" not in ir.MERCHANT_CATEGORIES, True)
-    check("49434 held", "49434" in ir.HELD_PENDING_GO and "49434" not in ir.MERCHANT_CATEGORIES, True)
+    # MJ switched both stores on on 7 Dec. They are registered now, and
+    # FragranceNet is paced by store_rollout.py rather than withheld.
+    print("\nBoth new stores are registered and live:")
+    check("FragranceNet registered", "216" in ir.MERCHANT_CATEGORIES, True)
+    check("Verb registered", "49434" in ir.MERCHANT_CATEGORIES, True)
+    check("nothing left held back", dict(ir.HELD_PENDING_GO), {})
 
     if FAILED:
         print("\n%d check(s) failed" % len(FAILED))
