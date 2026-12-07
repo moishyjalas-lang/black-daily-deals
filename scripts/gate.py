@@ -77,6 +77,13 @@ STEPS = [
         "quietly empty and the only symptom is a number in a report.",
     ),
     (
+        "A big new store arrives in daily batches",
+        ["python3", "scripts/test_store_rollout.py"],
+        "FragranceNet is 36,432 products against a catalogue of ~2,400. If "
+        "the pacing breaks, that lands on the site and in the sitemap in one "
+        "night, in front of a Google account that has already written twice.",
+    ),
+    (
         "The offer rules behave (MJ's acceptance test)",
         ["python3", "scripts/acceptance-add-store.py"],
         "One rule decides whether a deal may be shown on the storefront, the "

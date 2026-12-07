@@ -71,16 +71,22 @@ def run(cmd, env):
 
 
 def main():
+    # A small feed, same logic. The real numbers are 2,000 a day over 1,000;
+    # importing thousands of synthetic rows four times over just to prove
+    # arithmetic would add minutes to every gate run for nothing.
+    os.environ["ROLLOUT_DAILY_STEP"] = "40"
+    os.environ["ROLLOUT_FULL_AT_ONCE"] = "20"
     rollout = load("store_rollout")
     step = rollout.DAILY_STEP
-    total = step * 2 + 500            # 4,500: big enough to need three batches
+    total = step * 2 + 10             # needs three batches
 
     work = pathlib.Path(tempfile.mkdtemp(prefix="rollout-"))
     cat = work / "216_4782524_mp.txt"
     feed(cat, total)
     state = work / "rollout.json"
     out = work / "out.json"
-    env = dict(os.environ, STORE_ROLLOUT_STATE=str(state), RAKUTEN_OUT=str(out))
+    env = dict(os.environ, STORE_ROLLOUT_STATE=str(state), RAKUTEN_OUT=str(out),
+           ROLLOUT_DAILY_STEP=str(step), ROLLOUT_FULL_AT_ONCE="20")
 
     print("A %d-product store, %d a day:" % (total, step))
 
@@ -132,12 +138,12 @@ def main():
 
     # A small store must not be staged at all.
     small = work / "49434_4782524_mp.txt"
-    feed(small, 270)
+    feed(small, 15)
     small.write_text(small.read_text().replace("HDR|216|FragranceNet.com",
                                                "HDR|49434|Verb Products"))
     run([str(SCRIPTS / "import-rakuten.py"), str(small)], env)
     verb = json.loads(out.read_text())
-    check("a 270-product store goes on whole", len(verb), 270)
+    check("a store under the threshold goes on whole", len(verb), 15)
 
     print("\nlive rollout state untouched: %s"
           % (not (ROOT / "data" / "store-rollout.json").exists()

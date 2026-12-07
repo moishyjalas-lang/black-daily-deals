@@ -179,6 +179,32 @@ jobs:
           PY
           echo "ready=yes" >> "$GITHUB_OUTPUT"
 
+      - name: Let a staged store publish one more day's batch
+        # FragranceNet is 36,432 products against a catalogue of ~2,400.
+        # store_rollout.py releases a big new store 2,000 a day, deepest
+        # genuine discounts first, so the site grows like a shop adding stock
+        # instead of fifteen-folding overnight in front of a Google account
+        # that has already written twice about what it sees.
+        #
+        # This runs BEFORE the import and is deliberately not part of it.
+        # Imports run several times a day and get re-run by hand; if
+        # advancing lived inside the import, a busy afternoon would push a
+        # staged store to full size in hours, which is the whole thing this
+        # was built to avoid. advance() also records the date it last
+        # stepped, so running this twice in a day is harmless.
+        #
+        # continue-on-error: pacing is not worth failing a refresh over. If
+        # it does not run, the store simply publishes the same batch again.
+        if: steps.download.outputs.ready == 'yes'
+        continue-on-error: true
+        timeout-minutes: 5
+        run: |
+          shopt -s nullglob
+          files=(/tmp/rakuten/*_mp.txt)
+          if [ ${#files[@]} -gt 0 ]; then
+            python3 scripts/advance-rollout.py "${files[@]}"
+          fi
+
       - name: Import the catalogues
         if: steps.download.outputs.ready == 'yes'
         run: |

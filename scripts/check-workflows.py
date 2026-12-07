@@ -46,6 +46,11 @@ ALLOWED_ONLY_IN = {
     },
     B.name: {
         "import-rakuten.py": "Rakuten's own importer",
+        # Paces a big new store onto the site in daily batches. Keyed to
+        # Rakuten merchant catalogue files and reads them with Rakuten's own
+        # parser, so there is nothing for it to do on the CJ path -- CJ has
+        # no staged store, and its feeds are not in this format.
+        "advance-rollout.py": "stages Rakuten merchant catalogues only",
         # Rakuten rebuilds the department counts explicitly; the CJ workflow
         # reaches the same state through build-catalog.py.
         "build-departments.py": "explicit department rebuild on this path",

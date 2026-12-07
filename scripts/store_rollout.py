@@ -42,8 +42,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 STATE = pathlib.Path(os.environ.get("STORE_ROLLOUT_STATE")
                     or (ROOT / "data" / "store-rollout.json"))
 
-FULL_AT_ONCE = 1000
-DAILY_STEP = 2000
+# Both overridable so a test can prove the pacing on a small feed in
+# seconds instead of importing thousands of synthetic rows. Unset, they are
+# the real numbers.
+FULL_AT_ONCE = int(os.environ.get("ROLLOUT_FULL_AT_ONCE") or 1000)
+DAILY_STEP = int(os.environ.get("ROLLOUT_DAILY_STEP") or 2000)
 
 
 def load():
