@@ -220,11 +220,33 @@ def main() -> int:
         print("Nothing changed since the last run. Submitting nothing, by design.")
         return 0
 
+    # The sanity limit used to mean "refuse, and do not save state". That is a
+    # one-way trap, and on 7 Dec 2026 the site was caught in it: 4,019 URLs
+    # over the limit, refused, state unsaved -- so the next run saw the same
+    # 4,019 plus whatever moved since, refused again, and grew. Once over the
+    # line it could never get back under it, and nothing was submitted to any
+    # search engine for as long as that lasted.
+    #
+    # The guard's intent was right: a build stamp moving on every page is not
+    # news and should not be announced. But that case has a signature, and it
+    # is not merely "a lot of URLs". A stamp sweep touches almost everything
+    # already known and brings almost nothing new. Real growth brings new URLs.
+    # So test for the signature rather than the volume, and in BOTH outcomes
+    # save state, so the count cannot accumulate into a permanent block.
     if not every and len(changed) > SANITY_LIMIT:
-        print(f"\n{len(changed)} URLs changed, over the {SANITY_LIMIT} sanity limit.")
-        print("That usually means a build stamp moved on every page rather than")
-        print("real news. Refusing to submit. Re-run with --all if it is genuine.")
-        return 1
+        known = len(before) or 1
+        sweep = len(moved) > 0.90 * known and len(new) < 0.05 * len(changed)
+        if sweep:
+            print(f"\n{len(changed)} URLs changed, but {len(moved)} of them are pages")
+            print(f"already known and only {len(new)} are new. That is the signature of")
+            print("a build stamp moving on every page, not of real news.")
+            print("Submitting nothing -- but saving state, so this cannot pile up")
+            print("into a backlog that never clears.")
+            save_state(now)
+            return 0
+        print(f"\n{len(changed)} URLs changed, over the {SANITY_LIMIT} soft limit,")
+        print(f"but {len(new)} are new pages and only {len(moved)} are re-stamps, so")
+        print("this is real growth rather than a sweep. Submitting all of it.")
 
     if dry:
         print(f"\n--dry-run: would submit {len(changed)} URL(s). First 10:")
