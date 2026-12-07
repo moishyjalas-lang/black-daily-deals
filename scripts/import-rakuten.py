@@ -254,6 +254,12 @@ FALLBACK = [
 # cost of a new advertiser is that someone writes its map.
 SEEN_AT = offer_rules.now_utc()
 
+# A few odd products is ordinary. Most of a file unreadable is a format
+# change. BOTH must be true before a run is stopped, so a tiny store with
+# two bad rows out of five does not trip it.
+FORMAT_CHANGE_FLOOR = 10      # fewer than this is never a format change
+FORMAT_CHANGE_SHARE = 0.20    # and it must be over a fifth of the file
+
 ANKER_MID = "53552"
 
 # FragranceNet.com (MID 216). Its feed carries 36,432 rows in five categories,
@@ -343,7 +349,7 @@ def main():
     if not files:
         raise SystemExit(__doc__)
 
-    out, skipped, unmapped = [], {}, []
+    out, skipped, unmapped, set_aside = [], {}, [], []
 
     def skip(why):
         skipped[why] = skipped.get(why, 0) + 1
@@ -394,7 +400,34 @@ def main():
                 skip("out of stock")
                 continue
 
-            price, was, disc = prices(row, title)
+            # One odd product must not take the whole store down with it.
+            #
+            # On 7 Dec a single Verb row -- "Ghost Shampoo", both price
+            # columns at 10.00 with the discount blank -- stopped the entire
+            # import, and MJ got a "Run failed" email over one shampoo. The
+            # guard was right to distrust the row; it was wrong for that to
+            # be fatal.
+            #
+            # So a row the price guard cannot read is set aside into the
+            # needs-a-look tray and the rest of the store carries on. The
+            # tray is reported, never silent, and the ratio check after this
+            # loop is what still stops a run when a merchant has genuinely
+            # changed the shape of their file.
+            try:
+                price, was, disc = prices(row, title)
+            except SystemExit as e:
+                set_aside.append({
+                    "store": merchant or mid,
+                    "mid": mid,
+                    "title": title[:90],
+                    "reason": str(e).splitlines()[0],
+                    "sale": (row[I_SALE] or "").strip(),
+                    "retail": (row[I_RETAIL] or "").strip(),
+                    "discount": (row[I_DISCOUNT] or "").strip(),
+                    "discount_type": (row[I_DISCTYPE] or "").strip(),
+                })
+                skip("set aside for a look")
+                continue
             if not price or price <= 0:
                 skip("no price")
                 continue
@@ -424,6 +457,11 @@ def main():
                 "subcategory": sub,
                 "type": "",
                 "source": "rakuten",
+                # Which merchant file this row came from, so the set-aside
+                # ratio can be judged per store rather than across all of
+                # them together -- one bad merchant must not be hidden by
+                # another merchant's good rows.
+                "store_mid": mid,
                 # What the source said, not what we hope. Rows whose
                 # availability was not in-stock were dropped further up, so
                 # every row that reaches here was reported in stock by the
@@ -440,6 +478,36 @@ def main():
             # ours rather than passing it off as the merchant's promise.
             offer_rules.stamp(offer, method="merchant_file", seen_at=SEEN_AT)
             out.append(offer)
+
+    # A few odd rows are ordinary. Most of a file unreadable means the
+    # merchant changed its shape, and publishing the readable fraction as
+    # though it were the whole store would quietly shrink the site. That
+    # still stops the run, loudly, so yesterday's catalogue stands.
+    for mid_seen in sorted({x["mid"] for x in set_aside}):
+        mine = [x for x in set_aside if x["mid"] == mid_seen]
+        kept = sum(1 for o in out if o.get("store_mid") == mid_seen)
+        readable = kept + len(mine)
+        name = mine[0]["store"]
+        if readable and len(mine) >= FORMAT_CHANGE_FLOOR \
+                and len(mine) / readable > FORMAT_CHANGE_SHARE:
+            raise SystemExit(
+                "%s: %d of %d rows could not be read (%.0f%%).\n"
+                "  That is not a few odd products, that is the file's shape "
+                "changing.\n  Refusing to publish a fraction of this store as "
+                "though it were all of it.\n  First few: %s"
+                % (name, len(mine), readable, len(mine) * 100.0 / readable,
+                   "; ".join(x["title"][:40] for x in mine[:3])))
+        print("    %s: %d row(s) set aside for a look, %d published"
+              % (name, len(mine), kept))
+
+    # Sits beside whatever this run is writing, so a test pointed at a temp
+    # file cannot leave a tray behind in data/.
+    tray_path = (pathlib.Path(os.environ["RAKUTEN_OUT"]).parent
+                 if os.environ.get("RAKUTEN_OUT")
+                 else ROOT / "data") / "needs-a-look.json"
+    write_text(tray_path,
+               json.dumps({"checked": SEEN_AT.isoformat(timespec="seconds"),
+                           "rows": set_aside}, indent=1) + "\n")
 
     # Best discounts lead the department, matching import-cj.py's ordering.
     out.sort(key=lambda p: (-(p["discount"] or 0), p["title"]))

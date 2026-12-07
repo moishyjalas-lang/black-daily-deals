@@ -77,6 +77,14 @@ STEPS = [
         "quietly empty and the only symptom is a number in a report.",
     ),
     (
+        "One odd product cannot take a whole store down",
+        ["python3", "scripts/test_problem_tray.py"],
+        "A single Verb row stopped the entire import on 7 Dec and MJ got a "
+        "failure email over one shampoo. An unreadable row is set aside now "
+        "-- but a merchant changing their file's shape must still stop the "
+        "run, or the store silently shrinks to whatever still parses.",
+    ),
+    (
         "The offer rules behave (MJ's acceptance test)",
         ["python3", "scripts/acceptance-add-store.py"],
         "One rule decides whether a deal may be shown on the storefront, the "

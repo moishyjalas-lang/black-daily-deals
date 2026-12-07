@@ -150,6 +150,32 @@ def build():
             add("      Products without one can never show a discount, which")
             add("      is what keeps most departments out of Google.")
 
+    try:
+        tray = json.loads((ROOT / "data" / "needs-a-look.json").read_text())
+        rows = tray.get("rows") or []
+    except (FileNotFoundError, json.JSONDecodeError):
+        rows = []
+    if rows:
+        add("")
+        add("NEEDS A LOOK")
+        add("  %d product(s) were set aside because their prices could not be"
+            % len(rows))
+        add("  read. They are NOT on the site. Everything else from those")
+        add("  stores published normally.")
+        by_store = {}
+        for r in rows:
+            by_store.setdefault(r.get("store") or "?", []).append(r)
+        for store, items in sorted(by_store.items(), key=lambda kv: -len(kv[1])):
+            add("")
+            add("  %s -- %d" % (store, len(items)))
+            for r in items[:6]:
+                add("      %s" % (r.get("title") or "")[:52])
+                add("          was %s, now %s, discount %s"
+                    % (r.get("retail") or "-", r.get("sale") or "-",
+                       r.get("discount") or "(blank)"))
+            if len(items) > 6:
+                add("      ... and %d more" % (len(items) - 6))
+
     s = stores()
     if s:
         k = s["counts"]
