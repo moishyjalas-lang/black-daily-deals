@@ -1,0 +1,171 @@
+name: Look at a feed first
+
+# Reads a merchant's REAL catalogue and reports what is in it. Writes
+# nothing: no catalogue, no pages, no sitemap, no commit.
+#
+# Why this exists. On 7 Dec a new store was switched on and allowed to
+# publish on its first run. Verb Products' feed had a row -- "Ghost Shampoo"
+# -- with both price columns at 10.00 and the discount blank. The price
+# guard, which is there so we never show an invented "was" price, refused it
+# and the run died. The guard was right; switching the store on without ever
+# having seen its feed was wrong. MJ found out because GitHub emailed him
+# "Run failed".
+#
+# Every test fixture up to then had been written by me, so it only contained
+# shapes I had thought of. A real feed contains shapes nobody thought of.
+# This looks at the real thing before anything is published.
+#
+# Run it by hand from the Actions tab before switching on any new store.
+
+on:
+  workflow_dispatch:
+
+# READ ONLY, deliberately. This workflow cannot write to the repository even
+# if something in it tried to. That is the guarantee, not a promise.
+permissions:
+  contents: read
+
+# No shared commit group: it commits nothing, so it never needs to queue
+# behind a refresh, and a refresh never needs to wait for it.
+concurrency:
+  group: look-at-a-feed
+  cancel-in-progress: true
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Can a runner reach Rakuten's FTP server?
+        id: reach
+        run: |
+          python3 - <<'PROBE'
+          import ftplib, socket, sys
+          host = "aftp.linksynergy.com"
+          try:
+              ip = socket.gethostbyname(host)
+              print(f"DNS      {host} -> {ip}")
+          except Exception as e:
+              print(f"::error::DNS lookup failed: {e}")
+              sys.exit(1)
+          try:
+              with socket.create_connection((host, 21), timeout=20) as s:
+                  banner = s.recv(256).decode(errors="replace").strip()
+              print(f"PORT 21  open")
+              print(f"BANNER   {banner[:120]}")
+          except Exception as e:
+              print(f"::error::cannot reach {host}:21 from this runner: {e}")
+              sys.exit(1)
+          print("Control channel reachable. Passive data channel is exercised "
+                "by the download step, which is the real test.")
+          PROBE
+
+      - name: Download every catalogue for our SID
+        timeout-minutes: 20
+        id: download
+        env:
+          RAKUTEN_FTP_USER: ${{ secrets.RAKUTEN_FTP_USER }}
+          RAKUTEN_FTP_PASSWORD: ${{ secrets.RAKUTEN_FTP_PASSWORD }}
+        run: |
+          if [ -z "$RAKUTEN_FTP_PASSWORD" ]; then
+            echo "::notice::RAKUTEN_FTP_PASSWORD is not set, so there is nothing to download yet."
+            echo "::notice::Add it under Settings -> Secrets and variables -> Actions."
+            echo "ready=no" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          mkdir -p /tmp/rakuten
+          python3 - <<'PY'
+          import ftplib, gzip, os, pathlib, sys
+
+          SID  = "4782524"
+          HOST = "aftp.linksynergy.com"
+          USER = os.environ.get("RAKUTEN_FTP_USER") or "rkp_" + SID
+          OUT  = pathlib.Path("/tmp/rakuten")
+
+          f = ftplib.FTP(HOST, timeout=120)
+          f.login(USER, os.environ["RAKUTEN_FTP_PASSWORD"])
+          f.set_pasv(True)
+
+          # A plain LIST returns nothing on this server. NLST returns
+          # everything. This cost real time to find, and is why the directory
+          # looked empty while support kept saying the files were there.
+          names = f.nlst()
+          print(f"{len(names)} entries in the FTP root")
+
+          # The complete catalogue for each advertiser, never the delta or the
+          # template file -- Rakuten's own support was explicit about that.
+          wanted = [n for n in names
+                    if n.endswith(f"_{SID}_mp.txt.gz")
+                    and "delta" not in n and "template" not in n]
+          if not wanted:
+              print("::warning::no full catalogue files found for our SID yet")
+              f.quit()
+              sys.exit(0)
+
+          ok = 0
+          for name in sorted(wanted):
+              gz = OUT / name
+              with open(gz, "wb") as fh:
+                  f.retrbinary("RETR " + name, fh.write)
+              # curl reports a short read on this server even for whole files,
+              # so the gzip CRC and the TRL trailer are what prove the download
+              # -- never the transfer's own exit status.
+              try:
+                  with gzip.open(gz, "rb") as g:
+                      data = g.read()
+              except OSError as e:
+                  print(f"::error::{name} failed its gzip check ({e}) - "
+                        f"treating the download as truncated")
+                  sys.exit(1)
+              txt = gz.with_suffix("")          # drop .gz
+              txt.write_bytes(data)
+              rows = [l for l in data.decode("utf-8", "replace").split("\n") if l]
+              trl = [l for l in rows if l.startswith("TRL")]
+              body = [l for l in rows if not l.startswith(("HDR", "TRL"))]
+              claimed = int(trl[0].split("|")[1]) if trl else -1
+              if claimed != len(body):
+                  print(f"::error::{name} trailer claims {claimed} rows, file "
+                        f"holds {len(body)} - truncated")
+                  sys.exit(1)
+              print(f"  {name}: {len(body)} rows, trailer matches")
+              ok += 1
+          f.quit()
+          print(f"{ok} catalogue(s) downloaded and verified")
+          PY
+          echo "ready=yes" >> "$GITHUB_OUTPUT"
+
+      - name: Look at what came down
+        if: steps.download.outputs.ready == 'yes'
+        run: |
+          shopt -s nullglob
+          files=(/tmp/rakuten/*_mp.txt)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "::notice::nothing was downloaded, so there is nothing to look at"
+            exit 0
+          fi
+          python3 scripts/inspect-feed.py "${files[@]}" | tee /tmp/look.txt
+          {
+            echo '## What is actually in these feeds'
+            echo '```'
+            cat /tmp/look.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Prove nothing was written
+        if: always()
+        run: |
+          # Belt and braces next to the read-only token: if any step ever
+          # does write to the checkout, this says so loudly rather than
+          # letting it pass unnoticed.
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "::error::this workflow changed files, which it must never do:"
+            git status --porcelain
+            exit 1
+          fi
+          echo "working tree clean - nothing was written, nothing published"
