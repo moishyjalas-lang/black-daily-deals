@@ -42,6 +42,7 @@ Usage:
 import hashlib
 import json
 import offer_rules
+import os
 import pathlib
 
 from safe_write import write_text
@@ -462,7 +463,12 @@ def main():
     except Exception as e:
         print("  (image check skipped: %s)" % e)
 
-    write_text(ROOT / "data" / "rakuten-products.json",
+    # Overridable so a test can run this importer for real -- same parsing,
+    # same price guard, same stamping -- without writing over the live
+    # catalogue. Unset, it writes exactly where it always did.
+    out_path = pathlib.Path(os.environ.get("RAKUTEN_OUT")
+                            or (ROOT / "data" / "rakuten-products.json"))
+    write_text(out_path,
         json.dumps(out, indent=1, ensure_ascii=False) + "\n")
 
     bycat = {}

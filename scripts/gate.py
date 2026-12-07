@@ -69,6 +69,14 @@ STEPS = [
         "written for power stations.",
     ),
     (
+        "Both importers stamp what they import",
+        ["python3", "scripts/test_importer_stamps.py"],
+        "The freshness rules were right on 7 Dec and held the whole "
+        "catalogue back -- 2,366 products, 0 publishable -- because nothing "
+        "was feeding them. If the stamp call is removed the storefront goes "
+        "quietly empty and the only symptom is a number in a report.",
+    ),
+    (
         "The offer rules behave (MJ's acceptance test)",
         ["python3", "scripts/acceptance-add-store.py"],
         "One rule decides whether a deal may be shown on the storefront, the "
