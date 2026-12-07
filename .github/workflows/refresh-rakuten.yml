@@ -99,6 +99,7 @@ jobs:
           PROBE
 
       - name: Download every catalogue for our SID
+        timeout-minutes: 20
         id: download
         env:
           RAKUTEN_FTP_USER: ${{ secrets.RAKUTEN_FTP_USER }}
@@ -441,6 +442,16 @@ jobs:
         run: python3 scripts/check-all-committed.py
 
       - name: Tell Bing and friends what changed
+        # Optional on purpose. By the time this runs the prices are already
+        # committed and live on the site -- this step only tells search
+        # engines that they moved. If Bing's endpoint is down, or IndexNow
+        # rejects a batch, the deals have still shipped and nothing is
+        # wrong with the site. Letting it fail the run turns a search-engine
+        # hiccup into a 3am failure email about a refresh that worked.
+        # Rule: only publishing the prices, and the guards that protect
+        # them, may fail a run.
+        continue-on-error: true
+        timeout-minutes: 6
         # Runs AFTER the push on purpose: there is no point asking anyone to
         # crawl a page that is not live yet. It is also why this step commits
         # its own state file -- the commit step above has already run, so if the

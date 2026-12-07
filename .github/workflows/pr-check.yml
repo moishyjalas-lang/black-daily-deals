@@ -24,6 +24,13 @@ name: Pull request check
 on:
   pull_request:
     branches: [main]
+  # 7 Dec 2026: this gate existed and never ran. Every change that broke the
+  # CJ refresh five times overnight went straight to main, and this workflow
+  # only watched pull requests. A guard nobody passes through is not a guard.
+  # A push cannot be un-pushed, but a red gate within a minute of one is the
+  # difference between finding out now and finding out from an email at 3am.
+  push:
+    branches: [main]
   # So a branch can be checked before the PR is opened, too.
   workflow_dispatch:
 
@@ -40,47 +47,12 @@ jobs:
         with:
           python-version: "3.12"
 
-      # No secrets anywhere in this job. Every script below reads the
-      # catalogue that is already committed, so the gate stays runnable on a
-      # fork and cannot leak a key.
-      - name: Rebuild everything this branch generates
-        run: |
-          set -e
-          python3 scripts/build-type-pages.py
-          python3 scripts/build-sitemap.py
-
-      # The guard itself. 25,265 link instances on 4 Dec; it reads the files
-      # on disk, so it judges the branch and not the deployment.
-      - name: Nothing links to a page that does not exist
-        run: python3 scripts/check-links.py
-
-      # Catch a workflow edit that gives one refresh path a build step and
-      # not the other, before it reaches main. See check-workflows.py for the
-      # failure this prevents.
-      - name: The two refresh workflows have not drifted apart
-        run: python3 scripts/check-workflows.py
-
-      # A generated file that the branch did not commit is the exact bug of
-      # 3-4 Dec: built on every run, staged by nobody, stale on the site with
-      # nothing saying so. If the rebuild above changed a tracked file, or
-      # produced an untracked one, this branch is shipping something it has
-      # not committed.
-      - name: Every generated page is actually committed
-        run: |
-          # Scoped to the pages and sitemaps, which are a pure function of
-          # the committed catalogue, so a difference here always means a
-          # real uncommitted page.
-          #
-          # data/ is deliberately out of scope: type-index.json carries a
-          # build timestamp and type-empty-since.json carries today's date,
-          # so both move on every run for reasons that are not faults. A
-          # gate that goes red on every pull request gets ignored, and then
-          # it protects nothing (bug register, Class H).
-          dirty="$(git status --porcelain -- type compare 'sitemap*.xml')"
-          if [ -n "$dirty" ]; then
-            echo "::error::rebuilding produced pages this branch has not committed"
-            echo "Run scripts/build-type-pages.py and scripts/build-sitemap.py, then commit:"
-            echo "$dirty"
-            exit 1
-          fi
-          echo "clean - the committed pages match what the builders produce"
+      # No secrets anywhere in this job. Every check reads the catalogue
+      # that is already committed, so the gate stays runnable on a fork and
+      # cannot leak a key.
+      #
+      # All of it lives in scripts/gate.py, deliberately, so that what CI
+      # runs and what can be run locally before pushing are the same thing.
+      # Two copies of a checklist become two different checklists.
+      - name: Gate
+        run: python3 scripts/gate.py

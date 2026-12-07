@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""The gate. One definition of "is this safe to ship", run in two places.
+
+WHY THIS EXISTS
+---------------
+On 7 Dec the CJ refresh failed five times overnight, and the protections that
+would have caught it already existed -- in .github/workflows/pr-check.yml,
+which runs on pull requests. Every change that broke it went straight to main,
+so the gate never ran. A guard nobody passes through is not a guard.
+
+Two things follow, and this file is both of them:
+
+1. The same checks now run on a push to main, not only on a pull request.
+2. They live in ONE script, so what CI runs and what can be run locally before
+   pushing cannot drift apart. Two copies of a checklist become two different
+   checklists.
+
+Run it before pushing:   python3 scripts/gate.py
+CI runs the same thing.  Exit code 0 means green, 1 means do not ship.
+
+WHAT IT DOES NOT DO
+-------------------
+It uses no secrets and calls no outside service, so it stays runnable on a
+fork and cannot leak a key. It judges the files on disk -- this branch -- not
+the deployed site. Checking the live site is the Daily self-check's job.
+"""
+
+import subprocess
+import sys
+import time
+
+# Each step: (what it is called, the command, why it is here).
+# The "why" is printed on failure, because a red gate with no explanation gets
+# switched off rather than fixed.
+STEPS = [
+    (
+        "Rebuild everything this branch generates",
+        ["python3", "scripts/build-type-pages.py"],
+        "The pages must be a pure function of the committed catalogue. If "
+        "this cannot run, nothing below means anything.",
+    ),
+    (
+        "Rebuild the sitemaps",
+        ["python3", "scripts/build-sitemap.py"],
+        "The sitemap is the only channel Google actually reads. Google has "
+        "never adopted IndexNow, so a broken sitemap is invisible to it.",
+    ),
+    (
+        "Nothing links to a page that does not exist",
+        ["python3", "scripts/check-links.py"],
+        "A link to a missing page is a dead end for a visitor and a 404 for "
+        "Googlebot.",
+    ),
+    (
+        "The two refresh workflows have not drifted apart",
+        ["python3", "scripts/check-workflows.py"],
+        "A build step added to one refresh path and not the other means one "
+        "feed quietly stops producing something the other does.",
+    ),
+]
+
+# Checked with git status rather than a script. Scoped on purpose: these
+# directories are a pure function of the committed catalogue, so a difference
+# here is always a real uncommitted page.
+#
+# data/ stays out of scope. type-index.json carries a build timestamp and
+# type-empty-since.json carries today's date, so both move on every run for
+# reasons that are not faults. A gate that goes red on every push gets
+# ignored, and an ignored gate protects nothing (bug register, Class H).
+# data/ is covered at run time instead, by check-all-committed.py, and by
+# both refresh workflows staging the whole folder.
+DIRTY_SCOPE = ["type", "compare", "sitemap*.xml"]
+
+
+def run(label, cmd, why, number, total):
+    print("\n[%d/%d] %s" % (number, total, label))
+    print("      $ %s" % " ".join(cmd))
+    began = time.time()
+    done = subprocess.run(cmd, capture_output=True, text=True)
+    took = time.time() - began
+    tail = (done.stdout or "").strip().splitlines()
+    for line in tail[-6:]:
+        print("      | " + line[:150])
+    if done.returncode != 0:
+        err = (done.stderr or "").strip().splitlines()
+        for line in err[-10:]:
+            print("      ! " + line[:150])
+        print("      FAILED in %.1fs -- %s" % (took, why))
+        return False
+    print("      ok (%.1fs)" % took)
+    return True
+
+
+def main():
+    total = len(STEPS) + 1
+    print("=" * 64)
+    print("GATE -- nothing ships until every line below is ok")
+    print("=" * 64)
+
+    for i, (label, cmd, why) in enumerate(STEPS, 1):
+        if not run(label, cmd, why, i, total):
+            print("\nGATE RED. Do not push.")
+            return 1
+
+    # The last check has to come after the rebuilds above, because it asks
+    # what those rebuilds changed.
+    print("\n[%d/%d] Every generated page is actually committed" % (total, total))
+    done = subprocess.run(
+        ["git", "status", "--porcelain", "--"] + DIRTY_SCOPE,
+        capture_output=True, text=True,
+    )
+    dirty = (done.stdout or "").strip()
+    if dirty:
+        print("      ! the rebuild changed files this branch has not committed:")
+        for line in dirty.splitlines()[:25]:
+            print("      !   " + line)
+        extra = len(dirty.splitlines()) - 25
+        if extra > 0:
+            print("      !   ... and %d more" % extra)
+        print("      FAILED -- this is the 3-4 Dec bug exactly: built on every")
+        print("      run, staged by nobody, stale on the site with nothing")
+        print("      saying so. Commit these, or fix the builder that moved")
+        print("      them for no reason.")
+        print("\nGATE RED. Do not push.")
+        return 1
+    print("      ok (nothing uncommitted)")
+
+    print("\n" + "=" * 64)
+    print("GATE GREEN. Safe to push.")
+    print("=" * 64)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
