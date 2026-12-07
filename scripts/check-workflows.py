@@ -20,6 +20,8 @@ Run: python3 scripts/check-workflows.py
 """
 
 import re
+import yaml
+import pathlib
 import sys
 from pathlib import Path
 
@@ -96,5 +98,46 @@ def main() -> int:
     return 1
 
 
+# One shared concurrency group for every workflow that commits to main.
+#
+# Added after 7 Dec. refresh-products and refresh-rakuten each had their own
+# group, so GitHub was free to run both at once. Both write data/catalog.json,
+# deal/, sitemap*.xml and api/. CJ ran 13:51-14:32; Rakuten committed at 14:29
+# in the middle of it; CJ's own commit then hit conflicts and the run failed
+# holding forty minutes of finished work. Six of that day's failure emails were
+# this, not a bug in any script.
+#
+# A workflow that commits must therefore share the group, so the second one
+# queues instead of racing. A workflow that only reads needs no group.
+SHARED_GROUP = "commits-to-main"
+
+
+def check_concurrency():
+    bad = []
+    for path in sorted(pathlib.Path(".github/workflows").glob("*.yml")):
+        text = path.read_text()
+        commits = re.search(r"^\s*git commit", text, re.M)
+        if not commits:
+            continue
+        data = yaml.safe_load(text) or {}
+        group = (data.get("concurrency") or {})
+        group = group.get("group") if isinstance(group, dict) else group
+        if group != SHARED_GROUP:
+            bad.append((path.name, group))
+    if not bad:
+        print("\nOK  every workflow that commits shares one concurrency group")
+        return 0
+    print("\n::error::a workflow that commits to main can race another")
+    for name, group in bad:
+        print("    %-26s group: %s" % (name, group or "(none)"))
+    print(
+        "\n  Two runs that both commit the same generated files will collide:\n"
+        "  the second one's commit hits conflicts and the run dies holding\n"
+        "  work it already finished. Give each of the above:\n"
+        "\n    concurrency:\n      group: %s\n      cancel-in-progress: false\n"
+        % SHARED_GROUP)
+    return 1
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main() or check_concurrency())

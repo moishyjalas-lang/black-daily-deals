@@ -24,8 +24,15 @@ on:
 permissions:
   contents: write
 
+# Shared with every other workflow that commits to main. They all write
+# data/catalog.json, deal/, sitemap*.xml and api/, so two of them running
+# at once means the second one's commit hits conflicts and the run dies
+# holding work it already did. That is what happened on 7 Dec: CJ ran
+# 13:51-14:32, Rakuten committed at 14:29 in the middle of it, and CJ
+# failed. Separate groups let that happen; one shared group makes the
+# second run wait its turn instead.
 concurrency:
-  group: refresh-products
+  group: commits-to-main
   cancel-in-progress: false
 
 jobs:
