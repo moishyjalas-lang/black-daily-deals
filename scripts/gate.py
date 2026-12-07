@@ -53,6 +53,13 @@ STEPS = [
         "exactly what happened on 7 Dec.",
     ),
     (
+        "The offer rules behave (MJ's acceptance test)",
+        ["python3", "scripts/acceptance-add-store.py"],
+        "One rule decides whether a deal may be shown on the storefront, the "
+        "posting hub and the text feed. If it drifts, a sold-out or stale "
+        "deal keeps being posted after it has gone from the site.",
+    ),
+    (
         "Nothing links to a page that does not exist",
         ["python3", "scripts/check-links.py"],
         "A link to a missing page is a dead end for a visitor and a 404 for "
