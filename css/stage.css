@@ -445,7 +445,12 @@ body::before{
    desktop nav is untouched. 16px is the threshold Safari uses; 15.9px
    still zooms.
    ------------------------------------------------------------------ */
-@media (max-width: 700px) {
+/* Also any touch screen, whatever its width: an iPad is 820px or 1180px
+   wide and iPadOS Safari zooms on a small field exactly like an iPhone.
+   The 700px line alone left both iPad sizes zooming, measured 7 Dec 2026.
+   pointer:coarse means "a finger, not a mouse", so a wide desktop is
+   unaffected and keeps the 14px sizing. */
+@media (max-width: 700px), (pointer: coarse) {
   .nav-search input,
   .nl-input,
   .ebf-sub__input,

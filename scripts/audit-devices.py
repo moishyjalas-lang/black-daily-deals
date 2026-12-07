@@ -87,9 +87,19 @@ PROBE = r"""() => {
     const r = el.getBoundingClientRect();
     if (!r.width || !r.height) return;
     const name = label(el);
-    if (r.width < 24 || r.height < 24) {
+    // WCAG 2.2 SC 2.5.8 exempts a link sitting inside a sentence -- you
+    // cannot make a word in a paragraph 24px tall without wrecking the
+    // text. Without this the audit reported 26-35 "failures" per page that
+    // were all prose links, and the three real ones were lost in the list.
+    const inline = el.tagName === 'A' &&
+      /^(P|LI|SPAN|TD|DD|DT|FIGCAPTION|BLOCKQUOTE|H[1-6])$/.test(
+        (el.parentElement || {}).tagName || '') &&
+      (el.parentElement.textContent || '').trim().length >
+        (el.textContent || '').trim().length + 12;
+
+    if ((r.width < 24 || r.height < 24) && !inline) {
       out.tiny.push({ name, w: Math.round(r.width), h: Math.round(r.height) });
-    } else if (r.width < 44 || r.height < 44) {
+    } else if ((r.width < 44 || r.height < 44) && !inline) {
       out.under44.push({ name, w: Math.round(r.width), h: Math.round(r.height) });
     }
     // Is something sitting on top of it? Only meaningful for things on screen.
@@ -241,6 +251,17 @@ def main():
                     pg.goto(url, wait_until="domcontentloaded", timeout=45000)
                     # Long enough for the cookie gate and the notice to appear.
                     pg.wait_for_timeout(6000)
+                    # Answer the consent gate the way a visitor does, THEN
+                    # measure. Measuring before it is answered reported the
+                    # desktop gate as "covering" the header on every page --
+                    # true, and the whole point of a gate, so it drowned the
+                    # real faults in noise. What matters is whether anything
+                    # still covers a control once the visitor is past it.
+                    try:
+                        pg.click("#ebf-cc-accept", timeout=3500)
+                        pg.wait_for_timeout(3500)   # let One Tap arrive too
+                    except Exception:
+                        pass  # no gate on this page, or already answered
                     data = pg.evaluate(PROBE)
                     pg.screenshot(path=str(shots / ("%s__%s.png" % (pname, slug))),
                                   full_page=False)

@@ -188,7 +188,15 @@
     document.addEventListener('click', function (ev) {
       var t = ev.target;
       if (!t || !t.closest) return;
-      if (!t.closest('.nav-burger, [aria-controls="navDrawer"]')) return;
+      /* The burger is the phone case. On an iPad the full navigation is
+         shown instead, and the measurement on 7 Dec found One Tap sitting
+         over Sign In, Pro and Get Alerts at both 820px and 1180px -- so
+         any reach for the header counts, not just the burger. */
+      /* The bar is a bare <nav> element with no class of its own -- there is
+         no <header>, no .site-header and no .nav on this site, which an
+         earlier version of this guard assumed and so matched nothing at
+         all. Checked against the live DOM on 7 Dec before relying on it. */
+      if (!t.closest('nav, .nav-burger, [aria-controls="navDrawer"]')) return;
       try {
         if (window.google && google.accounts && google.accounts.id) {
           google.accounts.id.cancel();
