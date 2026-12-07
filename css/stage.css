@@ -459,3 +459,27 @@ body::before{
     font-size: 16px;
   }
 }
+
+/* ------------------------------------------------------------------
+   THE PHONE MENU MUST SIT ABOVE THE CORNER NOTICES
+   The nav drawer was z-index:199. The TraceMark notice is 99990 and
+   the welcome card 99992, and on a phone both stretch the full width
+   of the screen along the bottom. Measured 6 Dec 2026 at 393px: with
+   the drawer open, the notice sat on top of its last three entries --
+   Gift Plans, Pro and Get Alerts were visible but could not be
+   tapped.
+
+   The notices are not removed or hidden; MJ's instruction is that the
+   popups stay. They simply stop being the top layer at the one moment
+   the visitor has asked for the menu instead.
+
+   The order this establishes, highest first:
+     99999  cookie consent gate   - must always win, it is the gate
+     99995  nav drawer (open)     - what the visitor just asked for
+     99992  welcome card
+     99990  TraceMark notice
+   Only the OPEN drawer is raised, so a closed one never steals a tap.
+   ------------------------------------------------------------------ */
+@media (max-width: 980px) {
+  .nav-drawer.open { z-index: 99995; }
+}

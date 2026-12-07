@@ -169,15 +169,54 @@
 
     markAsked();
     google.accounts.id.prompt();
+    guardAgainstCoveringTheMenu();
+  }
+
+  /* Google draws One Tap at the top of the screen on a phone, and we do not
+     get to choose where. Measured on an iPhone-sized viewport on 6 Dec 2026:
+     after the cookie answer, the One Tap card sat over the header, and
+     opening the menu showed a drawer whose first entries -- Home, About --
+     were behind it. The visitor taps their own menu and part of it is
+     covered by a Google box.
+
+     The prompt is not removed: MJ's instruction is that the popups stay.
+     It is dismissed the moment the visitor reaches for the menu, which is
+     the one moment it is in the way. google.accounts.id.cancel() closes the
+     prompt without signing anyone in or counting as a refusal, so Google's
+     own cooldown is not triggered and it can offer again on a later visit. */
+  function guardAgainstCoveringTheMenu() {
+    document.addEventListener('click', function (ev) {
+      var t = ev.target;
+      if (!t || !t.closest) return;
+      if (!t.closest('.nav-burger, [aria-controls="navDrawer"]')) return;
+      try {
+        if (window.google && google.accounts && google.accounts.id) {
+          google.accounts.id.cancel();
+        }
+      } catch (e) { /* the prompt may already be gone; nothing to do */ }
+    }, true);   // capture, so it runs before the drawer's own handler
   }
 
   /* Wait for the cookie banner to be answered, then offer. */
+  /* On a phone the consent sheet and this prompt would otherwise arrive one
+     on top of the other: answer the cookie question, and a Google box lands
+     in the same second. Two popups back to back read as one broken page.
+     A short pause lets the first one finish leaving before the second
+     arrives. Desktop is unchanged -- there the gate is a centred dialog the
+     visitor has already dealt with, and the timing was never a problem. */
+  function onPhone() {
+    return !!(window.matchMedia && matchMedia('(max-width:700px)').matches);
+  }
+  function startSoon() {
+    if (onPhone()) { setTimeout(start, 2500); } else { start(); }
+  }
+
   function waitForConsentThenStart() {
     if (signedIn()) return;
-    if (answeredCookieBanner()) { start(); return; }
+    if (answeredCookieBanner()) { startSoon(); return; }
     var began = Date.now();
     var timer = setInterval(function () {
-      if (answeredCookieBanner()) { clearInterval(timer); start(); }
+      if (answeredCookieBanner()) { clearInterval(timer); startSoon(); }
       else if (Date.now() - began > WAIT_MS) { clearInterval(timer); }
     }, 500);
   }
