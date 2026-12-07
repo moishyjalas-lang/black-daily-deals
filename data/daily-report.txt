@@ -1,0 +1,37 @@
+EBF DAILY DEALS -- daily report
+Monday 07 December 2026, 18:18 UTC
+==============================================================
+
+DID THE SCHEDULED WORK RUN?
+  Refresh CJ products        9 ran, 2 passed, 6 FAILED
+  Refresh Rakuten products   8 ran, 7 passed, 1 FAILED
+  Daily self-check           5 ran, 4 passed, 1 FAILED
+  Morning briefing           1 ran, 1 passed
+  Pull request check         5 ran, 5 passed
+
+WHAT BROKE
+  * Refresh CJ products -- the 12-07 13:51 UTC run
+  * Refresh CJ products -- the 12-07 12:17 UTC run
+  * Refresh CJ products -- the 12-07 09:17 UTC run
+  * Refresh Rakuten products -- the 12-06 21:30 UTC run
+  * Daily self-check -- the 12-06 22:08 UTC run
+
+THE DEALS
+  2366 products in the catalogue
+  0 would be shown, 2366 held back
+      2366  never verified
+  734 of 2366 (31%) carry a previous price we can stand behind.
+      Products without one can never show a discount, which
+      is what keeps most departments out of Google.
+
+THE STORES
+  23 stores: 0 ready, 20 preview only, 3 need access
+      Amazon (Associates)      Approved to earn, but no product source we can
+      Banggood                 Approved to earn, but no product source we can
+      eBay (Partner Network)   Approved to earn, but no product source we can
+
+--------------------------------------------------------------
+The per-run failure emails from GitHub are a notification setting on
+the GitHub account, not something this script can switch off. To stop
+them: github.com/settings/notifications -> Actions -> send only for
+failed workflows, or turn email off and rely on this report.

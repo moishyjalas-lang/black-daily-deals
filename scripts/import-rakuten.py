@@ -296,6 +296,20 @@ def main():
                   "it would all land under Power & Solar."
                   % (pathlib.Path(path).name, mid, merchant or "unknown"))
             unmapped.append("%s (MID %s)" % (merchant or "unknown", mid))
+            # Say WHAT to map, not just that a map is missing. Without this the
+            # warning sends you to an FTP server to read a category list by
+            # hand; with it, the run itself names every category and how many
+            # products sit in each, which is what writing the map needs.
+            seen = {}
+            for row in rows:
+                if len(row) > I_ADVCAT:
+                    name = (row[I_ADVCAT] or "").strip() or "(blank)"
+                    seen[name] = seen.get(name, 0) + 1
+            print("    its %d categories, commonest first:" % len(seen))
+            for name, n in sorted(seen.items(), key=lambda kv: -kv[1])[:60]:
+                print("      %6d  %s" % (n, name[:70]))
+            if len(seen) > 60:
+                print("      ... and %d more" % (len(seen) - 60))
             continue
         for row in rows:
             if len(row) < 26:
