@@ -37,6 +37,8 @@ import os
 import re
 import subprocess
 import sys
+
+import net  # one shared way to call outside services
 import urllib.parse
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
@@ -63,14 +65,49 @@ def token():
 TOKEN = token()
 
 
-def curl(url, data=None):
-    """One place for the HTTP calls, so the token is set the same way twice."""
-    cmd = ["curl", "-sS", "--max-time", "120", url,
-           "-H", "Authorization: Bearer " + TOKEN]
-    if data is not None:
-        cmd += ["-H", "Content-Type: application/json", "--data-binary", data]
-    r = subprocess.run(cmd, capture_output=True, text=True)
-    return r.stdout
+# The whole run's allowance for talking to CJ. The workflow kills this step
+# at 8 minutes; finishing at 6 means we stop ourselves, with a sentence
+# saying why, instead of being cut off mid-sentence by the runner.
+#
+# This is the fix for 7 Dec. --max-time 120 capped each call and nothing
+# capped the total, so one call per advertiser times twenty slow answers was
+# forty minutes with no ceiling. See scripts/net.py.
+BUDGET = net.Budget(360, "check-approved")
+
+
+def curl(url, data=None, want_timeout=30):
+    """One place for the HTTP calls, so the token is set the same way twice.
+
+    Now also: a per-call deadline that cannot outlive the run's budget, and a
+    retry for the kinds of failure retrying can actually fix. A 404 or a 401
+    is an answer and comes straight back; a timeout, a dropped connection, a
+    429 or a 5xx is CJ having a moment and is worth asking again.
+
+    Returns the body, as before. Callers already cope with an empty string,
+    and this step is continue-on-error in the workflow precisely because the
+    merchant report matters less than the prices.
+    """
+    label = url.split("?")[0][-52:]
+    body = ""
+    for attempt in net.attempts(BUDGET, tries=3, base=2.0, label=label):
+        per_call = int(BUDGET.timeout_for(want_timeout))
+        cmd = ["curl", "-sS", "--max-time", str(per_call),
+               "-w", "\n%{http_code}", url,
+               "-H", "Authorization: Bearer " + TOKEN]
+        if data is not None:
+            cmd += ["-H", "Content-Type: application/json", "--data-binary", data]
+        r = subprocess.run(cmd, capture_output=True, text=True)
+
+        body, _, status = (r.stdout or "").rpartition("\n")
+        if r.returncode != 0:
+            # curl could not complete at all: 28 timed out, 7 refused, 35 TLS.
+            # All worth another go.
+            continue
+        if status.isdigit() and net.is_transient(status=int(status)):
+            continue
+        return body
+    print("  giving up on %s after %d tries" % (label, attempt))
+    return body
 
 
 def joined_advertisers():

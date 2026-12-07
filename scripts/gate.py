@@ -46,6 +46,13 @@ STEPS = [
         "never adopted IndexNow, so a broken sitemap is invisible to it.",
     ),
     (
+        "The shared connector behaves",
+        ["python3", "scripts/test_net.py"],
+        "net.py decides what gets retried and when a run gives up. If its "
+        "rules drift, a slow service can hang a refresh again -- which is "
+        "exactly what happened on 7 Dec.",
+    ),
+    (
         "Nothing links to a page that does not exist",
         ["python3", "scripts/check-links.py"],
         "A link to a missing page is a dead end for a visitor and a 404 for "
