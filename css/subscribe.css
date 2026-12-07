@@ -74,3 +74,16 @@
   .ebf-sub__input{width:100%;}
   .ebf-sub__btn{width:100%;justify-content:center;}
 }
+
+/* ------------------------------------------------------------------
+   iOS AUTO-ZOOM GUARD  (phones only)
+   Safari on iPhone zooms the page in when a field under 16px is
+   tapped, and never zooms back out. This field was 14px, on all
+   2,396 deal pages and every hub that carries the block -- so the
+   one thing we ask a visitor to type broke the layout when they
+   tapped it. Measured 6 Dec 2026 by scripts/audit-devices.py.
+   Desktop keeps the 14px sizing above.
+   ------------------------------------------------------------------ */
+@media (max-width: 700px) {
+  .ebf-sub__input { font-size: 16px; }
+}

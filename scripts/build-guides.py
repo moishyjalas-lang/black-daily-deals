@@ -18,6 +18,7 @@ from datetime import date
 
 import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import page_shell  # noqa: E402
 from site_config import ORIGIN  # noqa: E402
 import subscribe_block  # noqa: E402
 
@@ -94,6 +95,7 @@ def page(title, description, slug, updated, body, back_label="All guides", back_
 </style>
 <link rel="stylesheet" href="../css/stage.css?{ASSET_V}">
 <script src="../js/hallway.js?{ASSET_V}" defer></script>
+{page_shell.overlay_tags(ASSET_V)}
 {subscribe_block.head_tags(ASSET_V, prefix="../")}
 </head>
 <body>

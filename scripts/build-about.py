@@ -51,6 +51,7 @@ from datetime import datetime, timezone
 
 import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import page_shell  # noqa: E402
 from site_config import ORIGIN  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -212,6 +213,7 @@ def main() -> int:
 <style>{CSS}</style>
 <link rel="stylesheet" href="/css/stage.css?{ASSET_V}">
 <script src="/js/hallway.js?{ASSET_V}" defer></script>
+{page_shell.overlay_tags(ASSET_V)}
 <script type="application/ld+json">{json.dumps(org, ensure_ascii=False)}</script>
 <script type="application/ld+json">{json.dumps(crumb, ensure_ascii=False)}</script>
 </head>

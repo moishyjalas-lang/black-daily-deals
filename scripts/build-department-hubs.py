@@ -59,6 +59,7 @@ import subscribe_block  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import page_shell  # noqa: E402
 
 CATALOG = ROOT / "data" / "catalog.json"
 OUT = ROOT / "deals"
@@ -1420,6 +1421,7 @@ def build(key, meta, items, all_depts, stamp):
      does behind the rest of the site -- flat black here while every
      other page has the room behind it is the thing that looks wrong. -->
 <script src="/js/hallway.js?{ASSET_V}" defer></script>
+{page_shell.overlay_tags(ASSET_V)}
 {subscribe_block.head_tags(ASSET_V)}
 <script type="application/ld+json">{json.dumps(crumb, ensure_ascii=False)}</script>
 <script type="application/ld+json">{json.dumps(itemlist, ensure_ascii=False)}</script>

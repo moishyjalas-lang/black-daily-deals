@@ -55,7 +55,18 @@
        it; that page was actually dark because build-department-hubs.py never
        loaded hallway.js, which was fixed in the same commit. The background is
        there now, so the blur sits over the showroom instead of flat black.
-       Do not turn this back into a bar without MJ saying so. */
+       Do not turn this back into a bar without MJ saying so.
+
+       6 Dec 2026 -- MJ said so, for PHONES ONLY. His words on the call:
+       "we're not changing our pop-ups, they're crucial", and then, asked
+       about phones, "in the phone, you could change it". So the gate below
+       is untouched on laptops, desktops and iPad landscape: full screen,
+       blurred, answered before use, exactly as designed. The @media block at
+       the very bottom of this CSS -- and nothing else -- turns it into a
+       bottom sheet at 700px and under, so it stops covering the deals on a
+       phone. Measured first: audit-devices.py showed ebf-cc(FULL) at 375,
+       393, 412 and 820 px, covering the header, Sign In and Menu.
+       Keep the two cases separate. Do not "simplify" them into one. */
     '#ebf-cc{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(12,10,8,.6);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);}',
     '#ebf-cc.ebf-cc-show{display:flex;}',
     '#ebf-cc *{box-sizing:border-box;}',
@@ -72,7 +83,56 @@
     '.ebf-cc-essential:hover{border-color:rgba(230,220,205,.6);}',
     '.ebf-cc-accept{background:linear-gradient(180deg,#f4d699,#e6b65a);color:#2a2012;}',
     '.ebf-cc-accept:hover{filter:brightness(1.05);}',
-    '@media(max-width:480px){.ebf-cc-card{padding:28px 22px;}.ebf-cc-h{font-size:25px;}.ebf-cc-btns{flex-direction:column;}.ebf-cc-btns button{max-width:none;}}'
+    '@media(max-width:480px){.ebf-cc-card{padding:28px 22px;}.ebf-cc-h{font-size:25px;}.ebf-cc-btns{flex-direction:column;}.ebf-cc-btns button{max-width:none;}}',
+
+    /* ---- PHONES AND SMALL TABLETS ONLY (<=700px) ----------------------
+       Per MJ, 6 Dec 2026: the popup stays, it just stops covering the
+       deals. A bottom sheet instead of a full-screen blur. Nothing above
+       700px is affected, so the desktop gate is exactly as he designed it.
+       Google's own guidance asks for "banners that take up only a small
+       fraction of the screen" rather than a dialog over the content, and
+       says an intrusive one "may lead to poor search performance":
+       https://developers.google.com/search/docs/appearance/avoid-intrusive-interstitials
+       Analytics still load only after an answer, so browsing while the
+       sheet is up sets no cookie. Both buttons stay equally prominent --
+       refusing has to be as easy as accepting.
+       -------------------------------------------------------------------- */
+    '@media(max-width:700px){',
+      /* Bottom-aligned, no dim, no blur.
+         top:auto and pointer-events are BOTH needed, and the second one is
+         not belt-and-braces. The desktop rule is `inset:0`, so the wrapper
+         still spans the whole screen even when it is transparent and the
+         card sits at the bottom -- an invisible sheet of glass over the
+         page. The first run of this change measured the header search box
+         as "COVERED by ebf-cc" at 375px and 393px: the deals were visible
+         and nothing was tappable, which is worse than the full-screen gate
+         because it looks fine. The wrapper ignores taps; the card takes
+         them. Keep both lines. */
+      '#ebf-cc{align-items:flex-end;justify-content:stretch;padding:0;',
+        'top:auto;bottom:0;left:0;right:0;pointer-events:none;',
+        'background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;}',
+      '.ebf-cc-card{pointer-events:auto;}',
+      '.ebf-cc-card{max-width:none;border-radius:16px 16px 0 0;',
+        'border-left:none;border-right:none;border-bottom:none;',
+        'border-top:1px solid rgba(213,160,71,.3);',
+        'padding:16px 16px calc(14px + env(safe-area-inset-bottom));',
+        'text-align:left;box-shadow:0 -14px 40px rgba(0,0,0,.55);}',
+      /* the logo is decoration here and the screen is short: drop it */
+      '.ebf-cc-logo{display:none;}',
+      '.ebf-cc-h{font-size:17px;margin:0 0 6px;}',
+      '.ebf-cc-p{font-size:13.5px;line-height:1.45;margin:0 0 12px;}',
+      /* side by side, not stacked: two stacked 15px-tall buttons plus text
+         was what pushed this over a third of an iPhone SE screen */
+      '.ebf-cc-btns{flex-direction:row;gap:10px;}',
+      /* 44px is Apple's minimum hit target, and WCAG 2.2 AA needs 24px */
+      '.ebf-cc-btns button{flex:1 1 0;max-width:none;min-height:44px;',
+        'padding:11px 14px;font-size:14.5px;}',
+    '}',
+    /* Someone who sets a large system font should not lose the buttons. */
+    '@media(max-width:700px) and (max-height:520px){',
+      '.ebf-cc-p{display:none;}',
+      '.ebf-cc-card{padding-top:13px;}',
+    '}'
   ].join('');
 
   var HTML =
@@ -98,7 +158,14 @@
     var wrap = document.createElement('div');
     wrap.id = 'ebf-cc';
     wrap.setAttribute('role', 'dialog');
-    wrap.setAttribute('aria-modal', 'true');
+    /* aria-modal says "nothing behind this is reachable". That is true of the
+       desktop gate and false of the phone bottom sheet, where the page stays
+       usable on purpose. Claiming it on a phone makes a screen reader hide
+       the rest of the page from the visitor while they can plainly scroll it.
+       So it is set from the same 700px line the CSS uses. */
+    if (!window.matchMedia || !matchMedia('(max-width:700px)').matches) {
+      wrap.setAttribute('aria-modal', 'true');
+    }
     wrap.setAttribute('aria-label', 'Privacy and cookies');
     wrap.innerHTML = HTML;
     document.body.appendChild(wrap);

@@ -121,6 +121,12 @@
 <script src="/js/shared.js?v=20261203h" defer></script>
 <script src="/js/one-tap.js?v=20261202c" defer></script>
 <script src="/js/hallway.js?v=20261201b" defer></script>
+<!-- The consent gate, and with it Google Analytics. Missing here until
+     6 Dec 2026, which also stopped One Tap above from ever appearing on
+     this page: one-tap.js waits for the cookie answer before it offers,
+     and with no gate on the page the answer never came. -->
+<script src="/js/cookie-consent.js?v=20261202a" defer></script>
+<script src="/js/tracemark-notice.js?v=20261202a" defer></script>
 <script src="/js/supabase-config.js?v=20261201b"></script>
 <script src="/js/plans.js?v=20261203g" defer></script>
 </head>

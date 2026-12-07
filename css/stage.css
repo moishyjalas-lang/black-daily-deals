@@ -428,3 +428,34 @@ body::before{
   border:0;padding:0;background:none;backdrop-filter:none;
 }
 @media(max-width:700px){.ccx-tile .ccx-brand{font-size:22px;}}
+
+/* ------------------------------------------------------------------
+   iOS AUTO-ZOOM GUARD  (phones only)
+   iPhone Safari zooms the whole page in when the visitor taps a text
+   field whose font is smaller than 16px, and it does not zoom back
+   out again. The visitor is left on a magnified page that scrolls
+   sideways, which looks broken.
+
+   Measured on the live site, 6 Dec 2026, with scripts/audit-devices.py:
+   #mainSearch (the main search box) and .nl-input (the newsletter
+   field) were both 14px, on every page that carries them. So tapping
+   Search on an iPhone broke the layout every time.
+
+   Scoped to 700px and under, so the 14px sizing MJ chose for the
+   desktop nav is untouched. 16px is the threshold Safari uses; 15.9px
+   still zooms.
+   ------------------------------------------------------------------ */
+@media (max-width: 700px) {
+  .nav-search input,
+  .nl-input,
+  .ebf-sub__input,
+  input[type="search"],
+  input[type="email"],
+  input[type="text"],
+  input[type="tel"],
+  input[type="number"],
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
