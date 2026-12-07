@@ -31,6 +31,11 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    # Backstop. A single step hanging used to be limited only by
+    # GitHub's 6-hour kill, during which every later run queues
+    # behind it. A refresh that cannot finish in 45 minutes has
+    # gone wrong and should fail loudly, not idle.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -71,6 +76,14 @@ jobs:
       # prices matter more than this week's merchant report.
       - name: Check for merchants we are approved for but not selling
         continue-on-error: true
+        # 7 Dec 2026: this step sat here for 35+ minutes while CJ answered
+        # slowly. Each curl is capped at --max-time 120, but the script makes
+        # one call per advertiser and nothing capped the TOTAL, so a slow CJ
+        # stretches the step without limit. The job's only other ceiling is
+        # GitHub's 6-hour kill, which is no use when fresh prices are waiting
+        # behind it. continue-on-error already says the report is optional;
+        # this says how long it may hold everything else up.
+        timeout-minutes: 8
         env:
           CJ_PAT: ${{ secrets.CJ_PAT }}
         run: python3 scripts/check-approved.py
@@ -85,6 +98,7 @@ jobs:
       # held in data/offers-held.json for approval rather than published.
       - name: Refresh the partner offer cards
         continue-on-error: true
+        timeout-minutes: 8
         env:
           CJ_PAT: ${{ secrets.CJ_PAT }}
         run: python3 scripts/refresh-offers.py
@@ -321,6 +335,7 @@ jobs:
 
       - name: Alert the people watching anything that dropped
         continue-on-error: true
+        timeout-minutes: 5
         run: |
           if [ "${{ steps.publish.outputs.published }}" = "yes" ]; then
             echo "Waiting for Cloudflare Pages to publish the new prices..."

@@ -58,6 +58,11 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    # Backstop. A single step hanging used to be limited only by
+    # GitHub's 6-hour kill, during which every later run queues
+    # behind it. A refresh that cannot finish in 45 minutes has
+    # gone wrong and should fail loudly, not idle.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
