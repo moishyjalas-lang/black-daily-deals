@@ -215,6 +215,20 @@ jobs:
           git add sitemap-main.xml sitemap-guides.xml sitemap-deals.xml || true
           git add black-friday || true
           git add deals categories.html about || true
+          # Stage the WHOLE data folder, not a hand-kept list.
+          # 7 Dec 2026: this run failed five times overnight on
+          # data/needs-sorting.json, which import-cj.py, import-rakuten.py
+          # and classify.py all write and which neither workflow staged. The
+          # guard below caught it, correctly -- but the cause was the list
+          # itself. Fifteen explicit "git add data/..." lines cannot keep up
+          # with the scripts, and every file one of them misses is work the
+          # run builds and then discards.
+          # data/ has exactly one file that must not be committed,
+          # data/site-audit.json, and .gitignore already excludes it, so
+          # -A is safe here and stays safe when a script adds a new file.
+          # The named lines above are left in place deliberately: they
+          # document WHY each file matters, which this line cannot.
+          git add -A data/ || true
           # index.html is REBUILT on every run by build-daily-bests.py and
           # build-gift-plans-section.py, and was never staged. So the link
           # check above passed on a freshly rebuilt homepage that was then
