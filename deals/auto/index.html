@@ -42,8 +42,13 @@
   /* The title block sits on the open showroom, above the first frosted
      panel, and the sky behind it is the brightest part of the scene.
      A shadow keeps it legible without putting a slab over the view. */
-  h1,.standfirst,.updated,.crumb{text-shadow:0 2px 10px rgba(8,6,4,.85),
-                                 0 0 26px rgba(8,6,4,.6);}
+  /* MJ's rule: never black out the background. The old shadow here was a
+     26px near-black glow at 85% and 60% behind every word, which reads as a
+     blackish tint sitting over the showroom -- exactly what he asked not to
+     see when opening a category. This is a tight 3px edge instead: enough
+     to keep the text crisp against a bright sky, too small to be visible as
+     a tint, so the showroom shows through. */
+  h1,.standfirst,.updated,.crumb{text-shadow:0 1px 3px rgba(8,6,4,.45);}
   .standfirst{font-size:18.5px;color:var(--ivory);margin-bottom:30px;}
   h2{font-family:'Playfair Display',Georgia,serif;color:var(--ivory);
      font-size:24px;font-weight:700;margin:40px 0 12px;}
@@ -139,7 +144,11 @@
 
   <h1>Car and dash cam deals</h1>
   <div class="updated">Prices checked 07 December 2026</div>
-  <p class="standfirst">Dash cams and in-car electronics, where the resolution on the box is the least interesting number.</p>
+
+  <!-- MJ, 7 Dec: "there shouldn't be like a message right by the
+       beginning... if there's a message, it's on the bottom." A shopper
+       opening a category came for the products, so the products are the
+       first thing. The sentence that used to sit here is below the grid. -->
 
   <div class="grid">
       <a class="card" href="/deal/rexing-w1-multimedia-receiver-w-backup-camera-g810046606254">
@@ -575,6 +584,8 @@
         </div>
       </a>
   </div>
+
+  <p class="standfirst">Dash cams and in-car electronics, where the resolution on the box is the least interesting number.</p>
 
   <!-- Everything below is reading, and it sits under the products because
        that is what a shopper came for. It is set small and quiet on purpose:

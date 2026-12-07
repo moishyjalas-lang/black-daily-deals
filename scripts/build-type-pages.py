@@ -310,8 +310,13 @@ CSS = """
   h1{font-family:'Playfair Display',Georgia,serif;color:var(--gold2);
      font-size:38px;font-weight:700;margin:0 0 8px;line-height:1.18;}
   .updated{color:var(--muted);font-size:14px;margin-bottom:24px;}
-  h1,.standfirst,.updated,.crumb{text-shadow:0 2px 10px rgba(8,6,4,.85),
-                                 0 0 26px rgba(8,6,4,.6);}
+  /* MJ's rule: never black out the background. The old shadow here was a
+     26px near-black glow at 85% and 60% behind every word, which reads as a
+     blackish tint sitting over the showroom -- exactly what he asked not to
+     see when opening a category. This is a tight 3px edge instead: enough
+     to keep the text crisp against a bright sky, too small to be visible as
+     a tint, so the showroom shows through. */
+  h1,.standfirst,.updated,.crumb{text-shadow:0 1px 3px rgba(8,6,4,.45);}
   .standfirst{font-size:18.5px;color:var(--ivory);margin-bottom:30px;}
   h2{font-family:'Playfair Display',Georgia,serif;color:var(--ivory);
      font-size:24px;font-weight:700;margin:40px 0 12px;}
@@ -507,11 +512,17 @@ def page(type_slug, spec, items, history, stamp, siblings, matches):
 
   <h1>{esc(title_h)}</h1>
   <div class="updated">Prices checked {checked}</div>
-  <p class="standfirst">{lead}</p>
+
+  <!-- MJ, 7 Dec: "there shouldn't be like a message right by the
+       beginning... if there's a message, it's on the bottom." A shopper
+       opening a category came for the products, so the products are the
+       first thing. The sentence that used to sit here is below the grid. -->
 
   <div class="grid">
 {chr(10).join(cards)}
   </div>
+
+  <p class="standfirst">{lead}</p>
 
   <div class="readmore">
 {HOW_WE_PICK}

@@ -37,6 +37,13 @@ def check(label, got, want):
         FAILED.append(label)
 
 
+def read_live_tray():
+    """The real data/needs-a-look.json, or None. Used to prove this test
+    leaves it exactly as it found it."""
+    f = ROOT / "data" / "needs-a-look.json"
+    return f.read_text() if f.exists() else None
+
+
 def row(pid, title, cat, sale, retail, disc, dtype="amount"):
     f = [""] * 26
     f[0], f[1], f[3] = pid, title, cat
@@ -83,6 +90,7 @@ def main():
           % (floor, share * 100))
 
     work = pathlib.Path(tempfile.mkdtemp(prefix="tray-"))
+    live_tray_before = read_live_tray()
 
     # 1. A few odd rows: set aside, everything else published.
     print("A few odd products in a healthy store:")
@@ -106,9 +114,11 @@ def main():
         check("the tray keeps the raw prices",
               (t["rows"][0]["sale"], t["rows"][0]["retail"], t["rows"][0]["discount"]),
               ("8.00", "16.00", ""))
-    check("nothing was written into data/",
-          (ROOT / "data" / "needs-a-look.json").exists()
-          and "left a tray in data/" or "clean", "clean")
+    # data/needs-a-look.json legitimately exists once a real run has
+    # committed one, so its presence proves nothing. What matters is that
+    # THIS test did not touch it.
+    check("the live tray was not touched",
+          live_tray_before == read_live_tray(), True)
 
     # 2. A changed file shape: most rows unreadable. Must stop.
     print("\nThe merchant changes their file's shape:")
