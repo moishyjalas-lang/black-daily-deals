@@ -20,7 +20,6 @@ Run: python3 scripts/check-workflows.py
 """
 
 import re
-import yaml
 import pathlib
 import sys
 from pathlib import Path
@@ -119,9 +118,16 @@ def check_concurrency():
         commits = re.search(r"^\s*git commit", text, re.M)
         if not commits:
             continue
-        data = yaml.safe_load(text) or {}
-        group = (data.get("concurrency") or {})
-        group = group.get("group") if isinstance(group, dict) else group
+        # Read the group with a regex rather than a YAML parser. The CI
+        # runner has no PyYAML, and importing it here turned the gate red on
+        # 7 Dec after it had just gone green locally -- the exact gap this
+        # gate exists to close. Everything else in this script reads the
+        # workflow files as text, so this does too.
+        m = re.search(r"^concurrency:\s*$(?:\n[ \t]+.*$)*", text, re.M)
+        group = None
+        if m:
+            g = re.search(r"^[ \t]+group:[ \t]*(\S+)", m.group(0), re.M)
+            group = g.group(1).strip("\"'") if g else None
         if group != SHARED_GROUP:
             bad.append((path.name, group))
     if not bad:

@@ -34,6 +34,14 @@ import time
 # switched off rather than fixed.
 STEPS = [
     (
+        "The gate can run at all in CI",
+        ["python3", "scripts/check-gate-imports.py"],
+        "pr-check.yml installs nothing, so a script that needs a package "
+        "passes here and dies there. That is how the gate went green locally "
+        "and red in CI on 7 Dec, six steps in, on one import line. First "
+        "step, because a gate that cannot run is worth less than no gate.",
+    ),
+    (
         "Rebuild everything this branch generates",
         ["python3", "scripts/build-type-pages.py"],
         "The pages must be a pure function of the committed catalogue. If "

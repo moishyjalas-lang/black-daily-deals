@@ -124,3 +124,30 @@ jobs:
         # stopping at the first.
         if: always()
         run: python3 scripts/content-check.py
+
+      - name: One report, in plain words
+        # MJ's complaint was five emails in one night, each saying "Run
+        # failed" and a commit hash, none saying what broke or whether it
+        # mattered. The steps above do the checking; this gathers what they
+        # found, plus the catalogue and the stores, into one place and says it
+        # in sentences.
+        #
+        # It also goes into the run summary, which is the page GitHub links
+        # from the notification email -- so the email leads somewhere worth
+        # reading instead of a log you have to dig through.
+        #
+        # always(), and it never fails the build: a report that can break the
+        # thing it reports on is worse than no report.
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 scripts/daily-report.py | tee /tmp/report.txt
+          {
+            echo '## Daily report'
+            echo '```'
+            cat /tmp/report.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
