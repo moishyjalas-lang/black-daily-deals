@@ -132,6 +132,8 @@ jobs:
           # Our own badge: today is the lowest price we have recorded.
           # Must run after track-prices, which writes the history it reads.
           python3 scripts/build-price-badges.py
+          # Fragrance filters, read out of product titles.
+          python3 scripts/build-facets.py
           # Write each product's type onto the product (crib, blender, dog
           # bed) BEFORE any page is built, because the type pages and the
           # plan sections are built from it. A product whose type cannot be
@@ -243,6 +245,7 @@ jobs:
           git add data/ended-deals.json || true
           git add data/price-history.json || true
           git add data/price-badges.json || true
+          git add data/facets.json || true
           git add data/build-info.json || true
           git add deal sitemap.xml feeds api || true
           git add sitemap-main.xml sitemap-guides.xml sitemap-deals.xml || true

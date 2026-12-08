@@ -159,6 +159,11 @@ nav{position:sticky;top:0;z-index:100;background:linear-gradient(180deg,rgba(32,
 .fp-foot{display:flex;gap:10px;padding:16px 20px;border-top:1px solid rgba(139,99,47,.35);}
 .btn-reset{flex:1;background:#15110b;border:1px solid var(--border);color:var(--ivory);padding:12px;border-radius:999px;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;}
 .btn-reset:hover{border-color:var(--gold);color:var(--gold2);}
+.fsub{padding:0 16px 14px;}
+.fsub h4{margin:14px 0 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold2);font-weight:700;}
+.fsub .fchips{display:flex;flex-wrap:wrap;gap:7px;}
+.fsub .pchip i{font-style:normal;opacity:.6;font-size:11px;margin-left:3px;}
+.fsub .fnone{margin:0;font-size:12.5px;color:#9b8f7d;}
 .btn-apply{flex:1.3;background:linear-gradient(110deg,#c78b36,#f7d891 48%,#d39a42);color:var(--ink);border:none;padding:12px;border-radius:999px;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 3px 14px rgba(186,118,40,.28),inset 0 1px rgba(255,255,255,.5);transition:filter .15s;}
 .btn-apply:hover{filter:brightness(1.07);}
 
@@ -381,6 +386,8 @@ nav{position:sticky;top:0;z-index:100;background:linear-gradient(180deg,rgba(32,
       <button class="fp-close" onclick="togglePanel()" aria-label="Close filters">✕</button>
     </div>
     <div class="fp-body">
+      <!-- Fragrance filters: shown only on fragrance, built from titles -->
+      <div class="fgroup" id="g-facets" hidden></div>
       <!-- Category -->
       
       <!-- Price -->
@@ -526,6 +533,7 @@ function showSkeletons(){
 function loadDeals(){
   showSkeletons();
   /* hand-picked deals + the category product catalog (both real store data) */
+  loadFacets();
   Promise.all(['data/deals.json','data/amazon-partners.json'].map(u => fetch(u).then(r => r.ok ? r.json() : []).catch(() => [])))
     .then(([deals, amzp]) => EBF.fetchCatalog().then(products => {
       const seen = new Set();
@@ -701,10 +709,104 @@ function relatedDeals(query, shown, limit){
   return scored.slice(0, limit||12).map(r=>r[1]);
 }
 
+/* ===== Fragrance filters =====================================================
+   No feed sends scent, gender, bottle size or concentration as fields. They
+   are in the title, because that is how perfume is named, and build-facets.py
+   reads them out: 99% of our 1,448 bottles state a size, 91% a type, 77% who
+   it is for.
+
+   Two rules keep these honest.
+
+   A bottle whose title does not say gets NO value, and stays visible until
+   somebody actually picks that filter. It is never guessed into a bucket to
+   make the numbers look fuller.
+
+   The counts next to each option are products we can prove, not estimates,
+   and they are counted against what is already on screen -- so picking
+   "For him" leaves Type showing what is still reachable, not what existed
+   before the click. A filter that offers a choice leading to nothing is a
+   dead end dressed as a choice. */
+var FACETS = null, activeFacets = {};
+
+function loadFacets(){
+  return fetch('/data/facets.json')
+    .then(function(r){
+      if(!r.ok || (r.headers.get('content-type')||'').indexOf('json')===-1)
+        throw new Error('facets unavailable');
+      return r.json();
+    })
+    .then(function(j){ FACETS = j; })
+    .catch(function(){ FACETS = null; });
+}
+
+function facetsApply(list){
+  var keys = Object.keys(activeFacets);
+  if(!FACETS || !keys.length) return list;
+  return list.filter(function(p){
+    var f = FACETS.products[p.id];
+    if(!f) return false;
+    for(var i=0;i<keys.length;i++){
+      var want = activeFacets[keys[i]];
+      if(!want.length) continue;
+      if(want.indexOf(f[keys[i]]) === -1) return false;
+    }
+    return true;
+  });
+}
+
+function toggleFacet(key, val){
+  activeFacets[key] = activeFacets[key] || [];
+  var at = activeFacets[key].indexOf(val);
+  if(at === -1) activeFacets[key].push(val); else activeFacets[key].splice(at,1);
+  if(!activeFacets[key].length) delete activeFacets[key];
+  currentPage = 1;
+  renderDeals();
+}
+
+function renderFacetPanel(){
+  var host = document.getElementById('g-facets');
+  if(!host) return;
+  /* Only where they mean something. These read fragrance titles, so they
+     appear on fragrance and nowhere else rather than sitting empty on
+     power tools. */
+  var scoped = FACETS && activeSub === FACETS.scope.subcategory;
+  host.hidden = !scoped;
+  if(!scoped) return;
+
+  var pool = facetsApply(baseFiltered().filter(function(x){
+    return x.subcategory === activeSub;
+  }));
+  var html = '';
+  FACETS.facets.forEach(function(f){
+    var live = {};
+    pool.forEach(function(p){
+      var v = (FACETS.products[p.id]||{})[f.key];
+      if(v) live[v] = (live[v]||0)+1;
+    });
+    var picked = activeFacets[f.key] || [];
+    var vals = f.values.filter(function(v){
+      return live[v.v] || picked.indexOf(v.v) !== -1;
+    });
+    if(f.key === 'b') vals = vals.slice(0, 12);
+    if(!vals.length) return;
+    html += '<div class="fsub"><h4>'+esc(f.name)+'</h4><div class="fchips">';
+    vals.forEach(function(v){
+      var on = picked.indexOf(v.v) !== -1;
+      html += '<button class="pchip'+(on?' active':'')+'" onclick="toggleFacet(\''+
+        f.key+'\',\''+String(v.v).replace(/'/g,"\\'")+'\')">'+
+        esc(v.v)+' <i>'+(live[v.v]||0)+'</i></button>';
+    });
+    html += '</div></div>';
+  });
+  host.innerHTML = html ||
+    '<div class="fsub"><h4>Filters</h4><p class="fnone">Nothing left to narrow by.</p></div>';
+}
+
 function getFiltered(){
   let d=baseFiltered();
   if(activeSub) d=d.filter(x=>x.subcategory===activeSub);
   if(activeType) d=d.filter(x=>x.type===activeType);
+  d = facetsApply(d);
   if(activeLevel) d=d.filter(x=>CAT.level(x).key===activeLevel);
   const sort=document.getElementById('sort-select').value;
   if(sort==='discount') d.sort((a,b)=>(b.discount||0)-(a.discount||0));
@@ -768,6 +870,7 @@ function renderDeals(){
   else if(activeCats.size>1){ title.textContent='Deals'; crumb.innerHTML=`${[...activeCats].map(c=>`<b>${esc(catLabel[c]||c)}</b>`).join(', ')} · ${catCount([...activeCats], deals.length)} product${catCount([...activeCats], deals.length)!==1?'s':''}`; }
   else { title.textContent='All deals'; crumb.innerHTML=`${deals.length} deal${deals.length!==1?'s':''} available`; }
   renderChips();
+  renderFacetPanel();
   renderSubNav(); renderLevelTabs();
 
   if(!deals.length){
