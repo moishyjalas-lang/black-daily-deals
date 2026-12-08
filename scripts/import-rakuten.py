@@ -299,6 +299,13 @@ FRAGRANCENET_CATEGORY = {
 # the shared sorter like any other product nobody has placed.
 VERB_CATEGORY = {
     "Health & Beauty": ("beauty", "Hair Care"),
+    # The four rows the holding bin caught on its first run: a bucket hat, two
+    # t-shirts and a tote. On 7 Dec there was nowhere to put them, because
+    # only beauty, computers, electronics, pets and videogames had category
+    # vocabularies. The tree gave fashion real subcategories, so they have a
+    # shelf now -- which is the mapping table working exactly as intended.
+    "Apparel & Accessories": ("fashion", "Accessories"),
+    "Luggage & Bags": ("fashion", "Bags & Luggage"),
 }
 
 # WATERDROP, MID 53950: approved 8 Dec, no map yet on purpose.
