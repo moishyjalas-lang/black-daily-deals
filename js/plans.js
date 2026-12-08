@@ -287,6 +287,7 @@
     ['wedding', 'wedding'], ['home', 'wedding'],
     ['college', 'college'], ['dorm', 'college'], ['school', 'college'],
     ['pet', 'new-pet'],
+    ['baby', 'new-baby'], ['newborn', 'new-baby'],
     ['hanukkah', 'hanukkah'], ['chanukah', 'hanukkah']
   ];
   function artFor(t) {
