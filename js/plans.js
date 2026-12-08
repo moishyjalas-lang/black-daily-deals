@@ -276,6 +276,76 @@
     };
   }
 
+  /* ---- the gift boxes ------------------------------------------------
+   * Real photographed boxes, cut out to transparency, one per plan. They
+   * are matched by what the plan IS rather than by slug, so a template
+   * renamed in Supabase keeps its box. A plan we have no box for shows a
+   * plain panel: borrowing another plan's wrapping paper would tell the
+   * shopper something untrue about which list they are opening. */
+  var BOXART = [
+    ['birthday', 'birthday'],
+    ['wedding', 'wedding'], ['home', 'wedding'],
+    ['college', 'college'], ['dorm', 'college'], ['school', 'college'],
+    ['pet', 'new-pet'],
+    ['hanukkah', 'hanukkah'], ['chanukah', 'hanukkah']
+  ];
+  function artFor(t) {
+    var hay = ((t.slug || '') + ' ' + (t.name || '')).toLowerCase(), i;
+    for (i = 0; i < BOXART.length; i++) {
+      if (hay.indexOf(BOXART[i][0]) !== -1) return BOXART[i][1];
+    }
+    return null;
+  }
+
+  /* Three real products per product type, written by build-type-pages.py.
+   * The catalogue itself is 2.6 MB and this page opens on phones, so the
+   * compartments are painted from this 29 KB file instead. */
+  var sampCache = null;
+  async function samples() {
+    if (sampCache) return sampCache;
+    try {
+      var r = await fetch('/data/type-samples.json', { cache: 'no-cache' });
+      var d = await r.json();
+      sampCache = d.samples || {};
+    } catch (e) { sampCache = {}; }
+    return sampCache;
+  }
+
+  function boxHtml(t, ok, line) {
+    var art = artFor(t);
+    var pic = art
+      ? '<img src="/assets/plans/box-' + art + '.webp" alt="" width="118">'
+      : '<span class="plain">&#43;</span>';
+    return '<button class="giftbox' + (ok ? '' : ' soon') + '"' +
+      (ok ? ' data-tpl="' + esc(t.slug) + '"' : ' disabled') + '>' +
+      pic +
+      '<span class="name">' + esc(t.name) + '</span>' +
+      '<span class="sub">' + line + '</span></button>';
+  }
+
+  /* One compartment per section. The count is the honest part: a section we
+   * cannot fill today says so in the tray rather than being hidden, because
+   * the whole point of the list is seeing what is still needed. */
+  function trayHtml(sec, have, samp) {
+    var types = sec.types || [];
+    var n = 0, shots = [];
+    types.forEach(function (ty) {
+      n += have[ty] || 0;
+      (samp[ty] || []).forEach(function (x) { if (shots.length < 3) shots.push(x); });
+    });
+    var body = shots.length
+      ? '<span class="shots">' + shots.map(function (x) {
+          return '<span><img loading="lazy" alt="" src="' + esc(x.img) + '"></span>';
+        }).join('') + '</span>'
+      : '<span class="none">Nothing in stock for this one yet &mdash; it ' +
+        'fills itself the day something arrives.</span>';
+    return '<div class="tray' + (n ? '' : ' bare') + '">' +
+      '<span class="th"><span class="tn">' + esc(sec.name) + '</span>' +
+      '<span class="tc">' + (n ? n.toLocaleString() + ' to pick from'
+                               : 'still needed') + '</span></span>' +
+      body + '</div>';
+  }
+
   /* ---- views --------------------------------------------------------- */
 
   async function home() {
@@ -296,46 +366,82 @@
 
     var user = (window.EBF && EBF.loadSbUser) ? await EBF.loadSbUser() : null;
 
-    var tiles = tpl.map(function (t) {
+    var samp = await samples();
+
+    var boxes = tpl.map(function (t) {
       var r = t.ready, ok = r.ratio >= MIN_READY;
-      var line = ok
-        ? (r.fillable + ' of ' + r.total + ' sections we can fill today &middot; ' +
-           r.products.toLocaleString() + ' deals')
-        : ('Not ready yet &mdash; we only stock ' + r.fillable + ' of ' +
-           r.total + ' sections');
-      return '<button class="tile' + (ok ? '' : ' soon') + '"' +
-        (ok ? ' data-tpl="' + esc(t.slug) + '"' : ' disabled') + '>' +
-        '<b>' + esc(t.name) + '</b>' +
-        '<span class="blurb">' + esc(t.blurb || '') + '</span>' +
-        '<span class="ready">' + line + '</span></button>';
+      return boxHtml(t, ok, ok
+        ? (r.products.toLocaleString() + ' deals inside')
+        : ('Not ready yet &mdash; ' + r.fillable + ' of ' + r.total +
+           ' sections'));
     }).join('');
 
     /* Anything not on the list. An occasion nobody wrote a template for -- an
      * upsherin, a housewarming, a retirement -- is still a list of gifts, and
      * the owner can now name and arrange their own sections, so there is
      * nothing a template gives them that this cannot. */
-    var own = '<button class="tile" data-own="1">' +
-      '<b>Something else</b>' +
-      '<span class="blurb">Name the occasion yourself &mdash; anything at all.</span>' +
-      '<span class="ready">Starts from the departments we stock today</span></button>';
+    var own = '<button class="giftbox" data-own="1">' +
+      '<span class="plain">&#43;</span>' +
+      '<span class="name">Something else</span>' +
+      '<span class="sub">Name the occasion yourself</span></button>';
 
     view.innerHTML =
-      '<h1>Gift plans</h1>' +
-      '<p class="standfirst">One list a family can share, where every section ' +
-      'fills itself from deals we actually track &mdash; with the real price, ' +
-      'and no invented savings.</p>' +
-      '<div class="tiles">' + tiles + own + '</div>' +
-      '<div class="frost"><strong>Why some occasions are greyed out.</strong> ' +
+      '<h1>Gift Planner</h1>' +
+      '<p class="standfirst">Plan it, share it, nobody buys the same thing ' +
+      'twice. Every section fills itself from deals we actually track &mdash; ' +
+      'with the real price, and no invented savings.</p>' +
+      '<div class="boxes">' + boxes + own + '</div>' +
+      '<div id="open"></div>' +
+      '<div class="frost"><strong>Why some boxes are greyed out.</strong> ' +
       'An occasion only opens once we stock enough of what it needs. Nobody ' +
       'sets that by hand: it is counted from our own shelves every time this ' +
       'page loads, so one turns on by itself the day the stock arrives.</div>' +
       '<div id="mine"></div>';
 
-    Array.prototype.forEach.call(view.querySelectorAll('.tile[data-tpl]'),
-      function (b) {
-        b.addEventListener('click', function () { start(b.getAttribute('data-tpl')); });
+    /* Opening a box is a look, not a commitment: the lid lifts, the sections
+     * show what is in them, and nothing is created until Start my plan. */
+    function openBox(slug) {
+      var t = null, k;
+      for (k = 0; k < tpl.length; k++) if (tpl[k].slug === slug) t = tpl[k];
+      if (!t) return;
+      Array.prototype.forEach.call(view.querySelectorAll('.giftbox'),
+        function (b) {
+          b.classList.toggle('on', b.getAttribute('data-tpl') === slug);
+        });
+      var fillable = t.sections.filter(function (sec) {
+        return (sec.types || []).some(function (ty) { return have[ty] > 0; });
+      }).length;
+      document.getElementById('open').innerHTML =
+        '<div class="opened">' +
+        '<div class="tissue"><h2>' + esc(t.name) + '</h2>' +
+        '<p class="sofar">' + fillable + ' of ' + t.sections.length +
+        ' sections we can fill today</p>' +
+        '<div class="trays">' +
+        t.sections.map(function (sec) { return trayHtml(sec, have, samp); }).join('') +
+        '</div>' +
+        '<div class="acts">' +
+        '<button class="btn" data-go="' + esc(t.slug) + '">Start my plan</button>' +
+        '<button class="btn ghost" data-share="1">Share the still-needed list</button>' +
+        '</div></div></div>';
+      var go = view.querySelector('[data-go]');
+      if (go) go.addEventListener('click', function () { start(slug); });
+      var sh = view.querySelector('[data-share]');
+      if (sh) sh.addEventListener('click', function () {
+        sh.outerHTML = '<p class="note">Sharing opens once the plan exists ' +
+          '&mdash; start it first, then the still-needed list gets its own ' +
+          'link.</p>';
       });
-    var ownBtn = view.querySelector('.tile[data-own]');
+      document.getElementById('open').scrollIntoView(
+        { behavior: 'smooth', block: 'nearest' });
+    }
+
+    Array.prototype.forEach.call(view.querySelectorAll('.giftbox[data-tpl]'),
+      function (b) {
+        b.addEventListener('click', function () {
+          openBox(b.getAttribute('data-tpl'));
+        });
+      });
+    var ownBtn = view.querySelector('.giftbox[data-own]');
     if (ownBtn) ownBtn.addEventListener('click', function () { startOwn(); });
 
     if (user) mine();

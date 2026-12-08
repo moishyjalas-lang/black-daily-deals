@@ -652,6 +652,38 @@ def index_page(built, stamp):
     io.open(OUT / "index.html", "w", encoding="utf-8", newline="").write(body)
 
 
+def write_type_samples(eligible):
+    """A tiny per-type sample file for the gift planner.
+
+    The planner needs to SHOW a few real products inside each compartment,
+    not just a count. It cannot load data/catalog.json to do it -- that file
+    is 2.6 MB and the planner is a page people open on a phone. So this
+    writes at most three products per type: the cheapest honest deal first,
+    which is the one a gift list wants anyway.
+
+    Only fields the compartment actually paints are written. No affiliate
+    URL: the planner links by type page, and a click belongs to the product
+    page where the disclosure sits.
+    """
+    out = {}
+    for t, items in eligible.items():
+        rows = sorted(items, key=lambda it: (-(it.get("discount") or 0),
+                                             it.get("price") or 0))[:3]
+        out[t] = [{
+            "t": it.get("title", "")[:70],
+            "img": it.get("image") or "",
+            "p": it.get("price"),
+            "s": it.get("store", ""),
+        } for it in rows if it.get("image")]
+    (DATA / "type-samples.json").write_text(json.dumps({
+        "note": "Up to three real products per product type, for the gift "
+                "planner compartments. Rebuilt with the type pages.",
+        "updated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "samples": out,
+    }, indent=1), encoding="utf-8")
+    return sum(len(v) for v in out.values())
+
+
 def write_search_index(built, groups):
     """The index the search box uses: every type, its words, and whether we
     actually carry it.
@@ -1039,6 +1071,7 @@ def main() -> int:
     built = [(t, len(eligible[t])) for t in order]
     index_page(built, stamp)
     no_stock = write_search_index(built, groups)
+    samples = write_type_samples(eligible)
     compared = compare_page(stamp)
 
     # Remove pages for types that no longer qualify.
@@ -1139,6 +1172,8 @@ def main() -> int:
     print(f"cross-shop comparisons shown on cards: {shown_matches}")
     print(f"search index: {len(pt.TYPES)} types, {no_stock} of them with "
           f"nothing in stock (the box says so)")
+    print(f"planner samples: {samples} products across "
+          f"{len(eligible)} types")
     print(f"/compare/ built with {compared} cross-shop rows")
     print(f"products placed: {sum(n for _, n in built):,}")
     skipped = {t: len(i) for t, i in groups.items()

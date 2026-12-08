@@ -115,6 +115,81 @@
          backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
          border:1px solid rgba(201,154,78,.16);}
   footer a{color:var(--muted);}
+
+  /* ---- Gift boxes -------------------------------------------------------
+   * The chooser is a row of wrapped presents. The art is a real photographed
+   * box per plan, cut out to transparency and served as WebP (10-18 KB each)
+   * from /assets/plans/. Nothing here is drawn in CSS: a hand-drawn ribbon
+   * and bow looked cheap next to the rest of the showroom, and a real one
+   * does not. A plan with no art of its own falls back to a plain panel
+   * rather than borrowing another plan's box. */
+  .boxes{display:flex;gap:16px;flex-wrap:wrap;margin:26px 0 10px;
+         align-items:flex-start;}
+  .giftbox{position:relative;width:150px;border:none;background:none;
+           padding:6px 4px 0;cursor:pointer;font:inherit;color:inherit;
+           display:flex;flex-direction:column;align-items:center;gap:8px;
+           border-radius:14px;}
+  .giftbox img{display:block;width:auto;height:104px;object-fit:contain;
+               filter:drop-shadow(0 14px 16px rgba(0,0,0,.55));
+               transition:transform .18s ease;}
+  .giftbox:hover img{transform:translateY(-4px) scale(1.03);}
+  .giftbox .name{display:block;font-size:13.5px;font-weight:700;
+                 color:var(--ivory);text-align:center;line-height:1.3;}
+  .giftbox .sub{display:block;font-size:11.5px;color:var(--muted);
+                text-align:center;line-height:1.35;}
+  .giftbox.on{background:rgba(213,160,71,.09);
+              box-shadow:inset 0 0 0 1px rgba(244,209,139,.45);}
+  .giftbox.on .name{color:var(--gold2);}
+  .giftbox.on img{transform:translateY(-4px) scale(1.04);}
+  .giftbox.soon{cursor:default;}
+  .giftbox.soon img{filter:grayscale(.8) brightness(.55);}
+  /* A plan with no box art, and "Something else". */
+  .giftbox .plain{display:flex;align-items:center;justify-content:center;
+        width:104px;height:104px;border-radius:12px;
+        background:var(--card);border:1px solid rgba(213,160,71,.26);
+        color:var(--gold2);font-size:26px;font-family:'Playfair Display',Georgia,serif;}
+
+  /* ---- The opened box ---------------------------------------------------
+   * The selected plan opens below the row: lid off, tissue paper, and one
+   * compartment per section. The compartments are pale on purpose. Store
+   * photos are cut-outs on white, so a dark glass panel behind them makes
+   * the product look pasted on; a light tray is what a real product photo
+   * needs. */
+  .opened{margin:22px 0 10px;border-radius:14px;padding:16px 16px 20px;
+          background:linear-gradient(170deg,#3a2f21,#2a231a);
+          box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),
+                     0 20px 40px -26px rgba(0,0,0,.9);}
+  .opened .tissue{background:linear-gradient(150deg,#f7efe2,#efe3cf 60%,#f7efe2);
+        border-radius:10px;padding:16px 14px 18px;}
+  .opened h2{font-family:'Playfair Display',Georgia,serif;color:#3a2d18;
+             font-size:22px;margin:0 0 3px;text-align:center;}
+  .opened .sofar{font-size:12.5px;color:#7a6a4e;text-align:center;
+                 margin:0 0 15px;}
+  .trays{display:grid;grid-template-columns:repeat(auto-fill,minmax(216px,1fr));
+         gap:11px;}
+  .tray{background:#fffaf1;border:1px solid #e0cfae;border-radius:10px;
+        padding:11px 12px 12px;}
+  .tray .th{display:flex;justify-content:space-between;align-items:baseline;
+            gap:8px;margin-bottom:8px;}
+  .tray .tn{font-size:13.5px;font-weight:700;color:#3a2d18;}
+  .tray .tc{font-size:11px;font-weight:700;color:#8a6c2d;white-space:nowrap;}
+  .tray.bare .tc{color:#9a8a72;font-weight:600;}
+  .tray .shots{display:flex;gap:7px;}
+  .tray .shots span{flex:1 1 0;aspect-ratio:1/1;background:#fff;
+        border:1px solid #e8dcc4;border-radius:7px;overflow:hidden;
+        display:block;position:relative;}
+  .tray .shots img{position:absolute;inset:0;width:100%;height:100%;
+        object-fit:contain;padding:5px;}
+  .tray .none{font-size:11.5px;color:#9a8a72;line-height:1.45;}
+  .opened .btn.ghost{border-color:#c9b084;color:#5a4a2c;}
+  .opened .acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;
+                margin-top:17px;}
+  @media(max-width:600px){
+    .boxes{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x mandatory;
+           padding-bottom:6px;-webkit-overflow-scrolling:touch;}
+    .giftbox{flex:0 0 132px;scroll-snap-align:center;}
+    .trays{grid-template-columns:1fr;}
+  }
   @media(max-width:600px){ h1{font-size:30px;} .standfirst{font-size:17px;} }
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -128,7 +203,7 @@
 <script src="/js/cookie-consent.js?v=20261207a" defer></script>
 <script src="/js/tracemark-notice.js?v=20261202a" defer></script>
 <script src="/js/supabase-config.js?v=20261201b"></script>
-<script src="/js/plans.js?v=20261203g" defer></script>
+<script src="/js/plans.js?v=20261208a" defer></script>
 </head>
 <body>
 <div class="wrap">
