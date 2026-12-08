@@ -162,10 +162,14 @@ nav{{position:sticky;top:0;z-index:100;background:linear-gradient(180deg,rgba(32
 main{{position:relative;z-index:2;}}
 
 /* ---- Top category navigation: once, across the top, per decision 4 ---- */
-.show-head{{padding:26px 28px 8px;text-align:center;}}
+.show-head{{padding:30px 28px 10px;text-align:center;position:relative;}}
+.show-head::before{{content:'';position:absolute;left:50%;top:0;transform:translateX(-50%);
+  width:min(760px,92vw);height:100%;border-radius:50%/60%;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 45%,rgba(10,8,6,.72),rgba(10,8,6,.34) 58%,transparent 76%);}}
+.show-head h1,.show-head p{{position:relative;}}
 .show-head h1{{font-family:'Playfair Display',Georgia,serif;font-size:40px;margin:0 0 4px;color:#fff;text-shadow:0 2px 24px rgba(0,0,0,.6);}}
 .show-head p{{margin:0;color:#dcd0ba;font-size:14.5px;text-shadow:0 1px 10px rgba(0,0,0,.7);}}
-.cat-tabs{{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;padding:16px 20px 6px;}}
+.cat-tabs{{position:relative;display:flex;flex-wrap:wrap;gap:9px;justify-content:center;padding:16px 20px 6px;}}
 .cat-tab{{padding:9px 19px;border-radius:999px;border:1px solid rgba(139,99,47,.6);
   background:rgba(22,18,13,.62);backdrop-filter:blur(9px);color:#e4d8c2;font-size:14px;
   font-weight:600;cursor:pointer;transition:.15s;}}

@@ -219,6 +219,12 @@
 
     renderFilters(rows);
     renderApplied();
+    /* The little shelf under Filters: decoration, not navigation, and it
+       changes with the category. These objects are cut from Codex's own
+       approved mockups rather than drawn here. */
+    var shelf = document.getElementById('shelf');
+    shelf.innerHTML = '<img src="/img/showroom/shelf-' + seg.key +
+      '.webp" alt="" loading="lazy" onerror="this.remove()">';
   }
 
   /* ---------- filters ---------- */
