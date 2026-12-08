@@ -7,7 +7,7 @@ affiliate feed - which is what that feed is for.
 
 Usage:  build-sub-collage.py <dept-slug> <subcategory name> [count]
 """
-import io, json, os, subprocess, sys, hashlib
+import io, json, os, re, subprocess, sys, hashlib
 from PIL import Image, ImageFilter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -76,26 +76,72 @@ def trim_white(im, tol=238):
                     min(w, max(xs) + pad), min(h, max(ys) + pad)))
 
 
+def plain_background(im):
+    """True when the photo sits on a near-neutral backdrop.
+
+    knock_out_white only removes white. A product shot taken against a strong
+    colour -- Waterdrop photograph theirs on green -- keeps that block of
+    colour, and three coloured rectangles on the site's warm brown look like
+    stickers rather than a shelf. Feeds usually carry both kinds, so this
+    prefers the ones that will cut out cleanly and only falls back to the
+    others when there is nothing else.
+    """
+    w, h = im.size
+    pts = [(2, 2), (w - 3, 2), (2, h - 3), (w - 3, h - 3),
+           (w // 2, 2), (w // 2, h - 3)]
+    sat = light = 0
+    for x, y in pts:
+        r, g, b = im.getpixel((x, y))[:3]
+        sat += max(r, g, b) - min(r, g, b)
+        light += max(r, g, b)
+    # Neutral is not enough: black is neutral too, and a black rectangle on a
+    # warm brown shelf is just as wrong as a green one. knock_out_white only
+    # removes white, so the backdrop has to be white to disappear.
+    return sat / len(pts) <= 22 and light / len(pts) >= 228
+
+
 def build(dept, sub, count=3):
-    products = json.load(open(os.path.join(ROOT, "data", "products.json")))
+    # The merged catalogue, not data/products.json. That file is CJ's import
+    # only, so this tool could never see a Rakuten or Banggood subcategory --
+    # asked for Water Filters, a real subcategory with 252 products in it, it
+    # answered "no products". Every store the site carries is in catalog.json.
+    products = json.load(open(os.path.join(ROOT, "data", "catalog.json")))
     rows = [p for p in products
             if p["category"] == dept and (p.get("subcategory") or "") == sub]
     if not rows:
         print("no products in %s / %s" % (dept, sub)); return None
     rows.sort(key=lambda p: -(p.get("discount") or 0))
 
-    picked, seen_brand = [], set()
+    # Variety, not just distinct brands. In a single-brand store every row
+    # is the same brand, and "X12-F3 Filter" and "X16-F3 Filter" are two
+    # photographs of the same object with a different number printed on it.
+    # Stripping model codes off the title is what tells them apart.
+    def shape(p):
+        t = (p.get("title") or "").lower()
+        t = re.sub(r"[a-z]{0,2}\d+[a-z0-9-]*", " ", t)
+        t = re.sub(r"[^a-z ]+", " ", t)
+        words = [w for w in t.split() if len(w) > 2]
+        return " ".join(words[:3]) or (p.get("brand") or t)[:14]
+
+    picked, spare, seen_brand = [], [], set()
     for p in rows:
-        b = (p.get("brand") or p["title"][:14]).lower()
+        b = shape(p)
         if b in seen_brand:
             continue
         im = fetch(p["image"])
         if im is None or min(im.size) < 180:
             continue
         seen_brand.add(b)
-        picked.append((p, knock_out_white(trim_white(im))))
+        cut = (p, knock_out_white(trim_white(im)))
+        if plain_background(im):
+            picked.append(cut)
+        elif len(spare) < count:
+            spare.append(cut)
         if len(picked) >= count:
             break
+    # Only if the store photographs everything on a colour.
+    while len(picked) < count and spare:
+        picked.append(spare.pop(0))
     if len(picked) < count:
         print("only found %d usable photos for %s" % (len(picked), sub))
         if not picked:
