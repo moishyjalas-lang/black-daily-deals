@@ -410,6 +410,11 @@ MERCHANT_CATEGORIES = {
 }
 
 
+# Returned when a row is a real product we could not place. Distinct from
+# None, which means "this is not a product, drop it".
+HOLD = object()
+
+
 def classify(title, adv_cat, cat_map, anker=False):
     """(department, subcategory) or None to drop the row.
 
@@ -440,7 +445,11 @@ def classify(title, adv_cat, cat_map, anker=False):
     # place goes on the needs-sorting list instead.
     dept, how = shared_classify(title, "")
     if how == "unplaced":
-        return None
+        # Not "drop this", which is what None means for a gift card. This row
+        # is a product we simply could not place, and the difference matters:
+        # one is a decision, the other is a gap in the mapping table. It goes
+        # to the holding bin so somebody can see it.
+        return HOLD
     return (dept, "")
 
 
@@ -492,6 +501,8 @@ def main():
         raise SystemExit(__doc__)
 
     out, skipped, unmapped, set_aside = [], {}, [], []
+    # Real products we could not place. Never published, always reported.
+    holding = []
 
     def skip(why):
         skipped[why] = skipped.get(why, 0) + 1
@@ -580,6 +591,15 @@ def main():
                             anker=(mid == ANKER_MID))
             if dest is None:
                 skip("not a product")
+                continue
+            if dest is HOLD:
+                holding.append({
+                    "store": STORE_NAME.get(mid) or merchant or mid,
+                    "mid": mid,
+                    "title": title[:90],
+                    "store_category": (row[I_ADVCAT] or "").strip(),
+                })
+                skip("held: no mapping")
                 continue
             cat, sub = dest
 
@@ -700,6 +720,29 @@ def main():
     for k in sorted(bycat, key=lambda k: -bycat[k]):
         print("   %4d  %s" % (bycat[k], k))
     print("  with a real was-price: %d" % withwas)
+    # The holding bin. Written out every run, never published, so a gap in the
+    # mapping table is something you can read rather than something you only
+    # notice as a thin department months later.
+    hold_path = pathlib.Path("data/holding-bin.json")
+    hold_path.write_text(json.dumps({
+        "note": "Real products no mapping row placed. Not on the site. Add "
+                "rows to the merchant's map in scripts/import-rakuten.py, or "
+                "to data/category-map.json, to clear them.",
+        "count": len(holding),
+        "items": holding[:400],
+    }, indent=1), encoding="utf-8")
+    if holding:
+        bycat = {}
+        for h in holding:
+            k = "%s / %s" % (h["store"], h["store_category"] or "(blank)")
+            bycat[k] = bycat.get(k, 0) + 1
+        print("::warning::%d product(s) held: no mapping row placed them. "
+              "They are NOT on the site. See data/holding-bin.json"
+              % len(holding))
+        for k in sorted(bycat, key=lambda k: -bycat[k])[:15]:
+            print("    %4d  %s" % (bycat[k], k))
+    else:
+        print("  holding bin: empty, every product found a shelf")
     print("  dead images dropped: %d" % dropped)
     if skipped:
         print("  skipped:", skipped)

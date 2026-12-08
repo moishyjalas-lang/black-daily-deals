@@ -98,6 +98,13 @@ STEPS = [
         "Googlebot.",
     ),
     (
+        "The category tree still covers every live product",
+        ["python3", "scripts/check-category-tree.py"],
+        "A category tree is the change that looks tidy in a diff and quietly "
+        "empties a page. Rename one subcategory and the products on it stop "
+        "matching their own department.",
+    ),
+    (
         "The two refresh workflows have not drifted apart",
         ["python3", "scripts/check-workflows.py"],
         "A build step added to one refresh path and not the other means one "
