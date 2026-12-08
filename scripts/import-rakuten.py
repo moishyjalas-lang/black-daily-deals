@@ -308,6 +308,56 @@ VERB_CATEGORY = {
 # category in the file with a count, which is what writing the map needs.
 # Until then the warning above is the correct behaviour, not a fault.
 
+# Waterdrop Filter (MID 53950), approved 8 Dec. Water filtration: under-sink
+# and countertop reverse osmosis systems, whole-house systems, tap and fridge
+# filters, and the replacement cartridges for each.
+#
+# Its feed has 34 category names and most of them are not categories at all --
+# "Replacement for G3P800", "42", "fc_01", "Undersink-z-TSB" are internal
+# model codes. Every one of them is still a water filter, so they all land in
+# one place rather than being guessed apart.
+#
+# The site has no appliances department, so Water Filters is a new
+# subcategory under Home, next to Home Improvement and Kitchen & Dining.
+#
+# Gift Cards are dropped. A gift card has no price to compare and no discount
+# to show, and a card sitting in a deals department is the kind of filler the
+# site exists not to have.
+WATERDROP_CATEGORY = {
+    "Gift Cards": None,
+}
+for _wd in (
+    "Seel Protection", "Undersink RO System", "Undersink Water Filter",
+    "Countertop RO System", "Undersink-l", "ro water purifier",
+    "Whole House Water Filter System", "Undersink RO Water Filter",
+    "RO Water Cooler", "Car Wash System", "Undersink-z-TSB", "CT", "42",
+    "fc_01",
+):
+    WATERDROP_CATEGORY[_wd] = ("home", "Water Filters")
+# Everything named "Replacement for ...", "Fit for ..." or "NSF/ANSI ..." is a
+# cartridge or a certification label, and belongs in the same place.
+WATERDROP_CATEGORY.update({
+    "Replacement for X12 & X16": ("home", "Water Filters"),
+    "Replacement for N1": ("home", "Water Filters"),
+    "Replacement for G3P800": ("home", "Water Filters"),
+    "Replacement for K19": ("home", "Water Filters"),
+    "Replacement for G3P600": ("home", "Water Filters"),
+    "Replacement for G3P800 & G3 & G3P600": ("home", "Water Filters"),
+    "Replacement for G2P600 & G2": ("home", "Water Filters"),
+    "Replacement for X12 & X16 & X8": ("home", "Water Filters"),
+    "Replacement for D4": ("home", "Water Filters"),
+    "Replacement for G3": ("home", "Water Filters"),
+    "Replacement for G2": ("home", "Water Filters"),
+    "Replacement for G2P600": ("home", "Water Filters"),
+    "Replacement for X12": ("home", "Water Filters"),
+    "Replacement for X16": ("home", "Water Filters"),
+    "Fit for G3P800 G3P600 G3 K6 D6 D4 G2P600 G2 G2MNR": ("home", "Water Filters"),
+    "Fit for G3P800 G3 D6 D4 G2P600 G2 G2MNR": ("home", "Water Filters"),
+    "NSF/ANSI 42 & 58 & 372 & 53 Certified": ("home", "Water Filters"),
+    "NSF/ANSI 42 & 58 & 372 Certified": ("home", "Water Filters"),
+    "NSF/ANSI 58 & 372 Certified": ("home", "Water Filters"),
+})
+
 # A merchant can be switched on without publishing all of it.
 #
 # FragranceNet is 36,432 rows against a catalogue of about 2,400. Publishing
@@ -335,6 +385,9 @@ MERCHANT_CATEGORIES = {
     # price at all -- so these publish as plain prices with no discount and
     # no was-price. They are honest that way; they are simply not markdowns.
     "216": FRAGRANCENET_CATEGORY,
+    # Waterdrop Filter, switched on 8 Dec. Its map was written from the real
+    # file's own category list, not guessed before the file arrived.
+    "53950": WATERDROP_CATEGORY,
     # Verb Products, switched on 7 Dec. 270 rows, 250 of them carrying a real
     # was-price -- the best ratio of anything we carry.
     "49434": VERB_CATEGORY,

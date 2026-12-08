@@ -76,6 +76,22 @@ def main():
     check("the cap is a slice, not the whole store",
           ir.MERCHANT_CAP.get("216", 0) <= 5000, True)
 
+    print("\nWaterdrop, mapped from its own file's categories:")
+    wd = ir.WATERDROP_CATEGORY
+    check("an under-sink RO system is a water filter",
+          ir.classify("WD-G3P800 RO System", "Undersink RO System", wd),
+          ("home", "Water Filters"))
+    check("a replacement cartridge lands in the same place",
+          ir.classify("Replacement Filter G3", "Replacement for G3", wd),
+          ("home", "Water Filters"))
+    check("a model code is still a water filter",
+          ir.classify("Waterdrop filter", "fc_01", wd),
+          ("home", "Water Filters"))
+    check("gift cards are dropped",
+          ir.classify("Waterdrop Gift Card", "Gift Cards", wd), None)
+    check("every mapped category points at one subcategory",
+          sorted({v[1] for v in wd.values() if v}), ["Water Filters"])
+
     print("\nVerb's real price shapes, which broke the run on 7 Dec:")
     def prow(sale, retail, disc, dtype="amount"):
         f = [""] * 26
