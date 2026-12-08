@@ -150,40 +150,39 @@
         color:var(--gold2);font-size:26px;font-family:'Playfair Display',Georgia,serif;}
 
   /* ---- The opened box ---------------------------------------------------
-   * The selected plan opens below the row: lid off, tissue paper, and one
-   * compartment per section. The compartments are pale on purpose. Store
-   * photos are cut-outs on white, so a dark glass panel behind them makes
-   * the product look pasted on; a light tray is what a real product photo
-   * needs. */
-  .opened{margin:22px 0 10px;border-radius:14px;padding:16px 16px 20px;
-          background:linear-gradient(170deg,#3a2f21,#2a231a);
-          box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),
-                     0 20px 40px -26px rgba(0,0,0,.9);}
-  .opened .tissue{background:linear-gradient(150deg,#f7efe2,#efe3cf 60%,#f7efe2);
-        border-radius:10px;padding:16px 14px 18px;}
-  .opened h2{font-family:'Playfair Display',Georgia,serif;color:#3a2d18;
-             font-size:22px;margin:0 0 3px;text-align:center;}
-  .opened .sofar{font-size:12.5px;color:#7a6a4e;text-align:center;
-                 margin:0 0 15px;}
+   * No invented surface. The opened plan uses the same frosted panel, gold
+   * hairline and white photo tile the rest of the site already uses, so it
+   * sits on the showroom backdrop like every other card. Product photos are
+   * cut-outs on white, which is exactly why the photo tile is white and the
+   * panel around it is not. */
+  .opened{margin:22px 0 10px;border-radius:16px;padding:20px 20px 22px;
+          background:linear-gradient(140deg,rgba(38,29,20,.62),rgba(24,21,18,.56) 62%,rgba(20,18,16,.62));
+          backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+          border:1px solid rgba(201,154,78,.22);}
+  .opened h2{font-family:'Playfair Display',Georgia,serif;color:var(--gold2);
+             font-size:24px;margin:0 0 3px;text-align:center;
+             text-shadow:0 2px 10px rgba(8,6,4,.85);}
+  .opened .sofar{font-size:13px;color:var(--muted);text-align:center;
+                 margin:0 0 17px;}
   .trays{display:grid;grid-template-columns:repeat(auto-fill,minmax(216px,1fr));
-         gap:11px;}
-  .tray{background:#fffaf1;border:1px solid #e0cfae;border-radius:10px;
-        padding:11px 12px 12px;}
+         gap:12px;}
+  .tray{background:var(--card);border:1px solid rgba(213,160,71,.22);
+        border-radius:14px;padding:13px 14px 14px;}
   .tray .th{display:flex;justify-content:space-between;align-items:baseline;
-            gap:8px;margin-bottom:8px;}
-  .tray .tn{font-size:13.5px;font-weight:700;color:#3a2d18;}
-  .tray .tc{font-size:11px;font-weight:700;color:#8a6c2d;white-space:nowrap;}
-  .tray.bare .tc{color:#9a8a72;font-weight:600;}
-  .tray .shots{display:flex;gap:7px;}
+            gap:8px;margin-bottom:9px;}
+  .tray .tn{font-size:14px;font-weight:700;color:var(--ivory);}
+  .tray .tc{font-size:11.5px;font-weight:700;color:var(--gold2);
+            white-space:nowrap;}
+  .tray.bare .tc{color:var(--muted);font-weight:600;}
+  .tray .shots{display:flex;gap:8px;}
   .tray .shots span{flex:1 1 0;aspect-ratio:1/1;background:#fff;
-        border:1px solid #e8dcc4;border-radius:7px;overflow:hidden;
-        display:block;position:relative;}
+        border:1px solid rgba(213,160,71,.2);border-radius:9px;
+        overflow:hidden;display:block;position:relative;}
   .tray .shots img{position:absolute;inset:0;width:100%;height:100%;
         object-fit:contain;padding:5px;}
-  .tray .none{font-size:11.5px;color:#9a8a72;line-height:1.45;}
-  .opened .btn.ghost{border-color:#c9b084;color:#5a4a2c;}
+  .tray .none{font-size:12px;color:var(--muted);line-height:1.5;}
   .opened .acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;
-                margin-top:17px;}
+                margin-top:18px;}
   @media(max-width:600px){
     .boxes{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x mandatory;
            padding-bottom:6px;-webkit-overflow-scrolling:touch;}

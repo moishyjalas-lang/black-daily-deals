@@ -413,7 +413,7 @@
       }).length;
       document.getElementById('open').innerHTML =
         '<div class="opened">' +
-        '<div class="tissue"><h2>' + esc(t.name) + '</h2>' +
+        '<h2>' + esc(t.name) + '</h2>' +
         '<p class="sofar">' + fillable + ' of ' + t.sections.length +
         ' sections we can fill today</p>' +
         '<div class="trays">' +
@@ -422,7 +422,7 @@
         '<div class="acts">' +
         '<button class="btn" data-go="' + esc(t.slug) + '">Start my plan</button>' +
         '<button class="btn ghost" data-share="1">Share the still-needed list</button>' +
-        '</div></div></div>';
+        '</div></div>';
       var go = view.querySelector('[data-go]');
       if (go) go.addEventListener('click', function () { start(slug); });
       var sh = view.querySelector('[data-share]');
