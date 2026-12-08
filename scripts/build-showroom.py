@@ -121,9 +121,15 @@ nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;height:72p
    their own light surface and want no shadow at all. */
 .wrap > h1,.wrap > .updated,.wrap > .crumb,.wrap > .top,.wrap > .top a,
 .wrap > nav,.wrap > nav a,.wrap > p{
-  text-shadow:0 1px 3px rgba(48,30,12,.85),0 2px 16px rgba(40,25,10,.70);}
+  text-shadow:0 1px 2px rgba(38,24,9,.95),0 2px 10px rgba(32,20,8,.85),
+              0 4px 26px rgba(28,17,7,.70);}
+/* Pale gold on a pale showroom is unreadable however much shadow it wears.
+   The title goes white, like the mockup's, and the breadcrumb and date go
+   bright enough to read. The halo does the rest -- no dark box. */
+.wrap > h1{color:#ffffff!important;}
+.wrap > .crumb,.wrap > .crumb a,.wrap > .updated{color:#f0e3cb!important;}
 .scard,.scard *{text-shadow:none!important;}
-.wrap h1{color:#f7e3bb;}
+
 
 .cat-tabs{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:4px 0 18px;}
 .cat-tab{padding:9px 19px;border-radius:999px;border:1px solid rgba(139,99,47,.6);
