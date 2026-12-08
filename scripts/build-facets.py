@@ -33,7 +33,15 @@ import sys
 from collections import Counter
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-CAT = ROOT / "data" / "catalog.json"
+# Every file the search page loads. Fragrance does not live in one place:
+# the Rakuten catalogue holds the FragranceNet bottles, and 25 more arrive
+# with the Amazon partner picks. Reading only the catalogue left those 25
+# with no filter rows, so on a browser that could not load the big
+# catalogue the panel offered nothing at all. Parsing a title for gender
+# and bottle size is a product attribute, not price tracking, so the
+# Amazon rule that keeps those products out of the price badges does not
+# apply here.
+SOURCES = ["catalog.json", "deals.json", "amazon-partners.json"]
 OUT = ROOT / "data" / "facets.json"
 
 # Order matters: the longest, most specific wording is tested first, so
@@ -94,10 +102,18 @@ def size_of(low):
 
 
 def main():
-    cat = json.loads(CAT.read_text(encoding="utf-8"))
-    rows = [p for p in cat
-            if p.get("category") == "beauty"
-            and (p.get("subcategory") or "") == "Fragrance"]
+    rows, seen = [], set()
+    for name in SOURCES:
+        f = ROOT / "data" / name
+        if not f.exists():
+            continue
+        for p in json.loads(f.read_text(encoding="utf-8")):
+            if (p.get("subcategory") or "") != "Fragrance":
+                continue
+            if p.get("id") in seen:
+                continue
+            seen.add(p.get("id"))
+            rows.append(p)
 
     facets, counts = {}, {"gender": Counter(), "type": Counter(),
                           "size": Counter(), "brand": Counter()}
