@@ -145,6 +145,18 @@
 body.walk-still #walk img{transform:translate(-50%,-50%) scale(1)!important;}
 body > *:not(#walk){position:relative;z-index:2;}
 
+/* The hub's own header sits on bright sky now that the showroom is behind
+   it. Give the top of the page a soft scrim so the title, the updated line
+   and the partner heading stay readable, rather than shouting with a heavier
+   text shadow. */
+.wrap > .top, .wrap > h1, .wrap > .updated, .wrap > section:first-of-type{position:relative;}
+.wrap::before{content:'';position:absolute;left:0;right:0;top:0;height:320px;
+  pointer-events:none;z-index:0;
+  background:linear-gradient(180deg,rgba(10,8,6,.82),rgba(10,8,6,.54) 52%,transparent);}
+.wrap{position:relative;}
+.wrap > *{position:relative;z-index:1;}
+.wrap h1{text-shadow:0 2px 18px rgba(0,0,0,.65);}
+
 .cat-tabs{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:4px 0 18px;}
 .cat-tab{padding:9px 19px;border-radius:999px;border:1px solid rgba(139,99,47,.6);
   background:rgba(22,18,13,.66);backdrop-filter:blur(9px);color:#e4d8c2;font-size:14px;
