@@ -1,0 +1,395 @@
+/* The Beauty showroom walk.
+ *
+ * MJ's three rules, which everything here serves:
+ *   1. one long experience, never cut, slow enough to feel like strolling
+ *   2. three items a line, so the showroom stays visible at both sides
+ *   3. ten items down the page, then the turn IS the next page
+ *
+ * HOW THE MOTION WORKS
+ * --------------------
+ * Scroll position drives one continuous number, `pos`, along the route.
+ * Two <img> layers leapfrog: whichever frame `pos` currently sits inside is
+ * the near layer, the next one is the far layer. Both are scaled the whole
+ * time they are on screen, and the crossfade happens while both are still
+ * moving. A slideshow cuts between stills at rest; because the handover here
+ * lands mid-push, the eye reads it as continuing to walk forward.
+ *
+ * Codex's GAP-REVIEW-v2.md is right that these 29 stills are not one
+ * calibrated 3D scene, and this does not pretend they are. Where the
+ * geometry disagrees between two frames, the dissolve is what covers it --
+ * so the dissolve is long and the push is slow. That is the honest ceiling
+ * of a storyboard walk, and it is a good deal better than a crossfading
+ * slideshow.
+ *
+ * NOTHING MOVES ON ITS OWN. The settled default in the brief is
+ * shopper-controlled movement: the background only responds to scrolling,
+ * and touching a filter or a card freezes it.
+ */
+(function () {
+  'use strict';
+
+  var FRAMES = window.SHOWROOM_FRAMES || [];
+  var SEGMENTS = window.SHOWROOM_SEGMENTS || [];
+  var PER_PAGE = 10;             /* 3 + 3 + 3 + 1, per decision 6 */
+  var SMOOTHING = 0.055;         /* how lazily the view follows the scroll */
+  var PUSH = 0.085;              /* how far a frame dollies while on screen */
+
+  var walk = document.getElementById('walk');
+  var layers = [];
+  var pos = 0, target = 0, frozen = false, raf = null;
+  var seg = SEGMENTS[0], page = 0, all = [], facets = null, active = {}, pending = {};
+  var priceMin = 0, priceMax = Infinity;
+
+  /* ---------- the moving background ---------- */
+
+  function makeLayers() {
+    for (var i = 0; i < 2; i++) {
+      var im = document.createElement('img');
+      im.alt = '';
+      im.decoding = 'async';
+      im.style.opacity = '0';
+      walk.appendChild(im);
+      layers.push(im);
+    }
+  }
+
+  function frameSrc(n) {
+    var f = FRAMES[Math.max(0, Math.min(FRAMES.length - 1, n))];
+    return f ? f.src : '';
+  }
+
+  /* Load the frames around where we are, and no further. A shopper standing
+     in Perfume should never pay to download the bath garden. */
+  var warmed = {};
+  function warm(n) {
+    for (var i = n - 1; i <= n + 2; i++) {
+      var s = frameSrc(i);
+      if (s && !warmed[s]) { warmed[s] = true; new Image().src = s; }
+    }
+  }
+
+  function paint() {
+    var i = Math.floor(pos);
+    var t = pos - i;                       /* 0..1 between frame i and i+1 */
+    var near = layers[i % 2], far = layers[(i + 1) % 2];
+    var ns = frameSrc(i), fs = frameSrc(i + 1);
+    if (near.dataset.src !== ns) { near.src = ns; near.dataset.src = ns; }
+    if (far.dataset.src !== fs) { far.src = fs; far.dataset.src = fs; }
+
+    /* Both layers keep moving through the handover: the outgoing frame is
+       still pushing in as the incoming one starts its own push. */
+    var nearScale = 1 + PUSH * t;
+    var farScale = 1 + PUSH * (t - 1) * 0.55 + PUSH * 0.1;
+    near.style.transform = 'translate(-50%,-50%) scale(' + nearScale.toFixed(4) + ')';
+    far.style.transform = 'translate(-50%,-50%) scale(' + farScale.toFixed(4) + ')';
+
+    /* A long, soft dissolve. smoothstep keeps it from banding at the ends,
+       and the length is what hides the places the geometry disagrees. */
+    var e = t * t * (3 - 2 * t);
+    near.style.opacity = String(1 - e);
+    far.style.opacity = String(e);
+    near.style.zIndex = '1';
+    far.style.zIndex = '2';
+  }
+
+  function tick() {
+    var d = target - pos;
+    if (Math.abs(d) < 0.0002) { pos = target; paint(); raf = null; return; }
+    pos += d * SMOOTHING;
+    paint();
+    raf = requestAnimationFrame(tick);
+  }
+
+  function moveTo(p, instant) {
+    target = Math.max(0, Math.min(FRAMES.length - 1.001, p));
+    warm(Math.round(target));
+    if (instant) { pos = target; paint(); return; }
+    if (!frozen && !raf) raf = requestAnimationFrame(tick);
+  }
+
+  /* Scroll maps to travel across this page's own stretch of the route, so
+     paging inside Perfume never wanders into Skincare. */
+  function pageSpan() {
+    var pages = Math.max(1, Math.ceil(filtered().length / PER_PAGE));
+    var span = (seg.to - seg.from) / Math.max(1, Math.min(pages, 6));
+    var start = seg.from - 1 + span * (page % 6);
+    return { start: start, span: Math.max(span, 1.2) };
+  }
+
+  function onScroll() {
+    if (frozen) return;
+    var doc = document.documentElement;
+    var max = Math.max(1, doc.scrollHeight - window.innerHeight);
+    var r = Math.max(0, Math.min(1, window.scrollY / max));
+    var s = pageSpan();
+    moveTo(s.start + r * s.span);
+  }
+
+  /* ---------- the turn ---------- */
+
+  function turnTo(nextPage) {
+    var bar = document.getElementById('turnbar');
+    document.body.classList.add('turning');
+    /* Walk the bend first, then put the next ten products down. The turn is
+       the page change -- that was MJ's third rule. */
+    var s = pageSpan();
+    moveTo(s.start + s.span + 1.1);
+    setTimeout(function () {
+      page = nextPage;
+      window.scrollTo({ top: 0, behavior: 'instant' in document.body.style ? 'instant' : 'auto' });
+      render();
+      document.body.classList.remove('turning');
+      var ns = pageSpan();
+      moveTo(ns.start, true);
+      moveTo(ns.start + 0.25);
+    }, 760);
+  }
+
+  /* ---------- products ---------- */
+
+  function num(v) {
+    var n = parseFloat(String(v == null ? '' : v).replace(/[$,]/g, ''));
+    return isFinite(n) ? n : null;
+  }
+
+  function inSegment(p) {
+    return p && p.category === 'beauty' && (p.subcategory || '') === seg.sub;
+  }
+
+  function filtered() {
+    var keys = Object.keys(active);
+    return all.filter(function (p) {
+      if (!inSegment(p)) return false;
+      var pr = num(p.price);
+      if (pr != null && (pr < priceMin || pr > priceMax)) return false;
+      if (!keys.length) return true;
+      var f = facets && facets.products[p.id];
+      if (!f) return false;
+      for (var i = 0; i < keys.length; i++) {
+        var want = active[keys[i]];
+        if (want.length && want.indexOf(f[keys[i]]) === -1) return false;
+      }
+      return true;
+    });
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function card(p) {
+    var was = num(p.was_price || p.wasPrice || p.list_price);
+    var pr = num(p.price);
+    return '<a class="card" href="' + esc(p.url || '#') + '" target="_blank" rel="sponsored nofollow noopener">' +
+      '<div class="pic"><img src="' + esc(p.image) + '" alt="' + esc(p.title) +
+      '" loading="lazy" onerror="this.closest(\'.card\').remove()"></div>' +
+      '<div class="body">' +
+      '<div class="store">' + esc(p.store || '') + '</div>' +
+      '<div class="ttl">' + esc(p.title) + '</div>' +
+      '<div class="price">' + (pr != null ? '$' + pr.toFixed(2) : '') +
+      (was && pr && was > pr ? '<span class="was">$' + was.toFixed(2) + '</span>' : '') + '</div>' +
+      '<div class="view">View deal</div>' +
+      '</div></a>';
+  }
+
+  function render() {
+    var rows = filtered();
+    var pages = Math.max(1, Math.ceil(rows.length / PER_PAGE));
+    if (page >= pages) page = 0;
+    var slice = rows.slice(page * PER_PAGE, page * PER_PAGE + PER_PAGE);
+    var grid = document.getElementById('grid');
+
+    grid.innerHTML = slice.length
+      ? slice.map(card).join('')
+      : '<div class="empty" style="grid-column:1/-1">No ' + esc(seg.label.toLowerCase()) +
+        ' deals match these filters right now. Clearing one of them will bring more back.</div>';
+
+    /* Only offer a turn when there are real results behind it. The brief is
+       explicit: do not show a working Next when no further results exist. */
+    var bar = document.getElementById('turnbar');
+    var parts = [];
+    if (page > 0) parts.push('<button class="turn back" onclick="SHOW.turn(' + (page - 1) + ')">&#8592; Back</button>');
+    if (page + 1 < pages) parts.push('<button class="turn" onclick="SHOW.turn(' + (page + 1) + ')">Turn the corner &#8594;</button>');
+    bar.innerHTML = parts.join('');
+    document.getElementById('pagenote').textContent =
+      rows.length ? ('Stop ' + (page + 1) + ' of ' + pages + ' · ' + rows.length + ' ' +
+        seg.label.toLowerCase() + ' deal' + (rows.length === 1 ? '' : 's')) : '';
+
+    renderFilters(rows);
+    renderApplied();
+  }
+
+  /* ---------- filters ---------- */
+
+  function renderFilters(pool) {
+    var host = document.getElementById('fbody');
+    var html = '<div class="fgrp"><h4>Price</h4><div class="prow">' +
+      '<input type="number" id="pmin" placeholder="Min" min="0">' +
+      '<input type="number" id="pmax" placeholder="Max" min="0"></div>' +
+      '<div class="fchips" style="margin-top:9px">' +
+      '<button class="fchip" onclick="SHOW.price(0,50)">Under $50</button>' +
+      '<button class="fchip" onclick="SHOW.price(50,100)">$50 &ndash; $100</button>' +
+      '</div></div>';
+
+    /* The attribute filters exist only where the catalogue can support them.
+       Perfume has them because build-facets.py read gender, concentration and
+       bottle size out of 1,473 real titles. The other categories do not, and
+       inventing a Skin concern filter nothing can answer would be worse than
+       having none -- the brief says so and so does common sense. */
+    if (facets && seg.sub === facets.scope.subcategory) {
+      facets.facets.forEach(function (f) {
+        var live = {};
+        pool.forEach(function (p) {
+          var v = (facets.products[p.id] || {})[f.key];
+          if (v) live[v] = (live[v] || 0) + 1;
+        });
+        var picked = pending[f.key] || active[f.key] || [];
+        var vals = f.values.filter(function (v) { return live[v.v] || picked.indexOf(v.v) !== -1; });
+        if (f.key === 'b') vals = vals.slice(0, 10);
+        if (!vals.length) return;
+        html += '<div class="fgrp"><h4>' + esc(f.name) + '</h4><div class="fchips">' +
+          vals.map(function (v) {
+            return '<button class="fchip' + (picked.indexOf(v.v) !== -1 ? ' on' : '') +
+              '" onclick="SHOW.pick(\'' + f.key + '\',' + JSON.stringify(v.v).replace(/"/g, '&quot;') + ')">' +
+              esc(v.v) + ' <i>' + (live[v.v] || 0) + '</i></button>';
+          }).join('') + '</div></div>';
+      });
+    }
+    host.innerHTML = html;
+    var a = document.getElementById('pmin'), b = document.getElementById('pmax');
+    if (priceMin > 0) a.value = priceMin;
+    if (priceMax !== Infinity) b.value = priceMax;
+    [a, b].forEach(function (el) { el.addEventListener('focus', freeze); });
+  }
+
+  function renderApplied() {
+    var host = document.getElementById('applied');
+    var chips = [];
+    Object.keys(active).forEach(function (k) {
+      active[k].forEach(function (v) {
+        chips.push('<span class="achip">' + esc(v) +
+          '<button onclick="SHOW.pick(\'' + k + '\',' + JSON.stringify(v).replace(/"/g, '&quot;') +
+          ');SHOW.apply()" aria-label="Remove ' + esc(v) + '">&#10005;</button></span>');
+      });
+    });
+    if (priceMin > 0 || priceMax !== Infinity) {
+      chips.push('<span class="achip">$' + priceMin + ' &ndash; ' +
+        (priceMax === Infinity ? 'any' : '$' + priceMax) +
+        '<button onclick="SHOW.price(0,Infinity);SHOW.apply()">&#10005;</button></span>');
+    }
+    host.innerHTML = chips.join('');
+  }
+
+  function renderTabs() {
+    document.getElementById('cat-tabs').innerHTML = SEGMENTS.map(function (s) {
+      return '<button class="cat-tab' + (s.key === seg.key ? ' active' : '') +
+        '" onclick="SHOW.go(\'' + s.key + '\')">' + esc(s.label) + '</button>';
+    }).join('');
+  }
+
+  /* ---------- motion control ---------- */
+
+  function freeze() {
+    if (frozen) return;
+    frozen = true;
+    if (raf) { cancelAnimationFrame(raf); raf = null; }
+    document.getElementById('motion-toggle').textContent = 'Start the walk';
+  }
+
+  var SHOW = {
+    go: function (key) {
+      var s = SEGMENTS.filter(function (x) { return x.key === key; })[0];
+      if (!s || s.key === seg.key) return;
+      seg = s; page = 0; active = {}; pending = {};
+      priceMin = 0; priceMax = Infinity;
+      renderTabs(); render();
+      window.scrollTo({ top: 0 });
+      moveTo(pageSpan().start, true);
+      moveTo(pageSpan().start + 0.2);
+    },
+    pick: function (k, v) {
+      pending[k] = (pending[k] || (active[k] || []).slice());
+      var at = pending[k].indexOf(v);
+      if (at === -1) pending[k].push(v); else pending[k].splice(at, 1);
+      if (!pending[k].length) delete pending[k];
+      freeze();
+      renderFilters(filtered());
+    },
+    price: function (lo, hi) { priceMin = lo; priceMax = hi; freeze(); },
+    apply: function () {
+      var a = document.getElementById('pmin'), b = document.getElementById('pmax');
+      if (a && a.value !== '') priceMin = Math.max(0, parseFloat(a.value) || 0);
+      if (b && b.value !== '') priceMax = parseFloat(b.value) || Infinity;
+      active = {};
+      Object.keys(pending).forEach(function (k) { active[k] = pending[k].slice(); });
+      page = 0;              /* never land on an empty later page */
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    reset: function () {
+      active = {}; pending = {}; priceMin = 0; priceMax = Infinity; page = 0; render();
+    },
+    turn: turnTo,
+    toggleMotion: function () {
+      frozen = !frozen;
+      document.getElementById('motion-toggle').textContent =
+        frozen ? 'Start the walk' : 'Freeze the view';
+      document.body.classList.toggle('walk-still', frozen);
+      if (!frozen) onScroll();
+    }
+  };
+  window.SHOW = SHOW;
+
+  /* ---------- start ---------- */
+
+  makeLayers();
+  moveTo(0, true);
+  warm(0);
+
+  function readJSON(url) {
+    return fetch(url).then(function (r) {
+      var t = r.headers.get('content-type') || '';
+      if (!r.ok) throw new Error(url + ' -> HTTP ' + r.status);
+      if (t.indexOf('json') === -1) {
+        /* Same failure that cost an hour on 8 Dec: a filter replacing a large
+           file with HTML at status 200. Say so instead of rendering empty. */
+        throw new Error(url + ' served ' + (t || 'no content-type') + ' instead of JSON.' +
+          ' Something between this browser and the site is replacing the file.');
+      }
+      return r.json();
+    });
+  }
+
+  Promise.all([
+    (window.EBF && EBF.fetchCatalog ? EBF.fetchCatalog() : readJSON('/data/catalog.json')),
+    readJSON('/data/facets.json').catch(function () { return null; }),
+    readJSON('/data/amazon-partners.json').catch(function () { return []; })
+  ]).then(function (res) {
+    var seen = {};
+    all = (res[0] || []).concat(res[2] || []).filter(function (p) {
+      if (!p || seen[p.id]) return false; seen[p.id] = 1; return true;
+    });
+    facets = res[1];
+    renderTabs();
+    render();
+  }).catch(function (e) {
+    console.warn('[showroom]', e.message);
+    document.getElementById('grid').innerHTML =
+      '<div class="empty" style="grid-column:1/-1">The deals could not be loaded in this browser. ' +
+      esc(e.message) + '</div>';
+  });
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  document.addEventListener('pointerdown', function (e) {
+    if (e.target.closest('.fpanel') || e.target.closest('.card')) freeze();
+  });
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    frozen = true;
+    document.body.classList.add('walk-still');
+    var mt = document.getElementById('motion-toggle');
+    if (mt) mt.textContent = 'Start the walk';
+  }
+})();

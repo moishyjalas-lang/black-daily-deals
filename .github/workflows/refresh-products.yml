@@ -134,6 +134,8 @@ jobs:
           python3 scripts/build-price-badges.py
           # Fragrance filters, read out of product titles.
           python3 scripts/build-facets.py
+          # Beauty showroom page (reads the frame list and the facets).
+          python3 scripts/build-showroom.py
           # Write each product's type onto the product (crib, blender, dog
           # bed) BEFORE any page is built, because the type pages and the
           # plan sections are built from it. A product whose type cannot be
@@ -246,6 +248,7 @@ jobs:
           git add data/price-history.json || true
           git add data/price-badges.json || true
           git add data/facets.json || true
+          git add beauty/index.html || true
           git add data/build-info.json || true
           git add deal sitemap.xml feeds api || true
           git add sitemap-main.xml sitemap-guides.xml sitemap-deals.xml || true
