@@ -741,7 +741,7 @@ function relatedDeals(query, shown, limit){
 var FACETS = null, activeFacets = {};
 
 function loadFacets(){
-  return fetch('/data/facets.json')
+  return fetch('/data/facets.json', { cache: 'no-cache' })
     .then(function(r){
       if(!r.ok || (r.headers.get('content-type')||'').indexOf('json')===-1)
         throw new Error('facets unavailable');
@@ -832,7 +832,10 @@ function renderFacetPanel(){
 var FILLERS = null;
 
 function loadFillers(){
-  return fetch('/data/category-fillers.json')
+  /* no-cache means revalidate, not re-download: an unchanged file comes
+     back as a 304 and costs nothing. Both of these are rebuilt nightly, and
+     a cached copy means a shopper browsing today sees yesterday's shelves. */
+  return fetch('/data/category-fillers.json', { cache: 'no-cache' })
     .then(function(r){
       if(!r.ok || (r.headers.get('content-type')||'').indexOf('json')===-1)
         throw new Error('fillers unavailable');
