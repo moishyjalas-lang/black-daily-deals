@@ -92,6 +92,12 @@ def main():
     check("every mapped category points at one subcategory",
           sorted({v[1] for v in wd.values() if v}), ["Water Filters"])
 
+    print("\nThe shop a card names must be the shop:")
+    check("FragranceNet rows say FragranceNet, not the brand",
+          ir.STORE_NAME.get("216"), "FragranceNet.com")
+    check("Waterdrop rows say Waterdrop, not a sentence",
+          ir.STORE_NAME.get("53950"), "Waterdrop")
+
     print("\nVerb's real price shapes, which broke the run on 7 Dec:")
     def prow(sale, retail, disc, dtype="amount"):
         f = [""] * 26

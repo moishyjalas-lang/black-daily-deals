@@ -374,6 +374,22 @@ WATERDROP_CATEGORY.update({
 # Empty today: FragranceNet moved across on 8 Dec.
 HELD_PENDING_GO = {}
 
+# Who the shopper is actually buying from.
+#
+# The feed's merchant column is not always the shop. FragranceNet fills it
+# with the BRAND -- "Elizabeth Arden", "Clinique", "Calvin Klein" -- and
+# Waterdrop fills some rows with a sentence ("Replacement models: Waterdrop
+# Chubby Pitcher, De-Lovely Pitcher..."). Published as-is, the card tells a
+# shopper they are buying from Elizabeth Arden, which is not true and is not
+# a shop they can hold to anything.
+#
+# The brand is kept -- it is already in its own field -- but the store is the
+# retailer.
+STORE_NAME = {
+    "216": "FragranceNet.com",
+    "53950": "Waterdrop",
+}
+
 MERCHANT_CAP = {
     "216": 1500,
 }
@@ -575,7 +591,7 @@ def main():
                 "title": title,
                 "image": img if img.startswith("http") else "",
                 "affiliate_url": url,
-                "store": (row[I_MERCHANT] or merchant).strip(),
+                "store": STORE_NAME.get(mid) or (row[I_MERCHANT] or merchant).strip(),
                 "brand": (row[I_BRAND] or "").strip() or None,
                 "price": round(price, 2),
                 "original_price": round(was, 2) if was else None,
