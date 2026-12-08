@@ -33,7 +33,8 @@ window.EBF_CATALOG = {
     "Gaming": "assets/categories/sub/electronics--gaming.jpg",
     "Cameras": "assets/categories/sub/electronics--cameras-and-photography.jpg",
     "Smart Home": "assets/categories/type/smart-home-and-wearables--smart-lighting.jpg",
-    "Wearables": "assets/categories/type/smart-home-and-wearables--watches-and-fitness-trackers.jpg"
+    "Wearables": "assets/categories/type/smart-home-and-wearables--watches-and-fitness-trackers.jpg",
+    "Power & Solar": "assets/categories/sub/electronics--power-and-solar.jpg"
    },
    "types": {
     "Phones": [
@@ -304,7 +305,8 @@ window.EBF_CATALOG = {
     "Kitchen & Dining": "assets/categories/sub/home--kitchen-and-dining.jpg",
     "Bedding & Bath": "assets/categories/sub/home--bedding-and-bath.jpg",
     "Cleaning & Organization": "assets/categories/sub/home--cleaning-and-organization.jpg",
-    "Home Improvement": "assets/categories/sub/home--home-improvement.jpg"
+    "Home Improvement": "assets/categories/sub/home--home-improvement.jpg",
+    "Water Filters": "assets/categories/sub/home--water-filters.jpg"
    },
    "types": {
     "Furniture": [
@@ -484,7 +486,9 @@ window.EBF_CATALOG = {
     "Women's Clothing": "assets/categories/sub/fashion--womens-clothing.jpg",
     "Kids' & Teens' Clothing": "assets/categories/sub/fashion--kids-and-teens-clothing.jpg",
     "Baby Clothing": "assets/categories/sub/fashion--baby-clothing.jpg",
-    "Bags & Accessories": "assets/categories/sub/fashion--bags-and-accessories.jpg"
+    "Bags & Accessories": "assets/categories/sub/fashion--bags-and-accessories.jpg",
+    "Bags & Luggage": "assets/categories/sub/fashion--bags-and-luggage.jpg",
+    "Accessories": "assets/categories/sub/fashion--accessories.jpg"
    },
    "types": {
     "Men's Clothing": [
@@ -764,7 +768,8 @@ window.EBF_CATALOG = {
     "Elbow & Arm": "assets/categories/sub/health--mobility-and-support.jpg",
     "Shoulder & Neck": "assets/categories/sub/health--fitness-and-recovery.jpg",
     "Daily Living Aids": "assets/categories/type/mobility-and-support--mobility-aids.jpg",
-    "Aromatherapy & Body Oils": "assets/categories/type/bath-and-body--body-lotions.jpg"
+    "Aromatherapy & Body Oils": "assets/categories/type/bath-and-body--body-lotions.jpg",
+    "Baby & Nursing": "assets/categories/sub/health--baby-and-nursing.jpg"
    },
    "types": {
     "Fitness & Recovery": [
@@ -1011,7 +1016,8 @@ window.EBF_CATALOG = {
     "Patio Furniture": "assets/categories/sub/garden--patio-furniture.jpg",
     "Grills & Outdoor Cooking": "assets/categories/sub/garden--grills-and-outdoor-cooking.jpg",
     "Outdoor Lighting": "assets/categories/sub/garden--outdoor-lighting.jpg",
-    "Shade & Décor": "assets/categories/sub/garden--shade-and-decor.jpg"
+    "Shade & Décor": "assets/categories/sub/garden--shade-and-decor.jpg",
+    "Camping & Outdoor": "assets/categories/sub/garden--camping-and-outdoor.jpg"
    },
    "types": {
     "Gardening": [

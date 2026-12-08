@@ -44,6 +44,15 @@ JS = ROOT / "js" / "catalog.js"
 HEAD = "window.EBF_CATALOG = "
 
 
+def _file(name):
+    """The filename build-sub-collage.py writes for a subcategory."""
+    out = name.lower().replace("&", "and")
+    out = "".join(ch if ch.isalnum() else "-" for ch in out)
+    while "--" in out:
+        out = out.replace("--", "-")
+    return out.strip("-")
+
+
 def load():
     text = JS.read_text(encoding="utf-8")
     start = text.index(HEAD) + len(HEAD)
@@ -67,7 +76,7 @@ def main():
             stocked[d][s] = stocked[d].get(s, 0) + 1
 
     depts, _ = category_tree.index()
-    added, missing_dept = [], []
+    added, missing_dept, tiled = [], [], []
 
     for c in data.get("cats", []):
         slug = c.get("slug")
@@ -84,12 +93,39 @@ def main():
                 added.append((slug, name, mine[name]))
         c["subs"] = have
 
+        # A tile that exists but is not registered is the same waste as a
+        # shelf with no chip: build-sub-collage.py wrote the Water Filters
+        # tile from three real Waterdrop photos, and the chip showed a
+        # fallback product thumbnail instead because nothing pointed at it.
+        imgs = c.setdefault("subImg", {})
+        for name in have:
+            if name in imgs:
+                continue
+            rel = "assets/categories/sub/%s--%s.jpg" % (slug, _file(name))
+            if (ROOT / rel).exists():
+                imgs[name] = rel
+                tiled.append((slug, name, rel))
+
     known = {c.get("slug") for c in data.get("cats", [])}
     for d in stocked:
         if d not in known:
             missing_dept.append((d, sum(stocked[d].values())))
 
-    if added:
+    if tiled and not check_only:
+        print("registered %d tile(s) that existed but nothing pointed at:"
+              % len(tiled))
+        for slug, name, rel in tiled:
+            print("   %-18s %-28s %s" % (slug, name, rel))
+
+    if (added or tiled) and check_only and not added:
+        print("These subcategories have a tile image on disk that nothing")
+        print("points at, so the chip shows a fallback thumbnail instead:")
+        for slug, name, rel in tiled:
+            print("   %-18s %-28s %s" % (slug, name, rel))
+        print("\nRun: python3 scripts/sync-catalog-js.py")
+        return 1
+
+    if added or tiled:
         if check_only:
             print("These subcategories hold products but have no browse chip,")
             print("so nobody can reach them by browsing:")
