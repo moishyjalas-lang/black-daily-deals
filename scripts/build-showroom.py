@@ -154,7 +154,9 @@ body > *:not(#walk){position:relative;z-index:2;}
 .scard .ttl{font-size:13px;line-height:1.33;font-weight:500;display:-webkit-box;
   -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
 .scard .store{font-size:10.5px;color:#6d5f49;text-transform:uppercase;letter-spacing:.05em;}
-.scard .price{font-size:16.5px;font-weight:700;}
+/* The hub paints .price in gold, which is right on its dark cards and
+   unreadable on the showroom's ivory ones. State the colour here. */
+.scard .price{font-size:16.5px;font-weight:700;color:#2a2012;}
 .scard .was{font-size:12px;color:#7d6f58;text-decoration:line-through;margin-left:6px;font-weight:400;}
 .scard .view{margin-top:auto;text-align:center;padding:9px;border-radius:999px;
   background:linear-gradient(110deg,#c78b36,#f7d891 48%,#d39a42);color:#241b10;font-weight:700;font-size:13px;}
