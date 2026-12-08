@@ -60,8 +60,13 @@ CSS = """
 #walk{position:fixed;inset:0;z-index:0;overflow:hidden;background:#0c0b0a;}
 #walk img{position:absolute;top:50%;left:50%;width:112%;height:112%;object-fit:cover;
   transform:translate(-50%,-50%) scale(1);will-change:transform,opacity;}
+/* MJ, 8 Dec: "not one place should be black over there". The brief says the
+   same thing -- warm translucent glass, no blacked-out backgrounds. So this
+   is a warm amber veil, barely there, only enough to keep the ivory cards
+   sitting on something. It is not a black vignette and it must not become
+   one again. */
 #walk::after{content:'';position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(ellipse at 50% 42%,rgba(12,11,10,.34),rgba(12,11,10,.78) 72%);}
+  background:radial-gradient(ellipse at 50% 44%,rgba(74,48,20,.06),rgba(58,38,18,.30) 78%);}
 body.walk-still #walk img{transform:translate(-50%,-50%) scale(1)!important;}
 body > *:not(#walk){position:relative;z-index:2;}
 
@@ -70,12 +75,13 @@ body > *:not(#walk){position:relative;z-index:2;}
    and the partner heading stay readable, rather than shouting with a heavier
    text shadow. */
 .wrap > .top, .wrap > h1, .wrap > .updated, .wrap > section:first-of-type{position:relative;}
-.wrap::before{content:'';position:absolute;left:0;right:0;top:0;height:470px;
-  pointer-events:none;z-index:0;
-  background:linear-gradient(180deg,rgba(10,8,6,.84),rgba(10,8,6,.62) 46%,rgba(10,8,6,.34) 74%,transparent);}
+.wrap::before{content:none;}
 .wrap{position:relative;}
 .wrap > *{position:relative;z-index:1;}
-.wrap h1{text-shadow:0 2px 18px rgba(0,0,0,.65);}
+/* Legibility without a dark box: the type carries its own soft warm halo. */
+.wrap h1,.wrap h2,.wrap .updated,.wrap nav,.wrap .crumb,.wrap a{
+  text-shadow:0 1px 3px rgba(48,30,12,.85),0 2px 16px rgba(40,25,10,.70);}
+.wrap h1{color:#f7e3bb;}
 
 .cat-tabs{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:4px 0 18px;}
 .cat-tab{padding:9px 19px;border-radius:999px;border:1px solid rgba(139,99,47,.6);
@@ -87,9 +93,19 @@ body > *:not(#walk){position:relative;z-index:2;}
 
 .show-wrap{display:flex;gap:24px;align-items:flex-start;margin:0 0 10px;}
 .fpanel{width:272px;flex-shrink:0;position:sticky;top:18px;border-radius:18px;
-  border:1px solid rgba(226,184,106,.42);
-  background:linear-gradient(160deg,rgba(54,42,28,.62),rgba(28,23,17,.60));
-  backdrop-filter:blur(17px);box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 1px rgba(255,255,255,.10);
+  border:1px solid rgba(232,192,114,.52);
+  /* The brief asks for warm translucent glass with diffused lavender, green,
+     honey-gold and pearl-blue glows inside it -- that streak of colour is
+     what makes it the showroom's panel and not a grey sidebar. Each glow is
+     a soft blob well under the surface, never a luminous tube. */
+  background:
+    radial-gradient(120px 90px at 14% 8%,rgba(186,154,232,.26),transparent 70%),
+    radial-gradient(130px 96px at 88% 26%,rgba(150,206,160,.22),transparent 72%),
+    radial-gradient(150px 110px at 20% 62%,rgba(244,209,139,.26),transparent 72%),
+    radial-gradient(130px 100px at 82% 88%,rgba(158,196,228,.22),transparent 72%),
+    linear-gradient(160deg,rgba(84,64,40,.52),rgba(46,36,26,.50));
+  backdrop-filter:blur(18px) saturate(1.12);
+  box-shadow:0 18px 50px rgba(44,28,12,.40),inset 0 1px rgba(255,255,255,.16);
   overflow:hidden;}
 .fpanel h2{font-family:'Playfair Display',Georgia,serif;font-size:20px;margin:0;
   padding:14px 17px 9px;color:#f4d18b;font-weight:700;}
@@ -150,6 +166,21 @@ body.turning .shop{opacity:.14;transition:opacity .5s;}
 .motionbar button{padding:8px 14px;border-radius:999px;border:1px solid rgba(139,99,47,.6);
   background:rgba(18,15,11,.84);backdrop-filter:blur(8px);color:#e2d6c0;font-size:12.5px;
   cursor:pointer;font-family:inherit;}
+/* Everything the hub painted in near-black now sits over the showroom, and
+   MJ's rule is that no part of this page is black. The partner notice, the
+   figure tiles, the callout and the editorial all become the same warm
+   translucent glass as the filter panel, so the walk shows through them
+   instead of being covered by a slab. */
+.wrap .callout,.wrap .fig,.wrap .readmore,
+.wrap a[href*="jdoqocy"],.wrap a[href*="dpbolvw"],.wrap a[href*="kqzyfj"],
+.wrap a[href*="tkqlhce"],.wrap a[href*="anrdoezrs"]{
+  background:linear-gradient(158deg,rgba(84,64,40,.56),rgba(50,38,27,.52))!important;
+  border:1px solid rgba(232,192,114,.42)!important;
+  backdrop-filter:blur(15px) saturate(1.1);
+  box-shadow:0 14px 38px rgba(44,28,12,.34),inset 0 1px rgba(255,255,255,.13);}
+#walk{background:#1d1408;}
+.motionbar button{background:linear-gradient(150deg,rgba(84,64,40,.78),rgba(52,40,28,.74));}
+
 @media (max-width:980px){
   .show-wrap{flex-direction:column;}
   .fpanel{width:100%;position:static;}
@@ -214,9 +245,19 @@ def main():
     frames = json.loads((ROOT / "data" / "showroom-frames.json").read_text())
     jsv = hashlib.sha1((ROOT / "js" / "showroom.js").read_bytes()).hexdigest()[:10]
 
-    start = html.index('<div class="grid">')
+    # MJ, 8 Dec: "if there's any messages that's on the bottom." The partner
+    # offer block was sitting between the title and the products, pushing the
+    # showroom down the page. It is a notice, not the shopping, so it moves
+    # below the deals and the editorial.
+    psta = html.index('<section style="margin:22px 0 10px">')
+    grid = html.index('<div class="grid">')
+    partners = html[psta:grid]
     end = html.index('<div class="readmore">')
-    html = html[:start] + SHOWROOM + "\n  " + html[end:]
+    html = html[:psta] + SHOWROOM + "\n  " + html[end:]
+
+    anchor = ('<section class="ebf-sub"' if '<section class="ebf-sub"' in html
+              else '</body>')
+    html = html.replace(anchor, partners + "\n" + anchor, 1)
 
     html = html.replace("</head>", CSS + "</head>", 1)
     html = re.sub(r"(<body[^>]*>)", r'\1\n<div id="walk" aria-hidden="true"></div>',
