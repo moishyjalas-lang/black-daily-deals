@@ -25,16 +25,42 @@ Object.assign(window.EBF, {
    * Falls back to data/products.json so a missing master list degrades to the
    * CJ catalogue instead of an empty page. Never rejects. */
   fetchCatalog: function () {
-    return fetch('/data/catalog.json')
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .catch(function () { return null; })
-      .then(function (rows) {
-        if (Array.isArray(rows) && rows.length) return rows;
-        return fetch('/data/products.json')
-          .then(function (r) { return r.ok ? r.json() : []; })
-          .catch(function () { return []; });
+    /* Says so when it fails, instead of returning [] and letting the page
+       render as if the shop were empty.
+
+       On 8 Dec the categories page showed two chips in one department and
+       none anywhere else. It looked like a data bug and it was not: on that
+       machine /data/catalog.json came back as 2.5 KB of HTML with status
+       200, while the same URL served 4.3 MB of real JSON from everywhere
+       else. Something on the client -- a filter or an extension -- was
+       replacing the large files. Nothing in the old code could tell the
+       difference between that and an empty catalogue, which is why it cost
+       an hour to find. A warning in the console would have cost a minute. */
+    function read(url) {
+      return fetch(url)
+        .then(function (r) {
+          var type = r.headers.get('content-type') || '';
+          if (!r.ok) throw new Error(url + ' -> HTTP ' + r.status);
+          if (type.indexOf('json') === -1) {
+            throw new Error(url + ' served ' + (type || 'no content-type') +
+              ' instead of JSON. Something between this browser and the site' +
+              ' is replacing the file -- check a filter or an extension.');
+          }
+          return r.json();
+        });
+    }
+    return read('/data/catalog.json')
+      .catch(function (err) {
+        if (window.console) console.warn('[EBF] catalog:', err.message);
+        return read('/data/products.json');
+      })
+      .catch(function (err) {
+        if (window.console) console.warn('[EBF] catalog fallback:', err.message);
+        EBF.catalogFailed = true;
+        return [];
       });
   },
+  catalogFailed: false,
   FREE_ALERT_LIMIT: 1,
   PRO_ALERT_LIMIT: 999,
   AFFILIATE_TAG: 'everydaybl079-20',
