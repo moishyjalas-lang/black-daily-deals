@@ -1003,6 +1003,25 @@ function renderDeals(){
         return;
       }
     }
+    /* An EMPTY SUBCATEGORY is the worst dead end of the lot, and it was
+       falling straight past the department rescue above, which only runs
+       when no subcategory is set. 195 of the tree's 224 shelves hold fewer
+       than ten of our products, so this is the common case, not the rare
+       one. Give it the shelf's own partners. */
+    if (activeSub && activeCats.size === 1 && !searchQuery.trim()) {
+      const band = fillerBand();
+      if (band) {
+        grid.innerHTML =
+          `<div class="amz-note">
+             <h3>No partner store stocks ${esc(activeSub)} yet</h3>
+             <p>We only list a product once a store we're approved with actually
+                stocks it, so this shelf is empty on our side. Here's what our
+                partners have while we fill it.</p>
+           </div>` + band;
+        document.getElementById('pagination').innerHTML = '';
+        return;
+      }
+    }
     /* A search that matches nothing is where related items matter most, so
        the shopper gets somewhere to go instead of a dead end. */
     if (searchQuery.trim()) {
