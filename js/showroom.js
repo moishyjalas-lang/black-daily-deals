@@ -31,8 +31,15 @@
   var FRAMES = window.SHOWROOM_FRAMES || [];
   var SEGMENTS = window.SHOWROOM_SEGMENTS || [];
   var PER_PAGE = 10;             /* 3 + 3 + 3 + 1, per decision 6 */
-  var SMOOTHING = 0.055;         /* how lazily the view follows the scroll */
-  var PUSH = 0.085;              /* how far a frame dollies while on screen */
+  var SMOOTHING = 0.075;         /* how lazily the view follows the scroll */
+  /* MJ, 8 Dec: "you don't feel like you're moving through it, you feel like
+     you're standing on it." He was right. An 8.5% push across a whole frame
+     is a drift, not a walk -- at the speed a shopper scrolls past ten cards
+     it reads as a still photograph that happens to breathe. A real step
+     forward is a much bigger change in the frame, so the push is now 26%
+     and each page of ten covers more of the route. Slow is about the RATE,
+     which the smoothing controls; it was never about the distance. */
+  var PUSH = 0.26;               /* how far a frame dollies while on screen */
 
   var walk = document.getElementById('walk');
   var layers = [];
@@ -111,9 +118,12 @@
      paging inside Perfume never wanders into Skincare. */
   function pageSpan() {
     var pages = Math.max(1, Math.ceil(filtered().length / PER_PAGE));
-    var span = (seg.to - seg.from) / Math.max(1, Math.min(pages, 6));
-    var start = seg.from - 1 + span * (page % 6);
-    return { start: start, span: Math.max(span, 1.2) };
+    /* One page of ten products should carry you a real distance down the
+       route -- about three frames -- rather than inching along one. */
+    var stops = Math.max(1, Math.min(pages, 4));
+    var span = (seg.to - seg.from) / stops;
+    var start = seg.from - 1 + span * (page % stops);
+    return { start: start, span: Math.max(span, 2.6) };
   }
 
   function onScroll() {

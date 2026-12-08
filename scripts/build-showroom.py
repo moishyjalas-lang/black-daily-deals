@@ -58,7 +58,10 @@ CSS = """
    whenever they are on screen, and the handover lands mid-push, which is
    what makes it read as travel rather than a slideshow. */
 #walk{position:fixed;inset:0;z-index:0;overflow:hidden;background:#0c0b0a;}
-#walk img{position:absolute;top:50%;left:50%;width:112%;height:112%;object-fit:cover;
+/* Oversized on purpose. The incoming frame starts BEHIND the viewer -- it
+   scales up from about 0.88 as it arrives -- so at 112% its edges would
+   creep into shot. 136% keeps the frame full at every point of the push. */
+#walk img{position:absolute;top:50%;left:50%;width:136%;height:136%;object-fit:cover;
   transform:translate(-50%,-50%) scale(1);will-change:transform,opacity;}
 /* MJ, 8 Dec: "not one place should be black over there". The brief says the
    same thing -- warm translucent glass, no blacked-out backgrounds. So this
@@ -78,6 +81,39 @@ body > *:not(#walk){position:relative;z-index:2;}
 .wrap::before{content:none;}
 .wrap{position:relative;}
 .wrap > *{position:relative;z-index:1;}
+/* MJ, 8 Dec: "The lead is not professional, it's not like the rest of the
+   website with the bars all the way to the side." The department hub ships
+   with a minimal header -- a logo and an "All deals" link -- while every
+   other page on the site carries the full navigation bar across the top.
+   On a page that is now the showroom, that reads as a different website.
+   So the real nav goes on, and the hub's little header comes off. */
+nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;height:72px;
+  padding:0 24px;gap:16px;
+  background:linear-gradient(180deg,rgba(46,34,20,.80),rgba(32,24,16,.72));
+  backdrop-filter:blur(16px);border-bottom:1px solid rgba(226,184,106,.45);}
+.nav-logo{display:flex;align-items:center;gap:11px;flex-shrink:0;padding-right:22px;
+  border-right:1px solid rgba(226,184,106,.4);text-decoration:none;}
+.nav-logo img{height:38px;width:auto;object-fit:contain;}
+.nav-logo-wm{display:flex;flex-direction:column;line-height:.98;}
+.nav-logo-wm .w1{font-family:'Playfair Display',Georgia,serif;font-size:13px;font-weight:600;color:#f6efe3;}
+.nav-logo-wm .w2{font-family:'Playfair Display',Georgia,serif;font-size:16px;font-weight:700;color:#f4d18b;}
+.nav-links{display:flex;gap:4px;flex:1;min-width:0;overflow:hidden;}
+.nav-link{color:#e4d8c2;text-decoration:none;font-size:14px;padding:8px 11px;
+  border-radius:9px;white-space:nowrap;}
+.nav-link:hover{color:#f4d18b;background:rgba(224,164,59,.14);}
+.nav-search{display:flex;align-items:center;gap:8px;background:rgba(40,30,18,.55);
+  border:1px solid rgba(226,184,106,.45);border-radius:999px;padding:8px 14px;
+  width:min(300px,24vw);color:#c7b89d;}
+.nav-search input{background:none;border:none;outline:none;color:#f0e5cf;font-size:13px;width:100%;}
+.nav-right{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.nav-alert-btn,.signin-btn{display:flex;align-items:center;gap:7px;border-radius:999px;
+  padding:9px 15px;font-size:13px;font-weight:600;text-decoration:none;cursor:pointer;
+  background:rgba(40,30,18,.55);border:1px solid rgba(226,184,106,.5);color:#f4d18b;
+  font-family:inherit;}
+.wrap > .top{display:none;}
+@media (max-width:1100px){ .nav-search{display:none;} }
+@media (max-width:860px){ .nav-links{overflow-x:auto;} }
+
 /* Legibility without a dark box: the type carries its own soft warm halo. */
 /* Scoped to the page furniture ONLY. The first version said ".wrap a",
    which caught every product card -- dark text on ivory wearing a dark
@@ -97,8 +133,18 @@ body > *:not(#walk){position:relative;z-index:2;}
 .cat-tab.active{background:linear-gradient(110deg,#c78b36,#f7d891 48%,#d39a42);
   color:#241b10;border-color:transparent;}
 
-.show-wrap{display:flex;gap:24px;align-items:flex-start;margin:0 0 10px;}
-.fpanel{width:272px;flex-shrink:0;position:sticky;top:18px;border-radius:18px;
+/* MEASURED OFF CODEX'S MOCKUP, not guessed. On its 1536px canvas:
+     filter panel   x 172 -> 458      286 wide
+     gap to grid                       43
+     three cards    x 501 -> 1422     293 each, 22 apart
+     scenery kept                     114 clear at the right
+   which totals 1250px of content. The hub ships .wrap at max-width 900px,
+   so everything was being squeezed into two thirds of the width -- that is
+   why it read as too small. The arithmetic checks out at 1250:
+   (1250 - 286 - 43 - 44) / 3 = 292, against 293 measured. */
+.wrap{max-width:1250px!important;}
+.show-wrap{display:flex;gap:43px;align-items:flex-start;margin:0 0 10px;}
+.fpanel{width:286px;flex-shrink:0;position:sticky;top:18px;border-radius:18px;
   border:1px solid rgba(232,192,114,.52);
   /* The brief asks for warm translucent glass with diffused lavender, green,
      honey-gold and pearl-blue glows inside it -- that streak of colour is
@@ -144,11 +190,11 @@ body > *:not(#walk){position:relative;z-index:2;}
   background:rgba(22,18,13,.70);border:1px solid rgba(139,99,47,.55);color:#e9ddc7;font-size:12.5px;}
 .achip button{background:none;border:none;color:#bda87f;cursor:pointer;font-size:13px;padding:0;}
 /* Three across. MJ's second rule: never block the side view. */
-#show-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:17px;}
+#show-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;}
 .scard{background:linear-gradient(165deg,rgba(246,239,227,.97),rgba(236,227,210,.94));
   border-radius:15px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.42);
   display:flex;flex-direction:column;text-decoration:none;color:#241b10;}
-.scard .pic{height:160px;background:#fff;display:flex;align-items:center;justify-content:center;padding:11px;}
+.scard .pic{height:200px;background:#fff;display:flex;align-items:center;justify-content:center;padding:11px;}
 .scard .pic img{max-width:100%;max-height:100%;object-fit:contain;}
 .scard .body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:5px;flex:1;}
 .scard .ttl{font-size:13px;line-height:1.33;font-weight:500;display:-webkit-box;
@@ -199,6 +245,40 @@ body.turning .shop{opacity:.14;transition:opacity .5s;}
   #walk img{transform:translate(-50%,-50%) scale(1)!important;}
 }
 </style>
+"""
+
+SITE_NAV = """
+<nav>
+  <a class="nav-logo" href="/" aria-label="Everyday Black Friday — Home">
+    <img src="/assets/logo-ebf-128.png" alt="Everyday Black Friday logo" width="128" height="128">
+    <span class="nav-logo-wm"><span class="w1">Everyday</span><span class="w2">Black Friday</span></span>
+  </a>
+  <div class="nav-links">
+    <a class="nav-link" href="/">Home</a>
+    <a class="nav-link" href="/black-friday/">Black Friday</a>
+    <a class="nav-link" href="/about/">About</a>
+    <a class="nav-link" href="/categories">Categories</a>
+    <a class="nav-link" href="/search">Deals</a>
+    <a class="nav-link" href="/guides/">Guides</a>
+    <a class="nav-link" href="/alerts">Alerts</a>
+    <a class="nav-link" href="/plans/">Gift Plans</a>
+    <a class="nav-link" href="/membership">Pro</a>
+  </div>
+  <div class="nav-search">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" id="searchInput" placeholder="Search for deals, categories, and more" autocomplete="off" onkeydown="if(event.key==='Enter')doSearch()">
+  </div>
+  <div class="nav-right">
+    <a class="nav-alert-btn" href="/alerts">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      Deal Alerts
+    </a>
+    <button class="signin-btn" data-auth-btn onclick="EBF.openSignInModal()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Sign In
+    </button>
+  </div>
+</nav>
 """
 
 SHOWROOM = """
@@ -268,7 +348,8 @@ def main():
     html = html.replace(anchor, partners + "\n" + anchor, 1)
 
     html = html.replace("</head>", CSS + "</head>", 1)
-    html = re.sub(r"(<body[^>]*>)", r'\1\n<div id="walk" aria-hidden="true"></div>',
+    html = re.sub(r"(<body[^>]*>)",
+                  r'\1\n<div id="walk" aria-hidden="true"></div>\n' + SITE_NAV.strip(),
                   html, count=1)
     tail = ('<script>window.SHOWROOM_FRAMES=%s;window.SHOWROOM_SEGMENTS=%s;</script>\n'
             '<script src="/js/showroom.js?v=%s"></script>\n</body>'
