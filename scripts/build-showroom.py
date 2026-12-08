@@ -70,9 +70,9 @@ body > *:not(#walk){position:relative;z-index:2;}
    and the partner heading stay readable, rather than shouting with a heavier
    text shadow. */
 .wrap > .top, .wrap > h1, .wrap > .updated, .wrap > section:first-of-type{position:relative;}
-.wrap::before{content:'';position:absolute;left:0;right:0;top:0;height:320px;
+.wrap::before{content:'';position:absolute;left:0;right:0;top:0;height:470px;
   pointer-events:none;z-index:0;
-  background:linear-gradient(180deg,rgba(10,8,6,.82),rgba(10,8,6,.54) 52%,transparent);}
+  background:linear-gradient(180deg,rgba(10,8,6,.84),rgba(10,8,6,.62) 46%,rgba(10,8,6,.34) 74%,transparent);}
 .wrap{position:relative;}
 .wrap > *{position:relative;z-index:1;}
 .wrap h1{text-shadow:0 2px 18px rgba(0,0,0,.65);}
