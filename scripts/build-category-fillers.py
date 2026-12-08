@@ -100,6 +100,15 @@ def main():
     pt = load("product_types")
 
     catalog = json.loads((ROOT / "data" / "catalog.json").read_text())
+    # Amazon, name and link only. MJ: "We can put an Amazon without pictures
+    # and stuff. We can put the product name." That is exactly what their
+    # terms allow us today -- the IP licence forbids storing an image and we
+    # may not show a price we did not get from their API. So these are
+    # wordmark rows: brand, product name, link out, nothing else.
+    try:
+        amz = json.loads((ROOT / "data" / "amazon-partners.json").read_text())
+    except OSError:
+        amz = []
     picks = json.loads((ROOT / "data" / "ebay-picks.json").read_text())
 
     # THE TWO VOCABULARIES DID NOT MEET. The classifier answers in slugs
@@ -180,6 +189,18 @@ def main():
                 filled += 1
             else:
                 doors += 1
+            # Amazon rows for this shelf, by subcategory then department.
+            a_rows = [a for a in amz
+                      if a.get("category") == dept["slug"]
+                      and (a.get("subcategory") or "") == sub["name"]]
+            if not a_rows:
+                a_rows = [a for a in amz if a.get("category") == dept["slug"]]
+            a_rows = [{"title": a.get("title") or a.get("name"),
+                       "brand": a.get("brand"),
+                       "url": a.get("affiliate_url") or a.get("url")}
+                      for a in a_rows if (a.get("title") or a.get("name"))
+                      and (a.get("affiliate_url") or a.get("url"))][:BEST]
+
             out["%s|%s" % key] = {
                 "department": dept["name"],
                 "subcategory": sub["name"],
@@ -195,11 +216,13 @@ def main():
                             "claimed: no price here was verified by us.",
                 },
                 "amazon": {
-                    "products": [],          # stays empty until the API lands
+                    "products": a_rows,      # name and link only, by their terms
                     "api_ready": False,
                     "browse": amazon_search(term),
-                    "note": "No image or price is stored for Amazon. Products appear "
-                            "here when the Creators API is granted.",
+                    "note": "Name and link only. Amazon's IP licence forbids storing "
+                            "their images, and a price may only be shown when their "
+                            "API serves it. Photos and prices appear here the day the "
+                            "Creators API is granted.",
                 },
                 "banggood": {
                     "products": [],
@@ -228,7 +251,9 @@ def main():
           " (%d by type, %d by shelf name)" % (placed, len(picks), by_type, by_word))
     print("  subcategories with real eBay listings:   %d" % filled)
     print("  subcategories with a tracked door only:  %d" % doors)
-    print("  Amazon + Banggood slots built and empty, waiting on their APIs")
+    amz_shelves = sum(1 for v in out.values() if v["amazon"]["products"])
+    print("  shelves carrying Amazon names (no image, no price): %d" % amz_shelves)
+    print("  Banggood: doors only, waiting on access")
     return 0
 
 

@@ -164,6 +164,13 @@ nav{position:sticky;top:0;z-index:100;background:linear-gradient(180deg,rgba(32,
 .fsub .fchips{display:flex;flex-wrap:wrap;gap:7px;}
 .fsub .pchip i{font-style:normal;opacity:.6;font-size:11px;margin-left:3px;}
 .fsub .fnone{margin:0;font-size:12.5px;color:#9b8f7d;}
+.amz-names{grid-column:1/-1;display:grid;gap:9px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));margin-bottom:6px;}
+.amz-name{display:flex;flex-direction:column;gap:3px;padding:11px 14px;border-radius:12px;
+  background:linear-gradient(158deg,rgba(84,64,40,.52),rgba(50,38,27,.48));
+  border:1px solid rgba(232,192,114,.38);text-decoration:none;color:#e9ddc7;}
+.amz-name:hover{border-color:var(--gold);}
+.amz-name span{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#a89a8a;}
+.amz-name b{font-size:13.5px;font-weight:600;line-height:1.35;}
 .door-row{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 8px;}
 .door{padding:11px 18px;border-radius:999px;border:1px solid rgba(139,99,47,.6);
   background:#1b140b;color:var(--gold2);font-size:13.5px;font-weight:600;text-decoration:none;}
@@ -831,7 +838,14 @@ function loadFillers(){
         throw new Error('fillers unavailable');
       return r.json();
     })
-    .then(function(j){ FILLERS = j; })
+    .then(function(j){
+      FILLERS = j;
+      /* The band used to draw before this file arrived, so a shelf with two
+         of our products showed two products and nothing else -- no eBay, no
+         doors -- even though its tile promised them. Draw again once the
+         data is actually here. */
+      if (typeof loaded !== 'undefined' && loaded) renderDeals();
+    })
     .catch(function(){ FILLERS = null; });
 }
 
@@ -851,6 +865,17 @@ function fillerBand(){
           '<div class="eby-meta">on eBay'+(p.checked?' &middot; price checked '+esc(p.checked):'')+'</div>'+
           '</div></a>';
       }).join('');
+  }
+  /* Amazon, name and link only. Their IP licence forbids storing an image
+     and we may not show a price their API did not serve, so these are
+     wordmark rows and they say so. */
+  if (f.amazon.products && f.amazon.products.length) {
+    out += '<div class="eby-head">On Amazon &middot; name and link only</div>' +
+      '<div class="amz-names">' + f.amazon.products.map(function(p){
+        return '<a class="amz-name" href="'+esc(p.url)+'" target="_blank" rel="sponsored nofollow noopener">'+
+          (p.brand ? '<span>'+esc(p.brand)+'</span>' : '') +
+          '<b>'+esc(p.title)+'</b></a>';
+      }).join('') + '</div>';
   }
   /* The doors. Honest about what they are: a way through to the store's own
      search, not a product we are holding. */
