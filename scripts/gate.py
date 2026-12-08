@@ -98,6 +98,13 @@ STEPS = [
         "Googlebot.",
     ),
     (
+        "A part for a thing is not the thing",
+        ["python3", "scripts/test_product_types.py"],
+        "The gift planner showed a laptop battery and a replacement screen "
+        "under Screens and gadgets. Negative words fix it; this stops them "
+        "being lost the next time a phrase list is widened.",
+    ),
+    (
         "Every stocked subcategory can be reached by browsing",
         ["python3", "scripts/sync-catalog-js.py", "--check"],
         "A subcategory with products but no browse chip is invisible: the "

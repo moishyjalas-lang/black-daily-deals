@@ -1,4408 +1,4434 @@
 {
-  "version": 1,
-  "note": "What a product actually IS, below department and subcategory. Phrases are matched as whole words, longest phrase wins, and a longer phrase beats a shorter one that sits inside it -- which is why 'crib sheet' never resolves to 'crib'. 'depts' gates the answer against the department classify.py assigned: a type can only win inside a department that permits it. 'neg' rejects the type outright if the term appears anywhere in the title. Edit this file to add types; scripts/product_types.py needs no change.",
-  "types": {
-    "crib": {
-      "name": "Crib",
-      "phrases": [
-        "crib",
-        "cot bed",
-        "convertible crib"
-      ],
-      "depts": [
-        "baby",
-        "home"
-      ],
-      "neg": [
-        "sheet",
-        "mattress",
-        "bumper",
-        "liner",
-        "skirt",
-        "bedding",
-        "rail cover",
-        "teething guard",
-        "mobile",
-        "doll"
-      ]
-    },
-    "bassinet": {
-      "name": "Bassinet",
-      "phrases": [
-        "bassinet",
-        "bedside sleeper"
-      ],
-      "depts": [
-        "baby",
-        "home"
-      ],
-      "neg": [
-        "sheet",
-        "mattress",
-        "doll"
-      ]
-    },
-    "crib-mattress": {
-      "name": "Crib mattress",
-      "phrases": [
-        "crib mattress",
-        "cot mattress"
-      ],
-      "depts": [
-        "baby",
-        "home"
-      ],
-      "neg": [
-        "protector",
-        "cover",
-        "pad"
-      ]
-    },
-    "crib-sheet": {
-      "name": "Crib sheet",
-      "phrases": [
-        "crib sheet",
-        "crib sheets",
-        "crib bedding",
-        "bassinet sheet"
-      ],
-      "depts": [
-        "baby",
-        "home"
-      ],
-      "neg": []
-    },
-    "changing-table": {
-      "name": "Changing table",
-      "phrases": [
-        "changing table",
-        "changing dresser"
-      ],
-      "depts": [
-        "baby",
-        "home"
-      ],
-      "neg": [
-        "pad",
-        "cover"
-      ]
-    },
-    "changing-pad": {
-      "name": "Changing pad",
-      "phrases": [
-        "changing pad",
-        "changing mat"
-      ],
-      "depts": [
-        "baby"
-      ],
-      "neg": []
-    },
-    "baby-monitor": {
-      "name": "Baby monitor",
-      "phrases": [
-        "baby monitor",
-        "video baby monitor",
-        "baby camera"
-      ],
-      "depts": [
-        "baby",
-        "electronics",
-        "auto"
-      ],
-      "neg": []
-    },
-    "glider-chair": {
-      "name": "Glider or rocker",
-      "phrases": [
-        "glider",
-        "rocking chair",
-        "nursery rocker"
-      ],
-      "depts": [
-        "baby",
-        "home"
-      ],
-      "neg": [
-        "cover",
-        "outdoor",
-        "patio"
-      ]
-    },
-    "stroller": {
-      "name": "Stroller",
-      "phrases": [
-        "stroller",
-        "pushchair",
-        "pram",
-        "buggy"
-      ],
-      "depts": [
-        "baby"
-      ],
-      "neg": [
-        "doll",
-        "toy",
-        "organizer",
-        "cover",
-        "board",
-        "hook",
-        "fan",
-        "accessory",
-        "accessories"
-      ]
-    },
-    "travel-system": {
-      "name": "Travel system",
-      "phrases": [
-        "travel system"
-      ],
-      "depts": [
-        "baby"
-      ],
-      "neg": [
-        "doll"
-      ]
-    },
-    "infant-car-seat": {
-      "name": "Infant car seat",
-      "phrases": [
-        "infant car seat"
-      ],
-      "depts": [
-        "baby",
-        "auto"
-      ],
-      "neg": [
-        "cover",
-        "doll",
-        "toy",
-        "protector"
-      ]
-    },
-    "convertible-car-seat": {
-      "name": "Convertible car seat",
-      "phrases": [
-        "convertible car seat"
-      ],
-      "depts": [
-        "baby",
-        "auto"
-      ],
-      "neg": [
-        "cover",
-        "doll",
-        "toy",
-        "protector",
-        "organizer",
-        "mat",
-        "cushion",
-        "boat",
-        "office"
-      ]
-    },
-    "baby-carrier": {
-      "name": "Baby carrier",
-      "phrases": [
-        "baby carrier",
-        "baby wrap",
-        "structured carrier",
-        "sling carrier"
-      ],
-      "depts": [
-        "baby"
-      ],
-      "neg": [
-        "doll"
-      ]
-    },
-    "diaper-bag": {
-      "name": "Diaper bag",
-      "phrases": [
-        "diaper bag",
-        "diaper backpack",
-        "nappy bag"
-      ],
-      "depts": [
-        "baby"
-      ],
-      "neg": []
-    },
-    "high-chair": {
-      "name": "High chair",
-      "phrases": [
-        "high chair",
-        "highchair",
-        "booster seat feeding"
-      ],
-      "depts": [
-        "baby",
-        "home"
-      ],
-      "neg": [
-        "cover",
-        "doll",
-        "tray only"
-      ]
-    },
-    "bottle-warmer": {
-      "name": "Bottle warmer",
-      "phrases": [
-        "bottle warmer",
-        "bottle sterilizer",
-        "bottle washer"
-      ],
-      "depts": [
-        "baby"
-      ],
-      "neg": []
-    },
-    "baby-bottle": {
-      "name": "Baby bottle",
-      "phrases": [
-        "baby bottle",
-        "baby bottles",
-        "sippy cup",
-        "toddler cup"
-      ],
-      "depts": [
-        "baby"
-      ],
-      "neg": [
-        "warmer",
-        "brush",
-        "drying rack",
-        "sterilizer"
-      ]
-    },
-    "breast-pump": {
-      "name": "Breast pump",
-      "phrases": [
-        "breast pump",
-        "breastpump"
-      ],
-      "depts": [
-        "baby",
-        "health"
-      ],
-      "neg": [
-        "parts",
-        "flange",
-        "tubing",
-        "bag"
-      ]
-    },
-    "nursing-pillow": {
-      "name": "Nursing pillow",
-      "phrases": [
-        "nursing pillow",
-        "feeding pillow"
-      ],
-      "depts": [
-        "baby"
-      ],
-      "neg": [
-        "cover only"
-      ]
-    },
-    "baby-bath-tub": {
-      "name": "Baby bathtub",
-      "phrases": [
-        "baby bathtub",
-        "baby bath tub",
-        "infant tub"
-      ],
-      "depts": [
-        "baby"
-      ],
-      "neg": []
-    },
-    "diapers": {
-      "name": "Diapers",
-      "phrases": [
-        "diapers",
-        "nappies",
-        "cloth diaper"
-      ],
-      "depts": [
-        "baby"
-      ],
-      "neg": [
-        "bag",
-        "backpack",
-        "pail",
-        "caddy",
-        "cream",
-        "genie"
-      ]
-    },
-    "baby-wipes": {
-      "name": "Baby wipes",
-      "phrases": [
-        "baby wipes",
-        "wipes"
-      ],
-      "depts": [
-        "baby",
-        "health",
-        "pets"
-      ],
-      "neg": [
-        "warmer",
-        "dispenser",
-        "case"
-      ]
-    },
-    "baby-clothes": {
-      "name": "Baby clothes",
-      "phrases": [
-        "onesie",
-        "bodysuit",
-        "romper",
-        "footie",
-        "sleep sack",
-        "swaddle",
-        "baby booties"
-      ],
-      "depts": [
-        "baby"
-      ],
-      "neg": [
-        "doll"
-      ]
-    },
-    "baby-play-gym": {
-      "name": "Activity gym or play mat",
-      "phrases": [
-        "activity gym",
-        "play gym",
-        "play mat",
-        "playmat",
-        "activity center"
-      ],
-      "depts": [
-        "baby",
-        "toys"
-      ],
-      "neg": [
-        "cat",
-        "dog",
-        "pet",
-        "yoga",
-        "exercise",
-        "gymnastics"
-      ]
-    },
-    "teether": {
-      "name": "Teether",
-      "phrases": [
-        "teether",
-        "teething toy",
-        "teething ring"
-      ],
-      "depts": [
-        "baby",
-        "toys"
-      ],
-      "neg": [
-        "dog",
-        "puppy",
-        "pet"
-      ]
-    },
-    "pacifier": {
-      "name": "Pacifier",
-      "phrases": [
-        "pacifier",
-        "soother dummy"
-      ],
-      "depts": [
-        "baby"
-      ],
-      "neg": [
-        "clip",
-        "holder",
-        "case"
-      ]
-    },
-    "cookware-set": {
-      "name": "Cookware set",
-      "phrases": [
-        "cookware set",
-        "pots and pans set",
-        "pan set"
-      ],
-      "depts": [
-        "home",
-        "food"
-      ],
-      "neg": []
-    },
-    "skillet": {
-      "name": "Skillet or frying pan",
-      "phrases": [
-        "skillet",
-        "frying pan",
-        "fry pan",
-        "saute pan"
-      ],
-      "depts": [
-        "home",
-        "food"
-      ],
-      "neg": [
-        "set",
-        "lid only",
-        "handle"
-      ]
-    },
-    "saucepan": {
-      "name": "Saucepan",
-      "phrases": [
-        "saucepan",
-        "sauce pan"
-      ],
-      "depts": [
-        "home",
-        "food"
-      ],
-      "neg": [
-        "set"
-      ]
-    },
-    "dutch-oven": {
-      "name": "Dutch oven",
-      "phrases": [
-        "dutch oven"
-      ],
-      "depts": [
-        "home",
-        "food"
-      ],
-      "neg": []
-    },
-    "bakeware": {
-      "name": "Bakeware",
-      "phrases": [
-        "bakeware",
-        "cake pan",
-        "muffin tin",
-        "loaf pan",
-        "baking sheet",
-        "sheet pan",
-        "springform"
-      ],
-      "depts": [
-        "home",
-        "food"
-      ],
-      "neg": []
-    },
-    "knife-set": {
-      "name": "Knife set",
-      "phrases": [
-        "knife set",
-        "knife block set",
-        "cutlery set"
-      ],
-      "depts": [
-        "home",
-        "tools"
-      ],
-      "neg": [
-        "pocket",
-        "hunting",
-        "utility blade"
-      ]
-    },
-    "chef-knife": {
-      "name": "Chef's knife",
-      "phrases": [
-        "chef knife",
-        "chefs knife",
-        "chef's knife",
-        "santoku",
-        "paring knife"
-      ],
-      "depts": [
-        "home",
-        "tools"
-      ],
-      "neg": [
-        "set"
-      ]
-    },
-    "cutting-board": {
-      "name": "Cutting board",
-      "phrases": [
-        "cutting board",
-        "chopping board",
-        "charcuterie board"
-      ],
-      "depts": [
-        "home",
-        "food"
-      ],
-      "neg": []
-    },
-    "mixing-bowls": {
-      "name": "Mixing bowls",
-      "phrases": [
-        "mixing bowl",
-        "mixing bowls",
-        "nesting bowls"
-      ],
-      "depts": [
-        "home",
-        "food"
-      ],
-      "neg": []
-    },
-    "blender": {
-      "name": "Blender",
-      "phrases": [
-        "blender",
-        "personal blender",
-        "immersion blender",
-        "hand blender"
-      ],
-      "depts": [
-        "home",
-        "food",
-        "electronics",
-        "appliances"
-      ],
-      "neg": [
-        "jar only",
-        "replacement",
-        "blade only",
-        "gasket"
-      ]
-    },
-    "stand-mixer": {
-      "name": "Stand mixer",
-      "phrases": [
-        "stand mixer",
-        "kitchen mixer"
-      ],
-      "depts": [
-        "home",
-        "food",
-        "electronics",
-        "appliances"
-      ],
-      "neg": [
-        "attachment",
-        "bowl only",
-        "beater"
-      ]
-    },
-    "hand-mixer": {
-      "name": "Hand mixer",
-      "phrases": [
-        "hand mixer"
-      ],
-      "depts": [
-        "home",
-        "food",
-        "electronics",
-        "appliances"
-      ],
-      "neg": [
-        "beater only"
-      ]
-    },
-    "food-processor": {
-      "name": "Food processor",
-      "phrases": [
-        "food processor"
-      ],
-      "depts": [
-        "home",
-        "food",
-        "electronics",
-        "appliances"
-      ],
-      "neg": [
-        "blade only",
-        "bowl only"
-      ]
-    },
-    "air-fryer": {
-      "name": "Air fryer",
-      "phrases": [
-        "air fryer",
-        "airfryer"
-      ],
-      "depts": [
-        "home",
-        "food",
-        "electronics",
-        "appliances"
-      ],
-      "neg": [
-        "basket only",
-        "liner",
-        "liners",
-        "replacement"
-      ]
-    },
-    "coffee-maker": {
-      "name": "Coffee maker",
-      "phrases": [
-        "coffee maker",
-        "coffeemaker",
-        "drip coffee",
-        "pour over coffee"
-      ],
-      "depts": [
-        "home",
-        "food",
-        "electronics",
-        "appliances"
-      ],
-      "neg": [
-        "filter",
-        "filters",
-        "carafe only",
-        "pod",
-        "pods"
-      ]
-    },
-    "espresso-machine": {
-      "name": "Espresso machine",
-      "phrases": [
-        "espresso machine",
-        "espresso maker"
-      ],
-      "depts": [
-        "home",
-        "food",
-        "electronics",
-        "appliances"
-      ],
-      "neg": [
-        "portafilter",
-        "tamper",
-        "basket"
-      ]
-    },
-    "coffee-grinder": {
-      "name": "Coffee grinder",
-      "phrases": [
-        "coffee grinder",
-        "burr grinder"
-      ],
-      "depts": [
-        "home",
-        "food",
-        "electronics",
-        "appliances"
-      ],
-      "neg": []
-    },
-    "electric-kettle": {
-      "name": "Electric kettle",
-      "phrases": [
-        "electric kettle",
-        "tea kettle",
-        "gooseneck kettle"
-      ],
-      "depts": [
-        "home",
-        "food",
-        "electronics",
-        "appliances"
-      ],
-      "neg": []
-    },
-    "toaster": {
-      "name": "Toaster",
-      "phrases": [
-        "toaster",
-        "toaster oven"
-      ],
-      "depts": [
-        "home",
-        "food",
-        "electronics",
-        "appliances"
-      ],
-      "neg": [
-        "bag",
-        "bags"
-      ]
-    },
-    "slow-cooker": {
-      "name": "Slow cooker",
-      "phrases": [
-        "slow cooker",
-        "crock pot",
-        "crockpot",
-        "pressure cooker",
-        "instant pot",
-        "multi cooker"
-      ],
-      "depts": [
-        "home",
-        "food",
-        "electronics",
-        "appliances"
-      ],
-      "neg": [
-        "liner",
-        "liners",
-        "sealing ring",
-        "replacement"
-      ]
-    },
-    "microwave": {
-      "name": "Microwave",
-      "phrases": [
-        "microwave"
-      ],
-      "depts": [
-        "home",
-        "electronics",
-        "appliances"
-      ],
-      "neg": [
-        "cover",
-        "popcorn",
-        "safe"
-      ]
-    },
-    "mini-fridge": {
-      "name": "Mini fridge",
-      "phrases": [
-        "mini fridge",
-        "compact refrigerator",
-        "mini refrigerator"
-      ],
-      "depts": [
-        "home",
-        "electronics",
-        "appliances"
-      ],
-      "neg": []
-    },
-    "dinnerware-set": {
-      "name": "Dinnerware set",
-      "phrases": [
-        "dinnerware set",
-        "dinner set",
-        "plate set",
-        "dish set"
-      ],
-      "depts": [
-        "home",
-        "food"
-      ],
-      "neg": []
-    },
-    "flatware-set": {
-      "name": "Flatware set",
-      "phrases": [
-        "flatware set",
-        "silverware set",
-        "cutlery flatware"
-      ],
-      "depts": [
-        "home",
-        "food"
-      ],
-      "neg": []
-    },
-    "wine-glasses": {
-      "name": "Wine glasses",
-      "phrases": [
-        "wine glass",
-        "wine glasses",
-        "stemware",
-        "champagne flute"
-      ],
-      "depts": [
-        "home",
-        "food"
-      ],
-      "neg": []
-    },
-    "drinking-glasses": {
-      "name": "Drinking glasses",
-      "phrases": [
-        "drinking glass",
-        "drinking glasses",
-        "glassware set",
-        "tumbler set"
-      ],
-      "depts": [
-        "home",
-        "food"
-      ],
-      "neg": []
-    },
-    "mug": {
-      "name": "Mug",
-      "phrases": [
-        "mug",
-        "mugs",
-        "coffee mug"
-      ],
-      "depts": [
-        "home",
-        "food",
-        "everyday"
-      ],
-      "neg": [
-        "warmer",
-        "rack",
-        "tree"
-      ]
-    },
-    "water-bottle": {
-      "name": "Water bottle",
-      "phrases": [
-        "water bottle",
-        "tumbler",
-        "insulated bottle"
-      ],
-      "depts": [
-        "home",
-        "sports",
-        "food",
-        "everyday",
-        "travel"
-      ],
-      "neg": [
-        "holder",
-        "cage",
-        "pet",
-        "dog",
-        "cat",
-        "brush"
-      ]
-    },
-    "serving-platter": {
-      "name": "Serving platter",
-      "phrases": [
-        "serving platter",
-        "serving bowl",
-        "serving tray",
-        "serving set"
-      ],
-      "depts": [
-        "home",
-        "food"
-      ],
-      "neg": []
-    },
-    "food-storage": {
-      "name": "Food storage",
-      "phrases": [
-        "food storage",
-        "food container",
-        "food containers",
-        "meal prep container"
-      ],
-      "depts": [
-        "home",
-        "food",
-        "everyday"
-      ],
-      "neg": []
-    },
-    "sheet-set": {
-      "name": "Sheet set",
-      "phrases": [
-        "sheet set",
-        "bed sheets",
-        "bedsheet set",
-        "fitted sheet"
-      ],
-      "depts": [
-        "home",
-        "mattresses"
-      ],
-      "neg": [
-        "crib",
-        "bassinet",
-        "pet",
-        "dog",
-        "cat"
-      ]
-    },
-    "comforter": {
-      "name": "Comforter or duvet",
-      "phrases": [
-        "comforter",
-        "duvet",
-        "duvet cover",
-        "quilt set"
-      ],
-      "depts": [
-        "home",
-        "mattresses"
-      ],
-      "neg": [
-        "crib",
-        "pet",
-        "dog"
-      ]
-    },
-    "pillow": {
-      "name": "Pillow",
-      "phrases": [
-        "pillow",
-        "bed pillow",
-        "memory foam pillow"
-      ],
-      "depts": [
-        "home",
-        "mattresses"
-      ],
-      "neg": [
-        "case",
-        "cover",
-        "sham",
-        "throw",
-        "nursing",
-        "pet",
-        "dog",
-        "cat",
-        "seat",
-        "lumbar",
-        "travel neck"
-      ]
-    },
-    "throw-pillow": {
-      "name": "Throw pillow",
-      "phrases": [
-        "throw pillow",
-        "decorative pillow",
-        "accent pillow",
-        "cushion cover"
-      ],
-      "depts": [
-        "home"
-      ],
-      "neg": []
-    },
-    "throw-blanket": {
-      "name": "Throw blanket",
-      "phrases": [
-        "throw blanket",
-        "fleece throw",
-        "knit throw"
-      ],
-      "depts": [
-        "home",
-        "mattresses",
-        "seasonal"
-      ],
-      "neg": [
-        "pet",
-        "dog",
-        "cat"
-      ]
-    },
-    "mattress": {
-      "name": "Mattress",
-      "phrases": [
-        "mattress"
-      ],
-      "depts": [
-        "home",
-        "mattresses"
-      ],
-      "neg": [
-        "crib",
-        "pad",
-        "protector",
-        "topper",
-        "cover",
-        "pet",
-        "dog",
-        "air pump",
-        "camping"
-      ]
-    },
-    "mattress-topper": {
-      "name": "Mattress topper or pad",
-      "phrases": [
-        "mattress topper",
-        "mattress pad",
-        "mattress protector"
-      ],
-      "depts": [
-        "home",
-        "mattresses"
-      ],
-      "neg": [
-        "crib"
-      ]
-    },
-    "bath-towels": {
-      "name": "Bath towels",
-      "phrases": [
-        "bath towel",
-        "bath towels",
-        "towel set",
-        "bath sheet"
-      ],
-      "depts": [
-        "home"
-      ],
-      "neg": [
-        "paper",
-        "beach",
-        "pet",
-        "dog",
-        "golf",
-        "kitchen"
-      ]
-    },
-    "shower-curtain": {
-      "name": "Shower curtain",
-      "phrases": [
-        "shower curtain",
-        "shower liner"
-      ],
-      "depts": [
-        "home"
-      ],
-      "neg": []
-    },
-    "bath-mat": {
-      "name": "Bath mat",
-      "phrases": [
-        "bath mat",
-        "bath rug",
-        "bathroom rug"
-      ],
-      "depts": [
-        "home"
-      ],
-      "neg": []
-    },
-    "area-rug": {
-      "name": "Area rug",
-      "phrases": [
-        "area rug",
-        "runner rug",
-        "accent rug"
-      ],
-      "depts": [
-        "home"
-      ],
-      "neg": [
-        "bath",
-        "door",
-        "pet",
-        "car"
-      ]
-    },
-    "curtains": {
-      "name": "Curtains",
-      "phrases": [
-        "curtain",
-        "curtains",
-        "drapes",
-        "blackout curtain"
-      ],
-      "depts": [
-        "home"
-      ],
-      "neg": [
-        "shower",
-        "rod",
-        "ring",
-        "hook"
-      ]
-    },
-    "table-lamp": {
-      "name": "Lamp",
-      "phrases": [
-        "table lamp",
-        "floor lamp",
-        "desk lamp",
-        "bedside lamp"
-      ],
-      "depts": [
-        "home",
-        "electronics",
-        "office-school"
-      ],
-      "neg": [
-        "shade only",
-        "bulb"
-      ]
-    },
-    "wall-art": {
-      "name": "Wall art",
-      "phrases": [
-        "wall art",
-        "canvas print",
-        "framed print",
-        "wall decor"
-      ],
-      "depts": [
-        "home",
-        "collectibles-art",
-        "seasonal"
-      ],
-      "neg": []
-    },
-    "picture-frame": {
-      "name": "Picture frame",
-      "phrases": [
-        "picture frame",
-        "photo frame",
-        "frame set"
-      ],
-      "depts": [
-        "home",
-        "seasonal"
-      ],
-      "neg": []
-    },
-    "mirror": {
-      "name": "Mirror",
-      "phrases": [
-        "mirror",
-        "wall mirror",
-        "vanity mirror"
-      ],
-      "depts": [
-        "home",
-        "beauty"
-      ],
-      "neg": [
-        "dash",
-        "car",
-        "rear view",
-        "side"
-      ]
-    },
-    "vase": {
-      "name": "Vase",
-      "phrases": [
-        "vase"
-      ],
-      "depts": [
-        "home",
-        "garden"
-      ],
-      "neg": []
-    },
-    "candle": {
-      "name": "Candle",
-      "phrases": [
-        "candle",
-        "candles",
-        "scented candle"
-      ],
-      "depts": [
-        "home",
-        "everyday",
-        "seasonal"
-      ],
-      "neg": [
-        "holder",
-        "warmer",
-        "snuffer",
-        "wick"
-      ]
-    },
-    "storage-bins": {
-      "name": "Storage bins",
-      "phrases": [
-        "storage bin",
-        "storage bins",
-        "storage box",
-        "storage basket",
-        "storage cube"
-      ],
-      "depts": [
-        "home",
-        "everyday",
-        "office-school"
-      ],
-      "neg": []
-    },
-    "hangers": {
-      "name": "Hangers",
-      "phrases": [
-        "hanger",
-        "hangers",
-        "clothes hanger"
-      ],
-      "depts": [
-        "home",
-        "everyday"
-      ],
-      "neg": []
-    },
-    "laundry-hamper": {
-      "name": "Laundry hamper",
-      "phrases": [
-        "laundry hamper",
-        "laundry basket",
-        "laundry bag"
-      ],
-      "depts": [
-        "home",
-        "everyday"
-      ],
-      "neg": []
-    },
-    "vacuum": {
-      "name": "Vacuum",
-      "phrases": [
-        "vacuum",
-        "vacuum cleaner",
-        "stick vacuum",
-        "robot vacuum"
-      ],
-      "depts": [
-        "home",
-        "electronics",
-        "appliances"
-      ],
-      "neg": [
-        "bag",
-        "bags",
-        "filter",
-        "belt",
-        "hose",
-        "sealer",
-        "attachment"
-      ]
-    },
-    "mop": {
-      "name": "Mop",
-      "phrases": [
-        "mop",
-        "steam mop",
-        "spin mop"
-      ],
-      "depts": [
-        "home",
-        "appliances"
-      ],
-      "neg": [
-        "pad",
-        "pads",
-        "refill",
-        "head only"
-      ]
-    },
-    "air-purifier": {
-      "name": "Air purifier",
-      "phrases": [
-        "air purifier"
-      ],
-      "depts": [
-        "home",
-        "electronics",
-        "health",
-        "appliances"
-      ],
-      "neg": [
-        "filter",
-        "filters",
-        "replacement"
-      ]
-    },
-    "humidifier": {
-      "name": "Humidifier",
-      "phrases": [
-        "humidifier",
-        "diffuser humidifier"
-      ],
-      "depts": [
-        "home",
-        "health",
-        "baby",
-        "appliances"
-      ],
-      "neg": [
-        "filter",
-        "wick"
-      ]
-    },
-    "fan": {
-      "name": "Fan",
-      "phrases": [
-        "tower fan",
-        "box fan",
-        "standing fan",
-        "ceiling fan",
-        "desk fan"
-      ],
-      "depts": [
-        "home",
-        "electronics",
-        "appliances"
-      ],
-      "neg": [
-        "belt",
-        "blade only"
-      ]
-    },
-    "space-heater": {
-      "name": "Space heater",
-      "phrases": [
-        "space heater",
-        "electric heater",
-        "patio heater"
-      ],
-      "depts": [
-        "home",
-        "garden",
-        "appliances"
-      ],
-      "neg": []
-    },
-    "dog-food": {
-      "name": "Dog food",
-      "phrases": [
-        "dog food",
-        "puppy food"
-      ],
-      "depts": [
-        "pets"
-      ],
-      "neg": [
-        "bowl",
-        "container",
-        "storage",
-        "mat",
-        "dispenser",
-        "topper"
-      ]
-    },
-    "cat-food": {
-      "name": "Cat food",
-      "phrases": [
-        "cat food",
-        "kitten food"
-      ],
-      "depts": [
-        "pets"
-      ],
-      "neg": [
-        "bowl",
-        "container",
-        "storage",
-        "mat",
-        "dispenser"
-      ]
-    },
-    "pet-treats": {
-      "name": "Pet treats",
-      "phrases": [
-        "dog treat",
-        "dog treats",
-        "cat treat",
-        "cat treats",
-        "dental chew",
-        "training treat",
-        "training treats",
-        "pet treat",
-        "pet treats"
-      ],
-      "depts": [
-        "pets"
-      ],
-      "neg": [
-        "jar",
-        "dispenser",
-        "pouch only"
-      ]
-    },
-    "flea-tick": {
-      "name": "Flea and tick",
-      "phrases": [
-        "flea and tick",
-        "flea & tick",
-        "flea treatment",
-        "tick treatment",
-        "flea collar",
-        "spot on treatment",
-        "flea spot on",
-        "tick spot on",
-        "advantix",
-        "k9 advantix",
-        "frontline",
-        "frontline plus",
-        "bravecto",
-        "nexgard",
-        "effipro",
-        "credelio",
-        "vectra",
-        "vectra 3d",
-        "simparica",
-        "seresto",
-        "advantage multi",
-        "advocate",
-        "comfortis",
-        "capstar",
-        "fiprotec",
-        "selehold",
-        "ecovet",
-        "revolution plus"
-      ],
-      "depts": [
-        "pets"
-      ],
-      "neg": [
-        "comb"
-      ]
-    },
-    "dewormer": {
-      "name": "Dewormer",
-      "phrases": [
-        "dewormer",
-        "deworming",
-        "wormer",
-        "heartworm",
-        "allwormer",
-        "allwormers",
-        "wormers",
-        "worming tablets",
-        "worming paste",
-        "panacur",
-        "milprazon",
-        "drontal",
-        "interceptor",
-        "profender"
-      ],
-      "depts": [
-        "pets"
-      ],
-      "neg": []
-    },
-    "pet-supplement": {
-      "name": "Pet supplement",
-      "phrases": [
-        "dog supplement",
-        "cat supplement",
-        "pet supplement",
-        "joint supplement dog",
-        "hip and joint",
-        "pet vitamin",
-        "pet probiotic",
-        "glucosamine",
-        "joint support",
-        "joint gel",
-        "omega for dogs",
-        "skin and coat",
-        "dorwest"
-      ],
-      "depts": [
-        "pets"
-      ],
-      "neg": []
-    },
-    "dog-bed": {
-      "name": "Dog bed",
-      "phrases": [
-        "dog bed",
-        "puppy bed",
-        "orthopedic dog bed"
-      ],
-      "depts": [
-        "pets"
-      ],
-      "neg": [
-        "cover only",
-        "replacement cover"
-      ]
-    },
-    "cat-bed": {
-      "name": "Cat bed",
-      "phrases": [
-        "cat bed",
-        "kitten bed",
-        "cat cave"
-      ],
-      "depts": [
-        "pets"
-      ],
-      "neg": [
-        "cover only"
-      ]
-    },
-    "dog-crate": {
-      "name": "Dog crate",
-      "phrases": [
-        "dog crate",
-        "dog kennel",
-        "pet crate"
-      ],
-      "depts": [
-        "pets"
-      ],
-      "neg": [
-        "pad",
-        "mat",
-        "cover",
-        "tray",
-        "bumper"
-      ]
-    },
-    "pet-carrier": {
-      "name": "Pet carrier",
-      "phrases": [
-        "pet carrier",
-        "cat carrier",
-        "dog carrier",
-        "carrier backpack pet"
-      ],
-      "depts": [
-        "pets"
-      ],
-      "neg": []
-    },
-    "cat-tree": {
-      "name": "Cat tree",
-      "phrases": [
-        "cat tree",
-        "cat tower",
-        "cat condo",
-        "cat climbing tower"
-      ],
-      "depts": [
-        "pets"
-      ],
-      "neg": [
-        "replacement post"
-      ]
-    },
-    "scratching-post": {
-      "name": "Scratching post",
-      "phrases": [
-        "scratching post",
-        "cat scratcher",
-        "scratch pad cat"
-      ],
-      "depts": [
-        "pets"
-      ],
-      "neg": []
-    },
-    "litter-box": {
-      "name": "Litter box",
-      "phrases": [
-        "litter box",
-        "litter tray",
-        "litter pan"
-      ],
-      "depts": [
-        "pets"
-      ],
-      "neg": [
-        "liner",
-        "liners",
-        "mat",
-        "scoop",
-        "deodorizer"
-      ]
-    },
-    "cat-litter": {
-      "name": "Cat litter",
-      "phrases": [
-        "cat litter",
-        "clumping litter"
-      ],
-      "depts": [
-        "pets"
-      ],
-      "neg": [
-        "box",
-        "tray",
-        "pan",
-        "mat",
-        "scoop",
-        "liner"
-      ]
-    },
-    "dog-toy": {
-      "name": "Dog toy",
-      "phrases": [
-        "dog toy",
-        "dog toys",
-        "chew toy",
-        "puppy toy",
-        "fetch toy"
-      ],
-      "depts": [
-        "pets"
-      ],
-      "neg": []
-    },
-    "cat-toy": {
-      "name": "Cat toy",
-      "phrases": [
-        "cat toy",
-        "cat toys",
-        "wand toy",
-        "catnip toy"
-      ],
-      "depts": [
-        "pets"
-      ],
-      "neg": []
-    },
-    "pet-shampoo": {
-      "name": "Pet shampoo",
-      "phrases": [
-        "dog shampoo",
-        "cat shampoo",
-        "pet shampoo"
-      ],
-      "depts": [
-        "pets"
-      ],
-      "neg": []
-    },
-    "pet-grooming-brush": {
-      "name": "Pet grooming brush",
-      "phrases": [
-        "dog brush",
-        "cat brush",
-        "pet brush",
-        "deshedding brush",
-        "slicker brush",
-        "grooming brush pet",
-        "dog grooming brush",
-        "cat grooming brush"
-      ],
-      "depts": [
-        "pets"
-      ],
-      "neg": [
-        "makeup",
-        "hair dryer",
-        "paint"
-      ]
-    },
-    "pet-clippers": {
-      "name": "Pet clippers",
-      "phrases": [
-        "dog clipper",
-        "dog clippers",
-        "pet clipper",
-        "pet clippers",
-        "pet trimmer"
-      ],
-      "depts": [
-        "pets"
-      ],
-      "neg": []
-    },
-    "pet-nail-clippers": {
-      "name": "Pet nail clippers",
-      "phrases": [
-        "dog nail clipper",
-        "pet nail clipper",
-        "dog nail grinder",
-        "pet nail trimmer"
-      ],
-      "depts": [
-        "pets"
-      ],
-      "neg": []
-    },
-    "dog-leash": {
-      "name": "Dog leash",
-      "phrases": [
-        "dog leash",
-        "leash",
-        "retractable leash",
-        "training leash"
-      ],
-      "depts": [
-        "pets"
-      ],
-      "neg": [
-        "collar only"
-      ]
-    },
-    "dog-collar": {
-      "name": "Dog collar",
-      "phrases": [
-        "dog collar",
-        "cat collar",
-        "pet collar"
-      ],
-      "depts": [
-        "pets"
-      ],
-      "neg": [
-        "flea",
-        "tick",
-        "cone",
-        "e-collar"
-      ]
-    },
-    "dog-harness": {
-      "name": "Dog harness",
-      "phrases": [
-        "dog harness",
-        "pet harness",
-        "no pull harness"
-      ],
-      "depts": [
-        "pets"
-      ],
-      "neg": []
-    },
-    "pet-bowl": {
-      "name": "Pet bowl",
-      "phrases": [
-        "dog bowl",
-        "cat bowl",
-        "pet bowl",
-        "slow feeder bowl",
-        "water fountain pet",
-        "pet fountain"
-      ],
-      "depts": [
-        "pets"
-      ],
-      "neg": []
-    },
-    "poop-bags": {
-      "name": "Poop bags",
-      "phrases": [
-        "poop bag",
-        "poop bags",
-        "waste bag",
-        "waste bags"
-      ],
-      "depts": [
-        "pets"
-      ],
-      "neg": [
-        "holder only"
-      ]
-    },
-    "puppy-pads": {
-      "name": "Puppy pads",
-      "phrases": [
-        "puppy pad",
-        "puppy pads",
-        "training pad",
-        "training pads",
-        "pee pad"
-      ],
-      "depts": [
-        "pets"
-      ],
-      "neg": []
-    },
-    "pet-gate": {
-      "name": "Pet gate or playpen",
-      "phrases": [
-        "pet gate",
-        "dog gate",
-        "baby gate",
-        "pet playpen",
-        "dog playpen"
-      ],
-      "depts": [
-        "pets",
-        "baby"
-      ],
-      "neg": []
-    },
-    "perfume": {
-      "name": "Perfume or cologne",
-      "phrases": [
-        "eau de parfum",
-        "eau de toilette",
-        "perfume",
-        "cologne",
-        "parfum",
-        "body mist",
-        "fragrance mist",
-        "fragrance",
-        "body spray",
-        "edp",
-        "edt",
-        "unisex fragrance"
-      ],
-      "depts": [
-        "beauty"
-      ],
-      "neg": [
-        "candle",
-        "diffuser",
-        "oil burner",
-        "room spray",
-        "car"
-      ]
-    },
-    "moisturizer": {
-      "name": "Moisturizer",
-      "phrases": [
-        "moisturizer",
-        "face cream",
-        "day cream",
-        "night cream",
-        "face lotion"
-      ],
-      "depts": [
-        "beauty",
-        "health"
-      ],
-      "neg": []
-    },
-    "serum": {
-      "name": "Face serum",
-      "phrases": [
-        "serum",
-        "face serum",
-        "vitamin c serum",
-        "retinol serum"
-      ],
-      "depts": [
-        "beauty",
-        "health"
-      ],
-      "neg": [
-        "hair"
-      ]
-    },
-    "cleanser": {
-      "name": "Face cleanser",
-      "phrases": [
-        "cleanser",
-        "face wash",
-        "facial cleanser",
-        "micellar water"
-      ],
-      "depts": [
-        "beauty",
-        "health"
-      ],
-      "neg": [
-        "brush",
-        "device"
-      ]
-    },
-    "sunscreen": {
-      "name": "Sunscreen",
-      "phrases": [
-        "sunscreen",
-        "spf lotion",
-        "sunblock"
-      ],
-      "depts": [
-        "beauty",
-        "health"
-      ],
-      "neg": []
-    },
-    "body-lotion": {
-      "name": "Body lotion",
-      "phrases": [
-        "body lotion",
-        "body butter",
-        "body cream"
-      ],
-      "depts": [
-        "beauty",
-        "health"
-      ],
-      "neg": []
-    },
-    "body-wash": {
-      "name": "Body wash",
-      "phrases": [
-        "body wash",
-        "shower gel",
-        "bath gel"
-      ],
-      "depts": [
-        "beauty",
-        "health"
-      ],
-      "neg": [
-        "dog",
-        "pet"
-      ]
-    },
-    "shampoo": {
-      "name": "Shampoo",
-      "phrases": [
-        "shampoo"
-      ],
-      "depts": [
-        "beauty",
-        "health"
-      ],
-      "neg": [
-        "dog",
-        "cat",
-        "pet",
-        "carpet",
-        "car"
-      ]
-    },
-    "conditioner": {
-      "name": "Conditioner",
-      "phrases": [
-        "conditioner",
-        "hair mask",
-        "leave in conditioner"
-      ],
-      "depts": [
-        "beauty",
-        "health"
-      ],
-      "neg": [
-        "air",
-        "pet",
-        "leather",
-        "fabric"
-      ]
-    },
-    "makeup-brush": {
-      "name": "Makeup brush",
-      "phrases": [
-        "makeup brush",
-        "makeup brushes",
-        "makeup brush set",
-        "foundation brush",
-        "blush brush"
-      ],
-      "depts": [
-        "beauty"
-      ],
-      "neg": [
-        "pet",
-        "dog",
-        "cat"
-      ]
-    },
-    "lipstick": {
-      "name": "Lipstick or lip gloss",
-      "phrases": [
-        "lipstick",
-        "lip gloss",
-        "lip balm",
-        "lip tint"
-      ],
-      "depts": [
-        "beauty"
-      ],
-      "neg": []
-    },
-    "foundation-makeup": {
-      "name": "Foundation",
-      "phrases": [
-        "foundation makeup",
-        "liquid foundation",
-        "bb cream",
-        "cc cream",
-        "concealer"
-      ],
-      "depts": [
-        "beauty"
-      ],
-      "neg": [
-        "brush",
-        "sponge"
-      ]
-    },
-    "mascara": {
-      "name": "Mascara",
-      "phrases": [
-        "mascara",
-        "eyeliner",
-        "eyebrow pencil"
-      ],
-      "depts": [
-        "beauty"
-      ],
-      "neg": []
-    },
-    "hair-dryer": {
-      "name": "Hair dryer",
-      "phrases": [
-        "hair dryer",
-        "blow dryer",
-        "hairdryer"
-      ],
-      "depts": [
-        "beauty",
-        "electronics"
-      ],
-      "neg": [
-        "diffuser attachment",
-        "pet"
-      ]
-    },
-    "hair-straightener": {
-      "name": "Straightener or curler",
-      "phrases": [
-        "hair straightener",
-        "flat iron",
-        "curling iron",
-        "curling wand",
-        "hot air brush"
-      ],
-      "depts": [
-        "beauty",
-        "electronics"
-      ],
-      "neg": []
-    },
-    "electric-razor": {
-      "name": "Electric razor",
-      "phrases": [
-        "electric razor",
-        "electric shaver",
-        "beard trimmer"
-      ],
-      "depts": [
-        "beauty",
-        "electronics"
-      ],
-      "neg": [
-        "pet",
-        "dog"
-      ]
-    },
-    "electric-toothbrush": {
-      "name": "Electric toothbrush",
-      "phrases": [
-        "electric toothbrush",
-        "sonic toothbrush"
-      ],
-      "depts": [
-        "beauty",
-        "health",
-        "electronics"
-      ],
-      "neg": [
-        "head",
-        "heads",
-        "replacement",
-        "pet",
-        "dog"
-      ]
-    },
-    "vitamins": {
-      "name": "Vitamins or supplements",
-      "phrases": [
-        "vitamin",
-        "vitamins",
-        "multivitamin",
-        "supplement",
-        "capsules",
-        "softgels",
-        "probiotic",
-        "collagen powder",
-        "omega 3",
-        "fish oil"
-      ],
-      "depts": [
-        "health",
-        "food"
-      ],
-      "neg": [
-        "dog",
-        "cat",
-        "pet",
-        "horse"
-      ]
-    },
-    "thermometer": {
-      "name": "Thermometer",
-      "phrases": [
-        "thermometer"
-      ],
-      "depts": [
-        "health",
-        "baby",
-        "home"
-      ],
-      "neg": [
-        "meat",
-        "grill",
-        "oven",
-        "candy",
-        "pool",
-        "fridge",
-        "air fryer"
-      ]
-    },
-    "first-aid-kit": {
-      "name": "First aid kit",
-      "phrases": [
-        "first aid kit",
-        "first-aid kit"
-      ],
-      "depts": [
-        "health",
-        "auto",
-        "sports",
-        "everyday",
-        "travel"
-      ],
-      "neg": []
-    },
-    "knee-brace": {
-      "name": "Knee brace",
-      "phrases": [
-        "knee brace",
-        "knee support",
-        "knee sleeve"
-      ],
-      "depts": [
-        "health",
-        "sports"
-      ],
-      "neg": []
-    },
-    "back-brace": {
-      "name": "Back brace",
-      "phrases": [
-        "back brace",
-        "back support belt",
-        "lumbar brace"
-      ],
-      "depts": [
-        "health",
-        "sports"
-      ],
-      "neg": []
-    },
-    "wrist-brace": {
-      "name": "Wrist brace",
-      "phrases": [
-        "wrist brace",
-        "wrist support",
-        "carpal tunnel brace"
-      ],
-      "depts": [
-        "health",
-        "sports"
-      ],
-      "neg": []
-    },
-    "ankle-brace": {
-      "name": "Ankle brace",
-      "phrases": [
-        "ankle brace",
-        "ankle support",
-        "ankle sleeve"
-      ],
-      "depts": [
-        "health",
-        "sports"
-      ],
-      "neg": []
-    },
-    "heating-pad": {
-      "name": "Heating pad",
-      "phrases": [
-        "heating pad",
-        "heat pad",
-        "heat wrap"
-      ],
-      "depts": [
-        "health"
-      ],
-      "neg": [
-        "pet",
-        "dog",
-        "reptile",
-        "seed"
-      ]
-    },
-    "blood-pressure-monitor": {
-      "name": "Blood pressure monitor",
-      "phrases": [
-        "blood pressure monitor",
-        "blood pressure cuff"
-      ],
-      "depts": [
-        "health",
-        "electronics"
-      ],
-      "neg": []
-    },
-    "headphones": {
-      "name": "Headphones",
-      "phrases": [
-        "headphone",
-        "headphones",
-        "over ear headphones"
-      ],
-      "depts": [
-        "electronics",
-        "computers"
-      ],
-      "neg": [
-        "case",
-        "pad",
-        "pads",
-        "cushion",
-        "stand",
-        "cable",
-        "amp"
-      ]
-    },
-    "earbuds": {
-      "name": "Earbuds",
-      "phrases": [
-        "earbud",
-        "earbuds",
-        "earphones",
-        "in ear monitors"
-      ],
-      "depts": [
-        "electronics",
-        "computers"
-      ],
-      "neg": [
-        "case",
-        "tips",
-        "cover"
-      ]
-    },
-    "bluetooth-speaker": {
-      "name": "Bluetooth speaker",
-      "phrases": [
-        "bluetooth speaker",
-        "portable speaker",
-        "smart speaker"
-      ],
-      "depts": [
-        "electronics"
-      ],
-      "neg": [
-        "stand",
-        "mount",
-        "case"
-      ]
-    },
-    "soundbar": {
-      "name": "Soundbar",
-      "phrases": [
-        "soundbar",
-        "sound bar"
-      ],
-      "depts": [
-        "electronics"
-      ],
-      "neg": [
-        "mount",
-        "bracket"
-      ]
-    },
-    "television": {
-      "name": "Television",
-      "phrases": [
-        "television",
-        "smart tv",
-        "led tv",
-        "oled tv",
-        "qled"
-      ],
-      "depts": [
-        "electronics"
-      ],
-      "neg": [
-        "mount",
-        "stand",
-        "bracket",
-        "antenna",
-        "remote",
-        "box"
-      ]
-    },
-    "tv-mount": {
-      "name": "TV mount",
-      "phrases": [
-        "tv mount",
-        "wall mount tv",
-        "tv bracket",
-        "monitor arm",
-        "wall mount for"
-      ],
-      "depts": [
-        "electronics",
-        "computers",
-        "home"
-      ],
-      "neg": []
-    },
-    "tablet": {
-      "name": "Tablet",
-      "phrases": [
-        "tablet",
-        "ipad"
-      ],
-      "depts": [
-        "electronics",
-        "computers"
-      ],
-      "neg": [
-        "case",
-        "cover",
-        "stand",
-        "screen protector",
-        "stylus",
-        "keyboard",
-        "holder",
-        "mount",
-        "dishwasher",
-        "detergent"
-      ]
-    },
-    "laptop": {
-      "name": "Laptop",
-      "phrases": [
-        "laptop",
-        "notebook computer",
-        "chromebook",
-        "macbook",
-        "notebook"
-      ],
-      "depts": [
-        "computers",
-        "electronics"
-      ],
-      "neg": [
-        "bag",
-        "case",
-        "sleeve",
-        "stand",
-        "desk",
-        "cooler",
-        "charger",
-        "lock",
-        "backpack",
-        "skin"
-      ]
-    },
-    "desktop-computer": {
-      "name": "Desktop computer",
-      "phrases": [
-        "desktop computer",
-        "desktop pc",
-        "all in one pc",
-        "mini pc",
-        "tower pc"
-      ],
-      "depts": [
-        "computers"
-      ],
-      "neg": [
-        "case only",
-        "stand"
-      ]
-    },
-    "monitor": {
-      "name": "Monitor",
-      "phrases": [
-        "monitor",
-        "computer monitor",
-        "gaming monitor",
-        "display monitor"
-      ],
-      "depts": [
-        "computers",
-        "electronics",
-        "office-school"
-      ],
-      "neg": [
-        "baby",
-        "arm",
-        "stand",
-        "mount",
-        "blood pressure",
-        "heart rate",
-        "pdu",
-        "signage",
-        "cable"
-      ]
-    },
-    "keyboard": {
-      "name": "Keyboard",
-      "phrases": [
-        "keyboard",
-        "mechanical keyboard"
-      ],
-      "depts": [
-        "computers",
-        "electronics",
-        "music",
-        "office-school"
-      ],
-      "neg": [
-        "cover",
-        "case",
-        "keycap",
-        "keycaps",
-        "piano",
-        "midi",
-        "stand",
-        "tray"
-      ]
-    },
-    "mouse": {
-      "name": "Mouse",
-      "phrases": [
-        "mouse",
-        "gaming mouse",
-        "wireless mouse"
-      ],
-      "depts": [
-        "computers",
-        "electronics",
-        "office-school"
-      ],
-      "neg": [
-        "pad",
-        "trap",
-        "mickey"
-      ]
-    },
-    "webcam": {
-      "name": "Webcam",
-      "phrases": [
-        "webcam",
-        "web camera"
-      ],
-      "depts": [
-        "computers",
-        "electronics",
-        "office-school"
-      ],
-      "neg": [
-        "cover",
-        "mount"
-      ]
-    },
-    "printer": {
-      "name": "Printer",
-      "phrases": [
-        "printer",
-        "laser printer",
-        "inkjet printer",
-        "label printer"
-      ],
-      "depts": [
-        "computers",
-        "electronics",
-        "office-school"
-      ],
-      "neg": [
-        "ink",
-        "toner",
-        "cartridge",
-        "paper",
-        "cable",
-        "stand",
-        "3d filament"
-      ]
-    },
-    "router": {
-      "name": "Router or mesh wifi",
-      "phrases": [
-        "router",
-        "mesh wifi",
-        "wifi router",
-        "access point"
-      ],
-      "depts": [
-        "computers",
-        "electronics"
-      ],
-      "neg": [
-        "wood",
-        "cnc",
-        "table",
-        "bit",
-        "bits",
-        "plane"
-      ]
-    },
-    "external-drive": {
-      "name": "External drive",
-      "phrases": [
-        "external hard drive",
-        "external ssd",
-        "portable ssd",
-        "nas enclosure"
-      ],
-      "depts": [
-        "computers",
-        "electronics",
-        "office-school"
-      ],
-      "neg": [
-        "cable",
-        "enclosure only"
-      ]
-    },
-    "usb-drive": {
-      "name": "USB drive or memory card",
-      "phrases": [
-        "usb drive",
-        "flash drive",
-        "thumb drive",
-        "sd card",
-        "microsd"
-      ],
-      "depts": [
-        "computers",
-        "electronics",
-        "office-school"
-      ],
-      "neg": [
-        "reader",
-        "case"
-      ]
-    },
-    "power-bank": {
-      "name": "Power bank",
-      "phrases": [
-        "power bank",
-        "portable charger",
-        "battery pack charger"
-      ],
-      "depts": [
-        "electronics",
-        "computers",
-        "power",
-        "travel"
-      ],
-      "neg": []
-    },
-    "charger": {
-      "name": "Charger or cable",
-      "phrases": [
-        "wall charger",
-        "usb charger",
-        "charging cable",
-        "usb c cable",
-        "lightning cable",
-        "charging station",
-        "charging dock"
-      ],
-      "depts": [
-        "electronics",
-        "computers",
-        "auto",
-        "power",
-        "travel"
-      ],
-      "neg": []
-    },
-    "surge-protector": {
-      "name": "Surge protector",
-      "phrases": [
-        "surge protector",
-        "power strip",
-        "extension cord",
-        "pdu",
-        "rpdu",
-        "power distribution unit"
-      ],
-      "depts": [
-        "electronics",
-        "computers",
-        "home",
-        "office-school",
-        "power"
-      ],
-      "neg": []
-    },
-    "security-camera": {
-      "name": "Security camera",
-      "phrases": [
-        "security camera",
-        "surveillance camera",
-        "video doorbell",
-        "doorbell camera"
-      ],
-      "depts": [
-        "electronics",
-        "home"
-      ],
-      "neg": [
-        "baby",
-        "dash",
-        "trail",
-        "mount"
-      ]
-    },
-    "dash-cam": {
-      "name": "Dash cam",
-      "phrases": [
-        "dash cam",
-        "dashcam",
-        "dash camera"
-      ],
-      "depts": [
-        "auto",
-        "electronics"
-      ],
-      "neg": [
-        "mount",
-        "card"
-      ]
-    },
-    "trail-camera": {
-      "name": "Trail camera",
-      "phrases": [
-        "trail camera",
-        "trail cam",
-        "game camera"
-      ],
-      "depts": [
-        "electronics",
-        "sports"
-      ],
-      "neg": [
-        "mount",
-        "strap"
-      ]
-    },
-    "camera": {
-      "name": "Camera",
-      "phrases": [
-        "dslr",
-        "mirrorless camera",
-        "digital camera",
-        "camcorder",
-        "action camera"
-      ],
-      "depts": [
-        "electronics"
-      ],
-      "neg": [
-        "bag",
-        "case",
-        "strap",
-        "lens only",
-        "tripod",
-        "mount",
-        "battery"
-      ]
-    },
-    "camera-lens": {
-      "name": "Camera lens",
-      "phrases": [
-        "camera lens",
-        "zoom lens",
-        "prime lens"
-      ],
-      "depts": [
-        "electronics"
-      ],
-      "neg": [
-        "cap",
-        "filter",
-        "hood",
-        "pouch"
-      ]
-    },
-    "tripod": {
-      "name": "Tripod",
-      "phrases": [
-        "tripod",
-        "camera tripod",
-        "phone tripod"
-      ],
-      "depts": [
-        "electronics"
-      ],
-      "neg": [
-        "head only",
-        "plate"
-      ]
-    },
-    "smartwatch": {
-      "name": "Smartwatch",
-      "phrases": [
-        "smartwatch",
-        "smart watch",
-        "fitness tracker",
-        "fitness band"
-      ],
-      "depts": [
-        "electronics",
-        "jewelry-watches",
-        "sports"
-      ],
-      "neg": [
-        "band",
-        "strap",
-        "case",
-        "charger",
-        "screen protector"
-      ]
-    },
-    "game-console": {
-      "name": "Game console",
-      "phrases": [
-        "game console",
-        "playstation 5",
-        "xbox series",
-        "nintendo switch console"
-      ],
-      "depts": [
-        "videogames",
-        "electronics"
-      ],
-      "neg": [
-        "game",
-        "controller",
-        "case",
-        "stand",
-        "dock",
-        "skin"
-      ]
-    },
-    "video-game": {
-      "name": "Video game",
-      "phrases": [
-        "video game",
-        "ps5 game",
-        "xbox game",
-        "switch game",
-        "pc game"
-      ],
-      "depts": [
-        "videogames"
-      ],
-      "neg": [
-        "console",
-        "controller",
-        "chair",
-        "headset",
-        "mouse"
-      ]
-    },
-    "game-controller": {
-      "name": "Game controller",
-      "phrases": [
-        "controller",
-        "gamepad",
-        "joystick",
-        "racing wheel"
-      ],
-      "depts": [
-        "videogames",
-        "electronics"
-      ],
-      "neg": [
-        "charger",
-        "case",
-        "grip",
-        "skin",
-        "pdu",
-        "remote",
-        "thermostat",
-        "irrigation"
-      ]
-    },
-    "power-drill": {
-      "name": "Power drill",
-      "phrases": [
-        "power drill",
-        "cordless drill",
-        "impact driver",
-        "hammer drill"
-      ],
-      "depts": [
-        "tools"
-      ],
-      "neg": [
-        "bit",
-        "bits",
-        "set bits",
-        "battery",
-        "charger"
-      ]
-    },
-    "tool-set": {
-      "name": "Tool set",
-      "phrases": [
-        "tool set",
-        "tool kit",
-        "socket set",
-        "mechanics tool set"
-      ],
-      "depts": [
-        "tools",
-        "auto"
-      ],
-      "neg": []
-    },
-    "wrench": {
-      "name": "Wrench",
-      "phrases": [
-        "wrench",
-        "torque wrench",
-        "ratchet wrench"
-      ],
-      "depts": [
-        "tools",
-        "auto"
-      ],
-      "neg": [
-        "set"
-      ]
-    },
-    "screwdriver": {
-      "name": "Screwdriver",
-      "phrases": [
-        "screwdriver",
-        "screwdriver set",
-        "precision screwdriver"
-      ],
-      "depts": [
-        "tools"
-      ],
-      "neg": []
-    },
-    "saw": {
-      "name": "Saw",
-      "phrases": [
-        "circular saw",
-        "miter saw",
-        "jigsaw",
-        "reciprocating saw",
-        "table saw",
-        "hand saw",
-        "chainsaw"
-      ],
-      "depts": [
-        "tools",
-        "garden"
-      ],
-      "neg": [
-        "blade",
-        "blades"
-      ]
-    },
-    "ladder": {
-      "name": "Ladder",
-      "phrases": [
-        "ladder",
-        "step ladder",
-        "extension ladder"
-      ],
-      "depts": [
-        "tools",
-        "home"
-      ],
-      "neg": [
-        "rack",
-        "stand"
-      ]
-    },
-    "tool-box": {
-      "name": "Tool box",
-      "phrases": [
-        "tool box",
-        "toolbox",
-        "tool chest",
-        "tool bag"
-      ],
-      "depts": [
-        "tools"
-      ],
-      "neg": []
-    },
-    "work-light": {
-      "name": "Work light",
-      "phrases": [
-        "work light",
-        "led work light",
-        "shop light"
-      ],
-      "depts": [
-        "tools",
-        "auto",
-        "power"
-      ],
-      "neg": []
-    },
-    "planter": {
-      "name": "Planter",
-      "phrases": [
-        "planter",
-        "plant pot",
-        "flower pot",
-        "raised bed",
-        "grow bag"
-      ],
-      "depts": [
-        "garden",
-        "home"
-      ],
-      "neg": []
-    },
-    "garden-hose": {
-      "name": "Garden hose",
-      "phrases": [
-        "garden hose",
-        "hose reel",
-        "expandable hose"
-      ],
-      "depts": [
-        "garden"
-      ],
-      "neg": [
-        "nozzle only",
-        "connector"
-      ]
-    },
-    "pruning-shears": {
-      "name": "Pruning shears",
-      "phrases": [
-        "pruning shears",
-        "pruner",
-        "pruners",
-        "loppers",
-        "hedge trimmer",
-        "garden shears"
-      ],
-      "depts": [
-        "garden",
-        "tools"
-      ],
-      "neg": []
-    },
-    "lawn-mower": {
-      "name": "Lawn mower",
-      "phrases": [
-        "lawn mower",
-        "lawnmower",
-        "robotic mower"
-      ],
-      "depts": [
-        "garden",
-        "tools"
-      ],
-      "neg": [
-        "blade",
-        "bag",
-        "cover"
-      ]
-    },
-    "leaf-blower": {
-      "name": "Leaf blower",
-      "phrases": [
-        "leaf blower",
-        "blower vacuum"
-      ],
-      "depts": [
-        "garden",
-        "tools"
-      ],
-      "neg": []
-    },
-    "grill": {
-      "name": "Grill",
-      "phrases": [
-        "grill",
-        "bbq grill",
-        "gas grill",
-        "charcoal grill",
-        "pellet grill",
-        "smoker grill"
-      ],
-      "depts": [
-        "garden",
-        "home",
-        "food"
-      ],
-      "neg": [
-        "cover",
-        "brush",
-        "mat",
-        "pan",
-        "grate",
-        "tool",
-        "tools",
-        "basket",
-        "thermometer",
-        "cheese",
-        "sandwich"
-      ]
-    },
-    "patio-furniture": {
-      "name": "Patio furniture",
-      "phrases": [
-        "patio furniture",
-        "patio set",
-        "outdoor dining set",
-        "adirondack chair",
-        "outdoor sofa"
-      ],
-      "depts": [
-        "garden",
-        "home"
-      ],
-      "neg": [
-        "cover",
-        "cushion"
-      ]
-    },
-    "seeds": {
-      "name": "Seeds",
-      "phrases": [
-        "seeds",
-        "seed kit",
-        "seed packet",
-        "grow kit"
-      ],
-      "depts": [
-        "garden",
-        "food"
-      ],
-      "neg": [
-        "bird",
-        "chia",
-        "flax",
-        "hemp",
-        "sunflower snack"
-      ]
-    },
-    "live-plant": {
-      "name": "Live plant",
-      "phrases": [
-        "live plant",
-        "potted plant",
-        "houseplant",
-        "bonsai",
-        "succulent",
-        "plant",
-        "orchid",
-        "succulent plant",
-        "herb bundle"
-      ],
-      "depts": [
-        "garden",
-        "home"
-      ],
-      "neg": [
-        "artificial",
-        "faux",
-        "fake",
-        "food",
-        "fertilizer",
-        "stand",
-        "hanger",
-        "based",
-        "protein",
-        "powder",
-        "extract",
-        "capsule",
-        "capsules",
-        "oil"
-      ]
-    },
-    "fresh-flowers": {
-      "name": "Fresh flowers",
-      "phrases": [
-        "bouquet",
-        "fresh flowers",
-        "roses delivered",
-        "flower arrangement",
-        "centerpiece",
-        "floor basket",
-        "flower basket",
-        "orchid with pick"
-      ],
-      "depts": [
-        "garden",
-        "food",
-        "home"
-      ],
-      "neg": [
-        "artificial",
-        "faux",
-        "silk",
-        "dried"
-      ]
-    },
-    "solar-generator": {
-      "name": "Solar generator or power station",
-      "phrases": [
-        "solar generator",
-        "power station",
-        "portable power station",
-        "solar panel"
-      ],
-      "depts": [
-        "garden",
-        "electronics",
-        "auto",
-        "power"
-      ],
-      "neg": [
-        "cable",
-        "bracket",
-        "mount"
-      ]
-    },
-    "lego-set": {
-      "name": "Building set",
-      "phrases": [
-        "lego",
-        "building set",
-        "building blocks",
-        "brick set"
-      ],
-      "depts": [
-        "toys",
-        "collectibles-art"
-      ],
-      "neg": []
-    },
-    "puzzle": {
-      "name": "Puzzle",
-      "phrases": [
-        "puzzle",
-        "jigsaw puzzle"
-      ],
-      "depts": [
-        "toys",
-        "collectibles-art"
-      ],
-      "neg": [
-        "cube organizer"
-      ]
-    },
-    "board-game": {
-      "name": "Board game",
-      "phrases": [
-        "board game",
-        "card game",
-        "party game",
-        "family game"
-      ],
-      "depts": [
-        "toys",
-        "videogames"
-      ],
-      "neg": [
-        "video",
-        "console",
-        "table"
-      ]
-    },
-    "action-figure": {
-      "name": "Action figure",
-      "phrases": [
-        "action figure",
-        "figure",
-        "figurine",
-        "funko pop",
-        "statue collectible",
-        "vinyl figure",
-        "statue"
-      ],
-      "depts": [
-        "toys",
-        "collectibles-art"
-      ],
-      "neg": [
-        "skate",
-        "ice"
-      ]
-    },
-    "plush-toy": {
-      "name": "Plush toy",
-      "phrases": [
-        "plush",
-        "stuffed animal",
-        "plushie",
-        "teddy bear"
-      ],
-      "depts": [
-        "toys",
-        "baby"
-      ],
-      "neg": [
-        "dog",
-        "cat",
-        "pet"
-      ]
-    },
-    "doll": {
-      "name": "Doll",
-      "phrases": [
-        "doll",
-        "baby doll",
-        "fashion doll"
-      ],
-      "depts": [
-        "toys"
-      ],
-      "neg": [
-        "house only"
-      ]
-    },
-    "ride-on-toy": {
-      "name": "Ride-on toy",
-      "phrases": [
-        "ride on toy",
-        "ride-on",
-        "balance bike",
-        "tricycle",
-        "scooter kids"
-      ],
-      "depts": [
-        "toys",
-        "sports"
-      ],
-      "neg": []
-    },
-    "diecast-model": {
-      "name": "Die-cast model",
-      "phrases": [
-        "diecast",
-        "die-cast",
-        "scale model",
-        "model car",
-        "model kit"
-      ],
-      "depts": [
-        "collectibles-art",
-        "toys"
-      ],
-      "neg": []
-    },
-    "trading-cards": {
-      "name": "Trading cards",
-      "phrases": [
-        "trading card",
-        "trading cards",
-        "booster box",
-        "booster pack",
-        "card pack"
-      ],
-      "depts": [
-        "collectibles-art",
-        "toys"
-      ],
-      "neg": []
-    },
-    "book": {
-      "name": "Book",
-      "phrases": [
-        "paperback",
-        "hardcover",
-        "novel",
-        "book"
-      ],
-      "depts": [
-        "books"
-      ],
-      "neg": [
-        "shelf",
-        "case",
-        "end",
-        "light",
-        "mark",
-        "bag",
-        "cook set"
-      ]
-    },
-    "cookbook": {
-      "name": "Cookbook",
-      "phrases": [
-        "cookbook",
-        "recipe book"
-      ],
-      "depts": [
-        "books",
-        "food"
-      ],
-      "neg": []
-    },
-    "vinyl-record": {
-      "name": "Vinyl record",
-      "phrases": [
-        "vinyl",
-        "vinyl record",
-        "lp record"
-      ],
-      "depts": [
-        "music",
-        "collectibles-art"
-      ],
-      "neg": [
-        "sticker",
-        "wrap",
-        "flooring",
-        "siding",
-        "fence",
-        "banner",
-        "decal"
-      ]
-    },
-    "guitar": {
-      "name": "Guitar",
-      "phrases": [
-        "guitar",
-        "acoustic guitar",
-        "electric guitar",
-        "bass guitar"
-      ],
-      "depts": [
-        "music"
-      ],
-      "neg": [
-        "strap",
-        "strings",
-        "pick",
-        "stand",
-        "case",
-        "tuner",
-        "capo",
-        "cable",
-        "amp"
-      ]
-    },
-    "piano-keyboard": {
-      "name": "Digital piano",
-      "phrases": [
-        "digital piano",
-        "keyboard piano",
-        "midi keyboard",
-        "synthesizer"
-      ],
-      "depts": [
-        "music"
-      ],
-      "neg": [
-        "bench",
-        "stand",
-        "cover",
-        "pedal"
-      ]
-    },
-    "microphone": {
-      "name": "Microphone",
-      "phrases": [
-        "microphone",
-        "usb mic",
-        "condenser mic",
-        "lavalier"
-      ],
-      "depts": [
-        "music",
-        "electronics",
-        "computers"
-      ],
-      "neg": [
-        "stand",
-        "arm",
-        "windscreen",
-        "cable",
-        "clip"
-      ]
-    },
-    "necklace": {
-      "name": "Necklace",
-      "phrases": [
-        "necklace",
-        "pendant necklace",
-        "chain necklace"
-      ],
-      "depts": [
-        "jewelry-watches"
-      ],
-      "neg": [
-        "holder",
-        "stand",
-        "box"
-      ]
-    },
-    "bracelet": {
-      "name": "Bracelet",
-      "phrases": [
-        "bracelet",
-        "bangle"
-      ],
-      "depts": [
-        "jewelry-watches"
-      ],
-      "neg": [
-        "watch band",
-        "holder"
-      ]
-    },
-    "earrings": {
-      "name": "Earrings",
-      "phrases": [
-        "earring",
-        "earrings",
-        "studs earrings",
-        "hoop earrings"
-      ],
-      "depts": [
-        "jewelry-watches"
-      ],
-      "neg": [
-        "holder",
-        "stand",
-        "backs"
-      ]
-    },
-    "ring-jewelry": {
-      "name": "Ring",
-      "phrases": [
-        "engagement ring",
-        "wedding band ring",
-        "gemstone ring",
-        "diamond ring"
-      ],
-      "depts": [
-        "jewelry-watches"
-      ],
-      "neg": [
-        "holder",
-        "sizer",
-        "light",
-        "o-ring",
-        "piston"
-      ]
-    },
-    "wristwatch": {
-      "name": "Watch",
-      "phrases": [
-        "wristwatch",
-        "wrist watch",
-        "analog watch",
-        "automatic watch",
-        "quartz watch"
-      ],
-      "depts": [
-        "jewelry-watches",
-        "electronics"
-      ],
-      "neg": [
-        "band",
-        "strap",
-        "box",
-        "winder",
-        "battery",
-        "smart"
-      ]
-    },
-    "dumbbells": {
-      "name": "Dumbbells",
-      "phrases": [
-        "dumbbell",
-        "dumbbells",
-        "kettlebell",
-        "weight plates",
-        "barbell"
-      ],
-      "depts": [
-        "sports"
-      ],
-      "neg": [
-        "rack",
-        "stand",
-        "clip"
-      ]
-    },
-    "yoga-mat": {
-      "name": "Yoga mat",
-      "phrases": [
-        "yoga mat",
-        "exercise mat",
-        "pilates mat"
-      ],
-      "depts": [
-        "sports"
-      ],
-      "neg": [
-        "bag",
-        "strap"
-      ]
-    },
-    "resistance-bands": {
-      "name": "Resistance bands",
-      "phrases": [
-        "resistance band",
-        "resistance bands",
-        "exercise band"
-      ],
-      "depts": [
-        "sports"
-      ],
-      "neg": []
-    },
-    "treadmill": {
-      "name": "Treadmill",
-      "phrases": [
-        "treadmill",
-        "walking pad"
-      ],
-      "depts": [
-        "sports"
-      ],
-      "neg": [
-        "mat",
-        "lubricant",
-        "belt only",
-        "key"
-      ]
-    },
-    "exercise-bike": {
-      "name": "Exercise bike",
-      "phrases": [
-        "exercise bike",
-        "spin bike",
-        "stationary bike",
-        "rowing machine",
-        "elliptical"
-      ],
-      "depts": [
-        "sports"
-      ],
-      "neg": [
-        "mat",
-        "seat cover"
-      ]
-    },
-    "bicycle": {
-      "name": "Bicycle",
-      "phrases": [
-        "bicycle",
-        "mountain bike",
-        "road bike",
-        "e-bike",
-        "electric bike"
-      ],
-      "depts": [
-        "sports",
-        "auto"
-      ],
-      "neg": [
-        "rack",
-        "pump",
-        "helmet",
-        "lock",
-        "light",
-        "pedal",
-        "tire",
-        "stand",
-        "trainer",
-        "exercise"
-      ]
-    },
-    "golf-clubs": {
-      "name": "Golf clubs",
-      "phrases": [
-        "golf club",
-        "golf clubs",
-        "driver golf",
-        "putter",
-        "iron set golf"
-      ],
-      "depts": [
-        "sports"
-      ],
-      "neg": [
-        "bag",
-        "glove",
-        "ball",
-        "balls",
-        "tee",
-        "cover",
-        "grip"
-      ]
-    },
-    "car-floor-mats": {
-      "name": "Car floor mats",
-      "phrases": [
-        "floor mat",
-        "floor mats",
-        "floor liner",
-        "cargo liner"
-      ],
-      "depts": [
-        "auto"
-      ],
-      "neg": [
-        "yoga",
-        "exercise",
-        "door",
-        "bath",
-        "anti fatigue"
-      ]
-    },
-    "car-seat-cover": {
-      "name": "Car seat cover",
-      "phrases": [
-        "seat cover",
-        "seat covers",
-        "seat cushion car"
-      ],
-      "depts": [
-        "auto"
-      ],
-      "neg": [
-        "toilet",
-        "chair",
-        "bike"
-      ]
-    },
-    "car-battery-charger": {
-      "name": "Battery charger or jump starter",
-      "phrases": [
-        "jump starter",
-        "battery charger car",
-        "trickle charger",
-        "battery maintainer"
-      ],
-      "depts": [
-        "auto",
-        "power"
-      ],
-      "neg": []
-    },
-    "tire-inflator": {
-      "name": "Tire inflator",
-      "phrases": [
-        "tire inflator",
-        "air compressor portable",
-        "tire pump"
-      ],
-      "depts": [
-        "auto"
-      ],
-      "neg": []
-    },
-    "car-stereo": {
-      "name": "Car stereo",
-      "phrases": [
-        "car stereo",
-        "multimedia receiver",
-        "head unit",
-        "double din"
-      ],
-      "depts": [
-        "auto",
-        "electronics"
-      ],
-      "neg": [
-        "harness",
-        "dash kit",
-        "antenna"
-      ]
-    },
-    "obd-scanner": {
-      "name": "OBD scanner",
-      "phrases": [
-        "obd2 scanner",
-        "obd scanner",
-        "code reader",
-        "diagnostic scanner"
-      ],
-      "depts": [
-        "auto"
-      ],
-      "neg": []
-    },
-    "coffee-beans": {
-      "name": "Coffee",
-      "phrases": [
-        "coffee beans",
-        "ground coffee",
-        "whole bean coffee",
-        "coffee pods",
-        "k-cups"
-      ],
-      "depts": [
-        "food"
-      ],
-      "neg": [
-        "maker",
-        "grinder",
-        "mug",
-        "filter"
-      ]
-    },
-    "tea": {
-      "name": "Tea",
-      "phrases": [
-        "tea bags",
-        "loose leaf tea",
-        "green tea",
-        "herbal tea"
-      ],
-      "depts": [
-        "food"
-      ],
-      "neg": [
-        "kettle",
-        "pot",
-        "cup",
-        "infuser",
-        "tree oil"
-      ]
-    },
-    "chocolate": {
-      "name": "Chocolate",
-      "phrases": [
-        "chocolate",
-        "truffles",
-        "chocolate box"
-      ],
-      "depts": [
-        "food"
-      ],
-      "neg": [
-        "protein",
-        "flavored supplement",
-        "fountain"
-      ]
-    },
-    "gift-basket": {
-      "name": "Gift basket",
-      "phrases": [
-        "gift basket",
-        "gift box",
-        "gift set food",
-        "hamper gift",
-        "covered strawberries",
-        "cocktail kit",
-        "gift tower",
-        "snack box"
-      ],
-      "depts": [
-        "food",
-        "home",
-        "beauty",
-        "seasonal"
-      ],
-      "neg": []
-    },
-    "cookies": {
-      "name": "Cookies",
-      "phrases": [
-        "cookies",
-        "cookie tin",
-        "biscotti"
-      ],
-      "depts": [
-        "food"
-      ],
-      "neg": [
-        "cutter",
-        "sheet",
-        "jar",
-        "dough mixer"
-      ]
-    },
-    "protein-powder": {
-      "name": "Protein powder",
-      "phrases": [
-        "protein powder",
-        "whey protein",
-        "protein shake mix"
-      ],
-      "depts": [
-        "food",
-        "health",
-        "sports"
-      ],
-      "neg": [
-        "bottle",
-        "shaker"
-      ]
-    },
-    "child-car-seat": {
-      "name": "Child car seat",
-      "phrases": [
-        "car seat",
-        "baby car seat",
-        "booster car seat"
-      ],
-      "depts": [
-        "baby",
-        "auto"
-      ],
-      "neg": [
-        "cover",
-        "doll",
-        "toy",
-        "protector",
-        "organizer",
-        "mat",
-        "cushion",
-        "boat",
-        "office"
-      ]
-    },
-    "beauty-gift-set": {
-      "name": "Beauty gift set",
-      "phrases": [
-        "gift set",
-        "fragrance set",
-        "pc gift set"
-      ],
-      "depts": [
-        "beauty"
-      ],
-      "neg": []
-    },
-    "projector": {
-      "name": "Projector",
-      "phrases": [
-        "projector"
-      ],
-      "depts": [
-        "electronics",
-        "computers"
-      ],
-      "neg": [
-        "screen",
-        "mount",
-        "lamp",
-        "bulb",
-        "case"
-      ]
-    },
-    "binoculars": {
-      "name": "Binoculars or night vision",
-      "phrases": [
-        "binoculars",
-        "night vision goggles",
-        "monocular",
-        "spotting scope"
-      ],
-      "depts": [
-        "electronics",
-        "sports"
-      ],
-      "neg": [
-        "case",
-        "strap",
-        "harness"
-      ]
-    },
-    "software": {
-      "name": "Software",
-      "phrases": [
-        "photo editor",
-        "software",
-        "antivirus",
-        "office suite",
-        "registry cleaner",
-        "file organizer",
-        "antivirus",
-        "anti-spy",
-        "pc cleaner",
-        "driver updater",
-        "password manager",
-        "backup software",
-        "video converter",
-        "pdf editor"
-      ],
-      "depts": [
-        "computers"
-      ],
-      "neg": []
-    },
-    "docking-station": {
-      "name": "Docking station or hub",
-      "phrases": [
-        "docking station",
-        "usb hub",
-        "usb-c hub",
-        "port replicator"
-      ],
-      "depts": [
-        "computers",
-        "electronics",
-        "auto",
-        "office-school"
-      ],
-      "neg": []
-    },
-    "deodorant": {
-      "name": "Deodorant",
-      "phrases": [
-        "deodorant",
-        "antiperspirant"
-      ],
-      "depts": [
-        "beauty",
-        "health"
-      ],
-      "neg": []
-    },
-    "generator": {
-      "name": "Generator or backup power",
-      "phrases": [
-        "generator",
-        "backup kit",
-        "transfer switch",
-        "inverter"
-      ],
-      "depts": [
-        "garden",
-        "auto",
-        "electronics",
-        "tools",
-        "power"
-      ],
-      "neg": [
-        "solar panel only"
-      ]
-    },
-    "pet-medication": {
-      "name": "Pet medication",
-      "phrases": [
-        "tablets",
-        "tablet",
-        "doses",
-        "dose",
-        "chewable tablets",
-        "liquid suspension",
-        "oral paste",
-        "oral solution",
-        "spot on",
-        "chewables",
-        "caplets",
-        "injection",
-        "ear drops",
-        "eye drops",
-        "antibiotic"
-      ],
-      "depts": [
-        "pets"
-      ],
-      "neg": [
-        "dog food",
-        "cat food",
-        "treat",
-        "treats",
-        "shampoo",
-        "collar"
-      ]
-    },
-    "luggage": {
-      "name": "Luggage",
-      "phrases": [
-        "luggage",
-        "suitcase",
-        "carry on",
-        "carry-on",
-        "spinner suitcase",
-        "duffel bag",
-        "packing cubes"
-      ],
-      "depts": [
-        "travel",
-        "everyday",
-        "sports"
-      ],
-      "neg": [
-        "tag",
-        "scale",
-        "cover",
-        "strap"
-      ]
-    },
-    "backpack": {
-      "name": "Backpack",
-      "phrases": [
-        "backpack",
-        "rucksack",
-        "book bag"
-      ],
-      "depts": [
-        "office-school",
-        "travel",
-        "everyday",
-        "sports"
-      ],
-      "neg": [
-        "diaper",
-        "pet",
-        "vacuum",
-        "leaf",
-        "blower",
-        "sprayer"
-      ]
-    },
-    "desk": {
-      "name": "Desk",
-      "phrases": [
-        "desk",
-        "standing desk",
-        "computer desk",
-        "writing desk"
-      ],
-      "depts": [
-        "office-school",
-        "home",
-        "computers"
-      ],
-      "neg": [
-        "lamp",
-        "mat",
-        "pad",
-        "organizer",
-        "chair",
-        "fan",
-        "clock",
-        "laptop"
-      ]
-    },
-    "office-chair": {
-      "name": "Office chair",
-      "phrases": [
-        "office chair",
-        "desk chair",
-        "gaming chair",
-        "task chair"
-      ],
-      "depts": [
-        "office-school",
-        "home",
-        "videogames"
-      ],
-      "neg": [
-        "mat",
-        "cover",
-        "cushion",
-        "wheels",
-        "casters"
-      ]
-    },
-    "notebook-paper": {
-      "name": "Notebooks and paper",
-      "phrases": [
-        "notebook",
-        "composition book",
-        "legal pad",
-        "copy paper",
-        "printer paper",
-        "binder"
-      ],
-      "depts": [
-        "office-school"
-      ],
-      "neg": [
-        "computer",
-        "laptop",
-        "chromebook"
-      ]
-    },
-    "bed-frame": {
-      "name": "Bed frame",
-      "phrases": [
-        "bed frame",
-        "platform bed",
-        "headboard",
-        "bunk bed",
-        "adjustable base"
-      ],
-      "depts": [
-        "mattresses",
-        "home"
-      ],
-      "neg": [
-        "doll",
-        "pet",
-        "dog",
-        "cat",
-        "crib"
-      ]
-    },
-    "home-battery": {
-      "name": "Home battery or backup power",
-      "phrases": [
-        "battery module",
-        "expansion battery",
-        "whole-home backup",
-        "home backup",
-        "battery backup system",
-        "smart inlet box",
-        "backup kit"
-      ],
-      "depts": [
-        "power",
-        "garden",
-        "electronics",
-        "auto",
-        "home"
-      ],
-      "neg": []
-    },
-    "network-cable": {
-      "name": "Cable",
-      "phrases": [
-        "displayport cable",
-        "hdmi cable",
-        "ethernet cable",
-        "patch cable",
-        "extension cable",
-        "usb cable",
-        "cat6 cable",
-        "power cord",
-        "power extension cord",
-        "cable",
-        "cord"
-      ],
-      "depts": [
-        "computers",
-        "electronics",
-        "office-school",
-        "power",
-        "auto"
-      ],
-      "neg": [
-        "manager",
-        "organizer",
-        "clip",
-        "tie",
-        "sleeve",
-        "box",
-        "reel"
-      ]
-    },
-    "transceiver": {
-      "name": "Transceiver",
-      "phrases": [
-        "transceiver",
-        "sfp module",
-        "qsfp"
-      ],
-      "depts": [
-        "computers"
-      ],
-      "neg": []
-    },
-    "rack-gear": {
-      "name": "Rack and server gear",
-      "phrases": [
-        "cable manager",
-        "patch panel",
-        "rack shelf",
-        "transfer switch",
-        "rack mount",
-        "kvm switch",
-        "server rack",
-        "user station"
-      ],
-      "depts": [
-        "computers",
-        "business-industrial"
-      ],
-      "neg": []
-    },
-    "internal-drive": {
-      "name": "Internal drive",
-      "phrases": [
-        "solid state drive",
-        "internal ssd",
-        "nvme ssd",
-        "internal hard drive",
-        "hard disk drive"
-      ],
-      "depts": [
-        "computers"
-      ],
-      "neg": [
-        "enclosure",
-        "caddy",
-        "external"
-      ]
-    },
-    "digital-signage": {
-      "name": "Digital signage display",
-      "phrases": [
-        "digital signage display",
-        "digital signage",
-        "large format display"
-      ],
-      "depts": [
-        "computers",
-        "electronics",
-        "business-industrial"
-      ],
-      "neg": []
-    },
-    "compression-socks": {
-      "name": "Compression socks",
-      "phrases": [
-        "compression socks",
-        "compression stockings",
-        "anti-embolism stockings",
-        "compression sleeve leg"
-      ],
-      "depts": [
-        "health",
-        "sports"
-      ],
-      "neg": []
-    },
-    "compression-gloves": {
-      "name": "Compression gloves",
-      "phrases": [
-        "compression gloves",
-        "arthritis gloves"
-      ],
-      "depts": [
-        "health",
-        "sports"
-      ],
-      "neg": []
-    },
-    "abdominal-binder": {
-      "name": "Abdominal binder",
-      "phrases": [
-        "abdominal binder",
-        "post surgery binder",
-        "belly band support"
-      ],
-      "depts": [
-        "health"
-      ],
-      "neg": []
-    },
-    "arm-brace": {
-      "name": "Arm or elbow brace",
-      "phrases": [
-        "elbow brace",
-        "bicep brace",
-        "tendonitis brace",
-        "arm sling",
-        "tennis elbow brace",
-        "shoulder brace",
-        "arm brace"
-      ],
-      "depts": [
-        "health",
-        "sports"
-      ],
-      "neg": []
-    },
-    "wedge-pillow": {
-      "name": "Wedge or support pillow",
-      "phrases": [
-        "wedge pillow",
-        "cpap pillow",
-        "positional wedge",
-        "lumbar pillow",
-        "cervical pillow",
-        "knee pillow"
-      ],
-      "depts": [
-        "health",
-        "home",
-        "mattresses"
-      ],
-      "neg": []
-    },
-    "ev-charging": {
-      "name": "EV charging",
-      "phrases": [
-        "ev charger",
-        "charging adapter",
-        "j1772",
-        "ccs to tesla",
-        "tesla to j1772",
-        "nacs adapter",
-        "level 2 charger",
-        "ev charging cable"
-      ],
-      "depts": [
-        "auto",
-        "power",
-        "electronics"
-      ],
-      "neg": []
-    },
-    "body-camera": {
-      "name": "Body camera",
-      "phrases": [
-        "body camera",
-        "bodycam"
-      ],
-      "depts": [
-        "electronics",
-        "auto"
-      ],
-      "neg": []
-    },
-    "grounding-sheet": {
-      "name": "Grounding sheet",
-      "phrases": [
-        "grounding sheet",
-        "grounding mat",
-        "earthing sheet",
-        "grounding blanket",
-        "grounding pillowcase",
-        "grounding throw"
-      ],
-      "depts": [
-        "home",
-        "health",
-        "mattresses",
-        "everyday"
-      ],
-      "neg": []
-    },
-    "laundry-detergent": {
-      "name": "Laundry detergent",
-      "phrases": [
-        "laundry detergent",
-        "detergent sheets",
-        "laundry sheets",
-        "detergent pods",
-        "fabric softener",
-        "dryer sheets"
-      ],
-      "depts": [
-        "home",
-        "everyday"
-      ],
-      "neg": []
-    },
-    "movie": {
-      "name": "Film",
-      "phrases": [
-        "blu-ray",
-        "dvd",
-        "4k ultra hd"
-      ],
-      "depts": [
-        "books",
-        "videogames",
-        "collectibles-art",
-        "music"
-      ],
-      "neg": [
-        "player",
-        "drive",
-        "burner",
-        "case",
-        "wallet"
-      ]
-    }
+ "version": 1,
+ "note": "What a product actually IS, below department and subcategory. Phrases are matched as whole words, longest phrase wins, and a longer phrase beats a shorter one that sits inside it -- which is why 'crib sheet' never resolves to 'crib'. 'depts' gates the answer against the department classify.py assigned: a type can only win inside a department that permits it. 'neg' rejects the type outright if the term appears anywhere in the title. Edit this file to add types; scripts/product_types.py needs no change.",
+ "types": {
+  "crib": {
+   "name": "Crib",
+   "phrases": [
+    "crib",
+    "cot bed",
+    "convertible crib"
+   ],
+   "depts": [
+    "baby",
+    "home"
+   ],
+   "neg": [
+    "sheet",
+    "mattress",
+    "bumper",
+    "liner",
+    "skirt",
+    "bedding",
+    "rail cover",
+    "teething guard",
+    "mobile",
+    "doll"
+   ]
+  },
+  "bassinet": {
+   "name": "Bassinet",
+   "phrases": [
+    "bassinet",
+    "bedside sleeper"
+   ],
+   "depts": [
+    "baby",
+    "home"
+   ],
+   "neg": [
+    "sheet",
+    "mattress",
+    "doll"
+   ]
+  },
+  "crib-mattress": {
+   "name": "Crib mattress",
+   "phrases": [
+    "crib mattress",
+    "cot mattress"
+   ],
+   "depts": [
+    "baby",
+    "home"
+   ],
+   "neg": [
+    "protector",
+    "cover",
+    "pad"
+   ]
+  },
+  "crib-sheet": {
+   "name": "Crib sheet",
+   "phrases": [
+    "crib sheet",
+    "crib sheets",
+    "crib bedding",
+    "bassinet sheet"
+   ],
+   "depts": [
+    "baby",
+    "home"
+   ],
+   "neg": []
+  },
+  "changing-table": {
+   "name": "Changing table",
+   "phrases": [
+    "changing table",
+    "changing dresser"
+   ],
+   "depts": [
+    "baby",
+    "home"
+   ],
+   "neg": [
+    "pad",
+    "cover"
+   ]
+  },
+  "changing-pad": {
+   "name": "Changing pad",
+   "phrases": [
+    "changing pad",
+    "changing mat"
+   ],
+   "depts": [
+    "baby"
+   ],
+   "neg": []
+  },
+  "baby-monitor": {
+   "name": "Baby monitor",
+   "phrases": [
+    "baby monitor",
+    "video baby monitor",
+    "baby camera"
+   ],
+   "depts": [
+    "baby",
+    "electronics",
+    "auto"
+   ],
+   "neg": []
+  },
+  "glider-chair": {
+   "name": "Glider or rocker",
+   "phrases": [
+    "glider",
+    "rocking chair",
+    "nursery rocker"
+   ],
+   "depts": [
+    "baby",
+    "home"
+   ],
+   "neg": [
+    "cover",
+    "outdoor",
+    "patio"
+   ]
+  },
+  "stroller": {
+   "name": "Stroller",
+   "phrases": [
+    "stroller",
+    "pushchair",
+    "pram",
+    "buggy"
+   ],
+   "depts": [
+    "baby"
+   ],
+   "neg": [
+    "doll",
+    "toy",
+    "organizer",
+    "cover",
+    "board",
+    "hook",
+    "fan",
+    "accessory",
+    "accessories"
+   ]
+  },
+  "travel-system": {
+   "name": "Travel system",
+   "phrases": [
+    "travel system"
+   ],
+   "depts": [
+    "baby"
+   ],
+   "neg": [
+    "doll"
+   ]
+  },
+  "infant-car-seat": {
+   "name": "Infant car seat",
+   "phrases": [
+    "infant car seat"
+   ],
+   "depts": [
+    "baby",
+    "auto"
+   ],
+   "neg": [
+    "cover",
+    "doll",
+    "toy",
+    "protector"
+   ]
+  },
+  "convertible-car-seat": {
+   "name": "Convertible car seat",
+   "phrases": [
+    "convertible car seat"
+   ],
+   "depts": [
+    "baby",
+    "auto"
+   ],
+   "neg": [
+    "cover",
+    "doll",
+    "toy",
+    "protector",
+    "organizer",
+    "mat",
+    "cushion",
+    "boat",
+    "office"
+   ]
+  },
+  "baby-carrier": {
+   "name": "Baby carrier",
+   "phrases": [
+    "baby carrier",
+    "baby wrap",
+    "structured carrier",
+    "sling carrier"
+   ],
+   "depts": [
+    "baby"
+   ],
+   "neg": [
+    "doll"
+   ]
+  },
+  "diaper-bag": {
+   "name": "Diaper bag",
+   "phrases": [
+    "diaper bag",
+    "diaper backpack",
+    "nappy bag"
+   ],
+   "depts": [
+    "baby"
+   ],
+   "neg": []
+  },
+  "high-chair": {
+   "name": "High chair",
+   "phrases": [
+    "high chair",
+    "highchair",
+    "booster seat feeding"
+   ],
+   "depts": [
+    "baby",
+    "home"
+   ],
+   "neg": [
+    "cover",
+    "doll",
+    "tray only"
+   ]
+  },
+  "bottle-warmer": {
+   "name": "Bottle warmer",
+   "phrases": [
+    "bottle warmer",
+    "bottle sterilizer",
+    "bottle washer"
+   ],
+   "depts": [
+    "baby"
+   ],
+   "neg": []
+  },
+  "baby-bottle": {
+   "name": "Baby bottle",
+   "phrases": [
+    "baby bottle",
+    "baby bottles",
+    "sippy cup",
+    "toddler cup"
+   ],
+   "depts": [
+    "baby"
+   ],
+   "neg": [
+    "warmer",
+    "brush",
+    "drying rack",
+    "sterilizer"
+   ]
+  },
+  "breast-pump": {
+   "name": "Breast pump",
+   "phrases": [
+    "breast pump",
+    "breastpump"
+   ],
+   "depts": [
+    "baby",
+    "health"
+   ],
+   "neg": [
+    "parts",
+    "flange",
+    "tubing",
+    "bag"
+   ]
+  },
+  "nursing-pillow": {
+   "name": "Nursing pillow",
+   "phrases": [
+    "nursing pillow",
+    "feeding pillow"
+   ],
+   "depts": [
+    "baby"
+   ],
+   "neg": [
+    "cover only"
+   ]
+  },
+  "baby-bath-tub": {
+   "name": "Baby bathtub",
+   "phrases": [
+    "baby bathtub",
+    "baby bath tub",
+    "infant tub"
+   ],
+   "depts": [
+    "baby"
+   ],
+   "neg": []
+  },
+  "diapers": {
+   "name": "Diapers",
+   "phrases": [
+    "diapers",
+    "nappies",
+    "cloth diaper"
+   ],
+   "depts": [
+    "baby"
+   ],
+   "neg": [
+    "bag",
+    "backpack",
+    "pail",
+    "caddy",
+    "cream",
+    "genie"
+   ]
+  },
+  "baby-wipes": {
+   "name": "Baby wipes",
+   "phrases": [
+    "baby wipes",
+    "wipes"
+   ],
+   "depts": [
+    "baby",
+    "health",
+    "pets"
+   ],
+   "neg": [
+    "warmer",
+    "dispenser",
+    "case"
+   ]
+  },
+  "baby-clothes": {
+   "name": "Baby clothes",
+   "phrases": [
+    "onesie",
+    "bodysuit",
+    "romper",
+    "footie",
+    "sleep sack",
+    "swaddle",
+    "baby booties"
+   ],
+   "depts": [
+    "baby"
+   ],
+   "neg": [
+    "doll"
+   ]
+  },
+  "baby-play-gym": {
+   "name": "Activity gym or play mat",
+   "phrases": [
+    "activity gym",
+    "play gym",
+    "play mat",
+    "playmat",
+    "activity center"
+   ],
+   "depts": [
+    "baby",
+    "toys"
+   ],
+   "neg": [
+    "cat",
+    "dog",
+    "pet",
+    "yoga",
+    "exercise",
+    "gymnastics"
+   ]
+  },
+  "teether": {
+   "name": "Teether",
+   "phrases": [
+    "teether",
+    "teething toy",
+    "teething ring"
+   ],
+   "depts": [
+    "baby",
+    "toys"
+   ],
+   "neg": [
+    "dog",
+    "puppy",
+    "pet"
+   ]
+  },
+  "pacifier": {
+   "name": "Pacifier",
+   "phrases": [
+    "pacifier",
+    "soother dummy"
+   ],
+   "depts": [
+    "baby"
+   ],
+   "neg": [
+    "clip",
+    "holder",
+    "case"
+   ]
+  },
+  "cookware-set": {
+   "name": "Cookware set",
+   "phrases": [
+    "cookware set",
+    "pots and pans set",
+    "pan set"
+   ],
+   "depts": [
+    "home",
+    "food"
+   ],
+   "neg": []
+  },
+  "skillet": {
+   "name": "Skillet or frying pan",
+   "phrases": [
+    "skillet",
+    "frying pan",
+    "fry pan",
+    "saute pan"
+   ],
+   "depts": [
+    "home",
+    "food"
+   ],
+   "neg": [
+    "set",
+    "lid only",
+    "handle"
+   ]
+  },
+  "saucepan": {
+   "name": "Saucepan",
+   "phrases": [
+    "saucepan",
+    "sauce pan"
+   ],
+   "depts": [
+    "home",
+    "food"
+   ],
+   "neg": [
+    "set"
+   ]
+  },
+  "dutch-oven": {
+   "name": "Dutch oven",
+   "phrases": [
+    "dutch oven"
+   ],
+   "depts": [
+    "home",
+    "food"
+   ],
+   "neg": []
+  },
+  "bakeware": {
+   "name": "Bakeware",
+   "phrases": [
+    "bakeware",
+    "cake pan",
+    "muffin tin",
+    "loaf pan",
+    "baking sheet",
+    "sheet pan",
+    "springform"
+   ],
+   "depts": [
+    "home",
+    "food"
+   ],
+   "neg": []
+  },
+  "knife-set": {
+   "name": "Knife set",
+   "phrases": [
+    "knife set",
+    "knife block set",
+    "cutlery set"
+   ],
+   "depts": [
+    "home",
+    "tools"
+   ],
+   "neg": [
+    "pocket",
+    "hunting",
+    "utility blade"
+   ]
+  },
+  "chef-knife": {
+   "name": "Chef's knife",
+   "phrases": [
+    "chef knife",
+    "chefs knife",
+    "chef's knife",
+    "santoku",
+    "paring knife"
+   ],
+   "depts": [
+    "home",
+    "tools"
+   ],
+   "neg": [
+    "set"
+   ]
+  },
+  "cutting-board": {
+   "name": "Cutting board",
+   "phrases": [
+    "cutting board",
+    "chopping board",
+    "charcuterie board"
+   ],
+   "depts": [
+    "home",
+    "food"
+   ],
+   "neg": []
+  },
+  "mixing-bowls": {
+   "name": "Mixing bowls",
+   "phrases": [
+    "mixing bowl",
+    "mixing bowls",
+    "nesting bowls"
+   ],
+   "depts": [
+    "home",
+    "food"
+   ],
+   "neg": []
+  },
+  "blender": {
+   "name": "Blender",
+   "phrases": [
+    "blender",
+    "personal blender",
+    "immersion blender",
+    "hand blender"
+   ],
+   "depts": [
+    "home",
+    "food",
+    "electronics",
+    "appliances"
+   ],
+   "neg": [
+    "jar only",
+    "replacement",
+    "blade only",
+    "gasket"
+   ]
+  },
+  "stand-mixer": {
+   "name": "Stand mixer",
+   "phrases": [
+    "stand mixer",
+    "kitchen mixer"
+   ],
+   "depts": [
+    "home",
+    "food",
+    "electronics",
+    "appliances"
+   ],
+   "neg": [
+    "attachment",
+    "bowl only",
+    "beater"
+   ]
+  },
+  "hand-mixer": {
+   "name": "Hand mixer",
+   "phrases": [
+    "hand mixer"
+   ],
+   "depts": [
+    "home",
+    "food",
+    "electronics",
+    "appliances"
+   ],
+   "neg": [
+    "beater only"
+   ]
+  },
+  "food-processor": {
+   "name": "Food processor",
+   "phrases": [
+    "food processor"
+   ],
+   "depts": [
+    "home",
+    "food",
+    "electronics",
+    "appliances"
+   ],
+   "neg": [
+    "blade only",
+    "bowl only"
+   ]
+  },
+  "air-fryer": {
+   "name": "Air fryer",
+   "phrases": [
+    "air fryer",
+    "airfryer"
+   ],
+   "depts": [
+    "home",
+    "food",
+    "electronics",
+    "appliances"
+   ],
+   "neg": [
+    "basket only",
+    "liner",
+    "liners",
+    "replacement"
+   ]
+  },
+  "coffee-maker": {
+   "name": "Coffee maker",
+   "phrases": [
+    "coffee maker",
+    "coffeemaker",
+    "drip coffee",
+    "pour over coffee"
+   ],
+   "depts": [
+    "home",
+    "food",
+    "electronics",
+    "appliances"
+   ],
+   "neg": [
+    "filter",
+    "filters",
+    "carafe only",
+    "pod",
+    "pods"
+   ]
+  },
+  "espresso-machine": {
+   "name": "Espresso machine",
+   "phrases": [
+    "espresso machine",
+    "espresso maker"
+   ],
+   "depts": [
+    "home",
+    "food",
+    "electronics",
+    "appliances"
+   ],
+   "neg": [
+    "portafilter",
+    "tamper",
+    "basket"
+   ]
+  },
+  "coffee-grinder": {
+   "name": "Coffee grinder",
+   "phrases": [
+    "coffee grinder",
+    "burr grinder"
+   ],
+   "depts": [
+    "home",
+    "food",
+    "electronics",
+    "appliances"
+   ],
+   "neg": []
+  },
+  "electric-kettle": {
+   "name": "Electric kettle",
+   "phrases": [
+    "electric kettle",
+    "tea kettle",
+    "gooseneck kettle"
+   ],
+   "depts": [
+    "home",
+    "food",
+    "electronics",
+    "appliances"
+   ],
+   "neg": []
+  },
+  "toaster": {
+   "name": "Toaster",
+   "phrases": [
+    "toaster",
+    "toaster oven"
+   ],
+   "depts": [
+    "home",
+    "food",
+    "electronics",
+    "appliances"
+   ],
+   "neg": [
+    "bag",
+    "bags"
+   ]
+  },
+  "slow-cooker": {
+   "name": "Slow cooker",
+   "phrases": [
+    "slow cooker",
+    "crock pot",
+    "crockpot",
+    "pressure cooker",
+    "instant pot",
+    "multi cooker"
+   ],
+   "depts": [
+    "home",
+    "food",
+    "electronics",
+    "appliances"
+   ],
+   "neg": [
+    "liner",
+    "liners",
+    "sealing ring",
+    "replacement"
+   ]
+  },
+  "microwave": {
+   "name": "Microwave",
+   "phrases": [
+    "microwave"
+   ],
+   "depts": [
+    "home",
+    "electronics",
+    "appliances"
+   ],
+   "neg": [
+    "cover",
+    "popcorn",
+    "safe"
+   ]
+  },
+  "mini-fridge": {
+   "name": "Mini fridge",
+   "phrases": [
+    "mini fridge",
+    "compact refrigerator",
+    "mini refrigerator"
+   ],
+   "depts": [
+    "home",
+    "electronics",
+    "appliances"
+   ],
+   "neg": []
+  },
+  "dinnerware-set": {
+   "name": "Dinnerware set",
+   "phrases": [
+    "dinnerware set",
+    "dinner set",
+    "plate set",
+    "dish set"
+   ],
+   "depts": [
+    "home",
+    "food"
+   ],
+   "neg": []
+  },
+  "flatware-set": {
+   "name": "Flatware set",
+   "phrases": [
+    "flatware set",
+    "silverware set",
+    "cutlery flatware"
+   ],
+   "depts": [
+    "home",
+    "food"
+   ],
+   "neg": []
+  },
+  "wine-glasses": {
+   "name": "Wine glasses",
+   "phrases": [
+    "wine glass",
+    "wine glasses",
+    "stemware",
+    "champagne flute"
+   ],
+   "depts": [
+    "home",
+    "food"
+   ],
+   "neg": []
+  },
+  "drinking-glasses": {
+   "name": "Drinking glasses",
+   "phrases": [
+    "drinking glass",
+    "drinking glasses",
+    "glassware set",
+    "tumbler set"
+   ],
+   "depts": [
+    "home",
+    "food"
+   ],
+   "neg": []
+  },
+  "mug": {
+   "name": "Mug",
+   "phrases": [
+    "mug",
+    "mugs",
+    "coffee mug"
+   ],
+   "depts": [
+    "home",
+    "food",
+    "everyday"
+   ],
+   "neg": [
+    "warmer",
+    "rack",
+    "tree"
+   ]
+  },
+  "water-bottle": {
+   "name": "Water bottle",
+   "phrases": [
+    "water bottle",
+    "tumbler",
+    "insulated bottle"
+   ],
+   "depts": [
+    "home",
+    "sports",
+    "food",
+    "everyday",
+    "travel"
+   ],
+   "neg": [
+    "holder",
+    "cage",
+    "pet",
+    "dog",
+    "cat",
+    "brush"
+   ]
+  },
+  "serving-platter": {
+   "name": "Serving platter",
+   "phrases": [
+    "serving platter",
+    "serving bowl",
+    "serving tray",
+    "serving set"
+   ],
+   "depts": [
+    "home",
+    "food"
+   ],
+   "neg": []
+  },
+  "food-storage": {
+   "name": "Food storage",
+   "phrases": [
+    "food storage",
+    "food container",
+    "food containers",
+    "meal prep container"
+   ],
+   "depts": [
+    "home",
+    "food",
+    "everyday"
+   ],
+   "neg": []
+  },
+  "sheet-set": {
+   "name": "Sheet set",
+   "phrases": [
+    "sheet set",
+    "bed sheets",
+    "bedsheet set",
+    "fitted sheet"
+   ],
+   "depts": [
+    "home",
+    "mattresses"
+   ],
+   "neg": [
+    "crib",
+    "bassinet",
+    "pet",
+    "dog",
+    "cat"
+   ]
+  },
+  "comforter": {
+   "name": "Comforter or duvet",
+   "phrases": [
+    "comforter",
+    "duvet",
+    "duvet cover",
+    "quilt set"
+   ],
+   "depts": [
+    "home",
+    "mattresses"
+   ],
+   "neg": [
+    "crib",
+    "pet",
+    "dog"
+   ]
+  },
+  "pillow": {
+   "name": "Pillow",
+   "phrases": [
+    "pillow",
+    "bed pillow",
+    "memory foam pillow"
+   ],
+   "depts": [
+    "home",
+    "mattresses"
+   ],
+   "neg": [
+    "case",
+    "cover",
+    "sham",
+    "throw",
+    "nursing",
+    "pet",
+    "dog",
+    "cat",
+    "seat",
+    "lumbar",
+    "travel neck"
+   ]
+  },
+  "throw-pillow": {
+   "name": "Throw pillow",
+   "phrases": [
+    "throw pillow",
+    "decorative pillow",
+    "accent pillow",
+    "cushion cover"
+   ],
+   "depts": [
+    "home"
+   ],
+   "neg": []
+  },
+  "throw-blanket": {
+   "name": "Throw blanket",
+   "phrases": [
+    "throw blanket",
+    "fleece throw",
+    "knit throw"
+   ],
+   "depts": [
+    "home",
+    "mattresses",
+    "seasonal"
+   ],
+   "neg": [
+    "pet",
+    "dog",
+    "cat"
+   ]
+  },
+  "mattress": {
+   "name": "Mattress",
+   "phrases": [
+    "mattress"
+   ],
+   "depts": [
+    "home",
+    "mattresses"
+   ],
+   "neg": [
+    "crib",
+    "pad",
+    "protector",
+    "topper",
+    "cover",
+    "pet",
+    "dog",
+    "air pump",
+    "camping"
+   ]
+  },
+  "mattress-topper": {
+   "name": "Mattress topper or pad",
+   "phrases": [
+    "mattress topper",
+    "mattress pad",
+    "mattress protector"
+   ],
+   "depts": [
+    "home",
+    "mattresses"
+   ],
+   "neg": [
+    "crib"
+   ]
+  },
+  "bath-towels": {
+   "name": "Bath towels",
+   "phrases": [
+    "bath towel",
+    "bath towels",
+    "towel set",
+    "bath sheet"
+   ],
+   "depts": [
+    "home"
+   ],
+   "neg": [
+    "paper",
+    "beach",
+    "pet",
+    "dog",
+    "golf",
+    "kitchen"
+   ]
+  },
+  "shower-curtain": {
+   "name": "Shower curtain",
+   "phrases": [
+    "shower curtain",
+    "shower liner"
+   ],
+   "depts": [
+    "home"
+   ],
+   "neg": []
+  },
+  "bath-mat": {
+   "name": "Bath mat",
+   "phrases": [
+    "bath mat",
+    "bath rug",
+    "bathroom rug"
+   ],
+   "depts": [
+    "home"
+   ],
+   "neg": []
+  },
+  "area-rug": {
+   "name": "Area rug",
+   "phrases": [
+    "area rug",
+    "runner rug",
+    "accent rug"
+   ],
+   "depts": [
+    "home"
+   ],
+   "neg": [
+    "bath",
+    "door",
+    "pet",
+    "car"
+   ]
+  },
+  "curtains": {
+   "name": "Curtains",
+   "phrases": [
+    "curtain",
+    "curtains",
+    "drapes",
+    "blackout curtain"
+   ],
+   "depts": [
+    "home"
+   ],
+   "neg": [
+    "shower",
+    "rod",
+    "ring",
+    "hook"
+   ]
+  },
+  "table-lamp": {
+   "name": "Lamp",
+   "phrases": [
+    "table lamp",
+    "floor lamp",
+    "desk lamp",
+    "bedside lamp"
+   ],
+   "depts": [
+    "home",
+    "electronics",
+    "office-school"
+   ],
+   "neg": [
+    "shade only",
+    "bulb"
+   ]
+  },
+  "wall-art": {
+   "name": "Wall art",
+   "phrases": [
+    "wall art",
+    "canvas print",
+    "framed print",
+    "wall decor"
+   ],
+   "depts": [
+    "home",
+    "collectibles-art",
+    "seasonal"
+   ],
+   "neg": []
+  },
+  "picture-frame": {
+   "name": "Picture frame",
+   "phrases": [
+    "picture frame",
+    "photo frame",
+    "frame set"
+   ],
+   "depts": [
+    "home",
+    "seasonal"
+   ],
+   "neg": []
+  },
+  "mirror": {
+   "name": "Mirror",
+   "phrases": [
+    "mirror",
+    "wall mirror",
+    "vanity mirror"
+   ],
+   "depts": [
+    "home",
+    "beauty"
+   ],
+   "neg": [
+    "dash",
+    "car",
+    "rear view",
+    "side"
+   ]
+  },
+  "vase": {
+   "name": "Vase",
+   "phrases": [
+    "vase"
+   ],
+   "depts": [
+    "home",
+    "garden"
+   ],
+   "neg": []
+  },
+  "candle": {
+   "name": "Candle",
+   "phrases": [
+    "candle",
+    "candles",
+    "scented candle"
+   ],
+   "depts": [
+    "home",
+    "everyday",
+    "seasonal"
+   ],
+   "neg": [
+    "holder",
+    "warmer",
+    "snuffer",
+    "wick"
+   ]
+  },
+  "storage-bins": {
+   "name": "Storage bins",
+   "phrases": [
+    "storage bin",
+    "storage bins",
+    "storage box",
+    "storage basket",
+    "storage cube"
+   ],
+   "depts": [
+    "home",
+    "everyday",
+    "office-school"
+   ],
+   "neg": []
+  },
+  "hangers": {
+   "name": "Hangers",
+   "phrases": [
+    "hanger",
+    "hangers",
+    "clothes hanger"
+   ],
+   "depts": [
+    "home",
+    "everyday"
+   ],
+   "neg": []
+  },
+  "laundry-hamper": {
+   "name": "Laundry hamper",
+   "phrases": [
+    "laundry hamper",
+    "laundry basket",
+    "laundry bag"
+   ],
+   "depts": [
+    "home",
+    "everyday"
+   ],
+   "neg": []
+  },
+  "vacuum": {
+   "name": "Vacuum",
+   "phrases": [
+    "vacuum",
+    "vacuum cleaner",
+    "stick vacuum",
+    "robot vacuum"
+   ],
+   "depts": [
+    "home",
+    "electronics",
+    "appliances"
+   ],
+   "neg": [
+    "bag",
+    "bags",
+    "filter",
+    "belt",
+    "hose",
+    "sealer",
+    "attachment"
+   ]
+  },
+  "mop": {
+   "name": "Mop",
+   "phrases": [
+    "mop",
+    "steam mop",
+    "spin mop"
+   ],
+   "depts": [
+    "home",
+    "appliances"
+   ],
+   "neg": [
+    "pad",
+    "pads",
+    "refill",
+    "head only"
+   ]
+  },
+  "air-purifier": {
+   "name": "Air purifier",
+   "phrases": [
+    "air purifier"
+   ],
+   "depts": [
+    "home",
+    "electronics",
+    "health",
+    "appliances"
+   ],
+   "neg": [
+    "filter",
+    "filters",
+    "replacement"
+   ]
+  },
+  "humidifier": {
+   "name": "Humidifier",
+   "phrases": [
+    "humidifier",
+    "diffuser humidifier"
+   ],
+   "depts": [
+    "home",
+    "health",
+    "baby",
+    "appliances"
+   ],
+   "neg": [
+    "filter",
+    "wick"
+   ]
+  },
+  "fan": {
+   "name": "Fan",
+   "phrases": [
+    "tower fan",
+    "box fan",
+    "standing fan",
+    "ceiling fan",
+    "desk fan"
+   ],
+   "depts": [
+    "home",
+    "electronics",
+    "appliances"
+   ],
+   "neg": [
+    "belt",
+    "blade only"
+   ]
+  },
+  "space-heater": {
+   "name": "Space heater",
+   "phrases": [
+    "space heater",
+    "electric heater",
+    "patio heater"
+   ],
+   "depts": [
+    "home",
+    "garden",
+    "appliances"
+   ],
+   "neg": []
+  },
+  "dog-food": {
+   "name": "Dog food",
+   "phrases": [
+    "dog food",
+    "puppy food"
+   ],
+   "depts": [
+    "pets"
+   ],
+   "neg": [
+    "bowl",
+    "container",
+    "storage",
+    "mat",
+    "dispenser",
+    "topper"
+   ]
+  },
+  "cat-food": {
+   "name": "Cat food",
+   "phrases": [
+    "cat food",
+    "kitten food"
+   ],
+   "depts": [
+    "pets"
+   ],
+   "neg": [
+    "bowl",
+    "container",
+    "storage",
+    "mat",
+    "dispenser"
+   ]
+  },
+  "pet-treats": {
+   "name": "Pet treats",
+   "phrases": [
+    "dog treat",
+    "dog treats",
+    "cat treat",
+    "cat treats",
+    "dental chew",
+    "training treat",
+    "training treats",
+    "pet treat",
+    "pet treats"
+   ],
+   "depts": [
+    "pets"
+   ],
+   "neg": [
+    "jar",
+    "dispenser",
+    "pouch only"
+   ]
+  },
+  "flea-tick": {
+   "name": "Flea and tick",
+   "phrases": [
+    "flea and tick",
+    "flea & tick",
+    "flea treatment",
+    "tick treatment",
+    "flea collar",
+    "spot on treatment",
+    "flea spot on",
+    "tick spot on",
+    "advantix",
+    "k9 advantix",
+    "frontline",
+    "frontline plus",
+    "bravecto",
+    "nexgard",
+    "effipro",
+    "credelio",
+    "vectra",
+    "vectra 3d",
+    "simparica",
+    "seresto",
+    "advantage multi",
+    "advocate",
+    "comfortis",
+    "capstar",
+    "fiprotec",
+    "selehold",
+    "ecovet",
+    "revolution plus"
+   ],
+   "depts": [
+    "pets"
+   ],
+   "neg": [
+    "comb"
+   ]
+  },
+  "dewormer": {
+   "name": "Dewormer",
+   "phrases": [
+    "dewormer",
+    "deworming",
+    "wormer",
+    "heartworm",
+    "allwormer",
+    "allwormers",
+    "wormers",
+    "worming tablets",
+    "worming paste",
+    "panacur",
+    "milprazon",
+    "drontal",
+    "interceptor",
+    "profender"
+   ],
+   "depts": [
+    "pets"
+   ],
+   "neg": []
+  },
+  "pet-supplement": {
+   "name": "Pet supplement",
+   "phrases": [
+    "dog supplement",
+    "cat supplement",
+    "pet supplement",
+    "joint supplement dog",
+    "hip and joint",
+    "pet vitamin",
+    "pet probiotic",
+    "glucosamine",
+    "joint support",
+    "joint gel",
+    "omega for dogs",
+    "skin and coat",
+    "dorwest"
+   ],
+   "depts": [
+    "pets"
+   ],
+   "neg": []
+  },
+  "dog-bed": {
+   "name": "Dog bed",
+   "phrases": [
+    "dog bed",
+    "puppy bed",
+    "orthopedic dog bed"
+   ],
+   "depts": [
+    "pets"
+   ],
+   "neg": [
+    "cover only",
+    "replacement cover"
+   ]
+  },
+  "cat-bed": {
+   "name": "Cat bed",
+   "phrases": [
+    "cat bed",
+    "kitten bed",
+    "cat cave"
+   ],
+   "depts": [
+    "pets"
+   ],
+   "neg": [
+    "cover only"
+   ]
+  },
+  "dog-crate": {
+   "name": "Dog crate",
+   "phrases": [
+    "dog crate",
+    "dog kennel",
+    "pet crate"
+   ],
+   "depts": [
+    "pets"
+   ],
+   "neg": [
+    "pad",
+    "mat",
+    "cover",
+    "tray",
+    "bumper"
+   ]
+  },
+  "pet-carrier": {
+   "name": "Pet carrier",
+   "phrases": [
+    "pet carrier",
+    "cat carrier",
+    "dog carrier",
+    "carrier backpack pet"
+   ],
+   "depts": [
+    "pets"
+   ],
+   "neg": []
+  },
+  "cat-tree": {
+   "name": "Cat tree",
+   "phrases": [
+    "cat tree",
+    "cat tower",
+    "cat condo",
+    "cat climbing tower"
+   ],
+   "depts": [
+    "pets"
+   ],
+   "neg": [
+    "replacement post"
+   ]
+  },
+  "scratching-post": {
+   "name": "Scratching post",
+   "phrases": [
+    "scratching post",
+    "cat scratcher",
+    "scratch pad cat"
+   ],
+   "depts": [
+    "pets"
+   ],
+   "neg": []
+  },
+  "litter-box": {
+   "name": "Litter box",
+   "phrases": [
+    "litter box",
+    "litter tray",
+    "litter pan"
+   ],
+   "depts": [
+    "pets"
+   ],
+   "neg": [
+    "liner",
+    "liners",
+    "mat",
+    "scoop",
+    "deodorizer"
+   ]
+  },
+  "cat-litter": {
+   "name": "Cat litter",
+   "phrases": [
+    "cat litter",
+    "clumping litter"
+   ],
+   "depts": [
+    "pets"
+   ],
+   "neg": [
+    "box",
+    "tray",
+    "pan",
+    "mat",
+    "scoop",
+    "liner"
+   ]
+  },
+  "dog-toy": {
+   "name": "Dog toy",
+   "phrases": [
+    "dog toy",
+    "dog toys",
+    "chew toy",
+    "puppy toy",
+    "fetch toy"
+   ],
+   "depts": [
+    "pets"
+   ],
+   "neg": []
+  },
+  "cat-toy": {
+   "name": "Cat toy",
+   "phrases": [
+    "cat toy",
+    "cat toys",
+    "wand toy",
+    "catnip toy"
+   ],
+   "depts": [
+    "pets"
+   ],
+   "neg": []
+  },
+  "pet-shampoo": {
+   "name": "Pet shampoo",
+   "phrases": [
+    "dog shampoo",
+    "cat shampoo",
+    "pet shampoo"
+   ],
+   "depts": [
+    "pets"
+   ],
+   "neg": []
+  },
+  "pet-grooming-brush": {
+   "name": "Pet grooming brush",
+   "phrases": [
+    "dog brush",
+    "cat brush",
+    "pet brush",
+    "deshedding brush",
+    "slicker brush",
+    "grooming brush pet",
+    "dog grooming brush",
+    "cat grooming brush"
+   ],
+   "depts": [
+    "pets"
+   ],
+   "neg": [
+    "makeup",
+    "hair dryer",
+    "paint"
+   ]
+  },
+  "pet-clippers": {
+   "name": "Pet clippers",
+   "phrases": [
+    "dog clipper",
+    "dog clippers",
+    "pet clipper",
+    "pet clippers",
+    "pet trimmer"
+   ],
+   "depts": [
+    "pets"
+   ],
+   "neg": []
+  },
+  "pet-nail-clippers": {
+   "name": "Pet nail clippers",
+   "phrases": [
+    "dog nail clipper",
+    "pet nail clipper",
+    "dog nail grinder",
+    "pet nail trimmer"
+   ],
+   "depts": [
+    "pets"
+   ],
+   "neg": []
+  },
+  "dog-leash": {
+   "name": "Dog leash",
+   "phrases": [
+    "dog leash",
+    "leash",
+    "retractable leash",
+    "training leash"
+   ],
+   "depts": [
+    "pets"
+   ],
+   "neg": [
+    "collar only"
+   ]
+  },
+  "dog-collar": {
+   "name": "Dog collar",
+   "phrases": [
+    "dog collar",
+    "cat collar",
+    "pet collar"
+   ],
+   "depts": [
+    "pets"
+   ],
+   "neg": [
+    "flea",
+    "tick",
+    "cone",
+    "e-collar"
+   ]
+  },
+  "dog-harness": {
+   "name": "Dog harness",
+   "phrases": [
+    "dog harness",
+    "pet harness",
+    "no pull harness"
+   ],
+   "depts": [
+    "pets"
+   ],
+   "neg": []
+  },
+  "pet-bowl": {
+   "name": "Pet bowl",
+   "phrases": [
+    "dog bowl",
+    "cat bowl",
+    "pet bowl",
+    "slow feeder bowl",
+    "water fountain pet",
+    "pet fountain"
+   ],
+   "depts": [
+    "pets"
+   ],
+   "neg": []
+  },
+  "poop-bags": {
+   "name": "Poop bags",
+   "phrases": [
+    "poop bag",
+    "poop bags",
+    "waste bag",
+    "waste bags"
+   ],
+   "depts": [
+    "pets"
+   ],
+   "neg": [
+    "holder only"
+   ]
+  },
+  "puppy-pads": {
+   "name": "Puppy pads",
+   "phrases": [
+    "puppy pad",
+    "puppy pads",
+    "training pad",
+    "training pads",
+    "pee pad"
+   ],
+   "depts": [
+    "pets"
+   ],
+   "neg": []
+  },
+  "pet-gate": {
+   "name": "Pet gate or playpen",
+   "phrases": [
+    "pet gate",
+    "dog gate",
+    "baby gate",
+    "pet playpen",
+    "dog playpen"
+   ],
+   "depts": [
+    "pets",
+    "baby"
+   ],
+   "neg": []
+  },
+  "perfume": {
+   "name": "Perfume or cologne",
+   "phrases": [
+    "eau de parfum",
+    "eau de toilette",
+    "perfume",
+    "cologne",
+    "parfum",
+    "body mist",
+    "fragrance mist",
+    "fragrance",
+    "body spray",
+    "edp",
+    "edt",
+    "unisex fragrance"
+   ],
+   "depts": [
+    "beauty"
+   ],
+   "neg": [
+    "candle",
+    "diffuser",
+    "oil burner",
+    "room spray",
+    "car"
+   ]
+  },
+  "moisturizer": {
+   "name": "Moisturizer",
+   "phrases": [
+    "moisturizer",
+    "face cream",
+    "day cream",
+    "night cream",
+    "face lotion"
+   ],
+   "depts": [
+    "beauty",
+    "health"
+   ],
+   "neg": []
+  },
+  "serum": {
+   "name": "Face serum",
+   "phrases": [
+    "serum",
+    "face serum",
+    "vitamin c serum",
+    "retinol serum"
+   ],
+   "depts": [
+    "beauty",
+    "health"
+   ],
+   "neg": [
+    "hair"
+   ]
+  },
+  "cleanser": {
+   "name": "Face cleanser",
+   "phrases": [
+    "cleanser",
+    "face wash",
+    "facial cleanser",
+    "micellar water"
+   ],
+   "depts": [
+    "beauty",
+    "health"
+   ],
+   "neg": [
+    "brush",
+    "device"
+   ]
+  },
+  "sunscreen": {
+   "name": "Sunscreen",
+   "phrases": [
+    "sunscreen",
+    "spf lotion",
+    "sunblock"
+   ],
+   "depts": [
+    "beauty",
+    "health"
+   ],
+   "neg": []
+  },
+  "body-lotion": {
+   "name": "Body lotion",
+   "phrases": [
+    "body lotion",
+    "body butter",
+    "body cream"
+   ],
+   "depts": [
+    "beauty",
+    "health"
+   ],
+   "neg": []
+  },
+  "body-wash": {
+   "name": "Body wash",
+   "phrases": [
+    "body wash",
+    "shower gel",
+    "bath gel"
+   ],
+   "depts": [
+    "beauty",
+    "health"
+   ],
+   "neg": [
+    "dog",
+    "pet"
+   ]
+  },
+  "shampoo": {
+   "name": "Shampoo",
+   "phrases": [
+    "shampoo"
+   ],
+   "depts": [
+    "beauty",
+    "health"
+   ],
+   "neg": [
+    "dog",
+    "cat",
+    "pet",
+    "carpet",
+    "car"
+   ]
+  },
+  "conditioner": {
+   "name": "Conditioner",
+   "phrases": [
+    "conditioner",
+    "hair mask",
+    "leave in conditioner"
+   ],
+   "depts": [
+    "beauty",
+    "health"
+   ],
+   "neg": [
+    "air",
+    "pet",
+    "leather",
+    "fabric"
+   ]
+  },
+  "makeup-brush": {
+   "name": "Makeup brush",
+   "phrases": [
+    "makeup brush",
+    "makeup brushes",
+    "makeup brush set",
+    "foundation brush",
+    "blush brush"
+   ],
+   "depts": [
+    "beauty"
+   ],
+   "neg": [
+    "pet",
+    "dog",
+    "cat"
+   ]
+  },
+  "lipstick": {
+   "name": "Lipstick or lip gloss",
+   "phrases": [
+    "lipstick",
+    "lip gloss",
+    "lip balm",
+    "lip tint"
+   ],
+   "depts": [
+    "beauty"
+   ],
+   "neg": []
+  },
+  "foundation-makeup": {
+   "name": "Foundation",
+   "phrases": [
+    "foundation makeup",
+    "liquid foundation",
+    "bb cream",
+    "cc cream",
+    "concealer"
+   ],
+   "depts": [
+    "beauty"
+   ],
+   "neg": [
+    "brush",
+    "sponge"
+   ]
+  },
+  "mascara": {
+   "name": "Mascara",
+   "phrases": [
+    "mascara",
+    "eyeliner",
+    "eyebrow pencil"
+   ],
+   "depts": [
+    "beauty"
+   ],
+   "neg": []
+  },
+  "hair-dryer": {
+   "name": "Hair dryer",
+   "phrases": [
+    "hair dryer",
+    "blow dryer",
+    "hairdryer"
+   ],
+   "depts": [
+    "beauty",
+    "electronics"
+   ],
+   "neg": [
+    "diffuser attachment",
+    "pet"
+   ]
+  },
+  "hair-straightener": {
+   "name": "Straightener or curler",
+   "phrases": [
+    "hair straightener",
+    "flat iron",
+    "curling iron",
+    "curling wand",
+    "hot air brush"
+   ],
+   "depts": [
+    "beauty",
+    "electronics"
+   ],
+   "neg": []
+  },
+  "electric-razor": {
+   "name": "Electric razor",
+   "phrases": [
+    "electric razor",
+    "electric shaver",
+    "beard trimmer"
+   ],
+   "depts": [
+    "beauty",
+    "electronics"
+   ],
+   "neg": [
+    "pet",
+    "dog"
+   ]
+  },
+  "electric-toothbrush": {
+   "name": "Electric toothbrush",
+   "phrases": [
+    "electric toothbrush",
+    "sonic toothbrush"
+   ],
+   "depts": [
+    "beauty",
+    "health",
+    "electronics"
+   ],
+   "neg": [
+    "head",
+    "heads",
+    "replacement",
+    "pet",
+    "dog"
+   ]
+  },
+  "vitamins": {
+   "name": "Vitamins or supplements",
+   "phrases": [
+    "vitamin",
+    "vitamins",
+    "multivitamin",
+    "supplement",
+    "capsules",
+    "softgels",
+    "probiotic",
+    "collagen powder",
+    "omega 3",
+    "fish oil"
+   ],
+   "depts": [
+    "health",
+    "food"
+   ],
+   "neg": [
+    "dog",
+    "cat",
+    "pet",
+    "horse"
+   ]
+  },
+  "thermometer": {
+   "name": "Thermometer",
+   "phrases": [
+    "thermometer"
+   ],
+   "depts": [
+    "health",
+    "baby",
+    "home"
+   ],
+   "neg": [
+    "meat",
+    "grill",
+    "oven",
+    "candy",
+    "pool",
+    "fridge",
+    "air fryer"
+   ]
+  },
+  "first-aid-kit": {
+   "name": "First aid kit",
+   "phrases": [
+    "first aid kit",
+    "first-aid kit"
+   ],
+   "depts": [
+    "health",
+    "auto",
+    "sports",
+    "everyday",
+    "travel"
+   ],
+   "neg": []
+  },
+  "knee-brace": {
+   "name": "Knee brace",
+   "phrases": [
+    "knee brace",
+    "knee support",
+    "knee sleeve"
+   ],
+   "depts": [
+    "health",
+    "sports"
+   ],
+   "neg": []
+  },
+  "back-brace": {
+   "name": "Back brace",
+   "phrases": [
+    "back brace",
+    "back support belt",
+    "lumbar brace"
+   ],
+   "depts": [
+    "health",
+    "sports"
+   ],
+   "neg": []
+  },
+  "wrist-brace": {
+   "name": "Wrist brace",
+   "phrases": [
+    "wrist brace",
+    "wrist support",
+    "carpal tunnel brace"
+   ],
+   "depts": [
+    "health",
+    "sports"
+   ],
+   "neg": []
+  },
+  "ankle-brace": {
+   "name": "Ankle brace",
+   "phrases": [
+    "ankle brace",
+    "ankle support",
+    "ankle sleeve"
+   ],
+   "depts": [
+    "health",
+    "sports"
+   ],
+   "neg": []
+  },
+  "heating-pad": {
+   "name": "Heating pad",
+   "phrases": [
+    "heating pad",
+    "heat pad",
+    "heat wrap"
+   ],
+   "depts": [
+    "health"
+   ],
+   "neg": [
+    "pet",
+    "dog",
+    "reptile",
+    "seed"
+   ]
+  },
+  "blood-pressure-monitor": {
+   "name": "Blood pressure monitor",
+   "phrases": [
+    "blood pressure monitor",
+    "blood pressure cuff"
+   ],
+   "depts": [
+    "health",
+    "electronics"
+   ],
+   "neg": []
+  },
+  "headphones": {
+   "name": "Headphones",
+   "phrases": [
+    "headphone",
+    "headphones",
+    "over ear headphones"
+   ],
+   "depts": [
+    "electronics",
+    "computers"
+   ],
+   "neg": [
+    "case",
+    "pad",
+    "pads",
+    "cushion",
+    "stand",
+    "cable",
+    "amp"
+   ]
+  },
+  "earbuds": {
+   "name": "Earbuds",
+   "phrases": [
+    "earbud",
+    "earbuds",
+    "earphones",
+    "in ear monitors"
+   ],
+   "depts": [
+    "electronics",
+    "computers"
+   ],
+   "neg": [
+    "case",
+    "tips",
+    "cover"
+   ]
+  },
+  "bluetooth-speaker": {
+   "name": "Bluetooth speaker",
+   "phrases": [
+    "bluetooth speaker",
+    "portable speaker",
+    "smart speaker"
+   ],
+   "depts": [
+    "electronics"
+   ],
+   "neg": [
+    "stand",
+    "mount",
+    "case"
+   ]
+  },
+  "soundbar": {
+   "name": "Soundbar",
+   "phrases": [
+    "soundbar",
+    "sound bar"
+   ],
+   "depts": [
+    "electronics"
+   ],
+   "neg": [
+    "mount",
+    "bracket"
+   ]
+  },
+  "television": {
+   "name": "Television",
+   "phrases": [
+    "television",
+    "smart tv",
+    "led tv",
+    "oled tv",
+    "qled"
+   ],
+   "depts": [
+    "electronics"
+   ],
+   "neg": [
+    "mount",
+    "stand",
+    "bracket",
+    "antenna",
+    "remote",
+    "box"
+   ]
+  },
+  "tv-mount": {
+   "name": "TV mount",
+   "phrases": [
+    "tv mount",
+    "wall mount tv",
+    "tv bracket",
+    "monitor arm",
+    "wall mount for"
+   ],
+   "depts": [
+    "electronics",
+    "computers",
+    "home"
+   ],
+   "neg": []
+  },
+  "tablet": {
+   "name": "Tablet",
+   "phrases": [
+    "tablet",
+    "ipad"
+   ],
+   "depts": [
+    "electronics",
+    "computers"
+   ],
+   "neg": [
+    "case",
+    "cover",
+    "stand",
+    "screen protector",
+    "stylus",
+    "keyboard",
+    "holder",
+    "mount",
+    "dishwasher",
+    "detergent"
+   ]
+  },
+  "laptop": {
+   "name": "Laptop",
+   "phrases": [
+    "laptop",
+    "notebook computer",
+    "chromebook",
+    "macbook",
+    "notebook"
+   ],
+   "depts": [
+    "computers",
+    "electronics"
+   ],
+   "neg": [
+    "ac adapter",
+    "backpack",
+    "bag",
+    "batteries",
+    "battery",
+    "cart",
+    "case",
+    "charger",
+    "cooler",
+    "desk",
+    "dock",
+    "docking",
+    "fan",
+    "gpu",
+    "graphics",
+    "hinge",
+    "lcd",
+    "lock",
+    "memory module",
+    "motherboard",
+    "palmrest",
+    "power adapter",
+    "ram",
+    "riser",
+    "screen",
+    "skin",
+    "sleeve",
+    "speaker",
+    "ssd",
+    "stand",
+    "touchpad",
+    "trolley",
+    "webcam"
+   ]
+  },
+  "desktop-computer": {
+   "name": "Desktop computer",
+   "phrases": [
+    "desktop computer",
+    "desktop pc",
+    "all in one pc",
+    "mini pc",
+    "tower pc"
+   ],
+   "depts": [
+    "computers"
+   ],
+   "neg": [
+    "case only",
+    "stand"
+   ]
+  },
+  "monitor": {
+   "name": "Monitor",
+   "phrases": [
+    "monitor",
+    "computer monitor",
+    "gaming monitor",
+    "display monitor"
+   ],
+   "depts": [
+    "computers",
+    "electronics",
+    "office-school"
+   ],
+   "neg": [
+    "baby",
+    "arm",
+    "stand",
+    "mount",
+    "blood pressure",
+    "heart rate",
+    "pdu",
+    "signage",
+    "cable"
+   ]
+  },
+  "keyboard": {
+   "name": "Keyboard",
+   "phrases": [
+    "keyboard",
+    "mechanical keyboard"
+   ],
+   "depts": [
+    "computers",
+    "electronics",
+    "music",
+    "office-school"
+   ],
+   "neg": [
+    "cover",
+    "case",
+    "keycap",
+    "keycaps",
+    "piano",
+    "midi",
+    "stand",
+    "tray"
+   ]
+  },
+  "mouse": {
+   "name": "Mouse",
+   "phrases": [
+    "mouse",
+    "gaming mouse",
+    "wireless mouse"
+   ],
+   "depts": [
+    "computers",
+    "electronics",
+    "office-school"
+   ],
+   "neg": [
+    "pad",
+    "trap",
+    "mickey"
+   ]
+  },
+  "webcam": {
+   "name": "Webcam",
+   "phrases": [
+    "webcam",
+    "web camera"
+   ],
+   "depts": [
+    "computers",
+    "electronics",
+    "office-school"
+   ],
+   "neg": [
+    "cover",
+    "mount"
+   ]
+  },
+  "printer": {
+   "name": "Printer",
+   "phrases": [
+    "printer",
+    "laser printer",
+    "inkjet printer",
+    "label printer"
+   ],
+   "depts": [
+    "computers",
+    "electronics",
+    "office-school"
+   ],
+   "neg": [
+    "ink",
+    "toner",
+    "cartridge",
+    "paper",
+    "cable",
+    "stand",
+    "3d filament"
+   ]
+  },
+  "router": {
+   "name": "Router or mesh wifi",
+   "phrases": [
+    "router",
+    "mesh wifi",
+    "wifi router",
+    "access point"
+   ],
+   "depts": [
+    "computers",
+    "electronics"
+   ],
+   "neg": [
+    "wood",
+    "cnc",
+    "table",
+    "bit",
+    "bits",
+    "plane"
+   ]
+  },
+  "external-drive": {
+   "name": "External drive",
+   "phrases": [
+    "external hard drive",
+    "external ssd",
+    "portable ssd",
+    "nas enclosure"
+   ],
+   "depts": [
+    "computers",
+    "electronics",
+    "office-school"
+   ],
+   "neg": [
+    "cable",
+    "enclosure only"
+   ]
+  },
+  "usb-drive": {
+   "name": "USB drive or memory card",
+   "phrases": [
+    "usb drive",
+    "flash drive",
+    "thumb drive",
+    "sd card",
+    "microsd"
+   ],
+   "depts": [
+    "computers",
+    "electronics",
+    "office-school"
+   ],
+   "neg": [
+    "reader",
+    "case"
+   ]
+  },
+  "power-bank": {
+   "name": "Power bank",
+   "phrases": [
+    "power bank",
+    "portable charger",
+    "battery pack charger"
+   ],
+   "depts": [
+    "electronics",
+    "computers",
+    "power",
+    "travel"
+   ],
+   "neg": []
+  },
+  "charger": {
+   "name": "Charger or cable",
+   "phrases": [
+    "wall charger",
+    "usb charger",
+    "charging cable",
+    "usb c cable",
+    "lightning cable",
+    "charging station",
+    "charging dock"
+   ],
+   "depts": [
+    "electronics",
+    "computers",
+    "auto",
+    "power",
+    "travel"
+   ],
+   "neg": []
+  },
+  "surge-protector": {
+   "name": "Surge protector",
+   "phrases": [
+    "surge protector",
+    "power strip",
+    "extension cord",
+    "pdu",
+    "rpdu",
+    "power distribution unit"
+   ],
+   "depts": [
+    "electronics",
+    "computers",
+    "home",
+    "office-school",
+    "power"
+   ],
+   "neg": []
+  },
+  "security-camera": {
+   "name": "Security camera",
+   "phrases": [
+    "security camera",
+    "surveillance camera",
+    "video doorbell",
+    "doorbell camera"
+   ],
+   "depts": [
+    "electronics",
+    "home"
+   ],
+   "neg": [
+    "baby",
+    "dash",
+    "trail",
+    "mount"
+   ]
+  },
+  "dash-cam": {
+   "name": "Dash cam",
+   "phrases": [
+    "dash cam",
+    "dashcam",
+    "dash camera"
+   ],
+   "depts": [
+    "auto",
+    "electronics"
+   ],
+   "neg": [
+    "mount",
+    "card"
+   ]
+  },
+  "trail-camera": {
+   "name": "Trail camera",
+   "phrases": [
+    "trail camera",
+    "trail cam",
+    "game camera"
+   ],
+   "depts": [
+    "electronics",
+    "sports"
+   ],
+   "neg": [
+    "mount",
+    "strap"
+   ]
+  },
+  "camera": {
+   "name": "Camera",
+   "phrases": [
+    "dslr",
+    "mirrorless camera",
+    "digital camera",
+    "camcorder",
+    "action camera"
+   ],
+   "depts": [
+    "electronics"
+   ],
+   "neg": [
+    "bag",
+    "case",
+    "strap",
+    "lens only",
+    "tripod",
+    "mount",
+    "battery"
+   ]
+  },
+  "camera-lens": {
+   "name": "Camera lens",
+   "phrases": [
+    "camera lens",
+    "zoom lens",
+    "prime lens"
+   ],
+   "depts": [
+    "electronics"
+   ],
+   "neg": [
+    "cap",
+    "filter",
+    "hood",
+    "pouch"
+   ]
+  },
+  "tripod": {
+   "name": "Tripod",
+   "phrases": [
+    "tripod",
+    "camera tripod",
+    "phone tripod"
+   ],
+   "depts": [
+    "electronics"
+   ],
+   "neg": [
+    "head only",
+    "plate"
+   ]
+  },
+  "smartwatch": {
+   "name": "Smartwatch",
+   "phrases": [
+    "smartwatch",
+    "smart watch",
+    "fitness tracker",
+    "fitness band"
+   ],
+   "depts": [
+    "electronics",
+    "jewelry-watches",
+    "sports"
+   ],
+   "neg": [
+    "band",
+    "strap",
+    "case",
+    "charger",
+    "screen protector"
+   ]
+  },
+  "game-console": {
+   "name": "Game console",
+   "phrases": [
+    "game console",
+    "playstation 5",
+    "xbox series",
+    "nintendo switch console"
+   ],
+   "depts": [
+    "videogames",
+    "electronics"
+   ],
+   "neg": [
+    "game",
+    "controller",
+    "case",
+    "stand",
+    "dock",
+    "skin"
+   ]
+  },
+  "video-game": {
+   "name": "Video game",
+   "phrases": [
+    "video game",
+    "ps5 game",
+    "xbox game",
+    "switch game",
+    "pc game"
+   ],
+   "depts": [
+    "videogames"
+   ],
+   "neg": [
+    "console",
+    "controller",
+    "chair",
+    "headset",
+    "mouse"
+   ]
+  },
+  "game-controller": {
+   "name": "Game controller",
+   "phrases": [
+    "controller",
+    "gamepad",
+    "joystick",
+    "racing wheel"
+   ],
+   "depts": [
+    "videogames",
+    "electronics"
+   ],
+   "neg": [
+    "charger",
+    "case",
+    "grip",
+    "skin",
+    "pdu",
+    "remote",
+    "thermostat",
+    "irrigation"
+   ]
+  },
+  "power-drill": {
+   "name": "Power drill",
+   "phrases": [
+    "power drill",
+    "cordless drill",
+    "impact driver",
+    "hammer drill"
+   ],
+   "depts": [
+    "tools"
+   ],
+   "neg": [
+    "bit",
+    "bits",
+    "set bits",
+    "battery",
+    "charger"
+   ]
+  },
+  "tool-set": {
+   "name": "Tool set",
+   "phrases": [
+    "tool set",
+    "tool kit",
+    "socket set",
+    "mechanics tool set"
+   ],
+   "depts": [
+    "tools",
+    "auto"
+   ],
+   "neg": []
+  },
+  "wrench": {
+   "name": "Wrench",
+   "phrases": [
+    "wrench",
+    "torque wrench",
+    "ratchet wrench"
+   ],
+   "depts": [
+    "tools",
+    "auto"
+   ],
+   "neg": [
+    "set"
+   ]
+  },
+  "screwdriver": {
+   "name": "Screwdriver",
+   "phrases": [
+    "screwdriver",
+    "screwdriver set",
+    "precision screwdriver"
+   ],
+   "depts": [
+    "tools"
+   ],
+   "neg": []
+  },
+  "saw": {
+   "name": "Saw",
+   "phrases": [
+    "circular saw",
+    "miter saw",
+    "jigsaw",
+    "reciprocating saw",
+    "table saw",
+    "hand saw",
+    "chainsaw"
+   ],
+   "depts": [
+    "tools",
+    "garden"
+   ],
+   "neg": [
+    "blade",
+    "blades"
+   ]
+  },
+  "ladder": {
+   "name": "Ladder",
+   "phrases": [
+    "ladder",
+    "step ladder",
+    "extension ladder"
+   ],
+   "depts": [
+    "tools",
+    "home"
+   ],
+   "neg": [
+    "rack",
+    "stand"
+   ]
+  },
+  "tool-box": {
+   "name": "Tool box",
+   "phrases": [
+    "tool box",
+    "toolbox",
+    "tool chest",
+    "tool bag"
+   ],
+   "depts": [
+    "tools"
+   ],
+   "neg": []
+  },
+  "work-light": {
+   "name": "Work light",
+   "phrases": [
+    "work light",
+    "led work light",
+    "shop light"
+   ],
+   "depts": [
+    "tools",
+    "auto",
+    "power"
+   ],
+   "neg": []
+  },
+  "planter": {
+   "name": "Planter",
+   "phrases": [
+    "planter",
+    "plant pot",
+    "flower pot",
+    "raised bed",
+    "grow bag"
+   ],
+   "depts": [
+    "garden",
+    "home"
+   ],
+   "neg": []
+  },
+  "garden-hose": {
+   "name": "Garden hose",
+   "phrases": [
+    "garden hose",
+    "hose reel",
+    "expandable hose"
+   ],
+   "depts": [
+    "garden"
+   ],
+   "neg": [
+    "nozzle only",
+    "connector"
+   ]
+  },
+  "pruning-shears": {
+   "name": "Pruning shears",
+   "phrases": [
+    "pruning shears",
+    "pruner",
+    "pruners",
+    "loppers",
+    "hedge trimmer",
+    "garden shears"
+   ],
+   "depts": [
+    "garden",
+    "tools"
+   ],
+   "neg": []
+  },
+  "lawn-mower": {
+   "name": "Lawn mower",
+   "phrases": [
+    "lawn mower",
+    "lawnmower",
+    "robotic mower"
+   ],
+   "depts": [
+    "garden",
+    "tools"
+   ],
+   "neg": [
+    "blade",
+    "bag",
+    "cover"
+   ]
+  },
+  "leaf-blower": {
+   "name": "Leaf blower",
+   "phrases": [
+    "leaf blower",
+    "blower vacuum"
+   ],
+   "depts": [
+    "garden",
+    "tools"
+   ],
+   "neg": []
+  },
+  "grill": {
+   "name": "Grill",
+   "phrases": [
+    "grill",
+    "bbq grill",
+    "gas grill",
+    "charcoal grill",
+    "pellet grill",
+    "smoker grill"
+   ],
+   "depts": [
+    "garden",
+    "home",
+    "food"
+   ],
+   "neg": [
+    "cover",
+    "brush",
+    "mat",
+    "pan",
+    "grate",
+    "tool",
+    "tools",
+    "basket",
+    "thermometer",
+    "cheese",
+    "sandwich"
+   ]
+  },
+  "patio-furniture": {
+   "name": "Patio furniture",
+   "phrases": [
+    "patio furniture",
+    "patio set",
+    "outdoor dining set",
+    "adirondack chair",
+    "outdoor sofa"
+   ],
+   "depts": [
+    "garden",
+    "home"
+   ],
+   "neg": [
+    "cover",
+    "cushion"
+   ]
+  },
+  "seeds": {
+   "name": "Seeds",
+   "phrases": [
+    "seeds",
+    "seed kit",
+    "seed packet",
+    "grow kit"
+   ],
+   "depts": [
+    "garden",
+    "food"
+   ],
+   "neg": [
+    "bird",
+    "chia",
+    "flax",
+    "hemp",
+    "sunflower snack"
+   ]
+  },
+  "live-plant": {
+   "name": "Live plant",
+   "phrases": [
+    "live plant",
+    "potted plant",
+    "houseplant",
+    "bonsai",
+    "succulent",
+    "plant",
+    "orchid",
+    "succulent plant",
+    "herb bundle"
+   ],
+   "depts": [
+    "garden",
+    "home"
+   ],
+   "neg": [
+    "artificial",
+    "faux",
+    "fake",
+    "food",
+    "fertilizer",
+    "stand",
+    "hanger",
+    "based",
+    "protein",
+    "powder",
+    "extract",
+    "capsule",
+    "capsules",
+    "oil"
+   ]
+  },
+  "fresh-flowers": {
+   "name": "Fresh flowers",
+   "phrases": [
+    "bouquet",
+    "fresh flowers",
+    "roses delivered",
+    "flower arrangement",
+    "centerpiece",
+    "floor basket",
+    "flower basket",
+    "orchid with pick"
+   ],
+   "depts": [
+    "garden",
+    "food",
+    "home"
+   ],
+   "neg": [
+    "artificial",
+    "faux",
+    "silk",
+    "dried"
+   ]
+  },
+  "solar-generator": {
+   "name": "Solar generator or power station",
+   "phrases": [
+    "solar generator",
+    "power station",
+    "portable power station",
+    "solar panel"
+   ],
+   "depts": [
+    "garden",
+    "electronics",
+    "auto",
+    "power"
+   ],
+   "neg": [
+    "bracket",
+    "cable",
+    "mount",
+    "panel for",
+    "solar panel for",
+    "trail camera"
+   ]
+  },
+  "lego-set": {
+   "name": "Building set",
+   "phrases": [
+    "lego",
+    "building set",
+    "building blocks",
+    "brick set"
+   ],
+   "depts": [
+    "toys",
+    "collectibles-art"
+   ],
+   "neg": []
+  },
+  "puzzle": {
+   "name": "Puzzle",
+   "phrases": [
+    "puzzle",
+    "jigsaw puzzle"
+   ],
+   "depts": [
+    "toys",
+    "collectibles-art"
+   ],
+   "neg": [
+    "cube organizer"
+   ]
+  },
+  "board-game": {
+   "name": "Board game",
+   "phrases": [
+    "board game",
+    "card game",
+    "party game",
+    "family game"
+   ],
+   "depts": [
+    "toys",
+    "videogames"
+   ],
+   "neg": [
+    "video",
+    "console",
+    "table"
+   ]
+  },
+  "action-figure": {
+   "name": "Action figure",
+   "phrases": [
+    "action figure",
+    "figure",
+    "figurine",
+    "funko pop",
+    "statue collectible",
+    "vinyl figure",
+    "statue"
+   ],
+   "depts": [
+    "toys",
+    "collectibles-art"
+   ],
+   "neg": [
+    "skate",
+    "ice"
+   ]
+  },
+  "plush-toy": {
+   "name": "Plush toy",
+   "phrases": [
+    "plush",
+    "stuffed animal",
+    "plushie",
+    "teddy bear"
+   ],
+   "depts": [
+    "toys",
+    "baby"
+   ],
+   "neg": [
+    "dog",
+    "cat",
+    "pet"
+   ]
+  },
+  "doll": {
+   "name": "Doll",
+   "phrases": [
+    "doll",
+    "baby doll",
+    "fashion doll"
+   ],
+   "depts": [
+    "toys"
+   ],
+   "neg": [
+    "house only"
+   ]
+  },
+  "ride-on-toy": {
+   "name": "Ride-on toy",
+   "phrases": [
+    "ride on toy",
+    "ride-on",
+    "balance bike",
+    "tricycle",
+    "scooter kids"
+   ],
+   "depts": [
+    "toys",
+    "sports"
+   ],
+   "neg": []
+  },
+  "diecast-model": {
+   "name": "Die-cast model",
+   "phrases": [
+    "diecast",
+    "die-cast",
+    "scale model",
+    "model car",
+    "model kit"
+   ],
+   "depts": [
+    "collectibles-art",
+    "toys"
+   ],
+   "neg": []
+  },
+  "trading-cards": {
+   "name": "Trading cards",
+   "phrases": [
+    "trading card",
+    "trading cards",
+    "booster box",
+    "booster pack",
+    "card pack"
+   ],
+   "depts": [
+    "collectibles-art",
+    "toys"
+   ],
+   "neg": []
+  },
+  "book": {
+   "name": "Book",
+   "phrases": [
+    "paperback",
+    "hardcover",
+    "novel",
+    "book"
+   ],
+   "depts": [
+    "books"
+   ],
+   "neg": [
+    "shelf",
+    "case",
+    "end",
+    "light",
+    "mark",
+    "bag",
+    "cook set"
+   ]
+  },
+  "cookbook": {
+   "name": "Cookbook",
+   "phrases": [
+    "cookbook",
+    "recipe book"
+   ],
+   "depts": [
+    "books",
+    "food"
+   ],
+   "neg": []
+  },
+  "vinyl-record": {
+   "name": "Vinyl record",
+   "phrases": [
+    "vinyl",
+    "vinyl record",
+    "lp record"
+   ],
+   "depts": [
+    "music",
+    "collectibles-art"
+   ],
+   "neg": [
+    "sticker",
+    "wrap",
+    "flooring",
+    "siding",
+    "fence",
+    "banner",
+    "decal"
+   ]
+  },
+  "guitar": {
+   "name": "Guitar",
+   "phrases": [
+    "guitar",
+    "acoustic guitar",
+    "electric guitar",
+    "bass guitar"
+   ],
+   "depts": [
+    "music"
+   ],
+   "neg": [
+    "strap",
+    "strings",
+    "pick",
+    "stand",
+    "case",
+    "tuner",
+    "capo",
+    "cable",
+    "amp"
+   ]
+  },
+  "piano-keyboard": {
+   "name": "Digital piano",
+   "phrases": [
+    "digital piano",
+    "keyboard piano",
+    "midi keyboard",
+    "synthesizer"
+   ],
+   "depts": [
+    "music"
+   ],
+   "neg": [
+    "bench",
+    "stand",
+    "cover",
+    "pedal"
+   ]
+  },
+  "microphone": {
+   "name": "Microphone",
+   "phrases": [
+    "microphone",
+    "usb mic",
+    "condenser mic",
+    "lavalier"
+   ],
+   "depts": [
+    "music",
+    "electronics",
+    "computers"
+   ],
+   "neg": [
+    "stand",
+    "arm",
+    "windscreen",
+    "cable",
+    "clip"
+   ]
+  },
+  "necklace": {
+   "name": "Necklace",
+   "phrases": [
+    "necklace",
+    "pendant necklace",
+    "chain necklace"
+   ],
+   "depts": [
+    "jewelry-watches"
+   ],
+   "neg": [
+    "holder",
+    "stand",
+    "box"
+   ]
+  },
+  "bracelet": {
+   "name": "Bracelet",
+   "phrases": [
+    "bracelet",
+    "bangle"
+   ],
+   "depts": [
+    "jewelry-watches"
+   ],
+   "neg": [
+    "watch band",
+    "holder"
+   ]
+  },
+  "earrings": {
+   "name": "Earrings",
+   "phrases": [
+    "earring",
+    "earrings",
+    "studs earrings",
+    "hoop earrings"
+   ],
+   "depts": [
+    "jewelry-watches"
+   ],
+   "neg": [
+    "holder",
+    "stand",
+    "backs"
+   ]
+  },
+  "ring-jewelry": {
+   "name": "Ring",
+   "phrases": [
+    "engagement ring",
+    "wedding band ring",
+    "gemstone ring",
+    "diamond ring"
+   ],
+   "depts": [
+    "jewelry-watches"
+   ],
+   "neg": [
+    "holder",
+    "sizer",
+    "light",
+    "o-ring",
+    "piston"
+   ]
+  },
+  "wristwatch": {
+   "name": "Watch",
+   "phrases": [
+    "wristwatch",
+    "wrist watch",
+    "analog watch",
+    "automatic watch",
+    "quartz watch"
+   ],
+   "depts": [
+    "jewelry-watches",
+    "electronics"
+   ],
+   "neg": [
+    "band",
+    "strap",
+    "box",
+    "winder",
+    "battery",
+    "smart"
+   ]
+  },
+  "dumbbells": {
+   "name": "Dumbbells",
+   "phrases": [
+    "dumbbell",
+    "dumbbells",
+    "kettlebell",
+    "weight plates",
+    "barbell"
+   ],
+   "depts": [
+    "sports"
+   ],
+   "neg": [
+    "rack",
+    "stand",
+    "clip"
+   ]
+  },
+  "yoga-mat": {
+   "name": "Yoga mat",
+   "phrases": [
+    "yoga mat",
+    "exercise mat",
+    "pilates mat"
+   ],
+   "depts": [
+    "sports"
+   ],
+   "neg": [
+    "bag",
+    "strap"
+   ]
+  },
+  "resistance-bands": {
+   "name": "Resistance bands",
+   "phrases": [
+    "resistance band",
+    "resistance bands",
+    "exercise band"
+   ],
+   "depts": [
+    "sports"
+   ],
+   "neg": []
+  },
+  "treadmill": {
+   "name": "Treadmill",
+   "phrases": [
+    "treadmill",
+    "walking pad"
+   ],
+   "depts": [
+    "sports"
+   ],
+   "neg": [
+    "mat",
+    "lubricant",
+    "belt only",
+    "key"
+   ]
+  },
+  "exercise-bike": {
+   "name": "Exercise bike",
+   "phrases": [
+    "exercise bike",
+    "spin bike",
+    "stationary bike",
+    "rowing machine",
+    "elliptical"
+   ],
+   "depts": [
+    "sports"
+   ],
+   "neg": [
+    "mat",
+    "seat cover"
+   ]
+  },
+  "bicycle": {
+   "name": "Bicycle",
+   "phrases": [
+    "bicycle",
+    "mountain bike",
+    "road bike",
+    "e-bike",
+    "electric bike"
+   ],
+   "depts": [
+    "sports",
+    "auto"
+   ],
+   "neg": [
+    "rack",
+    "pump",
+    "helmet",
+    "lock",
+    "light",
+    "pedal",
+    "tire",
+    "stand",
+    "trainer",
+    "exercise"
+   ]
+  },
+  "golf-clubs": {
+   "name": "Golf clubs",
+   "phrases": [
+    "golf club",
+    "golf clubs",
+    "driver golf",
+    "putter",
+    "iron set golf"
+   ],
+   "depts": [
+    "sports"
+   ],
+   "neg": [
+    "bag",
+    "glove",
+    "ball",
+    "balls",
+    "tee",
+    "cover",
+    "grip"
+   ]
+  },
+  "car-floor-mats": {
+   "name": "Car floor mats",
+   "phrases": [
+    "floor mat",
+    "floor mats",
+    "floor liner",
+    "cargo liner"
+   ],
+   "depts": [
+    "auto"
+   ],
+   "neg": [
+    "yoga",
+    "exercise",
+    "door",
+    "bath",
+    "anti fatigue"
+   ]
+  },
+  "car-seat-cover": {
+   "name": "Car seat cover",
+   "phrases": [
+    "seat cover",
+    "seat covers",
+    "seat cushion car"
+   ],
+   "depts": [
+    "auto"
+   ],
+   "neg": [
+    "toilet",
+    "chair",
+    "bike"
+   ]
+  },
+  "car-battery-charger": {
+   "name": "Battery charger or jump starter",
+   "phrases": [
+    "jump starter",
+    "battery charger car",
+    "trickle charger",
+    "battery maintainer"
+   ],
+   "depts": [
+    "auto",
+    "power"
+   ],
+   "neg": []
+  },
+  "tire-inflator": {
+   "name": "Tire inflator",
+   "phrases": [
+    "tire inflator",
+    "air compressor portable",
+    "tire pump"
+   ],
+   "depts": [
+    "auto"
+   ],
+   "neg": []
+  },
+  "car-stereo": {
+   "name": "Car stereo",
+   "phrases": [
+    "car stereo",
+    "multimedia receiver",
+    "head unit",
+    "double din"
+   ],
+   "depts": [
+    "auto",
+    "electronics"
+   ],
+   "neg": [
+    "harness",
+    "dash kit",
+    "antenna"
+   ]
+  },
+  "obd-scanner": {
+   "name": "OBD scanner",
+   "phrases": [
+    "obd2 scanner",
+    "obd scanner",
+    "code reader",
+    "diagnostic scanner"
+   ],
+   "depts": [
+    "auto"
+   ],
+   "neg": []
+  },
+  "coffee-beans": {
+   "name": "Coffee",
+   "phrases": [
+    "coffee beans",
+    "ground coffee",
+    "whole bean coffee",
+    "coffee pods",
+    "k-cups"
+   ],
+   "depts": [
+    "food"
+   ],
+   "neg": [
+    "maker",
+    "grinder",
+    "mug",
+    "filter"
+   ]
+  },
+  "tea": {
+   "name": "Tea",
+   "phrases": [
+    "tea bags",
+    "loose leaf tea",
+    "green tea",
+    "herbal tea"
+   ],
+   "depts": [
+    "food"
+   ],
+   "neg": [
+    "kettle",
+    "pot",
+    "cup",
+    "infuser",
+    "tree oil"
+   ]
+  },
+  "chocolate": {
+   "name": "Chocolate",
+   "phrases": [
+    "chocolate",
+    "truffles",
+    "chocolate box"
+   ],
+   "depts": [
+    "food"
+   ],
+   "neg": [
+    "protein",
+    "flavored supplement",
+    "fountain"
+   ]
+  },
+  "gift-basket": {
+   "name": "Gift basket",
+   "phrases": [
+    "gift basket",
+    "gift box",
+    "gift set food",
+    "hamper gift",
+    "covered strawberries",
+    "cocktail kit",
+    "gift tower",
+    "snack box"
+   ],
+   "depts": [
+    "food",
+    "home",
+    "beauty",
+    "seasonal"
+   ],
+   "neg": []
+  },
+  "cookies": {
+   "name": "Cookies",
+   "phrases": [
+    "cookies",
+    "cookie tin",
+    "biscotti"
+   ],
+   "depts": [
+    "food"
+   ],
+   "neg": [
+    "cutter",
+    "sheet",
+    "jar",
+    "dough mixer"
+   ]
+  },
+  "protein-powder": {
+   "name": "Protein powder",
+   "phrases": [
+    "protein powder",
+    "whey protein",
+    "protein shake mix"
+   ],
+   "depts": [
+    "food",
+    "health",
+    "sports"
+   ],
+   "neg": [
+    "bottle",
+    "shaker"
+   ]
+  },
+  "child-car-seat": {
+   "name": "Child car seat",
+   "phrases": [
+    "car seat",
+    "baby car seat",
+    "booster car seat"
+   ],
+   "depts": [
+    "baby",
+    "auto"
+   ],
+   "neg": [
+    "cover",
+    "doll",
+    "toy",
+    "protector",
+    "organizer",
+    "mat",
+    "cushion",
+    "boat",
+    "office"
+   ]
+  },
+  "beauty-gift-set": {
+   "name": "Beauty gift set",
+   "phrases": [
+    "gift set",
+    "fragrance set",
+    "pc gift set"
+   ],
+   "depts": [
+    "beauty"
+   ],
+   "neg": []
+  },
+  "projector": {
+   "name": "Projector",
+   "phrases": [
+    "projector"
+   ],
+   "depts": [
+    "electronics",
+    "computers"
+   ],
+   "neg": [
+    "screen",
+    "mount",
+    "lamp",
+    "bulb",
+    "case"
+   ]
+  },
+  "binoculars": {
+   "name": "Binoculars or night vision",
+   "phrases": [
+    "binoculars",
+    "night vision goggles",
+    "monocular",
+    "spotting scope"
+   ],
+   "depts": [
+    "electronics",
+    "sports"
+   ],
+   "neg": [
+    "case",
+    "strap",
+    "harness"
+   ]
+  },
+  "software": {
+   "name": "Software",
+   "phrases": [
+    "photo editor",
+    "software",
+    "antivirus",
+    "office suite",
+    "registry cleaner",
+    "file organizer",
+    "antivirus",
+    "anti-spy",
+    "pc cleaner",
+    "driver updater",
+    "password manager",
+    "backup software",
+    "video converter",
+    "pdf editor"
+   ],
+   "depts": [
+    "computers"
+   ],
+   "neg": []
+  },
+  "docking-station": {
+   "name": "Docking station or hub",
+   "phrases": [
+    "docking station",
+    "usb hub",
+    "usb-c hub",
+    "port replicator"
+   ],
+   "depts": [
+    "computers",
+    "electronics",
+    "auto",
+    "office-school"
+   ],
+   "neg": []
+  },
+  "deodorant": {
+   "name": "Deodorant",
+   "phrases": [
+    "deodorant",
+    "antiperspirant"
+   ],
+   "depts": [
+    "beauty",
+    "health"
+   ],
+   "neg": []
+  },
+  "generator": {
+   "name": "Generator or backup power",
+   "phrases": [
+    "generator",
+    "backup kit",
+    "transfer switch",
+    "inverter"
+   ],
+   "depts": [
+    "garden",
+    "auto",
+    "electronics",
+    "tools",
+    "power"
+   ],
+   "neg": [
+    "solar panel only"
+   ]
+  },
+  "pet-medication": {
+   "name": "Pet medication",
+   "phrases": [
+    "tablets",
+    "tablet",
+    "doses",
+    "dose",
+    "chewable tablets",
+    "liquid suspension",
+    "oral paste",
+    "oral solution",
+    "spot on",
+    "chewables",
+    "caplets",
+    "injection",
+    "ear drops",
+    "eye drops",
+    "antibiotic"
+   ],
+   "depts": [
+    "pets"
+   ],
+   "neg": [
+    "dog food",
+    "cat food",
+    "treat",
+    "treats",
+    "shampoo",
+    "collar"
+   ]
+  },
+  "luggage": {
+   "name": "Luggage",
+   "phrases": [
+    "luggage",
+    "suitcase",
+    "carry on",
+    "carry-on",
+    "spinner suitcase",
+    "duffel bag",
+    "packing cubes"
+   ],
+   "depts": [
+    "travel",
+    "everyday",
+    "sports"
+   ],
+   "neg": [
+    "tag",
+    "scale",
+    "cover",
+    "strap"
+   ]
+  },
+  "backpack": {
+   "name": "Backpack",
+   "phrases": [
+    "backpack",
+    "rucksack",
+    "book bag"
+   ],
+   "depts": [
+    "office-school",
+    "travel",
+    "everyday",
+    "sports"
+   ],
+   "neg": [
+    "diaper",
+    "pet",
+    "vacuum",
+    "leaf",
+    "blower",
+    "sprayer"
+   ]
+  },
+  "desk": {
+   "name": "Desk",
+   "phrases": [
+    "desk",
+    "standing desk",
+    "computer desk",
+    "writing desk"
+   ],
+   "depts": [
+    "office-school",
+    "home",
+    "computers"
+   ],
+   "neg": [
+    "lamp",
+    "mat",
+    "pad",
+    "organizer",
+    "chair",
+    "fan",
+    "clock",
+    "laptop"
+   ]
+  },
+  "office-chair": {
+   "name": "Office chair",
+   "phrases": [
+    "office chair",
+    "desk chair",
+    "gaming chair",
+    "task chair"
+   ],
+   "depts": [
+    "office-school",
+    "home",
+    "videogames"
+   ],
+   "neg": [
+    "mat",
+    "cover",
+    "cushion",
+    "wheels",
+    "casters"
+   ]
+  },
+  "notebook-paper": {
+   "name": "Notebooks and paper",
+   "phrases": [
+    "notebook",
+    "composition book",
+    "legal pad",
+    "copy paper",
+    "printer paper",
+    "binder"
+   ],
+   "depts": [
+    "office-school"
+   ],
+   "neg": [
+    "computer",
+    "laptop",
+    "chromebook"
+   ]
+  },
+  "bed-frame": {
+   "name": "Bed frame",
+   "phrases": [
+    "bed frame",
+    "platform bed",
+    "headboard",
+    "bunk bed",
+    "adjustable base"
+   ],
+   "depts": [
+    "mattresses",
+    "home"
+   ],
+   "neg": [
+    "doll",
+    "pet",
+    "dog",
+    "cat",
+    "crib"
+   ]
+  },
+  "home-battery": {
+   "name": "Home battery or backup power",
+   "phrases": [
+    "battery module",
+    "expansion battery",
+    "whole-home backup",
+    "home backup",
+    "battery backup system",
+    "smart inlet box",
+    "backup kit"
+   ],
+   "depts": [
+    "power",
+    "garden",
+    "electronics",
+    "auto",
+    "home"
+   ],
+   "neg": []
+  },
+  "network-cable": {
+   "name": "Cable",
+   "phrases": [
+    "displayport cable",
+    "hdmi cable",
+    "ethernet cable",
+    "patch cable",
+    "extension cable",
+    "usb cable",
+    "cat6 cable",
+    "power cord",
+    "power extension cord",
+    "cable",
+    "cord"
+   ],
+   "depts": [
+    "computers",
+    "electronics",
+    "office-school",
+    "power",
+    "auto"
+   ],
+   "neg": [
+    "manager",
+    "organizer",
+    "clip",
+    "tie",
+    "sleeve",
+    "box",
+    "reel"
+   ]
+  },
+  "transceiver": {
+   "name": "Transceiver",
+   "phrases": [
+    "transceiver",
+    "sfp module",
+    "qsfp"
+   ],
+   "depts": [
+    "computers"
+   ],
+   "neg": []
+  },
+  "rack-gear": {
+   "name": "Rack and server gear",
+   "phrases": [
+    "cable manager",
+    "patch panel",
+    "rack shelf",
+    "transfer switch",
+    "rack mount",
+    "kvm switch",
+    "server rack",
+    "user station"
+   ],
+   "depts": [
+    "computers",
+    "business-industrial"
+   ],
+   "neg": []
+  },
+  "internal-drive": {
+   "name": "Internal drive",
+   "phrases": [
+    "solid state drive",
+    "internal ssd",
+    "nvme ssd",
+    "internal hard drive",
+    "hard disk drive"
+   ],
+   "depts": [
+    "computers"
+   ],
+   "neg": [
+    "enclosure",
+    "caddy",
+    "external"
+   ]
+  },
+  "digital-signage": {
+   "name": "Digital signage display",
+   "phrases": [
+    "digital signage display",
+    "digital signage",
+    "large format display"
+   ],
+   "depts": [
+    "computers",
+    "electronics",
+    "business-industrial"
+   ],
+   "neg": []
+  },
+  "compression-socks": {
+   "name": "Compression socks",
+   "phrases": [
+    "compression socks",
+    "compression stockings",
+    "anti-embolism stockings",
+    "compression sleeve leg"
+   ],
+   "depts": [
+    "health",
+    "sports"
+   ],
+   "neg": []
+  },
+  "compression-gloves": {
+   "name": "Compression gloves",
+   "phrases": [
+    "compression gloves",
+    "arthritis gloves"
+   ],
+   "depts": [
+    "health",
+    "sports"
+   ],
+   "neg": []
+  },
+  "abdominal-binder": {
+   "name": "Abdominal binder",
+   "phrases": [
+    "abdominal binder",
+    "post surgery binder",
+    "belly band support"
+   ],
+   "depts": [
+    "health"
+   ],
+   "neg": []
+  },
+  "arm-brace": {
+   "name": "Arm or elbow brace",
+   "phrases": [
+    "elbow brace",
+    "bicep brace",
+    "tendonitis brace",
+    "arm sling",
+    "tennis elbow brace",
+    "shoulder brace",
+    "arm brace"
+   ],
+   "depts": [
+    "health",
+    "sports"
+   ],
+   "neg": []
+  },
+  "wedge-pillow": {
+   "name": "Wedge or support pillow",
+   "phrases": [
+    "wedge pillow",
+    "cpap pillow",
+    "positional wedge",
+    "lumbar pillow",
+    "cervical pillow",
+    "knee pillow"
+   ],
+   "depts": [
+    "health",
+    "home",
+    "mattresses"
+   ],
+   "neg": []
+  },
+  "ev-charging": {
+   "name": "EV charging",
+   "phrases": [
+    "ev charger",
+    "charging adapter",
+    "j1772",
+    "ccs to tesla",
+    "tesla to j1772",
+    "nacs adapter",
+    "level 2 charger",
+    "ev charging cable"
+   ],
+   "depts": [
+    "auto",
+    "power",
+    "electronics"
+   ],
+   "neg": []
+  },
+  "body-camera": {
+   "name": "Body camera",
+   "phrases": [
+    "body camera",
+    "bodycam"
+   ],
+   "depts": [
+    "electronics",
+    "auto"
+   ],
+   "neg": []
+  },
+  "grounding-sheet": {
+   "name": "Grounding sheet",
+   "phrases": [
+    "grounding sheet",
+    "grounding mat",
+    "earthing sheet",
+    "grounding blanket",
+    "grounding pillowcase",
+    "grounding throw"
+   ],
+   "depts": [
+    "home",
+    "health",
+    "mattresses",
+    "everyday"
+   ],
+   "neg": []
+  },
+  "laundry-detergent": {
+   "name": "Laundry detergent",
+   "phrases": [
+    "laundry detergent",
+    "detergent sheets",
+    "laundry sheets",
+    "detergent pods",
+    "fabric softener",
+    "dryer sheets"
+   ],
+   "depts": [
+    "home",
+    "everyday"
+   ],
+   "neg": []
+  },
+  "movie": {
+   "name": "Film",
+   "phrases": [
+    "blu-ray",
+    "dvd",
+    "4k ultra hd"
+   ],
+   "depts": [
+    "books",
+    "videogames",
+    "collectibles-art",
+    "music"
+   ],
+   "neg": [
+    "player",
+    "drive",
+    "burner",
+    "case",
+    "wallet"
+   ]
   }
+ }
 }

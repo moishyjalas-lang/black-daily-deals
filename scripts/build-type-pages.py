@@ -667,8 +667,17 @@ def write_type_samples(eligible):
     """
     out = {}
     for t, items in eligible.items():
-        rows = sorted(items, key=lambda it: (-(it.get("discount") or 0),
-                                             it.get("price") or 0))[:3]
+        # price and discount arrive as strings from some feeds, so they are
+        # coerced rather than trusted: sorting a mix of str and float raises,
+        # and it raised here on the first run after a re-stamp.
+        def num(v):
+            try:
+                return float(str(v).replace("$", "").replace(",", ""))
+            except (TypeError, ValueError):
+                return 0.0
+
+        rows = sorted(items, key=lambda it: (-num(it.get("discount")),
+                                             num(it.get("price"))))[:3]
         out[t] = [{
             "t": it.get("title", "")[:70],
             "img": it.get("image") or "",
