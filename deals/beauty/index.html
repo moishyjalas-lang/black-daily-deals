@@ -159,8 +159,14 @@ body > *:not(#walk){position:relative;z-index:2;}
 .wrap{position:relative;}
 .wrap > *{position:relative;z-index:1;}
 /* Legibility without a dark box: the type carries its own soft warm halo. */
-.wrap h1,.wrap h2,.wrap .updated,.wrap nav,.wrap .crumb,.wrap a{
+/* Scoped to the page furniture ONLY. The first version said ".wrap a",
+   which caught every product card -- dark text on ivory wearing a dark
+   halo, so the titles and prices read as smudged and faded. The cards are
+   their own light surface and want no shadow at all. */
+.wrap > h1,.wrap > .updated,.wrap > .crumb,.wrap > .top,.wrap > .top a,
+.wrap > nav,.wrap > nav a,.wrap > p{
   text-shadow:0 1px 3px rgba(48,30,12,.85),0 2px 16px rgba(40,25,10,.70);}
+.scard,.scard *{text-shadow:none!important;}
 .wrap h1{color:#f7e3bb;}
 
 .cat-tabs{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:4px 0 18px;}
@@ -179,10 +185,10 @@ body > *:not(#walk){position:relative;z-index:2;}
      what makes it the showroom's panel and not a grey sidebar. Each glow is
      a soft blob well under the surface, never a luminous tube. */
   background:
-    radial-gradient(120px 90px at 14% 8%,rgba(186,154,232,.26),transparent 70%),
-    radial-gradient(130px 96px at 88% 26%,rgba(150,206,160,.22),transparent 72%),
-    radial-gradient(150px 110px at 20% 62%,rgba(244,209,139,.26),transparent 72%),
-    radial-gradient(130px 100px at 82% 88%,rgba(158,196,228,.22),transparent 72%),
+    radial-gradient(120px 90px at 14% 8%,rgba(190,156,236,.40),transparent 70%),
+    radial-gradient(130px 96px at 88% 26%,rgba(148,210,160,.34),transparent 72%),
+    radial-gradient(150px 110px at 20% 62%,rgba(246,212,142,.40),transparent 72%),
+    radial-gradient(130px 100px at 82% 88%,rgba(158,198,232,.34),transparent 72%),
     linear-gradient(160deg,rgba(84,64,40,.52),rgba(46,36,26,.50));
   backdrop-filter:blur(18px) saturate(1.12);
   box-shadow:0 18px 50px rgba(44,28,12,.40),inset 0 1px rgba(255,255,255,.16);
