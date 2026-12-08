@@ -301,28 +301,40 @@ VERB_CATEGORY = {
     "Health & Beauty": ("beauty", "Hair Care"),
 }
 
-# Mapped and tested, deliberately not publishing yet.
+# WATERDROP, MID 53950: approved 8 Dec, no map yet on purpose.
 #
-# FragranceNet is 36,432 products. The whole catalogue today is 2,366, so
-# turning it on publishes about fifteen times the current site in one run:
-# 36,000 new deal pages, all of them in the sitemap at once, submitted to a
-# Google account that is still working through 1,490 indexed pages and has
-# already sent letters about what it sees. That is a decision about the
-# business, it is awkward to walk back once Google has crawled it, and it is
-# MJ's to make rather than mine.
+# Its categories are unknown until a real file is read, and guessing them is
+# how products land in the wrong department. The first run prints every
+# category in the file with a count, which is what writing the map needs.
+# Until then the warning above is the correct behaviour, not a fault.
+
+# A merchant can be switched on without publishing all of it.
 #
-# To turn a store on: move its line from HELD_PENDING_GO into
-# MERCHANT_CATEGORIES. Nothing else needs changing.
-# FragranceNet stays here until MJ decides. Its 36,432 rows are every one
-# retail-only: not a single sale price, so not one discount. Switching it on
-# would put 36,000 full-price pages on a site called Everyday Black Friday
-# Deals. See claude/what-is-really-in-the-new-feeds-7-dec.md.
-HELD_PENDING_GO = {
-    "216": FRAGRANCENET_CATEGORY,
+# FragranceNet is 36,432 rows against a catalogue of about 2,400. Publishing
+# every one would put fifteen times the current site live in a single run,
+# all of it in the sitemap at once, in front of a Google account still
+# working through what it already has. The cap publishes a real fragrance
+# department without that.
+#
+# The slice is taken evenly across the merchant's own subcategories and in a
+# stable order, so the same products come back tomorrow rather than the
+# catalogue reshuffling itself every night.
+# A store that is mapped and tested but waiting on MJ goes here rather than
+# into MERCHANT_CATEGORIES, so it cannot publish itself on the next run.
+# Empty today: FragranceNet moved across on 8 Dec.
+HELD_PENDING_GO = {}
+
+MERCHANT_CAP = {
+    "216": 1500,
 }
 
 MERCHANT_CATEGORIES = {
     "53552": ANKER_CATEGORY,        # Anker SOLIX (also soundcore and eufy)
+    # FragranceNet, switched on 8 Dec on MJ's instruction, capped (see
+    # MERCHANT_CAP). Every row is retail-only -- the feed carries no sale
+    # price at all -- so these publish as plain prices with no discount and
+    # no was-price. They are honest that way; they are simply not markdowns.
+    "216": FRAGRANCENET_CATEGORY,
     # Verb Products, switched on 7 Dec. 270 rows, 250 of them carrying a real
     # was-price -- the best ratio of anything we carry.
     "49434": VERB_CATEGORY,
@@ -361,6 +373,48 @@ def classify(title, adv_cat, cat_map, anker=False):
     if how == "unplaced":
         return None
     return (dept, "")
+
+
+def capped(offers, cap):
+    """A slice that looks like the store, in a stable order.
+
+    Taking the first N rows of a 36,000-row file would publish fragrances and
+    no skincare at all, because the file arrives grouped. An even split across
+    subcategories has the opposite fault: it would give a perfume shop as much
+    bath foam as perfume. So each subcategory keeps its real share of the
+    store, with a floor so a small one does not vanish entirely.
+
+    The order within a subcategory is the product id, not the file's order and
+    not a random pick, so tomorrow's run publishes the same products as
+    today's. A catalogue that reshuffles itself every night would churn the
+    sitemap and break every link anybody saved.
+    """
+    FLOOR = 40
+    buckets = {}
+    for o in sorted(offers, key=lambda x: x["id"]):
+        buckets.setdefault(o.get("subcategory") or "", []).append(o)
+    total = len(offers)
+    names = sorted(buckets)
+    share = {}
+    for name in names:
+        want = int(round(cap * len(buckets[name]) / float(total)))
+        share[name] = max(min(want, len(buckets[name])), min(FLOOR, len(buckets[name])))
+    # Rounding and the floor can push the total either side of the cap.
+    while sum(share.values()) > cap:
+        name = max(names, key=lambda n: share[n])
+        if share[name] <= 1:
+            break
+        share[name] -= 1
+    while sum(share.values()) < cap:
+        room = [n for n in names if share[n] < len(buckets[n])]
+        if not room:
+            break
+        name = max(room, key=lambda n: len(buckets[n]) - share[n])
+        share[name] += 1
+    out = []
+    for name in names:
+        out.extend(buckets[name][:share[name]])
+    return out
 
 
 def main():
@@ -402,6 +456,7 @@ def main():
             if len(seen) > 60:
                 print("      ... and %d more" % (len(seen) - 60))
             continue
+        mine_rows = []
         for row in rows:
             if len(row) < 26:
                 skip("short row")
@@ -496,7 +551,16 @@ def main():
             # date of its own, so the expiry is ours and stamp() labels it as
             # ours rather than passing it off as the merchant's promise.
             offer_rules.stamp(offer, method="merchant_file", seen_at=SEEN_AT)
-            out.append(offer)
+            mine_rows.append(offer)
+
+        # The cap, applied to this merchant's rows only.
+        total_before = len(mine_rows)
+        cap = MERCHANT_CAP.get(mid)
+        if cap and len(mine_rows) > cap:
+            mine_rows = capped(mine_rows, cap)
+            print("    %s: capped to %d of %d rows (MERCHANT_CAP)"
+                  % (merchant or mid, len(mine_rows), total_before))
+        out.extend(mine_rows)
 
     # A few odd rows are ordinary. Most of a file unreadable means the
     # merchant changed its shape, and publishing the readable fraction as

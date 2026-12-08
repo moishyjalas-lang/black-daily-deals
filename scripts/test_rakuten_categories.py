@@ -67,10 +67,14 @@ def main():
     print("\nWho is switched on:")
     # Verb went on 7 Dec: 250 of its 270 rows carry a real was-price.
     check("Verb registered", "49434" in ir.MERCHANT_CATEGORIES, True)
-    # FragranceNet is held until MJ picks a route: all 36,432 of its rows are
-    # retail-only, so switching it on means 36,000 pages with no discount.
-    check("FragranceNet still held",
-          "216" in ir.HELD_PENDING_GO and "216" not in ir.MERCHANT_CATEGORIES, True)
+    # FragranceNet went on 8 Dec on MJ's instruction. All 36,432 of its rows
+    # are retail-only, so the thing that keeps it honest is no longer that it
+    # is switched off -- it is the cap. Without a cap this store alone is
+    # fifteen times the rest of the site. That is what this guards now.
+    check("FragranceNet registered", "216" in ir.MERCHANT_CATEGORIES, True)
+    check("FragranceNet capped", ir.MERCHANT_CAP.get("216", 0) > 0, True)
+    check("the cap is a slice, not the whole store",
+          ir.MERCHANT_CAP.get("216", 0) <= 5000, True)
 
     print("\nVerb's real price shapes, which broke the run on 7 Dec:")
     def prow(sale, retail, disc, dtype="amount"):
