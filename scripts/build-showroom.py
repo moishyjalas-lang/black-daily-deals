@@ -132,12 +132,21 @@ nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;height:72p
 
 
 .cat-tabs{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:4px 0 18px;}
-.cat-tab{padding:9px 19px;border-radius:999px;border:1px solid rgba(139,99,47,.6);
-  background:rgba(22,18,13,.66);backdrop-filter:blur(9px);color:#e4d8c2;font-size:14px;
-  font-weight:600;cursor:pointer;font-family:inherit;}
+/* Each tab carries a coin of the real product photo, so the row at the top
+   looks like the showroom rather than four identical gold pills. */
+.cat-tab{display:flex;align-items:center;gap:10px;padding:7px 20px 7px 7px;
+  border-radius:999px;border:1px solid rgba(226,184,106,.52);
+  background:linear-gradient(150deg,rgba(84,64,40,.60),rgba(50,38,27,.56));
+  backdrop-filter:blur(11px);color:#eadcc2;font-size:14.5px;
+  font-weight:600;cursor:pointer;font-family:inherit;
+  box-shadow:0 8px 22px rgba(44,28,12,.32),inset 0 1px rgba(255,255,255,.12);}
+.cat-tab img{width:40px;height:40px;border-radius:50%;object-fit:cover;flex-shrink:0;
+  box-shadow:0 2px 8px rgba(30,18,8,.45),0 0 0 1px rgba(246,212,142,.55);}
 .cat-tab:hover{border-color:#d5a047;color:#f4d18b;}
 .cat-tab.active{background:linear-gradient(110deg,#c78b36,#f7d891 48%,#d39a42);
-  color:#241b10;border-color:transparent;}
+  color:#241b10;border-color:transparent;
+  box-shadow:0 10px 26px rgba(186,118,40,.40),inset 0 1px rgba(255,255,255,.5);}
+.cat-tab.active img{box-shadow:0 2px 8px rgba(30,18,8,.4),0 0 0 2px rgba(255,255,255,.75);}
 
 /* MEASURED OFF CODEX'S MOCKUP, not guessed. On its 1536px canvas:
      filter panel   x 172 -> 458      286 wide

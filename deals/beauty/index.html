@@ -212,12 +212,21 @@ nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;height:72p
 
 
 .cat-tabs{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:4px 0 18px;}
-.cat-tab{padding:9px 19px;border-radius:999px;border:1px solid rgba(139,99,47,.6);
-  background:rgba(22,18,13,.66);backdrop-filter:blur(9px);color:#e4d8c2;font-size:14px;
-  font-weight:600;cursor:pointer;font-family:inherit;}
+/* Each tab carries a coin of the real product photo, so the row at the top
+   looks like the showroom rather than four identical gold pills. */
+.cat-tab{display:flex;align-items:center;gap:10px;padding:7px 20px 7px 7px;
+  border-radius:999px;border:1px solid rgba(226,184,106,.52);
+  background:linear-gradient(150deg,rgba(84,64,40,.60),rgba(50,38,27,.56));
+  backdrop-filter:blur(11px);color:#eadcc2;font-size:14.5px;
+  font-weight:600;cursor:pointer;font-family:inherit;
+  box-shadow:0 8px 22px rgba(44,28,12,.32),inset 0 1px rgba(255,255,255,.12);}
+.cat-tab img{width:40px;height:40px;border-radius:50%;object-fit:cover;flex-shrink:0;
+  box-shadow:0 2px 8px rgba(30,18,8,.45),0 0 0 1px rgba(246,212,142,.55);}
 .cat-tab:hover{border-color:#d5a047;color:#f4d18b;}
 .cat-tab.active{background:linear-gradient(110deg,#c78b36,#f7d891 48%,#d39a42);
-  color:#241b10;border-color:transparent;}
+  color:#241b10;border-color:transparent;
+  box-shadow:0 10px 26px rgba(186,118,40,.40),inset 0 1px rgba(255,255,255,.5);}
+.cat-tab.active img{box-shadow:0 2px 8px rgba(30,18,8,.4),0 0 0 2px rgba(255,255,255,.75);}
 
 /* MEASURED OFF CODEX'S MOCKUP, not guessed. On its 1536px canvas:
      filter panel   x 172 -> 458      286 wide
@@ -478,6 +487,6 @@ getting burned</a>.</p>
 </div>
 <script src="/js/subscribe.js?v=20261207a" defer></script>
 <script>window.SHOWROOM_FRAMES=[{"n":1,"src":"/img/showroom/01-entrance.webp","title":"Entrance"},{"n":2,"src":"/img/showroom/02-toward-the-fountain.webp","title":"Toward the fountain"},{"n":3,"src":"/img/showroom/03-along-the-fountain.webp","title":"Along the fountain"},{"n":4,"src":"/img/showroom/04-first-bend-approach.webp","title":"First bend approach"},{"n":5,"src":"/img/showroom/05-following-the-flower-lined-curve.webp","title":"Following the flower-lined curve"},{"n":6,"src":"/img/showroom/06-first-bend-midpoint.webp","title":"First bend midpoint"},{"n":7,"src":"/img/showroom/07-rounding-the-amber-display.webp","title":"Rounding the amber display"},{"n":8,"src":"/img/showroom/08-fragrance-garden-arrival.webp","title":"Fragrance garden arrival"},{"n":9,"src":"/img/showroom/09-perfume-river-garden.webp","title":"Perfume river garden"},{"n":10,"src":"/img/showroom/10-crystal-footbridge.webp","title":"Crystal footbridge"},{"n":11,"src":"/img/showroom/11-crystal-petal-cascade.webp","title":"Crystal petal cascade"},{"n":12,"src":"/img/showroom/12-fragrance-garden-passage.webp","title":"Fragrance garden passage"},{"n":13,"src":"/img/showroom/13-skincare-bend-approach.webp","title":"Skincare bend approach"},{"n":14,"src":"/img/showroom/14-skincare-bend-midpoint.webp","title":"Skincare bend midpoint"},{"n":15,"src":"/img/showroom/15-skincare-arrival.webp","title":"Skincare arrival"},{"n":16,"src":"/img/showroom/16-between-skincare-and-makeup.webp","title":"Between skincare and makeup"},{"n":17,"src":"/img/showroom/17-skincare-passage.webp","title":"Skincare passage"},{"n":18,"src":"/img/showroom/18-passing-the-water-courtyard.webp","title":"Passing the water courtyard"},{"n":19,"src":"/img/showroom/19-makeup-bend-approach.webp","title":"Makeup bend approach"},{"n":20,"src":"/img/showroom/20-makeup-bend-midpoint.webp","title":"Makeup bend midpoint"},{"n":21,"src":"/img/showroom/21-makeup-arrival.webp","title":"Makeup arrival"},{"n":22,"src":"/img/showroom/22-revealing-the-accessories-alcove.webp","title":"Revealing the accessories alcove"},{"n":23,"src":"/img/showroom/23-makeup-passage.webp","title":"Makeup passage"},{"n":24,"src":"/img/showroom/24-accessories-bend.webp","title":"Accessories bend"},{"n":25,"src":"/img/showroom/25-hair-and-accessories-arrival.webp","title":"Hair and accessories arrival"},{"n":26,"src":"/img/showroom/26-bath-garden-approach.webp","title":"Bath garden approach"},{"n":27,"src":"/img/showroom/27-bath-garden-and-overlook-bend.webp","title":"Bath garden and overlook bend"},{"n":28,"src":"/img/showroom/28-turning-onto-the-overlook.webp","title":"Turning onto the overlook"},{"n":29,"src":"/img/showroom/29-grand-overlook.webp","title":"Grand overlook"}];window.SHOWROOM_SEGMENTS=[{"key":"fragrance","label":"Perfume","sub":"Fragrance","from":1,"to":12},{"key":"skincare","label":"Skincare","sub":"Skincare","from":13,"to":18},{"key":"hair","label":"Hair Care","sub":"Hair Care","from":23,"to":26},{"key":"bath","label":"Bath & Body","sub":"Bath & Body","from":26,"to":29}];</script>
-<script src="/js/showroom.js?v=232f88e4d4"></script>
+<script src="/js/showroom.js?v=e31b971d6e"></script>
 </body>
 </html>

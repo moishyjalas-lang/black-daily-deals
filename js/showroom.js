@@ -39,7 +39,8 @@
      forward is a much bigger change in the frame, so the push is now 26%
      and each page of ten covers more of the route. Slow is about the RATE,
      which the smoothing controls; it was never about the distance. */
-  var PUSH = 0.26;               /* how far a frame dollies while on screen */
+  var PUSH = 0.30;               /* how far a frame dollies while on screen */
+  var DRIFT = 34;                /* px the ground slides down past you */
 
   var walk = document.getElementById('walk');
   var layers = [];
@@ -75,24 +76,49 @@
     }
   }
 
+  /* WHY THE FIRST TWO ATTEMPTS STILL FELT LIKE STANDING STILL
+     ----------------------------------------------------------
+     The push was the obvious thing to blame, and raising it was not
+     enough. The real culprit was the dissolve. Fading frame A into
+     frame B evenly across the whole gap means that for most of the
+     journey you are looking at two half-transparent photographs laid on
+     each other. The eye does not read that as travel; it reads it as
+     pictures changing, which is exactly what MJ kept saying.
+
+     Walking is: a long clear view, then a quick change of view, then a
+     long clear view again. So the frame now stays SOLID for most of the
+     gap while it pushes toward you, and the handover happens fast at the
+     end. You spend your time looking at one clear scene coming closer,
+     not at two blurred ones arguing.
+
+     The second thing missing was the ground. Scaling from the centre is
+     a zoom; walking also carries the floor down past your feet. A small
+     downward drift, biggest at the moment of the step, supplies that. */
+  var DISSOLVE = 0.30;           /* the last 30% of a gap is the handover */
+
   function paint() {
     var i = Math.floor(pos);
-    var t = pos - i;                       /* 0..1 between frame i and i+1 */
+    var t = pos - i;
     var near = layers[i % 2], far = layers[(i + 1) % 2];
     var ns = frameSrc(i), fs = frameSrc(i + 1);
     if (near.dataset.src !== ns) { near.src = ns; near.dataset.src = ns; }
     if (far.dataset.src !== fs) { far.src = fs; far.dataset.src = fs; }
 
-    /* Both layers keep moving through the handover: the outgoing frame is
-       still pushing in as the incoming one starts its own push. */
+    /* The near frame pushes the whole way, so forward motion never pauses. */
     var nearScale = 1 + PUSH * t;
-    var farScale = 1 + PUSH * (t - 1) * 0.55 + PUSH * 0.1;
-    near.style.transform = 'translate(-50%,-50%) scale(' + nearScale.toFixed(4) + ')';
-    far.style.transform = 'translate(-50%,-50%) scale(' + farScale.toFixed(4) + ')';
+    var drift = DRIFT * t;
 
-    /* A long, soft dissolve. smoothstep keeps it from banding at the ends,
-       and the length is what hides the places the geometry disagrees. */
-    var e = t * t * (3 - 2 * t);
+    /* The far frame only starts moving as the handover begins; before that
+       it waits further back, where it belongs. */
+    var ft = t <= 1 - DISSOLVE ? 0 : (t - (1 - DISSOLVE)) / DISSOLVE;
+    var farScale = (1 - PUSH * 0.42) + PUSH * 0.42 * ft + PUSH * 0.06;
+
+    near.style.transform = 'translate(-50%,calc(-50% + ' + drift.toFixed(1) +
+      'px)) scale(' + nearScale.toFixed(4) + ')';
+    far.style.transform = 'translate(-50%,calc(-50% + ' +
+      (DRIFT * ft * 0.3).toFixed(1) + 'px)) scale(' + farScale.toFixed(4) + ')';
+
+    var e = ft * ft * (3 - 2 * ft);
     near.style.opacity = String(1 - e);
     far.style.opacity = String(e);
     near.style.zIndex = '1';
@@ -300,8 +326,15 @@
 
   function renderTabs() {
     document.getElementById('cat-tabs').innerHTML = SEGMENTS.map(function (s) {
+      /* MJ, 8 Dec: a plain golden pill is not enough up there -- he asked
+         for a real bottle. Each tab wears a coin cut from Codex's own
+         category mockup: the purple flacon for perfume, the cream tube for
+         skincare, the pump bottle for hair, the scrub jar for bath. Real
+         art, nothing drawn and nothing generated. */
       return '<button class="cat-tab' + (s.key === seg.key ? ' active' : '') +
-        '" onclick="SHOW.go(\'' + s.key + '\')">' + esc(s.label) + '</button>';
+        '" onclick="SHOW.go(\'' + s.key + '\')">' +
+        '<img src="/img/showroom/tab-' + s.key + '.webp" alt="" loading="lazy"' +
+        ' onerror="this.remove()">' + esc(s.label) + '</button>';
     }).join('');
   }
 
