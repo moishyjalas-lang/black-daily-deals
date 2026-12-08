@@ -188,8 +188,26 @@
     return isFinite(n) ? n : null;
   }
 
+  /* THE FIELD NAMES ARE affiliate_url AND original_price. The first version
+     read p.url and p.was_price, which exist on no product in the catalogue,
+     so every View deal button pointed at "#" and no crossed-out price ever
+     appeared -- a page that looked finished and could not earn a penny.
+     Found by auditing the data, because the page itself looked perfect. */
+  function link(p) { return p.affiliate_url || p.url || p.link || ''; }
+
+  /* A card needs a photo, a price and somewhere to go. The 311 Amazon
+     partner products in Beauty have no image and no price -- Amazon's terms
+     do not let us store their images and we have no price without their API
+     -- so they would render as empty frames with a dead button. They stay in
+     the catalogue; they are just not something this grid can show honestly. */
+  function showable(p) {
+    return p && p.image && p.price !== null && p.price !== undefined
+      && p.price !== '' && link(p);
+  }
+
   function inSegment(p) {
-    return p && p.category === 'beauty' && (p.subcategory || '') === seg.sub;
+    return p && p.category === 'beauty' && (p.subcategory || '') === seg.sub
+      && showable(p);
   }
 
   function filtered() {
@@ -216,9 +234,9 @@
   }
 
   function card(p) {
-    var was = num(p.was_price || p.wasPrice || p.list_price);
+    var was = num(p.original_price || p.was_price || p.list_price);
     var pr = num(p.price);
-    return '<a class="scard" href="' + esc(p.url || '#') + '" target="_blank" rel="sponsored nofollow noopener">' +
+    return '<a class="scard" href="' + esc(link(p)) + '" target="_blank" rel="sponsored nofollow noopener">' +
       '<div class="pic"><img src="' + esc(p.image) + '" alt="' + esc(p.title) +
       '" loading="lazy" onerror="this.closest(\'.scard\').remove()"></div>' +
       '<div class="body">' +
