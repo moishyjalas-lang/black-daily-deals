@@ -103,10 +103,16 @@ def main():
 
     frames = json.loads((ROOT / "data" / "showroom-frames.json").read_text())
 
+    # Cache-bust from the file's own contents. Hand-typed version strings get
+    # forgotten exactly when they matter -- the shelf shipped and nobody saw
+    # it, because the browser kept serving yesterday's script.
+    import hashlib
+    jsv = hashlib.sha1((ROOT / "js" / "showroom.js").read_bytes()).hexdigest()[:10]
+
     head_links = absolutise(head_links)
     page = PAGE.format(
         theme=theme, head_links=head_links, nav=nav, footer=footer,
-        frames=json.dumps(frames, separators=(",", ":")),
+        jsv=jsv, frames=json.dumps(frames, separators=(",", ":")),
         segments=json.dumps(SEGMENTS, separators=(",", ":")),
     )
     OUT.parent.mkdir(parents=True, exist_ok=True)
@@ -294,7 +300,7 @@ footer{{position:relative;z-index:2;background:var(--surface,#141210);}}
 {footer}
 
 <script>window.SHOWROOM_FRAMES={frames};window.SHOWROOM_SEGMENTS={segments};</script>
-<script src="/js/showroom.js?v=20261208a"></script>
+<script src="/js/showroom.js?v={jsv}"></script>
 <script src="/js/cookie-consent.js?v=20261207a"></script>
 </body>
 </html>
