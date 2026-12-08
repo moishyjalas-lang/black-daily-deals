@@ -119,6 +119,13 @@ STEPS = [
         "matching their own department.",
     ),
     (
+        "Every page can actually be reached by a shopper",
+        ["python3", "scripts/check-reachable.py"],
+        "The Beauty showroom shipped working, live, and linked from nowhere: "
+        "clicking Beauty still went to the old page. Live and reachable are "
+        "different claims and only one of them had been checked.",
+    ),
+    (
         "The two refresh workflows have not drifted apart",
         ["python3", "scripts/check-workflows.py"],
         "A build step added to one refresh path and not the other means one "

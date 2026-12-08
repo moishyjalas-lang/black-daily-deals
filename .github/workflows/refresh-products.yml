@@ -134,8 +134,6 @@ jobs:
           python3 scripts/build-price-badges.py
           # Fragrance filters, read out of product titles.
           python3 scripts/build-facets.py
-          # Beauty showroom page (reads the frame list and the facets).
-          python3 scripts/build-showroom.py
           # Write each product's type onto the product (crib, blender, dog
           # bed) BEFORE any page is built, because the type pages and the
           # plan sections are built from it. A product whose type cannot be
@@ -170,6 +168,9 @@ jobs:
           python3 scripts/promote-picks.py || echo "::warning::promote-picks"\
             " failed; the departments keep the picks they already had."
           python3 scripts/build-department-hubs.py
+          # The showroom is built INTO deals/beauty/, so it MUST run after the
+          # hub builder or the hub silently overwrites it.
+          python3 scripts/build-showroom.py
           python3 scripts/build-category-html.py
           # Remember every deal page that exists right now, BEFORE the rebuild
           # wipes deal/. A product that has just dropped out of the feed is
@@ -249,6 +250,7 @@ jobs:
           git add data/price-badges.json || true
           git add data/facets.json || true
           git add beauty/index.html || true
+          git add deals/beauty/index.html || true
           git add data/build-info.json || true
           git add deal sitemap.xml feeds api || true
           git add sitemap-main.xml sitemap-guides.xml sitemap-deals.xml || true

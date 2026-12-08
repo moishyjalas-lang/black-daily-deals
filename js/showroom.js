@@ -182,9 +182,9 @@
   function card(p) {
     var was = num(p.was_price || p.wasPrice || p.list_price);
     var pr = num(p.price);
-    return '<a class="card" href="' + esc(p.url || '#') + '" target="_blank" rel="sponsored nofollow noopener">' +
+    return '<a class="scard" href="' + esc(p.url || '#') + '" target="_blank" rel="sponsored nofollow noopener">' +
       '<div class="pic"><img src="' + esc(p.image) + '" alt="' + esc(p.title) +
-      '" loading="lazy" onerror="this.closest(\'.card\').remove()"></div>' +
+      '" loading="lazy" onerror="this.closest(\'.scard\').remove()"></div>' +
       '<div class="body">' +
       '<div class="store">' + esc(p.store || '') + '</div>' +
       '<div class="ttl">' + esc(p.title) + '</div>' +
@@ -199,11 +199,11 @@
     var pages = Math.max(1, Math.ceil(rows.length / PER_PAGE));
     if (page >= pages) page = 0;
     var slice = rows.slice(page * PER_PAGE, page * PER_PAGE + PER_PAGE);
-    var grid = document.getElementById('grid');
+    var grid = document.getElementById('show-grid');
 
     grid.innerHTML = slice.length
       ? slice.map(card).join('')
-      : '<div class="empty" style="grid-column:1/-1">No ' + esc(seg.label.toLowerCase()) +
+      : '<div class="sempty" style="grid-column:1/-1">No ' + esc(seg.label.toLowerCase()) +
         ' deals match these filters right now. Clearing one of them will bring more back.</div>';
 
     /* Only offer a turn when there are real results behind it. The brief is
@@ -382,15 +382,15 @@
     render();
   }).catch(function (e) {
     console.warn('[showroom]', e.message);
-    document.getElementById('grid').innerHTML =
-      '<div class="empty" style="grid-column:1/-1">The deals could not be loaded in this browser. ' +
+    document.getElementById('show-grid').innerHTML =
+      '<div class="sempty" style="grid-column:1/-1">The deals could not be loaded in this browser. ' +
       esc(e.message) + '</div>';
   });
 
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll);
   document.addEventListener('pointerdown', function (e) {
-    if (e.target.closest('.fpanel') || e.target.closest('.card')) freeze();
+    if (e.target.closest('.fpanel') || e.target.closest('.scard')) freeze();
   });
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     frozen = true;
