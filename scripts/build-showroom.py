@@ -354,19 +354,18 @@ def main():
     frames = json.loads((ROOT / "data" / "showroom-frames.json").read_text())
     jsv = hashlib.sha1((ROOT / "js" / "showroom.js").read_bytes()).hexdigest()[:10]
 
-    # MJ, 8 Dec: "if there's any messages that's on the bottom." The partner
-    # offer block was sitting between the title and the products, pushing the
-    # showroom down the page. It is a notice, not the shopping, so it moves
-    # below the deals and the editorial.
-    psta = html.index('<section style="margin:22px 0 10px">')
-    grid = html.index('<div class="grid">')
-    partners = html[psta:grid]
-    end = html.index('<div class="readmore">')
-    html = html[:psta] + SHOWROOM + "\n  " + html[end:]
-
-    anchor = ('<section class="ebf-sub"' if '<section class="ebf-sub"' in html
-              else '</body>')
-    html = html.replace(anchor, partners + "\n" + anchor, 1)
+    # The hub now puts its partner message at the bottom by itself, and adds
+    # a shelf-tile section under the grid, so this no longer moves anything.
+    # It did until 8 Dec, and the moment the hub changed, that slicing
+    # duplicated the whole editorial -- two "Three things worth knowing" on
+    # a live page. Replace the flat product grid and nothing else.
+    start = html.index('<div class="grid">')
+    for marker in ('<section class="shelves">', '<p class="standfirst">',
+                   '<div class="readmore">'):
+        if marker in html:
+            end = html.index(marker)
+            break
+    html = html[:start] + SHOWROOM + "\n  " + html[end:]
 
     html = html.replace("</head>", CSS + "</head>", 1)
     html = re.sub(r"(<body[^>]*>)",

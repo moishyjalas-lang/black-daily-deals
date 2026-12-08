@@ -19,8 +19,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>
+  /* MJ, 8 Dec, looking at Health & Wellbeing: "Everywhere I go I see black
+     boxes on the top instead of the bottom. What's the point of having a
+     fancy background if you can't see anything?" He was right, and Beauty
+     was the only department I had fixed. Every dark slab on every department
+     is now warm translucent glass, so whatever sits behind the page shows
+     through it. */
   :root{ --bg:#0f0c08; --card:#1a1613; --gold:#d5a047; --gold2:#f4d18b;
-         --ivory:#fff7e9; --text:#e3d9cb; --muted:#a89a8a; }
+         --ivory:#fff7e9; --text:#e3d9cb; --muted:#a89a8a;
+         --glass:linear-gradient(158deg,rgba(84,64,40,.56),rgba(50,38,27,.52));
+         --glass-edge:rgba(232,192,114,.42); }
   *{box-sizing:border-box;}
   body{margin:0;background:var(--bg);color:var(--text);
        font-family:'DM Sans',system-ui,-apple-system,sans-serif;line-height:1.7;}
@@ -55,14 +63,14 @@
   p,li{font-size:16px;}
   .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
         gap:13px;margin:22px 0 6px;}
-  .fig{background:var(--card);border:1px solid rgba(213,160,71,.22);
+  .fig{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
        border-radius:16px;padding:16px 14px;text-align:center;}
   .fig b{display:block;font-family:'Playfair Display',Georgia,serif;
          color:var(--gold2);font-size:28px;line-height:1.1;margin-bottom:4px;}
   .fig span{font-size:12.5px;color:var(--muted);}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
         gap:16px;margin:22px 0 10px;}
-  .card{background:var(--card);border:1px solid rgba(213,160,71,.22);
+  .card{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
         border-radius:16px;overflow:hidden;text-decoration:none;
         color:var(--text);display:flex;flex-direction:column;}
   .card:hover{border-color:rgba(213,160,71,.5);}
@@ -86,7 +94,7 @@
   .price{font-size:18px;font-weight:700;color:var(--gold2);}
   .was{font-size:13.5px;color:var(--muted);text-decoration:line-through;
        margin-left:8px;font-weight:400;}
-  .callout{background:var(--card);border:1px solid rgba(213,160,71,.22);
+  .callout{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
            border-radius:16px;padding:18px 20px;margin:24px 0;}
   .callout strong{color:var(--gold2);}
   .note{font-size:13px;color:var(--muted);}
@@ -98,7 +106,22 @@
      rule, so the page leads with deals and this is there for whoever wants it. */
   /* Frosted, like the About and Guides pages. Bare prose on the bright
      part of the showroom floor was close to unreadable. */
-  .readmore{margin:40px 0 0;padding:22px 22px 24px;
+  /* THE DOORWAY THAT WAS NEVER BUILT. The research produced 33 departments
+     and 224 categories inside them, and the stock was sorted into them --
+     but no department page ever showed them, so a shopper could not click
+     into one. MJ: "I don't even see a category in a category." The tree
+     existed; the door did not. */
+  .shelves{margin:26px 0 8px;}
+  .shelves h2{font-size:16px;margin:0 0 12px;color:var(--gold2);font-weight:600;}
+  .shelf-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));}
+  .shelf{display:flex;flex-direction:column;gap:5px;padding:14px 16px;border-radius:14px;
+         background:var(--glass);backdrop-filter:blur(13px);
+         border:1px solid var(--glass-edge);text-decoration:none;color:var(--text);
+         box-shadow:0 10px 26px rgba(44,28,12,.28),inset 0 1px rgba(255,255,255,.10);}
+  .shelf:hover{border-color:var(--gold);}
+  .shelf b{font-size:14.5px;color:var(--ivory);font-weight:600;}
+  .shelf span{font-size:12.5px;color:var(--muted);}
+  .readmore{margin:40px 0 0;padding:22px 22px 24px;backdrop-filter:blur(13px);
             background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
             backdrop-filter:blur(16px) saturate(1.05);
             -webkit-backdrop-filter:blur(16px) saturate(1.05);
@@ -149,13 +172,6 @@
        beginning... if there's a message, it's on the bottom." A shopper
        opening a category came for the products, so the products are the
        first thing. The sentence that used to sit here is below the grid. -->
-  <section style="margin:22px 0 10px">
-    <h2 style="font-size:15px;margin:0 0 12px;color:#e3d9cb;font-weight:600">Offers from our partners</h2>
-    <div style="display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(265px,1fr))">
-      <a href="https://www.anrdoezrs.net/click-101933046-15402786-1684513856000" target="_blank" rel="sponsored nofollow noopener" style="display:block;background:#2a2622;border:1px solid rgba(213,160,71,.22);border-radius:14px;padding:16px 18px;text-decoration:none;color:#e3d9cb"><span style="display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#9b8f7d">Abelssoft Int</span><strong style="display:block;margin:6px 0 6px;font-size:17px;color:#f4d18b;font-family:'Playfair Display',Georgia,serif">Unleash the full power of your PC</strong><span style="display:block;font-size:13.5px;line-height:1.5">Up to 137% more power with PC Fresh.</span><span style="display:block;margin-top:10px;font-size:13px;font-weight:600;color:#e9bf72">Shop Abelssoft Int &rarr;</span></a>
-      <a href="https://www.anrdoezrs.net/click-101933046-10886624-1683930601000" target="_blank" rel="sponsored nofollow noopener" style="display:block;background:#2a2622;border:1px solid rgba(213,160,71,.22);border-radius:14px;padding:16px 18px;text-decoration:none;color:#e3d9cb"><span style="display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#9b8f7d">Tech For Less</span><strong style="display:block;margin:6px 0 6px;font-size:17px;color:#f4d18b;font-family:'Playfair Display',Georgia,serif">Save 10-50% on desktop &amp; All-in-One computers</strong><span style="display:block;font-size:13.5px;line-height:1.5">Great deals on all major brands like Dell, HP and Lenovo.</span><span style="display:block;margin-top:10px;font-size:13px;font-weight:600;color:#e9bf72">Shop Tech For Less &rarr;</span></a>
-    </div>
-  </section>
   <div class="grid">
       <a class="card" href="/deal/aftershot-pro-3-photo-editor-g735163148459">
         <div class="shot"><img src="https://www.aftershotpro.com/static/asp/images/products/aftershot/aftershot-pro-3.png" alt="AfterShot Pro 3, Photo Editor" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">40% off</span></div>
@@ -591,6 +607,24 @@
       </a>
   </div>
 
+  <section class="shelves">
+    <h2>Everything inside Computers</h2>
+    <div class="shelf-grid">
+      <a class="shelf" href="/search?cat=computers&amp;sub=Laptops%20%26%20Desktops"><b>Laptops &amp; Desktops</b><span>18 deals</span></a>
+      <a class="shelf" href="/search?cat=computers&amp;sub=Parts%20%26%20Upgrades"><b>Parts &amp; Upgrades</b><span>39 deals</span></a>
+      <a class="shelf" href="/search?cat=computers&amp;sub=Peripherals%20%26%20Accessories"><b>Peripherals &amp; Accessories</b><span>30 deals</span></a>
+      <a class="shelf" href="/search?cat=computers&amp;sub=Networking%20%26%20Server"><b>Networking &amp; Server</b><span>32 deals</span></a>
+      <a class="shelf" href="/search?cat=computers&amp;sub=Storage%20%26%20Memory"><b>Storage &amp; Memory</b><span>12 deals</span></a>
+      <a class="shelf" href="/search?cat=computers&amp;sub=Security%20%26%20Privacy"><b>Security &amp; Privacy</b><span>16 deals</span></a>
+      <a class="shelf" href="/search?cat=computers&amp;sub=Photo%2C%20Video%20%26%20Audio"><b>Photo, Video &amp; Audio</b><span>14 deals</span></a>
+      <a class="shelf" href="/search?cat=computers&amp;sub=PC%20Tune-Up%20%26%20Repair"><b>PC Tune-Up &amp; Repair</b><span>10 deals</span></a>
+      <a class="shelf" href="/search?cat=computers&amp;sub=Backup%20%26%20File%20Management"><b>Backup &amp; File Management</b><span>8 deals</span></a>
+      <a class="shelf" href="/search?cat=computers&amp;sub=Office%20%26%20PDF"><b>Office &amp; PDF</b><span>6 of ours, 2 on eBay</span></a>
+      <a class="shelf" href="/search?cat=computers&amp;sub=Design%20%26%20Creative"><b>Design &amp; Creative</b><span>2 deals</span></a>
+      <a class="shelf" href="/search?cat=computers&amp;sub=Tablets%20%26%20E-readers"><b>Tablets &amp; E-readers</b><span>1 on eBay</span></a>
+    </div>
+  </section>
+
   <p class="standfirst">Software licences and computing hardware, where the licence terms are the product.</p>
 
   <!-- Everything below is reading, and it sits under the products because
@@ -629,6 +663,17 @@ it on a desktop and a laptop, confirm that the licence allows it before
 buying rather than after.</p>
 
   </div>
+
+  <!-- The partner message lives at the bottom. MJ, twice: if there is a
+       message, it goes on the bottom. It used to sit between the title and
+       the products on every department. -->
+  <section style="margin:22px 0 10px">
+    <h2 style="font-size:15px;margin:0 0 12px;color:#e3d9cb;font-weight:600">Offers from our partners</h2>
+    <div style="display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(265px,1fr))">
+      <a href="https://www.anrdoezrs.net/click-101933046-15402786-1684513856000" target="_blank" rel="sponsored nofollow noopener" style="display:block;background:linear-gradient(158deg,rgba(84,64,40,.56),rgba(50,38,27,.52));backdrop-filter:blur(14px);border:1px solid rgba(232,192,114,.42);border-radius:14px;padding:16px 18px;text-decoration:none;color:#e3d9cb"><span style="display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#9b8f7d">Abelssoft Int</span><strong style="display:block;margin:6px 0 6px;font-size:17px;color:#f4d18b;font-family:'Playfair Display',Georgia,serif">Unleash the full power of your PC</strong><span style="display:block;font-size:13.5px;line-height:1.5">Up to 137% more power with PC Fresh.</span><span style="display:block;margin-top:10px;font-size:13px;font-weight:600;color:#e9bf72">Shop Abelssoft Int &rarr;</span></a>
+      <a href="https://www.anrdoezrs.net/click-101933046-10886624-1683930601000" target="_blank" rel="sponsored nofollow noopener" style="display:block;background:linear-gradient(158deg,rgba(84,64,40,.56),rgba(50,38,27,.52));backdrop-filter:blur(14px);border:1px solid rgba(232,192,114,.42);border-radius:14px;padding:16px 18px;text-decoration:none;color:#e3d9cb"><span style="display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#9b8f7d">Tech For Less</span><strong style="display:block;margin:6px 0 6px;font-size:17px;color:#f4d18b;font-family:'Playfair Display',Georgia,serif">Save 10-50% on desktop &amp; All-in-One computers</strong><span style="display:block;font-size:13.5px;line-height:1.5">Great deals on all major brands like Dell, HP and Lenovo.</span><span style="display:block;margin-top:10px;font-size:13px;font-weight:600;color:#e9bf72">Shop Tech For Less &rarr;</span></a>
+    </div>
+  </section>
 
   <p class="others"><strong>Shopping for one thing?</strong>
      <a href="/type/">Browse by product type</a> &mdash; crib, blender, dog

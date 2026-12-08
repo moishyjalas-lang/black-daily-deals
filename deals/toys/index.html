@@ -19,8 +19,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>
+  /* MJ, 8 Dec, looking at Health & Wellbeing: "Everywhere I go I see black
+     boxes on the top instead of the bottom. What's the point of having a
+     fancy background if you can't see anything?" He was right, and Beauty
+     was the only department I had fixed. Every dark slab on every department
+     is now warm translucent glass, so whatever sits behind the page shows
+     through it. */
   :root{ --bg:#0f0c08; --card:#1a1613; --gold:#d5a047; --gold2:#f4d18b;
-         --ivory:#fff7e9; --text:#e3d9cb; --muted:#a89a8a; }
+         --ivory:#fff7e9; --text:#e3d9cb; --muted:#a89a8a;
+         --glass:linear-gradient(158deg,rgba(84,64,40,.56),rgba(50,38,27,.52));
+         --glass-edge:rgba(232,192,114,.42); }
   *{box-sizing:border-box;}
   body{margin:0;background:var(--bg);color:var(--text);
        font-family:'DM Sans',system-ui,-apple-system,sans-serif;line-height:1.7;}
@@ -55,14 +63,14 @@
   p,li{font-size:16px;}
   .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
         gap:13px;margin:22px 0 6px;}
-  .fig{background:var(--card);border:1px solid rgba(213,160,71,.22);
+  .fig{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
        border-radius:16px;padding:16px 14px;text-align:center;}
   .fig b{display:block;font-family:'Playfair Display',Georgia,serif;
          color:var(--gold2);font-size:28px;line-height:1.1;margin-bottom:4px;}
   .fig span{font-size:12.5px;color:var(--muted);}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
         gap:16px;margin:22px 0 10px;}
-  .card{background:var(--card);border:1px solid rgba(213,160,71,.22);
+  .card{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
         border-radius:16px;overflow:hidden;text-decoration:none;
         color:var(--text);display:flex;flex-direction:column;}
   .card:hover{border-color:rgba(213,160,71,.5);}
@@ -86,7 +94,7 @@
   .price{font-size:18px;font-weight:700;color:var(--gold2);}
   .was{font-size:13.5px;color:var(--muted);text-decoration:line-through;
        margin-left:8px;font-weight:400;}
-  .callout{background:var(--card);border:1px solid rgba(213,160,71,.22);
+  .callout{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
            border-radius:16px;padding:18px 20px;margin:24px 0;}
   .callout strong{color:var(--gold2);}
   .note{font-size:13px;color:var(--muted);}
@@ -98,7 +106,22 @@
      rule, so the page leads with deals and this is there for whoever wants it. */
   /* Frosted, like the About and Guides pages. Bare prose on the bright
      part of the showroom floor was close to unreadable. */
-  .readmore{margin:40px 0 0;padding:22px 22px 24px;
+  /* THE DOORWAY THAT WAS NEVER BUILT. The research produced 33 departments
+     and 224 categories inside them, and the stock was sorted into them --
+     but no department page ever showed them, so a shopper could not click
+     into one. MJ: "I don't even see a category in a category." The tree
+     existed; the door did not. */
+  .shelves{margin:26px 0 8px;}
+  .shelves h2{font-size:16px;margin:0 0 12px;color:var(--gold2);font-weight:600;}
+  .shelf-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));}
+  .shelf{display:flex;flex-direction:column;gap:5px;padding:14px 16px;border-radius:14px;
+         background:var(--glass);backdrop-filter:blur(13px);
+         border:1px solid var(--glass-edge);text-decoration:none;color:var(--text);
+         box-shadow:0 10px 26px rgba(44,28,12,.28),inset 0 1px rgba(255,255,255,.10);}
+  .shelf:hover{border-color:var(--gold);}
+  .shelf b{font-size:14.5px;color:var(--ivory);font-weight:600;}
+  .shelf span{font-size:12.5px;color:var(--muted);}
+  .readmore{margin:40px 0 0;padding:22px 22px 24px;backdrop-filter:blur(13px);
             background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
             backdrop-filter:blur(16px) saturate(1.05);
             -webkit-backdrop-filter:blur(16px) saturate(1.05);
@@ -149,7 +172,6 @@
        beginning... if there's a message, it's on the bottom." A shopper
        opening a category came for the products, so the products are the
        first thing. The sentence that used to sit here is below the grid. -->
-
   <div class="grid">
       <a class="card noshot" href="https://www.amazon.com/dp/B0HCC1DPWL?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener">
         
@@ -585,6 +607,19 @@
       </a>
   </div>
 
+  <section class="shelves">
+    <h2>Everything inside Toys</h2>
+    <div class="shelf-grid">
+      <a class="shelf" href="/search?cat=toys&amp;sub=Building%20Sets"><b>Building Sets</b><span>at our partners</span></a>
+      <a class="shelf" href="/search?cat=toys&amp;sub=Dolls%20%26%20Playsets"><b>Dolls &amp; Playsets</b><span>at our partners</span></a>
+      <a class="shelf" href="/search?cat=toys&amp;sub=Action%20Figures%20%26%20Vehicles"><b>Action Figures &amp; Vehicles</b><span>at our partners</span></a>
+      <a class="shelf" href="/search?cat=toys&amp;sub=Board%20Games%20%26%20Puzzles"><b>Board Games &amp; Puzzles</b><span>at our partners</span></a>
+      <a class="shelf" href="/search?cat=toys&amp;sub=Outdoor%20Play"><b>Outdoor Play</b><span>at our partners</span></a>
+      <a class="shelf" href="/search?cat=toys&amp;sub=Learning%20%26%20STEM"><b>Learning &amp; STEM</b><span>at our partners</span></a>
+      <a class="shelf" href="/search?cat=toys&amp;sub=Preschool"><b>Preschool</b><span>at our partners</span></a>
+    </div>
+  </section>
+
   <p class="standfirst">Games, building sets and figures, where the thing to check is whether the box is complete.</p>
 
   <!-- Everything below is reading, and it sits under the products because
@@ -620,6 +655,11 @@ capable six-year-old&rsquo;s reach; the rating is telling you about the pieces
 on the floor, not the instructions.</p>
 
   </div>
+
+  <!-- The partner message lives at the bottom. MJ, twice: if there is a
+       message, it goes on the bottom. It used to sit between the title and
+       the products on every department. -->
+
 
   <p class="others"><strong>Shopping for one thing?</strong>
      <a href="/type/">Browse by product type</a> &mdash; crib, blender, dog

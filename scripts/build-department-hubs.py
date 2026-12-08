@@ -61,6 +61,38 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import page_shell  # noqa: E402
 
+# The shelves of each department, and what is behind each one. Read rather
+# than recomputed, so the hub pages and the shelf pages can never disagree
+# about what a department contains.
+from urllib.parse import quote as _q
+
+
+def quote(t):
+    return _q(str(t), safe="")
+
+
+def _load_shelves():
+    root = pathlib.Path(__file__).resolve().parent.parent
+    try:
+        tree = json.loads((root / "data" / "category-tree.json").read_text())
+    except OSError:
+        return {}, {}
+    depts = tree.get("departments", tree) if isinstance(tree, dict) else tree
+    shelves = {}
+    for d in depts:
+        if d.get("hidden"):
+            continue
+        shelves[d["slug"]] = [x["name"] for x in d.get("subcategories", [])]
+    try:
+        fill = json.loads((root / "data" / "category-fillers.json").read_text())
+        fillers = fill.get("categories", {})
+    except OSError:
+        fillers = {}
+    return shelves, fillers
+
+
+SHELVES, FILLERS = _load_shelves()
+
 CATALOG = ROOT / "data" / "catalog.json"
 OUT = ROOT / "deals"
 HISTORY = ROOT / "data" / "price-history.json"
@@ -1057,8 +1089,16 @@ def fit(item) -> bool:
 
 
 CSS = """
+  /* MJ, 8 Dec, looking at Health & Wellbeing: "Everywhere I go I see black
+     boxes on the top instead of the bottom. What's the point of having a
+     fancy background if you can't see anything?" He was right, and Beauty
+     was the only department I had fixed. Every dark slab on every department
+     is now warm translucent glass, so whatever sits behind the page shows
+     through it. */
   :root{ --bg:#0f0c08; --card:#1a1613; --gold:#d5a047; --gold2:#f4d18b;
-         --ivory:#fff7e9; --text:#e3d9cb; --muted:#a89a8a; }
+         --ivory:#fff7e9; --text:#e3d9cb; --muted:#a89a8a;
+         --glass:linear-gradient(158deg,rgba(84,64,40,.56),rgba(50,38,27,.52));
+         --glass-edge:rgba(232,192,114,.42); }
   *{box-sizing:border-box;}
   body{margin:0;background:var(--bg);color:var(--text);
        font-family:'DM Sans',system-ui,-apple-system,sans-serif;line-height:1.7;}
@@ -1093,14 +1133,14 @@ CSS = """
   p,li{font-size:16px;}
   .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
         gap:13px;margin:22px 0 6px;}
-  .fig{background:var(--card);border:1px solid rgba(213,160,71,.22);
+  .fig{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
        border-radius:16px;padding:16px 14px;text-align:center;}
   .fig b{display:block;font-family:'Playfair Display',Georgia,serif;
          color:var(--gold2);font-size:28px;line-height:1.1;margin-bottom:4px;}
   .fig span{font-size:12.5px;color:var(--muted);}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
         gap:16px;margin:22px 0 10px;}
-  .card{background:var(--card);border:1px solid rgba(213,160,71,.22);
+  .card{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
         border-radius:16px;overflow:hidden;text-decoration:none;
         color:var(--text);display:flex;flex-direction:column;}
   .card:hover{border-color:rgba(213,160,71,.5);}
@@ -1124,7 +1164,7 @@ CSS = """
   .price{font-size:18px;font-weight:700;color:var(--gold2);}
   .was{font-size:13.5px;color:var(--muted);text-decoration:line-through;
        margin-left:8px;font-weight:400;}
-  .callout{background:var(--card);border:1px solid rgba(213,160,71,.22);
+  .callout{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
            border-radius:16px;padding:18px 20px;margin:24px 0;}
   .callout strong{color:var(--gold2);}
   .note{font-size:13px;color:var(--muted);}
@@ -1136,7 +1176,22 @@ CSS = """
      rule, so the page leads with deals and this is there for whoever wants it. */
   /* Frosted, like the About and Guides pages. Bare prose on the bright
      part of the showroom floor was close to unreadable. */
-  .readmore{margin:40px 0 0;padding:22px 22px 24px;
+  /* THE DOORWAY THAT WAS NEVER BUILT. The research produced 33 departments
+     and 224 categories inside them, and the stock was sorted into them --
+     but no department page ever showed them, so a shopper could not click
+     into one. MJ: "I don't even see a category in a category." The tree
+     existed; the door did not. */
+  .shelves{margin:26px 0 8px;}
+  .shelves h2{font-size:16px;margin:0 0 12px;color:var(--gold2);font-weight:600;}
+  .shelf-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));}
+  .shelf{display:flex;flex-direction:column;gap:5px;padding:14px 16px;border-radius:14px;
+         background:var(--glass);backdrop-filter:blur(13px);
+         border:1px solid var(--glass-edge);text-decoration:none;color:var(--text);
+         box-shadow:0 10px 26px rgba(44,28,12,.28),inset 0 1px rgba(255,255,255,.10);}
+  .shelf:hover{border-color:var(--gold);}
+  .shelf b{font-size:14.5px;color:var(--ivory);font-weight:600;}
+  .shelf span{font-size:12.5px;color:var(--muted);}
+  .readmore{margin:40px 0 0;padding:22px 22px 24px;backdrop-filter:blur(13px);
             background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
             backdrop-filter:blur(16px) saturate(1.05);
             -webkit-backdrop-filter:blur(16px) saturate(1.05);
@@ -1350,7 +1405,7 @@ def build(key, meta, items, all_depts, stamp):
             tiles.append(
                 f'      <a href="{esc(o.get("url", ""))}" target="_blank" '
                 f'rel="sponsored nofollow noopener" '
-                f'style="display:block;background:#2a2622;border:1px solid rgba(213,160,71,.22);'
+                f'style="display:block;background:linear-gradient(158deg,rgba(84,64,40,.56),rgba(50,38,27,.52));backdrop-filter:blur(14px);border:1px solid rgba(232,192,114,.42);'
                 f'border-radius:14px;padding:16px 18px;text-decoration:none;color:#e3d9cb">'
                 f'<span style="display:block;font-size:12px;letter-spacing:.04em;'
                 f'text-transform:uppercase;color:#9b8f7d">{esc(o.get("store", ""))}</span>'
@@ -1369,6 +1424,36 @@ def build(key, meta, items, all_depts, stamp):
         )
     else:
         offer_line = ""
+
+    # Ten products behind every shelf: ours first, then eBay, then Amazon
+    # names. build-category-fillers.py already worked out which is which.
+    shelf_line = ""
+    subs = SHELVES.get(key, [])
+    if subs:
+        tiles_s = []
+        for sub in subs:
+            f = FILLERS.get("%s|%s" % (key, sub), {})
+            ours = f.get("own_products", 0)
+            eb = len(f.get("ebay", {}).get("listings", []))
+            if ours >= 10:
+                note = "%d deals" % ours
+            elif ours and eb:
+                note = "%d of ours, %d on eBay" % (ours, eb)
+            elif ours:
+                note = "%d deal%s" % (ours, "" if ours == 1 else "s")
+            elif eb:
+                note = "%d on eBay" % eb
+            else:
+                note = "at our partners"
+            tiles_s.append(
+                '      <a class="shelf" href="/search?cat=%s&amp;sub=%s">'
+                '<b>%s</b><span>%s</span></a>'
+                % (key, quote(sub), esc(sub), note))
+        shelf_line = (
+            '  <section class="shelves">\n'
+            '    <h2>Everything inside %s</h2>\n'
+            '    <div class="shelf-grid">\n%s\n    </div>\n  </section>'
+            % (esc(meta["name"]), "\n".join(tiles_s)))
 
     others = " &middot; ".join(
         f'<a href="/deals/{k}/">{esc(v["name"])}</a>'
@@ -1447,10 +1532,11 @@ def build(key, meta, items, all_depts, stamp):
        beginning... if there's a message, it's on the bottom." A shopper
        opening a category came for the products, so the products are the
        first thing. The sentence that used to sit here is below the grid. -->
-{offer_line}
   <div class="grid">
 {chr(10).join(cards)}
   </div>
+
+{shelf_line}
 
   <p class="standfirst">{meta['lead']}</p>
 
@@ -1468,6 +1554,11 @@ def build(key, meta, items, all_depts, stamp):
 
 {meta['body']}
   </div>
+
+  <!-- The partner message lives at the bottom. MJ, twice: if there is a
+       message, it goes on the bottom. It used to sit between the title and
+       the products on every department. -->
+{offer_line}
 
   <p class="others"><strong>Shopping for one thing?</strong>
      <a href="/type/">Browse by product type</a> &mdash; crib, blender, dog
