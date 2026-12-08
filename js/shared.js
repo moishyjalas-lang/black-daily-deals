@@ -49,6 +49,9 @@ Object.assign(window.EBF, {
           return r.json();
         });
     }
+    // Every page that renders a card loads the catalogue first, so this is
+    // the one hook that reaches all of them without editing each page.
+    EBF.loadPriceBadges();
     return read('/data/catalog.json')
       .catch(function (err) {
         if (window.console) console.warn('[EBF] catalog:', err.message);
@@ -389,6 +392,45 @@ Object.assign(window.EBF, {
 </div>`;
   },
 
+  /* Our own price badge. Loaded once, used by every card.
+     This is a measurement, not a merchant's claim: we recorded the price
+     every day and today's is the lowest we have seen. It is also the only
+     thing on a card a competitor cannot copy without first running a price
+     log for as long as we have. Rules in scripts/build-price-badges.py. */
+  _badges: null,
+  /* The style ships with the badge. Card CSS on this site is inlined per
+     page -- search.html, index.html and every deal page carry their own
+     copy -- so adding a rule to one stylesheet would style the badge on
+     some pages and not others. One rule, injected once, covers every page
+     that can render a card. */
+  _badgeCss() {
+    if (document.getElementById('ebf-ours-css')) return;
+    var st = document.createElement('style');
+    st.id = 'ebf-ours-css';
+    st.textContent =
+      '.price-ours{display:inline-block;margin-top:6px;font-size:11.5px;' +
+      'font-weight:700;letter-spacing:.2px;color:#f4d18b;' +
+      'background:rgba(199,139,54,.14);border:1px solid rgba(244,209,139,.34);' +
+      'border-radius:999px;padding:3px 9px;line-height:1.3;cursor:help}';
+    document.head.appendChild(st);
+  },
+  loadPriceBadges() {
+    if (EBF._badges) return Promise.resolve(EBF._badges);
+    return fetch('/data/price-badges.json')
+      .then(function (r) {
+        if (!r.ok || (r.headers.get('content-type') || '').indexOf('json') === -1) {
+          throw new Error('price badges unavailable');
+        }
+        return r.json();
+      })
+      .then(function (j) {
+        EBF._badges = j.badges || {};
+        if (Object.keys(EBF._badges).length) EBF._badgeCss();
+        return EBF._badges;
+      })
+      .catch(function () { EBF._badges = {}; return EBF._badges; });
+  },
+
   dealCard(d) {
     if (d && d.source === 'amazon') return this.amazonCard(d);
     const inWish = this.getWishlist().includes(d.id);
@@ -406,6 +448,7 @@ Object.assign(window.EBF, {
     const saving = hasWas ? (d.original_price - d.price) : 0;
     const pctOff = hasWas ? Math.round((1 - d.price / d.original_price) * 100) : 0;
     const showSave = hasWas && saving >= 1 && pctOff >= 5;
+    const ours = (EBF._badges || {})[d.id];
     const badge = lv.key === 'regular' || !d.discount ? ''
       : lv.key === 'bf' ? `<span class="badge-off badge-door"><b>Doorbuster</b>${d.discount}% OFF</span>`
       : `<span class="badge-off">${d.discount}% OFF</span>`;
@@ -427,6 +470,7 @@ Object.assign(window.EBF, {
       ${hasWas ? `<span class="price-was">${this.fmt(d.original_price)}</span>` : ''}
       ${showSave ? `<span class="price-save${lv.key === 'bf' ? ' loud' : ''}">Save ${this.fmt(saving)}</span>` : ''}
     </div>
+    ${ours ? `<div class="price-ours" title="Our own record, not the store's claim. We have checked this price every day since ${ours.since}.">${ours.text}</div>` : ''}
     <a href="${d.affiliate_url}" target="_blank" rel="sponsored nofollow noopener" class="btn-view">${lv.key === 'regular' ? 'View Product' : 'View Deal'} →</a>
   </div>
 </div>`;
