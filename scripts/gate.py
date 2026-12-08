@@ -98,6 +98,13 @@ STEPS = [
         "Googlebot.",
     ),
     (
+        "Every stocked subcategory can be reached by browsing",
+        ["python3", "scripts/sync-catalog-js.py", "--check"],
+        "A subcategory with products but no browse chip is invisible: the "
+        "department page looks fine, so nobody notices. Water Filters sat "
+        "like that with 252 products on the day it was built.",
+    ),
+    (
         "The category tree still covers every live product",
         ["python3", "scripts/check-category-tree.py"],
         "A category tree is the change that looks tidy in a diff and quietly "

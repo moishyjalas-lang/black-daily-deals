@@ -264,6 +264,10 @@ jobs:
         if: steps.changed.outputs.changed == 'yes'
         run: |
           python3 scripts/build-catalog.py
+          # A new store brings subcategories the browse list has never heard
+          # of. Without this they hold products and have no chip, which is
+          # invisible rather than broken. Runs on every refresh for that reason.
+          python3 scripts/sync-catalog-js.py
           # Record what the prices did BEFORE the pages are built, so a
           # page can show today's movement on the day it happens. Only
           # writes a point when a price actually changed.
@@ -373,6 +377,9 @@ jobs:
           git config user.email "noreply@blackfridaydealseveryday.com"
           git add data/rakuten-products.json data/catalog.json data/departments.json
           git add data/feed-stamps.json || true
+          # sync-catalog-js.py writes this; unstaged it would be recomputed
+          # and thrown away on every run, which looks like it works and does not.
+          git add js/catalog.js || true
           # The ended-deal archive is the ONLY record of a page whose product
           # has left the feed. Leaving it unstaged meant every run rebuilt it
           # from whatever was still on disk and then threw it away -- which

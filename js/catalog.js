@@ -295,7 +295,8 @@ window.EBF_CATALOG = {
     "Kitchen & Dining",
     "Bedding & Bath",
     "Cleaning & Organization",
-    "Home Improvement"
+    "Home Improvement",
+    "Water Filters"
    ],
    "subImg": {
     "Furniture": "assets/categories/sub/home--furniture.jpg",
@@ -474,7 +475,9 @@ window.EBF_CATALOG = {
     "Women's Clothing",
     "Kids' & Teens' Clothing",
     "Baby Clothing",
-    "Bags & Accessories"
+    "Bags & Accessories",
+    "Bags & Luggage",
+    "Accessories"
    ],
    "subImg": {
     "Men's Clothing": "assets/categories/sub/fashion--mens-clothing.jpg",

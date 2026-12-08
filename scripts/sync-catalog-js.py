@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""Every stocked subcategory gets a browse chip. No exceptions, no hand-edits.
+
+THE BUG THIS FIXES, found 8 Dec by measuring rather than reading
+
+js/catalog.js lists the subcategories each department offers as browse chips.
+categories.html already hides a chip with no stock behind it:
+
+    const subs = c.subs.filter(s => (g[s]||[]).length);
+
+so a chip for an empty shelf costs nothing. The failure runs the other way.
+A subcategory that holds products but is NOT in that list gets no chip at
+all, and no amount of stock will make one appear. It is unreachable by
+browsing -- findable only by search or by a link somebody already has.
+
+Water Filters proved it on the day it was built: 252 real Waterdrop products,
+live on the site, invisible in the category browser. Nobody would have
+noticed for weeks, because the department page itself looked fine.
+
+WHY A SCRIPT AND NOT A ONE-LINE EDIT
+
+Adding "Water Filters" by hand fixes today and nothing else. Every store we
+connect from here brings subcategories this list has never heard of, and each
+one would arrive invisible in exactly the same silent way. So the list is
+synced from the two things that actually know: the tree, for the names and
+their order, and the live catalogue, for what has stock.
+
+WHAT IT WILL NOT DO
+
+It only ever adds. A chip already in the list stays, even if the tree has
+never heard of it and even if it has no stock today -- those cost nothing
+(the page hides them) and removing one is how you quietly break a link
+somebody saved. Nothing in this file is allowed to take a shelf away.
+"""
+import json
+import pathlib
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import category_tree  # noqa: E402
+
+JS = ROOT / "js" / "catalog.js"
+HEAD = "window.EBF_CATALOG = "
+
+
+def load():
+    text = JS.read_text(encoding="utf-8")
+    start = text.index(HEAD) + len(HEAD)
+    end = text.index("\n};", start) + 2
+    return text, start, end, json.loads(text[start:end])
+
+
+def main():
+    # --check is what the gate runs: it reports and fails rather than fixing,
+    # so a sync that was never run cannot ride along in somebody's push.
+    check_only = "--check" in sys.argv
+    text, start, end, data = load()
+    cat = json.loads((ROOT / "data" / "catalog.json").read_text(encoding="utf-8"))
+
+    stocked = {}
+    for p in cat:
+        d = (p.get("category") or "").strip()
+        s = (p.get("subcategory") or "").strip()
+        if d and s:
+            stocked.setdefault(d, {})
+            stocked[d][s] = stocked[d].get(s, 0) + 1
+
+    depts, _ = category_tree.index()
+    added, missing_dept = [], []
+
+    for c in data.get("cats", []):
+        slug = c.get("slug")
+        have = list(c.get("subs") or [])
+        mine = stocked.get(slug, {})
+        if not mine:
+            continue
+        # Tree order first, so the row reads the way the tree was written
+        # rather than the order products happened to arrive in.
+        order = [s["name"] for s in depts.get(slug, {}).get("subcategories", [])]
+        for name in order + sorted(mine):
+            if name in mine and name not in have:
+                have.append(name)
+                added.append((slug, name, mine[name]))
+        c["subs"] = have
+
+    known = {c.get("slug") for c in data.get("cats", [])}
+    for d in stocked:
+        if d not in known:
+            missing_dept.append((d, sum(stocked[d].values())))
+
+    if added:
+        if check_only:
+            print("These subcategories hold products but have no browse chip,")
+            print("so nobody can reach them by browsing:")
+            for slug, name, n in added:
+                print("   %-20s %-32s %5d products" % (slug, name, n))
+            print("\nRun: python3 scripts/sync-catalog-js.py")
+            return 1
+        body = json.dumps(data, indent=1, ensure_ascii=False)
+        JS.write_text(text[:start] + body + text[end:], encoding="utf-8")
+        print("added %d browse chip(s) that had stock but no way in:" % len(added))
+        for slug, name, n in added:
+            print("   %-20s %-32s %5d products" % (slug, name, n))
+    else:
+        print("every stocked subcategory already has a browse chip")
+
+    if missing_dept:
+        print("::warning::department(s) with stock and no browse entry at all:")
+        for d, n in missing_dept:
+            print("   %-20s %5d products" % (d, n))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
