@@ -328,11 +328,27 @@
    * the whole point of the list is seeing what is still needed. */
   function trayHtml(sec, have, samp) {
     var types = sec.types || [];
-    var n = 0, shots = [];
+    var n = 0, lists = [], shots = [], seen = {};
     types.forEach(function (ty) {
       n += have[ty] || 0;
-      (samp[ty] || []).forEach(function (x) { if (shots.length < 3) shots.push(x); });
+      if ((samp[ty] || []).length) lists.push(samp[ty]);
     });
+    /* One from each type before a second from any of them. Filling from the
+     * first type gave three of the same headphone, which makes a section
+     * look thinner than it is rather than richer. */
+    var round = 0;
+    while (shots.length < 3 && round < 3) {
+      for (var i = 0; i < lists.length && shots.length < 3; i++) {
+        var x = lists[i][round];
+        if (!x) continue;
+        var key = (x.t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ')
+                    .split(' ').slice(0, 4).join(' ');
+        if (seen[key] || seen[x.img]) continue;
+        seen[key] = 1; seen[x.img] = 1;
+        shots.push(x);
+      }
+      round++;
+    }
     var body = shots.length
       ? '<span class="shots">' + shots.map(function (x) {
           return '<span><img loading="lazy" alt="" src="' + esc(x.img) + '"></span>';
