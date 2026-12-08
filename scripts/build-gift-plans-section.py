@@ -215,14 +215,19 @@ def build() -> str:
      catalogue is rebuilt; do not hand-edit it. -->
 <section class="section gp-section" id="gift-plans" aria-labelledby="gp-h">
   <div class="gp-wrap">
-    <p class="gp-kicker">New &middot; free</p>
-    <h2 id="gp-h">One gift list the whole family can share</h2>
-    <p class="gp-lede">
-      Pick the occasion, or name your own. Every section fills itself from the
-      {total:,} deals we track right now, at the price the shop is charging.
-      Share one private link and your family claim what they are buying &mdash;
-      so nobody buys the same thing twice, and you still get the surprise.
-    </p>
+    <div class="gp-head">
+      <img class="gp-box" src="/assets/plans/box-birthday.webp" alt=""
+           width="96" height="96" loading="lazy" decoding="async">
+      <div>
+        <p class="gp-kicker">Free</p>
+        <h2 id="gp-h">Gift Planner</h2>
+        <p class="gp-lede">
+          One gift list the whole family can share. Pick the occasion, or name
+          your own, and every section fills itself from the {total:,} deals we
+          track &mdash; so nobody buys the same thing twice.
+        </p>
+      </div>
+    </div>
     <div class="gp-grid">
 {chr(10).join(tiles)}
     </div>
@@ -234,15 +239,23 @@ def build() -> str:
   </div>
 </section>
 <style>
-.gp-section{{padding:54px 0 58px}}
+.gp-section{{padding:38px 0 42px}}
 .gp-wrap{{max-width:1180px;margin:0 auto;padding:0 22px}}
 .gp-kicker{{margin:0 0 8px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;
   color:var(--gold2,#e6b65a);font-weight:700}}
-.gp-section h2{{margin:0 0 12px;font-size:clamp(25px,3.6vw,37px);line-height:1.14;
+/* Smaller than it was. This block sits at the top of the page, and at
+   clamp(25px,3.6vw,37px) it was the loudest thing on the site before a
+   shopper had seen a single deal. */
+.gp-section h2{{margin:0 0 7px;font-size:clamp(21px,2.3vw,27px);line-height:1.15;
   color:var(--text,#fff7e9)}}
-.gp-lede{{margin:0 0 26px;max-width:66ch;font-size:16px;line-height:1.6;
+/* A real photograph of one of the gift boxes, so the block says what it is
+   at a glance rather than only in words. */
+.gp-head{{display:flex;align-items:flex-start;gap:16px;margin:0 0 18px}}
+.gp-box{{flex:0 0 auto;width:86px;height:auto;
+  filter:drop-shadow(0 10px 14px rgba(0,0,0,.5))}}
+.gp-lede{{margin:0;max-width:62ch;font-size:14.5px;line-height:1.55;
   color:var(--muted,#c9bda8)}}
-.gp-grid{{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}}
+.gp-grid{{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(146px,1fr))}}
 .gp-tile{{display:flex;flex-direction:column;border:1px solid #6b542f;border-radius:13px;
   overflow:hidden;background:#16130f;text-decoration:none;transition:border-color .16s,transform .16s}}
 .gp-tile:hover,.gp-tile:focus-visible{{border-color:var(--gold2,#e6b65a);transform:translateY(-2px)}}
@@ -258,8 +271,9 @@ def build() -> str:
 .gp-go:hover{{filter:brightness(1.07)}}
 .gp-note{{font-size:13px;color:var(--muted,#c9bda8);max-width:44ch}}
 @media (max-width:640px){{
-  .gp-grid{{grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:11px}}
-  .gp-section{{padding:40px 0 44px}}
+  .gp-grid{{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}}
+  .gp-section{{padding:30px 0 34px}}
+  .gp-box{{width:62px}}
 }}
 </style>
 {END}"""
