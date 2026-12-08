@@ -240,9 +240,15 @@ body.turning .shop{opacity:.14;transition:opacity .5s;}
    figure tiles, the callout and the editorial all become the same warm
    translucent glass as the filter panel, so the walk shows through them
    instead of being covered by a slab. */
+/* :not(.scard) matters. These selectors target the partner notices by their
+   affiliate domains -- and the moment the product cards got their real
+   affiliate links, every card started matching too and turned translucent,
+   so the store name and the old price vanished into the showroom. The cards
+   are a light surface of their own and must never be caught by this. */
 .wrap .callout,.wrap .fig,.wrap .readmore,
-.wrap a[href*="jdoqocy"],.wrap a[href*="dpbolvw"],.wrap a[href*="kqzyfj"],
-.wrap a[href*="tkqlhce"],.wrap a[href*="anrdoezrs"]{
+.wrap a[href*="jdoqocy"]:not(.scard),.wrap a[href*="dpbolvw"]:not(.scard),
+.wrap a[href*="kqzyfj"]:not(.scard),.wrap a[href*="tkqlhce"]:not(.scard),
+.wrap a[href*="anrdoezrs"]:not(.scard){
   background:linear-gradient(158deg,rgba(84,64,40,.56),rgba(50,38,27,.52))!important;
   border:1px solid rgba(232,192,114,.42)!important;
   backdrop-filter:blur(15px) saturate(1.1);
