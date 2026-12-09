@@ -1,0 +1,190 @@
+name: Is Banggood switched on yet?
+
+# Asks Banggood one question: has our account been given API permission?
+#
+# Why this exists. On 7 Dec a signed call to /getAccessToken came back
+#
+#     {"code":403, "result":null, "msg":"Not have permission"}
+#
+# which is the most useful failure available. A wrong key or a wrong
+# signature fails EARLIER, at signature validation, with a signature error.
+# That one got past authentication and failed on permission -- so the key,
+# the secret and the signing are all proven good, and the only thing missing
+# is an account flag that only Banggood's affiliate team can set. We have
+# asked them three times. Until they answer, there is nothing to debug.
+#
+# So this workflow is a doorbell, not a test suite. Press it, and it says
+# one of three things.
+#
+# READ THIS BEFORE CHANGING THE EXIT CODES. "Not switched on yet" is the
+# EXPECTED answer and must stay GREEN. If it went red, GitHub would email
+# "Run failed" every time we checked, for a state that is nobody's fault and
+# nothing we can fix. Red here is reserved for a real fault: a key that
+# stopped working, a signature that stopped matching, or a Banggood that
+# cannot be reached at all. Those deserve an email. Waiting does not.
+#
+# Run it by hand from the Actions tab.
+
+on:
+  workflow_dispatch:
+
+# READ ONLY, deliberately, exactly like "Look at a feed first". This
+# workflow cannot write to the repository even if something in it tried to.
+# That is the guarantee, not a promise.
+#
+# Publishing Banggood's products is a SEPARATE workflow that does not exist
+# yet, and should not exist until a human has read a dry run. Their real
+# category names have never been seen by anything we have written -- the
+# category endpoint needs the same permission we are waiting for -- so the
+# department classifier will need a pass over real data before anything from
+# Banggood goes on the site.
+permissions:
+  contents: read
+
+concurrency:
+  group: banggood-permission
+  cancel-in-progress: true
+
+jobs:
+  ask:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Can a runner reach Banggood at all?
+        run: |
+          python3 - <<'PROBE'
+          import socket, sys
+          host = "affapi.banggood.com"
+          try:
+              ip = socket.gethostbyname(host)
+              print("DNS      %s -> %s" % (host, ip))
+          except Exception as e:
+              print("::error::DNS lookup failed for %s: %s" % (host, e))
+              sys.exit(1)
+          try:
+              with socket.create_connection((host, 443), timeout=20):
+                  pass
+              print("PORT 443 open")
+          except Exception as e:
+              print("::error::cannot reach %s:443 from this runner: %s" % (host, e))
+              sys.exit(1)
+          print("Reachable. Whether we are ALLOWED in is the next step.")
+          PROBE
+
+      - name: Ask Banggood for an access token
+        id: ask
+        env:
+          BANGGOOD_API_KEY: ${{ secrets.BANGGOOD_API_KEY }}
+          BANGGOOD_API_SECRET: ${{ secrets.BANGGOOD_API_SECRET }}
+        run: |
+          python3 - <<'PY'
+          import importlib.util, os, pathlib, sys
+
+          key = os.environ.get("BANGGOOD_API_KEY", "").strip()
+          secret = os.environ.get("BANGGOOD_API_SECRET", "").strip()
+
+          def out(name, value):
+              with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
+                  fh.write("%s=%s\n" % (name, value))
+
+          if not key or not secret:
+              print("::error::BANGGOOD_API_KEY / BANGGOOD_API_SECRET are not "
+                    "set on this repository. They were stored on 7 Dec, so if "
+                    "they are gone something removed them.")
+              sys.exit(1)
+
+          # Import the real importer and use ITS signing code. Reimplementing
+          # the signature here would mean a green doorbell could sit next to a
+          # broken import -- one definition, or the test is worthless.
+          path = pathlib.Path("scripts/import-banggood.py")
+          spec = importlib.util.spec_from_file_location("banggood", path)
+          bg = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(bg)
+
+          try:
+              token, expires, order = bg.get_token(key, secret)
+          except SystemExit as e:
+              msg = str(e)
+              print(msg)
+              low = msg.lower()
+              # Their own words for "the flag is not set yet". This is the
+              # expected answer and it is NOT a failure.
+              waiting = ("permission" in low or "right" in low
+                         or "403" in low)
+              if waiting:
+                  out("state", "pending")
+                  print("::notice title=Banggood::Still not switched on. The "
+                        "keys and the signing are fine -- Banggood has not "
+                        "granted API permission yet. Nothing to fix here; it "
+                        "is their move.")
+                  sys.exit(0)
+              # Anything else IS worth an email.
+              print("::error::Banggood refused for a reason that is not the "
+                    "known permission wait. This one needs looking at.")
+              out("state", "fault")
+              sys.exit(1)
+
+          print("::notice title=Banggood::PERMISSION GRANTED. A token came "
+                "back, so the API is open to us now.")
+          out("state", "granted")
+          PY
+
+      - name: Read their catalogue, writing nothing
+        if: steps.ask.outputs.state == 'granted'
+        env:
+          BANGGOOD_API_KEY: ${{ secrets.BANGGOOD_API_KEY }}
+          BANGGOOD_API_SECRET: ${{ secrets.BANGGOOD_API_SECRET }}
+        run: |
+          python3 scripts/import-banggood.py --dry-run | tee /tmp/banggood.txt
+          {
+            echo '## What Banggood actually sent us'
+            echo
+            echo 'Nothing was written and nothing published. Read this before'
+            echo 'any Banggood product is allowed onto the site -- especially'
+            echo 'the category names, which decide which department each'
+            echo 'product lands in.'
+            echo
+            echo '```'
+            tail -c 60000 /tmp/banggood.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Say plainly where we stand
+        if: always()
+        run: |
+          case "${{ steps.ask.outputs.state }}" in
+            granted)
+              echo "### Banggood: SWITCHED ON" >> "$GITHUB_STEP_SUMMARY"
+              echo "" >> "$GITHUB_STEP_SUMMARY"
+              echo "Permission has been granted. The dry run above shows what they sent." >> "$GITHUB_STEP_SUMMARY"
+              echo "Next: read it, check the category names, then build the publishing workflow." >> "$GITHUB_STEP_SUMMARY"
+              ;;
+            pending)
+              echo "### Banggood: still waiting on them" >> "$GITHUB_STEP_SUMMARY"
+              echo "" >> "$GITHUB_STEP_SUMMARY"
+              echo "Our key and our signature are fine. Banggood has not set the" >> "$GITHUB_STEP_SUMMARY"
+              echo "API permission flag on the account yet, and only their" >> "$GITHUB_STEP_SUMMARY"
+              echo "affiliate team can do that. No action available on our side." >> "$GITHUB_STEP_SUMMARY"
+              ;;
+            *)
+              echo "### Banggood: something went wrong" >> "$GITHUB_STEP_SUMMARY"
+              echo "" >> "$GITHUB_STEP_SUMMARY"
+              echo "This is NOT the normal waiting state. Read the log above." >> "$GITHUB_STEP_SUMMARY"
+              ;;
+          esac
+
+      - name: Prove nothing was written
+        if: always()
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "::error::this workflow changed files, which it must never do:"
+            git status --porcelain
+            exit 1
+          fi
+          echo "working tree clean - nothing was written, nothing published"
