@@ -233,25 +233,28 @@ nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;height:72p
    merchant photo itself is untouched -- it has to be accurate -- but the
    card around it stops being a white slab: warmer, a little translucent,
    and a soft edge instead of a hard rectangle. */
-.scard{background:linear-gradient(165deg,rgba(248,241,228,.90),rgba(234,224,205,.86));
-  border-radius:17px;overflow:hidden;backdrop-filter:blur(3px);
+/* Whitish and see-through: the room should read through the card, not be
+   blocked by it. Light cream-white, well under half opaque, with enough
+   blur behind it that the text stays crisp against a busy showroom. */
+.scard{background:linear-gradient(165deg,rgba(255,253,248,.46),rgba(250,246,237,.38));
+  border-radius:17px;overflow:hidden;backdrop-filter:blur(17px) saturate(1.08);
   box-shadow:0 16px 38px rgba(34,20,8,.34),inset 0 1px rgba(255,255,255,.5),
              0 0 0 1px rgba(232,192,114,.22);
   display:flex;flex-direction:column;text-decoration:none;color:#241b10;}
 /* The photo keeps a clean light ground so the product reads true, but it
    is warmed very slightly and no longer pure #fff, which is what made it
    punch a hole in the showroom. */
-.scard .pic{height:200px;background:linear-gradient(180deg,#fffdf8,#fbf6ec);
+.scard .pic{height:200px;background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(252,248,240,.30));
   display:flex;align-items:center;justify-content:center;padding:13px;}
 .scard .pic img{max-width:100%;max-height:100%;object-fit:contain;}
 .scard .body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:5px;flex:1;}
 .scard .ttl{font-size:13px;line-height:1.33;font-weight:500;display:-webkit-box;
   -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
-.scard .store{font-size:10.5px;color:#6d5f49;text-transform:uppercase;letter-spacing:.05em;}
+.scard .store{font-size:10.5px;color:#5f513c;text-transform:uppercase;letter-spacing:.05em;}
 /* The hub paints .price in gold, which is right on its dark cards and
    unreadable on the showroom's ivory ones. State the colour here. */
-.scard .price{font-size:16.5px;font-weight:700;color:#2a2012;}
-.scard .was{font-size:12px;color:#7d6f58;text-decoration:line-through;margin-left:6px;font-weight:400;}
+.scard .price{font-size:16.5px;font-weight:700;color:#241b0e;}
+.scard .was{font-size:12px;color:#6b5e49;text-decoration:line-through;margin-left:6px;font-weight:400;}
 .scard .view{margin-top:auto;text-align:center;padding:9px;border-radius:999px;
   background:linear-gradient(110deg,#c78b36,#f7d891 48%,#d39a42);color:#241b10;font-weight:700;font-size:13px;}
 
