@@ -238,7 +238,39 @@ def build() -> str:
 </section>
 <style>
 .gp-section{{padding:38px 0 42px}}
-.gp-wrap{{max-width:1180px;margin:0 auto;padding:0 22px}}
+/* MJ asked for the whole planner to read as a wrapped present: a gold
+   ribbon around it from every side, box edges, the gift ideas sitting
+   inside the box. Nothing here is a drawing or an image -- the ribbon,
+   the knot and the glow are gradients and shadow, built the same way the
+   deal cards are, so it cannot look like clip art. */
+.gp-wrap{{max-width:1180px;margin:0 auto;padding:34px 30px 36px;position:relative;
+  border-radius:20px;
+  border:1px solid rgba(228,186,110,.55);
+  background:linear-gradient(180deg,rgba(44,35,24,.42),rgba(19,15,11,.60));
+  -webkit-backdrop-filter:blur(8px) saturate(1.1);
+  backdrop-filter:blur(8px) saturate(1.1);
+  box-shadow:inset 0 0 0 1px rgba(250,228,180,.15),
+             0 0 24px rgba(216,169,79,.22),
+             0 18px 52px rgba(0,0,0,.45);}}
+/* The ribbon. One band down the centre and one across the top, meeting
+   where a real ribbon would be tied. Both sit behind the content and are
+   kept low enough that they read as wrapping, not as stripes. */
+.gp-wrap::before{{content:"";position:absolute;inset:0;border-radius:20px;
+  pointer-events:none;z-index:0;
+  background:
+    linear-gradient(90deg,transparent calc(50% - 26px),
+      rgba(244,209,139,.10) calc(50% - 26px),rgba(250,228,180,.20) 50%,
+      rgba(244,209,139,.10) calc(50% + 26px),transparent calc(50% + 26px)),
+    linear-gradient(180deg,transparent 78px,rgba(244,209,139,.10) 78px,
+      rgba(250,228,180,.18) 100px,rgba(244,209,139,.10) 122px,transparent 122px);}}
+/* The knot where the two bands cross, and the gold edge of the lid. */
+.gp-wrap::after{{content:"";position:absolute;left:50%;top:100px;
+  width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:9px;
+  transform:rotate(45deg);pointer-events:none;z-index:0;
+  background:linear-gradient(135deg,rgba(250,228,180,.34),rgba(199,139,54,.16));
+  box-shadow:0 0 16px rgba(244,209,139,.34),
+             inset 0 0 0 1px rgba(250,228,180,.40);}}
+.gp-wrap > *{{position:relative;z-index:1}}
 .gp-kicker{{margin:0 0 8px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;
   color:var(--gold2,#e6b65a);font-weight:700}}
 /* Smaller than it was. This block sits at the top of the page, and at
@@ -266,9 +298,14 @@ def build() -> str:
 .gp-lede{{margin:0;max-width:62ch;font-size:14.5px;line-height:1.55;
   color:var(--muted,#c9bda8)}}
 .gp-grid{{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(146px,1fr))}}
-.gp-tile{{display:flex;flex-direction:column;border:1px solid #6b542f;border-radius:13px;
-  overflow:hidden;background:#16130f;text-decoration:none;transition:border-color .16s,transform .16s}}
-.gp-tile:hover,.gp-tile:focus-visible{{border-color:var(--gold2,#e6b65a);transform:translateY(-2px)}}
+.gp-tile{{display:flex;flex-direction:column;border:1px solid rgba(228,186,110,.42);
+  border-radius:13px;overflow:hidden;text-decoration:none;
+  background:linear-gradient(180deg,rgba(44,35,24,.46),rgba(19,15,11,.62));
+  -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
+  box-shadow:inset 0 0 0 1px rgba(250,228,180,.10);
+  transition:border-color .16s,transform .16s,box-shadow .16s}}
+.gp-tile:hover,.gp-tile:focus-visible{{border-color:#f7dc9f;transform:translateY(-2px);
+  box-shadow:inset 0 0 0 1px rgba(250,228,180,.26),0 0 22px rgba(244,209,139,.40)}}
 .gp-shot{{display:block;aspect-ratio:1/1;background:#211c14;overflow:hidden}}
 .gp-shot img{{width:100%;height:100%;object-fit:cover;display:block}}
 .gp-txt{{display:flex;flex-direction:column;gap:3px;padding:11px 13px 13px}}
@@ -283,6 +320,7 @@ def build() -> str:
 @media (max-width:640px){{
   .gp-grid{{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}}
   .gp-section{{padding:30px 0 34px}}
+  .gp-wrap{{padding:26px 18px 28px;border-radius:16px}}
   .gp-box{{width:62px}}
 }}
 </style>
