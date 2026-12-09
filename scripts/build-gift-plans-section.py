@@ -216,8 +216,6 @@ def build() -> str:
 <section class="section gp-section" id="gift-plans" aria-labelledby="gp-h">
   <div class="gp-wrap">
     <div class="gp-head">
-      <img class="gp-box" src="/assets/plans/box-birthday.webp" alt=""
-           width="96" height="96" loading="lazy" decoding="async">
       <div>
         <p class="gp-kicker">Free</p>
         <h2 id="gp-h">Gift Planner</h2>
@@ -251,6 +249,18 @@ def build() -> str:
 /* A real photograph of one of the gift boxes, so the block says what it is
    at a glance rather than only in words. */
 .gp-head{{display:flex;align-items:flex-start;gap:16px;margin:0 0 18px}}
+/* The drawn present box that used to sit here is gone: MJ asked for it
+   out, and an illustration is exactly what his no-drawn-images rule is
+   about. The heading carries the section instead, in the showroom's gold
+   serif. The tiles below were already real product photographs. */
+#gp-h{{font-family:'Playfair Display',Georgia,serif;
+  font-size:clamp(26px,3vw,40px);font-weight:700;line-height:1.1;
+  background:linear-gradient(180deg,#fbe9bf 8%,#f4d18b 42%,#c78b36 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 2px 14px rgba(216,169,79,.38));}}
+#gp-h::after{{content:"";display:block;width:84px;height:2px;margin-top:11px;
+  background:linear-gradient(90deg,#f4d18b,rgba(199,139,54,0));border-radius:2px;}}
 .gp-box{{flex:0 0 auto;width:86px;height:auto;
   filter:drop-shadow(0 10px 14px rgba(0,0,0,.5))}}
 .gp-lede{{margin:0;max-width:62ch;font-size:14.5px;line-height:1.55;

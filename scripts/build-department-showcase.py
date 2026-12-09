@@ -51,6 +51,7 @@ CATALOG = ROOT / "data" / "catalog.json"
 CATJS = ROOT / "js" / "catalog.js"
 DEPTS = ROOT / "data" / "departments.json"
 HUBS = ROOT / "data" / "department-hubs.json"
+VERDICTS = ROOT / "data" / "price-verdicts.json"
 PAGE = ROOT / "index.html"
 OUT_JSON = ROOT / "data" / "department-showcase.json"
 
@@ -90,7 +91,7 @@ def money(v) -> str:
     return f"${f:,.0f}" if f == int(f) else f"${f:,.2f}"
 
 
-def rows_for(items, names, stocked) -> dict:
+def rows_for(items, names, stocked, verdicts) -> dict:
     """Every usable product, bucketed by department."""
     by_dept = {}
     for p in items:
@@ -121,6 +122,10 @@ def rows_for(items, names, stocked) -> dict:
             "discount": disc if proven else 0,
             "image": str(p["image"]),
             "url": f"/deal/{slug(p['title'])}-{str(p['id'])}",
+            # Our OWN recorded price, when we have one. The merchant's
+            # "% off" is their arithmetic against their own list price;
+            # this line is the only thing on the card we can vouch for.
+            "ours": (verdicts.get(str(p["id"])) or {}).get("line") or "",
         })
     return by_dept
 
@@ -169,7 +174,8 @@ def pick() -> list:
     hubs = set(json.loads(HUBS.read_text(encoding="utf-8")))
     seed = int(date.today().strftime("%Y%m%d"))
 
-    by_dept = rows_for(items, names, stocked)
+    verdicts = json.loads(VERDICTS.read_text(encoding="utf-8")).get("verdicts", {})
+    by_dept = rows_for(items, names, stocked, verdicts)
     cards = []
     for dept, candidates in by_dept.items():
         deals = choose(candidates, seed)
@@ -211,7 +217,9 @@ def card_html(c: dict) -> str:
             f'<span class="ds-name">{esc(d["title"])}</span>'
             f'<span class="ds-meta">{esc(d["store"])} &middot; '
             f'<b>{money(d["price"])}</b>{was}</span>'
-            f'</span>{saving}'
+            + (f'<span class="ds-ours">{esc(d["ours"])} &middot; our own record</span>'
+               if d["ours"] else "")
+            + f'</span>{saving}'
             f'<svg class="ds-go" width="14" height="14" viewBox="0 0 24 24" '
             f'fill="none" stroke="currentColor" stroke-width="2.5" '
             f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
@@ -241,7 +249,7 @@ def main() -> int:
   <div class="ds-inner">
     <div class="ds-head">
       <div>
-        <h2 class="section-title" id="ds-h">Best Deals Right Now</h2>
+        <h2 class="section-title ds-title" id="ds-h">Best Deals Right Now</h2>
         <p class="ds-sub">Three standout deals from every department, so the
           whole shop is on one page — not just whatever happens to be
           discounted hardest today.</p>
