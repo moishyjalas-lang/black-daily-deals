@@ -385,7 +385,18 @@ def main():
     html = HUB.read_text(encoding="utf-8")
 
     if 'id="walk"' in html:
-        print("hub already carries the showroom; nothing to do")
+        # The showroom is already injected, but showroom.js may have changed
+        # since. The cache-bust string is content-hashed off that file, so it
+        # MUST be re-stamped here -- otherwise a JS fix ships to the repo and
+        # never reaches a browser, which has bitten this build once already.
+        jsv = hashlib.sha1((ROOT / "js" / "showroom.js").read_bytes()).hexdigest()[:10]
+        fresh = re.sub(r'/js/showroom\.js\?v=[0-9a-f]+',
+                       "/js/showroom.js?v=" + jsv, html)
+        if fresh != html:
+            HUB.write_text(fresh, encoding="utf-8")
+            print("showroom.js changed -- cache version re-stamped to " + jsv)
+        else:
+            print("hub already carries the showroom, version already current")
         return 0
 
     frames = json.loads((ROOT / "data" / "showroom-frames.json").read_text())
