@@ -236,10 +236,16 @@ nav{
 /* Collage: one big photo, two stacked beside it. White behind, because most
    store photos are cut out on white and anything else shows as a grey box. */
 .ds-banner{position:relative;display:block;text-decoration:none;flex:0 0 auto;}
-.ds-collage{display:grid;grid-template-columns:1.35fr 1fr;grid-template-rows:1fr 1fr;
+.ds-collage{display:grid;overflow:hidden;grid-template-columns:1.35fr 1fr;grid-template-rows:1fr 1fr;
   gap:2px;height:148px;background:#2a2118;}
-.ds-collage img{width:100%;height:100%;object-fit:contain;background:#fff;
-  padding:8px;display:block;}
+/* min-height:0 is the whole fix. A grid item defaults to min-height:auto,
+   so it refuses to shrink below the photo's natural height: measured live,
+   the first image came out 238px inside a 148px banner and spilled over the
+   department name and the first deal row. Same class of bug the Daily Bests
+   cards hit, solved there by taking the image out of flow. */
+.ds-collage img{width:100%;height:100%;min-width:0;min-height:0;
+  object-fit:contain;background:#fff;padding:8px;display:block;
+  box-sizing:border-box;}
 .ds-collage img:first-child{grid-row:1 / span 2;padding:12px;}
 /* The name sits on a gradient so it stays readable over any photo. */
 .ds-deptname{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 10px;
