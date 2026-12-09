@@ -519,6 +519,86 @@ guide(
 """)
 
 
+# Added 9 Dec 2026. The site records a price every time it changes and now
+# shows that history on 1,313 live deal pages. Nothing on the web explains how
+# to READ one, and most sites that show a chart quietly overstate what it
+# proves. This guide teaches the shopper to use our best feature and to
+# distrust the version of it that claims too much -- ours included.
+guide(
+    "how-to-read-a-price-history",
+    "How to read a price history",
+    "A chart of old prices looks like proof. Here is what one can actually tell you, and what no shop can honestly claim.",
+    "A chart of old prices looks like proof &mdash; here is what one can really tell you, and where it starts lying.",
+    """
+  <p class="standfirst">A price history is the most useful thing on a deal page
+  and the easiest to overstate. Here is how to read one, and how to spot the
+  ones claiming more than anybody could know.</p>
+
+  <h2>What a price history actually is</h2>
+  <p>It is a record of what somebody observed, on the days they looked. That is
+  all. It is not what the shop charged every day, because nobody watches every
+  shop every minute, and a price that rose on a Tuesday and fell back on
+  Wednesday leaves no trace if nobody checked on the Tuesday.</p>
+  <p>So the first question to ask of any price chart is not &ldquo;how low is it
+  now?&rdquo; It is <strong>how long has anyone been watching, and how
+  often?</strong></p>
+
+  <h2>&ldquo;Lowest ever&rdquo; is almost always a lie</h2>
+  <p>A site that started tracking a product three weeks ago cannot tell you the
+  lowest price ever. It can tell you the lowest price in three weeks. Those are
+  wildly different claims, and the gap between them is where most price-history
+  marketing lives.</p>
+  <p>Watch the wording. &ldquo;Lowest ever&rdquo;, &ldquo;all-time low&rdquo;
+  and &ldquo;best price we&rsquo;ve seen&rdquo; mean something only if the site
+  says <em>since when</em>. If it does not say, assume the window is short and
+  the claim is decoration.</p>
+
+  <h2>A price that held is not the same as a price that fell</h2>
+  <p>Two charts can both end at $40 and mean opposite things.</p>
+  <p>One shows $40 unchanged for six weeks. That is not a deal, it is the price.
+  Waiting probably will not help, and neither will hurrying.</p>
+  <p>The other shows $70, $65, $70, then $40 this morning. That is a real move,
+  and it tells you two things at once: this product does go on sale, and $40 is
+  unusual for it. The pattern matters more than the number.</p>
+
+  <h2>Three honest readings</h2>
+
+  <h3>It has moved several times and is now at its lowest recorded point</h3>
+  <p>The most useful signal you can get. It does not promise the price will
+  never go lower, but you are at the bottom of everything anyone observed.</p>
+
+  <h3>It has never moved</h3>
+  <p>Either genuinely stable, or nobody has watched long enough. Check the start
+  date. A week of an unchanged price tells you almost nothing. Two months of one
+  tells you the &ldquo;was&rdquo; price on the tag is fiction.</p>
+
+  <h3>It rose shortly before a sale</h3>
+  <p>The oldest trick there is, and a price history is the only thing that
+  catches it. A rise two weeks before a big shopping event, followed by a
+  dramatic &ldquo;discount&rdquo; back to roughly the old number, is not a
+  discount. The other versions of that trick are in
+  <a href="/guides/spotting-a-fake-discount">how to tell a real discount from a
+  fake one</a>.</p>
+
+  <h2>What to do with a short history</h2>
+  <p>Most price histories you meet will be short, ours included. A short history
+  is not useless, it is narrow. It can tell you today is the lowest in the days
+  observed. It cannot tell you whether next month is better.</p>
+  <p>For something you need now, that is enough. For something you merely want,
+  a short history is a reason to look again later rather than a reason to buy.</p>
+
+  <h2>The rule that survives all of this</h2>
+  <p>A price history answers one question: is this cheap <em>for this
+  product</em>? It does not tell you whether it is the right product, or whether
+  the shop next door is cheaper. For that you need the same item at two shops at
+  the same moment, which is a different tool and lives on our
+  <a href="/compare/">price comparison page</a>.</p>
+  <p>And one last thing, which costs nothing to remember: the shop&rsquo;s own
+  page is always the final word. Every price anybody shows you, ours included,
+  is what was true when it was last checked.</p>
+""")
+
+
 def build():
     OUT.mkdir(exist_ok=True)
     updated = date.today().strftime("%-d %B %Y")
