@@ -107,7 +107,10 @@ def main() -> int:
     client = (cfg.get("client") or "").strip()
     unit = (cfg.get("unit_id") or "").strip()
 
-    live = bool(client and unit)
+    # Two conditions, not one: the unit must exist AND be switched on.
+    # Google serves nothing on an unapproved site, so a slot built before
+    # approval is an empty panel on every page it touches.
+    live = bool(client and unit and cfg.get("enabled"))
     written = removed = 0
 
     for path, js_rel in targets():
@@ -129,9 +132,10 @@ def main() -> int:
             path.write_text(html, encoding="utf-8")
 
     if not live:
-        print("No ad unit in data/ads-config.json yet, so no slot is written.")
+        why = "not switched on yet" if (client and unit) else "no ad unit yet"
+        print("data/ads-config.json: %s, so no slot is written." % why)
         print("Removed a previously written slot from %d page(s)." % removed)
-        print("Set client and unit_id there once the AdSense unit exists, then run this again.")
+        print("Set enabled to true there once Google approves the site, then run this again.")
         return 0
 
     print("Sponsored slot on %d page(s): homepage, guides, department hubs." % written)

@@ -1,5 +1,8 @@
 {
-  "_comment": "AdSense slot for the bottom-of-page sponsored panel. While unit_id is empty, scripts/build-ad-slots.py writes NO slot anywhere - no placeholder, no empty box. Fill unit_id with the ad unit's id from AdSense (Ads > By ad unit) and rerun that script.",
+  "_comment": "The bottom-of-page sponsored panel. 'enabled' is the switch: while it is false, scripts/build-ad-slots.py writes NO slot anywhere. It stays false until Google approves the site, because an ad unit on an unapproved site returns nothing and the panel would sit empty on every page. Flip it to true and rerun that script on the day approval lands.",
   "client": "ca-pub-7602286334831418",
-  "unit_id": ""
+  "unit_id": "2829938072",
+  "unit_name": "EBF bottom panel",
+  "created": "2026-12-09",
+  "enabled": false
 }
