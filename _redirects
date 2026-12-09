@@ -45,3 +45,20 @@
 # still 404s, and health-check.py checks both halves of that.
 # ---------------------------------------------------------------------------
 /functions/*  /    301
+
+# ---------------------------------------------------------------------------
+# /index.php -- 9 Dec 2026.
+#
+# This site has no index.php and never did. Cloudflare was serving the
+# homepage's bytes for it anyway: both URLs returned a byte-identical 100,332
+# bytes. Google indexed it as a separate page and, over three months, gave it
+# 35 impressions, 6 clicks and position 5.9 -- all of which belong to the
+# homepage, which it was splitting signals with.
+#
+# The page already carried the right canonical pointing at "/". Google had
+# simply not consolidated it. A canonical is a hint; a 301 is not.
+#
+# Same reasoning as the /functions/* line above: one named path, not a
+# catch-all. Every other unknown URL still 404s.
+# ---------------------------------------------------------------------------
+/index.php  /    301
