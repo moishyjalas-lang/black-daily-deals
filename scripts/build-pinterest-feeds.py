@@ -108,6 +108,24 @@ def pick(rows, dept):
     return out[:PER_DEPT]
 
 
+def money(v) -> str:
+    """Same formatting as the deal pages, so a Pin and the page it opens
+    never disagree. Raw feed values arrive as '40.0' and would otherwise be
+    printed as "Was $40.0", which looks like a typo to a shopper."""
+    try:
+        return f"${float(v):,.2f}"
+    except (TypeError, ValueError):
+        return ""
+
+
+def image_type(url: str) -> str:
+    """Declare the real image type. Calling a .png or .webp "image/jpeg" is
+    the kind of small lie a strict feed reader is entitled to reject."""
+    ext = (url or "").split("?")[0].rsplit(".", 1)[-1].lower()
+    return {"png": "image/png", "gif": "image/gif", "webp": "image/webp",
+            "jpg": "image/jpeg", "jpeg": "image/jpeg"}.get(ext, "image/jpeg")
+
+
 def feed_xml(dept: str, picks, now: datetime) -> str:
     name = DEPT_NAMES.get(dept, dept.replace("-", " ").title())
     items = []
@@ -115,8 +133,8 @@ def feed_xml(dept: str, picks, now: datetime) -> str:
         url = deal_url(p)
         store = p.get("store") or "our partner store"
         desc = (
-            f"{d}% off at {esc(store)}. Was ${p.get('original_price')}, "
-            f"now ${p.get('price')}. Price last checked by Everyday Black Friday."
+            f"{d}% off at {esc(store)}. Was {money(p.get('original_price'))}, "
+            f"now {money(p.get('price'))}. Price last checked by Everyday Black Friday."
         )
         items.append(
             "<item>"
@@ -124,7 +142,8 @@ def feed_xml(dept: str, picks, now: datetime) -> str:
             f"<link>{esc(url)}</link>"
             f"<guid isPermaLink=\"true\">{esc(url)}</guid>"
             f"<description>{desc}</description>"
-            f"<enclosure url=\"{esc(p.get('image'))}\" type=\"image/jpeg\"/>"
+            f"<enclosure url=\"{esc(p.get('image'))}\" "
+            f"type=\"{image_type(p.get('image'))}\" length=\"0\"/>"
             f"<media:content url=\"{esc(p.get('image'))}\" medium=\"image\"/>"
             f"<pubDate>{rfc822(now)}</pubDate>"
             "</item>"
