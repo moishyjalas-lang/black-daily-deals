@@ -286,6 +286,13 @@ TREE = [
         ("Daily Living Aids", ["grab bars", "shower chairs", "reachers"]),                 # live
         ("Baby & Nursing", ["nursing supports", "maternity belts"]),                       # live
         ("Aromatherapy & Body Oils", ["essential oils", "diffusers", "massage oils"]),     # live
+        # Added 9 Dec 2026 because a live BraceAbility product (a jade facial
+        # roller / gua sha tool) already sits in this subcategory and the gate
+        # refused the push until the tree covered it. Name copied exactly from
+        # the live data -- renaming the live one instead would move a real
+        # product off the page it is on today.
+        ("Fitness & Recovery", ["massage tools", "gua sha", "foam rollers",
+                                "recovery"]),                                              # live
         ("Oral Care", ["electric toothbrushes", "water flossers", "whitening"]),
         ("Health Monitors", ["blood pressure monitors", "thermometers", "scales"]),
         ("Massage & Recovery", ["massage guns", "heating pads", "foam rollers"]),
