@@ -85,16 +85,25 @@ MISFILED = [
     (r"\b(keurig|coffee makers?|k-?cup|espresso machines?|stand mixers?|toasters?"
      r"|electric kettles?|air fryers?|instant pot|pressure cookers?|slow cookers?"
      r"|food processors?)\b",
-     "home", "Small Kitchen Appliances"),
-    # The tents, second attempt and this time into a shelf that works.
+     "home", "Small Kitchen Appliances", None),
+    # The tents, third attempt, and the second one was wrong in a way worth
+    # recording.
     #
-    # The first try moved them to `outdoors -> Camping & Hiking`, which took
-    # them off the site: that department was not browsable. It is now. But
-    # `garden -> Camping & Outdoor` already carries live catalogue stock, so
-    # the tents join camping gear a shopper is already finding instead of
-    # standing alone in a department with nothing else in it.
-    (r"\b(tents?|camping|backpacking|glamping|sleeping bags?)\b",
-     "garden", "Camping & Outdoor"),
+    # Attempt 1 sent them to `outdoors -> Camping & Hiking`, which took them
+    # off the site: that department was not browsable.
+    # Attempt 2 matched on the title alone, across every department, and
+    # swept in 29 portable power stations whose titles say "for Camping" and
+    # a dog bed called a "Tent Dog House". Exactly the error the rule at the
+    # top of this file exists to prevent, committed by the rule itself.
+    #
+    # So it is scoped two ways now: only picks already in `sports` or
+    # `garden` are eligible, and anything that is plainly a generator, a
+    # solar panel or a pet product is excluded even then. Including `garden`
+    # keeps a second run a no-op.
+    (r"^(?!.*\b(power station|generator|solar panel|inverter|power bank"
+     r"|dog|puppy|kennel)\b).*\b(tents?|camping|backpacking|glamping"
+     r"|sleeping bags?)\b",
+     "garden", "Camping & Outdoor", ("sports", "garden")),
 ]
 
 
@@ -103,7 +112,9 @@ def refile(items) -> int:
     moved = 0
     for p in items:
         title = p.get("title") or p.get("name") or ""
-        for pat, to_dept, to_sub in MISFILED:
+        for pat, to_dept, to_sub, only in MISFILED:
+            if only and p.get("category") not in only:
+                continue
             if re.search(pat, title, re.I):
                 p["category"] = to_dept
                 p["subcategory"] = to_sub
