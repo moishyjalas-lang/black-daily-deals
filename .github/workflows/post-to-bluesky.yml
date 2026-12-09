@@ -1,0 +1,71 @@
+# Posts one evidence-backed deal to the EBF Bluesky account.
+#
+# Credentials live in this repository's encrypted secrets:
+#   BSKY_HANDLE        ebfdailydeals.bsky.social
+#   BSKY_APP_PASSWORD  a Bluesky "app password" named "EBF poster"
+#
+# An app password is NOT the account password. It was created with access
+# to direct messages switched off, and revoking it in Bluesky's settings
+# stops this job without touching the account. If posting starts failing
+# with an auth error, it has been revoked or regenerated.
+#
+# WHAT IT POSTS
+# The same deals the Facebook poster picks, from the same function, so the
+# two cannot drift apart: only deals our own recorded prices vouch for.
+# See the note at the top of scripts/post-to-facebook.py for why that rule
+# exists and why ranking by headline discount is unsafe.
+name: Post a deal to Bluesky
+
+on:
+  # No GitHub schedule, matching every other workflow here: Supabase Cron
+  # fires it through the GitHub API, which is reliable rather than
+  # best-effort and leaves a row in ops.workflow_dispatch_log.
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Shared with every other workflow that commits to main. This one commits
+# data/bluesky-posted.json; a push racing another job's push is the rebase
+# conflict that killed a refresh run on 7 Dec.
+concurrency:
+  group: commits-to-main
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Pillow, for shrinking oversized product photos
+        run: pip install --quiet pillow
+
+      - name: Post the best evidence-backed deal
+        env:
+          BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
+          BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
+        run: |
+          if [ -z "$BSKY_APP_PASSWORD" ]; then
+            echo "::error::BSKY_APP_PASSWORD secret is not set. Add it in Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+          python3 scripts/post-to-bluesky.py --post
+
+      - name: Record what went up
+        run: |
+          if git diff --quiet -- data/bluesky-posted.json; then
+            echo "Nothing posted this run, so nothing to commit."
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/bluesky-posted.json
+          git commit -m "Record the deal posted to Bluesky"
+          git pull --rebase --autostash origin main
+          git push origin HEAD:main

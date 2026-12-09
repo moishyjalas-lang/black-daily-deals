@@ -157,6 +157,11 @@ def candidates() -> list:
             "line": line,
             "kind": v["kind"],
             "fell": fell,
+            # Facebook builds its own card from the deal page's Open Graph
+            # tags and ignores this. post-to-bluesky.py needs it, because
+            # Bluesky cards carry an uploaded thumbnail rather than fetching
+            # one. Shared here so both posters agree on which deal is which.
+            "image": p.get("image"),
         })
     out.sort(key=lambda d: (rank[d["kind"]], -d["fell"]))
     return out
