@@ -1,0 +1,70 @@
+# Posts one evidence-backed deal to the EBF Daily Deals Facebook Page.
+#
+# The Page access token lives in this repository's encrypted secrets
+# (Settings -> Secrets and variables -> Actions -> FB_PAGE_TOKEN). GitHub
+# hands it to this job at run time and nobody can read it back out. It never
+# goes into the site's files, so it never reaches a visitor's browser.
+#
+# That token does not expire on its own, but it DOES die if the Facebook
+# password changes, the app is removed, or the account loses its role on the
+# Page. If this job starts failing with an auth error, that is why: mint a
+# new one and replace the secret.
+#
+# WHAT IT POSTS
+# Only deals our own recorded prices can vouch for -- "the lowest we have
+# recorded", or a fall we actually watched -- never a merchant's headline
+# discount. See the long note in scripts/post-to-facebook.py for why that
+# distinction is the whole point.
+name: Post a deal to Facebook
+
+on:
+  # No GitHub schedule here, on purpose, matching every other workflow in
+  # this repo: Supabase Cron fires it through the GitHub API instead, which
+  # is reliable rather than best-effort and leaves a row in
+  # ops.workflow_dispatch_log saying what happened.
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Shared with every other workflow that commits to main. This one commits
+# data/facebook-posted.json, and a push racing another job's push is exactly
+# the rebase conflict that killed a refresh run on 7 Dec.
+concurrency:
+  group: commits-to-main
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Post the best evidence-backed deal
+        env:
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+        run: |
+          if [ -z "$FB_PAGE_TOKEN" ]; then
+            echo "::error::FB_PAGE_TOKEN secret is not set. Add it in Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+          python3 scripts/post-to-facebook.py --post
+
+      - name: Record what went up
+        run: |
+          if git diff --quiet -- data/facebook-posted.json; then
+            echo "Nothing posted this run, so nothing to commit."
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/facebook-posted.json
+          git commit -m "Record the deal posted to Facebook"
+          # Another job may have pushed while this one ran.
+          git pull --rebase --autostash origin main
+          git push origin HEAD:main

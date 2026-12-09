@@ -1,0 +1,251 @@
+#!/usr/bin/env python3
+"""Post one deal a day to the EBF Daily Deals Facebook Page.
+
+MJ, 9 Dec 2026, after Pinterest: same idea, different shape.
+
+WHY THIS IS DIFFERENT FROM THE PINTEREST FEEDS
+Pinterest reads a feed and makes its own Pins. Facebook has no such
+thing, so we post each one ourselves through the Pages API.
+
+WHY IT POSTS A LINK AND NOT A PICTURE
+We post the deal page's URL and let Facebook build the preview card from
+that page's Open Graph tags, which carry the real product photo, the
+real title and the real was/now prices. Three reasons that is right:
+
+  1. The photo is the merchant's own, pulled by Facebook at render time
+     rather than re-hosted by us.
+  2. The card always matches the page. If a price changes, the card
+     changes with it; an uploaded image would freeze yesterday's price
+     on Facebook forever.
+  3. A link post sends people to our deal page, which carries the price
+     history and the affiliate disclosure, rather than to the merchant
+     with no context.
+
+VOLUME. ONE POST PER RUN, AND THAT IS DELIBERATE.
+Facebook is not Pinterest. A Page that posts many times a day gets its
+reach cut, and the page has very few followers to begin with. One good
+deal a day beats five ordinary ones. MAX_PER_RUN is 1; raising it is the
+change most likely to hurt rather than help.
+
+SAFETY
+Nothing posts without --post. The default is a dry run that prints
+exactly what would be published. Every posted deal id is recorded so the
+same deal never goes up twice.
+
+THE TOKEN
+Needs a Page access token in FB_PAGE_TOKEN, minted from a long-lived
+user token so it does not expire. It DOES die if the Facebook password
+changes, the app is removed, or the role on the Page is lost. If posting
+starts failing with an auth error, that is why: mint a new one.
+"""
+import argparse
+import html
+import json
+import os
+import pathlib
+import re
+import sys
+import urllib.parse
+import urllib.request
+from datetime import datetime, timezone
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+FEED_DIR = ROOT / "feeds" / "pinterest"
+STATE = ROOT / "data" / "facebook-posted.json"
+GRAPH = "https://graph.facebook.com/v23.0"
+
+# The Page's API id, read from /me/accounts on 9 Dec 2026 and confirmed by
+# fetching its name, category and bio. NOT the number in the Page's profile.php
+# URL (61596889812858) -- the Graph API rejects that one as nonexistent, and the
+# earlier project note that recorded it as the Page ID was wrong.
+PAGE_ID = "1485933481272383"   # Everyday Black Friday
+MAX_PER_RUN = 1              # read the volume note above before changing
+MIN_REAL_DROP = 10   # percent, measured against OUR recorded price
+
+
+def money(raw: str) -> str:
+    """'790.0' -> '790'; '8.95' -> '8.95'. Prices people would write.
+
+    The feed carries raw floats, so a straight paste gives "$158.0",
+    which reads like a typo on a public post.
+    """
+    try:
+        v = float(str(raw).rstrip("."))
+    except (TypeError, ValueError):
+        return ""
+    if v <= 0:
+        return ""
+    return f"{v:,.0f}" if abs(v - round(v)) < 0.005 else f"{v:,.2f}"
+
+
+def load_state() -> dict:
+    if STATE.exists():
+        try:
+            return json.loads(STATE.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    return {"posted": []}
+
+
+def save_state(state: dict) -> None:
+    STATE.parent.mkdir(parents=True, exist_ok=True)
+    STATE.write_text(json.dumps(state, indent=1), encoding="utf-8")
+
+
+def slugify(t: str) -> str:
+    s = re.sub(r"[^a-z0-9]+", "-", str(t or "").lower()).strip("-")[:60].rstrip("-")
+    return s or "deal"
+
+
+def candidates() -> list:
+    """Deals our OWN price records can vouch for, best evidence first.
+
+    This deliberately does NOT rank by headline discount, and the reason
+    matters. Ranked by discount, the top five were all one store at
+    exactly 80% off -- an identical percentage across unrelated products,
+    which is the signature of an invented list price, not five great
+    deals. Repeating that on the Page would undercut the one thing the
+    whole site is built on.
+
+    So a deal only qualifies here if data/price-verdicts.json has a
+    verdict for it built from prices WE recorded:
+
+      low   -- the lowest we have ever recorded for it  (strongest)
+      drop  -- we watched the price come down
+
+    'steady' and 'rise' are excluded: nothing worth announcing.
+
+    The post then quotes our own verdict line rather than the merchant's
+    "was" price, so every claim is one we can show our working for.
+    """
+    vfile = ROOT / "data" / "price-verdicts.json"
+    verdicts = json.loads(vfile.read_text(encoding="utf-8")).get("verdicts", {})
+    rows = json.loads((ROOT / "data" / "catalog.json").read_text(encoding="utf-8"))
+
+    rank = {"low": 0, "drop": 1}
+    out = []
+    for p in rows:
+        pid = p.get("id")
+        v = verdicts.get(pid)
+        if not v or v.get("kind") not in rank:
+            continue
+        if not p.get("image") or not p.get("title") or not p.get("price"):
+            continue
+        page = ROOT / "deal" / f"{slugify(p['title'])}-{pid}.html"
+        if not page.exists():
+            continue          # never post a link we have not got a page for
+        line = v.get("line", "").strip().rstrip(".")
+        # How far it actually fell, measured against the price WE recorded
+        # (the "Was $X on <date>" in our own verdict line), never against a
+        # merchant's list price. A 2% dip is true but not worth a post, so
+        # this number decides the running order and the floor below.
+        m = re.search(r"[Ww]as \$([\d,.]+)", line)
+        try:
+            prev = float(m.group(1).replace(",", "")) if m else 0.0
+            nowf = float(p["price"])
+            fell = round((prev - nowf) / prev * 100) if prev > nowf > 0 else 0
+        except (TypeError, ValueError):
+            fell = 0
+        if fell < MIN_REAL_DROP:
+            continue
+        out.append({
+            "id": pid,
+            "link": f"https://www.blackfridaydealseveryday.com/deal/{page.stem}",
+            "title": p["title"],
+            "store": p.get("store") or "our partner store",
+            "now": money(p["price"]),
+            "line": line,
+            "kind": v["kind"],
+            "fell": fell,
+        })
+    out.sort(key=lambda d: (rank[d["kind"]], -d["fell"]))
+    return out
+
+
+def message_for(d: dict) -> str:
+    """The words on the post.
+
+    Plain and factual on purpose. The numbers do the selling, and every
+    one of them is checked. No urgency language we cannot stand behind:
+    we do not know how long a merchant's price lasts, so we never say.
+    """
+    title = d["title"]
+    if len(title) > 90:
+        title = title[:87].rstrip() + "..."
+    return (
+        f"{title}\n\n"
+        f"${d['now']} at {d['store']}.\n\n"
+        f"{d['line']} — from our own price records, not the shop's.\n\n"
+        f"Full price history on the page:"
+    )
+
+
+def post(link: str, message: str, token: str) -> dict:
+    data = urllib.parse.urlencode({
+        "message": message,
+        "link": link,
+        "access_token": token,
+    }).encode()
+    req = urllib.request.Request(f"{GRAPH}/{PAGE_ID}/feed", data=data, method="POST")
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.loads(r.read().decode())
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--post", action="store_true",
+                    help="actually publish; without it nothing is sent")
+    args = ap.parse_args()
+
+    token = os.environ.get("FB_PAGE_TOKEN", "").strip()
+    state = load_state()
+    done = set(state.get("posted", []))
+
+    picks = [d for d in candidates() if d["id"] not in done][:MAX_PER_RUN]
+    if not picks:
+        print("nothing new to post (every qualifying deal has gone up already)")
+        return 0
+
+    for d in picks:
+        msg = message_for(d)
+        print("-" * 68)
+        print(f"evidence   : {d['kind']}")
+        print(f"link       : {d['link']}")
+        print("message    :")
+        for line in msg.splitlines():
+            print(f"  {line}")
+        print("-" * 68)
+
+        if not args.post:
+            print("DRY RUN. Nothing was sent. Re-run with --post to publish.")
+            continue
+
+        if not token:
+            print("ERROR: FB_PAGE_TOKEN is not set, so nothing was posted.",
+                  file=sys.stderr)
+            return 1
+        try:
+            res = post(d["link"], msg, token)
+        except Exception as e:
+            body = ""
+            if hasattr(e, "read"):
+                try:
+                    body = e.read().decode()[:400]
+                except Exception:
+                    pass
+            print(f"POST FAILED: {e} {body}", file=sys.stderr)
+            return 1
+
+        print(f"posted: {res.get('id')}")
+        state.setdefault("posted", []).append(d["id"])
+        state["last_post"] = {
+            "id": res.get("id"),
+            "deal": d["id"],
+            "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        }
+        save_state(state)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
