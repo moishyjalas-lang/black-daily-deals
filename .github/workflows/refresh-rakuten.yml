@@ -330,6 +330,12 @@ jobs:
           # ever pointed at it.
           python3 scripts/build-ended-pages.py
           python3 scripts/build-feeds.py
+          # Pinterest reads one RSS feed per department and turns every item
+          # into a Pin by itself. The feeds are files on the site, so if they
+          # are not rebuilt here they freeze: the boards would keep publishing
+          # the same deals for ever, including ones that have ended. Runs
+          # right after build-feeds.py, from the same rebuilt catalogue.
+          python3 scripts/build-pinterest-feeds.py
           # The seasonal hub recomputes its own statistics from the
           # catalogue, so it has to run after the catalogue is rebuilt
           # and before the sitemap is written.
