@@ -111,6 +111,12 @@ TREE = [
         ("Phones & Wearables", ["unlocked phones", "cases", "smartwatches", "trackers"]),
         ("Car Electronics", ["dash cams", "car stereos", "gps"]),
         ("Electric Rides", ["e-bikes", "scooters", "hoverboards"]),
+        # Arrived from a feed refresh on 9 Dec. Added with the live name
+        # exactly as the catalogue spells it: renaming the live subcategory to
+        # match a tidier tree would move real products off the page they are
+        # on today, which is the failure check-category-tree.py exists to stop.
+        ("Computer Accessories", ["keyboards", "mice", "webcams", "docking stations",
+                                  "laptop stands", "usb hubs"]),
     ]),
     D("computers", "Computers", [
         ("Laptops & Desktops", ["laptops", "chromebooks", "desktops", "all-in-ones"]),     # live

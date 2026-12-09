@@ -47,6 +47,7 @@
   var pos = 0, target = 0, frozen = false, raf = null;
   var seg = SEGMENTS[0], page = 0, all = [], facets = null, active = {}, pending = {};
   var priceMin = 0, priceMax = Infinity;
+  var minDiscount = 0, activeStore = null, brandQuery = '';
 
   /* ---------- the moving background ---------- */
 
@@ -216,6 +217,8 @@
       if (!inSegment(p)) return false;
       var pr = num(p.price);
       if (pr != null && (pr < priceMin || pr > priceMax)) return false;
+      if (minDiscount && num(p.discount) < minDiscount) return false;
+      if (activeStore && p.store !== activeStore) return false;
       if (!keys.length) return true;
       var f = facets && facets.products[p.id];
       if (!f) return false;
@@ -293,6 +296,39 @@
       '<button class="fchip" onclick="SHOW.price(50,100)">$50 &ndash; $100</button>' +
       '</div></div>';
 
+    /* DISCOUNT. Built from the real discount field, not a guess: 633 of the
+       2,323 showable beauty products carry one. Each threshold shows how many
+       products are actually behind it, and a threshold nothing reaches is not
+       offered at all -- a filter leading to an empty page is a dead end
+       dressed as a choice. */
+    var dCounts = [20, 30, 50].map(function (min) {
+      return { min: min, n: pool.filter(function (x) {
+        return num(x.discount) >= min; }).length };
+    }).filter(function (d) { return d.n; });
+    if (dCounts.length) {
+      html += '<div class="fgrp"><h4>Discount</h4><div class="fchips">' +
+        dCounts.map(function (d) {
+          return '<button class="fchip' + (minDiscount === d.min ? ' on' : '') +
+            '" onclick="SHOW.discount(' + d.min + ')">' + d.min +
+            '% or more <i>' + d.n + '</i></button>';
+        }).join('') + '</div></div>';
+    }
+
+    /* RETAILER. Who you would actually be buying from. The names come from
+       the catalogue, so this list shrinks and grows with real stock rather
+       than naming stores we no longer carry. */
+    var stores = {};
+    pool.forEach(function (x) { if (x.store) stores[x.store] = (stores[x.store] || 0) + 1; });
+    var sKeys = Object.keys(stores).sort(function (a, b) { return stores[b] - stores[a]; });
+    if (sKeys.length > 1) {
+      html += '<div class="fgrp"><h4>Retailer</h4><div class="fchips">' +
+        sKeys.slice(0, 8).map(function (k) {
+          return '<button class="fchip' + (activeStore === k ? ' on' : '') +
+            '" onclick="SHOW.store(' + JSON.stringify(k).replace(/"/g, '&quot;') +
+            ')">' + esc(k) + ' <i>' + stores[k] + '</i></button>';
+        }).join('') + '</div></div>';
+    }
+
     /* The attribute filters exist only where the catalogue can support them.
        Perfume has them because build-facets.py read gender, concentration and
        bottle size out of 1,473 real titles. The other categories do not, and
@@ -307,9 +343,21 @@
         });
         var picked = pending[f.key] || active[f.key] || [];
         var vals = f.values.filter(function (v) { return live[v.v] || picked.indexOf(v.v) !== -1; });
-        if (f.key === 'b') vals = vals.slice(0, 10);
-        if (!vals.length) return;
-        html += '<div class="fgrp"><h4>' + esc(f.name) + '</h4><div class="fchips">' +
+        var search = '';
+        if (f.key === 'b') {
+          /* 93 brands will not fit as chips, and an arbitrary top ten hides
+             the one a shopper came for. The box filters the list as they
+             type; the chips stay, so browsing still works. */
+          if (brandQuery) {
+            var q = brandQuery.toLowerCase();
+            vals = vals.filter(function (v) { return v.v.toLowerCase().indexOf(q) !== -1; });
+          }
+          search = '<input class="bsearch" id="bq" placeholder="Search brands" value="' +
+            esc(brandQuery) + '" oninput="SHOW.brandQuery(this.value)">';
+          vals = vals.slice(0, 10);
+        }
+        if (!vals.length && !search) return;
+        html += '<div class="fgrp"><h4>' + esc(f.name) + '</h4>' + search + '<div class="fchips">' +
           vals.map(function (v) {
             return '<button class="fchip' + (picked.indexOf(v.v) !== -1 ? ' on' : '') +
               '" onclick="SHOW.pick(\'' + f.key + '\',' + JSON.stringify(v.v).replace(/"/g, '&quot;') + ')">' +
@@ -334,6 +382,15 @@
           ');SHOW.apply()" aria-label="Remove ' + esc(v) + '">&#10005;</button></span>');
       });
     });
+    if (minDiscount) {
+      chips.push('<span class="achip">' + minDiscount + '% or more' +
+        '<button onclick="SHOW.discount(' + minDiscount + ')">&#10005;</button></span>');
+    }
+    if (activeStore) {
+      chips.push('<span class="achip">' + esc(activeStore) +
+        '<button onclick="SHOW.store(' + JSON.stringify(activeStore).replace(/"/g, '&quot;') +
+        ')">&#10005;</button></span>');
+    }
     if (priceMin > 0 || priceMax !== Infinity) {
       chips.push('<span class="achip">$' + priceMin + ' &ndash; ' +
         (priceMax === Infinity ? 'any' : '$' + priceMax) +
@@ -385,6 +442,14 @@
       renderFilters(filtered());
     },
     price: function (lo, hi) { priceMin = lo; priceMax = hi; freeze(); },
+    discount: function (min) { minDiscount = (minDiscount === min ? 0 : min); freeze(); render(); },
+    store: function (k) { activeStore = (activeStore === k ? null : k); freeze(); render(); },
+    brandQuery: function (v) {
+      brandQuery = v; freeze();
+      renderFilters(filtered());
+      var el = document.getElementById('bq');
+      if (el) { el.focus(); el.setSelectionRange(v.length, v.length); }
+    },
     apply: function () {
       var a = document.getElementById('pmin'), b = document.getElementById('pmax');
       if (a && a.value !== '') priceMin = Math.max(0, parseFloat(a.value) || 0);
@@ -396,7 +461,8 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
     reset: function () {
-      active = {}; pending = {}; priceMin = 0; priceMax = Infinity; page = 0; render();
+      active = {}; pending = {}; priceMin = 0; priceMax = Infinity;
+      minDiscount = 0; activeStore = null; brandQuery = ''; page = 0; render();
     },
     turn: turnTo,
     toggleMotion: function () {

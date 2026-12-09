@@ -191,6 +191,11 @@ nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;height:72p
   border-color:transparent;font-weight:700;}
 .fchip i{font-style:normal;opacity:.62;font-size:11px;margin-left:3px;}
 .prow{display:flex;gap:7px;}
+.bsearch{width:100%;margin:0 0 9px;background:rgba(16,13,10,.6);
+  border:1px solid rgba(139,99,47,.5);border-radius:9px;padding:7px 10px;
+  color:#e9ddc7;font-size:13px;outline:none;font-family:inherit;}
+.bsearch::placeholder{color:#9b8f7d;}
+.bsearch:focus{border-color:var(--gold,#d5a047);}
 .prow input{width:100%;background:rgba(16,13,10,.6);border:1px solid rgba(139,99,47,.5);
   border-radius:9px;padding:7px 9px;color:#e9ddc7;font-size:13px;outline:none;font-family:inherit;}
 .facts{padding:11px 17px;display:flex;gap:9px;}
