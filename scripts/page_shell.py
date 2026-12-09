@@ -54,6 +54,19 @@ def overlay_tags(asset_v):
     tracemark-notice.js waits for before showing itself.
     """
     return (
+        # Two site-wide discovery files, added 9 Dec 2026. Neither is a
+        # script and neither blocks anything.
+        #
+        # opensearch.xml lets Firefox, Edge and Safari offer this site's own
+        # search from the address bar. Chrome registers site search engines
+        # as inactive by default, so expect little there.
+        #
+        # manifest.json makes the site installable with its real name and
+        # icons. The icons already existed at 192, 512 and maskable-512;
+        # nothing was drawn for this.
+        '<link rel="search" type="application/opensearchdescription+xml" '
+        'title="EBF Daily Deals" href="/opensearch.xml">\n'
+        '<link rel="manifest" href="/manifest.json">\n'
         '<script src="/js/cookie-consent.js?%s" defer></script>\n'
         '<script src="/js/tracemark-notice.js?%s" defer></script>'
         % (asset_v, asset_v)

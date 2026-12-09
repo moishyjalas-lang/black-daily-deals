@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Lets a browser offer this site's own search from the address bar.
+     Firefox, Edge and Safari pick it up from the link rel="search" tag.
+     Chrome registers site search engines as inactive by default and the
+     visitor has to turn one on themselves, so expect little from Chrome.
+
+     ShortName is capped at 16 characters by the OpenSearch spec, which is
+     why it is not the full "Everyday Black Friday".
+
+     The template points at /search.html?q=, the parameter the search page
+     actually reads (search.html and js/shared.js both call get('q')).
+     That was checked, not assumed. -->
+<OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/">
+  <ShortName>EBF Daily Deals</ShortName>
+  <LongName>Everyday Black Friday</LongName>
+  <Description>Search deals across every store we are approved with.</Description>
+  <InputEncoding>UTF-8</InputEncoding>
+  <Image width="32" height="32" type="image/png">https://www.blackfridaydealseveryday.com/assets/favicon-32.png</Image>
+  <Url type="text/html" method="get" template="https://www.blackfridaydealseveryday.com/search.html?q={searchTerms}"/>
+  <moz:SearchForm xmlns:moz="http://www.mozilla.org/2006/browser/search/">https://www.blackfridaydealseveryday.com/search.html</moz:SearchForm>
+</OpenSearchDescription>
