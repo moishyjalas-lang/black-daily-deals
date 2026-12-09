@@ -169,6 +169,13 @@ jobs:
           # existing picks alone rather than emptying the departments.
           python3 scripts/promote-picks.py || echo "::warning::promote-picks"\
             " failed; the departments keep the picks they already had."
+          # Put the eBay and Amazon picks on their subcategory shelves.
+          # search.html already filters the grid by x.subcategory; the picks
+          # simply never carried one, which is why 175 of the 226
+          # subcategories were empty while the stock stood one level above
+          # them. Must run AFTER promote-picks.py rewrites the picks file and
+          # BEFORE anything reads it.
+          python3 scripts/place-picks-subcategories.py
           python3 scripts/build-department-hubs.py
           # The showroom is built INTO deals/beauty/, so it MUST run after the
           # hub builder or the hub silently overwrites it.
