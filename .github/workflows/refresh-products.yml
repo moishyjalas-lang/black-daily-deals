@@ -200,6 +200,10 @@ jobs:
           # crawler was seeing empty grids. Needs the rebuilt catalogue above.
           # Also writes data/daily-bests.json, which the members' daily email
           # is built from, so the email and the homepage cannot disagree.
+          # Every department, three real deals each, written into index.html.
+          # Must run before build-daily-bests.py: both edit index.html, and
+          # the showcase anchors itself above the Daily Bests block.
+          python3 scripts/build-department-showcase.py
           python3 scripts/build-daily-bests.py
           # The homepage gift-planner section: real merchant photographs and
           # real per-department counts, written into index.html because

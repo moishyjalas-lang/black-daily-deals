@@ -350,6 +350,10 @@ jobs:
           # below then correctly refused to publish. Keep this list in step
           # with refresh-products.yml -- if a build script writes into
           # index.html, BOTH refresh workflows have to run it.
+          # Every department, three real deals each, written into index.html.
+          # Must run before build-daily-bests.py: both edit index.html, and
+          # the showcase anchors itself above the Daily Bests block.
+          python3 scripts/build-department-showcase.py
           python3 scripts/build-daily-bests.py
           # The homepage gift-planner section: real per-department counts
           # written into index.html, for the same reason.
