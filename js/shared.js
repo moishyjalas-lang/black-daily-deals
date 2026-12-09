@@ -857,6 +857,19 @@ Object.assign(window.EBF, {
      here depends on the shape of it. */
   FB_URL: 'https://www.facebook.com/profile.php?id=61596889812858',
 
+  /* The Bluesky account, opened 9 Dec 2026. Unlike Facebook, the handle IS
+     the address, so this one will not change shape later. Deals post here
+     automatically three times a day (scripts/post-to-bluesky.py). */
+  BS_URL: 'https://bsky.app/profile/ebfdailydeals.bsky.social',
+
+  /* Bluesky's official butterfly, taken from the same simple-icons package
+     as the other four (v16.40.0) and NOT redrawn. Their brand rules allow
+     the mark in Bluesky Blue, black or white; black is the one that reads
+     on our gold button, so it inherits the button's text colour exactly as
+     the Facebook and X marks do. */
+  BS_MARK: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">' +
+           '<path fill="currentColor" d="M5.202 2.857C7.954 4.922 10.913 9.11 12 11.358c1.087-2.247 4.046-6.436 6.798-8.501C20.783 1.366 24 .213 24 3.883c0 .732-.42 6.156-.667 7.037-.856 3.061-3.978 3.842-6.755 3.37 4.854.826 6.089 3.562 3.422 6.299-5.065 5.196-7.28-1.304-7.847-2.97-.104-.305-.152-.448-.153-.327 0-.121-.05.022-.153.327-.568 1.666-2.782 8.166-7.847 2.97-2.667-2.737-1.432-5.473 3.422-6.3-2.777.473-5.899-.308-6.755-3.369C.42 10.04 0 4.615 0 3.883c0-3.67 3.217-2.517 5.202-1.026"/></svg>',
+
   /* Facebook's official 'f' mark, from the same simple-icons package as the
      others and NOT redrawn. Meta's brand guidelines allow the mark in
      Facebook Blue, white or black -- black is the one that works on our gold
@@ -948,13 +961,17 @@ Object.assign(window.EBF, {
         document.head.appendChild(st);
       }
       /* Each insert goes in front of the last, so this list is in reverse:
-         it ends up reading X, Instagram, YouTube, Pinterest left to right. */
+         it ends up reading Facebook, Bluesky, X, YouTube, Pinterest left to
+         right. Bluesky sits second because, with Facebook, it is one of the
+         two that post by themselves -- the live ones go first. */
       right.insertBefore(make(this.PIN_URL, this.PIN_MARK, 'Follow us on Pinterest'),
                          right.firstChild);
       right.insertBefore(make(this.YT_URL, this.YT_MARK, 'Watch us on YouTube'),
                          right.firstChild);
       /* IG button removed 6 Dec 2026 -- account disabled. See IG_URL above. */
       right.insertBefore(make(this.X_URL, this.X_MARK, 'Follow us on X'),
+                         right.firstChild);
+      right.insertBefore(make(this.BS_URL, this.BS_MARK, 'Follow us on Bluesky'),
                          right.firstChild);
       right.insertBefore(make(this.FB_URL, this.FB_MARK, 'Follow us on Facebook'),
                          right.firstChild);
@@ -1348,6 +1365,10 @@ Object.assign(window.EBF, {
         '<a class="ebf-follow-btn" href="' + this.FB_URL + '" target="_blank" ' +
            'rel="me noopener" aria-label="Follow Everyday Black Friday on Facebook">' +
           this.FB_MARK + '<span>EBF Daily Deals</span>' +
+        '</a>' +
+        '<a class="ebf-follow-btn" href="' + this.BS_URL + '" target="_blank" ' +
+           'rel="me noopener" aria-label="Follow Everyday Black Friday on Bluesky">' +
+          this.BS_MARK + '<span>@ebfdailydeals</span>' +
         '</a>' +
         '<a class="ebf-follow-btn" href="' + this.X_URL + '" target="_blank" ' +
            'rel="me noopener" aria-label="Follow Everyday Black Friday on X">' +
