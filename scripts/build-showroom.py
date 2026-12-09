@@ -45,10 +45,19 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 HUB = ROOT / "deals" / "beauty" / "index.html"
 ALIAS = ROOT / "beauty" / "index.html"
 
+# Codex asked why only four tabs. Everything, Makeup and Tools are here now.
+# Makeup and Tools hold no product we can show -- their stock is Amazon
+# partner records with no image and no price -- but hiding the tab told a
+# shopper the department does not exist, which is worse than telling them
+# where it is sold. An empty shelf now shows the partner band instead.
 SEGMENTS = [
+    {"key": "all", "label": "Everything", "sub": None, "from": 1, "to": 29},
     {"key": "fragrance", "label": "Perfume", "sub": "Fragrance", "from": 1, "to": 12},
     {"key": "skincare", "label": "Skincare", "sub": "Skincare", "from": 13, "to": 18},
+    {"key": "makeup", "label": "Makeup", "sub": "Makeup", "from": 19, "to": 23},
     {"key": "hair", "label": "Hair Care", "sub": "Hair Care", "from": 23, "to": 26},
+    {"key": "tools", "label": "Tools & Accessories", "sub": "Tools & Accessories",
+     "from": 24, "to": 26},
     {"key": "bath", "label": "Bath & Body", "sub": "Bath & Body", "from": 26, "to": 29},
 ]
 
@@ -159,8 +168,8 @@ nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;height:72p
    (1250 - 286 - 43 - 44) / 3 = 292, against 293 measured. */
 .wrap{max-width:1250px!important;}
 .show-wrap{display:flex;gap:43px;align-items:flex-start;margin:0 0 10px;}
-.fpanel{width:286px;flex-shrink:0;position:sticky;top:18px;border-radius:18px;
-  border:1px solid rgba(232,192,114,.52);
+.fpanel{width:286px;flex-shrink:0;position:sticky;top:18px;border-radius:22px;
+  border:1px solid rgba(232,192,114,.30);
   /* The brief asks for warm translucent glass with diffused lavender, green,
      honey-gold and pearl-blue glows inside it -- that streak of colour is
      what makes it the showroom's panel and not a grey sidebar. Each glow is
@@ -170,22 +179,31 @@ nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;height:72p
     radial-gradient(130px 96px at 88% 26%,rgba(148,210,160,.34),transparent 72%),
     radial-gradient(150px 110px at 20% 62%,rgba(246,212,142,.40),transparent 72%),
     radial-gradient(130px 100px at 82% 88%,rgba(158,198,232,.34),transparent 72%),
-    linear-gradient(160deg,rgba(84,64,40,.52),rgba(46,36,26,.50));
-  backdrop-filter:blur(18px) saturate(1.12);
-  box-shadow:0 18px 50px rgba(44,28,12,.40),inset 0 1px rgba(255,255,255,.16);
+    /* Codex: "too solid and crowded ... warmer transparent glass, softer
+       coloured edges, more breathing room." The fill drops from .52/.50 to
+       .34/.30 so the showroom reads through it, the blur goes up to carry
+       the legibility the opacity used to, and the hard gold rule becomes a
+       soft coloured halo instead of a drawn line. */
+    linear-gradient(160deg,rgba(84,64,40,.34),rgba(46,36,26,.30));
+  backdrop-filter:blur(26px) saturate(1.2);
+  box-shadow:0 20px 60px rgba(40,25,10,.34),
+             inset 0 1px rgba(255,255,255,.20),
+             0 0 0 1px rgba(232,192,114,.16),
+             0 0 34px rgba(214,170,250,.10);
   overflow:hidden;}
-.fpanel h2{font-family:'Playfair Display',Georgia,serif;font-size:20px;margin:0;
-  padding:14px 17px 9px;color:#f4d18b;font-weight:700;}
+.fpanel h2{font-family:'Playfair Display',Georgia,serif;font-size:21px;margin:0;
+  padding:17px 19px 11px;color:#f7dba0;font-weight:700;}
 .shelf{display:flex;align-items:flex-end;justify-content:center;height:58px;
   padding:0 12px 7px;border-bottom:1px solid rgba(226,184,106,.22);}
 .shelf img{height:100%;width:auto;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5));}
-.fgrp{padding:11px 17px;border-bottom:1px solid rgba(226,184,106,.16);}
+.fgrp{padding:15px 19px;border-bottom:1px solid rgba(226,184,106,.10);}
 .fgrp:last-child{border-bottom:none;}
-.fgrp h4{margin:0 0 8px;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;
+.fgrp h4{margin:0 0 11px;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;
   color:#f4d18b;font-weight:700;}
-.fchips{display:flex;flex-wrap:wrap;gap:6px;}
-.fchip{padding:6px 11px;border-radius:999px;border:1px solid rgba(139,99,47,.55);
-  background:rgba(16,13,10,.58);color:#e2d6c0;font-size:12.5px;cursor:pointer;font-family:inherit;}
+.fchips{display:flex;flex-wrap:wrap;gap:8px;}
+.fchip{padding:7px 13px;border-radius:999px;border:1px solid rgba(232,192,114,.26);
+  background:rgba(28,22,15,.40);color:#eadcc2;font-size:12.5px;cursor:pointer;
+  font-family:inherit;backdrop-filter:blur(6px);}
 .fchip:hover{border-color:#d5a047;}
 .fchip.on{background:linear-gradient(110deg,#c78b36,#f7d891 48%,#d39a42);color:#241b10;
   border-color:transparent;font-weight:700;}
@@ -211,10 +229,20 @@ nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;height:72p
 .achip button{background:none;border:none;color:#bda87f;cursor:pointer;font-size:13px;padding:0;}
 /* Three across. MJ's second rule: never block the side view. */
 #show-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;}
-.scard{background:linear-gradient(165deg,rgba(246,239,227,.97),rgba(236,227,210,.94));
-  border-radius:15px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.42);
+/* Codex: "the white product-photo blocks overpower the scenery." The
+   merchant photo itself is untouched -- it has to be accurate -- but the
+   card around it stops being a white slab: warmer, a little translucent,
+   and a soft edge instead of a hard rectangle. */
+.scard{background:linear-gradient(165deg,rgba(248,241,228,.90),rgba(234,224,205,.86));
+  border-radius:17px;overflow:hidden;backdrop-filter:blur(3px);
+  box-shadow:0 16px 38px rgba(34,20,8,.34),inset 0 1px rgba(255,255,255,.5),
+             0 0 0 1px rgba(232,192,114,.22);
   display:flex;flex-direction:column;text-decoration:none;color:#241b10;}
-.scard .pic{height:200px;background:#fff;display:flex;align-items:center;justify-content:center;padding:11px;}
+/* The photo keeps a clean light ground so the product reads true, but it
+   is warmed very slightly and no longer pure #fff, which is what made it
+   punch a hole in the showroom. */
+.scard .pic{height:200px;background:linear-gradient(180deg,#fffdf8,#fbf6ec);
+  display:flex;align-items:center;justify-content:center;padding:13px;}
 .scard .pic img{max-width:100%;max-height:100%;object-fit:contain;}
 .scard .body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:5px;flex:1;}
 .scard .ttl{font-size:13px;line-height:1.33;font-weight:500;display:-webkit-box;
@@ -236,7 +264,7 @@ nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;height:72p
 body.turning .shop{opacity:.14;transition:opacity .5s;}
 .sempty{padding:36px;text-align:center;color:#dcd0ba;background:rgba(22,18,13,.64);
   border:1px solid rgba(139,99,47,.45);border-radius:15px;}
-.motionbar{position:fixed;right:16px;bottom:16px;z-index:60;}
+.motionbar{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;gap:8px;}
 .motionbar button{padding:8px 14px;border-radius:999px;border:1px solid rgba(139,99,47,.6);
   background:rgba(18,15,11,.84);backdrop-filter:blur(8px);color:#e2d6c0;font-size:12.5px;
   cursor:pointer;font-family:inherit;}
@@ -326,7 +354,11 @@ SHOWROOM = """
     <div class="pagenote" id="pagenote"></div>
   </section>
 </div>
-<div class="motionbar"><button id="motion-toggle" onclick="SHOW.toggleMotion()">Freeze the view</button></div>
+<div class="motionbar">
+  <button id="tour-play" onclick="SHOW.playTour()">Play the tour</button>
+  <button onclick="SHOW.skipStop()">Skip ahead</button>
+  <button id="motion-toggle" onclick="SHOW.toggleMotion()">Freeze the view</button>
+</div>
 """
 
 # /beauty/ was published earlier tonight, so it must not start returning a

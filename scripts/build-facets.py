@@ -102,6 +102,14 @@ def size_of(low):
 
 
 def main():
+    # SKINCARE gets its own facet: product type, taken from the stamped
+    # ptype_name that the catalogue already carries. Measured: 340 of 340
+    # skincare products have one, so this filter can answer for every item
+    # on the shelf. Codex also asked for skin type and concern; measured
+    # against the live titles those reach 10% and 19%, which means nine in
+    # ten products could not answer the question. A filter that silent-fails
+    # for most of the shelf tells a shopper we do not stock something we do.
+    # They are left out until a feed supplies them, not out of principle.
     rows, seen = [], set()
     for name in SOURCES:
         f = ROOT / "data" / name
@@ -136,6 +144,24 @@ def main():
     # filter is a dead end dressed as a choice.
     brands = [b for b, n in counts["brand"].most_common() if n >= 4]
 
+    # --- skincare ---------------------------------------------------
+    skin, skin_types = [], Counter()
+    for name in SOURCES:
+        f = ROOT / "data" / name
+        if not f.exists():
+            continue
+        for p in json.loads(f.read_text(encoding="utf-8")):
+            if (p.get("subcategory") or "") != "Skincare":
+                continue
+            if p.get("id") in seen:
+                continue
+            seen.add(p.get("id"))
+            t = (p.get("ptype_name") or "").strip()
+            if t:
+                skin_types[t] += 1
+                facets[p["id"]] = {"pt": t}
+            skin.append(p)
+
     out = {
         "note": "Fragrance filters read out of product titles. Nothing is "
                 "guessed: a bottle whose title does not say is left blank "
@@ -157,6 +183,18 @@ def main():
             {"key": "b", "name": "Brand",
              "values": [{"v": b, "n": counts["brand"][b]} for b in brands]},
         ],
+        "skincare": {
+            "subcategory": "Skincare",
+            "total": len(skin),
+            "facets": [{"key": "pt", "name": "Product type",
+                        "values": [{"v": v, "n": n}
+                                   for v, n in skin_types.most_common()
+                                   if n >= 2]}],
+            "left_out": {
+                "skin type": "10% of products say one",
+                "concern": "19% of products say one",
+            },
+        },
         "products": facets,
     }
     OUT.write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
@@ -170,6 +208,10 @@ def main():
               % (label, n, len(rows), round(100.0 * n / max(len(rows), 1))))
     print("  brand chips with 4+ products: %d of %d brands"
           % (len(brands), len(counts["brand"])))
+    print("skincare: %d products, product type known for %d (%d%%), %d types"
+          % (len(skin), sum(skin_types.values()),
+             round(100.0 * sum(skin_types.values()) / max(len(skin), 1)),
+             len(skin_types)))
     return 0
 
 

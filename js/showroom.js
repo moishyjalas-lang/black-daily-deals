@@ -45,7 +45,8 @@
   var walk = document.getElementById('walk');
   var layers = [];
   var pos = 0, target = 0, frozen = false, raf = null;
-  var seg = SEGMENTS[0], page = 0, all = [], facets = null, active = {}, pending = {};
+  var seg = SEGMENTS[0], page = 0, all = [], facets = null, fillers = null,
+      active = {}, pending = {};
   var priceMin = 0, priceMax = Infinity;
   var minDiscount = 0, activeStore = null, brandQuery = '';
 
@@ -207,8 +208,9 @@
   }
 
   function inSegment(p) {
-    return p && p.category === 'beauty' && (p.subcategory || '') === seg.sub
-      && showable(p);
+    if (!p || p.category !== 'beauty' || !showable(p)) return false;
+    /* The Everything tab has no subcategory: it is the whole department. */
+    return seg.sub === null || (p.subcategory || '') === seg.sub;
   }
 
   function filtered() {
@@ -260,8 +262,7 @@
 
     grid.innerHTML = slice.length
       ? slice.map(card).join('')
-      : '<div class="sempty" style="grid-column:1/-1">No ' + esc(seg.label.toLowerCase()) +
-        ' deals match these filters right now. Clearing one of them will bring more back.</div>';
+      : emptyShelf();
 
     /* Only offer a turn when there are real results behind it. The brief is
        explicit: do not show a working Next when no further results exist. */
@@ -282,6 +283,50 @@
     var shelf = document.getElementById('shelf');
     shelf.innerHTML = '<img src="/img/showroom/shelf-' + seg.key +
       '.webp" alt="" loading="lazy" onerror="this.remove()">';
+  }
+
+  /* An empty shelf is where a shopper is most likely to leave. Makeup and
+     Tools hold nothing we can show -- their stock is Amazon partner records
+     with no image and no price -- so instead of an apology they get the
+     partners we are approved with. The fillers already know which eBay
+     listings and Amazon names belong to this shelf. */
+  function emptyShelf() {
+    var anyFilter = Object.keys(active).length || minDiscount || activeStore ||
+                    priceMin > 0 || priceMax !== Infinity;
+    if (anyFilter) {
+      return '<div class="sempty" style="grid-column:1/-1">No ' +
+        esc(seg.label.toLowerCase()) + ' deals match these filters right now. ' +
+        'Clearing one of them will bring more back.</div>';
+    }
+    var f = fillers && seg.sub ? fillers['beauty|' + seg.sub] : null;
+    var out = '<div class="sempty" style="grid-column:1/-1">' +
+      '<b>No store we are approved with stocks ' + esc(seg.label.toLowerCase()) +
+      ' yet.</b><br>We only list a product once a partner actually stocks it' +
+      ', so this shelf is empty on our side.' +
+      (f ? ' Here is what our partners have while we fill it.' : '') + '</div>';
+    if (!f) return out;
+    if (f.ebay && f.ebay.listings.length) {
+      out += f.ebay.listings.slice(0, 6).map(function (p) {
+        return '<a class="scard" href="' + esc(p.url) +
+          '" target="_blank" rel="sponsored nofollow noopener">' +
+          '<div class="pic"><img src="' + esc(p.img) + '" alt="' + esc(p.title) +
+          '" loading="lazy" onerror="this.closest(\'.scard\').remove()"></div>' +
+          '<div class="body"><div class="store">on eBay</div>' +
+          '<div class="ttl">' + esc(p.title) + '</div>' +
+          '<div class="price">' + esc(p.price || '') + '</div>' +
+          '<div class="view">See it on eBay</div></div></a>';
+      }).join('');
+    }
+    var doors = [['eBay', f.ebay && f.ebay.browse], ['Amazon', f.amazon && f.amazon.browse]]
+      .filter(function (d) { return d[1]; });
+    if (doors.length) {
+      out += '<div class="door-row" style="grid-column:1/-1">' + doors.map(function (d) {
+        return '<a class="door" href="' + esc(d[1]) +
+          '" target="_blank" rel="sponsored nofollow noopener">Search ' +
+          esc(seg.label) + ' on ' + esc(d[0]) + ' &rarr;</a>';
+      }).join('') + '</div>';
+    }
+    return out;
   }
 
   /* ---------- filters ---------- */
@@ -334,8 +379,15 @@
        bottle size out of 1,473 real titles. The other categories do not, and
        inventing a Skin concern filter nothing can answer would be worse than
        having none -- the brief says so and so does common sense. */
-    if (facets && seg.sub === facets.scope.subcategory) {
-      facets.facets.forEach(function (f) {
+    /* Which facet set applies here. Perfume reads gender, concentration,
+       bottle size and brand out of titles; skincare reads the product type
+       the catalogue already stamps on every item. */
+    var set = null;
+    if (facets && seg.sub === facets.scope.subcategory) set = facets.facets;
+    else if (facets && facets.skincare && seg.sub === facets.skincare.subcategory)
+      set = facets.skincare.facets;
+    if (set) {
+      set.forEach(function (f) {
         var live = {};
         pool.forEach(function (p) {
           var v = (facets.products[p.id] || {})[f.key];
@@ -422,7 +474,49 @@
     document.getElementById('motion-toggle').textContent = 'Start the walk';
   }
 
+  /* GUIDED TOUR. Codex looked for play / pause / skip and found only a
+     freeze button. The walk is still shopper-driven by default -- that was
+     the settled decision -- but Play now carries you along the route on its
+     own at a stroll, Pause stops where you stand, and Skip jumps you to the
+     next stop on the route rather than the next frame, which is what a
+     shopper means by skipping ahead. */
+  var tour = null;
+
+  function tourStep() {
+    if (frozen) { stopTour(); return; }
+    var next = Math.min(FRAMES.length - 1.001, target + 0.012);
+    if (next >= FRAMES.length - 1.01) { stopTour(); return; }
+    moveTo(next);
+    tour = setTimeout(tourStep, 90);
+  }
+
+  function startTour() {
+    frozen = false;
+    document.body.classList.remove('walk-still');
+    if (tour) clearTimeout(tour);
+    tourStep();
+    setTourUi(true);
+  }
+
+  function stopTour() {
+    if (tour) { clearTimeout(tour); tour = null; }
+    setTourUi(false);
+  }
+
+  function setTourUi(running) {
+    var b = document.getElementById('tour-play');
+    if (b) b.textContent = running ? 'Pause' : 'Play the tour';
+  }
+
   var SHOW = {
+    playTour: function () { tour ? stopTour() : startTour(); },
+    skipStop: function () {
+      /* The next landmark, not the next frame. */
+      var stops = SEGMENTS.map(function (s) { return s.from - 1; })
+                          .filter(function (n) { return n > pos + 0.3; });
+      stopTour();
+      moveTo(stops.length ? stops[0] : FRAMES.length - 1.001);
+    },
     go: function (key) {
       var s = SEGMENTS.filter(function (x) { return x.key === key; })[0];
       if (!s || s.key === seg.key) return;
@@ -467,6 +561,7 @@
     turn: turnTo,
     toggleMotion: function () {
       frozen = !frozen;
+      if (frozen) stopTour();
       document.getElementById('motion-toggle').textContent =
         frozen ? 'Start the walk' : 'Freeze the view';
       document.body.classList.toggle('walk-still', frozen);
@@ -498,8 +593,10 @@
   Promise.all([
     (window.EBF && EBF.fetchCatalog ? EBF.fetchCatalog() : readJSON('/data/catalog.json')),
     readJSON('/data/facets.json').catch(function () { return null; }),
-    readJSON('/data/amazon-partners.json').catch(function () { return []; })
+    readJSON('/data/amazon-partners.json').catch(function () { return []; }),
+    readJSON('/data/category-fillers.json').catch(function () { return null; })
   ]).then(function (res) {
+    fillers = res[3] ? res[3].categories : null;
     var seen = {};
     all = (res[0] || []).concat(res[2] || []).filter(function (p) {
       if (!p || seen[p.id]) return false; seen[p.id] = 1; return true;
