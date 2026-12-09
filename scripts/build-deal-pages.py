@@ -56,6 +56,13 @@ def slug(t: str, limit: int = 60) -> str:
     return (s[:limit].rstrip("-")) or "deal"
 
 
+def _pretty_day(iso: str) -> str:
+    """'2026-12-09' -> 'on 09 December 2026', the same wording the hubs use."""
+    from datetime import date as _date
+    d = _date.fromisoformat(iso)
+    return "on " + d.strftime("%d %B %Y")
+
+
 def money(v) -> str:
     try:
         return f"${float(v):,.2f}"
@@ -148,6 +155,21 @@ def page(p, cat_name: str, history: dict | None = None) -> str:
             {"@type": "ListItem", "position": 3, "name": title},
         ],
     }
+
+    # The page already said "when we last checked" without ever saying WHEN,
+    # which is the half of the sentence that carries the trust. Every product
+    # carries last_verified, so the date is ours to state plainly.
+    #
+    # The date is printed only when we can read it. A freshness claim we
+    # cannot stand behind is worse than no claim, so a missing or unparseable
+    # stamp prints nothing rather than today's date.
+    checked_html = ""
+    lv = (p.get("last_verified") or "")[:10]
+    if lv:
+        try:
+            checked_html = ", " + _pretty_day(lv)
+        except Exception:
+            checked_html = ""
 
     was_html = f'<span class="price-was">{money(was)}</span>' if was else ""
     save_html = (f'<span class="price-save">Save {money(saving)}</span>'
@@ -248,7 +270,7 @@ def page(p, cat_name: str, history: dict | None = None) -> str:
         <span class="price-now">{money(price)}</span>{was_html}{save_html}
       </div>
       <a href="{esc(url)}" target="_blank" rel="sponsored nofollow noopener" class="btn-view">View this deal at {esc(store)} →</a>
-      <p class="note">Price shown is the one {esc(store)} listed when we last checked. Prices change — the store's page is always the final word.</p>
+      <p class="note">Price shown is the one {esc(store)} listed when we last checked{checked_html}. Prices change — the store's page is always the final word.</p>
     </div>
   </div>
 
