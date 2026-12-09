@@ -143,6 +143,22 @@ UNFIT = ("banger", "dab rig", "dabber", "bong", "vape", "e-cig", "hookah",
          "clitoris", "butt plug", "anal plug", "g-spot", "g spot",
          "nipple clamp")
 
+# Whole stores that never belong here, whatever they are selling.
+#
+# UNice: a hair-and-wig store whose product photography is consistently
+# immodest. MJ saw our own Pinterest boards filling with it under his name
+# and said he would not look again. It is also the store behind the flat
+# "80% off" against a list price nobody ever charged. Blocking the store
+# rather than guessing at words in titles is the only reliable way: its
+# listings include earrings and other items that no wig keyword would catch,
+# and all of it arrives with the same photography.
+#
+# The cost of this is small and was measured before it was done: 120 of
+# 4,418 catalogue products, 2.7%. Beauty stays large without it -
+# FragranceNet, Perfumania and Verb are 2,170 products between them.
+BLOCK_STORES = ("unice",)
+
+
 # A price this low on a marketplace is nearly always junk or a sample
 # listing, and it makes the whole page look cheap.
 MIN_MARKETPLACE_PRICE = 12.0
@@ -799,6 +815,8 @@ def main():
                                         x.get("link"))
                 # Drop products that must never appear, whatever their category.
                 if pid in ID_BLOCKLIST:                  continue
+                if any(s in name.lower() for s in BLOCK_STORES):
+                    continue
                 gcat = (x.get("googleProductCategory") or {}).get("name")
                 if name in PART_NUMBER_GUARD and mostly_part_number(title):
                     continue
