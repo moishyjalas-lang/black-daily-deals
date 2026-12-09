@@ -198,3 +198,101 @@ RULES = {
     "Shop Equipment"),
  ],
 }
+
+# ---------------------------------------------------------------------------
+# Second pass, 9 Dec. The first pass left 290 picks unplaced. Reading those
+# titles showed two different things, and they must not be confused:
+#
+#   1. Stock that simply needed a rule. Those rules are below.
+#   2. Stock whose department has no shelf for it at all. Keurigs and
+#      KitchenAids sitting in `appliances`, which has no small-appliance
+#      shelf; tents in `sports`, where camping lives under `garden`; sheets
+#      in `mattresses`, which has no Sheets shelf; OBD2 scanners in `auto`,
+#      which has no tools shelf; unisex sandals in `shoes`, which splits by
+#      gender and has no Sandals shelf.
+#
+# The second kind is a gap in the tree, not a missing rule, and inventing a
+# rule for it would put the product on a shelf a shopper would not look on.
+# Those stay unplaced on purpose. Fixing them means changing the tree or the
+# product's department, which is MJ's call, not a regex's.
+# ---------------------------------------------------------------------------
+
+EXTRA = {
+ "books": [
+   (r"\b(wimpy kid|dr\.? seuss|seuss|wings of fire|no, david|asterix|flower fables|graphic novel)\b",
+    "Kids' Books"),
+   (r"\b(onyx storm|rebecca yarros|empyrean|fourth wing|iron flame|karamazov|little stranger"
+    r"|little liar|off-?campus|game changers|novel|fiction)\b", "Fiction"),
+ ],
+ "toys": [
+   (r"\b(rc |r/c |remote control|rock crawler|crawler|drift car|rc car|rc truck|off-?road"
+    r"|action figure)\b", "Action Figures & Vehicles"),
+ ],
+ "health": [
+   (r"\b(whey|protein powder|protein isolate|creatine|bcaa|pre-?workout|mass gainer)\b",
+    "Vitamins & Supplements"),
+ ],
+ "business-industrial": [
+   (r"\b(stainless steel table|breading table|dough mixer|cheese melter|salamander|broiler"
+    r"|meat mixer|sausage mixer|work table|prep station|utility sink)\b",
+    "Restaurant & Food Service"),
+   (r"\b(thermal printer|label maker)\b", "Retail & Packaging"),
+ ],
+ "everyday": [
+   (r"\b(trash can|trashcan|garbage can|waste bin|trash bin|step trash|garbage waste)\b",
+    "Trash & Bags"),
+   (r"\b(storage cabinet|storage drawer|toolbox|storage box|storage basket|utility tub"
+    r"|wash basin|organizing|organizer)\b", "Storage & Organization"),
+ ],
+ "office-school": [
+   (r"\b(marker|paint pen|copic|alcohol marker|brush pen)\b", "School Supplies"),
+ ],
+ "garden": [
+   (r"\b(hose reel|garden hose|watering)\b", "Watering"),
+   (r"\b(solar pathway|pathway light|solar light|landscape light)\b", "Outdoor Lighting"),
+   (r"\b(planter|plant pot|garden trowel|garden statue|yard decoration|garden hand)\b",
+    "Gardening"),
+ ],
+ "home": [
+   (r"\b(area rug|rug\b|carpet)\b", "Home Décor & Lighting"),
+   (r"\b(knife set|cookware|cutlery|dinnerware)\b", "Kitchen & Dining"),
+ ],
+ "tools": [
+   (r"\b(saw blade|circular saw|concrete cutter|cut-?off saw|saw kit|\bsaw\b)\b", "Power Tools"),
+   (r"\b(mechanics tool set|socket set|wrench set|tool set)\b", "Hand Tools"),
+   (r"\b(combo kit|cordless|v20|18v|20v|brushless)\b", "Power Tools"),
+ ],
+ "beauty": [
+   (r"\b(night cream|marine cream|pro-?collagen|cleansing water|makeup eraser|serum"
+    r"|moisturizer|moisturiser)\b", "Skincare"),
+   (r"\b(spa gift basket|self-?care|body wash|bath set)\b", "Bath & Body"),
+ ],
+ "jewelry-watches": [
+   (r"\b(earring|hoop|stud)\b", "Women's Jewelry"),
+ ],
+ "baby": [
+   (r"\b(car seat|snugride|snug ride|infant car)\b", "Car Seats"),
+   (r"\b(sound machine|baby monitor)\b", "Monitors & Safety"),
+   (r"\b(food maker|bottle|feeding)\b", "Feeding"),
+ ],
+ "food": [
+   (r"\b(cookie|biscuit|turkish delight|yakgwa|snack|wafer)\b", "Snacks"),
+ ],
+ "sports": [
+   (r"\b(dumbbell|barbell|kettlebell|weight bench|strength training|home gym|squat rack)\b",
+    "Home Gym"),
+ ],
+ # Gender is stated in most of these titles. "unisex" is not a gender, so a
+ # title carrying it is left alone rather than pushed onto one side.
+ "fashion": [
+   (r"^(?!.*\bunisex\b).*\bwomen'?s?\b", "Women's Clothing"),
+   (r"^(?!.*\bunisex\b).*\bmen'?s?\b", "Men's Clothing"),
+ ],
+ "shoes": [
+   (r"^(?!.*\bunisex\b).*\bwomen'?s?\b", "Women's Shoes"),
+   (r"^(?!.*\bunisex\b).*\bmen'?s?\b", "Men's Shoes"),
+ ],
+}
+
+for _dept, _rules in EXTRA.items():
+    RULES.setdefault(_dept, []).extend(_rules)

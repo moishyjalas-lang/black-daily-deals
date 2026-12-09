@@ -54,6 +54,44 @@ def build_table() -> dict:
             for d, rs in table.items()}
 
 
+# ---------------------------------------------------------------------------
+# Two groups were in the wrong department, not missing a rule.
+#
+# 26 tents sat in `sports`, while `outdoors -> Camping & Hiking` stood empty
+# with no stock at all. 34 Keurigs and KitchenAids sat in `appliances`, which
+# has no small-appliance shelf, while `home -> Small Kitchen Appliances` stood
+# empty. In both cases the empty shelf's name names the product exactly, so
+# this is a correction, not a guess.
+#
+# It is only a data field, re-derived on every run, so it is undone by
+# deleting these four lines. Anything less obvious than "a tent is camping
+# gear" does not belong here.
+# ---------------------------------------------------------------------------
+
+MISFILED = [
+    ("sports", r"\b(tent|camping|backpacking|glamping|sleeping bag)\b",
+     "outdoors", "Camping & Hiking"),
+    ("appliances",
+     r"\b(keurig|coffee maker|k-?cup|espresso|stand mixer|blender|toaster|kettle)\b",
+     "home", "Small Kitchen Appliances"),
+]
+
+
+def refile(items) -> int:
+    """Move the two groups above, and mark them so the rules below skip them."""
+    moved = 0
+    for p in items:
+        title = p.get("title") or p.get("name") or ""
+        for dept, pat, to_dept, to_sub in MISFILED:
+            if p.get("category") == dept and re.search(pat, title, re.I):
+                p["category"] = to_dept
+                p["subcategory"] = to_sub
+                p["_refiled"] = True
+                moved += 1
+                break
+    return moved
+
+
 def main() -> int:
     table = build_table()
     grand_placed = grand_total = 0
@@ -68,8 +106,12 @@ def main() -> int:
             print(f"  {rel}: unexpected shape, skipped")
             continue
 
+        moved = refile(items)
         placed = 0
         for p in items:
+            if p.pop("_refiled", False):
+                placed += 1
+                continue
             dept = p.get("category")
             # eBay picks call it "title", Amazon picks call it "name".
             title = p.get("title") or p.get("name") or ""
@@ -85,7 +127,8 @@ def main() -> int:
         safe_write.write_text(
             path, json.dumps(items, indent=1, ensure_ascii=False) + "\n")
         pct = round(placed / len(items) * 100) if items else 0
-        print(f"  {rel}: {placed} of {len(items)} placed ({pct}%)")
+        print(f"  {rel}: {placed} of {len(items)} placed ({pct}%)"
+              + (f", {moved} refiled" if moved else ""))
         grand_placed += placed
         grand_total += len(items)
 
