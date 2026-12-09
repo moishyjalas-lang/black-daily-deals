@@ -244,25 +244,34 @@ nav{
   transition:transform .18s,border-color .18s,box-shadow .18s;}
 .ds-card:hover{transform:translateY(-3px);border-color:#e3b963;
   box-shadow:0 18px 44px rgba(0,0,0,.5);}
-/* Collage: one big photo, two stacked beside it. White behind, because most
-   store photos are cut out on white and anything else shows as a grey box. */
+/* Collage: one big photo, two stacked beside it. Store photos are nearly all
+   cut out on white, so the plate behind them has to be light or they vanish.
+   The first version used pure #fff and MJ's note was exact: it did not look
+   like our style. Three raw white blocks at the top of a dark gold card read
+   as a hole in the page. So the plate is warm cream rather than white, it is
+   inset inside the card with the dark frame showing around it, and it carries
+   a thin gold edge -- a product plate that belongs to the card, not a gap. */
 .ds-banner{position:relative;display:block;text-decoration:none;flex:0 0 auto;}
 .ds-collage{display:grid;overflow:hidden;grid-template-columns:1.35fr 1fr;grid-template-rows:1fr 1fr;
-  gap:2px;height:148px;background:#2a2118;}
+  gap:2px;height:140px;background:rgba(216,169,79,.35);
+  margin:10px 10px 0;border-radius:12px;
+  box-shadow:0 1px 0 rgba(216,169,79,.45),0 8px 20px rgba(0,0,0,.35);}
 /* min-height:0 is the whole fix. A grid item defaults to min-height:auto,
    so it refuses to shrink below the photo's natural height: measured live,
    the first image came out 238px inside a 148px banner and spilled over the
    department name and the first deal row. Same class of bug the Daily Bests
    cards hit, solved there by taking the image out of flow. */
 .ds-collage img{width:100%;height:100%;min-width:0;min-height:0;
-  object-fit:contain;background:#fff;padding:8px;display:block;
-  box-sizing:border-box;}
+  object-fit:contain;background:linear-gradient(180deg,#faf6ed,#ece2d1);
+  padding:8px;display:block;box-sizing:border-box;}
 .ds-collage img:first-child{grid-row:1 / span 2;padding:12px;}
-/* The name sits on a gradient so it stays readable over any photo. */
-.ds-deptname{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 10px;
-  font-family:var(--serif,Georgia,serif);font-size:17px;font-weight:700;
-  color:var(--ivory,#fff7e9);text-shadow:0 2px 10px rgba(0,0,0,.85);
-  background:linear-gradient(180deg,rgba(15,12,8,0),rgba(15,12,8,.92));}
+/* The name used to sit ON the photos over a dark gradient. Over a cut-out
+   shot on a pale plate that is a coin toss, and in MJ's screenshot the
+   Garden heading was near-invisible. It sits under the plate now, on the
+   card's own dark ground, in gold -- always readable, no scrim needed. */
+.ds-deptname{display:block;padding:11px 14px 3px;
+  font-family:var(--serif,Georgia,serif);font-size:16.5px;font-weight:700;
+  color:var(--gold2,#f4d18b);letter-spacing:.2px;}
 .ds-rows{display:flex;flex-direction:column;padding:8px;gap:6px;flex:1 1 auto;}
 .ds-row{display:flex;align-items:center;gap:9px;text-decoration:none;
   padding:7px 8px;border-radius:10px;background:rgba(255,247,233,.035);
@@ -273,14 +282,17 @@ nav{
 .ds-rowtext{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto;}
 .ds-name{font-size:12.5px;font-weight:600;color:var(--ivory,#fff7e9);
   line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.ds-meta{font-size:11px;color:var(--muted,#b8afa1);overflow:hidden;
-  text-overflow:ellipsis;white-space:nowrap;}
+/* Was nowrap + ellipsis, which cut the PRICE off -- "Click & Grow - $29.9..."
+   in MJ's screenshot. The price is the one thing on the row that cannot be
+   lost, so this wraps to a second line instead of truncating. */
+.ds-meta{font-size:11px;color:var(--muted,#b8afa1);white-space:normal;
+  line-height:1.35;}
 /* This line must never be truncated: "Held at $79.99 since 2..." loses the
    date, which is the only part a shopper cannot get from the shop. It wraps
    to two lines instead. */
 .ds-ours{font-size:10px;color:#c9a86a;line-height:1.3;margin-top:2px;
   font-style:italic;white-space:normal;display:-webkit-box;
-  -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  -webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
 .ds-meta b{color:var(--gold2,#f4d18b);font-weight:800;}
 .ds-meta s{color:var(--muted,#b8afa1);margin-left:6px;font-weight:500;}
 .ds-save{flex:0 0 auto;font-size:10.5px;font-weight:800;color:#2a1a07;

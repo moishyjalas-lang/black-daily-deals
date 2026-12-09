@@ -207,6 +207,11 @@ TREE = [
         ("Pest & Weed Control", ["weed killer", "insect spray", "traps"]),
         ("Snow Removal", ["snow blowers", "snow shovels", "ice melt"]),
         ("Pressure Washers & Generators", ["pressure washers", "portable generators"]),
+        # Arrived live 9 Dec on a product from the refresh, and the gate caught
+        # it the same hour. Added with the exact live name rather than renamed
+        # to seasonal's "Shade & Umbrellas": renaming would move the product
+        # off the page it is on today.
+        ("Shade & Décor", ["shade sails", "garden décor", "statues", "wind chimes"]),
     ]),
     D("seasonal", "Patio, Grills & Seasonal", [
         ("Grills & Smokers", ["gas grills", "charcoal grills", "pellet grills", "griddles"]),
