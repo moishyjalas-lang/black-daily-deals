@@ -200,7 +200,35 @@
      so every View deal button pointed at "#" and no crossed-out price ever
      appeared -- a page that looked finished and could not earn a penny.
      Found by auditing the data, because the page itself looked perfect. */
-  function link(p) { return p.affiliate_url || p.url || p.link || ''; }
+  /* Where a card points. This MUST match the rule every other department
+     hub uses (build-department-hubs.py), and this file had it backwards.
+
+     A catalogue product carries affiliate_url and HAS a deal page of its own
+     at /deal/<slug>-<id>.html -- all 2,323 Beauty products do, verified on
+     disk. That page is where the price history, the was-price check and the
+     affiliate disclosure live, and the link from its own department is the
+     main internal link those 2,323 pages get. Sending the card straight to
+     the merchant skipped all of it.
+
+     A curated eBay or Amazon pick is the inverse: it keeps its link in `url`
+     and has NO deal page. Pointing one at /deal/ is what put 898 dead links
+     in front of Google in November, so a pick still goes straight out.
+
+     affiliate_url is the dependable test, exactly as the hub builder says. */
+  function slugify(t) {
+    var s = String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, '');
+    return s || 'deal';
+  }
+  function offsiteLink(p) {
+    return p.offsite_url || (p.affiliate_url ? '' : (p.url || p.link || ''));
+  }
+  function link(p) {
+    var off = offsiteLink(p);
+    if (off) return off;
+    if (p.affiliate_url && p.id) return '/deal/' + slugify(p.title) + '-' + p.id + '.html';
+    return '';
+  }
 
   /* A card needs a photo, a price and somewhere to go. The 311 Amazon
      partner products in Beauty have no image and no price -- Amazon's terms
@@ -246,7 +274,13 @@
   function card(p) {
     var was = num(p.original_price || p.was_price || p.list_price);
     var pr = num(p.price);
-    return '<a class="scard" href="' + esc(link(p)) + '" target="_blank" rel="sponsored nofollow noopener">' +
+    /* Only a link that actually leaves the site gets the sponsored/nofollow
+       treatment and a new tab. An internal deal page is a normal internal
+       link, and marking it nofollow would waste the very crawl path this
+       fix exists to restore. */
+    var out = !!offsiteLink(p);
+    return '<a class="scard" href="' + esc(link(p)) + '"' +
+      (out ? ' target="_blank" rel="sponsored nofollow noopener"' : '') + '>' +
       '<div class="pic"><img src="' + esc(p.image) + '" alt="' + esc(p.title) +
       '" loading="lazy" onerror="this.closest(\'.scard\').remove()"></div>' +
       '<div class="body">' +

@@ -330,10 +330,16 @@ SITE_NAV = """
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
       Deal Alerts
     </a>
-    <button class="signin-btn" data-auth-btn onclick="EBF.openSignInModal()">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-      Sign In
-    </button>
+    <!-- NO SIGN-IN BUTTON HERE, deliberately.
+         This header used to carry one wired to EBF.openSignInModal(). That
+         function lives in js/shared.js, and page_shell.py does NOT load
+         shared.js on department hubs -- MJ's instruction of 6 Dec was that
+         the sign-in popups stay where they already are rather than spreading
+         to pages that never had one. So the button threw "EBF is not
+         defined" on every click and signed nobody in. No other department
+         hub has a Sign In control; this one is now consistent with them.
+         If sign-in should reach the hubs, that is a deliberate change to
+         page_shell.py, not a button that silently fails. -->
   </div>
 </nav>
 """
