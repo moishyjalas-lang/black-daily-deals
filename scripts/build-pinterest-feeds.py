@@ -48,31 +48,21 @@ SITE = "https://www.blackfridaydealseveryday.com"
 PER_DEPT = 5          # see rule 3 above before touching this
 MIN_DISCOUNT = 10     # percent; below this it is not worth a Pin
 
+# These are the ACTUAL board names on the EBF Pinterest, read off the account
+# on 9 Dec 2026 -- not invented. The feed README maps each feed to its board,
+# so these must keep matching the real boards or the mapping lies.
 DEPT_NAMES = {
-    "beauty": "Beauty and fragrance",
-    "pets": "Pet supplies",
-    "electronics": "Electronics",
-    "computers": "Computers",
-    "home": "Home",
-    "garden": "Garden and outdoor",
-    "fashion": "Fashion",
-    "jewelry-watches": "Jewellery and watches",
-    "health": "Health",
-    "baby": "Baby and kids",
-    "auto": "Car and auto",
-    "tools": "Tools",
-    "toys": "Toys and games",
-    "sports": "Sport and outdoors",
-    "office-school": "Office and school",
-    "food": "Food and drink",
-    "music": "Music",
-    "books": "Books",
-    "appliances": "Appliances",
-    "crafts": "Crafts",
-    "collectibles-art": "Collectibles and art",
-    "business-industrial": "Business and industrial",
-    "mattresses": "Mattresses",
-    "everyday": "Everyday essentials",
+    "beauty": "Beauty and Fragrance Deals",
+    "electronics": "Electronics Deals",
+    "computers": "Computer and Software Deals",
+    "garden": "Garden and Growing Deals",
+    "auto": "Car and Dash Cam Deals",
+    "health": "Health and Wellbeing Deals",
+    "fashion": "Fashion and Style Deals",
+    "collectibles-art": "Collectibles and Art Deals",
+    "home": "Home and Living Deals",
+    "pets": "Pet Supply Deals",
+    "videogames": "Video Game Deals",
 }
 
 
@@ -176,9 +166,11 @@ def main() -> int:
              for d, _ in written]
     (OUT / "README.txt").write_text(
         "Pinterest auto-publish feeds, one per department.\n"
-        "Connect each to its own board: Pinterest Settings -> Create Pins in\n"
-        "bulk -> Auto-publish -> Connect RSS feed. The website must be claimed\n"
-        "on the EBF business account first, or the option does not appear.\n\n"
+        "ALL EIGHT ARE ALREADY CONNECTED on the EBF Pinterest (ebfdailydeals),\n"
+        "verified 9 Dec 2026. Nothing needs connecting again; Pinterest re-reads\n"
+        "each feed on its own and makes Pins from new items.\n"
+        "To change one: Pinterest Settings -> Create Pins in bulk ->\n"
+        "Auto-publish. Do not point two feeds at the same board.\n\n"
         + "\n".join(lines) + "\n",
         encoding="utf-8",
     )

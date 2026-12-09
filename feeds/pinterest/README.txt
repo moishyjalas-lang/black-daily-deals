@@ -1,13 +1,15 @@
 Pinterest auto-publish feeds, one per department.
-Connect each to its own board: Pinterest Settings -> Create Pins in
-bulk -> Auto-publish -> Connect RSS feed. The website must be claimed
-on the EBF business account first, or the option does not appear.
+ALL EIGHT ARE ALREADY CONNECTED on the EBF Pinterest (ebfdailydeals),
+verified 9 Dec 2026. Nothing needs connecting again; Pinterest re-reads
+each feed on its own and makes Pins from new items.
+To change one: Pinterest Settings -> Create Pins in bulk ->
+Auto-publish. Do not point two feeds at the same board.
 
-https://www.blackfridaydealseveryday.com/feeds/pinterest/auto.xml  ->  board: Car and auto
-https://www.blackfridaydealseveryday.com/feeds/pinterest/beauty.xml  ->  board: Beauty and fragrance
-https://www.blackfridaydealseveryday.com/feeds/pinterest/collectibles-art.xml  ->  board: Collectibles and art
-https://www.blackfridaydealseveryday.com/feeds/pinterest/computers.xml  ->  board: Computers
-https://www.blackfridaydealseveryday.com/feeds/pinterest/electronics.xml  ->  board: Electronics
-https://www.blackfridaydealseveryday.com/feeds/pinterest/fashion.xml  ->  board: Fashion
-https://www.blackfridaydealseveryday.com/feeds/pinterest/garden.xml  ->  board: Garden and outdoor
-https://www.blackfridaydealseveryday.com/feeds/pinterest/health.xml  ->  board: Health
+https://www.blackfridaydealseveryday.com/feeds/pinterest/auto.xml  ->  board: Car and Dash Cam Deals
+https://www.blackfridaydealseveryday.com/feeds/pinterest/beauty.xml  ->  board: Beauty and Fragrance Deals
+https://www.blackfridaydealseveryday.com/feeds/pinterest/collectibles-art.xml  ->  board: Collectibles and Art Deals
+https://www.blackfridaydealseveryday.com/feeds/pinterest/computers.xml  ->  board: Computer and Software Deals
+https://www.blackfridaydealseveryday.com/feeds/pinterest/electronics.xml  ->  board: Electronics Deals
+https://www.blackfridaydealseveryday.com/feeds/pinterest/fashion.xml  ->  board: Fashion and Style Deals
+https://www.blackfridaydealseveryday.com/feeds/pinterest/garden.xml  ->  board: Garden and Growing Deals
+https://www.blackfridaydealseveryday.com/feeds/pinterest/health.xml  ->  board: Health and Wellbeing Deals
