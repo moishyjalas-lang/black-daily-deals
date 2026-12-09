@@ -277,8 +277,6 @@ jobs:
           python3 scripts/build-price-badges.py
           # Fragrance filters, read out of product titles.
           python3 scripts/build-facets.py
-          # Fill thin subcategories with the partners we have no API for.
-          python3 scripts/build-category-fillers.py
           # Write each product's type onto the product (crib, blender, dog
           # bed) BEFORE any page is built, because the type pages and the
           # plan sections are built from it. A product whose type cannot be
@@ -319,6 +317,13 @@ jobs:
           # them. Must run AFTER promote-picks.py rewrites the picks file and
           # BEFORE anything reads it.
           python3 scripts/place-picks-subcategories.py
+          # Fill thin subcategories with the partners we have no API for.
+          # Runs AFTER place-picks-subcategories.py, not before: that script
+          # moves some picks between departments, and this one matches a pick
+          # to a shelf INSIDE its department. Built first, it looked for
+          # Keurigs under `appliances`, which has no small-appliance shelf,
+          # and wrote an empty band for home|Small Kitchen Appliances.
+          python3 scripts/build-category-fillers.py
           python3 scripts/build-department-hubs.py
           # The showroom is built INTO deals/beauty/, so it MUST run after the
           # hub builder or the hub silently overwrites it.
