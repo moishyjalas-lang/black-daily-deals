@@ -76,7 +76,7 @@ def main():
             stocked[d][s] = stocked[d].get(s, 0) + 1
 
     depts, _ = category_tree.index()
-    added, missing_dept, tiled = [], [], []
+    added, missing_dept, tiled, registered = [], [], [], []
 
     for c in data.get("cats", []):
         slug = c.get("slug")
@@ -111,6 +111,33 @@ def main():
         if d not in known:
             missing_dept.append((d, sum(stocked[d].values())))
 
+    # A WHOLE DEPARTMENT can be missing, not just a chip, and that is worse.
+    #
+    # Found 9 Dec by measuring: the tree defined 33 departments and this file
+    # listed 32. `outdoors`, `home-improvement` and `mens-grooming` were in
+    # the tree, on the category tree's 22 shelves, and in every partner-door
+    # band -- and unreachable. search.html accepts ?cat= only for a slug in
+    # this list, so those pages rendered "All deals, 0 available" with no
+    # department chip at all. The loop above could never catch it either: it
+    # reads the catalogue, and a department with no catalogue stock is
+    # exactly the one that goes missing.
+    #
+    # Registered with name and shelves only. No `img` and no `ico`: there is
+    # no real photograph for these departments, and categories.html already
+    # handles that honestly -- it falls back to a real product photo when
+    # there is one, shows no picture when there is not, and offers the
+    # store's own deals link in place of chips.
+    for dept in category_tree.TREE:
+        if dept.get("hidden") or dept["slug"] in known:
+            continue
+        data["cats"].append({
+            "slug": dept["slug"],
+            "name": dept["name"],
+            "subs": [s["name"] for s in dept.get("subcategories", [])],
+        })
+        registered.append((dept["slug"], dept["name"],
+                           len(dept.get("subcategories", []))))
+
     if tiled and not check_only:
         print("registered %d tile(s) that existed but nothing pointed at:"
               % len(tiled))
@@ -125,7 +152,16 @@ def main():
         print("\nRun: python3 scripts/sync-catalog-js.py")
         return 1
 
-    if added or tiled:
+    if registered:
+        print("These departments are in the tree but were not browsable, so"
+              " every shelf under them was unreachable:")
+        for slug, name, n in registered:
+            print("   %-20s %-28s %2d shelves" % (slug, name, n))
+        if check_only:
+            print("\nRun: python3 scripts/sync-catalog-js.py")
+            return 1
+
+    if added or tiled or registered:
         if check_only:
             print("These subcategories hold products but have no browse chip,")
             print("so nobody can reach them by browsing:")
@@ -135,7 +171,8 @@ def main():
             return 1
         body = json.dumps(data, indent=1, ensure_ascii=False)
         JS.write_text(text[:start] + body + text[end:], encoding="utf-8")
-        print("added %d browse chip(s) that had stock but no way in:" % len(added))
+        print("wrote js/catalog.js: %d department(s), %d browse chip(s)"
+              % (len(registered), len(added)))
         for slug, name, n in added:
             print("   %-20s %-32s %5d products" % (slug, name, n))
     else:

@@ -154,12 +154,22 @@ def main():
     # Assign every eBay pick to a subcategory by running its title through the
     # same classifier the catalogue uses. A pick that will not place stays at
     # department level rather than being guessed into a shelf.
-    by_sub, placed, by_type, by_word = {}, 0, 0, 0
+    by_sub, placed, by_type, by_word, by_said = {}, 0, 0, 0, 0
     for p in picks:
         dept = p.get("category")
         title = (p.get("title") or "").lower()
-        got = pt.classify_type(p.get("title") or "", department=dept)
         key = None
+        # The pick may already carry a subcategory, written by
+        # place-picks-subcategories.py from rules whose every name was checked
+        # against the tree. That is a better answer than re-deriving one here,
+        # and it was being thrown away: this builder classified from scratch
+        # and ignored the field, so a shelf could hold placed stock and still
+        # show an empty band.
+        said = p.get("subcategory")
+        if said:
+            key = (dept, said)
+            by_said += 1
+        got = pt.classify_type(p.get("title") or "", department=dept) if key is None else None
         if got and got.get("type"):
             hit = owner.get(fold(got["type"]))
             if hit and hit[0] == dept:

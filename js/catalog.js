@@ -1743,6 +1743,46 @@ window.EBF_CATALOG = {
     "Gift Certificates": "assets/categories/dept/gift-cards-coupons.jpg",
     "Gift Sets": "assets/categories/type/gift-ideas--gift-sets-and-occasions.jpg"
    }
+  },
+  {
+   "slug": "home-improvement",
+   "name": "Home Improvement",
+   "subs": [
+    "Bath & Plumbing",
+    "Kitchen Remodel",
+    "Electrical",
+    "Paint & Supplies",
+    "Flooring",
+    "Doors & Windows",
+    "Heating & Cooling",
+    "Building Materials"
+   ]
+  },
+  {
+   "slug": "mens-grooming",
+   "name": "Men's Grooming",
+   "subs": [
+    "Shavers & Trimmers",
+    "Razors & Shaving",
+    "Beard Care",
+    "Men's Skincare",
+    "Men's Hair Care",
+    "Cologne",
+    "Body & Deodorant"
+   ]
+  },
+  {
+   "slug": "outdoors",
+   "name": "Outdoors",
+   "subs": [
+    "Camping & Hiking",
+    "Fishing",
+    "Hunting Gear",
+    "Coolers & Drinkware",
+    "Knives & Multi-tools",
+    "Optics & Lights",
+    "Outdoor Clothing & Boots"
+   ]
   }
  ],
  "alias": {
