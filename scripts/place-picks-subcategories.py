@@ -82,8 +82,19 @@ MISFILED = [
     # `mens-grooming`. A department with no catalogue stock is not reachable,
     # whatever the picks say, so the tents stay in `sports` where a shopper
     # can at least reach them.
-    (r"\b(keurig|coffee maker|k-?cup|espresso machine|stand mixer|toaster|electric kettle)\b",
+    (r"\b(keurig|coffee makers?|k-?cup|espresso machines?|stand mixers?|toasters?"
+     r"|electric kettles?|air fryers?|instant pot|pressure cookers?|slow cookers?"
+     r"|food processors?)\b",
      "home", "Small Kitchen Appliances"),
+    # The tents, second attempt and this time into a shelf that works.
+    #
+    # The first try moved them to `outdoors -> Camping & Hiking`, which took
+    # them off the site: that department was not browsable. It is now. But
+    # `garden -> Camping & Outdoor` already carries live catalogue stock, so
+    # the tents join camping gear a shopper is already finding instead of
+    # standing alone in a department with nothing else in it.
+    (r"\b(tents?|camping|backpacking|glamping|sleeping bags?)\b",
+     "garden", "Camping & Outdoor"),
 ]
 
 
