@@ -68,11 +68,21 @@ def build_table() -> dict:
 # gear" does not belong here.
 # ---------------------------------------------------------------------------
 
+# Matched on the title alone, never on the department the pick is currently
+# in, so running this twice on the same file changes nothing the second time.
+# The earlier version keyed off the old department and silently stripped the
+# shelf back off on a re-run.
 MISFILED = [
-    ("sports", r"\b(tent|camping|backpacking|glamping|sleeping bag)\b",
-     "outdoors", "Camping & Hiking"),
-    ("appliances",
-     r"\b(keurig|coffee maker|k-?cup|espresso|stand mixer|blender|toaster|kettle)\b",
+    # The tents are NOT here, and that was tested the hard way: moving them to
+    # `outdoors -> Camping & Hiking` took them off the site completely. The
+    # search page builds its department list from data/facets.json, which is
+    # built from the catalogue, and the catalogue has zero `outdoors`
+    # products -- so `?cat=outdoors` renders "All deals, 0 available" with no
+    # department chip at all. Same for `home-improvement` and
+    # `mens-grooming`. A department with no catalogue stock is not reachable,
+    # whatever the picks say, so the tents stay in `sports` where a shopper
+    # can at least reach them.
+    (r"\b(keurig|coffee maker|k-?cup|espresso machine|stand mixer|toaster|electric kettle)\b",
      "home", "Small Kitchen Appliances"),
 ]
 
@@ -82,8 +92,8 @@ def refile(items) -> int:
     moved = 0
     for p in items:
         title = p.get("title") or p.get("name") or ""
-        for dept, pat, to_dept, to_sub in MISFILED:
-            if p.get("category") == dept and re.search(pat, title, re.I):
+        for pat, to_dept, to_sub in MISFILED:
+            if re.search(pat, title, re.I):
                 p["category"] = to_dept
                 p["subcategory"] = to_sub
                 p["_refiled"] = True
