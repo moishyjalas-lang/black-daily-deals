@@ -81,6 +81,12 @@
   .ph-note{font-size:12px;color:var(--muted);margin:0;}
 
   .more{margin-top:30px;font-size:14.5px;}
+  /* Every deal page had a footer with no links in it at all -- 4,700 pages
+     from which Contact Us, About, Privacy and our standards could not be
+     reached. That is most of the site. */
+  .fnav{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 14px}
+  .fnav a{color:#d5a047;text-decoration:none;font-size:13px}
+  .fnav a:hover{color:#f4d18b;text-decoration:underline}
   footer{margin-top:38px;padding-top:18px;border-top:1px solid rgba(213,160,71,.14);
          font-size:12.5px;color:var(--muted);}
 </style>
@@ -112,7 +118,7 @@
 
   <section class="ph">
   <h2>Price history</h2>
-  <p class="ph-lead">Unchanged at <strong>$33.95</strong> for the 7 days since we started tracking it on 2 December 2026.</p>
+  <p class="ph-lead">Unchanged at <strong>$33.95</strong> for the 8 days since we started tracking it on 2 December 2026.</p>
   <p class="ph-note">We save a price every time it changes, and we only claim what we have actually recorded &mdash; never an "all-time" low we could not know.</p>
 </section>
 
@@ -133,6 +139,15 @@
 </section>
 
   <footer>
+    <nav class="fnav">
+      <a href="/">Home</a>
+      <a href="/categories">Categories</a>
+      <a href="/guides/">Buying Guides</a>
+      <a href="/about/">About</a>
+      <a href="/contact.html">Contact Us</a>
+      <a href="/standards.html">Our Standards</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
     © <span>2026</span> Everyday Black Friday. As an Amazon Associate and affiliate partner, we may earn a commission when you buy through our links — at no extra cost to you.
   </footer>
 </div>
