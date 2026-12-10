@@ -1587,11 +1587,12 @@ Object.assign(window.EBF, {
             '<span class="pt-unit" aria-hidden="' + (pass ? 'true' : 'false') + '">' +
               '<span class="pt-chain"><i></i><i></i></span>' +
               '<img class="pt-ebf" src="/assets/logo-ebf-128.png" alt="' +
-                (pass ? '' : 'Everyday Black Friday') + '" loading="lazy">' +
+                (pass ? '' : 'Everyday Black Friday') + '" decoding="async">' +
               '<a href="' + esc(s.href) + '"' + (pass ? ' tabindex="-1"' : '') + '>' +
                 (EBF.PARTNER_LOGOS && EBF.PARTNER_LOGOS[s.name]
                   ? '<img class="pt-logo" src="' + esc(EBF.PARTNER_LOGOS[s.name]) +
-                    '" alt="' + esc(s.name) + '" loading="lazy">'
+                    '" alt="' + esc(s.name) + '" decoding="async"' +
+                    ' onerror="this.replaceWith(document.createTextNode(this.alt))">'
                   : esc(s.name) +
                     (s.n === null
                       ? '<span class="pt-offer">offers</span>'
