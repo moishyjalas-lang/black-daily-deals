@@ -46,6 +46,9 @@ import urllib.request
 from datetime import datetime, timezone
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+# The image types Bluesky will accept inside an embed. Anything else gets
+# re-encoded to JPEG before it is uploaded.
+OK_IMAGE_TYPES = {"image/jpeg", "image/jpg", "image/png", "image/gif", "image/webp"}
 STATE = ROOT / "data" / "bluesky-posted.json"
 PDS = "https://bsky.social"
 MAX_PER_RUN = 1
@@ -86,8 +89,19 @@ def api(path: str, payload=None, token: str = "", raw: bytes = None,
         json.dumps(payload).encode() if payload is not None else None)
     req = urllib.request.Request(url, data=body, headers=headers,
                                  method="POST" if body is not None else "GET")
-    with urllib.request.urlopen(req, timeout=90) as r:
-        return json.loads(r.read().decode())
+    try:
+        with urllib.request.urlopen(req, timeout=90) as r:
+            return json.loads(r.read().decode())
+    except urllib.error.HTTPError as e:
+        # Bluesky says exactly what it objected to, in the BODY. Without this
+        # the traceback is a bare "HTTP Error 400: Bad Request" and the run
+        # log tells you nothing -- which is what happened on 10 Dec.
+        detail = ""
+        try:
+            detail = e.read().decode("utf-8", "replace")[:600]
+        except Exception:
+            pass
+        raise RuntimeError(f"{path} -> HTTP {e.code}: {detail}") from None
 
 
 def fetch_image(url: str):
@@ -96,6 +110,29 @@ def fetch_image(url: str):
     with urllib.request.urlopen(req, timeout=60) as r:
         data = r.read()
         ctype = r.headers.get("Content-Type", "image/jpeg").split(";")[0]
+    ctype = (ctype or "").strip().lower()
+    # Bluesky validates the blob's mimeType when the POST is created, not when
+    # the blob is uploaded. Merchants serve product photos as image/webp, as
+    # application/octet-stream, and occasionally with no type at all; any of
+    # those uploads cleanly and then kills the post with a bare 400. So only
+    # pass a type through when Bluesky takes it, and re-encode the rest.
+    if ctype in OK_IMAGE_TYPES and len(data) <= BLOB_LIMIT:
+        return data, ctype
+    if ctype not in OK_IMAGE_TYPES:
+        try:
+            from PIL import Image
+            im = Image.open(io.BytesIO(data))
+            if im.mode in ("RGBA", "P", "LA"):
+                im = im.convert("RGB")
+            im.thumbnail((1200, 1200))
+            for q in (85, 70, 55, 40):
+                buf = io.BytesIO()
+                im.save(buf, format="JPEG", quality=q, optimize=True)
+                if buf.tell() <= BLOB_LIMIT:
+                    return buf.getvalue(), "image/jpeg"
+            return buf.getvalue(), "image/jpeg"
+        except Exception:
+            return None, None   # a post without a thumb beats no post
     if len(data) <= BLOB_LIMIT:
         return data, ctype
     try:
@@ -230,11 +267,25 @@ def main() -> int:
                 ext["thumb"] = thumb
             record["embed"] = {"$type": "app.bsky.embed.external", "external": ext}
 
-        res = api("com.atproto.repo.createRecord", {
-            "repo": did,
-            "collection": "app.bsky.feed.post",
-            "record": record,
-        }, token=token)
+        def create(rec):
+            return api("com.atproto.repo.createRecord", {
+                "repo": did,
+                "collection": "app.bsky.feed.post",
+                "record": rec,
+            }, token=token)
+
+        try:
+            res = create(record)
+        except RuntimeError as err:
+            # The picture is the part most likely to be refused, and a deal
+            # posted without its photo still reaches people. So drop the
+            # thumb and try once more rather than losing the day's post.
+            if "thumb" not in json.dumps(record):
+                raise
+            print(f"first attempt refused ({err}); retrying without the photo",
+                  file=sys.stderr)
+            record["embed"]["external"].pop("thumb", None)
+            res = create(record)
 
         print(f"posted: {res.get('uri')}")
         if not d.get("manual"):
