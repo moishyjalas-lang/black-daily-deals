@@ -874,6 +874,9 @@ Object.assign(window.EBF, {
        ever stops serving falls back to the name rather than breaking. */
     /* Read off each merchant's own website, same as BraceAbility. Linked,
        not copied, so it stays current and stops serving if we part ways. */
+    'Perfumania.com':   'https://perfumania.com/cdn/shop/files/perfumania-logo-desktop.jpg',
+    'Budget Pet Care':  'https://budgetpetcare.b-cdn.net/images/bpc-logo.png',
+    'Tech For Less':    'https://www.techforless.com/cdn/shop/files/techforlesslogo.png',
     'Flowers Fast':     'https://flowersfast.com/ff-logo-new2.jpg',
     'Click & Grow':     'https://www.clickandgrow.com/cdn/shop/files/logo-nwa25.svg?v=1767751910&width=160',
     'BraceAbility':     'https://cdn.shopify.com/s/files/1/0011/7958/2517/files/braceability-logo-premium-braces.png?height=628&pad_color=ffffff&v=1635864098&width=1200'
@@ -1535,24 +1538,28 @@ Object.assign(window.EBF, {
             'animation:pt-roll 78s linear infinite;}' +
             '#ebf-partners .pt-row:hover .pt-track{animation-play-state:paused;}' +
             '@keyframes pt-roll{from{transform:translateX(0)}to{transform:translateX(-50%)}}' +
-            '#ebf-partners .pt-unit{display:inline-flex;align-items:center;gap:13px;padding:0 9px;}' +
-            '#ebf-partners .pt-chain{display:inline-flex;align-items:center;flex:0 0 auto;}' +
-            '#ebf-partners .pt-chain i{display:block;border-radius:50%;border-style:solid;'+
-            'border-width:3px;border-color:#fbeec2 #b9842f #7d5520 #e6c889;'+
-            'animation:pt-glow 3.4s ease-in-out infinite;}' +
-            '#ebf-partners .pt-chain i:nth-child(odd){width:12px;height:25px;}' +
-            '#ebf-partners .pt-chain i:nth-child(even){width:25px;height:12px;}' +
-            '#ebf-partners .pt-chain i+i{margin-left:-8px;animation-delay:.38s;}' +
-            '#ebf-partners .pt-chain i+i+i{animation-delay:.76s;}' +
-            '@keyframes pt-glow{0%,100%{box-shadow:0 0 4px rgba(244,209,139,.25);filter:none}'+
-            '50%{box-shadow:0 0 16px rgba(244,209,139,.8),inset 0 0 6px rgba(244,209,139,.4);'+
-            'filter:brightness(1.35)}}' +
-            '#ebf-partners .pt-ebf{flex:0 0 auto;height:30px;width:auto;display:block;'+
-            'filter:drop-shadow(0 0 7px rgba(244,209,139,.3));}' +
-            '#ebf-partners .pt-logo{height:26px;width:auto;max-width:112px;object-fit:contain;display:block;}' +
+                        /* The chain is a photograph, not CSS. MJ made the render; this
+               is one measured period of it (672px in the original, shipped
+               at 2x), cut so it tiles with no visible join -- the seam sits
+               in flat oval glass and is cross-faded, and it measures LESS
+               different than two ordinary neighbouring columns. The EBF
+               seal is part of the metal, at the size he asked to keep. */
+            '#ebf-partners .pt-unit{position:relative;display:block;flex:0 0 auto;'+
+            'width:247px;height:120px;background-image:url(/assets/partner-chain.png);'+
+            'background-size:247px 120px;background-repeat:repeat-x;'+
+            /* brings the oval centre from 204/206 of the tile to the middle */
+            'background-position-x:-121px;}' +
+            '#ebf-partners .pt-unit > a{position:absolute;inset:0;display:flex;'+
+            'align-items:center;justify-content:center;gap:6px;padding:0 44px;'+
+            'text-decoration:none;color:#f2e6cd;text-align:center;}' +
+            '#ebf-partners .pt-logo{max-height:40px;max-width:150px;width:auto;height:auto;'+
+            'object-fit:contain;display:block;}' +
+            '#ebf-partners .pt-name{font-family:\'Playfair Display\',Georgia,serif;'+
+            'font-size:15px;line-height:1.15;color:#f4e8ce;letter-spacing:.2px;'+
+            'display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;'+
+            'overflow:hidden;max-width:150px;}' +
             '@media(prefers-reduced-motion:reduce){#ebf-partners .pt-track{animation:none;'+
-            'flex-wrap:wrap;width:auto;justify-content:center;}'+
-            '#ebf-partners .pt-chain i{animation:none}}' +
+            'flex-wrap:wrap;width:auto;justify-content:center;}}' +
             /* Engraved nameplates: a brass plaque, not a chip. The second
                hairline inside the border is what reads as engraving, and the
                squarer corner is what stops it looking like a tag. */
@@ -1599,15 +1606,12 @@ Object.assign(window.EBF, {
           '<div class="pt-row"><div class="pt-track">' +
           [0, 1].map(pass => stores.map(s =>
             '<span class="pt-unit" aria-hidden="' + (pass ? 'true' : 'false') + '">' +
-              '<span class="pt-chain"><i></i><i></i><i></i></span>' +
-              '<img class="pt-ebf" src="/assets/logo-ebf-128.png" alt="' +
-                (pass ? '' : 'Everyday Black Friday') + '" decoding="async">' +
               '<a href="' + esc(s.href) + '"' + (pass ? ' tabindex="-1"' : '') + '>' +
                 (EBF.PARTNER_LOGOS && EBF.PARTNER_LOGOS[s.name]
                   ? '<img class="pt-logo" src="' + esc(EBF.PARTNER_LOGOS[s.name]) +
                     '" alt="' + esc(s.name) + '" decoding="async"' +
                     ' onerror="this.replaceWith(document.createTextNode(this.alt))">'
-                  : esc(s.name) +
+                  : '<span class="pt-name">' + esc(s.name) + '</span>' +
                     (s.n === null
                       ? '<span class="pt-offer">offers</span>'
                       : '<span class="pt-n">' + s.n + '</span>')) +
