@@ -209,120 +209,112 @@ def build() -> str:
                 if s in DEPARTMENTS and len(g) >= MIN_STOCK)
 
     return f"""{BEGIN}
-<!-- Built from data/catalog.json. Every photograph is a real merchant image of
-     a product we sell today, every count is the real number of sellable deals
-     in that department, and no Amazon image appears. Rebuild this whenever the
-     catalogue is rebuilt; do not hand-edit it. -->
+<!-- Built to the picture MJ sent on 10 Dec: a glass panel inside a glowing
+     gold frame, three real photographed presents on pedestals, each with the
+     dark gold-rimmed nameplate carrying the EBF seal, and the two buttons.
+     The box photographs are real -- assets/plans/box-*.webp -- not drawings.
+     Rebuild this whenever the catalogue is rebuilt; do not hand-edit it. -->
 <section class="section gp-section" id="gift-plans" aria-labelledby="gp-h">
   <div class="gp-wrap">
-    <div class="gp-head">
-      <div>
-        <p class="gp-kicker">Free</p>
-        <h2 id="gp-h">Gift Planner</h2>
-        <p class="gp-lede">
-          One gift list the whole family can share. Pick the occasion, or name
-          your own, and every section fills itself from the {total:,} deals we
-          track &mdash; so nobody buys the same thing twice.
-        </p>
-      </div>
+    <h2 id="gp-h"><span>Gift Planner</span></h2>
+    <p class="gp-lede">Plan it, share it, nobody buys the same thing twice.</p>
+
+    <div class="gp-stage">
+      <a class="gp-box" href="/plans/">
+        <img src="/assets/plans/box-birthday.webp" alt="" width="200" height="200"
+             loading="lazy" decoding="async">
+        <span class="gp-plate"><i></i>Birthday</span>
+      </a>
+      <a class="gp-box gp-mid" href="/plans/">
+        <img src="/assets/plans/box-wedding.webp" alt="" width="240" height="240"
+             loading="lazy" decoding="async">
+        <span class="gp-plate"><i></i>Wedding<br>&amp; New Home</span>
+      </a>
+      <a class="gp-box" href="/plans/">
+        <img src="/assets/plans/box-college.webp" alt="" width="200" height="200"
+             loading="lazy" decoding="async">
+        <span class="gp-plate"><i></i>College Move-In</span>
+      </a>
     </div>
-    <div class="gp-grid">
-{chr(10).join(tiles)}
-    </div>
+
     <div class="gp-cta">
-      <a class="gp-go" href="/plans/">Start a gift plan</a>
-      <span class="gp-note">Free. Nothing is bought through us &mdash; you buy
-        at the shop, in your own time.</span>
+      <a class="gp-go" href="/plans/">Start my plan</a>
+      <a class="gp-go ghost" href="/plans/">Share the still-needed list</a>
     </div>
+    <p class="gp-foot">Free &middot; 25 occasions &middot; {total:,} deals behind them
+      &middot; your family never needs an account</p>
   </div>
 </section>
 <style>
-.gp-section{{padding:38px 0 42px}}
-/* MJ asked for the whole planner to read as a wrapped present: a gold
-   ribbon around it from every side, box edges, the gift ideas sitting
-   inside the box. Nothing here is a drawing or an image -- the ribbon,
-   the knot and the glow are gradients and shadow, built the same way the
-   deal cards are, so it cannot look like clip art. */
-.gp-wrap{{max-width:1180px;margin:0 auto;padding:34px 30px 36px;position:relative;
-  border-radius:20px;
-  border:1px solid rgba(228,186,110,.55);
-  background:linear-gradient(180deg,rgba(44,35,24,.42),rgba(19,15,11,.60));
-  -webkit-backdrop-filter:blur(8px) saturate(1.1);
-  backdrop-filter:blur(8px) saturate(1.1);
-  box-shadow:inset 0 0 0 1px rgba(250,228,180,.15),
-             0 0 24px rgba(216,169,79,.22),
-             0 18px 52px rgba(0,0,0,.45);}}
-/* The ribbon. One band down the centre and one across the top, meeting
-   where a real ribbon would be tied. Both sit behind the content and are
-   kept low enough that they read as wrapping, not as stripes. */
-.gp-wrap::before{{content:"";position:absolute;inset:0;border-radius:20px;
-  pointer-events:none;z-index:0;
-  background:
-    linear-gradient(90deg,transparent calc(50% - 26px),
-      rgba(244,209,139,.10) calc(50% - 26px),rgba(250,228,180,.20) 50%,
-      rgba(244,209,139,.10) calc(50% + 26px),transparent calc(50% + 26px)),
-    linear-gradient(180deg,transparent 78px,rgba(244,209,139,.10) 78px,
-      rgba(250,228,180,.18) 100px,rgba(244,209,139,.10) 122px,transparent 122px);}}
-/* The knot where the two bands cross, and the gold edge of the lid. */
-.gp-wrap::after{{content:"";position:absolute;left:50%;top:100px;
-  width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:9px;
-  transform:rotate(45deg);pointer-events:none;z-index:0;
-  background:linear-gradient(135deg,rgba(250,228,180,.34),rgba(199,139,54,.16));
-  box-shadow:0 0 16px rgba(244,209,139,.34),
-             inset 0 0 0 1px rgba(250,228,180,.40);}}
-.gp-wrap > *{{position:relative;z-index:1}}
-.gp-kicker{{margin:0 0 8px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;
-  color:var(--gold2,#e6b65a);font-weight:700}}
-/* Smaller than it was. This block sits at the top of the page, and at
-   clamp(25px,3.6vw,37px) it was the loudest thing on the site before a
-   shopper had seen a single deal. */
-.gp-section h2{{margin:0 0 7px;font-size:clamp(21px,2.3vw,27px);line-height:1.15;
-  color:var(--text,#fff7e9)}}
-/* A real photograph of one of the gift boxes, so the block says what it is
-   at a glance rather than only in words. */
-.gp-head{{display:flex;align-items:flex-start;gap:16px;margin:0 0 18px}}
-/* The drawn present box that used to sit here is gone: MJ asked for it
-   out, and an illustration is exactly what his no-drawn-images rule is
-   about. The heading carries the section instead, in the showroom's gold
-   serif. The tiles below were already real product photographs. */
-#gp-h{{font-family:'Playfair Display',Georgia,serif;
-  font-size:clamp(26px,3vw,40px);font-weight:700;line-height:1.1;
-  background:linear-gradient(180deg,#fbe9bf 8%,#f4d18b 42%,#c78b36 100%);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-  -webkit-text-fill-color:transparent;
-  filter:drop-shadow(0 2px 14px rgba(216,169,79,.38));}}
-#gp-h::after{{content:"";display:block;width:84px;height:2px;margin-top:11px;
-  background:linear-gradient(90deg,#f4d18b,rgba(199,139,54,0));border-radius:2px;}}
-.gp-box{{flex:0 0 auto;width:86px;height:auto;
-  filter:drop-shadow(0 10px 14px rgba(0,0,0,.5))}}
-.gp-lede{{margin:0;max-width:62ch;font-size:14.5px;line-height:1.55;
-  color:var(--muted,#c9bda8)}}
-.gp-grid{{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(146px,1fr))}}
-.gp-tile{{display:flex;flex-direction:column;border:1px solid rgba(228,186,110,.42);
-  border-radius:13px;overflow:hidden;text-decoration:none;
-  background:linear-gradient(180deg,rgba(44,35,24,.46),rgba(19,15,11,.62));
-  -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
-  box-shadow:inset 0 0 0 1px rgba(250,228,180,.10);
-  transition:border-color .16s,transform .16s,box-shadow .16s}}
-.gp-tile:hover,.gp-tile:focus-visible{{border-color:#f7dc9f;transform:translateY(-2px);
-  box-shadow:inset 0 0 0 1px rgba(250,228,180,.26),0 0 22px rgba(244,209,139,.40)}}
-.gp-shot{{display:block;aspect-ratio:1/1;background:rgba(255,247,233,.07);overflow:hidden}}
-.gp-shot img{{width:100%;height:100%;object-fit:cover;display:block}}
-.gp-txt{{display:flex;flex-direction:column;gap:3px;padding:11px 13px 13px}}
-.gp-txt strong{{color:var(--text,#fff7e9);font-size:14.5px;line-height:1.25}}
-.gp-txt em{{font-style:normal;color:var(--muted,#c9bda8);font-size:12.5px;line-height:1.35}}
-.gp-txt b{{color:var(--gold2,#e6b65a);font-size:12px;font-weight:700;margin-top:2px}}
-.gp-cta{{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:26px}}
-.gp-go{{display:inline-block;background:var(--gold2,#e6b65a);color:#1a1509;font-weight:700;
-  padding:13px 26px;border-radius:10px;text-decoration:none;font-size:15px}}
-.gp-go:hover{{filter:brightness(1.07)}}
-.gp-note{{font-size:13px;color:var(--muted,#c9bda8);max-width:44ch}}
-@media (max-width:640px){{
-  .gp-grid{{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}}
-  .gp-section{{padding:30px 0 34px}}
-  .gp-wrap{{padding:26px 18px 28px;border-radius:16px}}
-  .gp-box{{width:62px}}
+.gp-section{{padding:40px 0 46px}}
+
+/* The frame from the picture: a gold rounded rectangle with light inside it,
+   over glass. No black fill -- the page shows through, which is the whole
+   point MJ keeps making. */
+.gp-wrap{{max-width:1180px;margin:0 auto;padding:40px 34px 38px;position:relative;
+  border-radius:26px;text-align:center;
+  background:linear-gradient(180deg,rgba(44,35,24,.34),rgba(20,16,11,.52));
+  -webkit-backdrop-filter:blur(10px) saturate(1.1);backdrop-filter:blur(10px) saturate(1.1);
+  border:1.5px solid rgba(232,194,118,.62);
+  box-shadow:inset 0 0 0 1px rgba(252,236,198,.18),
+             0 0 34px rgba(216,169,79,.22),
+             0 20px 60px rgba(0,0,0,.42);}}
+
+/* "Gift Planner" with a gold rule either side, as drawn. */
+.gp-wrap h2{{display:flex;align-items:center;justify-content:center;gap:20px;
+  margin:0 0 8px;font-family:'Playfair Display',Georgia,serif;font-weight:700;
+  font-size:clamp(30px,4.4vw,50px);color:#f6e7c6;letter-spacing:.01em;
+  text-shadow:0 2px 18px rgba(216,169,79,.35);}}
+.gp-wrap h2::before,.gp-wrap h2::after{{content:"";height:1px;flex:1 1 60px;
+  max-width:190px;background:linear-gradient(90deg,transparent,rgba(232,194,118,.85),transparent);}}
+.gp-lede{{margin:0 0 30px;font-family:'Playfair Display',Georgia,serif;
+  font-style:italic;font-size:clamp(15px,2vw,21px);color:#e7d3ac;}}
+
+/* The three presents, the middle one raised, each on its own lit pedestal. */
+.gp-stage{{display:flex;align-items:flex-end;justify-content:center;
+  gap:clamp(14px,4vw,56px);flex-wrap:wrap;margin-bottom:30px;}}
+.gp-box{{position:relative;display:flex;flex-direction:column;align-items:center;
+  text-decoration:none;transition:transform .2s;}}
+.gp-box:hover{{transform:translateY(-4px);}}
+.gp-box img{{width:clamp(120px,17vw,200px);height:auto;display:block;
+  filter:drop-shadow(0 16px 26px rgba(0,0,0,.5));}}
+.gp-mid img{{width:clamp(146px,21vw,244px);}}
+/* the pedestal: a lit ellipse under the box, not a drawn plinth */
+.gp-box::after{{content:"";position:absolute;left:50%;bottom:-16px;
+  transform:translateX(-50%);width:84%;height:20px;border-radius:50%;
+  background:radial-gradient(ellipse at center,rgba(240,197,118,.42),transparent 70%);}}
+
+/* The nameplate from the picture: dark plate, gold rim, the EBF seal on it. */
+.gp-plate{{position:absolute;top:52%;left:50%;transform:translate(-50%,-50%);
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:9px 15px;border-radius:7px;
+  background:linear-gradient(180deg,rgba(28,22,15,.93),rgba(16,13,9,.95));
+  border:1.5px solid rgba(232,194,118,.8);
+  box-shadow:inset 0 0 0 1px rgba(252,236,198,.2),0 4px 14px rgba(0,0,0,.5);
+  font-family:'Playfair Display',Georgia,serif;font-size:clamp(11px,1.5vw,15px);
+  line-height:1.2;color:#f4e6c7;white-space:nowrap;}}
+.gp-plate i{{display:block;width:17px;height:17px;border-radius:50%;
+  background:url(/assets/logo-ebf-128.png) center/contain no-repeat;
+  box-shadow:0 0 0 1.5px rgba(232,194,118,.75);}}
+
+.gp-cta{{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:14px;}}
+.gp-go{{display:inline-block;padding:13px 30px;border-radius:9px;
+  font-family:'Playfair Display',Georgia,serif;font-size:16px;font-weight:700;
+  text-decoration:none;transition:transform .15s,box-shadow .15s;
+  background:linear-gradient(180deg,#f3dba4,#d8a94f);color:#241a0c;
+  box-shadow:0 6px 20px rgba(216,169,79,.34);}}
+.gp-go.ghost{{background:linear-gradient(180deg,rgba(44,35,24,.45),rgba(20,16,11,.6));
+  color:#f0ddb4;border:1px solid rgba(232,194,118,.6);box-shadow:none;}}
+.gp-go:hover{{transform:translateY(-2px);box-shadow:0 10px 26px rgba(216,169,79,.42);}}
+.gp-foot{{margin:0;color:#b9a888;font-size:13px;}}
+
+@media(max-width:620px){{
+  .gp-wrap{{padding:28px 16px 26px;border-radius:18px;}}
+  .gp-stage{{gap:10px;}}
+  .gp-plate{{font-size:10.5px;padding:6px 9px;}}
+  .gp-plate i{{width:13px;height:13px;}}
 }}
+@media(prefers-reduced-motion:reduce){{.gp-box,.gp-go{{transition:none}}}}
 </style>
 {END}"""
 
