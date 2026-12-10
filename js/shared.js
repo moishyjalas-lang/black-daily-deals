@@ -872,6 +872,10 @@ Object.assign(window.EBF, {
        guessed. The other 17 CJ stores still need the same treatment and
        show their name until then -- the onerror below means a logo that
        ever stops serving falls back to the name rather than breaking. */
+    /* Read off each merchant's own website, same as BraceAbility. Linked,
+       not copied, so it stays current and stops serving if we part ways. */
+    'Flowers Fast':     'https://flowersfast.com/ff-logo-new2.jpg',
+    'Click & Grow':     'https://www.clickandgrow.com/cdn/shop/files/logo-nwa25.svg?v=1767751910&width=160',
     'BraceAbility':     'https://cdn.shopify.com/s/files/1/0011/7958/2517/files/braceability-logo-premium-braces.png?height=628&pad_color=ffffff&v=1635864098&width=1200'
   },
 

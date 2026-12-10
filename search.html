@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="js/shared.js?v=20261210h" defer></script>
+<script src="js/shared.js?v=20261210i" defer></script>
 <script src="js/one-tap.js?v=20261207a" defer></script>
 <style>
 :root{
@@ -483,7 +483,7 @@ nav{position:sticky;top:0;z-index:100;background:linear-gradient(180deg,rgba(32,
   </div>
 </div>
 
-<script src="js/catalog.js?v=20261201b"></script>
+<script src="js/catalog.js?v=20261210i"></script>
 <script>
 /* ===== State ===== */
 let ALL_DEALS = [];
@@ -848,6 +848,10 @@ function loadFillers(){
          doors -- even though its tile promised them. Draw again once the
          data is actually here. */
       if (typeof loaded !== 'undefined' && loaded) renderDeals();
+      /* The shelf row is built from this file too now, so it has to be
+         redrawn as well, or the door-only shelves stay hidden until the
+         next click. */
+      else if (typeof renderSubNav === 'function') renderSubNav();
     })
     .catch(function(){ FILLERS = null; });
 }
@@ -1130,7 +1134,21 @@ function renderSubNav(){
   if(activeCats.size!==1){ el.innerHTML=''; tl.innerHTML=''; return; }
   const c=CAT.bySlug([...activeCats][0]); if(!c){ el.innerHTML=''; tl.innerHTML=''; return; }
   const base=baseFiltered(); const n={}; base.forEach(x=>{ n[x.subcategory]=(n[x.subcategory]||0)+1; });
-  const subs=c.subs.filter(s=>n[s]);
+  /* A shelf used to appear only when we held stock for it, so 105 of the
+     tree's 228 shelves were unreachable -- and every one of them already
+     had tracked eBay, Amazon and Banggood search doors sitting in
+     category-fillers.json that nobody could get to. A shelf now appears
+     when we have stock OR when it has a door, so the door is clickable.
+     Nothing here claims a product we do not have: the band that opens is
+     headed "More X at our partners" and carries no price of ours. */
+  const doorFor=sub=>{
+    if(!FILLERS||!FILLERS.categories) return null;
+    const f=FILLERS.categories[c.slug+'|'+sub];
+    if(!f) return null;
+    const any=['ebay','amazon','banggood'].some(k=>f[k]&&f[k].browse);
+    return any?f:null;
+  };
+  const subs=c.subs.filter(s=>n[s]||doorFor(s));
   if(!subs.length){ el.innerHTML=''; tl.innerHTML=''; return; }
   const img=c.subImg||{};
   /* Only 12 of the 41 subcategories holding products have a hand-made tile
@@ -1148,7 +1166,10 @@ function renderSubNav(){
     if(x.subcategory && (!cover[x.subcategory] || d>cover[x.subcategory].d)) cover[x.subcategory]={d:d,src:x.image};
     if(x.type && (!ctype[x.type] || d>ctype[x.type].d)) ctype[x.type]={d:d,src:x.image};
   });
-  const subPic=s=>img[s]||(cover[s]||{}).src||'';
+  /* No stock means no product photo of its own. Use the department's own
+     picture rather than leaving a bare box -- it is a real image already in
+     the repo, not something invented. */
+  const subPic=s=>img[s]||(cover[s]||{}).src||c.img||'';
   const typePic=t=>t.img||(ctype[t.name]||{}).src||'';
   el.innerHTML=`<button class="ptile${activeSub?'':' active'}" onclick="pickSub('')">${tileImg(c.img)}<span class="pl">All ${esc(c.name)}</span></button>`+
     subs.map(s=>`<button class="ptile${activeSub===s?' active':''}" onclick="pickSub(${jsq(s)})">${tileImg(subPic(s))}<span class="pl">${esc(s)}</span></button>`).join('');
