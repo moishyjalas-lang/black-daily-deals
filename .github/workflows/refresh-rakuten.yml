@@ -317,6 +317,10 @@ jobs:
           # them. Must run AFTER promote-picks.py rewrites the picks file and
           # BEFORE anything reads it.
           python3 scripts/place-picks-subcategories.py
+          # The catalog's own products needed this too, not just the picks:
+          # 583 of them sat in a department with no shelf, so 107 shelves
+          # looked empty while their stock was sitting one level up.
+          python3 scripts/place-catalog-subcategories.py
           # Fill thin subcategories with the partners we have no API for.
           # Runs AFTER place-picks-subcategories.py, not before: that script
           # moves some picks between departments, and this one matches a pick

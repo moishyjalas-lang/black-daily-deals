@@ -1008,7 +1008,8 @@ window.EBF_CATALOG = {
     "Grills & Outdoor Cooking",
     "Outdoor Lighting",
     "Shade & Décor",
-    "Camping & Outdoor"
+    "Camping & Outdoor",
+    "Flowers & Plants"
    ],
    "subImg": {
     "Gardening": "assets/categories/sub/garden--gardening.jpg",
@@ -1441,7 +1442,8 @@ window.EBF_CATALOG = {
     "Dog",
     "Cat",
     "Food & Treats",
-    "Beds & Crates"
+    "Beds & Crates",
+    "Pet Health"
    ],
    "subImg": {
     "Dog": "assets/categories/type/pet-supplies--leashes-and-harnesses.jpg",
@@ -1578,7 +1580,8 @@ window.EBF_CATALOG = {
     "Puzzles",
     "Dolls",
     "Outdoor Toys",
-    "Educational"
+    "Educational",
+    "Action Figures & Vehicles"
    ],
    "subImg": {
     "Action Figures": "assets/categories/type/toys-and-games--dolls.jpg",
@@ -1667,7 +1670,9 @@ window.EBF_CATALOG = {
     "Antiques",
     "Fine Art",
     "Memorabilia",
-    "Collectible Figures"
+    "Collectible Figures",
+    "Models & Kits",
+    "Comics & Figures"
    ],
    "subImg": {
     "Trading Cards": "assets/categories/sub/books--collectibles.jpg",

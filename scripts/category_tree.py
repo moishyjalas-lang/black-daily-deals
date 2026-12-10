@@ -199,6 +199,11 @@ TREE = [
     ]),
     D("garden", "Lawn & Garden", [
         ("Gardening", ["seeds", "soil", "planters", "fertilizer", "garden tools"]),        # live
+        # Flowers Fast sends 134 bouquets, centerpieces and floral gift
+        # baskets. None of them is gardening -- a shopper buying a bouquet is
+        # not buying seeds -- and the rest of this department is equipment.
+        # They sat in no shelf at all rather than being filed somewhere wrong.
+        ("Flowers & Plants", ["bouquets", "centerpieces", "floral gifts", "house plants"]),
         ("Camping & Outdoor", ["tents", "sleeping bags", "camp stoves", "coolers"]),       # live
         ("Outdoor Lighting", ["string lights", "solar lights", "path lights"]),            # live
         ("Mowers", ["push mowers", "riding mowers", "robot mowers"]),
