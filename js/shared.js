@@ -1526,19 +1526,22 @@ Object.assign(window.EBF, {
             '@keyframes pt-roll{from{transform:translateX(0)}to{transform:translateX(-50%)}}' +
             '#ebf-partners .pt-unit{display:inline-flex;align-items:center;gap:13px;padding:0 9px;}' +
             '#ebf-partners .pt-chain{display:inline-flex;align-items:center;flex:0 0 auto;}' +
-            '#ebf-partners .pt-chain i{display:block;width:17px;height:26px;border-radius:999px;'+
-            'border:2.5px solid #e8c87d;animation:pt-glow 3.4s ease-in-out infinite;}' +
-            '#ebf-partners .pt-chain i+i{margin-left:-7px;animation-delay:.42s;}' +
-            '@keyframes pt-glow{0%,100%{border-color:rgba(201,162,77,.45);'+
-            'box-shadow:0 0 5px rgba(244,209,139,.22)}'+
-            '50%{border-color:#fbe6b4;box-shadow:0 0 17px rgba(244,209,139,.85),'+
-            'inset 0 0 7px rgba(244,209,139,.45)}}' +
+            '#ebf-partners .pt-chain i{display:block;border-radius:50%;border-style:solid;'+
+            'border-width:3px;border-color:#fbeec2 #b9842f #7d5520 #e6c889;'+
+            'animation:pt-glow 3.4s ease-in-out infinite;}' +
+            '#ebf-partners .pt-chain i:nth-child(odd){width:12px;height:25px;}' +
+            '#ebf-partners .pt-chain i:nth-child(even){width:25px;height:12px;}' +
+            '#ebf-partners .pt-chain i+i{margin-left:-8px;animation-delay:.38s;}' +
+            '#ebf-partners .pt-chain i+i+i{animation-delay:.76s;}' +
+            '@keyframes pt-glow{0%,100%{box-shadow:0 0 4px rgba(244,209,139,.25);filter:none}'+
+            '50%{box-shadow:0 0 16px rgba(244,209,139,.8),inset 0 0 6px rgba(244,209,139,.4);'+
+            'filter:brightness(1.35)}}' +
             '#ebf-partners .pt-ebf{flex:0 0 auto;height:30px;width:auto;display:block;'+
             'filter:drop-shadow(0 0 7px rgba(244,209,139,.3));}' +
             '#ebf-partners .pt-logo{height:26px;width:auto;max-width:112px;object-fit:contain;display:block;}' +
             '@media(prefers-reduced-motion:reduce){#ebf-partners .pt-track{animation:none;'+
             'flex-wrap:wrap;width:auto;justify-content:center;}'+
-            '#ebf-partners .pt-chain i{animation:none;border-color:rgba(201,162,77,.6)}}' +
+            '#ebf-partners .pt-chain i{animation:none}}' +
             /* Engraved nameplates: a brass plaque, not a chip. The second
                hairline inside the border is what reads as engraving, and the
                squarer corner is what stops it looking like a tag. */
@@ -1585,7 +1588,7 @@ Object.assign(window.EBF, {
           '<div class="pt-row"><div class="pt-track">' +
           [0, 1].map(pass => stores.map(s =>
             '<span class="pt-unit" aria-hidden="' + (pass ? 'true' : 'false') + '">' +
-              '<span class="pt-chain"><i></i><i></i></span>' +
+              '<span class="pt-chain"><i></i><i></i><i></i></span>' +
               '<img class="pt-ebf" src="/assets/logo-ebf-128.png" alt="' +
                 (pass ? '' : 'Everyday Black Friday') + '" decoding="async">' +
               '<a href="' + esc(s.href) + '"' + (pass ? ' tabindex="-1"' : '') + '>' +
