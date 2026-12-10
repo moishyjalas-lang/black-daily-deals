@@ -855,7 +855,18 @@ Object.assign(window.EBF, {
      rules forbid cropping or altering their file, and Amazon's operating
      agreement restricts the mark. See
      claude/partners-chain-what-it-needs-9-dec.md. */
-  PARTNER_LOGOS: {},
+  PARTNER_LOGOS: {
+    /* Read off Rakuten's My Advertisers page on 10 Dec, for the four
+       merchants we are APPROVED with there. These are the network's own
+       logo files, served by the network to its publishers, unmodified and
+       uncropped -- which is the only form eBay's rules would allow either,
+       and the form every network expects. Linked rather than copied, so a
+       logo stays current and stops serving if a partnership ends. */
+    'Anker SOLIX':      'https://merchant.linksynergy.com/fs/logo/lg_53552',
+    'FragranceNet.com': 'https://merchant.linksynergy.com/fs/logo/lg_216.gif',
+    'Verb Products':    'https://merchant.linksynergy.com/fs/logo/lg_49434',
+    'Waterdrop':        'https://merchant.linksynergy.com/fs/logo/lg_53950'
+  },
 
   X_URL: 'https://x.com/EBFDailyde',
   /* DISABLED 6 Dec 2026. Instagram disabled @ebfdailydeals on 5 Dec and every
