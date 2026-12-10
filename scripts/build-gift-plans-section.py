@@ -279,13 +279,15 @@ def build() -> str:
 .gp-box img{{width:clamp(120px,17vw,200px);height:auto;display:block;
   filter:drop-shadow(0 16px 26px rgba(0,0,0,.5));}}
 .gp-mid img{{width:clamp(146px,21vw,244px);}}
+/* the larger box puts its ribbon higher, so its plate drops to match */
+.gp-mid .gp-plate{{top:66%;}}
 /* the pedestal: a lit ellipse under the box, not a drawn plinth */
 .gp-box::after{{content:"";position:absolute;left:50%;bottom:-16px;
   transform:translateX(-50%);width:84%;height:20px;border-radius:50%;
   background:radial-gradient(ellipse at center,rgba(240,197,118,.42),transparent 70%);}}
 
 /* The nameplate from the picture: dark plate, gold rim, the EBF seal on it. */
-.gp-plate{{position:absolute;top:52%;left:50%;transform:translate(-50%,-50%);
+.gp-plate{{position:absolute;top:62%;left:50%;transform:translate(-50%,-50%);
   display:flex;flex-direction:column;align-items:center;gap:3px;
   padding:9px 15px;border-radius:7px;
   background:linear-gradient(180deg,rgba(28,22,15,.93),rgba(16,13,9,.95));
