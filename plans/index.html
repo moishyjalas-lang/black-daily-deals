@@ -189,6 +189,18 @@
      pretending we have stock. */
   .door{color:var(--gold2);text-decoration:underline;text-underline-offset:2px;}
   .door:hover{color:#f7dca0;}
+  /* The occasion search. One field, on the same glass as everything else. */
+  .occ-find{margin:0 0 18px;}
+  .occ-find input{width:100%;max-width:460px;padding:13px 17px;border-radius:999px;
+    border:1px solid rgba(213,160,71,.45);color:var(--text);font-size:15px;outline:none;
+    background:linear-gradient(180deg,rgba(44,35,24,.40),rgba(20,16,11,.58));
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);}
+  .occ-find input:focus{border-color:rgba(243,205,126,.9);
+    box-shadow:0 0 0 3px rgba(213,151,59,.16);}
+  .occ-none{margin:4px 0 18px;color:var(--muted);font-size:14.5px;}
+  .linkish{background:none;border:0;padding:0;cursor:pointer;color:var(--gold2);
+    font:inherit;text-decoration:underline;text-underline-offset:2px;}
+  .linkish:hover{color:#f7dca0;}
   .shr-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
   .shr{display:inline-flex;align-items:center;justify-content:center;
     padding:9px 15px;border-radius:999px;cursor:pointer;
@@ -224,7 +236,7 @@
   @media(max-width:600px){ h1{font-size:30px;} .standfirst{font-size:17px;} }
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="/js/shared.js?v=20261210r" defer></script>
+<script src="/js/shared.js?v=20261210s" defer></script>
 <script src="/js/one-tap.js?v=20261207a" defer></script>
 <script src="/js/hallway.js?v=20261201b" defer></script>
 <!-- The consent gate, and with it Google Analytics. Missing here until
@@ -234,7 +246,7 @@
 <script src="/js/cookie-consent.js?v=20261207a" defer></script>
 <script src="/js/tracemark-notice.js?v=20261202a" defer></script>
 <script src="/js/supabase-config.js?v=20261201b"></script>
-<script src="/js/plans.js?v=20261210r" defer></script>
+<script src="/js/plans.js?v=20261210s" defer></script>
 </head>
 <body>
 <div class="wrap">

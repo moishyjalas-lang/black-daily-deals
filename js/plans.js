@@ -291,6 +291,39 @@
    * renamed in Supabase keeps its box. A plan we have no box for shows a
    * plain panel: borrowing another plan's wrapping paper would tell the
    * shopper something untrue about which list they are opening. */
+  /* The six box photographs are the same present in six papers -- green
+     damask, navy and gold, teal, white, cream linen, ivory damask -- so any
+     of them suits any occasion and it is only a question of which colour
+     fits. Every occasion gets a real photograph; none falls back to a drawn
+     placeholder. Exact slug first, because "home" is inside both "new-home"
+     and "wedding-new-home". */
+  var BOXMAP = {
+    'birthday': 'birthday',
+    'christmas': 'birthday',
+    'hanukkah': 'hanukkah',
+    'bat-mitzvah': 'hanukkah',
+    'bar-mitzvah': 'college',
+    'college-move-in': 'college',
+    'graduation': 'college',
+    'new-job': 'college',
+    'fathers-day': 'college',
+    'upsherin': 'new-baby',
+    'bris': 'new-baby',
+    'baby-shower': 'new-baby',
+    'new-baby': 'new-baby',
+    'get-well': 'new-baby',
+    'wedding-new-home': 'wedding',
+    'engagement': 'wedding',
+    'anniversary': 'wedding',
+    'new-home': 'wedding',
+    'mothers-day': 'wedding',
+    'valentines': 'wedding',
+    'sympathy': 'wedding',
+    'new-pet': 'new-pet',
+    'housewarming': 'new-pet',
+    'retirement': 'new-pet',
+    'teacher-gift': 'new-pet'
+  };
   var BOXART = [
     ['birthday', 'birthday'],
     ['wedding', 'wedding'], ['home', 'wedding'],
@@ -300,6 +333,7 @@
     ['hanukkah', 'hanukkah'], ['chanukah', 'hanukkah']
   ];
   function artFor(t) {
+    if (BOXMAP[t.slug]) return BOXMAP[t.slug];
     var hay = ((t.slug || '') + ' ' + (t.name || '')).toLowerCase(), i;
     for (i = 0; i < BOXART.length; i++) {
       if (hay.indexOf(BOXART[i][0]) !== -1) return BOXART[i][1];
@@ -440,13 +474,45 @@
       '<p class="standfirst">Plan it, share it, nobody buys the same thing ' +
       'twice. Every section fills itself from deals we actually track &mdash; ' +
       'with the real price, and no invented savings.</p>' +
-      '<div class="boxes">' + boxes + own + '</div>' +
+      '<div class="occ-find"><input id="occq" type="search" ' +
+      'autocomplete="off" placeholder="Search an occasion, or name your own…" ' +
+      'aria-label="Search occasions"></div>' +
+      '<div class="boxes" id="boxes">' + boxes + own + '</div>' +
+      '<p class="occ-none" id="occnone" hidden></p>' +
       '<div id="open"></div>' +
-      '<div class="frost"><strong>Why some boxes are greyed out.</strong> ' +
-      'An occasion only opens once we stock enough of what it needs. Nobody ' +
-      'sets that by hand: it is counted from our own shelves every time this ' +
-      'page loads, so one turns on by itself the day the stock arrives.</div>' +
       '<div id="mine"></div>';
+
+    /* The search bar. It filters the boxes as you type, and when nothing
+     * matches it offers to build that occasion instead of leaving the person
+     * at an empty screen -- which is the moment most people would give up.
+     * Naming your own already worked; it was just buried behind the last
+     * tile where nobody looked. */
+    var occq = document.getElementById('occq');
+    if (occq) occq.addEventListener('input', function () {
+      var q = (occq.value || '').trim().toLowerCase();
+      var all = [].slice.call(document.querySelectorAll('#boxes .giftbox'));
+      var hits = 0;
+      all.forEach(function (b) {
+        if (b.getAttribute('data-own')) { b.hidden = !!q; return; }
+        var nm = ((b.querySelector('.name') || {}).textContent || '').toLowerCase();
+        var on = !q || nm.indexOf(q) !== -1;
+        b.hidden = !on;
+        if (on) hits++;
+      });
+      var none = document.getElementById('occnone');
+      if (!none) return;
+      if (q && !hits) {
+        none.hidden = false;
+        none.innerHTML = 'No occasion called that yet. ' +
+          '<button class="linkish" id="mkown">Make a plan for &ldquo;' +
+          esc(occq.value.trim()) + '&rdquo;</button>';
+        var mk = document.getElementById('mkown');
+        if (mk) mk.addEventListener('click', function () { startOwn(occq.value.trim()); });
+      } else {
+        none.hidden = true;
+        none.innerHTML = '';
+      }
+    });
 
     /* Opening a box is a look, not a commitment: the lid lifts, the sections
      * show what is in them, and nothing is created until Start my plan. */
@@ -665,7 +731,7 @@
     return out.slice(0, 6);
   }
 
-  async function startOwn() {
+  async function startOwn(seed) {
     if (!(window.EBF && EBF.loadSbUser && await EBF.loadSbUser())) {
       var m = document.getElementById('signInModal');
       if (m) m.style.display = 'flex';
@@ -679,6 +745,7 @@
       '<div class="panel">' +
       '<label for="oc">What is the occasion</label>' +
       '<input id="oc" type="text" maxlength="60" ' +
+      (seed ? 'value="' + esc(seed) + '" ' : '') +
       'placeholder="e.g. an upsherin, a housewarming, a retirement">' +
       '<div style="height:16px"></div>' +
       '<label for="pt">What should we call the list</label>' +
