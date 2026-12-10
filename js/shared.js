@@ -1560,29 +1560,20 @@ Object.assign(window.EBF, {
             'overflow:hidden;max-width:150px;}' +
             '@media(prefers-reduced-motion:reduce){#ebf-partners .pt-track{animation:none;'+
             'flex-wrap:wrap;width:auto;justify-content:center;}}' +
-            /* Engraved nameplates: a brass plaque, not a chip. The second
-               hairline inside the border is what reads as engraving, and the
-               squarer corner is what stops it looking like a tag. */
-            '#ebf-partners a{position:relative;display:inline-flex;align-items:baseline;gap:9px;' +
-            'padding:11px 19px;border-radius:5px;text-decoration:none;' +
-            'border:1px solid rgba(201,162,77,.55);' +
-            'background:linear-gradient(145deg,#241c13,#171412 72%);' +
-            'box-shadow:inset 0 0 0 1px rgba(201,162,77,.16),0 2px 10px rgba(0,0,0,.45);' +
-            "font-family:'Playfair Display',Georgia,serif;color:#e8c87d;font-size:14.5px;" +
-            'letter-spacing:.055em;' +
-            'transition:border-color .2s,transform .18s,box-shadow .2s,color .2s;}' +
-            '#ebf-partners a:hover{border-color:rgba(243,205,126,.95);color:#f7dca0;' +
-            'transform:translateY(-2px);' +
-            'box-shadow:inset 0 0 0 1px rgba(243,205,126,.4),' +
-            '0 12px 26px rgba(0,0,0,.5),0 0 22px rgba(213,151,59,.26);}' +
-            /* The count stays in the body face and stays quiet: it is a
-               detail on the plate, not part of the engraving. */
-            "#ebf-partners .pt-n{font-family:'DM Sans',system-ui,sans-serif;color:#9d9078;" +
+            /* The plate used to be drawn here: a dark gradient, a border and
+               a radius on every <a>. That is what was covering the chain --
+               the metal loaded fine underneath it. The oval IS the plate
+               now, so the link itself carries no background at all. */
+            '#ebf-partners a{background:none;border:0;box-shadow:none;padding:0;'+
+            'border-radius:0;}' +
+            '#ebf-partners .pt-unit > a:hover .pt-logo,'+
+            '#ebf-partners .pt-unit > a:hover .pt-name{transform:scale(1.05);}' +
+            '#ebf-partners .pt-logo,#ebf-partners .pt-name{transition:transform .18s;}' +
+            "#ebf-partners .pt-n{font-family:'DM Sans',system-ui,sans-serif;color:#c6b797;" +
             'font-weight:500;font-size:11.5px;letter-spacing:0;}' +
-            '#ebf-partners .pt-offer{font-family:\'DM Sans\',system-ui,sans-serif;' +
-            'color:#c9a24d;font-weight:600;font-size:10.5px;letter-spacing:.08em;' +
-            'text-transform:uppercase;}' +
-            '@media(max-width:560px){#ebf-partners a{font-size:13.5px;padding:10px 15px;}}';
+            '#ebf-partners .pt-offer{font-family:\'DM Sans\',system-ui,sans-serif;'+
+            'color:#e3bf79;font-weight:600;font-size:10.5px;letter-spacing:.08em;'+
+            'text-transform:uppercase;}';
           document.head.appendChild(st);
         }
 
