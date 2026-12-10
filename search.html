@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="js/shared.js?v=20261210g" defer></script>
+<script src="js/shared.js?v=20261210h" defer></script>
 <script src="js/one-tap.js?v=20261207a" defer></script>
 <style>
 :root{
@@ -240,10 +240,10 @@ nav{position:sticky;top:0;z-index:100;background:linear-gradient(180deg,rgba(32,
 .sub-nav,.lvl-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;}
 .sub-nav:empty,.lvl-tabs:empty{display:none;}
 /* category and product-type picture tiles (MJ's 60 category pictures) */
-.pic-nav{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:12px;scrollbar-width:thin;scrollbar-color:#6b5328 transparent;}
+.pic-nav{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:12px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#6b5328 transparent;}
 .pic-nav:empty{display:none;}
-.ptile{flex:0 0 148px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#15110b;cursor:pointer;text-align:left;padding:0;color:#d8cdbb;font:inherit;transition:border-color .15s,transform .15s;}
-.ptile img{width:100%;height:76px;object-fit:cover;display:block;}
+.ptile{flex:0 0 148px;scroll-snap-align:start;border:1px solid rgba(228,186,110,.55);border-radius:12px;overflow:hidden;background:linear-gradient(180deg,rgba(44,35,24,.40),rgba(20,16,11,.58));-webkit-backdrop-filter:blur(8px) saturate(1.12);backdrop-filter:blur(8px) saturate(1.12);box-shadow:inset 0 0 0 1px rgba(250,228,180,.16),0 0 14px rgba(216,169,79,.20);cursor:pointer;text-align:left;padding:0;color:#efe4d2;font:inherit;transition:border-color .15s,transform .15s,box-shadow .15s;}
+.ptile img{width:calc(100% - 12px);height:72px;margin:6px 6px 0;border-radius:8px;object-fit:cover;display:block;background:rgba(255,247,233,.06);}
 .ptile .pl{display:block;padding:7px 9px 8px;font-size:12.5px;font-weight:500;line-height:1.25;}
 .ptile .n{color:var(--muted);font-size:11px;margin-left:4px;}
 .ptile:hover{border-color:var(--gold2);transform:translateY(-2px);}
