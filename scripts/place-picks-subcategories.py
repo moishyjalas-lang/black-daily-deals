@@ -84,8 +84,27 @@ MISFILED = [
     # can at least reach them.
     (r"\b(keurig|coffee makers?|k-?cup|espresso machines?|stand mixers?|toasters?"
      r"|electric kettles?|air fryers?|instant pot|pressure cookers?|slow cookers?"
-     r"|food processors?)\b",
+     r"|food processors?|air fry\b)\b",
      "home", "Small Kitchen Appliances", None),
+    # 10 Dec. "Ninja CRISPi 5-in-1 Portable Glass Air Fry Cooking System" is
+    # a countertop air fryer, but it says "Air Fry", not "air fryer", so
+    # neither the line above nor the appliances rules could see it. `air fry\b`
+    # does not match "air fryer", so nothing already placed moves.
+    #
+    # Bed linen sat in `mattresses`, which has Mattresses, Toppers &
+    # Protectors, Pillows and Bed Frames & Bases -- no shelf for sheets --
+    # while `home -> Bedding & Bath` is the shelf whose name names it.
+    # Scoped to `mattresses` and `home` so "dryer sheets" in `everyday` can
+    # never be swept in, and so a second run is a no-op.
+    # The negative lookahead is not decoration: without it, two Serta
+    # "Mattress Protector Sheet Set" bundles were pulled OFF
+    # `mattresses -> Toppers & Protectors`, where they already belonged,
+    # because the title happens to contain "Sheet Set". A bundle whose first
+    # word is the protector stays with the protectors.
+    (r"^(?!.*\b(protector|topper|encasement)s?\b).*"
+     r"\b(sheet sets?|bed ?sheets?|\d+ ?pc sheets?|duvet|comforter"
+     r"|pillowcases?|bamboo sheets?)\b",
+     "home", "Bedding & Bath", ("mattresses", "home")),
     # The tents, third attempt, and the second one was wrong in a way worth
     # recording.
     #

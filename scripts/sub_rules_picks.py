@@ -324,3 +324,56 @@ EXTRA_3 = {
 
 for _d, _r in EXTRA_3.items():
     RULES.setdefault(_d, []).extend(_r)
+
+# ---------------------------------------------------------------------------
+# Fourth pass, 10 Dec. Written against the 45 titles that still matched
+# nothing, read one by one.
+#
+# What is NOT here matters as much as what is. These groups were read and
+# deliberately left unplaced, because the tree has no shelf that is true:
+#
+#   * 10 OBD2 / bidirectional diagnostic scanners in `auto`. `auto` has
+#     Car Accessories, Tires & Wheels, Car Care & Detailing, Oil & Fluids,
+#     Batteries & Jump Starters, Parts, Motorcycle & Powersports. A scan
+#     tool is none of those. It needs a Diagnostics & Tools shelf, which is
+#     a tree change and MJ's call.
+#   * 6 Birkenstock Arizona sandals in `shoes`, every title saying "unisex".
+#     `shoes` has no Sandals shelf and unisex names no gender, so both ways
+#     in are shut.
+#   * 11 jackets, coats and windbreakers in `fashion` with no gender in the
+#     title (North Face, Uniqlo, Niepce, two explicitly "Unisex"). The
+#     gender rules above correctly decline these.
+#   * 2 first-aid gels in `health`. No First Aid shelf exists.
+#   * 2 Kindle e-readers filed under `books`. An e-reader is not a book.
+#   * A pet grooming dryer in `pets` (no grooming shelf), hiking socks and
+#     fur-lined clogs in `fashion`, an outdoor blanket and winter gloves in
+#     `sports`, a portable water container in `everyday`. Each one sits
+#     between two shelves with nothing in the title to decide it.
+#
+# Every one of those stays on its department page, where a shopper can still
+# reach it. An empty shelf is honest; a product on the wrong shelf is not.
+# ---------------------------------------------------------------------------
+
+EXTRA_4 = {
+ "shoes": [
+   # Sneaker model lines. Named models, not a guess from "shoes".
+   (r"\b(air force|air max|air jordan|dunk low|dunk high|new balance \d{3})\b",
+    "Athletic Shoes"),
+ ],
+ "books": [
+   # "4 Books Set", "Series 4 Books Set" -- the existing Fiction rule knows
+   # "box set" and "collection set" but not this spelling.
+   (r"\b(\d+ books? set|books? set by|series \d+ books?)\b", "Fiction"),
+ ],
+ "toys": [
+   (r"\b(brain games?|puzzle cube|rubik)\b", "Board Games & Puzzles"),
+ ],
+ "auto": [
+   # Kept in the car for an emergency. Not a diagnostic tool, which is the
+   # group above that has nowhere to go.
+   (r"\b(escape tool|window breaker|seat ?belt cutter)\b", "Car Accessories"),
+ ],
+}
+
+for _d, _r in EXTRA_4.items():
+    RULES.setdefault(_d, []).extend(_r)
