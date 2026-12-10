@@ -1,0 +1,40 @@
+{
+  "_comment": "What the bot scans. Add or remove lines here -- no code changes needed. 'pages' are real deal/search pages; the bot opens each in a real browser, same as a person would.",
+
+  "ebay": {
+    "enabled": true,
+    "gap_ms": 2500,
+    "max_per_page": 24,
+    "pages": [
+      { "url": "https://www.ebay.com/deals", "category": "electronics" },
+      { "url": "https://www.ebay.com/deals/home-garden", "category": "home" },
+      { "url": "https://www.ebay.com/deals/fashion", "category": "fashion" },
+      { "url": "https://www.ebay.com/deals/electronics", "category": "electronics" },
+      { "url": "https://www.ebay.com/deals/health-beauty", "category": "beauty" }
+    ]
+  },
+
+  "banggood": {
+    "enabled": true,
+    "gap_ms": 3000,
+    "max_per_page": 24,
+    "pages": [
+      { "url": "https://www.banggood.com/Clearance-Sale-sale-h-1.html", "category": "electronics" },
+      { "url": "https://www.banggood.com/Wholesale-Consumer-Electronics-c-2001.html", "category": "electronics" },
+      { "url": "https://www.banggood.com/Wholesale-Home-Garden-c-2944.html", "category": "home" }
+    ]
+  },
+
+  "_scoring": "The bot ranks what it finds and keeps the best. It does NOT decide what is allowed -- the site's existing Python filters do that when the pick is published, so there is only one copy of the policy rules.",
+  "scoring": {
+    "min_discount_pct": 15,
+    "min_price": 8,
+    "max_price": 2000,
+    "preferred_brands": [
+      "Lenovo", "Xiaomi", "Baseus", "Ugreen", "BlitzWolf", "Anker",
+      "Samsung", "Sony", "Bosch", "Makita", "DeWalt", "Logitech",
+      "Dyson", "Philips", "Roborock", "Eufy", "Soundcore", "Apple"
+    ],
+    "brand_bonus": 25
+  }
+}
