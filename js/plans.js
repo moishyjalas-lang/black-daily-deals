@@ -40,7 +40,6 @@
      a section we cannot fill -- the tray was built to show what is still
      needed, which is the point of the list. A thin section is useful; a
      disabled occasion is not. */
-  var MIN_READY = 0.0001;       // any stocked section at all opens it
   var view = document.getElementById('view');
   var tplCache = null, idxCache = null, catCache = null;
 
@@ -455,15 +454,23 @@
     var samp = await samples();
 
     var boxes = tpl.map(function (t) {
-      var r = t.ready, ok = r.ratio >= MIN_READY;
-      /* Say what is actually there. 'Not ready yet' read as broken even
+      var r = t.ready;
+      /* Every occasion opens. It used to take stock to unlock one, which
+         switched off the single occasion where the tracked doors matter
+         most: New baby, where we hold nothing at all and a parent still
+         needs the list. A section we cannot stock carries a real eBay and
+         Amazon search instead, so an empty list is still a usable one.
+
+         Say what is actually there. 'Not ready yet' read as broken even
          where four of seven sections were full of real deals. */
-      return boxHtml(t, ok, ok
-        ? (r.fillable === r.total
+      var line = !r.products
+        ? ('Nothing of ours yet &middot; ' + r.total +
+           ' sections, searches ready')
+        : (r.fillable === r.total
             ? (r.products.toLocaleString() + ' deals inside')
             : (r.products.toLocaleString() + ' deals &middot; ' +
-               r.fillable + ' of ' + r.total + ' sections stocked'))
-        : 'Nothing stocked for this one yet');
+               r.fillable + ' of ' + r.total + ' sections stocked'));
+      return boxHtml(t, true, line);
     }).join('');
 
     /* Anything not on the list. An occasion nobody wrote a template for -- an
@@ -862,11 +869,13 @@
       '<p class="standfirst" id="cnt">' + items.length + ' thing' +
       (items.length === 1 ? '' : 's') + ' on the list across ' + secs.length +
       ' sections. Nothing here is shared with anyone yet.</p>' +
+      '<div id="prog"></div>' +
       '<div id="share"></div>' +
       '<div id="secs"></div>' +
       '<p style="margin-top:26px"><a class="btn ghost" href="/plans/">All your plans</a></p>';
 
     sharePanel(p);
+    ownerProgress(p, items.length);
 
     var host = document.getElementById('secs');
 
@@ -1194,6 +1203,44 @@
       }).join('') + '</div>' +
       '<p class="note" style="margin-top:9px">They do not need an account. ' +
       'You will never see who claimed what.</p>';
+  }
+
+  /* How far along the list is, for the person who made it.
+   *
+   * The database decides what may be said here, not this page: gp_owner_progress
+   * returns a count and nothing else, and returns even that only when surprise
+   * mode is off. Who claimed what is never sent to the owner at all -- not
+   * hidden in the response and masked in the markup, actually never selected.
+   * That is the promise the share panel makes two paragraphs further down, and
+   * a promise kept in the query is the only kind worth making. */
+  async function ownerProgress(p, total) {
+    var box = document.getElementById('prog');
+    if (!box || !p.share_token || !total) return;
+    var d;
+    try {
+      d = await rpc('gp_owner_progress', { p_plan: p.id });
+    } catch (e) { return; }
+    if (!d || d.surprise_mode) {
+      box.innerHTML = '<p class="note" style="margin:0 0 16px">' +
+        'Surprise mode is on, so we are not telling you what has been ' +
+        'claimed. Your family still see what is left.</p>';
+      return;
+    }
+    var got = Number(d.reserved_items) || 0;
+    var left = Math.max(0, total - got);
+    var pct = total ? Math.round((got / total) * 100) : 0;
+    box.innerHTML =
+      '<div class="prog">' +
+        '<div class="prog-top">' +
+          '<strong>' + got + ' of ' + total + ' claimed</strong>' +
+          '<span>' + (left ? left + ' still to go' : 'the whole list is spoken for') +
+          '</span>' +
+        '</div>' +
+        '<div class="bar"><span style="width:' + pct + '%"></span></div>' +
+        '<p class="note" style="margin:9px 0 0">We do not tell you who, ' +
+        'and we never will. Turn on surprise mode below to stop seeing ' +
+        'the count as well.</p>' +
+      '</div>';
   }
 
   async function sharePanel(p) {

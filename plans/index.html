@@ -190,6 +190,21 @@
   .door{color:var(--gold2);text-decoration:underline;text-underline-offset:2px;}
   .door:hover{color:#f7dca0;}
   /* The occasion search. One field, on the same glass as everything else. */
+  /* How far along the list is. Glass like everything else on this page --
+     no filled card, nothing black. */
+  .prog{margin:0 0 20px;padding:15px 18px;border-radius:14px;
+    background:rgba(255,255,255,.055);backdrop-filter:blur(13px);
+    -webkit-backdrop-filter:blur(13px);
+    border:1px solid rgba(243,205,126,.26);}
+  .prog-top{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;
+    justify-content:space-between;margin:0 0 11px;}
+  .prog-top strong{font-size:17px;color:var(--gold2);letter-spacing:.2px;}
+  .prog-top span{font-size:13.5px;color:var(--muted);}
+  .prog .bar{height:8px;border-radius:999px;overflow:hidden;
+    background:rgba(255,255,255,.1);}
+  .prog .bar span{display:block;height:100%;border-radius:999px;
+    background:linear-gradient(90deg,#c6973f,#f3cd7e);
+    transition:width .5s cubic-bezier(.4,0,.2,1);}
   .occ-find{margin:0 0 18px;}
   .occ-find input{width:100%;max-width:460px;padding:13px 17px;border-radius:999px;
     border:1px solid rgba(213,160,71,.45);color:var(--text);font-size:15px;outline:none;
@@ -246,7 +261,7 @@
 <script src="/js/cookie-consent.js?v=20261207a" defer></script>
 <script src="/js/tracemark-notice.js?v=20261202a" defer></script>
 <script src="/js/supabase-config.js?v=20261201b"></script>
-<script src="/js/plans.js?v=20261210w" defer></script>
+<script src="/js/plans.js?v=20261210y" defer></script>
 </head>
 <body>
 <div class="wrap">
