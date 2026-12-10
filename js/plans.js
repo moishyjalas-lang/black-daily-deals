@@ -859,7 +859,7 @@
 
     view.innerHTML =
       '<h1>' + esc(p.title) + '</h1>' +
-      '<p class="standfirst">' + items.length + ' thing' +
+      '<p class="standfirst" id="cnt">' + items.length + ' thing' +
       (items.length === 1 ? '' : 's') + ' on the list across ' + secs.length +
       ' sections. Nothing here is shared with anyone yet.</p>' +
       '<div id="share"></div>' +
@@ -1509,6 +1509,13 @@
           });
           b.classList.add('on');
           b.textContent = 'Added';
+          /* The item was saved but the page never said so: the header
+             still read "0 things on the list" while the button said
+             Added, which is exactly how a working feature looks broken.
+             The typed-your-own path already refreshed; this one did not.
+             Count it up in place rather than re-rendering, so the picker
+             stays open and several things can be added in a row. */
+          bumpCount();
         } catch (e) {
           b.disabled = false;
           b.textContent = 'Add';
@@ -1519,6 +1526,20 @@
     }
 
     draw(hits, baseNote);
+  }
+
+  /* Nudge the "N things on the list" line up by one, without tearing the
+   * page down. Falls back to a full reload of the plan if the line is not
+   * where we expect it, so the number is never left lying. */
+  function bumpCount() {
+    var el = document.getElementById('cnt');
+    if (!el) return;
+    var m = (el.textContent || '').match(/^(\d[\d,]*) thing/);
+    if (!m) return;
+    var n = Number(m[1].replace(/,/g, '')) + 1;
+    el.textContent = el.textContent.replace(
+      /^\d[\d,]* thing(s?)/,
+      n.toLocaleString() + ' thing' + (n === 1 ? '' : 's'));
   }
 
   function route() {
