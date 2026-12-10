@@ -865,7 +865,14 @@ Object.assign(window.EBF, {
     'Anker SOLIX':      'https://merchant.linksynergy.com/fs/logo/lg_53552',
     'FragranceNet.com': 'https://merchant.linksynergy.com/fs/logo/lg_216.gif',
     'Verb Products':    'https://merchant.linksynergy.com/fs/logo/lg_49434',
-    'Waterdrop':        'https://merchant.linksynergy.com/fs/logo/lg_53950'
+    'Waterdrop':        'https://merchant.linksynergy.com/fs/logo/lg_53950',
+    /* CJ merchants have no network logo endpoint we can reach without a CJ
+       sign-in, so these come from the merchant's own site, which is the
+       route MJ asked for. Read from braceability.com's own markup, not
+       guessed. The other 17 CJ stores still need the same treatment and
+       show their name until then -- the onerror below means a logo that
+       ever stops serving falls back to the name rather than breaking. */
+    'BraceAbility':     'https://cdn.shopify.com/s/files/1/0011/7958/2517/files/braceability-logo-premium-braces.png?height=628&pad_color=ffffff&v=1635864098&width=1200'
   },
 
   X_URL: 'https://x.com/EBFDailyde',
