@@ -322,7 +322,13 @@
     'new-pet': 'new-pet',
     'housewarming': 'new-pet',
     'retirement': 'new-pet',
-    'teacher-gift': 'new-pet'
+    'teacher-gift': 'new-pet',
+    /* The five built on our own deepest shelves. */
+    'fragrance-lover': 'wedding',
+    'skincare-lover': 'new-baby',
+    'new-puppy-kitten': 'new-pet',
+    'plant-lover': 'hanukkah',
+    'power-cut-ready': 'college'
   };
   var BOXART = [
     ['birthday', 'birthday'],
