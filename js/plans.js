@@ -1104,7 +1104,13 @@
       ['Email',    'mailto:?subject=' + encodeURIComponent('My gift list') + '&body=' + both],
       ['Telegram', 'https://t.me/share/url?url=' + u + '&text=' + t],
       ['Facebook', 'https://www.facebook.com/sharer/sharer.php?u=' + u],
-      ['X',        'https://twitter.com/intent/tweet?url=' + u + '&text=' + t]
+      ['X',        'https://twitter.com/intent/tweet?url=' + u + '&text=' + t],
+      ['Bluesky',  'https://bsky.app/intent/compose?text=' + both],
+      ['Threads',  'https://www.threads.net/intent/post?text=' + both],
+      ['Reddit',   'https://www.reddit.com/submit?url=' + u + '&title=' + t],
+      ['Pinterest','https://pinterest.com/pin/create/button/?url=' + u +
+                   '&description=' + t],
+      ['LinkedIn', 'https://www.linkedin.com/sharing/share-offsite/?url=' + u]
     ];
     var native = (typeof navigator !== 'undefined' && navigator.share)
       ? '<button class="shr" id="nsh">Share&hellip;</button>' : '';
