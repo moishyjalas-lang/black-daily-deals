@@ -486,7 +486,7 @@
       toast('Sign in first and your plan will be saved to your account.', 'info');
       var m = document.getElementById('signInModal');
       if (m) m.style.display = 'flex';
-      else if (window.EBF && EBF.openSignIn) EBF.openSignIn();
+      else if (window.EBF && EBF.openSignInModal) EBF.openSignInModal();
       return;
     }
     var tpl = (await templates()).filter(function (t) { return t.slug === slug; })[0];
@@ -636,7 +636,7 @@
     if (!(window.EBF && EBF.loadSbUser && await EBF.loadSbUser())) {
       var m = document.getElementById('signInModal');
       if (m) m.style.display = 'flex';
-      else if (window.EBF && EBF.openSignIn) EBF.openSignIn();
+      else if (window.EBF && EBF.openSignInModal) EBF.openSignInModal();
       return;
     }
     view.innerHTML =

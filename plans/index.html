@@ -51,7 +51,15 @@
   .tile .ready{font-size:12px;font-weight:700;color:var(--gold2);
                letter-spacing:.02em;}
   .tile.soon .ready{color:var(--muted);}
-  .panel{background:var(--card);border:1px solid rgba(213,160,71,.22);
+  /* MJ: "it can't have black tint... it's built to be see through, another
+     $1,000,000 scenery for nothing." Every panel on this page sat on a
+     solid fill and hid the background. They are glass now, same treatment
+     as the homepage deal cards, with the gold doing the work. */
+  .panel{background:linear-gradient(180deg,rgba(44,35,24,.42),rgba(20,16,11,.58));
+       -webkit-backdrop-filter:blur(8px) saturate(1.12);
+       backdrop-filter:blur(8px) saturate(1.12);
+       border:1px solid rgba(228,186,110,.5);
+       box-shadow:inset 0 0 0 1px rgba(250,228,180,.14),0 0 18px rgba(216,169,79,.2);
          border-radius:16px;padding:20px 22px;margin:18px 0;}
   .frost{background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
          backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
@@ -60,7 +68,9 @@
   label{display:block;font-size:12.5px;font-weight:700;color:var(--gold2);
         margin-bottom:7px;}
   input[type=text],input[type=month]{width:100%;box-sizing:border-box;
-        background:#16130f;border:1px solid #6b542f;color:var(--ivory);
+        background:linear-gradient(180deg,rgba(44,35,24,.46),rgba(20,16,11,.60));
+        -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+        border:1px solid rgba(228,186,110,.45);color:var(--ivory);
         padding:13px 15px;border-radius:10px;font-size:16px;font-family:inherit;}
   input:focus{outline:none;border-color:var(--gold);}
   .btn{display:inline-block;background:linear-gradient(180deg,#f4d699,#e6b65a);
@@ -72,7 +82,10 @@
              color:#efe6d7;font-weight:600;}
   .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;}
   .sec{border:1px solid rgba(213,160,71,.18);border-radius:14px;
-       padding:16px 18px;margin-bottom:13px;background:#1b1611;}
+       padding:16px 18px;margin-bottom:13px;
+       background:linear-gradient(180deg,rgba(44,35,24,.40),rgba(20,16,11,.56));
+       -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
+       box-shadow:inset 0 0 0 1px rgba(250,228,180,.10);}
   .sec h3{margin:0 0 4px;font-size:16.5px;color:var(--ivory);font-weight:700;}
   .sec .cnt{font-size:12.5px;color:var(--muted);}
   .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));
@@ -84,7 +97,7 @@
                 object-fit:contain;}
   .it .nope{position:absolute;inset:0;display:flex;align-items:center;
             justify-content:center;text-align:center;padding:0 12px;
-            font-size:11.5px;color:var(--muted);background:#241f1b;}
+            font-size:11.5px;color:var(--muted);background:rgba(250,228,180,.10);}
   .it .inf{padding:11px 12px 12px;display:flex;flex-direction:column;gap:4px;
            flex:1 1 auto;}
   .it .nm{font-size:13px;font-weight:600;color:var(--ivory);line-height:1.35;}
