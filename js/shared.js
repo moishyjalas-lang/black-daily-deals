@@ -1405,6 +1405,7 @@ Object.assign(window.EBF, {
   },
 
   comingSoonLinks() {
+    if (this._isSharedGiftList()) return;
     if (document.getElementById('ebf-follow')) return;
     // search.html and alerts.html have no <footer> element, so requiring one
     // meant the bar silently never appeared on two of the seven public pages.
@@ -1474,9 +1475,22 @@ Object.assign(window.EBF, {
     }
   },
 
+  /* A guest opening a shared gift list is not a shopper browsing the site.
+   * They followed a link from a relative to claim one present. Dropping the
+   * partners chain and the follow-us bar onto that page buried the list under
+   * the shop's own marketing while it was still loading -- which is most of
+   * why the shared view looked broken rather than slow. */
+  _isSharedGiftList() {
+    try {
+      return /\/plans\//.test(location.pathname) &&
+             new URLSearchParams(location.search).has('s');
+    } catch (e) { return false; }
+  },
+
   partnersStrip() {
     // Claim the slot synchronously. Checking again after an await is too late
     // if two callers got here first.
+    if (this._isSharedGiftList()) return;
     if (this._partnersStarted || document.getElementById('ebf-partners')) return;
     this._partnersStarted = true;
     Promise.all([
