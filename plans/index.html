@@ -181,6 +181,19 @@
                  margin:0 0 17px;}
   .trays{display:grid;grid-template-columns:repeat(auto-fill,minmax(216px,1fr));
          gap:12px;}
+
+  /* Share targets. Deliberately plain: a row of gold-rimmed pills on the
+     same glass as everything else, no brand colours and no logo files, so
+     nothing here is anyone's trademark and nothing loads from their servers. */
+  .shr-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+  .shr{display:inline-flex;align-items:center;justify-content:center;
+    padding:9px 15px;border-radius:999px;cursor:pointer;
+    border:1px solid rgba(213,160,71,.5);
+    background:linear-gradient(180deg,rgba(44,35,24,.40),rgba(20,16,11,.58));
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    color:#f0e2c6;font:600 13.5px/1 'DM Sans',system-ui,sans-serif;
+    text-decoration:none;transition:border-color .15s,transform .15s;}
+  .shr:hover{border-color:rgba(243,205,126,.95);transform:translateY(-1px);}
   .tray{background:linear-gradient(180deg,rgba(44,35,24,.40),rgba(20,16,11,.58));-webkit-backdrop-filter:blur(8px) saturate(1.12);backdrop-filter:blur(8px) saturate(1.12);border:1px solid rgba(213,160,71,.22);
         border-radius:14px;padding:13px 14px 14px;}
   .tray .th{display:flex;justify-content:space-between;align-items:baseline;
@@ -207,7 +220,7 @@
   @media(max-width:600px){ h1{font-size:30px;} .standfirst{font-size:17px;} }
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="/js/shared.js?v=20261210n" defer></script>
+<script src="/js/shared.js?v=20261210p" defer></script>
 <script src="/js/one-tap.js?v=20261207a" defer></script>
 <script src="/js/hallway.js?v=20261201b" defer></script>
 <!-- The consent gate, and with it Google Analytics. Missing here until
@@ -217,7 +230,7 @@
 <script src="/js/cookie-consent.js?v=20261207a" defer></script>
 <script src="/js/tracemark-notice.js?v=20261202a" defer></script>
 <script src="/js/supabase-config.js?v=20261201b"></script>
-<script src="/js/plans.js?v=20261210h" defer></script>
+<script src="/js/plans.js?v=20261210p" defer></script>
 </head>
 <body>
 <div class="wrap">

@@ -31,7 +31,16 @@
   'use strict';
 
   var CFG = window.EBF_SUPABASE || {};
-  var MIN_READY = 0.6;          // below this an occasion is not offered yet
+  /* An occasion opens when ANY section of it has stock. It used to need
+     60%, which disabled four of the five: College move-in sat at 4 of 7
+     = 0.571 and missed by a hundredth, so the whole occasion was dead.
+     A visitor tapped a beautiful box and was told no.
+
+     Opening them is safe because trayHtml already says so, honestly, for
+     a section we cannot fill -- the tray was built to show what is still
+     needed, which is the point of the list. A thin section is useful; a
+     disabled occasion is not. */
+  var MIN_READY = 0.0001;       // any stocked section at all opens it
   var view = document.getElementById('view');
   var tplCache = null, idxCache = null, catCache = null;
 
@@ -387,10 +396,14 @@
 
     var boxes = tpl.map(function (t) {
       var r = t.ready, ok = r.ratio >= MIN_READY;
+      /* Say what is actually there. 'Not ready yet' read as broken even
+         where four of seven sections were full of real deals. */
       return boxHtml(t, ok, ok
-        ? (r.products.toLocaleString() + ' deals inside')
-        : ('Not ready yet &mdash; ' + r.fillable + ' of ' + r.total +
-           ' sections'));
+        ? (r.fillable === r.total
+            ? (r.products.toLocaleString() + ' deals inside')
+            : (r.products.toLocaleString() + ' deals &middot; ' +
+               r.fillable + ' of ' + r.total + ' sections stocked'))
+        : 'Nothing stocked for this one yet');
     }).join('');
 
     /* Anything not on the list. An occasion nobody wrote a template for -- an
@@ -1054,6 +1067,36 @@
    * site will not tell the owner anything about reservations, including how
    * many -- "3 of your 20 are taken" plus a glance at the list is most of the
    * surprise gone. */
+  /* Where the link actually goes. Every one of these is a plain URL -- no
+   * SDK, no script tag, no cookie banner, nothing that watches our visitors.
+   * WhatsApp is the one that matters most here and is the simplest of them.
+   * The phone's own share sheet is offered first where it exists, because it
+   * reaches whatever the person actually uses. */
+  function shareTargets(link) {
+    if (!link) return '';
+    var msg = 'My gift list - please claim something so nobody buys the same thing twice:';
+    var u = encodeURIComponent(link);
+    var t = encodeURIComponent(msg);
+    var both = encodeURIComponent(msg + ' ' + link);
+    var items = [
+      ['WhatsApp', 'https://wa.me/?text=' + both],
+      ['Text',     'sms:?body=' + both],
+      ['Email',    'mailto:?subject=' + encodeURIComponent('My gift list') + '&body=' + both],
+      ['Telegram', 'https://t.me/share/url?url=' + u + '&text=' + t],
+      ['Facebook', 'https://www.facebook.com/sharer/sharer.php?u=' + u],
+      ['X',        'https://twitter.com/intent/tweet?url=' + u + '&text=' + t]
+    ];
+    var native = (typeof navigator !== 'undefined' && navigator.share)
+      ? '<button class="shr" id="nsh">Share&hellip;</button>' : '';
+    return '<div class="shr-row">' + native +
+      items.map(function (i) {
+        return '<a class="shr" target="_blank" rel="noopener" href="' +
+          esc(i[1]) + '">' + esc(i[0]) + '</a>';
+      }).join('') + '</div>' +
+      '<p class="note" style="margin-top:9px">They do not need an account. ' +
+      'You will never see who claimed what.</p>';
+  }
+
   async function sharePanel(p) {
     var box = document.getElementById('share');
     if (!box) return;
@@ -1066,6 +1109,7 @@
           '</div><div class="row" style="margin-top:10px">' +
           '<button class="btn" id="cp">Copy link</button>' +
           '<button class="btn ghost" id="rv">Stop sharing</button></div>' +
+          shareTargets(link) +
           '<p class="note" style="margin-top:10px">Anyone with this link can see ' +
           'the list and claim something. It is listed nowhere and search engines ' +
           'are told to ignore it.</p>'
@@ -1080,6 +1124,13 @@
       'We will not tell you what has been claimed, by whom, or even how many. ' +
       'Your family still see what is left, so nobody buys the same thing twice.' +
       '</span></label></div>';
+
+    var nsh = document.getElementById('nsh');
+    if (nsh) nsh.addEventListener('click', function () {
+      navigator.share({ title: 'My gift list', text: 'Please claim something '
+        + 'so nobody buys the same thing twice:', url: link })
+        .catch(function () { /* the person closed the sheet; nothing to do */ });
+    });
 
     var en = document.getElementById('en');
     if (en) en.addEventListener('click', async function () {
