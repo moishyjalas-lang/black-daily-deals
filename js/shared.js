@@ -874,6 +874,18 @@ Object.assign(window.EBF, {
        ever stops serving falls back to the name rather than breaking. */
     /* Read off each merchant's own website, same as BraceAbility. Linked,
        not copied, so it stays current and stops serving if we part ways. */
+    /* MJ sent these himself on 10 Dec, so they are his files, served from
+       our own assets rather than hot-linked off a merchant's site. */
+    'Canada Pet Care':  '/assets/partners/canada-pet-care.png',
+    'GameFly':          '/assets/partners/gamefly.png',
+    'NordVPN':          '/assets/partners/nordvpn.png',
+    'Botanic Choice':   '/assets/partners/botanic-choice.png',
+    'FragranceShop.com':'/assets/partners/fragranceshop.png',
+    'Diecast':          '/assets/partners/diecast.png',
+    'Rexing':           '/assets/partners/rexing.png',
+    'GroundLuxe':       '/assets/partners/groundluxe.png',
+    'Corel Corporation':'/assets/partners/corel.png',
+    'Abelssoft Int':    '/assets/partners/abelssoft.png',
     'Perfumania.com':   'https://perfumania.com/cdn/shop/files/perfumania-logo-desktop.jpg',
     'Budget Pet Care':  'https://budgetpetcare.b-cdn.net/images/bpc-logo.png',
     'Tech For Less':    'https://www.techforless.com/cdn/shop/files/techforlesslogo.png',
