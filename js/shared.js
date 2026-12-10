@@ -1552,8 +1552,16 @@ Object.assign(window.EBF, {
             '#ebf-partners .pt-unit > a{position:absolute;inset:0;display:flex;'+
             'align-items:center;justify-content:center;gap:6px;padding:0 44px;'+
             'text-decoration:none;color:#f2e6cd;text-align:center;}' +
-            '#ebf-partners .pt-logo{max-height:40px;max-width:150px;width:auto;height:auto;'+
-            'object-fit:contain;display:block;}' +
+            /* Some partners only publish a JPEG, which has no transparency,
+               so their logo arrived as a hard white rectangle on the dark
+               glass. A small rounded ivory plate under every logo makes
+               that read as deliberate instead of broken, and keeps the
+               ones that DO have transparency legible on the same dark
+               background. */
+            '#ebf-partners .pt-logo{max-height:34px;max-width:138px;width:auto;height:auto;'+
+            'object-fit:contain;display:block;background:rgba(253,250,244,.93);'+
+            'border-radius:8px;padding:5px 9px;box-shadow:0 1px 6px rgba(0,0,0,.35),'+
+            'inset 0 0 0 1px rgba(201,162,77,.3);}' +
             '#ebf-partners .pt-name{font-family:\'Playfair Display\',Georgia,serif;'+
             'font-size:15px;line-height:1.15;color:#f4e8ce;letter-spacing:.2px;'+
             'display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;'+
