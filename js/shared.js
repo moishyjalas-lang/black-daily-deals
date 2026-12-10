@@ -848,6 +848,15 @@ Object.assign(window.EBF, {
    * The account is live now, so this is a real link rather than the
    * "goes live next week" placeholder it used to be.
    */
+  /* Real logo files only, keyed by the store name as it appears in the
+     product data. Empty entries fall back to the store's name set in our
+     own type, which is correct and legal; a drawn or recreated logo is
+     neither. eBay and Amazon stay out of here whatever we hold: EPN's
+     rules forbid cropping or altering their file, and Amazon's operating
+     agreement restricts the mark. See
+     claude/partners-chain-what-it-needs-9-dec.md. */
+  PARTNER_LOGOS: {},
+
   X_URL: 'https://x.com/EBFDailyde',
   /* DISABLED 6 Dec 2026. Instagram disabled @ebfdailydeals on 5 Dec and every
      free appeal route is closed (claude/instagram-appeal-exhausted-6-dec.md).
@@ -1498,7 +1507,27 @@ Object.assign(window.EBF, {
             "#ebf-partners h2{font-family:'Playfair Display',Georgia,serif;font-size:19px;" +
             'font-weight:600;color:#f3e6cf;margin:0 0 4px;letter-spacing:.01em;}' +
             '#ebf-partners p{color:#9d9078;font-size:13px;margin:0 0 18px;}' +
-            '#ebf-partners .pt-row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;}' +
+            '#ebf-partners .pt-row{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);'+
+            'mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);}' +
+            '#ebf-partners .pt-track{display:flex;align-items:center;width:max-content;'+
+            'animation:pt-roll 78s linear infinite;}' +
+            '#ebf-partners .pt-row:hover .pt-track{animation-play-state:paused;}' +
+            '@keyframes pt-roll{from{transform:translateX(0)}to{transform:translateX(-50%)}}' +
+            '#ebf-partners .pt-unit{display:inline-flex;align-items:center;gap:13px;padding:0 9px;}' +
+            '#ebf-partners .pt-chain{display:inline-flex;align-items:center;flex:0 0 auto;}' +
+            '#ebf-partners .pt-chain i{display:block;width:17px;height:26px;border-radius:999px;'+
+            'border:2.5px solid #e8c87d;animation:pt-glow 3.4s ease-in-out infinite;}' +
+            '#ebf-partners .pt-chain i+i{margin-left:-7px;animation-delay:.42s;}' +
+            '@keyframes pt-glow{0%,100%{border-color:rgba(201,162,77,.45);'+
+            'box-shadow:0 0 5px rgba(244,209,139,.22)}'+
+            '50%{border-color:#fbe6b4;box-shadow:0 0 17px rgba(244,209,139,.85),'+
+            'inset 0 0 7px rgba(244,209,139,.45)}}' +
+            '#ebf-partners .pt-ebf{flex:0 0 auto;height:30px;width:auto;display:block;'+
+            'filter:drop-shadow(0 0 7px rgba(244,209,139,.3));}' +
+            '#ebf-partners .pt-logo{height:26px;width:auto;max-width:112px;object-fit:contain;display:block;}' +
+            '@media(prefers-reduced-motion:reduce){#ebf-partners .pt-track{animation:none;'+
+            'flex-wrap:wrap;width:auto;justify-content:center;}'+
+            '#ebf-partners .pt-chain i{animation:none;border-color:rgba(201,162,77,.6)}}' +
             /* Engraved nameplates: a brass plaque, not a chip. The second
                hairline inside the border is what reads as engraving, and the
                squarer corner is what stops it looking like a tag. */
@@ -1533,14 +1562,32 @@ Object.assign(window.EBF, {
         sec.innerHTML =
           '<div class="pt-inner"><h2>Our proud partners</h2>' +
           '<p>Every store we work with directly. Open one to see all of its deals.</p>' +
-          '<div class="pt-row">' +
-          stores.map(s =>
-            '<a href="' + esc(s.href) + '">' + esc(s.name) +
-            (s.n === null
-              ? '<span class="pt-offer">offers</span>'
-              : '<span class="pt-n">' + s.n + '</span>') +
-            '</a>').join('') +
-          '</div></div>';
+          /* MJ, on the call: "a nice golden square... with a picture of EBF
+             and the company. And again EBF, like a chain." So it is one line
+             that keeps moving: a glowing gold link, EBF beside a partner,
+             another link, EBF beside the next partner, round and round.
+             The row is printed twice and the track travels exactly half its
+             width, which is what makes the loop seamless.
+             A partner shows its real logo file when we hold one and its name
+             in our own type when we do not. Nothing is drawn: MJ's rule, and
+             a redrawn logo is a trademark problem rather than a design one. */
+          '<div class="pt-row"><div class="pt-track">' +
+          [0, 1].map(pass => stores.map(s =>
+            '<span class="pt-unit" aria-hidden="' + (pass ? 'true' : 'false') + '">' +
+              '<span class="pt-chain"><i></i><i></i></span>' +
+              '<img class="pt-ebf" src="/assets/logo-ebf-128.png" alt="' +
+                (pass ? '' : 'Everyday Black Friday') + '" loading="lazy">' +
+              '<a href="' + esc(s.href) + '"' + (pass ? ' tabindex="-1"' : '') + '>' +
+                (EBF.PARTNER_LOGOS && EBF.PARTNER_LOGOS[s.name]
+                  ? '<img class="pt-logo" src="' + esc(EBF.PARTNER_LOGOS[s.name]) +
+                    '" alt="' + esc(s.name) + '" loading="lazy">'
+                  : esc(s.name) +
+                    (s.n === null
+                      ? '<span class="pt-offer">offers</span>'
+                      : '<span class="pt-n">' + s.n + '</span>')) +
+              '</a>' +
+            '</span>').join('')).join('') +
+          '</div></div></div>';
 
         const foot = document.querySelector('footer');
         if (foot && foot.parentNode) foot.parentNode.insertBefore(sec, foot);
