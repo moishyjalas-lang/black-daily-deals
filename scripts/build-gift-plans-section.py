@@ -306,7 +306,7 @@ def build() -> str:
   transition:border-color .16s,transform .16s,box-shadow .16s}}
 .gp-tile:hover,.gp-tile:focus-visible{{border-color:#f7dc9f;transform:translateY(-2px);
   box-shadow:inset 0 0 0 1px rgba(250,228,180,.26),0 0 22px rgba(244,209,139,.40)}}
-.gp-shot{{display:block;aspect-ratio:1/1;background:#211c14;overflow:hidden}}
+.gp-shot{{display:block;aspect-ratio:1/1;background:rgba(255,247,233,.07);overflow:hidden}}
 .gp-shot img{{width:100%;height:100%;object-fit:cover;display:block}}
 .gp-txt{{display:flex;flex-direction:column;gap:3px;padding:11px 13px 13px}}
 .gp-txt strong{{color:var(--text,#fff7e9);font-size:14.5px;line-height:1.25}}

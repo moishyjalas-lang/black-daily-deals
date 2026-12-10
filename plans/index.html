@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/stage.css?v=20261207a">
+<link rel="stylesheet" href="/css/stage.css?v=20261210h">
 <style>
   :root{ --bg:#0f0c08; --card:#1a1613; --gold:#d5a047; --gold2:#f4d18b;
          --ivory:#fff7e9; --text:#e3d9cb; --muted:#a89a8a; }
@@ -40,7 +40,7 @@
      font-size:24px;font-weight:700;margin:38px 0 12px;}
   .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));
          gap:16px;margin:22px 0 10px;}
-  .tile{background:var(--card);border:1px solid rgba(213,160,71,.22);
+  .tile{background:linear-gradient(180deg,rgba(44,35,24,.40),rgba(20,16,11,.58));-webkit-backdrop-filter:blur(8px) saturate(1.12);backdrop-filter:blur(8px) saturate(1.12);border:1px solid rgba(213,160,71,.22);
         border-radius:16px;padding:19px 20px;text-align:left;cursor:pointer;
         color:var(--text);font:inherit;display:flex;flex-direction:column;gap:7px;}
   .tile:hover{border-color:rgba(213,160,71,.5);}
@@ -91,8 +91,8 @@
   .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));
          gap:12px;margin:13px 0 4px;}
   .it{border:1px solid rgba(213,160,71,.2);border-radius:13px;overflow:hidden;
-      background:var(--card);display:flex;flex-direction:column;}
-  .it .shot{position:relative;aspect-ratio:1/1;background:#fff;}
+      background:linear-gradient(180deg,rgba(44,35,24,.40),rgba(20,16,11,.58));-webkit-backdrop-filter:blur(8px) saturate(1.12);backdrop-filter:blur(8px) saturate(1.12);display:flex;flex-direction:column;}
+  .it .shot{position:relative;aspect-ratio:1/1;background:rgba(255,247,233,.07);}
   .it .shot img{position:absolute;inset:0;width:100%;height:100%;
                 object-fit:contain;}
   .it .nope{position:absolute;inset:0;display:flex;align-items:center;
@@ -116,7 +116,7 @@
       font-weight:600;}
   .vd.rose{color:var(--muted);font-weight:500;}
   .note{font-size:12.5px;color:var(--muted);}
-  .plist a{display:block;background:var(--card);
+  .plist a{display:block;background:linear-gradient(180deg,rgba(44,35,24,.40),rgba(20,16,11,.58));-webkit-backdrop-filter:blur(8px) saturate(1.12);backdrop-filter:blur(8px) saturate(1.12);
            border:1px solid rgba(213,160,71,.22);border-radius:13px;
            padding:14px 16px;text-decoration:none;color:var(--ivory);
            font-size:15px;font-weight:600;margin-bottom:9px;}
@@ -161,7 +161,7 @@
   /* A plan with no box art, and "Something else". */
   .giftbox .plain{display:flex;align-items:center;justify-content:center;
         width:104px;height:104px;border-radius:12px;
-        background:var(--card);border:1px solid rgba(213,160,71,.26);
+        background:linear-gradient(180deg,rgba(44,35,24,.40),rgba(20,16,11,.58));-webkit-backdrop-filter:blur(8px) saturate(1.12);backdrop-filter:blur(8px) saturate(1.12);border:1px solid rgba(213,160,71,.26);
         color:var(--gold2);font-size:26px;font-family:'Playfair Display',Georgia,serif;}
 
   /* ---- The opened box ---------------------------------------------------
@@ -181,7 +181,7 @@
                  margin:0 0 17px;}
   .trays{display:grid;grid-template-columns:repeat(auto-fill,minmax(216px,1fr));
          gap:12px;}
-  .tray{background:var(--card);border:1px solid rgba(213,160,71,.22);
+  .tray{background:linear-gradient(180deg,rgba(44,35,24,.40),rgba(20,16,11,.58));-webkit-backdrop-filter:blur(8px) saturate(1.12);backdrop-filter:blur(8px) saturate(1.12);border:1px solid rgba(213,160,71,.22);
         border-radius:14px;padding:13px 14px 14px;}
   .tray .th{display:flex;justify-content:space-between;align-items:baseline;
             gap:8px;margin-bottom:9px;}
@@ -190,7 +190,7 @@
             white-space:nowrap;}
   .tray.bare .tc{color:var(--muted);font-weight:600;}
   .tray .shots{display:flex;gap:8px;}
-  .tray .shots span{flex:1 1 0;aspect-ratio:1/1;background:#fff;
+  .tray .shots span{flex:1 1 0;aspect-ratio:1/1;background:rgba(255,247,233,.07);
         border:1px solid rgba(213,160,71,.2);border-radius:9px;
         overflow:hidden;display:block;position:relative;}
   .tray .shots img{position:absolute;inset:0;width:100%;height:100%;
@@ -207,7 +207,7 @@
   @media(max-width:600px){ h1{font-size:30px;} .standfirst{font-size:17px;} }
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="/js/shared.js?v=20261210g" defer></script>
+<script src="/js/shared.js?v=20261210h" defer></script>
 <script src="/js/one-tap.js?v=20261207a" defer></script>
 <script src="/js/hallway.js?v=20261201b" defer></script>
 <!-- The consent gate, and with it Google Analytics. Missing here until
@@ -217,7 +217,7 @@
 <script src="/js/cookie-consent.js?v=20261207a" defer></script>
 <script src="/js/tracemark-notice.js?v=20261202a" defer></script>
 <script src="/js/supabase-config.js?v=20261201b"></script>
-<script src="/js/plans.js?v=20261210a" defer></script>
+<script src="/js/plans.js?v=20261210h" defer></script>
 </head>
 <body>
 <div class="wrap">
