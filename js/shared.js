@@ -111,7 +111,9 @@ Object.assign(window.EBF, {
     }, o.headers || {});
     try {
       const r = await fetch(url + '/rest/v1/' + path, o);
-      if (r.status === 401 && !retry && sess.refresh_token) {
+      /* Same fix as loadSbUser: PostgREST rejects an expired JWT with 401
+         or 403 depending on the failure, and only 401 was retried. */
+      if ((r.status === 401 || r.status === 403) && !retry && sess.refresh_token) {
         if (await this.refreshSb()) return this._sbRest(path, opts, true);
         return null;
       }
@@ -563,7 +565,14 @@ Object.assign(window.EBF, {
     if (!url || !key || !sess || !sess.access_token) return null;
     try {
       let r = await fetch(url + '/auth/v1/user', { headers: { apikey: key, Authorization: 'Bearer ' + sess.access_token } });
-      if (r.status === 401 && sess.refresh_token) {
+      /* 403, not just 401. GoTrue answers an expired or invalid JWT with
+         either one, and this only ever checked 401 -- so a stale token on
+         the 403 path never triggered the refresh that is sitting right
+         here. The session died quietly, the header kept showing the name
+         out of localStorage, and every signed-in action failed with no
+         message. That is the "everything is broken" MJ reported on the
+         Gift Planner. Observed live: /auth/v1/user -> 403. */
+      if ((r.status === 401 || r.status === 403) && sess.refresh_token) {
         if (await this.refreshSb()) return this.loadSbUser();
         this.setSession(null); this.clearUser(); this.updateAuthUI(null); return null;
       }
