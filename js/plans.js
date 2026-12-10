@@ -336,6 +336,27 @@
   /* One compartment per section. The count is the honest part: a section we
    * cannot fill today says so in the tray rather than being hidden, because
    * the whole point of the list is seeing what is still needed. */
+  /* A section we cannot stock used to say "nothing yet, it fills itself the
+   * day something arrives" and stop there. Honest, but a dead end -- and the
+   * whole point of the list is that a guest can still go and buy the thing.
+   *
+   * It now carries the same tracked doors the category shelves use: a real
+   * affiliate search at eBay and Amazon for that section. Nothing here
+   * claims a price or a saving, because we have not seen one. */
+  function sectionDoor(sec) {
+    var q = encodeURIComponent(sec.name);
+    var ebay = 'https://www.ebay.com/sch/i.html?_nkw=' + q +
+      '&mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339254662' +
+      '&customid=&toolid=10001&mkevt=1';
+    var amzn = 'https://www.amazon.com/s?k=' + q + '&tag=everydaybl079-20';
+    return '<span class="none">Nothing of ours here yet &mdash; find ' +
+      esc(sec.name.toLowerCase()) + ' at ' +
+      '<a class="door" target="_blank" rel="noopener sponsored" href="' +
+      esc(ebay) + '">eBay</a> or ' +
+      '<a class="door" target="_blank" rel="noopener sponsored" href="' +
+      esc(amzn) + '">Amazon</a>.</span>';
+  }
+
   function trayHtml(sec, have, samp) {
     var types = sec.types || [];
     var n = 0, lists = [], shots = [], seen = {};
@@ -363,8 +384,7 @@
       ? '<span class="shots">' + shots.map(function (x) {
           return '<span><img loading="lazy" alt="" src="' + esc(x.img) + '"></span>';
         }).join('') + '</span>'
-      : '<span class="none">Nothing in stock for this one yet &mdash; it ' +
-        'fills itself the day something arrives.</span>';
+      : sectionDoor(sec);
     return '<div class="tray' + (n ? '' : ' bare') + '">' +
       '<span class="th"><span class="tn">' + esc(sec.name) + '</span>' +
       '<span class="tc">' + (n ? n.toLocaleString() + ' to pick from'
