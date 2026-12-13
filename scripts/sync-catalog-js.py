@@ -148,11 +148,17 @@ def main():
     # reads the catalogue, and a department with no catalogue stock is
     # exactly the one that goes missing.
     #
-    # Registered with name and shelves only. No `img` and no `ico`: there is
-    # no real photograph for these departments, and categories.html already
-    # handles that honestly -- it falls back to a real product photo when
-    # there is one, shows no picture when there is not, and offers the
-    # store's own deals link in place of chips.
+    # Registered with name and shelves only -- no `img` and no `ico` here,
+    # because a department is made browsable the moment the tree gains it and
+    # its artwork may not exist yet.
+    #
+    # It used to say there was no real photograph for these departments and
+    # leave it there. That was true when it was written and stopped being
+    # true without anyone noticing, which is how home-improvement,
+    # mens-grooming and outdoors sat pictureless from 9 Dec until MJ
+    # screenshotted the broken images on 13 Dec. The banner block at the top
+    # of the loop above now picks a department's picture up from disk on the
+    # next run, so this stays a gap only until somebody adds the file.
     for dept in category_tree.TREE:
         if dept.get("hidden") or dept["slug"] in known:
             continue
@@ -200,7 +206,7 @@ def main():
             print("\nRun: python3 scripts/sync-catalog-js.py")
             return 1
 
-    if added or tiled or registered:
+    if added or tiled or registered or banners:
         if check_only:
             print("These subcategories hold products but have no browse chip,")
             print("so nobody can reach them by browsing:")

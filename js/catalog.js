@@ -1761,7 +1761,8 @@ window.EBF_CATALOG = {
     "Doors & Windows",
     "Heating & Cooling",
     "Building Materials"
-   ]
+   ],
+   "img": "assets/categories/dept/home-improvement.jpg"
   },
   {
    "slug": "mens-grooming",
@@ -1774,7 +1775,8 @@ window.EBF_CATALOG = {
     "Men's Hair Care",
     "Cologne",
     "Body & Deodorant"
-   ]
+   ],
+   "img": "assets/categories/dept/mens-grooming.jpg"
   },
   {
    "slug": "outdoors",
@@ -1787,7 +1789,8 @@ window.EBF_CATALOG = {
     "Knives & Multi-tools",
     "Optics & Lights",
     "Outdoor Clothing & Boots"
-   ]
+   ],
+   "img": "assets/categories/dept/outdoors.jpg"
   },
   {
    "slug": "gift-cards",
@@ -1797,7 +1800,9 @@ window.EBF_CATALOG = {
     "Store Gift Cards",
     "Restaurant & Dining Cards",
     "Entertainment & Gaming Cards"
-   ]
+   ],
+   "img": "assets/categories/dept/gift-cards.jpg",
+   "subImg": {}
   }
  ],
  "alias": {
