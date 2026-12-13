@@ -25,6 +25,7 @@ It exits 0 even when it finds problems. Finding problems is the job; a
 non-zero exit here would send exactly the email this is meant to prevent.
 """
 import collections
+import re
 import importlib.util
 import pathlib
 import sys
@@ -123,6 +124,47 @@ def inspect(path, ir):
         print("    This is what an import would have hit. Nothing was written.")
     else:
         print("  PRICE GUARD: every row passes. Nothing here would stop an import.")
+
+    # When a feed puts everything in ONE category -- Giftcards.com sends all
+    # 7,367 rows as "Arts & Entertainment" -- the category list above says
+    # nothing useful and a map cannot be written from it. The titles are then
+    # the only thing left to sort by, so they have to be looked at too. Shows
+    # the common leading words and a spread of real titles, because a map
+    # guessed from three examples is a map that misses the other 7,364.
+    if len(cats) <= 2 and len(rows) > 200:
+        print()
+        print("  ONE CATEGORY ONLY -- sorting will have to come from the titles")
+        words = collections.Counter()
+        titles = []
+        prices = []
+        for row in rows:
+            if len(row) < 26:
+                continue
+            t = (row[ir.I_TITLE] or "").strip()
+            if not t:
+                continue
+            titles.append(t)
+            for w in re.findall(r"[A-Za-z&']+", t):
+                if len(w) > 2:
+                    words[w.lower()] += 1
+            retail = (row[ir.I_RETAIL] or "").strip()
+            try:
+                prices.append(float(retail))
+            except ValueError:
+                pass
+        print("    COMMONEST WORDS IN TITLES")
+        for w, n in words.most_common(30):
+            print("      %7d  %s" % (n, w))
+        print()
+        print("    A SPREAD OF REAL TITLES (every %dth row)"
+              % max(1, len(titles) // 25))
+        for t in titles[::max(1, len(titles) // 25)][:25]:
+            print("      %s" % t[:78])
+        if prices:
+            prices.sort()
+            print()
+            print("    PRICES: low %.2f  median %.2f  high %.2f"
+                  % (prices[0], prices[len(prices) // 2], prices[-1]))
 
     print()
     print("  OTHER")
