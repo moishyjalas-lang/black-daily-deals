@@ -11,5 +11,4 @@ https://www.blackfridaydealseveryday.com/feeds/pinterest/collectibles-art.xml  -
 https://www.blackfridaydealseveryday.com/feeds/pinterest/computers.xml  ->  board: Computer and Software Deals
 https://www.blackfridaydealseveryday.com/feeds/pinterest/electronics.xml  ->  board: Electronics Deals
 https://www.blackfridaydealseveryday.com/feeds/pinterest/fashion.xml  ->  board: Fashion and Style Deals
-https://www.blackfridaydealseveryday.com/feeds/pinterest/garden.xml  ->  board: Garden and Growing Deals
 https://www.blackfridaydealseveryday.com/feeds/pinterest/health.xml  ->  board: Health and Wellbeing Deals
