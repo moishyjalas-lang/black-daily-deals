@@ -41,6 +41,17 @@ STORES = [
     # account that can produce a genuine discount.
     ("Rexing",               "5357356",    183,  "auto"),
     ("Click & Grow",         "4297609",     80,  "garden"),
+    # Mowrator (13 Dec 2026). Robotic and remote-control lawn mowers, built by
+    # a team out of DJI. Sale 5%-6%, which clears MJ's floor for a brand nobody
+    # has heard of (5%), and its EPC is healthy - $26.42 over three months,
+    # $41.92 over seven days, so the traffic CJ does send it converts.
+    #
+    # The catalogue is narrow by nature: a mower brand sells mowers and a few
+    # accessories, not thousands of lines. The cap is set to 60 as a ceiling
+    # rather than a target, and the first run will say what is really there.
+    # If CJ turns out to carry no product feed for them, this entry costs one
+    # empty query and the link tools are still usable by hand.
+    ("Mowrator",             "7824417",     60,  "garden"),
     # DHGate has 6.2 million products and would otherwise become most of the
     # site. MJ's call: a few departments only. Home and Crafts are where
     # cheap-and-cheerful belongs and where counterfeits are least likely.
