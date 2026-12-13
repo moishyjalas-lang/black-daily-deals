@@ -1367,7 +1367,8 @@ window.EBF_CATALOG = {
     "Consoles",
     "Games",
     "Accessories",
-    "PC Gaming"
+    "PC Gaming",
+    "Controllers & Accessories"
    ],
    "subImg": {
     "Consoles": "assets/categories/type/gaming--consoles.jpg",
@@ -1587,7 +1588,8 @@ window.EBF_CATALOG = {
     "Dolls",
     "Outdoor Toys",
     "Educational",
-    "Action Figures & Vehicles"
+    "Action Figures & Vehicles",
+    "Learning & STEM"
    ],
    "subImg": {
     "Action Figures": "assets/categories/type/toys-and-games--dolls.jpg",
