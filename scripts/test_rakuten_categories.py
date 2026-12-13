@@ -27,6 +27,66 @@ def check(label, got, want):
         FAILED.append(label)
 
 
+def test_geekbuying():
+    """Geekbuying's sorting, checked against the traps in its real feed."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "gb", str(__import__("pathlib").Path(__file__).parent / "import-geekbuying.py"))
+    gb = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gb)
+
+    print("\nGeekbuying: the feed's own categories sort nothing")
+
+    # The 162-row trap. Geekbuying files all of these as "Smart Home &
+    # Garden"; not one of them belongs in a home department.
+    check("a treadmill is not a home appliance",
+          gb.classify("ROBORE SF20 Foldable Treadmill with 15% Incline"),
+          ("sports", "Home Gym"))
+    check("a walking pad is not a home appliance",
+          gb.classify("Akluer 480L-A Walking Pad with Incline, 2.5HP"),
+          ("sports", "Home Gym"))
+    check("a desk chair is office furniture",
+          gb.classify("NEWTRAL Standing-Mate Ergonomic Standing Desk Chair"),
+          ("office-school", "Office Furniture"))
+
+    # The plurals and filler words that broke the first draft.
+    check("'Headphones' matches, not just 'headphone'",
+          gb.classify("Tronsmart OpenFly 2 Pro Open-ear Headphones - Black"),
+          ("electronics", "Audio"))
+    check("'Cordless Stick Vacuum' matches",
+          gb.classify("Vactidy V10 Pro Cordless Stick Vacuum, 45000Pa"),
+          ("appliances", "Vacuums & Floor Care"))
+    check("'Electric City Bike' matches",
+          gb.classify("Touroll B1 Electric City Bike, 250W Motor"),
+          ("sports", "Cycling"))
+
+    # A laser bed is not a bed.
+    check("a laser bed is a cutting machine, not bedding",
+          gb.classify("ATOMSTACK F4N Laser Bed, 400x400x13mm"),
+          ("crafts", "Cutting Machines"))
+
+    # Spare parts are dropped rather than shelved.
+    for junk in ["6Pcs Mop Pads for Narwal Freo X Ultra",
+                 "JIMMY Rear Brush Roller for PW11 Pro",
+                 "2Pcs Narwal Flow 2 Dust Bag",
+                 "3Pcs Proscenic P20 OnePass Air Inlet HEPA Filter"]:
+        check("dropped as a spare: %s" % junk[:34], gb.classify(junk), None)
+
+    # But a real product that merely contains a part word survives.
+    check("a real vacuum is not mistaken for a spare",
+          gb.classify("Proscenic P20 OnePass Cordless Vacuum Cleaner"),
+          ("appliances", "Vacuums & Floor Care"))
+
+    # The affiliate id has to be on every link or the click earns nothing.
+    check("the deep link carries affiliate 7870",
+          "affid=7870" in gb.DEEPLINK % (gb.AFFID, "x"), True)
+
+    # Images are asked for at full size, not left as 90px thumbnails.
+    check("image size hint is upgraded",
+          gb.bigger_image("https://lh3.googleusercontent.com/abc=s90-w90-h89"),
+          "https://lh3.googleusercontent.com/abc=s400")
+
+
 def main():
     fn = ir.FRAGRANCENET_CATEGORY
     verb = ir.VERB_CATEGORY
@@ -214,6 +274,8 @@ def main():
     kept = ir.collapse_variants(rows, ir.giftcard_family)
     check("collapse keeps one row", len(kept), 1)
     check("collapse keeps the cheapest", kept[0]["price"], 25.0)
+
+    test_geekbuying()
 
     if FAILED:
         print("\n%d check(s) failed" % len(FAILED))

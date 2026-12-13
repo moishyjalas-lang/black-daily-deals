@@ -69,6 +69,11 @@ SOURCES = [
     # Banggood's own API rather than a network feed. Absent until API
     # permission is granted (their step 2), which load() reports and skips.
     {"path": "data/banggood-products.json", "label": "Banggood (direct API)"},
+    # Geekbuying's in-house programme (affiliate 7870). No API and no feed
+    # file -- the products come from the coupon sheet they publish for
+    # affiliates, which is the only source of theirs that can run unattended.
+    # See scripts/import-geekbuying.py for why it reads a spreadsheet.
+    {"path": "data/geekbuying-products.json", "label": "Geekbuying (coupon sheet)"},
 ]
 
 # Every row must have all of these to be a product someone can buy.
