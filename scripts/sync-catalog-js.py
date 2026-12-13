@@ -77,9 +77,35 @@ def main():
 
     depts, _ = category_tree.index()
     added, missing_dept, tiled, registered = [], [], [], []
+    banners = []
 
     for c in data.get("cats", []):
         slug = c.get("slug")
+
+        # The department's own banner, registered the same way the shelf
+        # tiles are: if the picture is on disk, point at it.
+        #
+        # This block sits ABOVE the "no stock, skip" line on purpose. A
+        # department tile is drawn whether or not the department currently
+        # holds stock, so its picture has to be registered on the same
+        # terms -- put below that line, an empty department would keep a
+        # blank tile for as long as it stayed empty.
+        #
+        # Nothing registered these before today, which is how four
+        # departments came to have no picture at all. home-improvement,
+        # mens-grooming and outdoors were added to this file on 9 Dec to
+        # fix their pages rendering "0 available", and nobody supplied
+        # their artwork; gift-cards was added on 13 Dec with the same gap.
+        # On the homepage that produced a literal src="/" and a broken
+        # image icon on the live site. Registering it from the filesystem
+        # means the next department is fixed by dropping a file in, not by
+        # remembering to hand-edit this one.
+        if not c.get("img"):
+            rel = "assets/categories/dept/%s.jpg" % slug
+            if (ROOT / rel).exists():
+                c["img"] = rel
+                banners.append((slug, rel))
+
         have = list(c.get("subs") or [])
         mine = stocked.get(slug, {})
         if not mine:
@@ -137,6 +163,19 @@ def main():
         })
         registered.append((dept["slug"], dept["name"],
                            len(dept.get("subcategories", []))))
+
+    if banners and not check_only:
+        print("registered %d department banner(s) that existed on disk but "
+              "nothing pointed at:" % len(banners))
+        for slug, rel in banners:
+            print("   %-20s %s" % (slug, rel))
+        print()
+    elif banners and check_only:
+        print("These departments have a banner image on disk that nothing")
+        print("points at, so their tile renders with no picture:")
+        for slug, rel in banners:
+            print("   %-20s %s" % (slug, rel))
+        print("\nRun: python3 scripts/sync-catalog-js.py")
 
     if tiled and not check_only:
         print("registered %d tile(s) that existed but nothing pointed at:"

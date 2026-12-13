@@ -1294,7 +1294,17 @@ footer{
         ? '/deals/'+c.slug+'/'
         : 'search.html?cat='+encodeURIComponent(c.slug);
       return '<a class="cat-tile" href="'+href+'"'+(mine?' data-stocked="1"':'')+'>'
-        +'<div class="cat-thumb"><img src="/'+String(c.img||'').replace(/^\/?/,'')+'" alt="'+c.name+'" loading="lazy"></div>'
+        /* No picture means NO img tag. Writing one anyway produced
+           src="/" -- the site root, which is an HTML page -- so the
+           browser drew its broken-image icon with the alt text beside it,
+           on the live homepage. Four departments had no banner
+           (home-improvement, mens-grooming, outdoors, gift-cards) and all
+           four looked broken. categories.html already guarded this with
+           `c.img ? ... : ...`; the homepage did not. The banners exist
+           now, but the guard is the part that matters: the next
+           department added without artwork gets an empty tile, which is
+           plain, rather than a broken image, which looks like a fault. */
+        +'<div class="cat-thumb">'+(c.img ? '<img src="/'+String(c.img).replace(/^\/?/,'')+'" alt="'+c.name+'" loading="lazy">' : '')+'</div>'
         +'<div class="cat-info"><div class="cat-name-row"><span class="cat-name">'+c.name+'</span>'+arrow+'</div><div class="cat-subs">'+subs+'</div></div>'
         +'</a>';
     }).join('');
