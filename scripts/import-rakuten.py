@@ -483,8 +483,14 @@ def giftcard_shelf(title):
 # so that "Regal Entertainment Group eGift Card Giftcards. com" and "Regal
 # Entertainment Group Physical Gift Card Giftcards. com" are recognisable as
 # the same brand in two forms.
+# The leading dash is not decoration. Giftcards.com writes the same card both
+# ways -- "Aerie eGift Card - Giftcards. com" and "Aerie eGift Card
+# Giftcards. com" -- and a rule that strips only the second spelling leaves
+# every one of those brands on the site twice. That is exactly what the first
+# run published: 913 cards, 104 of them a second copy of a card already
+# there.
 _GC_SUFFIX = re.compile(
-    r"\s*(?:at\s+)?gift\s*cards?\s*\.\s*com\s*$", re.I)
+    r"\s*[-\u2013\u2014]?\s*(?:at\s+)?gift\s*cards?\s*\.\s*com\s*$", re.I)
 _GC_FORM = re.compile(
     r"\s*\b(?:digital\s+)?(?:e[- ]?gift|physical|plastic)?\s*"
     r"(?:gift\s*card|egift|card)\s*$", re.I)

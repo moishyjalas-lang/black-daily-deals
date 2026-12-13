@@ -155,6 +155,22 @@ def main():
               "The Container Store Physical Gift Card Giftcards. com"]},
           {"gift-cards"})
 
+    # The 104-duplicate case. Giftcards.com writes the same card with and
+    # without a dash before its own name, and the first run published both.
+    for brand in ["Aerie", "AMC Theatres", "Airbnb", "Autozone"]:
+        check("%s is one card, dash or no dash" % brand,
+              ir.giftcard_family("%s eGift Card - Giftcards. com" % brand)
+              == ir.giftcard_family("%s eGift Card Giftcards. com" % brand),
+              True)
+    check("case alone never splits a card",
+          ir.giftcard_family("BP Physical Gift Card - Giftcards. com")
+          == ir.giftcard_family("Bp Physical Gift Card Giftcards. com"),
+          True)
+    check("'Shop X eGift at GiftCards. com' is the same card as 'X eGift Card'",
+          ir.giftcard_family("Shop Applebee's eGift at GiftCards. com")
+          == ir.giftcard_family("Applebee's eGift Card - Giftcards. com"),
+          True)
+
     # Same brand, two forms: a posted card and an emailed one are not the
     # same present, so they stay as two listings.
     check("physical and digital stay apart",
