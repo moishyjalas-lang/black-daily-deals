@@ -423,6 +423,37 @@ TREE = [
         ("Home Services", ["installation", "repair"]),                                     # live
         ("Subscriptions", ["software subscriptions", "memberships"]),
     ]),
+    # Gift cards. Added 13 Dec, the day the Giftcards.com partnership went live
+    # (Rakuten MID 44432, SID 4782524).
+    #
+    # READ THIS BEFORE FILLING THESE SHELVES. Not every gift card earns, and the
+    # difference is large enough to decide what goes on the page. Off the live
+    # offer terms (offer 2037511):
+    #
+    #   One4all / multi-store SKUs ....... 3%
+    #   Closed loop / single merchant .... between
+    #   Giftcards.com eGift .............. 0%
+    #   Giant Eagle, Foot Locker ......... 0%
+    #   bought with a promo code ......... excluded entirely
+    #
+    # So Multi-Store is the shelf worth filling, and a page built out of
+    # Giftcards.com's own eGifts earns nothing at all. Amazon pays 0% on gift
+    # cards too, flat, so Amazon gift cards are a service to the reader and
+    # never income -- do not count them as stock.
+    #
+    # The reason this is a department and not a corner of Seasonal: a gift card
+    # is what somebody buys when they do not know what to buy, which is a
+    # question the Gift Planner asks on every single occasion. It also never
+    # goes out of stock and never expires, so unlike every other shelf here it
+    # costs nothing to keep accurate.
+    D("gift-cards", "Gift Cards", [
+        ("Multi-Store Gift Cards", ["one4all", "multi-store cards",
+                                    "visa gift cards", "mastercard gift cards"]),
+        ("Store Gift Cards", ["retailer gift cards", "closed loop cards"]),
+        ("Restaurant & Dining Cards", ["restaurant gift cards", "coffee cards"]),
+        ("Entertainment & Gaming Cards", ["game store cards", "streaming cards",
+                                          "cinema cards"]),
+    ]),
 ]
 
 

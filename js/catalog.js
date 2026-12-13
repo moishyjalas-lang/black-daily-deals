@@ -1788,6 +1788,16 @@ window.EBF_CATALOG = {
     "Optics & Lights",
     "Outdoor Clothing & Boots"
    ]
+  },
+  {
+   "slug": "gift-cards",
+   "name": "Gift Cards",
+   "subs": [
+    "Multi-Store Gift Cards",
+    "Store Gift Cards",
+    "Restaurant & Dining Cards",
+    "Entertainment & Gaming Cards"
+   ]
   }
  ],
  "alias": {
