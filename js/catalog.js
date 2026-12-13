@@ -20,7 +20,8 @@ window.EBF_CATALOG = {
     "Cameras",
     "Smart Home",
     "Wearables",
-    "Power & Solar"
+    "Power & Solar",
+    "TVs & Home Theatre"
    ],
    "subImg": {
     "Phones": "assets/categories/type/phones-and-tablets--smartphones.jpg",
@@ -297,7 +298,8 @@ window.EBF_CATALOG = {
     "Bedding & Bath",
     "Cleaning & Organization",
     "Home Improvement",
-    "Water Filters"
+    "Water Filters",
+    "Small Kitchen Appliances"
    ],
    "subImg": {
     "Furniture": "assets/categories/sub/home--furniture.jpg",
@@ -841,7 +843,8 @@ window.EBF_CATALOG = {
     "Outdoor Gear",
     "Camping & Hiking",
     "Cycling",
-    "Water Sports"
+    "Water Sports",
+    "Home Gym"
    ],
    "subImg": {
     "Fitness & Exercise": "assets/categories/sub/sports--fitness-and-exercise.jpg",
@@ -1479,7 +1482,9 @@ window.EBF_CATALOG = {
     "Craft Supplies",
     "Sewing",
     "Painting",
-    "Scrapbooking"
+    "Scrapbooking",
+    "Cutting Machines",
+    "Sewing & Fabric"
    ],
    "subImg": {
     "Craft Supplies": "assets/categories/type/arts-and-crafts--sewing-and-craft-kits.jpg",
@@ -1536,7 +1541,8 @@ window.EBF_CATALOG = {
     "Solar Panels",
     "Generators",
     "Home Batteries",
-    "Backup Power"
+    "Backup Power",
+    "Power Stations"
    ],
    "subImg": {
     "Portable Power Stations": "assets/categories/dept/power.jpg",
@@ -1604,7 +1610,9 @@ window.EBF_CATALOG = {
     "Dishwashers",
     "Washers & Dryers",
     "Microwaves",
-    "Vacuums"
+    "Vacuums",
+    "Vacuums & Floor Care",
+    "Heating, Cooling & Air"
    ],
    "subImg": {
     "Refrigerators": "assets/categories/dept/appliances.jpg",
@@ -1626,7 +1634,8 @@ window.EBF_CATALOG = {
     "Stationery",
     "School Supplies",
     "Backpacks",
-    "Organization"
+    "Organization",
+    "Office Furniture"
    ],
    "subImg": {
     "Desks & Chairs": "assets/categories/type/office-and-school--office-furniture.jpg",
@@ -1790,7 +1799,8 @@ window.EBF_CATALOG = {
     "Optics & Lights",
     "Outdoor Clothing & Boots"
    ],
-   "img": "assets/categories/dept/outdoors.jpg"
+   "img": "assets/categories/dept/outdoors.jpg",
+   "subImg": {}
   },
   {
    "slug": "gift-cards",
