@@ -86,6 +86,32 @@ def test_geekbuying():
           gb.bigger_image("https://lh3.googleusercontent.com/abc=s90-w90-h89"),
           "https://lh3.googleusercontent.com/abc=s400")
 
+    # --- spare parts that actually went live on 13 Dec and had to be pulled ---
+    # All three were published as products because the detector was a list of
+    # part names and nobody had listed these particular words. They are the
+    # reason the rule is now structural rather than a vocabulary. If any of
+    # them passes again, that rule has regressed.
+    for title in [
+        "Proscenic Floor Brush for P20 OnePass",
+        "Original Carpet Rolling Brush for JIMMY JV53/JV63/JV65 Plus/JV83",
+        "2Pcs Robotic Vacuum Cleaner Filter Compatible For Roborock S7 / S7+",
+    ]:
+        check("went live once, must stay out", gb.is_spare_part(title), True)
+
+    # --- and the real machines that must NOT be mistaken for parts ---
+    # Every one of these names a part somewhere in its spec list, which is why
+    # only the text before the first comma is read. These five are what the
+    # structural rule would have cost us if it read the whole title.
+    for title in [
+        "MAMNV C3 Portable Fabric Cleaner, 13,000Pa Suction, 500W Brush Motor",
+        "WYBOT A1 Cordless Pool Robot Vacuum, Double Filters, 120min Runtime",
+        "SHUOHAO 8 In 1 Heat Press Machine, 15*15in, For Cap/Bag/Mouse/Pad",
+        "Yaber P20 Cordless Vacuum Cleaner, 33kPa Powerful Suction, 400W Motor",
+        "SCULPFUN iCube Ultra 12W Laser Engraver, Class 1 Enclosed Design",
+    ]:
+        check("a real machine, not a part", gb.is_spare_part(title), False)
+
+
 
 def main():
     fn = ir.FRAGRANCENET_CATEGORY

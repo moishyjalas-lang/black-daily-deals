@@ -175,8 +175,23 @@ RULES = [
     (r"\b(doorbell|security camera|smart lock|smart plug|smart bulb)\b",
      ("electronics", "Smart Home")),
 
-    (r"\b(game controller|gamepad|game console|handheld game|retro game"
-     r"|gaming handheld)\b", ("videogames", "Accessories")),
+    # Controllers before consoles: a controller is an accessory, a handheld
+    # is a console, and lumping them under one invented shelf name ("Accessories")
+    # is what put three ANBERNIC handhelds on a page that does not exist. Both
+    # names below are copied from category_tree.py exactly - a shelf name that
+    # is merely close empties the page it is supposed to fill.
+    # head-only: "Includes Charging Dock" at the end of a robot dog's spec list
+    # is not a product category. An accessory word only says what the thing IS
+    # when it appears before the first comma.
+    (r"\b(game ?controller|gamepad|charging dock|gaming headset)\b",
+     ("videogames", "Controllers & Accessories"), "head"),
+    (r"\b(game ?console|handheld game|retro game|gaming handheld"
+     r"|vr headset)\b", ("videogames", "Consoles")),
+
+    # Before the smart-home rules: a GPT-4 robot dog sold as "Robotics Toys for
+    # Kids" is a toy, whatever else its title mentions.
+    (r"\b(robot (?:dog|pet|toy)|petbot|robotics toys?|coding (?:robot|toy)"
+     r"|stem (?:kit|toy)|science kit)\b", ("toys", "Learning & STEM")),
 
     (r"\b(mini pc|laptop|notebook|tablet|desktop|all.in.one pc)\b",
      ("computers", "Laptops & Desktops")),
@@ -202,7 +217,8 @@ RULES = [
     (r"\b(air duster|cleaning|organiz\w*|storage box)\b",
      ("home", "Cleaning & Organization")),
 ]
-COMPILED = [(re.compile(p, re.I), dest) for p, dest in RULES]
+COMPILED = [(re.compile(r[0], re.I), r[1], r[2] if len(r) > 2 else "all")
+            for r in RULES]
 
 # A part for one named model is not a product in its own right. These are the
 # Seel protection plans of this feed: real items, but not what anyone browses
@@ -217,16 +233,45 @@ SPARE_PART = re.compile(
     r"|hepa filter|mite removal|activated carbon|carbon refill"
     r"|replacement \w+)\b", re.I)
 
+# The word list above names parts we have actually seen. It cannot name them
+# all: "Floor Brush for P20 OnePass", "Carpet Rolling Brush for JIMMY JV53"
+# and "Vacuum Cleaner Filter Compatible For Roborock S7" all went live as
+# products because nobody had listed those exact words yet.
+#
+# So the rule below is structural instead. What makes a title a spare is not
+# which part is named, it is that the part IS the thing being sold and it is
+# sold FOR a named model. Two signals:
+#
+#   "compatible for/with"  - only ever said of a part, never of a machine
+#   "<part> ... for <model>" in the title's first segment, where the model
+#                            carries a digit ("P20", "JV53", "S7")
+#
+# Both are confined to the text before the first comma, which is where a
+# title says what the thing is; everything after it is a spec list. That
+# matters, because real machines list parts in their specs all day long:
+# "500W Brush Motor", "Double Filters", "For Cap/Bag/Mouse Pad". Reading
+# only the first segment is what keeps those products on the site.
+_PART_NOUN = (r"brush|filter|roller|blade|nozzle|belt|cartridge|mop|"
+              r"pad|bag|plate|hose|wheel|gasket|seal|bearing|strap")
+_COMPATIBLE = re.compile(r"\bcompatible\s+(?:for|with)\b", re.I)
+_PART_FOR_MODEL = re.compile(
+    r"\b(?:%s)s?\b[^,]*?\bfor\b[^,]*?\b(?=\S*\d)\S+" % _PART_NOUN, re.I)
+
 
 def is_spare_part(title):
-    return bool(SPARE_PART.search(title or ""))
+    title = title or ""
+    if SPARE_PART.search(title):
+        return True
+    head = title.split(",")[0]
+    return bool(_COMPATIBLE.search(head) or _PART_FOR_MODEL.search(head))
 
 
 def classify(title):
     if is_spare_part(title):
         return None
-    for rx, dest in COMPILED:
-        if rx.search(title):
+    head = title.split(",")[0]
+    for rx, dest, scope in COMPILED:
+        if rx.search(head if scope == "head" else title):
             return dest
     return None
 
