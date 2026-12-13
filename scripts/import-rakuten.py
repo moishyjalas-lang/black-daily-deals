@@ -397,6 +397,155 @@ STORE_NAME = {
     "53950": "Waterdrop",
 }
 
+# ---------------------------------------------------------------------------
+# Giftcards.com (MID 44432). Partnered 13 Dec 2026.
+#
+# This feed needs more than a category map, because it has no categories: all
+# 7,367 rows arrive as the single advertiser category "Arts & Entertainment".
+# The sorting therefore has to come from the titles, which were read off the
+# real file first (scripts/inspect-feed.py, run 49070860661) rather than
+# guessed.
+#
+# What is actually in it, and why that matters:
+#
+#   3,642 rows are "Personalize your visa with <design>" / "Personalize your
+#         mastercard with <design>" -- Donuts, Holiday Trees, Blue Hydrangeas,
+#         Pencils, Bat to the Bone. That is ONE Visa gift card and ONE
+#         Mastercard gift card, listed once per picture on the front. Half
+#         the file is two products.
+#   2,986 rows are eGift cards, 285 are physical cards.
+#       0 rows carry a was-price. Gift cards are not marked down; a $50 card
+#         costs $50. So these publish as plain prices with no saving, which
+#         is the honest reading of the file and not a fault in it.
+#
+# Published raw it would put 7,367 listings into a catalogue of 2,232 -- three
+# times the entire rest of the site, over half of it the same two cards. So
+# the rows are collapsed to one listing per card (see collapse_variants), and
+# the shelf is chosen from the title.
+#
+# COMMISSION, for whoever reads this next. The Rakuten offer pays 0%/1%/2%/3%
+# by card type: multi-store cards (One4all, Visa, Mastercard) earn the 3%,
+# closed-loop store cards fall in between, and Giftcards.com's own eGift
+# cards earn 0%. Giant Eagle and Foot Locker are 0% by name. Purchases made
+# with a promo code are excluded entirely. Nothing here filters on that yet --
+# the feed does not say which rate a row earns, so filtering would mean
+# guessing. It is written down so the question is not lost.
+GIFTCARDS_MID = "44432"
+
+STORE_NAME["44432"] = "Giftcards.com"
+
+# The one category the feed actually uses. Everything is routed by title
+# instead (giftcard_shelf), so this is the backstop for a row whose title
+# matches nothing -- a store card, which is what most of them are.
+GIFTCARDS_CATEGORY = {
+    "Arts & Entertainment": ("gift-cards", "Store Gift Cards"),
+}
+
+# Which shelf a card belongs on, in order. First match wins, so the
+# multi-store rules come first: "One4all Game & Grub" is a multi-store card
+# that happens to say Grub, and must not land under Restaurant.
+GIFTCARD_SHELVES = [
+    (re.compile(r"\b(one4all|visa|mastercard|choice gift|choice egift"
+                r"|happy bday choice|multi[- ]?store)\b", re.I),
+     ("gift-cards", "Multi-Store Gift Cards")),
+
+    (re.compile(r"\b(regal|cinemark|amc theat|fandango|alamo drafthouse"
+                r"|siriusxm|sirius xm|spotify|hulu|netflix|paramount\+"
+                r"|xbox|playstation|nintendo|steam|roblox|fortnite|minecraft"
+                r"|google play|itunes|dave & buster|dave and buster|topgolf"
+                r"|bowlero|amc |cinema|movie|theatre|theater|gaming|gamestop"
+                r"|game & grub|concert|ticketmaster|stubhub)\b", re.I),
+     ("gift-cards", "Entertainment & Gaming Cards")),
+
+    (re.compile(r"\b(restaurant|pizza|steakhouse|steaks|grill|grille|deli"
+                r"|barbecue|bbq|cafe|caf\u00e9|coffee|bakery|bistro|diner|buffet"
+                r"|starbucks|dunkin|chipotle|panera|subway|applebee|olive garden"
+                r"|outback|red lobster|texas roadhouse|buffalo wild wings"
+                r"|papa john|pizza hut|wendy|burger king|taco bell|popeyes"
+                r"|chick-fil-a|chili's|denny|ihop|cracker barrel|longhorn"
+                r"|carrabba|bonefish|ruth's chris|cheesecake factory|domino"
+                r"|mcalister|omaha steaks|phantom gourmet|panda express"
+                r"|five guys|shake shack|sonic drive|arby|kfc|dairy queen"
+                r"|baskin|krispy kreme|jersey mike|firehouse subs|wingstop"
+                r"|red robin|cold stone|jamba|smoothie king|peet's)\b", re.I),
+     ("gift-cards", "Restaurant & Dining Cards")),
+]
+
+
+def giftcard_shelf(title):
+    for rx, dest in GIFTCARD_SHELVES:
+        if rx.search(title):
+            return dest
+    return GIFTCARDS_CATEGORY["Arts & Entertainment"]
+
+
+# Everything Giftcards.com bolts onto the end of a card's real name. Stripped
+# so that "Regal Entertainment Group eGift Card Giftcards. com" and "Regal
+# Entertainment Group Physical Gift Card Giftcards. com" are recognisable as
+# the same brand in two forms.
+_GC_SUFFIX = re.compile(
+    r"\s*(?:at\s+)?gift\s*cards?\s*\.\s*com\s*$", re.I)
+_GC_FORM = re.compile(
+    r"\s*\b(?:digital\s+)?(?:e[- ]?gift|physical|plastic)?\s*"
+    r"(?:gift\s*card|egift|card)\s*$", re.I)
+_GC_MONEY = re.compile(r"\s*[-\u2013]?\s*\$?\d+(?:\.\d{2})?\s*$")
+_GC_LEAD = re.compile(r"^\s*shop\s+", re.I)
+_GC_PERSONALISED = re.compile(
+    r"^\s*personali[sz]e\s+your\s+(visa|mastercard)\b", re.I)
+
+
+def giftcard_family(title):
+    """The card this row is a variant of: (brand, form).
+
+    Two rows share a family when they are the same card in the same form and
+    differ only by the picture on the front or the amount loaded on it. One
+    row per family is published.
+
+    Physical and digital are kept apart on purpose. They are the same brand
+    but not the same present: one arrives in the post, the other by email,
+    and a person buying a gift cares which.
+    """
+    t = title.strip()
+
+    # The 3,642-row case. "Personalize your visa with Donuts" and
+    # "Personalize your visa with Pencils" are one card with two pictures.
+    m = _GC_PERSONALISED.match(t)
+    if m:
+        return (m.group(1).lower(), "personalised")
+
+    form = "physical" if re.search(r"\bphysical\b", t, re.I) else (
+        "digital" if re.search(r"\be[- ]?gift\b", t, re.I) else "card")
+
+    t = _GC_SUFFIX.sub("", t)
+    t = _GC_MONEY.sub("", t)
+    t = _GC_FORM.sub("", t)
+    t = _GC_SUFFIX.sub("", t)
+    t = _GC_LEAD.sub("", t)
+    t = re.sub(r"\s+", " ", t).strip(" -\u2013,")
+    return (t.lower() or title.lower(), form)
+
+
+def collapse_variants(rows, key):
+    """One row per family, cheapest first.
+
+    The cheapest is kept because a gift card's page lets the buyer choose the
+    amount anyway, so the lowest denomination is the honest "from" price and
+    the highest would overstate what the card costs.
+
+    Ties break on the product id, not on the file's order, so tomorrow's run
+    publishes the same card as today's rather than the catalogue reshuffling
+    itself every night and churning every saved link.
+    """
+    best = {}
+    for r in rows:
+        k = key(r["title"])
+        current = best.get(k)
+        if current is None or (r["price"], r["id"]) < (current["price"],
+                                                       current["id"]):
+            best[k] = r
+    return list(best.values())
+
+
 MERCHANT_CAP = {
     "216": 1500,
 }
@@ -414,6 +563,10 @@ MERCHANT_CATEGORIES = {
     # Verb Products, switched on 7 Dec. 270 rows, 250 of them carrying a real
     # was-price -- the best ratio of anything we carry.
     "49434": VERB_CATEGORY,
+    # Giftcards.com, switched on 13 Dec. One feed category for all 7,367 rows,
+    # so the real sorting happens in giftcard_shelf() on the title; this map
+    # is only the backstop. Collapsed to one row per card before publishing.
+    "44432": GIFTCARDS_CATEGORY,
 }
 
 
@@ -422,7 +575,7 @@ MERCHANT_CATEGORIES = {
 HOLD = object()
 
 
-def classify(title, adv_cat, cat_map, anker=False):
+def classify(title, adv_cat, cat_map, anker=False, giftcards=False):
     """(department, subcategory) or None to drop the row.
 
     cat_map is the MERCHANT'S OWN category map. This used to read
@@ -433,6 +586,14 @@ def classify(title, adv_cat, cat_map, anker=False):
     rules, so they only run for Anker: "Milk" means eufy nursing gear in that
     catalogue and means something else entirely in a perfume feed.
     """
+    # Giftcards.com sends one category for the whole file, so its map cannot
+    # sort anything. The title is all there is, and giftcard_shelf() always
+    # answers -- a card it does not recognise is a store card, which is what
+    # most of them are. No row falls through to the shared sorter, which
+    # would read "Domino's Pizza eGift Card" as food and shelve a gift card
+    # under groceries.
+    if giftcards:
+        return giftcard_shelf(title)
     if anker:
         if MERCH.search(title):
             return None
@@ -595,7 +756,8 @@ def main():
 
             dest = classify(title, (row[I_ADVCAT] or "").strip(),
                             MERCHANT_CATEGORIES[mid],
-                            anker=(mid == ANKER_MID))
+                            anker=(mid == ANKER_MID),
+                            giftcards=(mid == GIFTCARDS_MID))
             if dest is None:
                 skip("not a product")
                 continue
@@ -648,6 +810,16 @@ def main():
             # ours rather than passing it off as the merchant's promise.
             offer_rules.stamp(offer, method="merchant_file", seen_at=SEEN_AT)
             mine_rows.append(offer)
+
+        # Collapse a merchant's variant rows BEFORE the cap, so the cap is
+        # spent on distinct cards rather than on 3,642 pictures of the same
+        # Visa. Done here, per merchant, because "what counts as the same
+        # product" is a fact about that merchant's file and nobody else's.
+        if mid == GIFTCARDS_MID:
+            before = len(mine_rows)
+            mine_rows = collapse_variants(mine_rows, giftcard_family)
+            print("    %s: %d rows collapsed to %d distinct cards"
+                  % (merchant or mid, before, len(mine_rows)))
 
         # The cap, applied to this merchant's rows only.
         total_before = len(mine_rows)

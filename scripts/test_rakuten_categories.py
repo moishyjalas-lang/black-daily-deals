@@ -119,6 +119,62 @@ def main():
     except SystemExit:
         check("ambiguous row still refused", "refused", "refused")
 
+    print("\nGiftcards.com: half the feed is two cards wearing 3,642 faces")
+    check("Giftcards registered", "44432" in ir.MERCHANT_CATEGORIES, True)
+
+    # The 3,642-row case. Every design of the Visa card is ONE card.
+    visa = ["Personalize your visa with Donuts",
+            "Personalize your visa with Pencils",
+            "Personalize your visa with Blue Hydrangeas",
+            "Personalize your visa with Congratulations, Graduate!"]
+    check("every Visa design is one card",
+          len({ir.giftcard_family(t) for t in visa}), 1)
+    check("Visa and Mastercard are NOT the same card",
+          ir.giftcard_family("Personalize your visa with Donuts")
+          != ir.giftcard_family("Personalize your mastercard with Donuts"),
+          True)
+
+    # The trap: a multi-store card whose name contains a restaurant word.
+    # Sorted by the restaurant rule it would leave Multi-Store empty of the
+    # one card type that actually pays 3%.
+    check("One4all Game & Grub is multi-store, not a restaurant",
+          ir.giftcard_shelf("Shop One4all Game & Grub eGift at GiftCards. com"),
+          ("gift-cards", "Multi-Store Gift Cards"))
+    check("Domino's Pizza is a restaurant card",
+          ir.giftcard_shelf("Domino's Pizza eGift Card Giftcards. com"),
+          ("gift-cards", "Restaurant & Dining Cards"))
+    check("Cinemark is an entertainment card",
+          ir.giftcard_shelf("Cinemark eGift Card Giftcards. com"),
+          ("gift-cards", "Entertainment & Gaming Cards"))
+    check("a card we do not recognise is a store card",
+          ir.giftcard_shelf("Wobblegong Hardware eGift Card Giftcards. com"),
+          ("gift-cards", "Store Gift Cards"))
+    check("no gift card ever lands outside the gift-cards department",
+          {ir.giftcard_shelf(t)[0] for t in visa + [
+              "Omaha Steaks eGift", "SiriusXM eGift", "Carrabba's Gift Card",
+              "The Container Store Physical Gift Card Giftcards. com"]},
+          {"gift-cards"})
+
+    # Same brand, two forms: a posted card and an emailed one are not the
+    # same present, so they stay as two listings.
+    check("physical and digital stay apart",
+          ir.giftcard_family("Regal Entertainment Group eGift Card Giftcards. com")
+          != ir.giftcard_family("Regal Entertainment Group Physical Gift Card "
+                                "Giftcards. com"),
+          True)
+
+    # The collapse keeps the CHEAPEST row, because the card's own page lets
+    # the buyer pick the amount -- the lowest is the honest "from" price.
+    rows = [{"id": "r3", "title": "Personalize your visa with Donuts",
+             "price": 250.0},
+            {"id": "r1", "title": "Personalize your visa with Pencils",
+             "price": 25.0},
+            {"id": "r2", "title": "Personalize your visa with Holiday Trees",
+             "price": 100.0}]
+    kept = ir.collapse_variants(rows, ir.giftcard_family)
+    check("collapse keeps one row", len(kept), 1)
+    check("collapse keeps the cheapest", kept[0]["price"], 25.0)
+
     if FAILED:
         print("\n%d check(s) failed" % len(FAILED))
         return 1
