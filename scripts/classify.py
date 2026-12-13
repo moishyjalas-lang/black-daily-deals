@@ -296,6 +296,55 @@ def check_rules():
     return bad
 
 
+# ---------------------------------------------------------------------------
+# Insurance sold alongside a product is not a product.
+#
+# On 13 Dec the Home department held 80 listings called "Seel Product
+# Protection" at $3.99, $4.99, $5.99 and so on, every one of them shelved
+# under Water Filters. They arrived through Waterdrop's feed, and Waterdrop's
+# own category map matched them and filed them before any shared rule could
+# look at the title. A shopper browsing water filters was being shown eighty
+# identical insurance add-ons.
+#
+# Anker had the same thing and it was handled by hand, one merchant at a time
+# ("Green Shipping Protection": None). That does not scale: every new feed
+# brings its own version, and the hand-written rule only exists after someone
+# has already seen the junk on the live site. This is the general rule, run
+# for every merchant before any category map.
+#
+# THE CARE NEEDED HERE. A rule that drops anything containing "warranty"
+# would also have dropped "Rexing SDB1 + Free 2 Year Warranty Smart Wireless
+# Video Doorbell", which is a real doorbell that happens to throw in a
+# warranty. The difference is whether the plan IS the row or is bundled with
+# something real, so a bundling marker -- a plus sign, "free", "with",
+# "includes", "bundle" -- protects the row.
+_PROTECTION_PLAN = re.compile(
+    r"\b(product protection|protection plan|protection program"
+    r"|shipping protection|purchase protection|damage protection"
+    r"|extended warranty|warranty plan|service contract"
+    r"|accidental damage)\b", re.I)
+
+_PLAN_VENDOR = re.compile(
+    r"^\s*(seel|extend|clyde|mulberry|route|allstate|squaretrade)\b"
+    r".*\bprotection\b", re.I)
+
+_BUNDLED_WITH_SOMETHING_REAL = re.compile(
+    r"\+|\bfree\b|\bwith\b|\bincludes?\b|\bbundle\b", re.I)
+
+
+def is_protection_plan(title):
+    """True when the row IS an insurance or warranty product, not a product
+    that happens to come with one."""
+    t = (title or "").strip()
+    if not t:
+        return False
+    if _PLAN_VENDOR.search(t):
+        return True
+    if _PROTECTION_PLAN.search(t) and not _BUNDLED_WITH_SOMETHING_REAL.search(t):
+        return True
+    return False
+
+
 def classify(title, google_category):
     """Return (department, how) for one product.
 
@@ -303,6 +352,9 @@ def classify(title, google_category):
     "unplaced" must put the product on the needs-sorting list rather than
     inventing a department for it.
     """
+    if is_protection_plan(title):
+        return None, "refused"
+
     low = (title or "").lower()
     for rx, dept in _overrides:
         if rx.search(low):

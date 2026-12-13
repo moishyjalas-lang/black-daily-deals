@@ -119,6 +119,30 @@ def main():
     except SystemExit:
         check("ambiguous row still refused", "refused", "refused")
 
+    print("\nInsurance is not stock (80 Seel rows sat on the Water Filters shelf)")
+    import classify as _c
+    for t in ["Seel Product Protection", "Green Shipping Protection",
+              "Extended Warranty", "Protection Plan 2 Year",
+              "Allstate Protection Plan", "Purchase Protection"]:
+        check("dropped: %s" % t[:38], _c.is_protection_plan(t), True)
+
+    # The rows a careless version of this rule would also have deleted. The
+    # Rexing doorbell is a real doorbell that throws in a warranty; the
+    # Waterdrop system is a real filter sold with one. Both must survive.
+    for t in ["Rexing SDB1 + Free 2 Year Warranty Smart Wireless Video Doorbell",
+              "Waterdrop G3P800 Reverse Osmosis System with 2 Year Warranty",
+              "Sun Protection Hat", "Screen Protector 3-Pack",
+              "Anker SOLIX F3800 Portable Power Station"]:
+        check("kept: %s" % t[:40], _c.is_protection_plan(t), False)
+
+    # And the shared sorter refuses them too, for any caller that reaches it
+    # without checking first.
+    check("shared classify refuses a protection plan",
+          _c.classify("Seel Product Protection", "")[1], "refused")
+    check("shared classify still places a real product",
+          _c.classify("Rexing SDB1 + Free 2 Year Warranty Smart Wireless "
+                      "Video Doorbell", "")[1] != "refused", True)
+
     print("\nGiftcards.com: half the feed is two cards wearing 3,642 faces")
     check("Giftcards registered", "44432" in ir.MERCHANT_CATEGORIES, True)
 

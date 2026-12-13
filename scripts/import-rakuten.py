@@ -48,6 +48,7 @@ import pathlib
 from safe_write import write_text
 import re
 from classify import classify as shared_classify
+from classify import is_protection_plan as shared_is_protection_plan
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -614,6 +615,14 @@ def classify(title, adv_cat, cat_map, anker=False, giftcards=False):
     rules, so they only run for Anker: "Milk" means eufy nursing gear in that
     catalogue and means something else entirely in a perfume feed.
     """
+    # Insurance is never stock, whatever the merchant files it under. This
+    # runs FIRST, before any merchant's own category map, because that map is
+    # exactly what let 80 "Seel Product Protection" rows onto the Water
+    # Filters shelf: Waterdrop's map matched their advertiser category and
+    # filed them before any title rule could look at them.
+    if shared_is_protection_plan(title):
+        return None
+
     # Giftcards.com sends one category for the whole file, so its map cannot
     # sort anything. The title is all there is, and giftcard_shelf() always
     # answers -- a card it does not recognise is a store card, which is what
