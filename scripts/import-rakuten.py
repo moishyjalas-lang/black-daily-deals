@@ -531,6 +531,28 @@ def giftcard_family(title):
     return (t.lower() or title.lower(), form)
 
 
+# What the shopper reads on the card. The feed's own titles end in the shop's
+# name with a broken space in it -- "Advance Auto Parts Physical Gift Card
+# Giftcards. com", "AMC Theatres eGift Card - Giftcards. com" -- which is
+# Giftcards.com's typing, not ours, and no shopper should have to look at it.
+# The store is already shown on every card by its own field, so repeating it
+# inside the title adds nothing and costs the card its readability.
+#
+# Only the trailing shop name goes. A brand that genuinely has ".com" in its
+# name keeps it: "1800Flowers. com eGift Card" becomes "1800Flowers.com eGift
+# Card", not "1800Flowers eGift Card".
+_GC_TRAILING_SHOP = re.compile(
+    r"\s*[-\u2013\u2014]?\s*(?:at\s+)?gift\s*cards?\s*\.\s*com\s*$", re.I)
+_GC_DOTCOM_GAP = re.compile(r"(\w)\.\s+com\b", re.I)
+
+
+def giftcard_display_title(title):
+    t = _GC_TRAILING_SHOP.sub("", title.strip())
+    t = _GC_DOTCOM_GAP.sub(r"\1.com", t)
+    t = re.sub(r"\s+", " ", t).strip(" -\u2013,")
+    return t or title.strip()
+
+
 def collapse_variants(rows, key):
     """One row per family, cheapest first.
 
@@ -783,7 +805,8 @@ def main():
                 pid = hashlib.sha256(url.encode()).hexdigest()[:16]
             offer = {
                 "id": "r" + pid,
-                "title": title,
+                "title": (giftcard_display_title(title)
+                          if mid == GIFTCARDS_MID else title),
                 "image": img if img.startswith("http") else "",
                 "affiliate_url": url,
                 "store": STORE_NAME.get(mid) or (row[I_MERCHANT] or merchant).strip(),

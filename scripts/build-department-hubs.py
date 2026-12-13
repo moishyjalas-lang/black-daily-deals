@@ -816,6 +816,53 @@ is not.</p>
         guides=[("spotting-a-fake-discount",
                  "How to tell a real discount from a fake one")],
     ),
+    "gift-cards": dict(
+        name="Gift cards",
+        heading="Gift card deals",
+        lead="Store cards, restaurant cards and the open-loop Visa and "
+             "Mastercard cards, where the fee and the fine print matter more "
+             "than the face value.",
+        body="""
+<h2>Open-loop and closed-loop are not the same product</h2>
+<p>A <strong>closed-loop</strong> card is a store card: Home Depot, Barnes &amp;
+Noble, Domino's. It usually costs exactly its face value with no fee, and it is
+only spendable at that one chain.</p>
+<p>An <strong>open-loop</strong> card carries a Visa or Mastercard logo and is
+spendable almost anywhere, which is why it nearly always carries a purchase fee
+&mdash; commonly a few dollars on top of the amount loaded. You are paying that
+fee for flexibility. If you know where the person shops, the store card gives
+them more money to spend.</p>
+<h2>The five-year rule protects the money, not the plastic</h2>
+<p>Under the federal Credit CARD Act of 2009, the funds on a gift card cannot
+expire for at least five years from the date the card was issued, or five years
+from when money was last loaded onto it, whichever is later.</p>
+<p>Note what that covers. It is the <em>funds</em> that are protected, not the
+card itself. A card can carry a printed expiry date that passes while the money
+behind it is still perfectly valid &mdash; and in that case the issuer is not
+allowed to charge you for a replacement card or for refunding the balance.
+Several states give stronger protection than the federal floor, so a card bought
+in one state may outlast an identical card bought in another.</p>
+<h2>Inactivity fees are legal, but tightly limited</h2>
+<p>A dormancy or inactivity fee can only be charged once the card has gone
+unused for a full year, no more than one such fee per month, and only where the
+fee was clearly disclosed before you bought. A card quietly losing value in a
+drawer within the first twelve months is not something the law permits.</p>
+<h2>Check where it actually works before you buy</h2>
+<p>Plenty of cards are in-store only, or online only, and the restriction is
+rarely in the headline. The same is true of franchised chains, where one branch
+may not honour a card sold by another. A thirty-second look at the terms is the
+difference between a present and an argument.</p>
+<h2>Nobody legitimate is ever paid in gift cards</h2>
+<p>No tax authority, utility, court, police force, bank or employer takes
+payment in gift cards. Not one, ever, under any circumstances. If anyone asks
+you to buy cards and read them the numbers &mdash; however urgent, however
+official, whoever they say they are &mdash; it is a scam, without exception.
+Keep the receipt and the card number for anything you do buy: a card's balance
+can usually be recovered if it is lost, and almost never if you have neither.</p>
+""",
+        guides=[("spotting-a-fake-discount",
+                 "How to tell a real discount from a fake one")],
+    ),
     "books": dict(
         name="Books",
         heading="Book deals",
