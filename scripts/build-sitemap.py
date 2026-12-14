@@ -124,6 +124,7 @@ def url_for(path: pathlib.Path) -> str:
 # commit. A second copy of this rule is how the two drifted apart in the first
 # place.
 _worth_keeping = None
+_deal_id = None
 
 
 def will_outlive_its_deal(path: pathlib.Path) -> bool:
@@ -137,12 +138,11 @@ def will_outlive_its_deal(path: pathlib.Path) -> bool:
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
         _worth_keeping = mod.worth_keeping
-    # The product id is the trailing token of the filename.
-    stem = path.stem
-    m = re.search(r"-([A-Za-z]?[0-9][\w]*)$", stem)
-    if not m:
+        globals()["_deal_id"] = mod.deal_id_from_path
+    did = _deal_id(path)
+    if did is None:
         return True          # cannot tell -> submit, same fail-safe as upstream
-    return bool(_worth_keeping(m.group(1)))
+    return bool(_worth_keeping(did))
 
 
 def collect() -> dict[str, list[tuple[str, str]]]:

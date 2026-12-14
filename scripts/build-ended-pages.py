@@ -28,6 +28,12 @@ import datetime as dt
 import json
 import re
 import subprocess
+import pathlib
+# This module is also loaded by path from build-sitemap.py and
+# check-links.py, where scripts/ is not on sys.path, so put it there.
+import sys as _sys
+_sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import published_outward  # noqa: E402
 from pathlib import Path
 
 import sys
@@ -80,7 +86,14 @@ def _history():
 
 
 def worth_keeping(did) -> bool:
-    """True when we hold price data of our own for this product."""
+    """True when we hold price data of our own for this product, OR when we
+    have published this deal off the site."""
+    # Published off-site beats every other consideration. A pin, a post or a
+    # feed entry is a promise to someone outside, and it does not expire when
+    # our price history happens to be thin. Checked first and deliberately
+    # before the history file, so a missing history file cannot change it.
+    if published_outward.was_published(did):
+        return True
     if not _history():
         return True             # no history file -> keep everything, fail safe
     rec = _history().get(str(did))
@@ -93,6 +106,51 @@ def worth_keeping(did) -> bool:
         return (dt.datetime.now(dt.timezone.utc).date() - first).days >= HISTORY_DAYS
     except Exception:
         return False
+
+
+_known_ids = None
+
+
+def _ids():
+    """Every product id we know of, live or ended."""
+    global _known_ids
+    if _known_ids is None:
+        ids = set()
+        try:
+            cat = json.loads((ROOT / "data" / "catalog.json").read_text(
+                encoding="utf-8"))
+            ids |= {str(p.get("id")) for p in cat if p.get("id")}
+        except Exception:
+            pass
+        try:
+            arch = json.loads(ARCHIVE.read_text(encoding="utf-8"))
+            ids |= {str(e.get("id")) for e in arch.get("ended", [])
+                    if e.get("id")}
+        except Exception:
+            pass
+        _known_ids = ids
+    return _known_ids
+
+
+def deal_id_from_path(path) -> str | None:
+    """The product id out of a deal page filename.
+
+    build-deal-pages.py writes "{slug(title)}-{id}.html" and pastes the id in
+    raw -- and ids are not always digits on the end. Real examples that broke
+    a regex written for this: "m5357356-rs7", "a1800124", "414768156". A
+    pattern that reads the trailing token gets those wrong, silently, and a
+    wrong id means worth_keeping() answers about the wrong product.
+
+    So match against ids we actually know, longest first, instead of guessing
+    at the shape of one.
+    """
+    stem = pathlib.Path(path).stem
+    known = _ids()
+    best = None
+    for i in known:
+        if stem.endswith("-" + i) and (best is None or len(i) > len(best)):
+            best = i
+    return best
 
 
 def is_ended_stub(path) -> bool:

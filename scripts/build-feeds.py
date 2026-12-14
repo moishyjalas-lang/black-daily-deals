@@ -25,6 +25,7 @@ import html
 import json
 import re
 import shutil
+import published_outward
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -185,6 +186,14 @@ def main() -> int:
     }
     (ROOT / "feeds" / "deals.json").write_text(
         json.dumps(jf, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    # Everything in these feeds is now a promise. Subscribers and anything
+    # that republishes the feed keep the URL long after the deal ends, so
+    # build-ended-pages.py must leave a page there. See published_outward.py.
+    added = published_outward.record(
+        (p.get("id") for p in products[:FEED_ITEMS]), "feeds")
+    if added:
+        print(f"feeds: {added} newly published deal(s) recorded as permanent")
 
     # ---- RSS -------------------------------------------------------------
     def e(t):

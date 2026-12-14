@@ -178,8 +178,9 @@ def will_outlive_its_deal(path):
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
         _WK = mod.worth_keeping
-    m = re.search(r"-([A-Za-z]?[0-9][\w]*)$", path.stem)
-    return True if not m else bool(_WK(m.group(1)))
+        globals()["_DEAL_ID"] = mod.deal_id_from_path
+    did = _DEAL_ID(path)
+    return True if did is None else bool(_WK(did))
 
 
 def sitemap_locs() -> list[tuple[str, str]]:

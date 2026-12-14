@@ -39,6 +39,7 @@ means we would be calling something a deal without the evidence.
 import html
 import json
 import pathlib
+import published_outward
 from datetime import datetime, timezone
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -178,6 +179,8 @@ def main() -> int:
             continue
         (OUT / f"{dept}.xml").write_text(feed_xml(dept, picks, now), encoding="utf-8")
         written.append((dept, len(picks)))
+        # A pin outlives the deal it points at. Record it so the page stays.
+        published_outward.record((pr.get("id") for _, pr in picks), "pinterest")
         total_items += len(picks)
 
     # An index, so the feed URLs are findable without reading this script.
