@@ -84,7 +84,8 @@ def dept_url(cat: str) -> str:
         return f"/deals/{cat}/"
     return f"/search?cat={cat}"
 
-def page(p, cat_name: str, history: dict | None = None) -> str:
+def page(p, cat_name: str, history: dict | None = None,
+         primary_path: str | None = None) -> str:
     title = p.get("title") or "Deal"
     store = p.get("store") or ""
     img = p.get("image") or ""
@@ -177,6 +178,26 @@ def page(p, cat_name: str, history: dict | None = None) -> str:
     badge = (f'<span class="badge-off">{int(pct)}% OFF</span>'
              if show_save else "")
 
+    # Google reported "Duplicate, Google chose different canonical than user"
+    # on 14 Dec 2026. Some merchant feeds list the same offer many times over:
+    # Verb Products ships 40 rows called "Date Night Bundle", all at $70.00,
+    # with nothing in the title telling them apart. Forty identical pages
+    # compete with each other, so Google picks a winner itself and ignores the
+    # rest.
+    #
+    # Where the store, the title AND the price are all identical, it is the
+    # same offer, and one page is named the primary for the group. The others
+    # stay published -- deleting them would create exactly the 404s fixed
+    # earlier today -- but they now point at the primary instead of claiming
+    # to be their own page.
+    #
+    # Deliberately narrow. An earlier, looser rule grouped on a truncated
+    # title and swept in FragranceNet's essential oils: Basil, Bergamot and
+    # Camphor are different products at different prices and must keep their
+    # own pages. Same title AND same price is the test that separates a
+    # genuine duplicate from a product range.
+    canonical = f"{SITE}/deal/{primary_path or (slug(title) + '-' + str(p['id']))}"
+
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -184,13 +205,13 @@ def page(p, cat_name: str, history: dict | None = None) -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{esc(title)} — {esc(store)} | Everyday Black Friday</title>
 <meta name="description" content="{esc(desc)}">
-<link rel="canonical" href="{SITE}/deal/{slug(title)}-{esc(p['id'])}">
+<link rel="canonical" href="{canonical}">
 <meta name="theme-color" content="#0c0b0a">
 <link rel="icon" type="image/png" href="/assets/favicon-32.png">
 <meta property="og:type" content="product">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
-<meta property="og:url" content="{SITE}/deal/{slug(title)}-{esc(p['id'])}">
+<meta property="og:url" content="{canonical}">
 <meta property="og:site_name" content="Everyday Black Friday">
 {f'<meta property="og:image" content="{esc(img)}">' if img else ''}
 <meta name="twitter:card" content="summary_large_image">
@@ -410,14 +431,47 @@ def main() -> int:
     print(f"price history: {len(history)} products tracked, "
           f"{with_hist} with 2+ recorded prices")
 
+    # Group the offers that are genuinely the same thing: same store, same
+    # title, same price. See the note in page() for why the price has to be
+    # part of the test.
+    def _key(pr):
+        return (pr.get("store"),
+                " ".join(str(pr.get("title") or "").lower().split()),
+                str(pr.get("price")))
+
+    groups: dict[tuple, list] = {}
+    for pr in products:
+        if pr.get("id") and pr.get("affiliate_url"):
+            groups.setdefault(_key(pr), []).append(pr)
+
+    # The primary is chosen by sorted id, not by feed order, so the same page
+    # wins on every run. A canonical that moves each rebuild is worse than
+    # none: Google never settles.
+    primary_of, merged = {}, 0
+    for key, members in groups.items():
+        if len(members) < 2:
+            continue
+        first = sorted(members, key=lambda pr: str(pr["id"]))[0]
+        win = f"{slug(first.get('title'))}-{first['id']}"
+        for pr in members:
+            if str(pr["id"]) != str(first["id"]):
+                primary_of[str(pr["id"])] = win
+                merged += 1
+
     for p in products:
         if not p.get("id") or not p.get("affiliate_url"):
             continue
         c = aliases.get(p.get("category"), p.get("category"))
         name = names.get(c, p.get("category") or "")
         path = f"{slug(p.get('title'))}-{p['id']}"
-        (OUT / f"{path}.html").write_text(page(p, name, history), encoding="utf-8")
+        (OUT / f"{path}.html").write_text(
+            page(p, name, history, primary_of.get(str(p["id"]))),
+            encoding="utf-8")
         written.append(path)
+
+    dup_groups = sum(1 for m in groups.values() if len(m) > 1)
+    print(f"duplicate offers: {merged} page(s) across {dup_groups} group(s) "
+          f"now point at a primary instead of competing with it")
 
     print(f"wrote {len(written)} deal pages into deal/")
 
