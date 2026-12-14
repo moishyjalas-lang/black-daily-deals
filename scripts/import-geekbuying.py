@@ -281,7 +281,14 @@ def classify(title):
 # --------------------------------------------------------------------------
 def fetch_sheet():
     req = urllib.request.Request(
-        SHEET_ZIP, headers={"User-Agent": "blackfridaydealseveryday.com"})
+        SHEET_ZIP,
+        # www, not the bare host. health-check.py refuses the bare host
+        # anywhere in a script, because one bare-host URL in an IndexNow
+        # payload gets the whole batch rejected with 422. The rule is a
+        # blanket string match rather than a URL check, which is the right
+        # trade: it caught this User-Agent, and a User-Agent naming a host
+        # we do not actually serve from was wrong anyway.
+        headers={"User-Agent": "www.blackfridaydealseveryday.com deals importer"})
     with urllib.request.urlopen(req, timeout=120) as r:
         return r.read()
 
