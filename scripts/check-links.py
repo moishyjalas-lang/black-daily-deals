@@ -164,6 +164,24 @@ def internal_links(page: pathlib.Path) -> set[str]:
     return out
 
 
+def will_outlive_its_deal(path):
+    """Mirror of build-sitemap.py: would a page remain at this URL after the
+    deal ends? Imported from build-ended-pages.py so there is exactly one
+    definition of the keep rule in the repo."""
+    import importlib.util
+    global _WK
+    try:
+        _WK
+    except NameError:
+        spec = importlib.util.spec_from_file_location(
+            "_bep", str(ROOT / "scripts" / "build-ended-pages.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _WK = mod.worth_keeping
+    m = re.search(r"-([A-Za-z]?[0-9][\w]*)$", path.stem)
+    return True if not m else bool(_WK(m.group(1)))
+
+
 def sitemap_locs() -> list[tuple[str, str]]:
     """(path, which sitemap) for every <loc> in every sitemap we publish."""
     found: list[tuple[str, str]] = []
@@ -243,6 +261,43 @@ def main() -> int:
             print(f"   ... and {len(bad_locs) - 30} more")
     elif not args.quiet:
         print(f"    OK  every sitemap URL has a page on disk")
+
+    # A page existing today is not the same as a page existing next week.
+    # build-ended-pages.py deletes an ended deal unless worth_keeping() says we
+    # hold price history for it, so a deal URL that fails that rule is one we
+    # have already decided to destroy. Submitting it is how Search Console
+    # ended up reporting mass 404s on 14 Dec 2026: 4,124 of 5,349 submitted
+    # deal URLs were doomed. "Has a page on disk" could never catch that,
+    # because at the moment of checking the page is there.
+    doomed = []
+    for path_, which in locs:
+        if "/deal/" not in path_:
+            continue
+        # Sitemap URLs are extensionless clean URLs (/deal/foo), so the file
+        # is foo.html. Resolve the same way resolves() does, or every deal is
+        # silently skipped and this check passes without testing anything.
+        rel = path_.lstrip("/")
+        f = ROOT / (rel + ".html")
+        if not f.is_file():
+            f = ROOT / rel / "index.html"
+        if not f.is_file():
+            f = ROOT / rel
+        if not f.is_file():
+            continue
+        if not will_outlive_its_deal(f):
+            doomed.append((path_, which))
+    if doomed:
+        ok = False
+        print(f"\n::error::{len(doomed)} deal URL(s) are in a sitemap but "
+              f"build-ended-pages.py will let them 404 when the deal ends. "
+              f"Submitting a page we plan to delete is what caused the "
+              f"14 Dec mass-404 report. Keep one rule, not two")
+        for p_, w in doomed[:10]:
+            print(f"   {p_}   (in {w})")
+        if len(doomed) > 10:
+            print(f"   ... and {len(doomed) - 10} more")
+    elif not args.quiet:
+        print(f"    OK  every submitted deal is one we will keep a page for")
 
     print()
     if ok:

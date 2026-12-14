@@ -116,6 +116,35 @@ def url_for(path: pathlib.Path) -> str:
     return f"{SITE}/{rel}"
 
 
+# --------------------------------------------------------------------------
+# Would this deal page still be here after its deal ends?
+# --------------------------------------------------------------------------
+# Imported from build-ended-pages.py rather than re-implemented, deliberately:
+# if the keep rule ever changes, the sitemap must change with it in the same
+# commit. A second copy of this rule is how the two drifted apart in the first
+# place.
+_worth_keeping = None
+
+
+def will_outlive_its_deal(path: pathlib.Path) -> bool:
+    """True if build-ended-pages.py would leave a page at this URL."""
+    global _worth_keeping
+    if _worth_keeping is None:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "_bep", str(pathlib.Path(__file__).resolve().parent /
+                        "build-ended-pages.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _worth_keeping = mod.worth_keeping
+    # The product id is the trailing token of the filename.
+    stem = path.stem
+    m = re.search(r"-([A-Za-z]?[0-9][\w]*)$", stem)
+    if not m:
+        return True          # cannot tell -> submit, same fail-safe as upstream
+    return bool(_worth_keeping(m.group(1)))
+
+
 def collect() -> dict[str, list[tuple[str, str]]]:
     """Returns child filename -> list of (url, fingerprint), noindex excluded."""
     groups: dict[str, list[tuple[str, str]]] = {k: [] for k in CHILDREN}
@@ -177,11 +206,33 @@ def collect() -> dict[str, list[tuple[str, str]]]:
     for f in sorted(ROOT.glob("type/*/index.html")):
         consider(f, "sitemap-hubs.xml")
 
+    # Deals are the one page type we knowingly destroy. build-ended-pages.py
+    # keeps a page alive after a deal ends ONLY when worth_keeping() says we
+    # hold price history of our own for it; everything else is allowed to
+    # 404. So submitting every deal page meant promising Google thousands of
+    # URLs we had already decided to delete.
+    #
+    # Measured on 14 Dec 2026, when Search Console started reporting mass
+    # 404s: of 5,349 deal URLs in the sitemap, 4,124 (77%) were destined to
+    # 404 the moment their product left the feed. Two parts of this repo held
+    # opposite opinions about the same URL, and Google was told the wrong one.
+    #
+    # One rule now owns it. A deal is submitted only if we have committed to
+    # keeping a page there. The rest still exist and are still reachable by
+    # crawling the hubs -- we simply stop advertising a page with a known
+    # expiry date.
+    submitted = doomed = 0
     for f in sorted((ROOT / "deal").glob("*.html")):
+        if not will_outlive_its_deal(f):
+            doomed += 1
+            continue
+        submitted += 1
         consider(f, "sitemap-deals.xml")
 
     print(f"  excluded {skipped_noindex} noindex page(s) "
           f"and {skipped_canon} page(s) whose canonical points elsewhere")
+    print(f"  deals: submitted {submitted}, held back {doomed} that would "
+          f"404 when the deal ends")
     return groups
 
 
