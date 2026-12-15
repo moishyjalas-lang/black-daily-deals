@@ -70,6 +70,26 @@ def money(v) -> str:
         return ""
 
 
+LD_NAME_MAX = 150
+
+
+def ld_name(title: str) -> str:
+    """The product name for structured data, capped at LD_NAME_MAX.
+
+    Cuts at the last space before the limit so a word is never left broken,
+    and trims a trailing comma or dash so the result does not end mid-clause.
+    Falls back to a hard cut when a single token is longer than the limit.
+    Nothing visible on the page uses this -- see the note at the ld dict.
+    """
+    t = (title or "").strip()
+    if len(t) <= LD_NAME_MAX:
+        return t
+    cut = t[:LD_NAME_MAX]
+    space = cut.rfind(" ")
+    if space > 0:
+        cut = cut[:space]
+    return cut.rstrip(" ,;:-–—")
+
 
 def dept_url(cat: str) -> str:
     """Link a department to its real hub when one exists, otherwise to the
@@ -114,7 +134,22 @@ def page(p, cat_name: str, history: dict | None = None,
     ld = {
         "@context": "https://schema.org",
         "@type": "Product",
-        "name": title,
+        # Capped at 150 characters. Search Console raised "Invalid string
+        # length in field 'name'" on 14 Dec 2026 against
+        # /deal/y18-electric-motorcycle-2000w-motor-48v-20ah-battery-55km-h-gb531308
+        # whose name is 156 characters. Google's merchant-listing page states
+        # no limit for name, so the threshold was established from the report
+        # itself: that 156-character name is flagged while the other 53
+        # crawled items are valid, which matches the 150-character title limit
+        # Merchant Center applies. 154 names in today's catalogue are over it;
+        # Google has crawled one of them so far, so this grows as it crawls.
+        # Non-critical today, but Google's own email warns such issues "could
+        # be reclassified as critical in the future".
+        #
+        # Only the structured-data name is cut. The visible <h1>, the page
+        # title and the card keep the merchant's full product name, so nothing
+        # a shopper reads changes.
+        "name": ld_name(title),
         # Search Console flagged "Missing field description" on 6 Dec 2026.
         # The text already exists -- it is the meta description built above --
         # it simply was never put in the structured data. Honest, from our own
