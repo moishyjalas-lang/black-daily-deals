@@ -173,7 +173,42 @@ def read_archive() -> dict:
     # entries from the first version of check-dead-deals.py carry only an id.
     # They cannot render a page, so drop them: the git recovery below refills
     # them with a filename and a real title.
-    return {e["id"]: e for e in d.get("ended", []) if e.get("id") and e.get("file")}
+    out = {}
+    for e in d.get("ended", []):
+        if not (e.get("id") and e.get("file")):
+            continue
+        # Clean a title polluted by the repeating-suffix bug. The archive is
+        # rewritten at the end of main(), so this heals the stored copy too.
+        if e.get("title"):
+            e["title"] = strip_ended_suffix(e["title"])
+        out[e["id"]] = e
+    return out
+
+
+ENDED_SUFFIX_RE = re.compile(r"(?:\s*[-–—]\s*deal ended)+\s*$", re.I)
+
+
+def strip_ended_suffix(t: str) -> str:
+    """Remove every trailing "- deal ended" PAGE has already added.
+
+    PAGE writes "<title>{title} - deal ended | Everyday Black Friday</title>".
+    scan_live_pages() then reads that same file back on the next run to
+    remember the title before build-deal-pages.py wipes deal/, and the result
+    is stored in data/ended-deals.json. title_from_html() used to strip only
+    the " | Everyday Black Friday" tail, so the "- deal ended" part survived
+    into the stored title and PAGE appended a second one, then a third.
+
+    Measured 15 Dec 2026 before this fix: of 2,580 ended stubs on disk, 471
+    carried "deal ended" six times in the title and the worst carried it 145
+    times. It grew by one every refresh, so it was unbounded.
+
+    Applied on both read paths -- here and when the archive is loaded -- so a
+    title already polluted is cleaned the next time it is read, with no
+    one-time migration. The anchored, repeating pattern only ever matches the
+    tail PAGE wrote, so a product genuinely called "... deal ended" mid-title
+    keeps its name.
+    """
+    return ENDED_SUFFIX_RE.sub("", t).strip()
 
 
 def title_from_html(html: str) -> str:
@@ -184,7 +219,7 @@ def title_from_html(html: str) -> str:
     for tail in (" | Everyday Black Friday", " - Everyday Black Friday"):
         if t.endswith(tail):
             t = t[: -len(tail)]
-    return t.strip()
+    return strip_ended_suffix(t)
 
 
 def scan_live_pages() -> dict:
@@ -328,17 +363,26 @@ def main():
         }
 
     OUT.mkdir(parents=True, exist_ok=True)
-    written = removed = kept = 0
+    written = removed = kept = repaired = 0
     for did, e in archive.items():
         if did in live_ids:
             continue
         p = OUT / e["file"]
         if worth_keeping(did):
             kept += 1
+            want = PAGE.format(title=e["title"], site=SITE)
             if not p.exists():
-                p.write_text(PAGE.format(title=e["title"], site=SITE),
-                             encoding="utf-8")
+                p.write_text(want, encoding="utf-8")
                 written += 1
+            elif is_ended_stub(p) and p.read_text(
+                    encoding="utf-8", errors="replace") != want:
+                # Repair a stub this script wrote earlier whose title carries
+                # the repeating "- deal ended" suffix. Guarded by
+                # is_ended_stub so a live deal page is never overwritten, and
+                # by the content comparison so an unchanged stub is not
+                # rewritten on every run.
+                p.write_text(want, encoding="utf-8")
+                repaired += 1
         elif p.exists() and is_ended_stub(p):
             p.unlink()                    # 404 from here on; see the note above
             removed += 1
@@ -352,7 +396,8 @@ def main():
     }, indent=1))
 
     print(f"live deals: {len(live_ids)} | ended with history kept: {kept} "
-          f"(new pages {written}) | ended without history removed: {removed} "
+          f"(new pages {written}, titles repaired {repaired}) "
+          f"| ended without history removed: {removed} "
           f"| archive: {sum(1 for i in archive if i not in live_ids)}")
 
 
