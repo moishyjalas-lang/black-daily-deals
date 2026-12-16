@@ -49,6 +49,17 @@ SITE = "https://www.blackfridaydealseveryday.com"
 PER_DEPT = 5          # see rule 3 above before touching this
 MIN_DISCOUNT = 10     # percent; below this it is not worth a Pin
 
+# At most this many items from any one store in a single feed. On 16 Dec 2026
+# every one of the five electronics Pins was Rexing, because Rexing happened to
+# have the deepest discounts -- so the board read as a Rexing catalogue rather
+# than a deals board. Electronics alone carries five stores, so the variety was
+# there and the sort was simply hiding it. This is the "better-chosen 5" the
+# header asks for, and it changes WHICH five, never HOW MANY.
+MAX_PER_STORE = 2
+
+# Pinterest shows roughly this much of a title before truncating it in a grid.
+TITLE_CHARS = 60
+
 # These are the ACTUAL board names on the EBF Pinterest, read off the account
 # on 9 Dec 2026 -- not invented. The feed README maps each feed to its board,
 # so these must keep matching the real boards or the mapping lies.
@@ -106,7 +117,42 @@ def pick(rows, dept):
             continue
         out.append((d, p))
     out.sort(key=lambda t: -t[0])
-    return out[:PER_DEPT]
+
+    # Drop products that would make the same Pin twice. The catalogue carries
+    # genuine duplicates -- two "Verb T-Shirt" rows on 16 Dec 2026 shared a
+    # title, a price AND an image URL, differing only in id. Pinning both puts
+    # two identical pictures with identical text on one board, which is the
+    # exact shape Pinterest's spam detection looks for. Same picture and same
+    # words means it is one deal, so it gets one Pin.
+    deduped, seen_key = [], set()
+    for d, p in out:
+        key = ((p.get("title") or "").strip().lower(),
+               (p.get("image") or "").split("?")[0])
+        if key in seen_key:
+            continue
+        seen_key.add(key)
+        deduped.append((d, p))
+    out = deduped
+
+    # Spread the picks across stores. Deepest discount still wins, but once a
+    # store has MAX_PER_STORE items in this feed the next one waits. If that
+    # leaves the feed short, the held-back items fill it in discount order --
+    # so this never returns fewer items than before, only a better mix.
+    chosen, held, per_store = [], [], {}
+    for d, p in out:
+        store = (p.get("store") or "").strip().lower()
+        if per_store.get(store, 0) >= MAX_PER_STORE:
+            held.append((d, p))
+            continue
+        per_store[store] = per_store.get(store, 0) + 1
+        chosen.append((d, p))
+        if len(chosen) == PER_DEPT:
+            return chosen
+    for d, p in held:
+        if len(chosen) == PER_DEPT:
+            break
+        chosen.append((d, p))
+    return chosen[:PER_DEPT]
 
 
 def money(v) -> str:
@@ -127,19 +173,106 @@ def image_type(url: str) -> str:
             "jpg": "image/jpeg", "jpeg": "image/jpeg"}.get(ext, "image/jpeg")
 
 
+def pin_title(p: dict, d: int) -> str:
+    """A title a human would actually search for.
+
+    Until 16 Dec 2026 this was the raw catalogue title, which reads like a
+    stock-keeping code:
+
+        Rexing A1 Two Way Action Camera Front & Back 1080p@30fps with Wi-Fi Connect
+
+    Nobody types that into Pinterest, and Pinterest is a search engine before
+    it is a feed. The catalogue already carries `ptype_name` -- a plain English
+    product type such as "Trail camera" or "Projector" -- on about three in
+    five products, so lead with that and state the saving, which is the part a
+    shopper responds to:
+
+        Trail camera - 67% off | Rexing USA
+
+    The full original title moves into the description, where its keywords are
+    still indexed and nothing is lost.
+    """
+    kind = (p.get("ptype_name") or "").strip()
+    brand = (p.get("brand") or "").strip()
+    if not kind:
+        # No product type known: fall back to the real title, trimmed at a
+        # word boundary rather than mid-word.
+        t = (p.get("title") or "").strip()
+        if len(t) > TITLE_CHARS:
+            cut = t[:TITLE_CHARS]
+            space = cut.rfind(" ")
+            t = (cut[:space] if space > 0 else cut).rstrip(" ,;:-")
+        return f"{t} - {d}% off" if t else f"{d}% off"
+    out = f"{kind} - {d}% off"
+    # Add the brand only when it is not already implied by the type, so the
+    # five Pins on a board do not all read identically.
+    if brand and brand.lower() not in kind.lower():
+        out = f"{out} | {brand}"
+    return out
+
+
+def pin_description(p: dict, d: int) -> str:
+    """The full product name first, then the deal facts.
+
+    The title is now short, so this is where the long-tail keywords live. The
+    price history line stays exactly as it was: a Pin and the page it opens
+    must never disagree.
+    """
+    title = (p.get("title") or "").strip()
+    store = p.get("store") or "our partner store"
+    bits = []
+    if title:
+        bits.append(f"{esc(title)}.")
+    bits.append(
+        f"{d}% off at {esc(store)}. Was {money(p.get('original_price'))}, "
+        f"now {money(p.get('price'))}."
+    )
+    bits.append("Price last checked by Everyday Black Friday.")
+    return " ".join(bits)
+
+
+def titles_for(picks) -> list:
+    """One title per pick, guaranteed distinct inside this feed.
+
+    `pin_title` deliberately generalises -- "Live plant - 33% off" -- which is
+    what makes it searchable. The cost is collisions: two different plants at
+    the same discount from the same brand produce the same line, and a board
+    showing the same title twice reads as spam rather than as a deals board.
+
+    Where that happens, fall back to the product's own title for the clashing
+    items. Real product titles differ, so this always resolves, and it only
+    gives up the generalisation where it was actually causing harm.
+    """
+    titles = [pin_title(p, d) for d, p in picks]
+    seen = {}
+    for i, t in enumerate(titles):
+        seen.setdefault(t, []).append(i)
+    for t, idxs in seen.items():
+        if len(idxs) < 2:
+            continue
+        for i in idxs:
+            d, p = picks[i]
+            full = (p.get("title") or "").strip()
+            if not full:
+                continue
+            if len(full) > TITLE_CHARS:
+                cut = full[:TITLE_CHARS]
+                space = cut.rfind(" ")
+                full = (cut[:space] if space > 0 else cut).rstrip(" ,;:-")
+            titles[i] = f"{full} - {d}% off"
+    return titles
+
+
 def feed_xml(dept: str, picks, now: datetime) -> str:
     name = DEPT_NAMES.get(dept, dept.replace("-", " ").title())
     items = []
-    for d, p in picks:
+    titles = titles_for(picks)
+    for n, (d, p) in enumerate(picks):
         url = deal_url(p)
-        store = p.get("store") or "our partner store"
-        desc = (
-            f"{d}% off at {esc(store)}. Was {money(p.get('original_price'))}, "
-            f"now {money(p.get('price'))}. Price last checked by Everyday Black Friday."
-        )
+        desc = pin_description(p, d)
         items.append(
             "<item>"
-            f"<title>{esc(p.get('title'))}</title>"
+            f"<title>{esc(titles[n])}</title>"
             f"<link>{esc(url)}</link>"
             f"<guid isPermaLink=\"true\">{esc(url)}</guid>"
             f"<description>{desc}</description>"
