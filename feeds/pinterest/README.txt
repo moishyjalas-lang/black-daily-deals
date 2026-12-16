@@ -19,4 +19,3 @@ https://www.blackfridaydealseveryday.com/feeds/pinterest/home.xml  ->  board: Ho
 https://www.blackfridaydealseveryday.com/feeds/pinterest/office-school.xml  ->  board: office-school
 https://www.blackfridaydealseveryday.com/feeds/pinterest/sports.xml  ->  board: sports
 https://www.blackfridaydealseveryday.com/feeds/pinterest/tools.xml  ->  board: tools
-https://www.blackfridaydealseveryday.com/feeds/pinterest/videogames.xml  ->  board: Video Game Deals
