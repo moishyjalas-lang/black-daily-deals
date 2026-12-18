@@ -128,6 +128,10 @@ jobs:
           AMAZON_CREATORS_CLIENT_SECRET: ${{ secrets.AMAZON_CREATORS_CLIENT_SECRET }}
         run: python3 scripts/fetch-amazon-prices.py
 
+      - name: Place the Amazon products on our shelves
+        continue-on-error: true
+        run: python3 scripts/place-amazon-products.py
+
       # The deal pages and the public feeds are built FROM products.json, so
       # they are rebuilt in the same run. Before this, the feeds were written
       # once by hand and sat six days stale pointing at pages that had never

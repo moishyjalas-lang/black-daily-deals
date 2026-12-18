@@ -131,6 +131,14 @@ STEPS = [
         "A build step added to one refresh path and not the other means one "
         "feed quietly stops producing something the other does.",
     ),
+    (
+        "Amazon products go on a shelf we already have, or on none at all",
+        ["python3", "scripts/test_place_amazon.py"],
+        "A wrong shelf is worse than no shelf. This proves a bundle Amazon "
+        "files in two departments at once is held rather than guessed, that "
+        "nothing is ever placed on a shelf the tree does not have, and that a "
+        "failed Amazon fetch cannot blank the placement file.",
+    ),
 ]
 
 # Checked with git status rather than a script. Scoped on purpose: these

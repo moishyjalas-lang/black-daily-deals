@@ -275,6 +275,11 @@ jobs:
           AMAZON_CREATORS_CLIENT_SECRET: ${{ secrets.AMAZON_CREATORS_CLIENT_SECRET }}
         run: python3 scripts/fetch-amazon-prices.py
 
+      - name: Place the Amazon products on our shelves
+        if: steps.changed.outputs.changed == 'yes'
+        continue-on-error: true
+        run: python3 scripts/place-amazon-products.py
+
       - name: Rebuild the master catalogue, departments, deal pages and feeds
         if: steps.changed.outputs.changed == 'yes'
         run: |

@@ -127,7 +127,19 @@ def load(rel, label):
         if any(not row.get(k) for k in REQUIRED):
             dropped += 1
             continue
-        if amazon_hosted_image(row.get("image")):
+        # Our own Amazon rows are the one exception, and only ours. The ban
+        # above exists because hotlinking a photograph off Amazon's CDN
+        # breaches their terms when some *other* merchant's feed hands it to
+        # us. Images that arrive through the Creators API, against our own
+        # Associates credentials and store tag, are the case that licence is
+        # for -- serving them is the intended use, not a breach.
+        #
+        # Without this, every Amazon product would be dropped here in silence:
+        # the API returns every image on m.media-amazon.com, so the filter
+        # would have taken 100% of them and the catalogue would simply have
+        # shown none. Found 18 Dec, before the first live fetch.
+        ours = (row.get("source") == "amazon") or (row.get("store") == "Amazon")
+        if not ours and amazon_hosted_image(row.get("image")):
             dropped += 1
             continue
         try:
