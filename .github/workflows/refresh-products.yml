@@ -111,6 +111,23 @@ jobs:
           CJ_PAT: ${{ secrets.CJ_PAT }}
         run: python3 scripts/refresh-offers.py
 
+      # Amazon's prices and images, which the operating agreement forbids us
+      # from storing without API access. Runs here rather than in a workflow of
+      # its own because every refresh already deploys, and Cloudflare's free
+      # plan allows 500 deploys a month -- a separate Amazon schedule would
+      # spend them for nothing. continue-on-error for the same reason as the
+      # steps above, and the script itself also returns 0 whatever happens: an
+      # Amazon outage, or being under the 10-sales-in-30-days bar, must never
+      # be able to take the product refresh down. It keeps the last good prices
+      # rather than writing an empty file.
+      - name: Refresh Amazon prices and images
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          AMAZON_CREATORS_CLIENT_ID: ${{ secrets.AMAZON_CREATORS_CLIENT_ID }}
+          AMAZON_CREATORS_CLIENT_SECRET: ${{ secrets.AMAZON_CREATORS_CLIENT_SECRET }}
+        run: python3 scripts/fetch-amazon-prices.py
+
       # The deal pages and the public feeds are built FROM products.json, so
       # they are rebuilt in the same run. Before this, the feeds were written
       # once by hand and sat six days stale pointing at pages that had never

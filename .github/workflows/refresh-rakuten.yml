@@ -260,6 +260,21 @@ jobs:
             echo "changed=yes" >> "$GITHUB_OUTPUT"
           fi
 
+      # Amazon's prices and images. Present in both refresh workflows on
+      # purpose: check-workflows.py refuses to let the two drift apart, and
+      # this build step is not Rakuten-specific -- whichever refresh runs, the
+      # catalogue it rebuilds should carry fresh Amazon prices. Costs no extra
+      # deploy, since both workflows already deploy. The script returns 0
+      # whatever happens and keeps the last good prices.
+      - name: Refresh Amazon prices and images
+        if: steps.changed.outputs.changed == 'yes'
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          AMAZON_CREATORS_CLIENT_ID: ${{ secrets.AMAZON_CREATORS_CLIENT_ID }}
+          AMAZON_CREATORS_CLIENT_SECRET: ${{ secrets.AMAZON_CREATORS_CLIENT_SECRET }}
+        run: python3 scripts/fetch-amazon-prices.py
+
       - name: Rebuild the master catalogue, departments, deal pages and feeds
         if: steps.changed.outputs.changed == 'yes'
         run: |
