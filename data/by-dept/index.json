@@ -1,0 +1,103 @@
+{
+ "builtAt": "2026-12-18T18:10:29+00:00",
+ "departments": {
+  "appliances": {
+   "bytes": 52898,
+   "products": 43
+  },
+  "auto": {
+   "bytes": 85413,
+   "products": 90
+  },
+  "baby": {
+   "bytes": 968,
+   "products": 1
+  },
+  "beauty": {
+   "bytes": 2009027,
+   "products": 2322
+  },
+  "books": {
+   "bytes": 16195,
+   "products": 21
+  },
+  "collectibles-art": {
+   "bytes": 185601,
+   "products": 181
+  },
+  "computers": {
+   "bytes": 205310,
+   "products": 216
+  },
+  "crafts": {
+   "bytes": 92997,
+   "products": 83
+  },
+  "electronics": {
+   "bytes": 267341,
+   "products": 281
+  },
+  "fashion": {
+   "bytes": 2853,
+   "products": 4
+  },
+  "food": {
+   "bytes": 6149,
+   "products": 8
+  },
+  "garden": {
+   "bytes": 186772,
+   "products": 233
+  },
+  "gift-cards": {
+   "bytes": 731680,
+   "products": 823
+  },
+  "health": {
+   "bytes": 238847,
+   "products": 249
+  },
+  "home": {
+   "bytes": 266021,
+   "products": 301
+  },
+  "office-school": {
+   "bytes": 11108,
+   "products": 9
+  },
+  "outdoors": {
+   "bytes": 2318,
+   "products": 2
+  },
+  "pets": {
+   "bytes": 326654,
+   "products": 339
+  },
+  "power": {
+   "bytes": 1253,
+   "products": 1
+  },
+  "services": {
+   "bytes": 6109,
+   "products": 8
+  },
+  "sports": {
+   "bytes": 63951,
+   "products": 54
+  },
+  "tools": {
+   "bytes": 2657,
+   "products": 3
+  },
+  "toys": {
+   "bytes": 66177,
+   "products": 73
+  },
+  "videogames": {
+   "bytes": 24080,
+   "products": 29
+  }
+ },
+ "note": "One file per department, same record shape as catalog.json. Written by scripts/build-department-data.py. Nothing reads these yet -- see the file's header before switching js/shared.js over to them.",
+ "source": "data/catalog.json"
+}

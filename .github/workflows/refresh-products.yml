@@ -142,6 +142,14 @@ jobs:
           # of. Without this they hold products and have no chip, which is
           # invisible rather than broken. Runs on every refresh for that reason.
           python3 scripts/sync-catalog-js.py
+          # Split the catalogue into one file per department. A shopper on
+          # /deals/appliances/ currently downloads all 5,372 products -- 5.2 MB
+          # -- to see 43 appliances, and that is the one thing on the list that
+          # genuinely breaks at Walmart/Amazon/Target scale. Nothing reads these
+          # files yet; they are built and committed so switching js/shared.js
+          # over is a small reversible change made deliberately. Must run after
+          # build-catalog.py, which writes the catalogue it splits.
+          python3 scripts/build-department-data.py
           # Record what the prices did BEFORE the pages are built, so a
           # page can show today's movement on the day it happens. Only
           # writes a point when a price actually changed.
