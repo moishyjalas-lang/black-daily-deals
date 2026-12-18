@@ -216,11 +216,20 @@ def image_live(url: str):
     if url in _image_checked:
         return _image_checked[url]
 
-    req = urllib.request.Request(url, method="HEAD", headers={
+    # A one-byte GET, not HEAD. Some CDNs refuse HEAD outright:
+    # img.gkbcdn.com answers HEAD with 403 and GET with 206 image/jpeg for the
+    # identical URL. With HEAD this function called 244 of Geekbuying's 262
+    # live images dead, and because an HTTPError counted as a definite no, it
+    # would have dropped every one of them from the feeds. Found 18 Dec while
+    # recovering those same images.
+    req = urllib.request.Request(url, method="GET", headers={
         # Some CDNs refuse an unidentified client; ask as a normal browser
         # would, which is also how Pinterest's crawler will arrive.
         "User-Agent": "Mozilla/5.0 (compatible; EverydayBlackFriday/1.0)",
         "Accept": "image/*,*/*;q=0.8",
+        # Only the first byte: enough to learn the status and content type
+        # without pulling thousands of full-size photographs every night.
+        "Range": "bytes=0-0",
     })
     try:
         with urllib.request.urlopen(req, timeout=8) as r:

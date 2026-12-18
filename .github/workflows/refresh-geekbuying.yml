@@ -46,6 +46,18 @@ jobs:
       - name: Read the coupon sheet and build the product file
         run: python3 scripts/import-geekbuying.py
 
+      # The coupon sheet carries Google's own image-proxy links
+      # (lh3.googleusercontent.com/docsubipk/...), which expire. Every one of
+      # the 262 products was invisible on the site because of it, and the
+      # pages hide broken images so nothing looked wrong. This swaps each one
+      # for the product page's real img.gkbcdn.com image and confirms it
+      # loads. It must run on every import or the dead links come straight
+      # back with the next sheet read.
+      - name: Replace the sheet's expiring image links with real ones
+        continue-on-error: true
+        timeout-minutes: 15
+        run: python3 scripts/recover-geekbuying-images.py
+
       - name: Rebuild the catalogue
         run: |
           set -o pipefail
