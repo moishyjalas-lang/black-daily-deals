@@ -64,6 +64,27 @@ jobs:
           python3 scripts/build-catalog.py
           python3 scripts/sync-catalog-js.py
 
+      # The department pages, category cards and deal pages are PRE-RENDERED
+      # HTML with the product's image URL baked in. Rebuilding the catalogue
+      # alone does not touch them, so until today this workflow could fix the
+      # data and leave every rendered page stale. That is exactly what
+      # happened: after the image recovery, data/geekbuying-products.json was
+      # clean while /deals/appliances/ still served 43 expired images. Only
+      # refresh-products.yml ran these builders, so a Geekbuying change had to
+      # wait for the CJ refresh to become visible.
+      - name: Rebuild the pages that have the images baked into them
+        run: |
+          set -o pipefail
+          python3 scripts/build-department-hubs.py
+          python3 scripts/build-category-html.py
+          python3 scripts/build-deal-pages.py
+          # MUST come after build-department-hubs.py. The Beauty showroom is
+          # injected into deals/beauty/index.html after the hub builder writes
+          # it, so a hub rebuild silently destroys the showroom -- with no
+          # error anywhere. The gate's reachability check caught exactly this
+          # on 18 Dec before it shipped.
+          python3 scripts/build-showroom.py
+
       - name: Commit, but only if something actually changed
         run: |
           set -o pipefail
