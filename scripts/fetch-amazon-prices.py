@@ -69,6 +69,16 @@ TIMEOUT = 25
 RESOURCES = [
     "images.primary.large",
     "itemInfo.title",
+    # The global identifiers: UPC, EAN, ISBN. The catalogue already carries a
+    # gtin on 2,130 of 5,372 products, and it is the only honest way to say
+    # "this is the same thing, cheaper at another shop". Title matching guesses;
+    # a GTIN does not. /compare currently finds 24 matches because our shops
+    # barely overlap -- Amazon, Walmart and Target sell the same goods as each
+    # other, so this is the field that makes comparison real rather than a
+    # novelty. Cheap to ask for now, impossible to backfill later without
+    # re-reading every product.
+    "itemInfo.externalIds",
+    "itemInfo.byLineInfo",
     "offersV2.listings.price",
     "offersV2.listings.availability",
     "offersV2.listings.condition",
@@ -200,9 +210,23 @@ def extract(item: dict) -> dict:
         if isinstance(n, dict):
             nodes.append({"id": n.get("id"),
                           "name": n.get("displayName") or n.get("contextFreeName")})
+    info = item.get("itemInfo") or {}
+    ext = info.get("externalIds") or {}
+    brand = (((info.get("byLineInfo") or {}).get("brand") or {}).get("displayValue"))
+
+    def first_id(key):
+        """externalIds comes back as {"upcs": {"displayValues": [...]}}."""
+        block = ext.get(key) or {}
+        vals = block.get("displayValues") or []
+        return vals[0] if vals else None
+
     rec = {
         "asin": asin,
         "title": title,
+        "brand": brand,
+        # gtin is what /compare matches on. UPC first because US marketplace,
+        # then EAN, then ISBN for books.
+        "gtin": first_id("upcs") or first_id("eans") or first_id("isbns"),
         "image": img.get("url"),
         "imageWidth": img.get("width"),
         "imageHeight": img.get("height"),
