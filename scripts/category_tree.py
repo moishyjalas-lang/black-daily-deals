@@ -117,6 +117,14 @@ TREE = [
         # on today, which is the failure check-category-tree.py exists to stop.
         ("Computer Accessories", ["keyboards", "mice", "webcams", "docking stations",
                                   "laptop stands", "usb hubs"]),
+        # Arrived from a feed refresh between 16 and 18 Dec 2026: 15 live
+        # products, all Torras phone cases and stands. The tree already has a
+        # tidier "Phones & Wearables", but the catalogue spells this one
+        # "Phones", and the live spelling is the one that must be listed --
+        # renaming it here would move those 15 products off the page they are
+        # on today. Same rule as "Computer Accessories" above.
+        ("Phones", ["phone cases", "magsafe cases", "phone stands",
+                    "screen protectors", "unlocked phones"]),
     ]),
     D("computers", "Computers", [
         ("Laptops & Desktops", ["laptops", "chromebooks", "desktops", "all-in-ones"]),     # live
