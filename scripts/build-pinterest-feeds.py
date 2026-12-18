@@ -39,6 +39,8 @@ means we would be calling something a deal without the evidence.
 import html
 import json
 import pathlib
+import urllib.error
+import urllib.request
 import published_outward
 from datetime import datetime, timezone
 
@@ -138,11 +140,18 @@ def pick(rows, dept):
     # store has MAX_PER_STORE items in this feed the next one waits. If that
     # leaves the feed short, the held-back items fill it in discount order --
     # so this never returns fewer items than before, only a better mix.
+    # A product whose picture does not load must never reach a feed. Pinterest
+    # rejects the WHOLE feed over one dead image, so a single bad row silently
+    # costs a board its Pins. Checked here, at the moment a product is about to
+    # be taken, so at most a handful of requests are made per department
+    # instead of one for every candidate in the catalogue.
     chosen, held, per_store = [], [], {}
     for d, p in out:
         store = (p.get("store") or "").strip().lower()
         if per_store.get(store, 0) >= MAX_PER_STORE:
             held.append((d, p))
+            continue
+        if image_live(p.get("image")) is False:
             continue
         per_store[store] = per_store.get(store, 0) + 1
         chosen.append((d, p))
@@ -151,6 +160,8 @@ def pick(rows, dept):
     for d, p in held:
         if len(chosen) == PER_DEPT:
             break
+        if image_live(p.get("image")) is False:
+            continue
         chosen.append((d, p))
     return chosen[:PER_DEPT]
 
@@ -171,6 +182,57 @@ def image_type(url: str) -> str:
     ext = (url or "").split("?")[0].rsplit(".", 1)[-1].lower()
     return {"png": "image/png", "gif": "image/gif", "webp": "image/webp",
             "jpg": "image/jpeg", "jpeg": "image/jpeg"}.get(ext, "image/jpeg")
+
+
+# Image URLs that are known to be dead, matched before any network call.
+#
+# 18 Dec 2026: every Pinterest feed error we have had reads "Pinterest can't
+# find images in your feed", and every feed named in those emails contained at
+# least one image that does not load. Testing all 56 images across the 15 live
+# feeds found 31 dead, and 30 of those 31 were Geekbuying products whose image
+# URL is a Google-signed `lh3.googleusercontent.com/docsubipk/...` link. Those
+# links expire. All 269 Geekbuying rows in the catalogue carry one, so every
+# one of them is a dead picture waiting to poison a feed.
+#
+# The site itself already hides a product whose image fails to load. The feed
+# did not, because `pick()` only ever checked that the image FIELD was
+# non-empty -- never that the image was actually there.
+DEAD_IMAGE_MARKERS = ("lh3.googleusercontent.com/docsubipk/",)
+
+_image_checked: dict = {}
+
+
+def image_live(url: str):
+    """True if the image loads, False if it definitely does not, None if we
+    could not tell.
+
+    None means keep the product: a flaky build machine must not be able to
+    empty every feed. A definite 404 or a known-dead URL means drop it.
+    """
+    if not url:
+        return False
+    if any(m in url for m in DEAD_IMAGE_MARKERS):
+        return False
+    if url in _image_checked:
+        return _image_checked[url]
+
+    req = urllib.request.Request(url, method="HEAD", headers={
+        # Some CDNs refuse an unidentified client; ask as a normal browser
+        # would, which is also how Pinterest's crawler will arrive.
+        "User-Agent": "Mozilla/5.0 (compatible; EverydayBlackFriday/1.0)",
+        "Accept": "image/*,*/*;q=0.8",
+    })
+    try:
+        with urllib.request.urlopen(req, timeout=8) as r:
+            ctype = (r.headers.get("Content-Type") or "").lower()
+            ok = 200 <= r.status < 300 and (
+                ctype.startswith("image/") or not ctype)
+    except urllib.error.HTTPError:
+        ok = False          # the host answered and said no
+    except Exception:
+        ok = None           # timeout, DNS, TLS: unknown, so keep it
+    _image_checked[url] = ok
+    return ok
 
 
 def pin_title(p: dict, d: int) -> str:
@@ -303,12 +365,22 @@ def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
 
     depts = sorted({p.get("category") for p in rows if p.get("category")})
-    written, skipped, total_items = [], [], 0
+    written, skipped, emptied, total_items = [], [], [], 0
 
     for dept in depts:
         picks = pick(rows, dept)
         if not picks:
             skipped.append(dept)
+            # If this department has had a feed before, it must not be left
+            # standing with yesterday's contents. Pinterest re-reads the URL
+            # on its own schedule, so a stale file keeps serving whatever was
+            # wrong with it -- which is how dead images stayed in front of
+            # Pinterest's crawler for days. An empty but valid channel keeps
+            # the URL alive and gives the crawler nothing to choke on.
+            existing = OUT / f"{dept}.xml"
+            if existing.exists():
+                existing.write_text(feed_xml(dept, [], now), encoding="utf-8")
+                emptied.append(dept)
             continue
         (OUT / f"{dept}.xml").write_text(feed_xml(dept, picks, now), encoding="utf-8")
         written.append((dept, len(picks)))
@@ -335,8 +407,11 @@ def main() -> int:
     for d, n in written:
         print(f"   {d:24s} {n}")
     if skipped:
-        print(f"no qualifying products ({MIN_DISCOUNT}%+ with an image): "
+        print(f"no qualifying products ({MIN_DISCOUNT}%+ with a LOADING image): "
               + ", ".join(skipped))
+    if emptied:
+        print("emptied (stale feed replaced with an empty channel): "
+              + ", ".join(emptied))
     return 0
 
 
