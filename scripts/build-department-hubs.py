@@ -1366,32 +1366,46 @@ _OFFERS_CACHE = None
 PINBAR_CSS = """
   /* The pin bar: MJ's five badges under the subcategory strip. You land on
      All Deals, so the page is never empty before you touch anything. */
-  /* MJ's four pins, standing on their own.
+  /* MJ's pins, 20 Dec, third pass and his own words each time.
 
-     First they sat straight on the showroom and read too light. I gave
-     each one a dark plate, and he was clear that is not it either: "they
-     have no black blocking, it's just that itself sticking out, the black
-     on it is strong". The pins already carry their own black. What they
-     needed was size, air, and a shadow to lift them off a busy hallway --
-     not a box drawn behind them. */
-  .pinbar{display:flex;flex-wrap:wrap;gap:34px;align-items:center;
-          justify-content:center;margin:10px 0 30px;padding:6px 4px;}
+     First they sat on the showroom and read "too light". I gave each a
+     dark plate: "they have no black blocking, it's just that itself
+     sticking out". I took the plates off and made them 62px: "it should
+     be literally as big as the Power and Solar underneath", and "I want
+     all of them to be a shiny golden deal over there" -- every pin gold,
+     not only the one you are on.
+
+     So a pin is now the width of a shelf tile, 246px, and every one of
+     them glows. The selected one is told apart by size and a ring rather
+     than by being the only lit object in the row. */
+  /* The page column is 900px and four tile-sized pins need about 1050, so
+     the bar breaks out of the column rather than wrapping three-and-one,
+     which left a single pin stranded on its own line. */
+  .pinbar{display:flex;flex-wrap:wrap;gap:22px;align-items:center;
+          justify-content:center;margin:18px 0 36px;padding:4px;
+          width:min(1140px,96vw);position:relative;
+          left:50%;transform:translateX(-50%);}
   .pinb{background:none;border:none;padding:0;cursor:pointer;
-        opacity:.80;border-radius:12px;
-        filter:drop-shadow(0 4px 14px rgba(0,0,0,.72));
-        transition:opacity .16s,transform .14s,filter .16s;}
-  .pinb:hover{opacity:1;transform:translateY(-2px);}
+        border-radius:14px;line-height:0;
+        filter:drop-shadow(0 5px 16px rgba(0,0,0,.70))
+               drop-shadow(0 0 18px rgba(236,186,96,.42));
+        transition:transform .14s,filter .18s;}
+  .pinb:hover{transform:translateY(-2px);
+              filter:drop-shadow(0 6px 18px rgba(0,0,0,.7))
+                     drop-shadow(0 0 26px rgba(248,208,122,.72));}
   .pinb:active{transform:translateY(1px);}
-  .pinb:focus-visible{outline:2px solid #f4d18b;outline-offset:6px;}
-  .pinb.on{opacity:1;transform:translateY(-3px) scale(1.06);
-           filter:drop-shadow(0 5px 10px rgba(0,0,0,.6))
-                  drop-shadow(0 0 22px rgba(244,200,110,.75));}
-  .pinb img{display:block;height:62px;width:auto;}
+  .pinb:focus-visible{outline:2px solid #f4d18b;outline-offset:7px;}
+  .pinb.on{transform:translateY(-3px) scale(1.05);
+           filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))
+                  drop-shadow(0 0 30px rgba(255,214,126,.95));}
+  .pinb img{display:block;width:246px;height:auto;}
   .pincount{flex:1 0 100%;text-align:center;margin:14px 0 0;
             color:#e0cda9;font-size:15px;letter-spacing:.3px;
             text-shadow:0 1px 6px rgba(0,0,0,.8);}
   .nohits{text-align:center;color:var(--muted);padding:26px 10px;}
-  @media(max-width:600px){ .pinb img{height:46px;} .pinbar{gap:20px;margin:8px 0 24px;} }
+  @media(max-width:900px){ .pinb img{width:208px;} .pinbar{gap:16px;} }
+  @media(max-width:600px){ .pinb img{width:46vw;max-width:220px;}
+                           .pinbar{gap:12px;margin:12px 0 26px;} }
 """
 
 PAGE_JS = r'''<script>
