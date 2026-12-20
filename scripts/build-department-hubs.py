@@ -1366,35 +1366,32 @@ _OFFERS_CACHE = None
 PINBAR_CSS = """
   /* The pin bar: MJ's five badges under the subcategory strip. You land on
      All Deals, so the page is never empty before you touch anything. */
-  /* MJ, 20 Dec: "it's too light, it's like buttons at all -- a little bit
-     darker and a little bit stronger like a button". The pins were sitting
-     straight on the showroom: a lit hallway behind gold artwork washes it
-     out, and nothing reads as pressable. They get their own dark bar to
-     stand on, and each one its own plate. */
-  .pinbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;
-          justify-content:center;margin:6px 0 22px;padding:14px 16px 10px;
-          border-radius:16px;
-          background:linear-gradient(176deg,rgba(14,11,8,.86),rgba(22,16,10,.80));
-          border:1px solid rgba(213,160,71,.26);
-          box-shadow:inset 0 1px 0 rgba(255,226,170,.10),0 8px 26px rgba(0,0,0,.42);
-          backdrop-filter:blur(6px);}
-  .pinb{border:1px solid rgba(213,160,71,.30);cursor:pointer;
-        padding:6px 12px;border-radius:11px;opacity:.82;
-        background:linear-gradient(176deg,rgba(38,27,16,.92),rgba(18,13,8,.92));
-        box-shadow:0 2px 7px rgba(0,0,0,.45);
-        transition:opacity .16s,transform .12s,border-color .16s,box-shadow .16s;}
-  .pinb:hover{opacity:1;border-color:rgba(244,209,139,.6);}
-  .pinb:active{transform:translateY(1px);box-shadow:0 1px 4px rgba(0,0,0,.5);}
-  .pinb:focus-visible{outline:2px solid #f4d18b;outline-offset:3px;}
-  .pinb.on{opacity:1;border-color:#f0cd84;
-           background:linear-gradient(176deg,rgba(74,52,24,.95),rgba(36,25,13,.95));
-           box-shadow:0 0 0 1px rgba(244,209,139,.45),
-                      0 4px 15px rgba(226,165,60,.35);}
-  .pinb img{display:block;height:42px;width:auto;}
-  .pincount{flex:1 0 100%;text-align:center;margin:9px 0 0;
-            color:#d7c4a4;font-size:14px;letter-spacing:.3px;}
+  /* MJ's four pins, standing on their own.
+
+     First they sat straight on the showroom and read too light. I gave
+     each one a dark plate, and he was clear that is not it either: "they
+     have no black blocking, it's just that itself sticking out, the black
+     on it is strong". The pins already carry their own black. What they
+     needed was size, air, and a shadow to lift them off a busy hallway --
+     not a box drawn behind them. */
+  .pinbar{display:flex;flex-wrap:wrap;gap:34px;align-items:center;
+          justify-content:center;margin:10px 0 30px;padding:6px 4px;}
+  .pinb{background:none;border:none;padding:0;cursor:pointer;
+        opacity:.80;border-radius:12px;
+        filter:drop-shadow(0 4px 14px rgba(0,0,0,.72));
+        transition:opacity .16s,transform .14s,filter .16s;}
+  .pinb:hover{opacity:1;transform:translateY(-2px);}
+  .pinb:active{transform:translateY(1px);}
+  .pinb:focus-visible{outline:2px solid #f4d18b;outline-offset:6px;}
+  .pinb.on{opacity:1;transform:translateY(-3px) scale(1.06);
+           filter:drop-shadow(0 5px 10px rgba(0,0,0,.6))
+                  drop-shadow(0 0 22px rgba(244,200,110,.75));}
+  .pinb img{display:block;height:62px;width:auto;}
+  .pincount{flex:1 0 100%;text-align:center;margin:14px 0 0;
+            color:#e0cda9;font-size:15px;letter-spacing:.3px;
+            text-shadow:0 1px 6px rgba(0,0,0,.8);}
   .nohits{text-align:center;color:var(--muted);padding:26px 10px;}
-  @media(max-width:600px){ .pinb img{height:33px;} .pinbar{gap:8px;padding:11px 10px 8px;} }
+  @media(max-width:600px){ .pinb img{height:46px;} .pinbar{gap:20px;margin:8px 0 24px;} }
 """
 
 PAGE_JS = r'''<script>
