@@ -345,16 +345,10 @@ CSS = """
      from the same cloth: the dark plate, the double gold rule, the gold
      serif capitals and the same 44px height, so the row reads as five
      objects of one family instead of one odd one out. */
-  .pin.all{font-family:'Playfair Display',Georgia,serif;font-size:15px;
-       letter-spacing:1.6px;text-transform:uppercase;height:44px;
-       padding:0 22px;border-radius:9px;color:#f6d79a;align-self:center;
-       background:linear-gradient(176deg,#241a10,#120d07 62%,#241a10);
-       border:1.5px solid #c9a052;
-       box-shadow:inset 0 0 0 2.5px #16100a, inset 0 0 0 3.6px rgba(201,160,82,.72),
-                  0 2px 9px rgba(0,0,0,.52);}
-  .pin.all.on{color:#2a1d0a;
-       background:linear-gradient(176deg,#f7dc9f,#d2a44c 58%,#f7dc9f);
-       border-color:#ffeec2;}
+  /* ALL DEALS is no longer a web button pretending to belong. It is MJ's
+     own "Today's Black Friday Deals" plaque with the lettering replaced:
+     same scalloped frame, same glossy plate, same EBF medallion, so it
+     matches the other four by construction rather than by imitation. */
 """
 
 
@@ -388,7 +382,8 @@ def render_group(label: str, options: list[str], cols: int | None = None) -> str
 
 def render_pins() -> str:
     out = ['    <nav class="pins" aria-label="Deal level">',
-           '      <button class="pin all on" type="button">All Deals</button>']
+           '      <button class="pin all on" type="button" aria-label="All deals">'
+           '<img src="/assets/badges/all-deals.png" alt="All Deals"></button>']
     for slug, label in PINS:
         out.append(
             f'      <button class="pin" type="button" aria-label="{esc(label)}">'
