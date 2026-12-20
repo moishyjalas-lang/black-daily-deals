@@ -26,3 +26,19 @@ preview/
 
 # produced by scripts/ebay-bulk-links.py --import from a real ePN download
 data/ebay-bulk-links.json
+
+# Amazon Creators API output must never be committed. Associates IP License
+# 2(h) allows caching non-image content and image LINKS for 24 hours only, and
+# git history is permanent storage -- overwriting the file hourly does not
+# delete the earlier commits. The licence also grants display "solely on your
+# Site" and bars redistribution, and this repository is PUBLIC, so a
+# machine-readable file of Amazon titles, prices and image URLs is a breach on
+# three separate grounds. Verified against the US IP License, 20 Dec.
+#
+# What may live here: data/amazon-asins.json -- ASINs (storable indefinitely
+# under 2(h)) plus our own shelf decisions. Nothing Amazon returned.
+# Everything else lives in Supabase with a 23-hour expiry.
+data/amazon-live.json
+data/amazon-placed.json
+data/amazon-search.json
+data/amazon-search-placed.json
