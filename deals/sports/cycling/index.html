@@ -127,6 +127,13 @@
   .card{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
         border-radius:16px;overflow:hidden;text-decoration:none;
         color:var(--text);display:flex;flex-direction:column;}
+  /* The pin filter hides a card by setting its `hidden` attribute, which
+     the browser styles as display:none -- but only as a user-agent rule,
+     which ANY class selector outranks. `.card{display:flex}` above was
+     quietly beating it, so every pin changed the address, lit up, and
+     filtered nothing at all on every department and shelf page. Found by
+     the click crawler on 20 Dec: 288 cards before the tap, 288 after. */
+  .card[hidden],.pinb[hidden]{display:none !important;}
   .card:hover{border-color:rgba(213,160,71,.5);}
   /* A text-only card shares a grid row with photo cards, so it stretches
      to their height. Centring its content makes that read as a tile

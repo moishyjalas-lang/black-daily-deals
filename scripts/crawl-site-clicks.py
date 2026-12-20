@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+"""The one rulebook item a static pass cannot check: broken pieces.
+
+MJ, 20 Dec: "another thing what we have to look at is like broken pieces,
+stuff that don't work... any button, pin or filter that does nothing when
+you tap it."
+
+So this opens real pages in a real browser, taps every pin, filter and
+button, and reports the ones where nothing happened.
+
+"Nothing happened" is the hard part. A button that is wired but whose
+filter legitimately matches no products LOOKS the same as a dead one. So
+this does not judge by "did something change" alone -- it reads what the
+control claims (its data-min / data-max band, its filter value) and checks
+the result against that claim. A pin for 50%+ that shows only 50%+ cards
+passes. A pin that shows everything, or nothing, when it claims a band,
+fails.
+
+    python3 scripts/crawl-site-clicks.py                 # the standard sweep
+    python3 scripts/crawl-site-clicks.py --all-shelves   # every shelf page
+"""
+from __future__ import annotations
+
+import json
+import random
+import sys
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parent.parent
+SITE = "https://www.blackfridaydealseveryday.com"
+
+# The consent banner sits at z-index 99999 over the whole viewport and
+# silently eats the first click on every page. Four separate "the buttons
+# are dead" reports traced back to it.
+BANNER = ".ebf-cc-show >> text=Essential Only"
+
+
+def dismiss(page) -> None:
+    try:
+        page.locator(BANNER).click(timeout=1500)
+    except Exception:
+        pass
+
+
+def shown(page) -> list[int]:
+    """The discount of every card the visitor can currently see."""
+    return page.evaluate("""() => [...document.querySelectorAll('#deals .card')]
+        .filter(c => c.offsetParent !== null)
+        .map(c => parseInt(c.dataset.off ?? '-1', 10))""")
+
+
+def check_pins(page, url: str, faults: list) -> int:
+    """Tap each pin and check the cards against the band it claims."""
+    pins = page.evaluate("""() => [...document.querySelectorAll('.pinb')]
+        .filter(p => p.offsetParent !== null)
+        .map((p, i) => ({i, min: p.dataset.min ?? null, max: p.dataset.max ?? null,
+                         label: (p.querySelector('img')?.alt || p.textContent || '').trim().slice(0,30)}))""")
+    tested = 0
+    for pin in pins:
+        try:
+            page.locator(".pinb").nth(pin["i"]).click(timeout=4000)
+            page.wait_for_timeout(350)
+        except Exception as exc:
+            faults.append((url, f"pin '{pin['label']}' would not take a click: {type(exc).__name__}"))
+            continue
+        tested += 1
+        offs = [o for o in shown(page) if o >= 0]
+        lo = int(pin["min"]) if pin["min"] else None
+        hi = int(pin["max"]) if pin["max"] else None
+        if lo is None:                      # the ALL DEALS pin
+            if not offs:
+                faults.append((url, f"pin '{pin['label']}' shows nothing at all"))
+            continue
+        if not offs:
+            faults.append((url, f"pin '{pin['label']}' ({lo}%+) empties the page"))
+            continue
+        stray = [o for o in offs if o < lo or (hi is not None and o > hi)]
+        if stray:
+            band = f"{lo}-{hi}%" if hi else f"{lo}%+"
+            faults.append((url, f"pin '{pin['label']}' claims {band} but shows "
+                                f"{len(stray)} card(s) outside it (e.g. {stray[0]}%)"))
+    return tested
+
+
+def check_buttons(page, url: str, faults: list) -> int:
+    """Tap the page's own controls and report the ones that do nothing."""
+    before = page.url
+    tested = 0
+    spec = [
+        (".filters-toggle, [data-filters-toggle]", "Filters", "panel opens"),
+        (".shelf-strip .arrow, .strip-next", "shelf arrow", "strip scrolls"),
+    ]
+    for sel, name, expect in spec:
+        loc = page.locator(sel)
+        try:
+            if not loc.count() or not loc.first.is_visible():
+                continue
+            snap = page.evaluate("() => document.body.innerHTML.length")
+            loc.first.click(timeout=4000)
+            page.wait_for_timeout(400)
+            tested += 1
+            after = page.evaluate("() => document.body.innerHTML.length")
+            if after == snap and page.url == before:
+                faults.append((url, f"'{name}' does nothing when tapped ({expect} expected)"))
+        except Exception as exc:
+            faults.append((url, f"'{name}' would not take a click: {type(exc).__name__}"))
+    return tested
+
+
+def main() -> int:
+    hubs = sorted(p.parent.name for p in (ROOT / "deals").glob("*/index.html"))
+    shelves = sorted(str(p.parent.relative_to(ROOT / "deals"))
+                     for p in (ROOT / "deals").glob("*/*/index.html"))
+    if "--all-shelves" not in sys.argv:
+        random.seed(20261220)
+        shelves = random.sample(shelves, min(24, len(shelves)))
+    pages = [f"/deals/{h}/" for h in hubs] + [f"/deals/{s}/" for s in shelves]
+
+    faults: list = []
+    pins = buttons = 0
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        page = browser.new_page(viewport={"width": 1280, "height": 900})
+        for n, path in enumerate(pages, 1):
+            try:
+                page.goto(SITE + path, wait_until="domcontentloaded", timeout=30000)
+                dismiss(page)
+                # Amazon cards arrive from Supabase a beat after the page.
+                page.wait_for_timeout(1800)
+            except Exception as exc:
+                faults.append((path, f"page would not load: {type(exc).__name__}"))
+                continue
+            pins += check_pins(page, path, faults)
+            buttons += check_buttons(page, path, faults)
+            if n % 10 == 0:
+                print(f"  ...{n}/{len(pages)} pages, {len(faults)} fault(s) so far", flush=True)
+        browser.close()
+
+    print(f"\ntapped {pins} pins and {buttons} buttons across {len(pages)} pages")
+    if not faults:
+        print("  OK     every pin and button did what it claims")
+    else:
+        print(f"  FOUND  broken pieces: {len(faults)}")
+        for where, what in faults[:14]:
+            print(f"           {where}  ->  {what}")
+        if len(faults) > 14:
+            print(f"           ... and {len(faults) - 14} more")
+
+    out = ROOT / "data" / "crawl-clicks-report.json"
+    out.write_text(json.dumps({"pages": len(pages), "pins": pins,
+                               "buttons": buttons, "faults": faults}, indent=1),
+                   encoding="utf-8")
+    print(f"full list in {out.relative_to(ROOT)}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
