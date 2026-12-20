@@ -253,7 +253,9 @@ def main() -> int:
                  "used to decide, and not stored: the Associates IP License "
                  "allows an ASIN indefinitely but other content for 24h.",
          "agreed": agreed, "sharedShelf": spans, "moves": moves, "unsureCategories": unsure,
-         "forYou": review[:400]}, indent=1), encoding="utf-8")
+         # Not truncated. A capped list drops items silently, and 5 of the 9
+         # strays on the Laptops shelf fell off the end of the first one.
+         "forYou": review}, indent=1), encoding="utf-8")
     print(f"\nwritten to {REVIEW.relative_to(ROOT)}")
 
     if apply_moves and moves:
