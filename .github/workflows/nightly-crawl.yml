@@ -1,0 +1,51 @@
+# MJ, 20 Dec: "is it possible you can make like agents go out... to scan
+# every page of the website, and if they can find anything... any mistake or
+# any button or anything goes to old page". This is that, nightly.
+#
+# It does NOT fail the build on a fault. A crawl that turns the repo red
+# every time one shelf empties gets switched off within a week. It writes
+# the report and opens/updates one issue, so the list is there to work from.
+name: nightly crawl
+on:
+  schedule:
+    - cron: "17 8 * * *"      # 03:17 New York
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: nightly-crawl
+  cancel-in-progress: false
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: The rulebook, over every page
+        run: python3 scripts/crawl-site.py | tee static.txt
+      - name: Install a browser
+        run: pip install playwright && playwright install --with-deps chromium
+      - name: Every pin and button, in a real browser
+        run: python3 scripts/crawl-site-clicks.py | tee clicks.txt
+      - name: One issue, kept up to date
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          {
+            echo "Crawled on $(date -u '+%Y-%m-%d %H:%M UTC')."
+            echo
+            echo '### The rulebook, over every page'
+            echo '```'; cat static.txt; echo '```'
+            echo '### Every pin and button'
+            echo '```'; cat clicks.txt; echo '```'
+          } > body.md
+          n=$(gh issue list --label crawl --state open \
+                --json number --jq '.[0].number' 2>/dev/null || true)
+          if [ -n "$n" ]; then
+            gh issue edit "$n" --body-file body.md
+          else
+            gh issue create --title "Nightly crawl: what the site is showing" \
+              --label crawl --body-file body.md
+          fi

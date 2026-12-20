@@ -185,10 +185,21 @@ def main() -> int:
                 continue
             if re.search(r"\b(input|select|textarea|option|::?(placeholder|webkit))", sel, re.I):
                 continue
+            # A backdrop's whole job is to dim what is behind it, and a video
+            # poster sits under the footage. Neither is the black slab over
+            # the scenery that MJ's rule is about.
+            if re.search(r"(overlay|backdrop|scrim|-vid\b|poster)", sel, re.I):
+                continue
             if re.search(r"\.(card|panel|tile|grid|shelf|box|pane|strip|hero|section|modal|sheet)\b", sel, re.I):
                 faults["black panel"].append((url, f"{sel[:40]} -> {DARK_FILL.search(body).group(1)}"))
 
-        t = re.search(r"<title>(.*?)</title>", visible, re.S)
+        # An expired deal keeps a tombstone page so an old link does not
+        # 404, and every one carries noindex. Two of them for the same
+        # product under two merchant ids is not a duplicate anyone sees or
+        # that Google counts -- 60 were reported before this check, all
+        # harmless, which is exactly the noise that stops a report being read.
+        t = None if "noindex" in visible else re.search(
+            r"<title>(.*?)</title>", visible, re.S)
         if t:
             titles[_html.unescape(t.group(1)).strip().lower()].append(url)
 
