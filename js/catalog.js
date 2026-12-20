@@ -31,13 +31,8 @@ window.EBF_CATALOG = {
     "Displays & Printing": "assets/categories/type/computers-and-accessories--monitors.jpg",
     "Computer Accessories": "assets/categories/type/computers-and-accessories--keyboards-and-mice.jpg",
     "Storage & Networking": "assets/categories/type/computers-and-accessories--networking.jpg",
-    "Audio": "assets/categories/sub/electronics--audio-and-headphones.jpg",
-    "Gaming": "assets/categories/sub/electronics--gaming.jpg",
-    "Cameras": "assets/categories/sub/electronics--cameras-and-photography.jpg",
     "Smart Home": "assets/categories/type/smart-home-and-wearables--smart-lighting.jpg",
-    "Wearables": "assets/categories/type/smart-home-and-wearables--watches-and-fitness-trackers.jpg",
-    "Power & Solar": "assets/categories/sub/electronics--power-and-solar.jpg",
-    "TVs & Home Theatre": "assets/categories/sub/electronics--tvs-and-home-theatre.jpg"
+    "Wearables": "assets/categories/type/smart-home-and-wearables--watches-and-fitness-trackers.jpg"
    },
    "types": {
     "Phones": [

@@ -77,6 +77,7 @@ def main():
 
     depts, _ = category_tree.index()
     added, missing_dept, tiled, registered = [], [], [], []
+    dropped = []
     banners = []
 
     for c in data.get("cats", []):
@@ -124,6 +125,17 @@ def main():
         # tile from three real Waterdrop photos, and the chip showed a
         # fallback product thumbnail instead because nothing pointed at it.
         imgs = c.setdefault("subImg", {})
+
+        # ...and the other half of that: a tile that is REGISTERED but whose
+        # file is gone renders as a broken image on every chip of that
+        # department. Found 20 Dec, by MJ, who said none of the subcategories
+        # were working -- five Electronics tiles I had deleted were still
+        # listed here, because this pass only ever added and never removed.
+        for name, rel in list(imgs.items()):
+            if not (ROOT / rel).exists():
+                del imgs[name]
+                dropped.append((slug, name, rel))
+
         for name in have:
             if name in imgs:
                 continue
@@ -131,6 +143,13 @@ def main():
             if (ROOT / rel).exists():
                 imgs[name] = rel
                 tiled.append((slug, name, rel))
+
+    if dropped:
+        print("dropped %d tile(s) whose image no longer exists, so the chip"
+              % len(dropped))
+        print("falls back to a product photo instead of a broken image:")
+        for slug, name, rel in dropped:
+            print("   %-18s %-28s %s" % (slug, name, rel))
 
     known = {c.get("slug") for c in data.get("cats", [])}
     for d in stocked:
@@ -189,6 +208,15 @@ def main():
         for slug, name, rel in tiled:
             print("   %-18s %-28s %s" % (slug, name, rel))
 
+    if dropped and check_only:
+        print("These subcategories point at a tile image that is not on disk,")
+        print("so every one of their chips renders as a broken image:")
+        for slug, name, rel in dropped:
+            print("   %-18s %-28s %s" % (slug, name, rel))
+        print()
+        print("Run: python3 scripts/sync-catalog-js.py")
+        return 1
+
     if (added or tiled) and check_only and not added:
         print("These subcategories have a tile image on disk that nothing")
         print("points at, so the chip shows a fallback thumbnail instead:")
@@ -206,7 +234,7 @@ def main():
             print("\nRun: python3 scripts/sync-catalog-js.py")
             return 1
 
-    if added or tiled or registered or banners:
+    if added or tiled or registered or banners or dropped:
         if check_only:
             print("These subcategories hold products but have no browse chip,")
             print("so nobody can reach them by browsing:")
