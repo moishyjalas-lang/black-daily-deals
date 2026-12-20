@@ -34,6 +34,8 @@ somebody saved. Nothing in this file is allowed to take a shelf away.
 """
 import json
 import pathlib
+import datetime
+import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -58,6 +60,36 @@ def load():
     start = text.index(HEAD) + len(HEAD)
     end = text.index("\n};", start) + 2
     return text, start, end, json.loads(text[start:end])
+
+
+def bump_cache_version():
+    """Give js/catalog.js a new ?v= stamp whenever its contents change.
+
+    Found 20 Dec. Five dead tile paths were removed from catalog.js, the
+    file on the server was correct, and every shopper still got the broken
+    one: search.html asked for catalog.js?v=20261210i, the version string
+    had not moved, and the CDN happily served its cached copy. The fix was
+    live and unreachable.
+
+    This is the same fault the Gift Planner hit on 10 Dec, where the note
+    reads "last time this was fixed the browser kept serving the old file,
+    so the fix never arrived". Remembering to bump it by hand is what
+    failed twice, so it is not a thing to remember any more.
+    """
+    import hashlib
+    stamp = (datetime.date.today().strftime("%Y%m%d")
+             + hashlib.sha1(JS.read_bytes()).hexdigest()[:4])
+    changed = []
+    for name in ("index.html", "categories.html", "search.html"):
+        f = ROOT / name
+        if not f.exists():
+            continue
+        txt = f.read_text(encoding="utf-8")
+        new = re.sub(r"catalog\.js\?v=[0-9a-z]+", "catalog.js?v=" + stamp, txt)
+        if new != txt:
+            f.write_text(new, encoding="utf-8")
+            changed.append(name)
+    return changed
 
 
 def main():
@@ -233,6 +265,13 @@ def main():
         if check_only:
             print("\nRun: python3 scripts/sync-catalog-js.py")
             return 1
+
+    if not check_only:
+        bumped = bump_cache_version()
+        if bumped:
+            print("bumped catalog.js ?v= in %s -- the stamp now matches the"
+                  % ", ".join(bumped))
+            print("file's contents, so a changed file always reaches browsers.")
 
     if added or tiled or registered or banners or dropped:
         if check_only:
