@@ -132,6 +132,16 @@ STEPS = [
         "feed quietly stops producing something the other does.",
     ),
     (
+        "Products have not fallen off their shelves",
+        ["python3", "scripts/check-shelf-coverage.py"],
+        "On 18 Dec I rebuilt the catalogue by hand without the steps that "
+        "assign shelves, and 478 products fell off theirs -- the whole Diecast "
+        "block included -- live for half an hour. Every other check passed: "
+        "the data was valid and the site was wrong. Nothing said so, and I "
+        "found it by counting products on the live site, which is luck, not a "
+        "system.",
+    ),
+    (
         "Amazon products go on a shelf we already have, or on none at all",
         ["python3", "scripts/test_place_amazon.py"],
         "A wrong shelf is worse than no shelf. This proves a bundle Amazon "
