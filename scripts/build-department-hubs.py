@@ -1366,19 +1366,35 @@ _OFFERS_CACHE = None
 PINBAR_CSS = """
   /* The pin bar: MJ's five badges under the subcategory strip. You land on
      All Deals, so the page is never empty before you touch anything. */
-  .pinbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;
-          justify-content:center;margin:4px 0 20px;}
-  .pinb{background:none;border:none;padding:0;cursor:pointer;opacity:.66;
-        transition:opacity .16s,transform .16s;border-radius:10px;}
-  .pinb:hover{opacity:.95;}
+  /* MJ, 20 Dec: "it's too light, it's like buttons at all -- a little bit
+     darker and a little bit stronger like a button". The pins were sitting
+     straight on the showroom: a lit hallway behind gold artwork washes it
+     out, and nothing reads as pressable. They get their own dark bar to
+     stand on, and each one its own plate. */
+  .pinbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;
+          justify-content:center;margin:6px 0 22px;padding:14px 16px 10px;
+          border-radius:16px;
+          background:linear-gradient(176deg,rgba(14,11,8,.86),rgba(22,16,10,.80));
+          border:1px solid rgba(213,160,71,.26);
+          box-shadow:inset 0 1px 0 rgba(255,226,170,.10),0 8px 26px rgba(0,0,0,.42);
+          backdrop-filter:blur(6px);}
+  .pinb{border:1px solid rgba(213,160,71,.30);cursor:pointer;
+        padding:6px 12px;border-radius:11px;opacity:.82;
+        background:linear-gradient(176deg,rgba(38,27,16,.92),rgba(18,13,8,.92));
+        box-shadow:0 2px 7px rgba(0,0,0,.45);
+        transition:opacity .16s,transform .12s,border-color .16s,box-shadow .16s;}
+  .pinb:hover{opacity:1;border-color:rgba(244,209,139,.6);}
+  .pinb:active{transform:translateY(1px);box-shadow:0 1px 4px rgba(0,0,0,.5);}
   .pinb:focus-visible{outline:2px solid #f4d18b;outline-offset:3px;}
-  .pinb.on{opacity:1;transform:translateY(-1px);
-           filter:drop-shadow(0 3px 11px rgba(240,190,90,.5));}
-  .pinb img{display:block;height:44px;width:auto;}
-  .pincount{flex:1 0 100%;text-align:center;margin:2px 0 0;
-            color:var(--muted);font-size:14px;}
+  .pinb.on{opacity:1;border-color:#f0cd84;
+           background:linear-gradient(176deg,rgba(74,52,24,.95),rgba(36,25,13,.95));
+           box-shadow:0 0 0 1px rgba(244,209,139,.45),
+                      0 4px 15px rgba(226,165,60,.35);}
+  .pinb img{display:block;height:42px;width:auto;}
+  .pincount{flex:1 0 100%;text-align:center;margin:9px 0 0;
+            color:#d7c4a4;font-size:14px;letter-spacing:.3px;}
   .nohits{text-align:center;color:var(--muted);padding:26px 10px;}
-  @media(max-width:600px){ .pinb img{height:36px;} }
+  @media(max-width:600px){ .pinb img{height:33px;} .pinbar{gap:8px;padding:11px 10px 8px;} }
 """
 
 PAGE_JS = r'''<script>

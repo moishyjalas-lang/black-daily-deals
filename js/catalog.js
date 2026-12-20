@@ -32,7 +32,11 @@ window.EBF_CATALOG = {
     "Computer Accessories": "assets/categories/type/computers-and-accessories--keyboards-and-mice.jpg",
     "Storage & Networking": "assets/categories/type/computers-and-accessories--networking.jpg",
     "Smart Home": "assets/categories/type/smart-home-and-wearables--smart-lighting.jpg",
-    "Wearables": "assets/categories/type/smart-home-and-wearables--watches-and-fitness-trackers.jpg"
+    "Wearables": "assets/categories/type/smart-home-and-wearables--watches-and-fitness-trackers.jpg",
+    "Audio": "assets/categories/sub/electronics--audio.jpg",
+    "Cameras": "assets/categories/sub/electronics--cameras.jpg",
+    "Power & Solar": "assets/categories/sub/electronics--power-and-solar.jpg",
+    "TVs & Home Theater": "assets/categories/sub/electronics--tvs-and-home-theater.jpg"
    },
    "types": {
     "Phones": [

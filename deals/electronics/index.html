@@ -201,19 +201,35 @@
 
   /* The pin bar: MJ's five badges under the subcategory strip. You land on
      All Deals, so the page is never empty before you touch anything. */
-  .pinbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;
-          justify-content:center;margin:4px 0 20px;}
-  .pinb{background:none;border:none;padding:0;cursor:pointer;opacity:.66;
-        transition:opacity .16s,transform .16s;border-radius:10px;}
-  .pinb:hover{opacity:.95;}
+  /* MJ, 20 Dec: "it's too light, it's like buttons at all -- a little bit
+     darker and a little bit stronger like a button". The pins were sitting
+     straight on the showroom: a lit hallway behind gold artwork washes it
+     out, and nothing reads as pressable. They get their own dark bar to
+     stand on, and each one its own plate. */
+  .pinbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;
+          justify-content:center;margin:6px 0 22px;padding:14px 16px 10px;
+          border-radius:16px;
+          background:linear-gradient(176deg,rgba(14,11,8,.86),rgba(22,16,10,.80));
+          border:1px solid rgba(213,160,71,.26);
+          box-shadow:inset 0 1px 0 rgba(255,226,170,.10),0 8px 26px rgba(0,0,0,.42);
+          backdrop-filter:blur(6px);}
+  .pinb{border:1px solid rgba(213,160,71,.30);cursor:pointer;
+        padding:6px 12px;border-radius:11px;opacity:.82;
+        background:linear-gradient(176deg,rgba(38,27,16,.92),rgba(18,13,8,.92));
+        box-shadow:0 2px 7px rgba(0,0,0,.45);
+        transition:opacity .16s,transform .12s,border-color .16s,box-shadow .16s;}
+  .pinb:hover{opacity:1;border-color:rgba(244,209,139,.6);}
+  .pinb:active{transform:translateY(1px);box-shadow:0 1px 4px rgba(0,0,0,.5);}
   .pinb:focus-visible{outline:2px solid #f4d18b;outline-offset:3px;}
-  .pinb.on{opacity:1;transform:translateY(-1px);
-           filter:drop-shadow(0 3px 11px rgba(240,190,90,.5));}
-  .pinb img{display:block;height:44px;width:auto;}
-  .pincount{flex:1 0 100%;text-align:center;margin:2px 0 0;
-            color:var(--muted);font-size:14px;}
+  .pinb.on{opacity:1;border-color:#f0cd84;
+           background:linear-gradient(176deg,rgba(74,52,24,.95),rgba(36,25,13,.95));
+           box-shadow:0 0 0 1px rgba(244,209,139,.45),
+                      0 4px 15px rgba(226,165,60,.35);}
+  .pinb img{display:block;height:42px;width:auto;}
+  .pincount{flex:1 0 100%;text-align:center;margin:9px 0 0;
+            color:#d7c4a4;font-size:14px;letter-spacing:.3px;}
   .nohits{text-align:center;color:var(--muted);padding:26px 10px;}
-  @media(max-width:600px){ .pinb img{height:36px;} }
+  @media(max-width:600px){ .pinb img{height:33px;} .pinbar{gap:8px;padding:11px 10px 8px;} }
 </style>
 <link rel="stylesheet" href="/css/stage.css?v=20261207a">
 <!-- The showroom hallway. It belongs behind these pages exactly as it
@@ -247,14 +263,14 @@
   <nav class="strip" aria-label="Shelves in this department">
     <button class="strip-arrow left" type="button" aria-label="Scroll left">&lsaquo;</button>
     <div class="strip-rail">
-      <a class="shelf-tile" href="/search?cat=electronics&sub=Power &amp; Solar"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/A17D0111_Product_Image_02_V1_1.png?v=1741243338" alt="Power &amp; Solar" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Power &amp; Solar</b><i>155</i></span></a>
-      <a class="shelf-tile" href="/search?cat=electronics&sub=Audio"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/A3330Z21.png?v=1777367299" alt="Audio" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Audio</b><i>31</i></span></a>
-      <a class="shelf-tile" href="/search?cat=electronics&sub=Cameras"><img src="https://cdn.shopify.com/s/files/1/0556/5536/6846/files/H6-Main.webp?v=1686082652" alt="Cameras" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Cameras</b><i>30</i></span></a>
-      <a class="shelf-tile" href="/search?cat=electronics&sub=Smart Home"><img src="https://cdn.shopify.com/s/files/1/0556/5536/6846/files/Solar-Panel-Main.jpg?v=1686172219" alt="Smart Home" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Smart Home</b><i>9</i></span></a>
-      <a class="shelf-tile" href="/search?cat=electronics&sub=Displays &amp; Printing"><img src="https://cdn.shopify.com/s/files/1/0556/5536/6846/products/MAIN_f57a0e0e-d48f-40cf-87f2-94633c72c9d5.jpg?v=1674773866" alt="Displays &amp; Printing" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Displays &amp; Printing</b><i>7</i></span></a>
+      <a class="shelf-tile" href="/search?cat=electronics&sub=Power &amp; Solar"><img src="/assets/categories/sub/electronics--power-and-solar.jpg" alt="Power &amp; Solar" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Power &amp; Solar</b><i>155</i></span></a>
+      <a class="shelf-tile" href="/search?cat=electronics&sub=Audio"><img src="/assets/categories/sub/electronics--audio.jpg" alt="Audio" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Audio</b><i>31</i></span></a>
+      <a class="shelf-tile" href="/search?cat=electronics&sub=Cameras"><img src="/assets/categories/sub/electronics--cameras.jpg" alt="Cameras" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Cameras</b><i>30</i></span></a>
+      <a class="shelf-tile" href="/search?cat=electronics&sub=Smart Home"><img src="/assets/categories/sub/electronics--smart-home.jpg" alt="Smart Home" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Smart Home</b><i>9</i></span></a>
+      <a class="shelf-tile" href="/search?cat=electronics&sub=Displays &amp; Printing"><img src="/assets/categories/sub/electronics--displays-and-printing.jpg" alt="Displays &amp; Printing" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Displays &amp; Printing</b><i>7</i></span></a>
       <a class="shelf-tile" href="/search?cat=electronics&sub=Storage &amp; Networking"><img src="https://cdn.shopify.com/s/files/1/0556/5536/6846/files/32GB_SD_Card_smaller.jpg?v=1752163989" alt="Storage &amp; Networking" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Storage &amp; Networking</b><i>7</i></span></a>
-      <a class="shelf-tile" href="/search?cat=electronics&sub=Phones"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/1_c939a3fb-5a48-4a04-a4af-2417aabd4be5.jpg?v=1738552528" alt="Phones" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Phones</b><i>7</i></span></a>
-      <a class="shelf-tile" href="/search?cat=electronics&sub=TVs &amp; Home Theater"><img src="https://img.gkbcdn.com/p/2024-08-23/ULTIMEA--Apollo-P10-Portable-Projector-300-ANSI-525555-0._w800_.jpg" alt="TVs &amp; Home Theater" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>TVs &amp; Home Theater</b><i>5</i></span></a>
+      <a class="shelf-tile" href="/search?cat=electronics&sub=Phones"><img src="/assets/categories/sub/electronics--phones.jpg" alt="Phones" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Phones</b><i>7</i></span></a>
+      <a class="shelf-tile" href="/search?cat=electronics&sub=TVs &amp; Home Theater"><img src="/assets/categories/sub/electronics--tvs-and-home-theater.jpg" alt="TVs &amp; Home Theater" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>TVs &amp; Home Theater</b><i>5</i></span></a>
       <a class="shelf-tile" href="/search?cat=electronics&sub=Computer Accessories"><img src="https://cdn.shopify.com/s/files/1/0556/5536/6846/files/docking-station.png?v=1686160661" alt="Computer Accessories" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Computer Accessories</b><i>1</i></span></a>
       <a class="shelf-tile" href="/search?cat=electronics&sub=Computers"><img src="https://static.storeautomator.com/c/JP4BE3/media/dc8cba0c-bba3-4ef6-8a3d-9d4f41afa45a.jpeg?v=639156999546142488" alt="Computers" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Computers</b><i>1</i></span></a>
     </div>

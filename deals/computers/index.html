@@ -201,19 +201,35 @@
 
   /* The pin bar: MJ's five badges under the subcategory strip. You land on
      All Deals, so the page is never empty before you touch anything. */
-  .pinbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;
-          justify-content:center;margin:4px 0 20px;}
-  .pinb{background:none;border:none;padding:0;cursor:pointer;opacity:.66;
-        transition:opacity .16s,transform .16s;border-radius:10px;}
-  .pinb:hover{opacity:.95;}
+  /* MJ, 20 Dec: "it's too light, it's like buttons at all -- a little bit
+     darker and a little bit stronger like a button". The pins were sitting
+     straight on the showroom: a lit hallway behind gold artwork washes it
+     out, and nothing reads as pressable. They get their own dark bar to
+     stand on, and each one its own plate. */
+  .pinbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;
+          justify-content:center;margin:6px 0 22px;padding:14px 16px 10px;
+          border-radius:16px;
+          background:linear-gradient(176deg,rgba(14,11,8,.86),rgba(22,16,10,.80));
+          border:1px solid rgba(213,160,71,.26);
+          box-shadow:inset 0 1px 0 rgba(255,226,170,.10),0 8px 26px rgba(0,0,0,.42);
+          backdrop-filter:blur(6px);}
+  .pinb{border:1px solid rgba(213,160,71,.30);cursor:pointer;
+        padding:6px 12px;border-radius:11px;opacity:.82;
+        background:linear-gradient(176deg,rgba(38,27,16,.92),rgba(18,13,8,.92));
+        box-shadow:0 2px 7px rgba(0,0,0,.45);
+        transition:opacity .16s,transform .12s,border-color .16s,box-shadow .16s;}
+  .pinb:hover{opacity:1;border-color:rgba(244,209,139,.6);}
+  .pinb:active{transform:translateY(1px);box-shadow:0 1px 4px rgba(0,0,0,.5);}
   .pinb:focus-visible{outline:2px solid #f4d18b;outline-offset:3px;}
-  .pinb.on{opacity:1;transform:translateY(-1px);
-           filter:drop-shadow(0 3px 11px rgba(240,190,90,.5));}
-  .pinb img{display:block;height:44px;width:auto;}
-  .pincount{flex:1 0 100%;text-align:center;margin:2px 0 0;
-            color:var(--muted);font-size:14px;}
+  .pinb.on{opacity:1;border-color:#f0cd84;
+           background:linear-gradient(176deg,rgba(74,52,24,.95),rgba(36,25,13,.95));
+           box-shadow:0 0 0 1px rgba(244,209,139,.45),
+                      0 4px 15px rgba(226,165,60,.35);}
+  .pinb img{display:block;height:42px;width:auto;}
+  .pincount{flex:1 0 100%;text-align:center;margin:9px 0 0;
+            color:#d7c4a4;font-size:14px;letter-spacing:.3px;}
   .nohits{text-align:center;color:var(--muted);padding:26px 10px;}
-  @media(max-width:600px){ .pinb img{height:36px;} }
+  @media(max-width:600px){ .pinb img{height:33px;} .pinbar{gap:8px;padding:11px 10px 8px;} }
 </style>
 <link rel="stylesheet" href="/css/stage.css?v=20261207a">
 <!-- The showroom hallway. It belongs behind these pages exactly as it
@@ -247,16 +263,16 @@
   <nav class="strip" aria-label="Shelves in this department">
     <button class="strip-arrow left" type="button" aria-label="Scroll left">&lsaquo;</button>
     <div class="strip-rail">
-      <a class="shelf-tile" href="/search?cat=computers&sub=Peripherals &amp; Accessories"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/1-1_2332cbec-71e0-4b43-8f06-48e52b8d2039.png?v=1796307186" alt="Peripherals &amp; Accessories" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Peripherals &amp; Accessories</b><i>56</i></span></a>
-      <a class="shelf-tile" href="/search?cat=computers&sub=Parts &amp; Upgrades"><img src="https://static.storeautomator.com/c/JP4BE3/media/952cac80-3c67-4834-99b3-54a6c1333af3.jpeg?v=639156958777179383" alt="Parts &amp; Upgrades" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Parts &amp; Upgrades</b><i>36</i></span></a>
-      <a class="shelf-tile" href="/search?cat=computers&sub=Networking &amp; Server"><img src="https://static.storeautomator.com/c/JP4BE3/media/4e933003-0c18-4219-93c5-a7350fd5b825.jpeg?v=639156941919324545" alt="Networking &amp; Server" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Networking &amp; Server</b><i>24</i></span></a>
-      <a class="shelf-tile" href="/search?cat=computers&sub=Laptops &amp; Desktops"><img src="https://img.gkbcdn.com/p/2025-12-03/newtral-magich-gpro-ergonomic-chair-with-footrest-and-desktop-gray-860231-1764758102107._w800_.jpg" alt="Laptops &amp; Desktops" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Laptops &amp; Desktops</b><i>20</i></span></a>
-      <a class="shelf-tile" href="/search?cat=computers&sub=Security &amp; Privacy"><img src="https://static.abelssoft.de/resize/storage/uploads/2026/03/12/abelssoft_antilogger_en_uid_69b3216e5b954.png?h=490" alt="Security &amp; Privacy" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Security &amp; Privacy</b><i>18</i></span></a>
+      <a class="shelf-tile" href="/search?cat=computers&sub=Peripherals &amp; Accessories"><img src="/assets/categories/sub/computers--peripherals-and-accessories.jpg" alt="Peripherals &amp; Accessories" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Peripherals &amp; Accessories</b><i>56</i></span></a>
+      <a class="shelf-tile" href="/search?cat=computers&sub=Parts &amp; Upgrades"><img src="/assets/categories/sub/computers--parts-and-upgrades.jpg" alt="Parts &amp; Upgrades" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Parts &amp; Upgrades</b><i>36</i></span></a>
+      <a class="shelf-tile" href="/search?cat=computers&sub=Networking &amp; Server"><img src="/assets/categories/sub/computers--networking-and-server.jpg" alt="Networking &amp; Server" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Networking &amp; Server</b><i>24</i></span></a>
+      <a class="shelf-tile" href="/search?cat=computers&sub=Laptops &amp; Desktops"><img src="/assets/categories/sub/computers--laptops-and-desktops.jpg" alt="Laptops &amp; Desktops" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Laptops &amp; Desktops</b><i>20</i></span></a>
+      <a class="shelf-tile" href="/search?cat=computers&sub=Security &amp; Privacy"><img src="/assets/categories/sub/computers--security-and-privacy.jpg" alt="Security &amp; Privacy" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Security &amp; Privacy</b><i>18</i></span></a>
       <a class="shelf-tile" href="/search?cat=computers&sub=Storage &amp; Memory"><img src="https://cdn11.bigcommerce.com/s-4df9uz5/products/38450/images/235646/76997_1__24135.1787856749.1280.1280.jpg?c=2" alt="Storage &amp; Memory" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Storage &amp; Memory</b><i>17</i></span></a>
       <a class="shelf-tile" href="/search?cat=computers&sub=Photo, Video &amp; Audio"><img src="https://www.aftershotpro.com/static/asp/images/products/aftershot/aftershot-pro-3.png" alt="Photo, Video &amp; Audio" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Photo, Video &amp; Audio</b><i>15</i></span></a>
       <a class="shelf-tile" href="/search?cat=computers&sub=PC Tune-Up &amp; Repair"><img src="https://static.abelssoft.de/resize/storage/uploads/2022/09/09/registrycleaner_en_uid_631b0faa93888.png?h=490" alt="PC Tune-Up &amp; Repair" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>PC Tune-Up &amp; Repair</b><i>10</i></span></a>
-      <a class="shelf-tile" href="/search?cat=computers&sub=Backup &amp; File Management"><img src="https://static.abelssoft.de/resize/storage/uploads/2022/12/19/fileorganizer_en_uid_639fc70c5b5d9.png?h=490" alt="Backup &amp; File Management" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Backup &amp; File Management</b><i>8</i></span></a>
-      <a class="shelf-tile" href="/search?cat=computers&sub=Office &amp; PDF"><img src="https://www.wordperfect.com/static/wpo/dyn/dyn/MEDIA_CustomProductCatalog/m4280152_pdf_fusion_205x211.png" alt="Office &amp; PDF" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Office &amp; PDF</b><i>7</i></span></a>
+      <a class="shelf-tile" href="/search?cat=computers&sub=Backup &amp; File Management"><img src="/assets/categories/sub/computers--backup-and-file-management.jpg" alt="Backup &amp; File Management" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Backup &amp; File Management</b><i>8</i></span></a>
+      <a class="shelf-tile" href="/search?cat=computers&sub=Office &amp; PDF"><img src="/assets/categories/sub/computers--office-and-pdf.jpg" alt="Office &amp; PDF" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Office &amp; PDF</b><i>7</i></span></a>
       <a class="shelf-tile" href="/search?cat=computers&sub=Design &amp; Creative"><img src="https://static.abelssoft.de/resize/storage/uploads/2022/11/28/happycard_en_uid_6383ff3976611.png?h=490" alt="Design &amp; Creative" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Design &amp; Creative</b><i>2</i></span></a>
     </div>
     <button class="strip-arrow right" type="button" aria-label="Scroll right">&rsaquo;</button>
