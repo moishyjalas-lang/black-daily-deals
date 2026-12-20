@@ -1,0 +1,50 @@
+# MJ, 20 Dec: "I don't want to do it manually. I want to have an automatic
+# software to do this." This is that: every night, Amazon's own category is
+# checked against the shelf each product sits on, and anything clearly on the
+# wrong shelf is moved without a person touching it.
+#
+# Runs after the nightly top-up so new ASINs are judged the same night.
+name: amazon shelf check
+on:
+  schedule:
+    - cron: "9 9 * * *"          # 04:09 New York, after the 02:43 top-up
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: commits-to-main
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Ask Amazon where each product belongs, and move what is wrong
+        env:
+          AMZ_ID: ${{ secrets.AMAZON_CLIENT_ID }}
+          AMZ_SECRET: ${{ secrets.AMAZON_CLIENT_SECRET }}
+        run: python3 -I scripts/check-amazon-shelves.py --apply | tee shelf.txt
+      - name: Refuse to commit if products went missing
+        run: |
+          n=$(python3 -c "import json;print(len(json.load(open('data/amazon-asins.json'))['asins']))")
+          was=$(git show HEAD:data/amazon-asins.json | python3 -c "import json,sys;print(len(json.load(sys.stdin)['asins']))")
+          echo "asins: was $was, now $n"
+          if [ "$n" -lt "$was" ]; then echo "COUNT FELL - refusing to commit"; exit 1; fi
+      - name: Rebuild the pages the moves affect
+        run: |
+          python3 scripts/build-department-hubs.py
+          python3 scripts/build-showroom.py
+          python3 scripts/build-category-html.py
+      - name: Gate
+        run: python3 scripts/gate.py
+      - name: Commit
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && { echo "nothing moved tonight"; exit 0; }
+          git commit -m "Nightly: Amazon's own category decides the shelf"
+          git pull --rebase origin main && git push origin main
