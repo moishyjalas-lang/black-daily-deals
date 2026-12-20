@@ -68,11 +68,6 @@
   .fig b{display:block;font-family:'Playfair Display',Georgia,serif;
          color:var(--gold2);font-size:28px;line-height:1.1;margin-bottom:4px;}
   .fig span{font-size:12.5px;color:var(--muted);}
-  /* ---- MJ's deal pins -------------------------------------------------
-     His artwork, placed, never redrawn. It sits half over the card's top
-     edge like a wax seal, at a third of the card's width, so it never covers
-     the photograph or the price. The card itself is untouched: same glass,
-     same gold edge. The pin simply sits on top of it. */
   /* ---- the shelf strip ------------------------------------------------
      Scrolls right to left, with a visible arrow each side and a thin gold
      bar underneath. Nielsen Norman's finding is that people miss sideways
@@ -89,15 +84,31 @@
   .strip-rail::-webkit-scrollbar-track{background:rgba(255,255,255,.08);border-radius:99px;}
   .strip-rail::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#d5a047,#f0cd84);
                                        border-radius:99px;}
-  .shelf-chip{flex:0 0 auto;display:flex;align-items:center;gap:9px;
-              background:var(--glass);backdrop-filter:blur(13px);
-              border:1px solid var(--glass-edge);border-radius:14px;
-              padding:10px 15px;text-decoration:none;color:var(--ivory);
-              font-size:14.5px;white-space:nowrap;}
-  .shelf-chip:hover{border-color:rgba(213,160,71,.55);color:var(--gold2);}
-  .shelf-chip b{color:var(--gold2);font-weight:600;}
-  .shelf-chip span{color:var(--muted);font-size:12.5px;}
-  .strip-arrow{position:absolute;top:calc(50% - 26px);transform:translateY(-50%);
+  /* A shelf tile is three REAL product photographs from the feed, built by
+     build-sub-collage.py. Nothing drawn, nothing generated. A shelf with no
+     tile shows its name on glass rather than an invented picture. */
+  .shelf-tile{flex:0 0 auto;width:246px;position:relative;display:block;
+              border-radius:16px;overflow:hidden;text-decoration:none;
+              border:1px solid var(--glass-edge);background:var(--glass);
+              backdrop-filter:blur(13px);}
+  .shelf-tile img{display:block;width:100%;height:152px;object-fit:cover;
+                  object-position:50% 78%;}
+  .shelf-tile:hover{border-color:rgba(213,160,71,.55);}
+  /* The caption sits over the foot of the photo as a gradient, not a slab,
+     so the photograph still reads through it. */
+  .shelf-tile-cap{position:absolute;left:0;right:0;bottom:0;padding:24px 12px 9px;
+                  display:flex;align-items:baseline;gap:7px;
+                  background:linear-gradient(to top,rgba(10,8,6,.85),rgba(10,8,6,0));}
+  .shelf-tile-cap b{color:var(--ivory);font-size:14px;font-weight:600;}
+  .shelf-tile-cap i{color:var(--gold2);font-size:12.5px;font-style:normal;}
+  .shelf-tile.noimg{height:152px;display:flex;align-items:flex-end;}
+  .shelf-tile.noimg .shelf-tile-cap{background:none;position:static;width:100%;}
+  /* ---- MJ's four pins, as section headers ----------------------------
+     Where the Doorbusters band used to be. The pin heads the row of deals
+     that earned it; it is never stuck on a product card. */
+  /* Always on screen, never hover-only -- NN/g's own fix for sideways
+     scrolling, which people otherwise miss entirely. */
+  .strip-arrow{position:absolute;top:76px;transform:translateY(-50%);
                width:38px;height:38px;border-radius:50%;cursor:pointer;z-index:4;
                background:var(--glass);backdrop-filter:blur(13px);
                border:1px solid rgba(213,160,71,.45);color:var(--gold2);
@@ -105,24 +116,10 @@
                justify-content:center;}
   .strip-arrow:hover{border-color:var(--gold2);}
   .strip-arrow.left{left:-6px;} .strip-arrow.right{right:-6px;}
-  /* ---- the filter -----------------------------------------------------
-     Glass, never a slab: MJ's standing rule is that the showroom behind has
-     to stay visible. Chips rather than a sidebar, so it works the same on a
-     phone, where a left-hand panel would eat the screen. */
-  .filters{display:flex;flex-wrap:wrap;gap:9px;align-items:center;
-           background:var(--glass);backdrop-filter:blur(13px);
-           border:1px solid var(--glass-edge);border-radius:16px;
-           padding:13px 15px;margin:0 0 18px;}
-  .filters .flabel{color:var(--muted);font-size:12.5px;margin-right:2px;}
-  .fchip{background:transparent;border:1px solid var(--glass-edge);
-         color:var(--ivory);border-radius:99px;padding:7px 13px;font-size:13.5px;
-         cursor:pointer;font-family:inherit;}
-  .fchip:hover{border-color:rgba(213,160,71,.5);color:var(--gold2);}
-  .fchip[aria-pressed="true"]{border-color:var(--gold2);color:var(--gold2);
-                              background:rgba(213,160,71,.12);}
-  .fcount{color:var(--muted);font-size:12.5px;margin-left:auto;}
+  .tier{margin:36px 0 10px;}
+  .tier-pin{display:block;height:auto;width:min(340px,78vw);margin:0 0 14px;
+            filter:drop-shadow(0 4px 10px rgba(8,6,4,.55));}
   @media(max-width:640px){
-    .card .pin{width:70%;}
     .strip-arrow{display:none;}   /* a thumb swipes; the bar still shows */
   }
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
@@ -131,15 +128,6 @@
         border-radius:16px;overflow:hidden;text-decoration:none;
         color:var(--text);display:flex;flex-direction:column;}
   .card:hover{border-color:rgba(213,160,71,.5);}
-  /* The pin hangs over the card's top edge, so this card must not clip its
-     own children -- the base rule above sets overflow:hidden for the photo
-     corners, and these three lines have to come after it to win. */
-  .card{overflow:visible;position:relative;}
-  .card .shot{border-radius:15px 15px 0 0;overflow:hidden;}
-  .card .pin{position:absolute;top:-12px;left:50%;transform:translateX(-50%);
-             width:62%;max-width:150px;height:auto;z-index:3;pointer-events:none;
-             filter:drop-shadow(0 3px 7px rgba(8,6,4,.5));}
-  .card.haspin{padding-top:18px;}
   /* A text-only card shares a grid row with photo cards, so it stretches
      to their height. Centring its content makes that read as a tile
      rather than a card with a hole in it. */
@@ -242,11 +230,8 @@
        first thing. The sentence that used to sit here is below the grid. -->
 
 
-
-
   <div class="grid">
-      <a class="card" href="https://www.ebay.com/itm/377659757072?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="3.33">
-        
+      <a class="card" href="https://www.ebay.com/itm/377659757072?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/MysAAeSwgldq~1eg/s-l500.jpg" alt="LED Mini Christmas Night Light Snowman Santa Festive Party Decoration" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -255,8 +240,7 @@
           <div class="price">$3.33</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/127786903663?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="6.38">
-        
+      <a class="card" href="https://www.ebay.com/itm/127786903663?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/ACcAAeSw3QtqWD5E/s-l500.jpg" alt="LED Birch Tree Christmas Decor Battery Operated Colorful Lights" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -265,8 +249,7 @@
           <div class="price">$6.38</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/176647366400?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="9.59">
-        
+      <a class="card" href="https://www.ebay.com/itm/176647366400?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/Et8AAOSwYDRm8laR/s-l500.jpg" alt="16.4FT Christmas Ribbon Bows Fairy String Lights 50 LED Party Xmas Tree Decor US" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -275,8 +258,7 @@
           <div class="price">$9.59</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/275045127266?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="9.85">
-        
+      <a class="card" href="https://www.ebay.com/itm/275045127266?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/JyEAAOSwpDJhpBz~/s-l500.jpg" alt="Xmas LED Fairy String Lights Party Christmas Tree Waterproof Outdoor Home Decor" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -285,8 +267,7 @@
           <div class="price">$9.85</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/167810406770?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="9.85">
-        
+      <a class="card" href="https://www.ebay.com/itm/167810406770?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/~PAAAeSw9V9o0hot/s-l500.jpg" alt="100 LED Fairy String Lights Christmas Tree Wedding Xmas Party Outdoor Home Decor" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -295,8 +276,7 @@
           <div class="price">$9.85</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/177881596926?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="9.99">
-        
+      <a class="card" href="https://www.ebay.com/itm/177881596926?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/pPMAAeSw~n5pmh1k/s-l500.jpg" alt="Flickering Flameless Window Candle LED Christmas Tree Lights Remote 12 PCS" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -305,8 +285,7 @@
           <div class="price">$9.99</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/205787592973?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="12.95">
-        
+      <a class="card" href="https://www.ebay.com/itm/205787592973?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/364AAeSwyqlo793X/s-l500.jpg" alt="3Pcs Christmas Window Lights - Battery Powered Christmas Window Decorations" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -315,8 +294,7 @@
           <div class="price">$12.95</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/266481755656?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="13.29">
-        
+      <a class="card" href="https://www.ebay.com/itm/266481755656?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/0ZsAAeSwAupo9I5F/s-l500.jpg" alt="1PC Solar Christmas Tree Lights Stake Waterproof Outdoor Xmas Tree Light Decor" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -325,8 +303,7 @@
           <div class="price">$13.29</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/146953578756?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="13.49">
-        
+      <a class="card" href="https://www.ebay.com/itm/146953578756?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/76gAAeSw76VpEebB/s-l500.jpg" alt="LED Christmas Lighting Chains String Lights Holiday Decor Tree Santa Star NEW" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -335,8 +312,7 @@
           <div class="price">$13.49</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/307269335615?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="13.58">
-        
+      <a class="card" href="https://www.ebay.com/itm/307269335615?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/BIUAAeSwkLVq7Yx1/s-l500.jpg" alt="Outdoor Meteor Shower LED Lights, 8 Tube Snow Falling Icicle Xmas Tree Decor" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -345,8 +321,7 @@
           <div class="price">$13.58</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/357857027930?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="14.24">
-        
+      <a class="card" href="https://www.ebay.com/itm/357857027930?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/JoEAAeSwiwtpCXAp/s-l500.jpg" alt="1PC Solar Christmas Tree Lights Outdoor Garden Stake Waterproof Xmas Tree Lights" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -355,8 +330,7 @@
           <div class="price">$14.24</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/315963905367?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="15.99">
-        
+      <a class="card" href="https://www.ebay.com/itm/315963905367?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/OH4AAOSw7YBnOBJh/s-l500.jpg" alt="Christmas Tree Lights, 400LED 16 Lines Christmas Lights for Tree 8 Modes for 6ft" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -365,367 +339,9 @@
           <div class="price">$15.99</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/336842261345?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="16.91">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/cPIAAeSw3G9qzdqm/s-l500.jpg" alt="Solar Christmas Tree Pathway Lights Outdoor Decorations, 5 Pack LED Stake Lights" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Solar Christmas Tree Pathway Lights Outdoor Decorations, 5 Pack LED Stake Lights</div>
-          <div class="store">eBay</div>
-          <div class="price">$16.91</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/206696094293?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="17.09">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/TDUAAeSwv-xq9hL9/s-l500.jpg" alt="Outdoor Christmas Hanging Lights, Festive Porch Decor with LED Lights" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Outdoor Christmas Hanging Lights, Festive Porch Decor with LED Lights</div>
-          <div class="store">eBay</div>
-          <div class="price">$17.09</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/307265651534?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="18.84">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/SpcAAeSw0D9q6vYi/s-l500.jpg" alt="22in Christmas tree topper Green Santa LED Lights Pose-able Christmas decoration" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">22in Christmas tree topper Green Santa LED Lights Pose-able Christmas decoration</div>
-          <div class="store">eBay</div>
-          <div class="price">$18.84</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/146810257073?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="18.98">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/Ua8AAeSwpr5qqlSS/s-l500.jpg" alt="350 LED Outdoor Waterfall String Lights Christmas Tree Waterproof Garden Decor" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">350 LED Outdoor Waterfall String Lights Christmas Tree Waterproof Garden Decor</div>
-          <div class="store">eBay</div>
-          <div class="price">$18.98</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/267400389673?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="19.99">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/RXkAAOSwE1NlpNXz/s-l500.jpg" alt="10 Pack Candy Cane Lights Christmas Decor Pathway Yard Xmas Tree Lights Makers" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">10 Pack Candy Cane Lights Christmas Decor Pathway Yard Xmas Tree Lights Makers</div>
-          <div class="store">eBay</div>
-          <div class="price">$19.99</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/307306926477?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="20.29">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/7x8AAeSwV0hrCt-t/s-l500.jpg" alt="Unique Elf Christmas Tree Topper Lighted Gnome W/ Red Sequin Hat Sitting on Tree" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Unique Elf Christmas Tree Topper Lighted Gnome W/ Red Sequin Hat Sitting on Tree</div>
-          <div class="store">eBay</div>
-          <div class="price">$20.29</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/404628453776?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="20.96">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/rPEAAOSw7ndlVuEW/s-l500.jpg" alt="Christmas Tree Waterfall String Lights 6.56FT x 16 Lines 320 LED USB Xmas Lights" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Christmas Tree Waterfall String Lights 6.56FT x 16 Lines 320 LED USB Xmas Lights</div>
-          <div class="store">eBay</div>
-          <div class="price">$20.96</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/117531320256?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="24.79">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/P7AAAeSwu9hq~5OS/s-l500.jpg" alt="3Ft Small Christmas Tree with Lights for Christmas Decorations" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">3Ft Small Christmas Tree with Lights for Christmas Decorations</div>
-          <div class="store">eBay</div>
-          <div class="price">$24.79</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/366841187452?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="24.99">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/AjsAAeSwdmZrB8nC/s-l500.jpg" alt="3pcs Lighted Christmas Gift Boxes Set for Xmas Tree Indoor Outdoor Holiday Decor" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">3pcs Lighted Christmas Gift Boxes Set for Xmas Tree Indoor Outdoor Holiday Decor</div>
-          <div class="store">eBay</div>
-          <div class="price">$24.99</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/136813518912?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="25.49">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/sCkAAeSwygtpMHeC/s-l500.jpg" alt="16&quot; Christmas tree Window Silhouette Lights 2 Pack North Star Nativity -YT" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">16&quot; Christmas tree Window Silhouette Lights 2 Pack North Star Nativity -YT</div>
-          <div class="store">eBay</div>
-          <div class="price">$25.49</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/820345549956?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="25.99">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/Ou0AAeSwWfdq9VT6/s-l500.jpg" alt="350LED Waterfall Light Christmas Tree Fairy String Lights Waterproof Party Decor" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">350LED Waterfall Light Christmas Tree Fairy String Lights Waterproof Party Decor</div>
-          <div class="store">eBay</div>
-          <div class="price">$25.99</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/365956648377?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="26.99">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/czUAAeSwlxdpCEjF/s-l500.jpg" alt="4ft Lighted White Artificial Christmas Tree Small Mini Xmas Tree with 50 Lights" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">4ft Lighted White Artificial Christmas Tree Small Mini Xmas Tree with 50 Lights</div>
-          <div class="store">eBay</div>
-          <div class="price">$26.99</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/266462191692?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="26.99">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/xGgAAOSw9p9nOrdz/s-l500.jpg" alt="Christmas Tree Waterfall Lights 200LED RGB Color Changing for Indoor Outdoor" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Christmas Tree Waterfall Lights 200LED RGB Color Changing for Indoor Outdoor</div>
-          <div class="store">eBay</div>
-          <div class="price">$26.99</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/385678706110?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="29.0">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/pMcAAOSwfcFkh6Uc/s-l500.jpg" alt="Christmas Tree Topper with light" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Christmas Tree Topper with light</div>
-          <div class="store">eBay</div>
-          <div class="price">$29.00</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/266522326332?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="32.5">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/I14AAOSwba5lXFuC/s-l500.jpg" alt="6FT Multicolor LED Animated Outdoor Christmas Tree w/8 Modes for Xmas Yard Decor" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">6FT Multicolor LED Animated Outdoor Christmas Tree w/8 Modes for Xmas Yard Decor</div>
-          <div class="store">eBay</div>
-          <div class="price">$32.50</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/306500084246?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="34.99">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/kHwAAeSwE41q~JHA/s-l500.jpg" alt="2 - 24in Outdoor Pathway Christmas Trees with LED Lights" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">2 - 24in Outdoor Pathway Christmas Trees with LED Lights</div>
-          <div class="store">eBay</div>
-          <div class="price">$34.99</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/407210249802?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="37.61">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/9oQAAeSw40tq~PDC/s-l500.jpg" alt="3&#x27; Lighted Wall Christmas Tree" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">3&#x27; Lighted Wall Christmas Tree</div>
-          <div class="store">eBay</div>
-          <div class="price">$37.61</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/235745813097?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="39.8">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/GNwAAOSwsqNlf67l/s-l500.jpg" alt="2025 New Xmas Tree Light Garland 64 LED Bulbs Dazzler Lamp Christmas Decoration" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">2025 New Xmas Tree Light Garland 64 LED Bulbs Dazzler Lamp Christmas Decoration</div>
-          <div class="store">eBay</div>
-          <div class="price">$39.80</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/920120111068?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="41.99">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/uGUAAeSwlXRq8T9j/s-l500.jpg" alt="Outdoor Christmas Decorations 344LED 11.9ft Waterfall Tree Lights(UL Certified," loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Outdoor Christmas Decorations 344LED 11.9ft Waterfall Tree Lights(UL Certified,</div>
-          <div class="store">eBay</div>
-          <div class="price">$41.99</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/266507731977?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="42.99">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/aIEAAOSw7INlUxF~/s-l500.jpg" alt="7.5ft LED Outdoor Christmas Cone Tree w/Lights 8 Modes for Xmas Yard Porch Decor" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">7.5ft LED Outdoor Christmas Cone Tree w/Lights 8 Modes for Xmas Yard Porch Decor</div>
-          <div class="store">eBay</div>
-          <div class="price">$42.99</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/377493179449?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="42.99">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/maIAAeSwsyZqpwB9/s-l500.jpg" alt="4 Pack Solar Christmas Trees Outdoor 80 LED Multicolor Lights Red Bow" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">4 Pack Solar Christmas Trees Outdoor 80 LED Multicolor Lights Red Bow</div>
-          <div class="store">eBay</div>
-          <div class="price">$42.99</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/407217451281?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="44.19">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/sDsAAeSwTctqqLwp/s-l500.jpg" alt="6FT Christmas Tree with LED Lights Artificial Tree Pine Bushy Holiday Xmas Green" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">6FT Christmas Tree with LED Lights Artificial Tree Pine Bushy Holiday Xmas Green</div>
-          <div class="store">eBay</div>
-          <div class="price">$44.19</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/146979297790?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="49.58">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/Fa4AAeSwgnRpIMMA/s-l500.jpg" alt="1000 LED Christmas Lights, 328FT Christmas Tree Lights Outdoor Plug in with 8 Mo" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">1000 LED Christmas Lights, 328FT Christmas Tree Lights Outdoor Plug in with 8 Mo</div>
-          <div class="store">eBay</div>
-          <div class="price">$49.58</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/198134676675?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="51.99">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/FD4AAeSwegBpntE8/s-l500.jpg" alt="40ft Christmas Tree Crystal Garland Decorations 98ft 300 LED Fairy Lights W/" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">40ft Christmas Tree Crystal Garland Decorations 98ft 300 LED Fairy Lights W/</div>
-          <div class="store">eBay</div>
-          <div class="price">$51.99</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/366836696352?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="52.24">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/uKoAAeSw5iprBjmV/s-l500.jpg" alt="10 FT Cone Tree Yard Lights Outdoor Christmas Decoration" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">10 FT Cone Tree Yard Lights Outdoor Christmas Decoration</div>
-          <div class="store">eBay</div>
-          <div class="price">$52.24</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/406762238101?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="54.88">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/U5kAAeSw2A5rCj~f/s-l500.jpg" alt="Artificial 6 Ft Pre-Lit Christmas Tree Fiber Optic with Multi-Color LED Lights" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Artificial 6 Ft Pre-Lit Christmas Tree Fiber Optic with Multi-Color LED Lights</div>
-          <div class="store">eBay</div>
-          <div class="price">$54.88</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/366836214582?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="61.74">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/wuAAAeSwO1trBjl9/s-l500.jpg" alt="Christmas Spiral Tree Yard Lights, LED Outdoor Decoration" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Christmas Spiral Tree Yard Lights, LED Outdoor Decoration</div>
-          <div class="store">eBay</div>
-          <div class="price">$61.74</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/377502572448?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="61.99">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/o7MAAeSwRmFrB3ml/s-l500.jpg" alt="6&#x27; Pre-Lit Fiber Optic Artificial Christmas Tree Colorful Led Lights Decorations" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">6&#x27; Pre-Lit Fiber Optic Artificial Christmas Tree Colorful Led Lights Decorations</div>
-          <div class="store">eBay</div>
-          <div class="price">$61.99</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/397525937215?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="74.09">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/nFEAAeSwiZtpcuwC/s-l500.jpg" alt="Christmas Palm Tree App Controlled Dimmable LED Lights Music Sync Decor New" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Christmas Palm Tree App Controlled Dimmable LED Lights Music Sync Decor New</div>
-          <div class="store">eBay</div>
-          <div class="price">$74.09</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/366810465522?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="92.62">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/GHwAAeSwrhJq-NPg/s-l500.jpg" alt="6ft Christmas Cross Tree with Lights and Decorations 6ft, White" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">6ft Christmas Cross Tree with Lights and Decorations 6ft, White</div>
-          <div class="store">eBay</div>
-          <div class="price">$92.62</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/137858512621?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="92.95">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/OlEAAeSwMqZq1r1I/s-l500.jpg" alt="36&quot; Nostalgic Christmas Topiary Lighted Tree Horse Decoration Indoor Outdoor New" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">36&quot; Nostalgic Christmas Topiary Lighted Tree Horse Decoration Indoor Outdoor New</div>
-          <div class="store">eBay</div>
-          <div class="price">$92.95</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/840151556950?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="96.77">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/0r4AAeSwNR1rAYLb/s-l500.jpg" alt="3 Pack Spiral Christmas Tree Lights, 218 LED Outdoor Lighted Tree with Star Topp" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">3 Pack Spiral Christmas Tree Lights, 218 LED Outdoor Lighted Tree with Star Topp</div>
-          <div class="store">eBay</div>
-          <div class="price">$96.77</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/407355133279?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="98.89">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/WIoAAeSwSQ9q9D62/s-l500.jpg" alt="6 FT Pre-lit Snowman Artificial Christmas Tree with Lights Holiday In/Outdoor" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">6 FT Pre-lit Snowman Artificial Christmas Tree with Lights Holiday In/Outdoor</div>
-          <div class="store">eBay</div>
-          <div class="price">$98.89</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/920187498300?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="99.24">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/XQsAAeSwfPZrCDru/s-l500.jpg" alt="10 FT Christmas Tree Inflatables Outdoor Decorations with LED Lights, Giant Blow" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">10 FT Christmas Tree Inflatables Outdoor Decorations with LED Lights, Giant Blow</div>
-          <div class="store">eBay</div>
-          <div class="price">$99.24</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/377635062375?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="110.23">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/YVwAAeSwTlVq8yBs/s-l500.jpg" alt="8FT Smart Outdoor Christmas Tree, RGB Cone Tree for Porch Yard Decor" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">8FT Smart Outdoor Christmas Tree, RGB Cone Tree for Porch Yard Decor</div>
-          <div class="store">eBay</div>
-          <div class="price">$110.23</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/800916331422?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="119.91">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/jeAAAeSw4lJq-HGC/s-l500.jpg" alt="4.5ft Christmas Lighted Cactus Large Xmas Outdoor Lighted Decor w/138 LED Lights" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">4.5ft Christmas Lighted Cactus Large Xmas Outdoor Lighted Decor w/138 LED Lights</div>
-          <div class="store">eBay</div>
-          <div class="price">$119.91</div>
-        </div>
-      </a>
   </div>
+
+
 
 
 
@@ -845,25 +461,6 @@ make a whole run fail halfway through December.</p>
     sync();
   }
 
-  var chips = document.querySelectorAll('.fchip');
-  var cards = document.querySelectorAll('.grid .card');
-  var count = document.querySelector('.fcount');
-  if (!chips.length || !cards.length) return;
-  chips.forEach(function (c) {
-    c.addEventListener('click', function () {
-      var want = c.getAttribute('data-filter') || '';
-      chips.forEach(function (o) {
-        o.setAttribute('aria-pressed', String(o === c));
-      });
-      var shown = 0;
-      cards.forEach(function (card) {
-        var ok = !want || card.getAttribute('data-tier') === want;
-        card.style.display = ok ? '' : 'none';
-        if (ok) shown++;
-      });
-      if (count) count.textContent = shown + ' of ' + cards.length + ' shown';
-    });
-  });
 })();
 </script>
 </body>

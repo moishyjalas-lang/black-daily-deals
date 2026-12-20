@@ -35,7 +35,8 @@ window.EBF_CATALOG = {
     "Cameras": "assets/categories/sub/electronics--cameras-and-photography.jpg",
     "Smart Home": "assets/categories/type/smart-home-and-wearables--smart-lighting.jpg",
     "Wearables": "assets/categories/type/smart-home-and-wearables--watches-and-fitness-trackers.jpg",
-    "Power & Solar": "assets/categories/sub/electronics--power-and-solar.jpg"
+    "Power & Solar": "assets/categories/sub/electronics--power-and-solar.jpg",
+    "TVs & Home Theatre": "assets/categories/sub/electronics--tvs-and-home-theatre.jpg"
    },
    "types": {
     "Phones": [

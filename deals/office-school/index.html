@@ -68,11 +68,6 @@
   .fig b{display:block;font-family:'Playfair Display',Georgia,serif;
          color:var(--gold2);font-size:28px;line-height:1.1;margin-bottom:4px;}
   .fig span{font-size:12.5px;color:var(--muted);}
-  /* ---- MJ's deal pins -------------------------------------------------
-     His artwork, placed, never redrawn. It sits half over the card's top
-     edge like a wax seal, at a third of the card's width, so it never covers
-     the photograph or the price. The card itself is untouched: same glass,
-     same gold edge. The pin simply sits on top of it. */
   /* ---- the shelf strip ------------------------------------------------
      Scrolls right to left, with a visible arrow each side and a thin gold
      bar underneath. Nielsen Norman's finding is that people miss sideways
@@ -89,15 +84,31 @@
   .strip-rail::-webkit-scrollbar-track{background:rgba(255,255,255,.08);border-radius:99px;}
   .strip-rail::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#d5a047,#f0cd84);
                                        border-radius:99px;}
-  .shelf-chip{flex:0 0 auto;display:flex;align-items:center;gap:9px;
-              background:var(--glass);backdrop-filter:blur(13px);
-              border:1px solid var(--glass-edge);border-radius:14px;
-              padding:10px 15px;text-decoration:none;color:var(--ivory);
-              font-size:14.5px;white-space:nowrap;}
-  .shelf-chip:hover{border-color:rgba(213,160,71,.55);color:var(--gold2);}
-  .shelf-chip b{color:var(--gold2);font-weight:600;}
-  .shelf-chip span{color:var(--muted);font-size:12.5px;}
-  .strip-arrow{position:absolute;top:calc(50% - 26px);transform:translateY(-50%);
+  /* A shelf tile is three REAL product photographs from the feed, built by
+     build-sub-collage.py. Nothing drawn, nothing generated. A shelf with no
+     tile shows its name on glass rather than an invented picture. */
+  .shelf-tile{flex:0 0 auto;width:246px;position:relative;display:block;
+              border-radius:16px;overflow:hidden;text-decoration:none;
+              border:1px solid var(--glass-edge);background:var(--glass);
+              backdrop-filter:blur(13px);}
+  .shelf-tile img{display:block;width:100%;height:152px;object-fit:cover;
+                  object-position:50% 78%;}
+  .shelf-tile:hover{border-color:rgba(213,160,71,.55);}
+  /* The caption sits over the foot of the photo as a gradient, not a slab,
+     so the photograph still reads through it. */
+  .shelf-tile-cap{position:absolute;left:0;right:0;bottom:0;padding:24px 12px 9px;
+                  display:flex;align-items:baseline;gap:7px;
+                  background:linear-gradient(to top,rgba(10,8,6,.85),rgba(10,8,6,0));}
+  .shelf-tile-cap b{color:var(--ivory);font-size:14px;font-weight:600;}
+  .shelf-tile-cap i{color:var(--gold2);font-size:12.5px;font-style:normal;}
+  .shelf-tile.noimg{height:152px;display:flex;align-items:flex-end;}
+  .shelf-tile.noimg .shelf-tile-cap{background:none;position:static;width:100%;}
+  /* ---- MJ's four pins, as section headers ----------------------------
+     Where the Doorbusters band used to be. The pin heads the row of deals
+     that earned it; it is never stuck on a product card. */
+  /* Always on screen, never hover-only -- NN/g's own fix for sideways
+     scrolling, which people otherwise miss entirely. */
+  .strip-arrow{position:absolute;top:76px;transform:translateY(-50%);
                width:38px;height:38px;border-radius:50%;cursor:pointer;z-index:4;
                background:var(--glass);backdrop-filter:blur(13px);
                border:1px solid rgba(213,160,71,.45);color:var(--gold2);
@@ -105,24 +116,10 @@
                justify-content:center;}
   .strip-arrow:hover{border-color:var(--gold2);}
   .strip-arrow.left{left:-6px;} .strip-arrow.right{right:-6px;}
-  /* ---- the filter -----------------------------------------------------
-     Glass, never a slab: MJ's standing rule is that the showroom behind has
-     to stay visible. Chips rather than a sidebar, so it works the same on a
-     phone, where a left-hand panel would eat the screen. */
-  .filters{display:flex;flex-wrap:wrap;gap:9px;align-items:center;
-           background:var(--glass);backdrop-filter:blur(13px);
-           border:1px solid var(--glass-edge);border-radius:16px;
-           padding:13px 15px;margin:0 0 18px;}
-  .filters .flabel{color:var(--muted);font-size:12.5px;margin-right:2px;}
-  .fchip{background:transparent;border:1px solid var(--glass-edge);
-         color:var(--ivory);border-radius:99px;padding:7px 13px;font-size:13.5px;
-         cursor:pointer;font-family:inherit;}
-  .fchip:hover{border-color:rgba(213,160,71,.5);color:var(--gold2);}
-  .fchip[aria-pressed="true"]{border-color:var(--gold2);color:var(--gold2);
-                              background:rgba(213,160,71,.12);}
-  .fcount{color:var(--muted);font-size:12.5px;margin-left:auto;}
+  .tier{margin:36px 0 10px;}
+  .tier-pin{display:block;height:auto;width:min(340px,78vw);margin:0 0 14px;
+            filter:drop-shadow(0 4px 10px rgba(8,6,4,.55));}
   @media(max-width:640px){
-    .card .pin{width:70%;}
     .strip-arrow{display:none;}   /* a thumb swipes; the bar still shows */
   }
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
@@ -131,15 +128,6 @@
         border-radius:16px;overflow:hidden;text-decoration:none;
         color:var(--text);display:flex;flex-direction:column;}
   .card:hover{border-color:rgba(213,160,71,.5);}
-  /* The pin hangs over the card's top edge, so this card must not clip its
-     own children -- the base rule above sets overflow:hidden for the photo
-     corners, and these three lines have to come after it to win. */
-  .card{overflow:visible;position:relative;}
-  .card .shot{border-radius:15px 15px 0 0;overflow:hidden;}
-  .card .pin{position:absolute;top:-12px;left:50%;transform:translateX(-50%);
-             width:62%;max-width:150px;height:auto;z-index:3;pointer-events:none;
-             filter:drop-shadow(0 3px 7px rgba(8,6,4,.5));}
-  .card.haspin{padding-top:18px;}
   /* A text-only card shares a grid row with photo cards, so it stretches
      to their height. Centring its content makes that read as a tile
      rather than a card with a hole in it. */
@@ -242,16 +230,8 @@
        first thing. The sentence that used to sit here is below the grid. -->
 
 
-  <div class="filters">
-    <span class="flabel">Show</span>
-    <button class="fchip" type="button" data-filter="" aria-pressed="true">Everything</button>
-    <button class="fchip" type="button" data-filter="black-friday-prices" aria-pressed="false">Black Friday Prices <span style="opacity:.6">3</span></button>
-    <span class="fcount"></span>
-  </div>
-
   <div class="grid">
-      <a class="card haspin" href="/deal/newtral-standing-mate-ergonomic-standing-desk-chair-multi-po-gb531777" data-tier="black-friday-prices" data-store="Geekbuying" data-off="27" data-price="228.86">
-        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
+      <a class="card" href="/deal/newtral-standing-mate-ergonomic-standing-desk-chair-multi-po-gb531777">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-08-05/NEWTRAL-MT-L-Standing-Mate-Ergonomic-Standing-Desk-Chair-Dark-Gray-531777-0._w800_.jpg" alt="NEWTRAL Standing-Mate Ergonomic Standing Desk Chair, Multi-Position Sit-Stand &amp; Leaning Support, 167° Flip Backrest, Anti-Fatigue Mat, Adjustable Seat, for 173-193cm Users, 160kg - Large Size" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">27% off</span></div>
         <div class="info">
           
@@ -260,8 +240,7 @@
           <div class="price">$228.86<span class="was">$312.47</span></div>
         </div>
       </a>
-      <a class="card haspin" href="/deal/newtral-small-standing-mate-ergonomic-standing-desk-chair-ac-gb531444" data-tier="black-friday-prices" data-store="Geekbuying" data-off="22" data-price="380.4">
-        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
+      <a class="card" href="/deal/newtral-small-standing-mate-ergonomic-standing-desk-chair-ac-gb531444">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-04-23/newtral-mt-m-standing-mate-ergonomic-standing-desk-chair-with-desk-359cbf-1776926937954._w800_.jpg" alt="NEWTRAL Small Standing-Mate Ergonomic Standing Desk Chair + ACGAM Height Adjustable Electric Desk" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">22% off</span></div>
         <div class="info">
           
@@ -270,8 +249,7 @@
           <div class="price">$380.40<span class="was">$490.12</span></div>
         </div>
       </a>
-      <a class="card haspin" href="/deal/newtral-standing-mate-ergonomic-standing-desk-chair-multi-po-gb531432" data-tier="black-friday-prices" data-store="Geekbuying" data-off="22" data-price="218.41">
-        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
+      <a class="card" href="/deal/newtral-standing-mate-ergonomic-standing-desk-chair-multi-po-gb531432">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-06-09/newtral-mt-m-standing-mate-ergonomic-standing-desk-chair-dark-gray-8e9e7b-1780972680130._w800_.jpg" alt="NEWTRAL Standing-Mate Ergonomic Standing Desk Chair, Multi-Posture Dynamic Support, 167° Flip Backrest, Anti-Fatigue Mat, Adjustable Seat, for 152-173cm Users, 150kg - Small Size" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">22% off</span></div>
         <div class="info">
           
@@ -280,8 +258,7 @@
           <div class="price">$218.41<span class="was">$281.12</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/acgam-cg-5245m-ergonomic-office-chair-2025-new-computer-chai-gb529029" data-tier="" data-store="Geekbuying" data-off="13" data-price="218.41">
-        
+      <a class="card" href="/deal/acgam-cg-5245m-ergonomic-office-chair-2025-new-computer-chai-gb529029">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-07-30/acgam-cg-5245m-gaming-office-chair-with-footrest-5c4234-1753847208182._w800_.jpg" alt="ACGAM CG-5245M Ergonomic Office Chair (2025 NEW), Computer Chair with Footrest, 3D Adjustable Armrest, Adjustable Lumbar Support &amp; Headrest, Seat Depth Adjustable, Load Capacity up to 300 lbs, Black" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">13% off</span></div>
         <div class="info">
           
@@ -290,8 +267,7 @@
           <div class="price">$218.41<span class="was">$249.77</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/newtral-magich-bpro-ergonomic-chair-with-footrest-auto-follo-gb522829" data-tier="" data-store="Geekbuying" data-off="7" data-price="260.22">
-        
+      <a class="card" href="/deal/newtral-magich-bpro-ergonomic-chair-with-footrest-auto-follo-gb522829">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-12-25/newtral-magich-bpro-ergonomic-chair-with-footrest-black-18dd76-1766656732210._w800_.jpg" alt="NEWTRAL MagicH-BPro Ergonomic Chair with Footrest, Auto-Following Backrest Headrest, Adaptive Lower Back Support, Adjustable Armrest, 3 Positions to Lock - Black" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">7% off</span></div>
         <div class="info">
           
@@ -300,8 +276,7 @@
           <div class="price">$260.22<span class="was">$281.12</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/newtral-magich-gpro-ergonomic-chair-with-footrest-auto-follo-gb522830" data-tier="" data-store="Geekbuying" data-off="7" data-price="260.22">
-        
+      <a class="card" href="/deal/newtral-magich-gpro-ergonomic-chair-with-footrest-auto-follo-gb522830">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-12-03/newtral-magich-gpro-ergonomic-chair-with-footrest-gray-4fe8fe-1764757367472._w800_.jpg" alt="NEWTRAL MagicH-GPRO Ergonomic Chair with Footrest, Auto-Following Backrest Headrest, Adaptive Lower Back Support, Adjustable Armrest, 3 Positions to Lock - Gray" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">7% off</span></div>
         <div class="info">
           
@@ -310,8 +285,7 @@
           <div class="price">$260.22<span class="was">$281.12</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/newtral-magich-bp-ergonomic-chair-with-footrest-auto-followi-gb522828" data-tier="" data-store="Geekbuying" data-off="6" data-price="224.68">
-        
+      <a class="card" href="/deal/newtral-magich-bp-ergonomic-chair-with-footrest-auto-followi-gb522828">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-12-08/newtral-magich-bp-ergonomic-chair-with-footrest-black-9bd7d1-1765165093960._w800_.jpg" alt="NEWTRAL MagicH-BP Ergonomic Chair with Footrest, Auto-Following Backrest, Adaptive Lower Back Support, Adjustable Armrest Headrest, 3 Positions to Lock - Black" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">6% off</span></div>
         <div class="info">
           
@@ -320,8 +294,7 @@
           <div class="price">$224.68<span class="was">$239.31</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/newtral-nt001-ergonomic-office-chair-adaptive-lumbar-support-gb509062" data-tier="" data-store="Geekbuying" data-off="4" data-price="249.76">
-        
+      <a class="card" href="/deal/newtral-nt001-ergonomic-office-chair-adaptive-lumbar-support-gb509062">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2024-11-29/newtral-chair-standard-nt001-e61225-1732878026215._w800_.jpg" alt="NEWTRAL NT001 Ergonomic Office Chair, Adaptive Lumbar Support, Adjustable Mesh Back, 3-Angle Recline &amp; 3D Armrests, Black" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">4% off</span></div>
         <div class="info">
           
@@ -330,8 +303,7 @@
           <div class="price">$249.76<span class="was">$260.22</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/newtral-nt002-ergonomic-office-chair-with-adjustable-footres-gb526518" data-tier="" data-store="Geekbuying" data-off="3" data-price="322.92">
-        
+      <a class="card" href="/deal/newtral-nt002-ergonomic-office-chair-with-adjustable-footres-gb526518">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2024-11-25/newtral-nt002-ergonomic-chair-gray-4a5eeb-1732518605696._w800_.jpg" alt="NEWTRAL NT002 Ergonomic Office Chair with Adjustable Footrest &amp; Headrest, Adaptive Lumbar Support and 4D Armrests, Gray" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">3% off</span></div>
         <div class="info">
           
@@ -340,8 +312,7 @@
           <div class="price">$322.92<span class="was">$333.37</span></div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/197444067380?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="8.37">
-        
+      <a class="card" href="https://www.ebay.com/itm/197444067380?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/q30AAOSw-S1oS8gm/s-l500.jpg" alt="24 Colors Dual Tip Acrylic Paint Marker Pens Set, Multifunctional Acrylic Tip" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -350,8 +321,7 @@
           <div class="price">$8.37</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/398248351873?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="12.99">
-        
+      <a class="card" href="https://www.ebay.com/itm/398248351873?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/7sIAAeSwqNVqccK-/s-l500.jpg" alt="Discbound Refill Paper, Arc Notebook Refill paper, 240 Pages, Junior Size | Disc" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -360,8 +330,7 @@
           <div class="price">$12.99</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/820240771704?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="14.99">
-        
+      <a class="card" href="https://www.ebay.com/itm/820240771704?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/6D4AAeSwI8Rq0G4H/s-l500.jpg" alt="72 Colors Art Paint Markers, Dual Tip Art Markers Set Fine with Brush Tip &amp; Fi" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -370,367 +339,9 @@
           <div class="price">$14.99</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/388518955008?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="16.8">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/TNIAAeSwuxVqg7St/s-l500.jpg" alt="Acrylic Paint Pens-Set of 12 Premium Markers Extra Fine Tip 2-3mm DIY Craft" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Acrylic Paint Pens-Set of 12 Premium Markers Extra Fine Tip 2-3mm DIY Craft</div>
-          <div class="store">eBay</div>
-          <div class="price">$16.80</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/388529856722?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="25.49">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/euwAAOSwxRloQo9M/s-l500.jpg" alt="Ohuhu Markers, 48-color Double Tipped Alcohol Markers Brush&amp; Chisel for Beginner" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Ohuhu Markers, 48-color Double Tipped Alcohol Markers Brush&amp; Chisel for Beginner</div>
-          <div class="store">eBay</div>
-          <div class="price">$25.49</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/372977675103?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="31.99">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/XWwAAOSw0spi0GHK/s-l500.jpg" alt="Bianyo Classic Series Alcohol-Based Dual Tip Art Markers Set of 72" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Bianyo Classic Series Alcohol-Based Dual Tip Art Markers Set of 72</div>
-          <div class="store">eBay</div>
-          <div class="price">$31.99</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/135903229527?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="39.92">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/yLAAAOSwb-loO5~Y/s-l500.jpg" alt="Dual Brush Marker Pens 168 Colors Art Markers Set Fine and Brush Tip Kids Gift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Dual Brush Marker Pens 168 Colors Art Markers Set Fine and Brush Tip Kids Gift</div>
-          <div class="store">eBay</div>
-          <div class="price">$39.92</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/155366444561?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="40.0">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/wCkAAeSww-Zq~4pm/s-l500.jpg" alt="HP LaserJet M110w Laser Printer, Black And White Mobile Print Up to 8000 pages" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">HP LaserJet M110w Laser Printer, Black And White Mobile Print Up to 8000 pages</div>
-          <div class="store">eBay</div>
-          <div class="price">$40.00</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/156169566833?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="40.0">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/h24AAeSwgk5rCXU6/s-l500.jpg" alt="HP LaserJet Pro 3001dw Laser Printer, Black And White Mobile Print Up to 50,000" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">HP LaserJet Pro 3001dw Laser Printer, Black And White Mobile Print Up to 50,000</div>
-          <div class="store">eBay</div>
-          <div class="price">$40.00</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/156274775275?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="50.0">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/KTwAAeSwuxtq~1Qb/s-l500.jpg" alt="HP LaserJet Pro MFP 3101sdw Laser Printer, Black And White Mobile Print, Copy," loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">HP LaserJet Pro MFP 3101sdw Laser Printer, Black And White Mobile Print, Copy,</div>
-          <div class="store">eBay</div>
-          <div class="price">$50.00</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/155669903478?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="50.0">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/hb0AAeSw1A1q3fbw/s-l500.jpg" alt="HP LaserJet Pro MFP 3101fdw Laser Printer, Black And White Mobile Print, Copy," loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">HP LaserJet Pro MFP 3101fdw Laser Printer, Black And White Mobile Print, Copy,</div>
-          <div class="store">eBay</div>
-          <div class="price">$50.00</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/960206311926?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="50.0">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/trgAAeSwuTxrANeY/s-l500.jpg" alt="HP LaserJet M220dw Laser Printer, Black And White Mobile Up to 20,000" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">HP LaserJet M220dw Laser Printer, Black And White Mobile Up to 20,000</div>
-          <div class="store">eBay</div>
-          <div class="price">$50.00</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/127124741245?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="53.0">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/N2UAAeSwFfJqibyV/s-l500.jpg" alt="JONPONY XL-9189-BLACK 400LBS Wide Seat Ergonomic Computer Desk Chair, Black" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">JONPONY XL-9189-BLACK 400LBS Wide Seat Ergonomic Computer Desk Chair, Black</div>
-          <div class="store">eBay</div>
-          <div class="price">$53.00</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/393528955041?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="56.99">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/CsoAAOSwVgdhJJB3/s-l500.jpg" alt="Home Office Chair Ergonomic Desk Chair PU Leather Task Chair Rolling Swivel" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Home Office Chair Ergonomic Desk Chair PU Leather Task Chair Rolling Swivel</div>
-          <div class="store">eBay</div>
-          <div class="price">$56.99</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/383762824025?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="59.99">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/mpMAAeSwCfFpcxDJ/s-l500.jpg" alt="Ohuhu 100 Colors Chisel &amp; Fine Dual Tip Art Alcohol Markers Set-Oahu-Refillable" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Ohuhu 100 Colors Chisel &amp; Fine Dual Tip Art Alcohol Markers Set-Oahu-Refillable</div>
-          <div class="store">eBay</div>
-          <div class="price">$59.99</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/155950852238?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="70.0">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/Gt0AAeSwvAZq~9fx/s-l500.jpg" alt="HP LaserJet MFP M140w Laser Printer, Black And White Mobile Print, Copy, Scan Up" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">HP LaserJet MFP M140w Laser Printer, Black And White Mobile Print, Copy, Scan Up</div>
-          <div class="store">eBay</div>
-          <div class="price">$70.00</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/364327586819?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="71.23">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/xGoAAOSwN3hknn26/s-l500.jpg" alt="Drafting Chair Ergonomic Tall Home Office Standing Desk Chairs with Foot Ring" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Drafting Chair Ergonomic Tall Home Office Standing Desk Chairs with Foot Ring</div>
-          <div class="store">eBay</div>
-          <div class="price">$71.23</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/395425039170?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="85.49">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/NyMAAOSwtFphgNNG/s-l500.jpg" alt="High Back Leather Office Chair Executive Office Desk Task Computer Chair" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">High Back Leather Office Chair Executive Office Desk Task Computer Chair</div>
-          <div class="store">eBay</div>
-          <div class="price">$85.49</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/366507660827?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="87.45">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/L34AAeSwxfNp1GNq/s-l500.jpg" alt="Ergonomic Kneeling Chair With Back Support,Adjustable Desk Chair For Home Office" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Ergonomic Kneeling Chair With Back Support,Adjustable Desk Chair For Home Office</div>
-          <div class="store">eBay</div>
-          <div class="price">$87.45</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/326841744317?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="89.95">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/aPMAAeSw9fNpA4vy/s-l500.jpg" alt="Canon PIXMA TS6420a Wireless Inkjet All-In-One Color Printer Black" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Canon PIXMA TS6420a Wireless Inkjet All-In-One Color Printer Black</div>
-          <div class="store">eBay</div>
-          <div class="price">$89.95</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/388024766807?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="98.79">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/PI0AAeSwRytpeHvp/s-l500.jpg" alt="Ohuhu Alcohol Markers 200 Colors - Chisel &amp; Fine Dual Tip Art Drawing Marker Set" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Ohuhu Alcohol Markers 200 Colors - Chisel &amp; Fine Dual Tip Art Drawing Marker Set</div>
-          <div class="store">eBay</div>
-          <div class="price">$98.79</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/364282842758?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="99.64">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/6UEAAOSwMKRkeF1o/s-l500.jpg" alt="Leather Home Office Desk Chair Adjustable Swivel Rolling Wheels Computer Chair" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Leather Home Office Desk Chair Adjustable Swivel Rolling Wheels Computer Chair</div>
-          <div class="store">eBay</div>
-          <div class="price">$99.64</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/800786127760?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="99.99">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/-DcAAeSwGQNrBp1p/s-l500.jpg" alt="Home Office Chair 300lbs Executive Desk Chair Lumbar Support PU Leather Seat" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Home Office Chair 300lbs Executive Desk Chair Lumbar Support PU Leather Seat</div>
-          <div class="store">eBay</div>
-          <div class="price">$99.99</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/156274775249?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="100.0">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/~twAAeSw1Alq~aBG/s-l500.jpg" alt="HP Color LaserJet Pro MFP 3301sdw Laser Printer, Color Mobile Print, Copy, Scan" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">HP Color LaserJet Pro MFP 3301sdw Laser Printer, Color Mobile Print, Copy, Scan</div>
-          <div class="store">eBay</div>
-          <div class="price">$100.00</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/156198083872?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="100.0">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/2ZwAAeSw~adq9w-v/s-l500.jpg" alt="HP Color LaserJet Pro 3201dw Laser Printer, Color Mobile Print Up to 40,000" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">HP Color LaserJet Pro 3201dw Laser Printer, Color Mobile Print Up to 40,000</div>
-          <div class="store">eBay</div>
-          <div class="price">$100.00</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/156197792421?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="100.0">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/iKcAAeSwYHhq9a7V/s-l500.jpg" alt="HP Color LaserJet Pro MFP 3301fdw Laser Printer, Color Mobile Print, Copy, Scan," loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">HP Color LaserJet Pro MFP 3301fdw Laser Printer, Color Mobile Print, Copy, Scan,</div>
-          <div class="store">eBay</div>
-          <div class="price">$100.00</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/960206312040?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="100.0">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/YNcAAeSwsOprAHwt/s-l500.jpg" alt="HP Color LaserJet Pro 3204dw Laser Printer, Color Mobile Print Up to 40,000" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">HP Color LaserJet Pro 3204dw Laser Printer, Color Mobile Print Up to 40,000</div>
-          <div class="store">eBay</div>
-          <div class="price">$100.00</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/315058617753?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="104.49">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/4B0AAOSw~tFgE7gt/s-l500.jpg" alt="Big and Tall Office Chair 400lbs Capacity Wide Seat Ergonomic Desk Chair, Black" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Big and Tall Office Chair 400lbs Capacity Wide Seat Ergonomic Desk Chair, Black</div>
-          <div class="store">eBay</div>
-          <div class="price">$104.49</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/395089805306?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="113.99">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/xcoAAOSwzeRlHlzi/s-l500.jpg" alt="Big and Tall Office Chair 400lbs Wide Seat Ergonomic Desk Chair with Lumbar Arms" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Big and Tall Office Chair 400lbs Wide Seat Ergonomic Desk Chair with Lumbar Arms</div>
-          <div class="store">eBay</div>
-          <div class="price">$113.99</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/307243165348?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="159.98">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/IBkAAeSwWeZq2WwS/s-l500.jpg" alt="Ergonomic High Back Office Chair 400 lbs PU Leather Computer Desk Chair" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Ergonomic High Back Office Chair 400 lbs PU Leather Computer Desk Chair</div>
-          <div class="store">eBay</div>
-          <div class="price">$159.98</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/800777533935?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="159.98">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/9N4AAeSwKnRqyZZ0/s-l500.jpg" alt="Big &amp; Tall Office Chair 400 lbs Executive Reclining Computer Chair with Footrest" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Big &amp; Tall Office Chair 400 lbs Executive Reclining Computer Chair with Footrest</div>
-          <div class="store">eBay</div>
-          <div class="price">$159.98</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/397779247378?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="159.99">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/TSkAAeSwPSxpykOx/s-l500.jpg" alt="Big and Tall Ergonomic Office Chair,Scratch-Resistant PU Leather Executive Chair" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Big and Tall Ergonomic Office Chair,Scratch-Resistant PU Leather Executive Chair</div>
-          <div class="store">eBay</div>
-          <div class="price">$159.99</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/387580822720?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="159.99">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/h4gAAOSwkEBoSVCd/s-l500.jpg" alt="Executive Office Chair Home Desk Chair Leather Chairs with Rubber Wheels 400lbs" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Executive Office Chair Home Desk Chair Leather Chairs with Rubber Wheels 400lbs</div>
-          <div class="store">eBay</div>
-          <div class="price">$159.99</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/168300167923?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="164.99">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/rcAAAeSw7rhp1BJ8/s-l500.jpg" alt="HP LaserJet 1018 Standard Black and White Laser Printer New in Box" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">HP LaserJet 1018 Standard Black and White Laser Printer New in Box</div>
-          <div class="store">eBay</div>
-          <div class="price">$164.99</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/318176285497?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="167.0">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/tSUAAeSwi69p5e0L/s-l500.jpg" alt="Big Tall Executive Office Chair w/ Footrest,Reclining Heavy Duty Computer Chair" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Big Tall Executive Office Chair w/ Footrest,Reclining Heavy Duty Computer Chair</div>
-          <div class="store">eBay</div>
-          <div class="price">$167.00</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/389201806445?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="171.99">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/2doAAeSwNz5q7oD9/s-l500.jpg" alt="Big and Tall Office Chair Reclin with Footrest High Back Desk Chair 400LBS Gray" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Big and Tall Office Chair Reclin with Footrest High Back Desk Chair 400LBS Gray</div>
-          <div class="store">eBay</div>
-          <div class="price">$171.99</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/316139222682?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="177.1">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/~7QAAOSwikxnicJe/s-l500.jpg" alt="Office Computer Task Desk Chair with Padded Armrests Hig-Back Adjustable 400lbs" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Office Computer Task Desk Chair with Padded Armrests Hig-Back Adjustable 400lbs</div>
-          <div class="store">eBay</div>
-          <div class="price">$177.10</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/188854092498?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="187.0">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/dIwAAeSwFyJqHL8b/s-l500.jpg" alt="New In Sealed Box HP Color LaserJet 1600 Laser Printer" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">New In Sealed Box HP Color LaserJet 1600 Laser Printer</div>
-          <div class="store">eBay</div>
-          <div class="price">$187.00</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/314775280820?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="191.99">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/NjsAAOSwBZJnPa3h/s-l500.jpg" alt="Big and Tall Office Chair Ergonomic Leather Computer Desk Chair with Footrest" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Big and Tall Office Chair Ergonomic Leather Computer Desk Chair with Footrest</div>
-          <div class="store">eBay</div>
-          <div class="price">$191.99</div>
-        </div>
-      </a>
   </div>
+
+
 
 
 
@@ -852,25 +463,6 @@ is not.</p>
     sync();
   }
 
-  var chips = document.querySelectorAll('.fchip');
-  var cards = document.querySelectorAll('.grid .card');
-  var count = document.querySelector('.fcount');
-  if (!chips.length || !cards.length) return;
-  chips.forEach(function (c) {
-    c.addEventListener('click', function () {
-      var want = c.getAttribute('data-filter') || '';
-      chips.forEach(function (o) {
-        o.setAttribute('aria-pressed', String(o === c));
-      });
-      var shown = 0;
-      cards.forEach(function (card) {
-        var ok = !want || card.getAttribute('data-tier') === want;
-        card.style.display = ok ? '' : 'none';
-        if (ok) shown++;
-      });
-      if (count) count.textContent = shown + ' of ' + cards.length + ' shown';
-    });
-  });
 })();
 </script>
 </body>

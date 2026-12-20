@@ -68,11 +68,6 @@
   .fig b{display:block;font-family:'Playfair Display',Georgia,serif;
          color:var(--gold2);font-size:28px;line-height:1.1;margin-bottom:4px;}
   .fig span{font-size:12.5px;color:var(--muted);}
-  /* ---- MJ's deal pins -------------------------------------------------
-     His artwork, placed, never redrawn. It sits half over the card's top
-     edge like a wax seal, at a third of the card's width, so it never covers
-     the photograph or the price. The card itself is untouched: same glass,
-     same gold edge. The pin simply sits on top of it. */
   /* ---- the shelf strip ------------------------------------------------
      Scrolls right to left, with a visible arrow each side and a thin gold
      bar underneath. Nielsen Norman's finding is that people miss sideways
@@ -89,15 +84,31 @@
   .strip-rail::-webkit-scrollbar-track{background:rgba(255,255,255,.08);border-radius:99px;}
   .strip-rail::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#d5a047,#f0cd84);
                                        border-radius:99px;}
-  .shelf-chip{flex:0 0 auto;display:flex;align-items:center;gap:9px;
-              background:var(--glass);backdrop-filter:blur(13px);
-              border:1px solid var(--glass-edge);border-radius:14px;
-              padding:10px 15px;text-decoration:none;color:var(--ivory);
-              font-size:14.5px;white-space:nowrap;}
-  .shelf-chip:hover{border-color:rgba(213,160,71,.55);color:var(--gold2);}
-  .shelf-chip b{color:var(--gold2);font-weight:600;}
-  .shelf-chip span{color:var(--muted);font-size:12.5px;}
-  .strip-arrow{position:absolute;top:calc(50% - 26px);transform:translateY(-50%);
+  /* A shelf tile is three REAL product photographs from the feed, built by
+     build-sub-collage.py. Nothing drawn, nothing generated. A shelf with no
+     tile shows its name on glass rather than an invented picture. */
+  .shelf-tile{flex:0 0 auto;width:246px;position:relative;display:block;
+              border-radius:16px;overflow:hidden;text-decoration:none;
+              border:1px solid var(--glass-edge);background:var(--glass);
+              backdrop-filter:blur(13px);}
+  .shelf-tile img{display:block;width:100%;height:152px;object-fit:cover;
+                  object-position:50% 78%;}
+  .shelf-tile:hover{border-color:rgba(213,160,71,.55);}
+  /* The caption sits over the foot of the photo as a gradient, not a slab,
+     so the photograph still reads through it. */
+  .shelf-tile-cap{position:absolute;left:0;right:0;bottom:0;padding:24px 12px 9px;
+                  display:flex;align-items:baseline;gap:7px;
+                  background:linear-gradient(to top,rgba(10,8,6,.85),rgba(10,8,6,0));}
+  .shelf-tile-cap b{color:var(--ivory);font-size:14px;font-weight:600;}
+  .shelf-tile-cap i{color:var(--gold2);font-size:12.5px;font-style:normal;}
+  .shelf-tile.noimg{height:152px;display:flex;align-items:flex-end;}
+  .shelf-tile.noimg .shelf-tile-cap{background:none;position:static;width:100%;}
+  /* ---- MJ's four pins, as section headers ----------------------------
+     Where the Doorbusters band used to be. The pin heads the row of deals
+     that earned it; it is never stuck on a product card. */
+  /* Always on screen, never hover-only -- NN/g's own fix for sideways
+     scrolling, which people otherwise miss entirely. */
+  .strip-arrow{position:absolute;top:76px;transform:translateY(-50%);
                width:38px;height:38px;border-radius:50%;cursor:pointer;z-index:4;
                background:var(--glass);backdrop-filter:blur(13px);
                border:1px solid rgba(213,160,71,.45);color:var(--gold2);
@@ -105,24 +116,10 @@
                justify-content:center;}
   .strip-arrow:hover{border-color:var(--gold2);}
   .strip-arrow.left{left:-6px;} .strip-arrow.right{right:-6px;}
-  /* ---- the filter -----------------------------------------------------
-     Glass, never a slab: MJ's standing rule is that the showroom behind has
-     to stay visible. Chips rather than a sidebar, so it works the same on a
-     phone, where a left-hand panel would eat the screen. */
-  .filters{display:flex;flex-wrap:wrap;gap:9px;align-items:center;
-           background:var(--glass);backdrop-filter:blur(13px);
-           border:1px solid var(--glass-edge);border-radius:16px;
-           padding:13px 15px;margin:0 0 18px;}
-  .filters .flabel{color:var(--muted);font-size:12.5px;margin-right:2px;}
-  .fchip{background:transparent;border:1px solid var(--glass-edge);
-         color:var(--ivory);border-radius:99px;padding:7px 13px;font-size:13.5px;
-         cursor:pointer;font-family:inherit;}
-  .fchip:hover{border-color:rgba(213,160,71,.5);color:var(--gold2);}
-  .fchip[aria-pressed="true"]{border-color:var(--gold2);color:var(--gold2);
-                              background:rgba(213,160,71,.12);}
-  .fcount{color:var(--muted);font-size:12.5px;margin-left:auto;}
+  .tier{margin:36px 0 10px;}
+  .tier-pin{display:block;height:auto;width:min(340px,78vw);margin:0 0 14px;
+            filter:drop-shadow(0 4px 10px rgba(8,6,4,.55));}
   @media(max-width:640px){
-    .card .pin{width:70%;}
     .strip-arrow{display:none;}   /* a thumb swipes; the bar still shows */
   }
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
@@ -131,15 +128,6 @@
         border-radius:16px;overflow:hidden;text-decoration:none;
         color:var(--text);display:flex;flex-direction:column;}
   .card:hover{border-color:rgba(213,160,71,.5);}
-  /* The pin hangs over the card's top edge, so this card must not clip its
-     own children -- the base rule above sets overflow:hidden for the photo
-     corners, and these three lines have to come after it to win. */
-  .card{overflow:visible;position:relative;}
-  .card .shot{border-radius:15px 15px 0 0;overflow:hidden;}
-  .card .pin{position:absolute;top:-12px;left:50%;transform:translateX(-50%);
-             width:62%;max-width:150px;height:auto;z-index:3;pointer-events:none;
-             filter:drop-shadow(0 3px 7px rgba(8,6,4,.5));}
-  .card.haspin{padding-top:18px;}
   /* A text-only card shares a grid row with photo cards, so it stretches
      to their height. Centring its content makes that read as a tile
      rather than a card with a hole in it. */
@@ -243,19 +231,16 @@
   <nav class="strip" aria-label="Shelves in this department">
     <button class="strip-arrow left" type="button" aria-label="Scroll left">&lsaquo;</button>
     <div class="strip-rail">
-      <a class="shelf-chip" href="/search?cat=gift-cards&sub=Store Gift Cards"><b>Store Gift Cards</b><span>589</span></a>
-      <a class="shelf-chip" href="/search?cat=gift-cards&sub=Restaurant &amp; Dining Cards"><b>Restaurant &amp; Dining Cards</b><span>122</span></a>
-      <a class="shelf-chip" href="/search?cat=gift-cards&sub=Entertainment &amp; Gaming Cards"><b>Entertainment &amp; Gaming Cards</b><span>75</span></a>
-      <a class="shelf-chip" href="/search?cat=gift-cards&sub=Multi-Store Gift Cards"><b>Multi-Store Gift Cards</b><span>37</span></a>
+      <a class="shelf-tile noimg" href="/search?cat=gift-cards&sub=Store Gift Cards"><span class="shelf-tile-cap"><b>Store Gift Cards</b><i>589</i></span></a>
+      <a class="shelf-tile noimg" href="/search?cat=gift-cards&sub=Restaurant &amp; Dining Cards"><span class="shelf-tile-cap"><b>Restaurant &amp; Dining Cards</b><i>122</i></span></a>
+      <a class="shelf-tile noimg" href="/search?cat=gift-cards&sub=Entertainment &amp; Gaming Cards"><span class="shelf-tile-cap"><b>Entertainment &amp; Gaming Cards</b><i>75</i></span></a>
+      <a class="shelf-tile noimg" href="/search?cat=gift-cards&sub=Multi-Store Gift Cards"><span class="shelf-tile-cap"><b>Multi-Store Gift Cards</b><i>37</i></span></a>
     </div>
     <button class="strip-arrow right" type="button" aria-label="Scroll right">&rsaquo;</button>
   </nav>
 
-
-
   <div class="grid">
-      <a class="card" href="/deal/microsoft-xbox-madden-nfl-25-1-050-points-egift-card-r4443210808276184806189859" data-tier="" data-store="Giftcards.com" data-off="0" data-price="9.99">
-        
+      <a class="card" href="/deal/microsoft-xbox-madden-nfl-25-1-050-points-egift-card-r4443210808276184806189859">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/19638820181/19638820181_1036345_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Microsoft Xbox Madden NFL 25 1,050 Points eGift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -264,8 +249,7 @@
           <div class="price">$9.99</div>
         </div>
       </a>
-      <a class="card" href="/deal/shop-minecraft-1720-minecoins-digital-download-r4443214178188689541418072" data-tier="" data-store="Giftcards.com" data-off="0" data-price="9.99">
-        
+      <a class="card" href="/deal/shop-minecraft-1720-minecoins-digital-download-r4443214178188689541418072">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675030749/07675030749_101418_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop Minecraft 1720 Minecoins Digital Download" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -274,8 +258,7 @@
           <div class="price">$9.99</div>
         </div>
       </a>
-      <a class="card" href="/deal/shop-xbox-game-pass-core-1m-9-99-egift-r44432300766540409621648" data-tier="" data-store="Giftcards.com" data-off="0" data-price="9.99">
-        
+      <a class="card" href="/deal/shop-xbox-game-pass-core-1m-9-99-egift-r44432300766540409621648">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675057092/07675057092_1028861_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop XBOX Game Pass Core 1M $9.99 eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -284,8 +267,7 @@
           <div class="price">$9.99</div>
         </div>
       </a>
-      <a class="card" href="/deal/boss-revolution-egift-r4443213719317547648606915" data-tier="" data-store="Giftcards.com" data-off="0" data-price="10.0">
-        
+      <a class="card" href="/deal/boss-revolution-egift-r4443213719317547648606915">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675029215/07675029215_93439_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Boss Revolution eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -294,8 +276,7 @@
           <div class="price">$10.00</div>
         </div>
       </a>
-      <a class="card" href="/deal/imvu-egift-r4443214812297101191243744" data-tier="" data-store="Giftcards.com" data-off="0" data-price="10.0">
-        
+      <a class="card" href="/deal/imvu-egift-r4443214812297101191243744">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675014004/07675014004_67909_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="IMVU eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -304,8 +285,7 @@
           <div class="price">$10.00</div>
         </div>
       </a>
-      <a class="card" href="/deal/jamba-egift-card-r444322257412494379592791" data-tier="" data-store="Giftcards.com" data-off="0" data-price="10.0">
-        
+      <a class="card" href="/deal/jamba-egift-card-r444322257412494379592791">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675031676/07675031676_103004_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Jamba eGift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -314,8 +294,7 @@
           <div class="price">$10.00</div>
         </div>
       </a>
-      <a class="card" href="/deal/kentucky-fried-chicken-gift-card-r444328381012575623520512" data-tier="" data-store="Giftcards.com" data-off="0" data-price="10.0">
-        
+      <a class="card" href="/deal/kentucky-fried-chicken-gift-card-r444328381012575623520512">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675059836/07675059836_1033871_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Kentucky Fried Chicken Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -324,8 +303,7 @@
           <div class="price">$10.00</div>
         </div>
       </a>
-      <a class="card" href="/deal/kentucky-fried-chicken-egift-r4443216338807796387004145" data-tier="" data-store="Giftcards.com" data-off="0" data-price="10.0">
-        
+      <a class="card" href="/deal/kentucky-fried-chicken-egift-r4443216338807796387004145">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675062132/07675062132_1038384_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Kentucky Fried Chicken eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -334,8 +312,7 @@
           <div class="price">$10.00</div>
         </div>
       </a>
-      <a class="card" href="/deal/kings-isle-10-egift-r44432936701682403149146" data-tier="" data-store="Giftcards.com" data-off="0" data-price="10.0">
-        
+      <a class="card" href="/deal/kings-isle-10-egift-r44432936701682403149146">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675026721/07675026721_88412_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Kings Isle $10 eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -344,8 +321,7 @@
           <div class="price">$10.00</div>
         </div>
       </a>
-      <a class="card" href="/deal/kings-isle-wizard-10-egift-r444324394089246030684040" data-tier="" data-store="Giftcards.com" data-off="0" data-price="10.0">
-        
+      <a class="card" href="/deal/kings-isle-wizard-10-egift-r444324394089246030684040">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675024244/07675024244_87125_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Kings Isle Wizard $10 eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -354,8 +330,7 @@
           <div class="price">$10.00</div>
         </div>
       </a>
-      <a class="card" href="/deal/league-of-legends-10-egift-r4443212538776646201805664" data-tier="" data-store="Giftcards.com" data-off="0" data-price="10.0">
-        
+      <a class="card" href="/deal/league-of-legends-10-egift-r4443212538776646201805664">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675049662/07675049662_1013533_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="League of Legends $10 eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -364,8 +339,7 @@
           <div class="price">$10.00</div>
         </div>
       </a>
-      <a class="card" href="/deal/nintendo-egift-card-r444329357730395457084293" data-tier="" data-store="Giftcards.com" data-off="0" data-price="10.0">
-        
+      <a class="card" href="/deal/nintendo-egift-card-r444329357730395457084293">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675019617/07675019617_87542_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Nintendo eGift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -374,367 +348,9 @@
           <div class="price">$10.00</div>
         </div>
       </a>
-      <a class="card" href="/deal/shop-unipin-voucher-egift-card-r4443212237497247306947485" data-tier="" data-store="Giftcards.com" data-off="0" data-price="10.0">
-        
-        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675063275/07675063275_1040519_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop UniPin Voucher eGift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Shop UniPin Voucher eGift Card</div>
-          <div class="store">Giftcards.com</div>
-          <div class="price">$10.00</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/shop-zepeto-10-egift-r444329796479569782250601" data-tier="" data-store="Giftcards.com" data-off="0" data-price="10.0">
-        
-        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675070904/07675070904_1057430_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop ZEPETO $10 eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Shop ZEPETO $10 eGift</div>
-          <div class="store">Giftcards.com</div>
-          <div class="price">$10.00</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/spotify-egift-card-r4443214266504353565304507" data-tier="" data-store="Giftcards.com" data-off="0" data-price="10.0">
-        
-        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675014023/07675014023_67961_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Spotify eGift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Spotify eGift Card</div>
-          <div class="store">Giftcards.com</div>
-          <div class="price">$10.00</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/valorant-10-egift-r444326571607760182918407" data-tier="" data-store="Giftcards.com" data-off="0" data-price="10.0">
-        
-        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675049677/07675049677_1013537_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Valorant $10 eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Valorant $10 eGift</div>
-          <div class="store">Giftcards.com</div>
-          <div class="price">$10.00</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/visa-gift-card-10-r444324328783124370028498" data-tier="" data-store="Giftcards.com" data-off="0" data-price="10.0">
-        
-        <div class="shot"><img src="https://mediacdn.giftcards.com/giftcards/bhn-catalog-product-images/07675022697.png2a724e855d21e51fd158c2ad4bca71aafa498c6b.png" alt="Visa Gift Card $10" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Visa Gift Card $10</div>
-          <div class="store">Giftcards.com</div>
-          <div class="price">$10.00</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/shop-nfl-premium-monthly-14-99-egift-r444324713529840008533903" data-tier="" data-store="Giftcards.com" data-off="0" data-price="14.99">
-        
-        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675071201/07675071201_1057977_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop NFL+ Premium Monthly $14.99 eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Shop NFL+ Premium Monthly $14.99 eGift</div>
-          <div class="store">Giftcards.com</div>
-          <div class="price">$14.99</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/shop-xbox-game-pass-premium-1m-egift-r4443215801726547836853040" data-tier="" data-store="Giftcards.com" data-off="0" data-price="14.99">
-        
-        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675068610/07675068610_1052555_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop Xbox Game Pass Premium 1M eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Shop Xbox Game Pass Premium 1M eGift</div>
-          <div class="store">Giftcards.com</div>
-          <div class="price">$14.99</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/microsoft-xbox-cash-15-egift-card-r4443212178852413458202499" data-tier="" data-store="Giftcards.com" data-off="0" data-price="15.0">
-        
-        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675020825/07675020825_78708_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Microsoft Xbox Cash $15 eGift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Microsoft Xbox Cash $15 eGift Card</div>
-          <div class="store">Giftcards.com</div>
-          <div class="price">$15.00</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/shop-fortnite-egift-r4443210160111589291032914" data-tier="" data-store="Giftcards.com" data-off="0" data-price="15.0">
-        
-        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675063812/07675063812_1042388_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop Fortnite eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Shop Fortnite eGift</div>
-          <div class="store">Giftcards.com</div>
-          <div class="price">$15.00</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/shop-microsoft-xbox-cash-15-gift-card-r4443217964607404600874591" data-tier="" data-store="Giftcards.com" data-off="0" data-price="15.0">
-        
-        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675022819/07675022819_81225_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop Microsoft Xbox Cash $15 Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Shop Microsoft Xbox Cash $15 Gift Card</div>
-          <div class="store">Giftcards.com</div>
-          <div class="price">$15.00</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/shop-ifit-train-1-month-membership-15-egift-card-r4443210512802591315985926" data-tier="" data-store="Giftcards.com" data-off="0" data-price="15.0">
-        
-        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675066946/07675066946_1048856_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop iFIT - Train 1 Month Membership $15 eGift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Shop iFIT - Train 1 Month Membership $15 eGift Card</div>
-          <div class="store">Giftcards.com</div>
-          <div class="price">$15.00</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/doordash-egift-card-r4443211063889750440984105" data-tier="" data-store="Giftcards.com" data-off="0" data-price="20.0">
-        
-        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675039017/07675039017_1038445_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Doordash eGift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Doordash eGift Card</div>
-          <div class="store">Giftcards.com</div>
-          <div class="price">$20.00</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/kings-isle-pirate-20-egift-r444321441236866657145568" data-tier="" data-store="Giftcards.com" data-off="0" data-price="20.0">
-        
-        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675024246/07675024246_87127_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Kings Isle Pirate $20 eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Kings Isle Pirate $20 eGift</div>
-          <div class="store">Giftcards.com</div>
-          <div class="price">$20.00</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/kings-isle-wizard-20-egift-r4443213961574827605413023" data-tier="" data-store="Giftcards.com" data-off="0" data-price="20.0">
-        
-        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675024245/07675024245_87126_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Kings Isle Wizard $20 eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Kings Isle Wizard $20 eGift</div>
-          <div class="store">Giftcards.com</div>
-          <div class="price">$20.00</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/nintendo-20-egift-card-r444329000123356123056274" data-tier="" data-store="Giftcards.com" data-off="0" data-price="20.0">
-        
-        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675019618/07675019618_87543_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Nintendo $20 eGift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Nintendo $20 eGift Card</div>
-          <div class="store">Giftcards.com</div>
-          <div class="price">$20.00</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/shop-andy-s-frozen-custard-gift-card-r444329453732417807237795" data-tier="" data-store="Giftcards.com" data-off="0" data-price="20.0">
-        
-        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675067840/07675067840_1050963_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop Andy&#x27;s Frozen Custard Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Shop Andy&#x27;s Frozen Custard Gift Card</div>
-          <div class="store">Giftcards.com</div>
-          <div class="price">$20.00</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/shop-andy-s-frozen-custard-egift-r444329554634065966962650" data-tier="" data-store="Giftcards.com" data-off="0" data-price="20.0">
-        
-        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675067842/07675067842_1050965_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop Andy&#x27;s Frozen Custard eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Shop Andy&#x27;s Frozen Custard eGift</div>
-          <div class="store">Giftcards.com</div>
-          <div class="price">$20.00</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/shop-boost-20-prepaid-phone-card-e-delivery-r4443211279622532637124471" data-tier="" data-store="Giftcards.com" data-off="0" data-price="20.0">
-        
-        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675023989/07675023989_86784_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop Boost $20 Prepaid Phone Card (e-delivery)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Shop Boost $20 Prepaid Phone Card (e-delivery)</div>
-          <div class="store">Giftcards.com</div>
-          <div class="price">$20.00</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/shop-chili-s-choice-gift-card-r4443216992318175610411578" data-tier="" data-store="Giftcards.com" data-off="0" data-price="20.0">
-        
-        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675068095/07675068095_1051436_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop Chili&#x27;s Choice Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Shop Chili&#x27;s Choice Gift Card</div>
-          <div class="store">Giftcards.com</div>
-          <div class="price">$20.00</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/shop-chili-s-choice-egift-r444325099904926526561202" data-tier="" data-store="Giftcards.com" data-off="0" data-price="20.0">
-        
-        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675068800/07675068800_1052977_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop Chili&#x27;s Choice eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Shop Chili&#x27;s Choice eGift</div>
-          <div class="store">Giftcards.com</div>
-          <div class="price">$20.00</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/shop-chili-s-gift-card-r444329537545334407933112" data-tier="" data-store="Giftcards.com" data-off="0" data-price="20.0">
-        
-        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675068003/07675068003_1051303_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop Chili&#x27;s Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Shop Chili&#x27;s Gift Card</div>
-          <div class="store">Giftcards.com</div>
-          <div class="price">$20.00</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/shop-chili-s-egift-r444323706333129055070283" data-tier="" data-store="Giftcards.com" data-off="0" data-price="20.0">
-        
-        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675068801/07675068801_1052978_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop Chili&#x27;s eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Shop Chili&#x27;s eGift</div>
-          <div class="store">Giftcards.com</div>
-          <div class="price">$20.00</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/shop-maggiano-s-egift-r444328317315047423454325" data-tier="" data-store="Giftcards.com" data-off="0" data-price="20.0">
-        
-        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675068802/07675068802_1052979_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop Maggiano&#x27;s eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Shop Maggiano&#x27;s eGift</div>
-          <div class="store">Giftcards.com</div>
-          <div class="price">$20.00</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/shop-melting-pot-egift-r4443217550522137038624754" data-tier="" data-store="Giftcards.com" data-off="0" data-price="20.0">
-        
-        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675057499/07675057499_1029369_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop Melting Pot eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Shop Melting Pot eGift</div>
-          <div class="store">Giftcards.com</div>
-          <div class="price">$20.00</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/shop-pizza-hut-gift-card-r4443213063691374298223849" data-tier="" data-store="Giftcards.com" data-off="0" data-price="20.0">
-        
-        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675066830/07675066830_1048585_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop Pizza Hut Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Shop Pizza Hut Gift Card</div>
-          <div class="store">Giftcards.com</div>
-          <div class="price">$20.00</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/shop-pizza-hut-egift-r444326516661657885824225" data-tier="" data-store="Giftcards.com" data-off="0" data-price="20.0">
-        
-        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675066831/07675066831_1048588_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop Pizza Hut eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Shop Pizza Hut eGift</div>
-          <div class="store">Giftcards.com</div>
-          <div class="price">$20.00</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/shop-smashburger-egift-r4443212964125604558174491" data-tier="" data-store="Giftcards.com" data-off="0" data-price="20.0">
-        
-        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675051030/07675051030_1015783_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop Smashburger eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Shop Smashburger eGift</div>
-          <div class="store">Giftcards.com</div>
-          <div class="price">$20.00</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/shop-taco-bell-egift-r4443215019789221224439322" data-tier="" data-store="Giftcards.com" data-off="0" data-price="20.0">
-        
-        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675038573/07675038573_106362_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop Taco Bell eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Shop Taco Bell eGift</div>
-          <div class="store">Giftcards.com</div>
-          <div class="price">$20.00</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/shop-texas-roadhouse-gift-card-r4443211775179723226380868" data-tier="" data-store="Giftcards.com" data-off="0" data-price="20.0">
-        
-        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675068696/07675068696_1052801_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop Texas Roadhouse Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Shop Texas Roadhouse Gift Card</div>
-          <div class="store">Giftcards.com</div>
-          <div class="price">$20.00</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/shop-xbox-game-pass-ultimate-v2-1m-egift-r444323928753250345006786" data-tier="" data-store="Giftcards.com" data-off="0" data-price="22.99">
-        
-        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675068612/07675068612_1052557_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop Xbox Game Pass Ultimate V2 1M eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Shop Xbox Game Pass Ultimate V2 1M eGift</div>
-          <div class="store">Giftcards.com</div>
-          <div class="price">$22.99</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/shop-xbox-game-pass-core-3m-24-99-egift-r444325994737927098733290" data-tier="" data-store="Giftcards.com" data-off="0" data-price="24.99">
-        
-        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675057091/07675057091_1028860_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop XBOX Game Pass Core 3M $24.99 eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Shop XBOX Game Pass Core 3M $24.99 eGift</div>
-          <div class="store">Giftcards.com</div>
-          <div class="price">$24.99</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/amc-theatres-physical-gift-card-r444323247040124448599716" data-tier="" data-store="Giftcards.com" data-off="0" data-price="25.0">
-        
-        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675005186/07675005186_81772_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="AMC Theatres Physical Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">AMC Theatres Physical Gift Card</div>
-          <div class="store">Giftcards.com</div>
-          <div class="price">$25.00</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/amc-theatres-egift-card-r4443214325108399440468865" data-tier="" data-store="Giftcards.com" data-off="0" data-price="25.0">
-        
-        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675012542/07675012542_1034836_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Amc Theatres eGift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Amc Theatres eGift Card</div>
-          <div class="store">Giftcards.com</div>
-          <div class="price">$25.00</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/arbys-physical-gift-card-r444322637526807518633763" data-tier="" data-store="Giftcards.com" data-off="0" data-price="25.0">
-        
-        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675026138/07675026138_85405_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Arbys Physical Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Arbys Physical Gift Card</div>
-          <div class="store">Giftcards.com</div>
-          <div class="price">$25.00</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/bibibop-asian-grill-gift-card-r4443215580951178175867803" data-tier="" data-store="Giftcards.com" data-off="0" data-price="25.0">
-        
-        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675039947/07675039947_108567_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="BIBIBOP Asian Grill Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">BIBIBOP Asian Grill Gift Card</div>
-          <div class="store">Giftcards.com</div>
-          <div class="price">$25.00</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/baja-fresh-gift-card-r444328855554884565635931" data-tier="" data-store="Giftcards.com" data-off="0" data-price="25.0">
-        
-        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675013687/07675013687_88782_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Baja Fresh Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Baja Fresh Gift Card</div>
-          <div class="store">Giftcards.com</div>
-          <div class="price">$25.00</div>
-        </div>
-      </a>
   </div>
+
+
 
   <p class="note">Shelves here: <a href="/search?cat=gift-cards&sub=Store Gift Cards">Store Gift Cards</a> &middot; <a href="/search?cat=gift-cards&sub=Restaurant &amp; Dining Cards">Restaurant &amp; Dining Cards</a> &middot; <a href="/search?cat=gift-cards&sub=Entertainment &amp; Gaming Cards">Entertainment &amp; Gaming Cards</a> &middot; <a href="/search?cat=gift-cards&sub=Multi-Store Gift Cards">Multi-Store Gift Cards</a></p>
 
@@ -862,25 +478,6 @@ can usually be recovered if it is lost, and almost never if you have neither.</p
     sync();
   }
 
-  var chips = document.querySelectorAll('.fchip');
-  var cards = document.querySelectorAll('.grid .card');
-  var count = document.querySelector('.fcount');
-  if (!chips.length || !cards.length) return;
-  chips.forEach(function (c) {
-    c.addEventListener('click', function () {
-      var want = c.getAttribute('data-filter') || '';
-      chips.forEach(function (o) {
-        o.setAttribute('aria-pressed', String(o === c));
-      });
-      var shown = 0;
-      cards.forEach(function (card) {
-        var ok = !want || card.getAttribute('data-tier') === want;
-        card.style.display = ok ? '' : 'none';
-        if (ok) shown++;
-      });
-      if (count) count.textContent = shown + ' of ' + cards.length + ' shown';
-    });
-  });
 })();
 </script>
 </body>

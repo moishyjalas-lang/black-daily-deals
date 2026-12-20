@@ -68,11 +68,6 @@
   .fig b{display:block;font-family:'Playfair Display',Georgia,serif;
          color:var(--gold2);font-size:28px;line-height:1.1;margin-bottom:4px;}
   .fig span{font-size:12.5px;color:var(--muted);}
-  /* ---- MJ's deal pins -------------------------------------------------
-     His artwork, placed, never redrawn. It sits half over the card's top
-     edge like a wax seal, at a third of the card's width, so it never covers
-     the photograph or the price. The card itself is untouched: same glass,
-     same gold edge. The pin simply sits on top of it. */
   /* ---- the shelf strip ------------------------------------------------
      Scrolls right to left, with a visible arrow each side and a thin gold
      bar underneath. Nielsen Norman's finding is that people miss sideways
@@ -89,15 +84,31 @@
   .strip-rail::-webkit-scrollbar-track{background:rgba(255,255,255,.08);border-radius:99px;}
   .strip-rail::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#d5a047,#f0cd84);
                                        border-radius:99px;}
-  .shelf-chip{flex:0 0 auto;display:flex;align-items:center;gap:9px;
-              background:var(--glass);backdrop-filter:blur(13px);
-              border:1px solid var(--glass-edge);border-radius:14px;
-              padding:10px 15px;text-decoration:none;color:var(--ivory);
-              font-size:14.5px;white-space:nowrap;}
-  .shelf-chip:hover{border-color:rgba(213,160,71,.55);color:var(--gold2);}
-  .shelf-chip b{color:var(--gold2);font-weight:600;}
-  .shelf-chip span{color:var(--muted);font-size:12.5px;}
-  .strip-arrow{position:absolute;top:calc(50% - 26px);transform:translateY(-50%);
+  /* A shelf tile is three REAL product photographs from the feed, built by
+     build-sub-collage.py. Nothing drawn, nothing generated. A shelf with no
+     tile shows its name on glass rather than an invented picture. */
+  .shelf-tile{flex:0 0 auto;width:246px;position:relative;display:block;
+              border-radius:16px;overflow:hidden;text-decoration:none;
+              border:1px solid var(--glass-edge);background:var(--glass);
+              backdrop-filter:blur(13px);}
+  .shelf-tile img{display:block;width:100%;height:152px;object-fit:cover;
+                  object-position:50% 78%;}
+  .shelf-tile:hover{border-color:rgba(213,160,71,.55);}
+  /* The caption sits over the foot of the photo as a gradient, not a slab,
+     so the photograph still reads through it. */
+  .shelf-tile-cap{position:absolute;left:0;right:0;bottom:0;padding:24px 12px 9px;
+                  display:flex;align-items:baseline;gap:7px;
+                  background:linear-gradient(to top,rgba(10,8,6,.85),rgba(10,8,6,0));}
+  .shelf-tile-cap b{color:var(--ivory);font-size:14px;font-weight:600;}
+  .shelf-tile-cap i{color:var(--gold2);font-size:12.5px;font-style:normal;}
+  .shelf-tile.noimg{height:152px;display:flex;align-items:flex-end;}
+  .shelf-tile.noimg .shelf-tile-cap{background:none;position:static;width:100%;}
+  /* ---- MJ's four pins, as section headers ----------------------------
+     Where the Doorbusters band used to be. The pin heads the row of deals
+     that earned it; it is never stuck on a product card. */
+  /* Always on screen, never hover-only -- NN/g's own fix for sideways
+     scrolling, which people otherwise miss entirely. */
+  .strip-arrow{position:absolute;top:76px;transform:translateY(-50%);
                width:38px;height:38px;border-radius:50%;cursor:pointer;z-index:4;
                background:var(--glass);backdrop-filter:blur(13px);
                border:1px solid rgba(213,160,71,.45);color:var(--gold2);
@@ -105,24 +116,10 @@
                justify-content:center;}
   .strip-arrow:hover{border-color:var(--gold2);}
   .strip-arrow.left{left:-6px;} .strip-arrow.right{right:-6px;}
-  /* ---- the filter -----------------------------------------------------
-     Glass, never a slab: MJ's standing rule is that the showroom behind has
-     to stay visible. Chips rather than a sidebar, so it works the same on a
-     phone, where a left-hand panel would eat the screen. */
-  .filters{display:flex;flex-wrap:wrap;gap:9px;align-items:center;
-           background:var(--glass);backdrop-filter:blur(13px);
-           border:1px solid var(--glass-edge);border-radius:16px;
-           padding:13px 15px;margin:0 0 18px;}
-  .filters .flabel{color:var(--muted);font-size:12.5px;margin-right:2px;}
-  .fchip{background:transparent;border:1px solid var(--glass-edge);
-         color:var(--ivory);border-radius:99px;padding:7px 13px;font-size:13.5px;
-         cursor:pointer;font-family:inherit;}
-  .fchip:hover{border-color:rgba(213,160,71,.5);color:var(--gold2);}
-  .fchip[aria-pressed="true"]{border-color:var(--gold2);color:var(--gold2);
-                              background:rgba(213,160,71,.12);}
-  .fcount{color:var(--muted);font-size:12.5px;margin-left:auto;}
+  .tier{margin:36px 0 10px;}
+  .tier-pin{display:block;height:auto;width:min(340px,78vw);margin:0 0 14px;
+            filter:drop-shadow(0 4px 10px rgba(8,6,4,.55));}
   @media(max-width:640px){
-    .card .pin{width:70%;}
     .strip-arrow{display:none;}   /* a thumb swipes; the bar still shows */
   }
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
@@ -131,15 +128,6 @@
         border-radius:16px;overflow:hidden;text-decoration:none;
         color:var(--text);display:flex;flex-direction:column;}
   .card:hover{border-color:rgba(213,160,71,.5);}
-  /* The pin hangs over the card's top edge, so this card must not clip its
-     own children -- the base rule above sets overflow:hidden for the photo
-     corners, and these three lines have to come after it to win. */
-  .card{overflow:visible;position:relative;}
-  .card .shot{border-radius:15px 15px 0 0;overflow:hidden;}
-  .card .pin{position:absolute;top:-12px;left:50%;transform:translateX(-50%);
-             width:62%;max-width:150px;height:auto;z-index:3;pointer-events:none;
-             filter:drop-shadow(0 3px 7px rgba(8,6,4,.5));}
-  .card.haspin{padding-top:18px;}
   /* A text-only card shares a grid row with photo cards, so it stretches
      to their height. Centring its content makes that read as a tile
      rather than a card with a hole in it. */
@@ -243,19 +231,16 @@
   <nav class="strip" aria-label="Shelves in this department">
     <button class="strip-arrow left" type="button" aria-label="Scroll left">&lsaquo;</button>
     <div class="strip-rail">
-      <a class="shelf-chip" href="/search?cat=pets&sub=Dog"><b>Dog</b><span>246</span></a>
-      <a class="shelf-chip" href="/search?cat=pets&sub=Pet Health"><b>Pet Health</b><span>73</span></a>
-      <a class="shelf-chip" href="/search?cat=pets&sub=Cat"><b>Cat</b><span>10</span></a>
-      <a class="shelf-chip" href="/search?cat=pets&sub=Food &amp; Treats"><b>Food &amp; Treats</b><span>1</span></a>
+      <a class="shelf-tile noimg" href="/search?cat=pets&sub=Dog"><span class="shelf-tile-cap"><b>Dog</b><i>246</i></span></a>
+      <a class="shelf-tile noimg" href="/search?cat=pets&sub=Pet Health"><span class="shelf-tile-cap"><b>Pet Health</b><i>73</i></span></a>
+      <a class="shelf-tile noimg" href="/search?cat=pets&sub=Cat"><span class="shelf-tile-cap"><b>Cat</b><i>10</i></span></a>
+      <a class="shelf-tile noimg" href="/search?cat=pets&sub=Food &amp; Treats"><span class="shelf-tile-cap"><b>Food &amp; Treats</b><i>1</i></span></a>
     </div>
     <button class="strip-arrow right" type="button" aria-label="Scroll right">&rsaquo;</button>
   </nav>
 
-
-
   <div class="grid">
-      <a class="card" href="/deal/crigge-mini-c-smart-cat-litter-box-open-top-self-cleaning-sy-gb531686" data-tier="" data-store="Geekbuying" data-off="7" data-price="281.12">
-        
+      <a class="card" href="/deal/crigge-mini-c-smart-cat-litter-box-open-top-self-cleaning-sy-gb531686">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-07-06/Crigge-MINI-C-Smart-Cat-Litter-Box-White-531686-0._w800_.jpg" alt="Crigge MINI-C Smart Cat Litter Box, Open-Top Self-Cleaning System, WiFi App Control,  Health Tracking, 35dB Ultra-Quiet Operation, Dual Infrared Safety Sensors, Automatic Waste Separation, Detachable Drum Design, Built-in Deodorizing Cartridge" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">7% off</span></div>
         <div class="info">
           
@@ -264,8 +249,7 @@
           <div class="price">$281.12<span class="was">$302.02</span></div>
         </div>
       </a>
-      <a class="card noshot" href="https://www.amazon.com/dp/B08176S2TX?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="Amazon" data-off="0" data-price="0">
-        
+      <a class="card noshot" href="https://www.amazon.com/dp/B08176S2TX?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener">
         
         <div class="info">
           
@@ -274,8 +258,7 @@
           <div class="price"></div>
         </div>
       </a>
-      <a class="card noshot" href="https://www.amazon.com/dp/B0B1MCQLX7?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="Amazon" data-off="0" data-price="0">
-        
+      <a class="card noshot" href="https://www.amazon.com/dp/B0B1MCQLX7?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener">
         
         <div class="info">
           
@@ -284,8 +267,7 @@
           <div class="price"></div>
         </div>
       </a>
-      <a class="card noshot" href="https://www.amazon.com/dp/B0CNZB3L28?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="Amazon" data-off="0" data-price="0">
-        
+      <a class="card noshot" href="https://www.amazon.com/dp/B0CNZB3L28?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener">
         
         <div class="info">
           
@@ -294,8 +276,7 @@
           <div class="price"></div>
         </div>
       </a>
-      <a class="card noshot" href="https://www.amazon.com/dp/B0CP915PZY?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="Amazon" data-off="0" data-price="0">
-        
+      <a class="card noshot" href="https://www.amazon.com/dp/B0CP915PZY?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener">
         
         <div class="info">
           
@@ -304,8 +285,7 @@
           <div class="price"></div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/227310374243?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="4.95">
-        
+      <a class="card" href="https://www.ebay.com/itm/227310374243?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/ZvoAAeSwAxtp50M6/s-l500.jpg" alt="3x Dog Toys Braided Carrot Cotton Rope Puppy Cleaning Teeth Chew Bite Resistant" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -314,8 +294,7 @@
           <div class="price">$4.95</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/389177339648?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="6.53">
-        
+      <a class="card" href="https://www.ebay.com/itm/389177339648?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/NyIAAeSwBexpB6CJ/s-l500.jpg" alt="Chew Toy Squeaky Plush Dog Toy For Aggressive Chewers With Chew Pet Toys US" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -324,8 +303,7 @@
           <div class="price">$6.53</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/127379065539?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="8.73">
-        
+      <a class="card" href="https://www.ebay.com/itm/127379065539?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/Jv8AAeSwf2xoy89e/s-l500.jpg" alt="Dog Chew Toy Squeaky Plush Toys Plush for Aggressive Chewers Chew Guard Pet Toys" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -334,8 +312,7 @@
           <div class="price">$8.73</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/125481091055?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="9.64">
-        
+      <a class="card" href="https://www.ebay.com/itm/125481091055?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/aagAAOSwkIxjBvKY/s-l500.jpg" alt="Dog Leash Retractable Walking Collar For Small Big Pet with Lock Nylon 16Ft Long" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -344,8 +321,7 @@
           <div class="price">$9.64</div>
         </div>
       </a>
-      <a class="card" href="/deal/pet-dent-toothbrush-for-dogs-cats-1-piece-m4247934-pet-dent-toothbrush-947" data-tier="" data-store="Best Vet Care" data-off="0" data-price="11.77">
-        
+      <a class="card" href="/deal/pet-dent-toothbrush-for-dogs-cats-1-piece-m4247934-pet-dent-toothbrush-947">
         <div class="shot"><img src="https://www.bestvetcare.com/images_new/NEW_PROD/pet-dent-toothbrush--1600.jpg" alt="Pet Dent Toothbrush For Dogs &amp; Cats 1 Piece" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -354,8 +330,7 @@
           <div class="price">$11.77</div>
         </div>
       </a>
-      <a class="card" href="/deal/mediworm-for-small-dogs-10-22-lbs-2-tablets-m4250177-mediworm-1313" data-tier="" data-store="Budget Pet Care" data-off="0" data-price="11.89">
-        
+      <a class="card" href="/deal/mediworm-for-small-dogs-10-22-lbs-2-tablets-m4250177-mediworm-1313">
         <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/637135344667672817-Mediworm-Dogs.jpg" alt="Mediworm For Small Dogs 10-22 Lbs 2 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -364,8 +339,7 @@
           <div class="price">$11.89</div>
         </div>
       </a>
-      <a class="card" href="/deal/pet-dent-finger-brush-1-piece-m4250177-pet-dent-finger-brush-699" data-tier="" data-store="Budget Pet Care" data-off="0" data-price="11.89">
-        
+      <a class="card" href="/deal/pet-dent-finger-brush-1-piece-m4250177-pet-dent-finger-brush-699">
         <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/pet-dent-finger-toothbrush.jpg" alt="Pet Dent Finger Brush 1 Piece" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -374,367 +348,9 @@
           <div class="price">$11.89</div>
         </div>
       </a>
-      <a class="card" href="/deal/pet-dent-finger-brush-for-dogs-cats-1-piece-m4247933-pet-dent-finger-brush-954" data-tier="" data-store="Canada Pet Care" data-off="0" data-price="12.48">
-        
-        <div class="shot"><img src="https://www.canadapetcare.com/images/ProductImagesNew/pet-dent-finger-brush--1600.jpg" alt="Pet Dent Finger Brush For Dogs/Cats 1 Piece" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Pet Dent Finger Brush For Dogs/Cats 1 Piece</div>
-          <div class="store">Canada Pet Care</div>
-          <div class="price">$12.48</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/cazitel-tablets-for-cats-1-tablet-m4247934-cazitel-tablets-942" data-tier="" data-store="Best Vet Care" data-off="0" data-price="12.76">
-        
-        <div class="shot"><img src="https://www.bestvetcare.com/images_new/NEW_PROD/Cazitel-for-cat.jpg" alt="Cazitel Tablets For Cats 1 Tablet" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Cazitel Tablets For Cats 1 Tablet</div>
-          <div class="store">Best Vet Care</div>
-          <div class="price">$12.76</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/mediworm-for-cats-4-tablets-m4247934-mediworm-1094" data-tier="" data-store="Best Vet Care" data-off="0" data-price="12.76">
-        
-        <div class="shot"><img src="https://www.bestvetcare.com/images_new/NEW_PROD/mediworm-for-cats-1600.jpg" alt="Mediworm For Cats 4 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Mediworm For Cats 4 Tablets</div>
-          <div class="store">Best Vet Care</div>
-          <div class="price">$12.76</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/mediworm-for-small-medium-dogs-10-22-lbs-4-tablets-m4247934-mediworm-1096" data-tier="" data-store="Best Vet Care" data-off="0" data-price="12.76">
-        
-        <div class="shot"><img src="https://www.bestvetcare.com/images_new/NEW_PROD/mediworm-for-small-dogs-10-22-lbs-1600.jpg" alt="Mediworm For Small &amp; Medium Dogs (10-22 Lbs) 4 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Mediworm For Small &amp; Medium Dogs (10-22 Lbs) 4 Tablets</div>
-          <div class="store">Best Vet Care</div>
-          <div class="price">$12.76</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/ultrum-flea-tick-powder-for-dogs-cats-100-gm-m4247934-ultrum-flea-tick-powder-1125" data-tier="" data-store="Best Vet Care" data-off="0" data-price="12.76">
-        
-        <div class="shot"><img src="https://www.bestvetcare.com/images_new/NEW_PROD/ultrum-flea-and-tick-powder-for-birds-1600.jpg" alt="Ultrum Flea &amp; Tick Powder For Dogs &amp; Cats 100 Gm" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Ultrum Flea &amp; Tick Powder For Dogs &amp; Cats 100 Gm</div>
-          <div class="store">Best Vet Care</div>
-          <div class="price">$12.76</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/cazitel-flavoured-allwormer-for-dogs-10kg-purple-22lbs-1-tab-m4250177-cazitel-flavoured-allwormer-581" data-tier="" data-store="Budget Pet Care" data-off="0" data-price="12.89">
-        
-        <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/636908853631113964-cazitel-for-dogs-10kg-4-tab-pack-purple.jpg" alt="Cazitel Flavoured Allwormer For Dogs 10kg (Purple) - 22lbs 1 Tablet" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Cazitel Flavoured Allwormer For Dogs 10kg (Purple) - 22lbs 1 Tablet</div>
-          <div class="store">Budget Pet Care</div>
-          <div class="price">$12.89</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/droncit-tapewormer-for-dogs-1-tablets-m4250177-droncit-tapewormer-848" data-tier="" data-store="Budget Pet Care" data-off="0" data-price="12.89">
-        
-        <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/droncit-tapewormer-for-dogs.jpg" alt="Droncit Tapewormer For Dogs 1 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Droncit Tapewormer For Dogs 1 Tablets</div>
-          <div class="store">Budget Pet Care</div>
-          <div class="price">$12.89</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/laxapet-laxative-gel-for-dogs-cats-50-gm-g689790141768" data-tier="" data-store="Budget Pet Care" data-off="0" data-price="12.89">
-        
-        <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/Laxapet-50g.jpg" alt="Laxapet Laxative Gel For Dogs &amp; Cats 50 Gm" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Laxapet Laxative Gel For Dogs &amp; Cats 50 Gm</div>
-          <div class="store">Budget Pet Care</div>
-          <div class="price">$12.89</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/ultrum-flea-tick-powder-for-dogs-cats-100-gm-m4250177-ultrum-flea-tick-powder-1301" data-tier="" data-store="Budget Pet Care" data-off="0" data-price="12.89">
-        
-        <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/Ultrum-Powder-for-Dogs-Cats-and-Birds.jpg" alt="Ultrum Flea &amp; Tick Powder For Dogs &amp; Cats 100 Gm" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Ultrum Flea &amp; Tick Powder For Dogs &amp; Cats 100 Gm</div>
-          <div class="store">Budget Pet Care</div>
-          <div class="price">$12.89</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/ultrum-line-up-spot-on-for-small-dogs-up-to-22-lbs-blue-2-pa-m4250177-ultrum-line-up-spot-on-1302" data-tier="" data-store="Budget Pet Care" data-off="0" data-price="12.89">
-        
-        <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/Ultrum-Line-Up-Spot-On-for-Dogs.jpg" alt="Ultrum Line-Up Spot On For Small Dogs Up To 22 Lbs (Blue) 2 Pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Ultrum Line-Up Spot On For Small Dogs Up To 22 Lbs (Blue) 2 Pack</div>
-          <div class="store">Budget Pet Care</div>
-          <div class="price">$12.89</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/cleanear-for-dogs-and-cats-30-ml-m4247933-cleanear-2446" data-tier="" data-store="Canada Pet Care" data-off="0" data-price="13.53">
-        
-        <div class="shot"><img src="https://www.canadapetcare.com/images/ProductImagesNew/cleanear-for-cats-1600.jpg" alt="Cleanear For Dogs And Cats 30 Ml" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Cleanear For Dogs And Cats 30 Ml</div>
-          <div class="store">Canada Pet Care</div>
-          <div class="price">$13.53</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/droncit-tapewormer-for-cats-1-tablets-m4247933-droncit-tapewormer-1080" data-tier="" data-store="Canada Pet Care" data-off="0" data-price="13.53">
-        
-        <div class="shot"><img src="https://www.canadapetcare.com/images/ProductImagesNew/droncit-tapewormer-for-cats.jpg" alt="Droncit Tapewormer For Cats 1 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Droncit Tapewormer For Cats 1 Tablets</div>
-          <div class="store">Canada Pet Care</div>
-          <div class="price">$13.53</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/kyron-eye-wash-for-dogs-cats-30-ml-m4247933-kyron-eye-wash-1128" data-tier="" data-store="Canada Pet Care" data-off="0" data-price="13.53">
-        
-        <div class="shot"><img src="https://www.canadapetcare.com/images/ProductImagesNew/kyron-eye-wash-for-dogs-and-cats-1600.jpg" alt="Kyron Eye Wash For Dogs &amp; Cats 30 Ml" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Kyron Eye Wash For Dogs &amp; Cats 30 Ml</div>
-          <div class="store">Canada Pet Care</div>
-          <div class="price">$13.53</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/ultrum-flea-tick-powder-for-dogs-100-gm-m4247933-ultrum-flea-tick-powder-1138" data-tier="" data-store="Canada Pet Care" data-off="0" data-price="13.53">
-        
-        <div class="shot"><img src="https://www.canadapetcare.com/images/ProductImagesNew/ultrum-flea-and-tick-powder-for-birds-1600.jpg" alt="Ultrum Flea &amp; Tick Powder For Dogs 100 Gm" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Ultrum Flea &amp; Tick Powder For Dogs 100 Gm</div>
-          <div class="store">Canada Pet Care</div>
-          <div class="price">$13.53</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/mediworm-for-large-dogs-22-88-lbs-2-tablets-m4247934-mediworm-1098" data-tier="" data-store="Best Vet Care" data-off="0" data-price="13.75">
-        
-        <div class="shot"><img src="https://www.bestvetcare.com/images_new/NEW_PROD/mediworm-for-dogs-22-88-lbs-1600.jpg" alt="Mediworm For Large Dogs (22-88 Lbs) 2 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Mediworm For Large Dogs (22-88 Lbs) 2 Tablets</div>
-          <div class="store">Best Vet Care</div>
-          <div class="price">$13.75</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/endogard-for-medium-dogs-10kg-yellow-22lbs-1-tablet-m4250177-endogard-509" data-tier="" data-store="Budget Pet Care" data-off="0" data-price="13.89">
-        
-        <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/Endogard-10kg-4-pack.jpg" alt="Endogard For Medium Dogs 10kg (Yellow) - 22lbs 1 Tablet" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Endogard For Medium Dogs 10kg (Yellow) - 22lbs 1 Tablet</div>
-          <div class="store">Budget Pet Care</div>
-          <div class="price">$13.89</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/ultrum-line-up-spot-on-for-medium-dogs-22-44-lbs-green-2-pac-m4250177-ultrum-line-up-spot-on-1303" data-tier="" data-store="Budget Pet Care" data-off="0" data-price="13.89">
-        
-        <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/Ultrum-Line-Up-Spot-On-for-Dogs.jpg" alt="Ultrum Line-Up Spot On For Medium Dogs 22-44 Lbs (Green) 2 Pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Ultrum Line-Up Spot On For Medium Dogs 22-44 Lbs (Green) 2 Pack</div>
-          <div class="store">Budget Pet Care</div>
-          <div class="price">$13.89</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/endogard-for-medium-dogs-10kg-yellow-22lbs-1-tablet-m4247933-endogard-422" data-tier="" data-store="Canada Pet Care" data-off="0" data-price="14.58">
-        
-        <div class="shot"><img src="https://www.canadapetcare.com/images/ProductImagesNew/endogard-for-medium-dogs-22lbs-1600.jpg" alt="Endogard For Medium Dogs 10kg (Yellow) - 22lbs 1 Tablet" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Endogard For Medium Dogs 10kg (Yellow) - 22lbs 1 Tablet</div>
-          <div class="store">Canada Pet Care</div>
-          <div class="price">$14.58</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/endogard-for-small-dogs-puppies-5kg-green-11lbs-2-tablets-m4247933-endogard-1058" data-tier="" data-store="Canada Pet Care" data-off="0" data-price="14.58">
-        
-        <div class="shot"><img src="https://www.canadapetcare.com/images/ProductImagesNew/endogard-for-small-dogs-11lbs-1600.jpg" alt="Endogard For Small Dogs/Puppies 5kg (Green) - 11lbs 2 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Endogard For Small Dogs/Puppies 5kg (Green) - 11lbs 2 Tablets</div>
-          <div class="store">Canada Pet Care</div>
-          <div class="price">$14.58</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/milprazon-worming-chewable-for-kittens-upto-4-4lbs-4-chews-m4247934-milprazon-worming-chewable-2386" data-tier="" data-store="Best Vet Care" data-off="0" data-price="14.74">
-        
-        <div class="shot"><img src="https://www.bestvetcare.com/images_new/NEW_PROD/milprazon-worming-chewable-for-kittens-upto-44lbs-1600.jpg" alt="Milprazon Worming Chewable For Kittens Upto 4.4lbs 4 Chews" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Milprazon Worming Chewable For Kittens Upto 4.4lbs 4 Chews</div>
-          <div class="store">Best Vet Care</div>
-          <div class="price">$14.74</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/drontal-plus-for-small-medium-dogs-10kg-22lbs-2-tablets-m4250177-drontal-1180" data-tier="" data-store="Budget Pet Care" data-off="0" data-price="14.89">
-        
-        <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/drontal-plus-for-medium-dogs-31-10-kg.jpg" alt="Drontal Plus For Small &amp; Medium Dogs 10kg (22lbs) 2 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Drontal Plus For Small &amp; Medium Dogs 10kg (22lbs) 2 Tablets</div>
-          <div class="store">Budget Pet Care</div>
-          <div class="price">$14.89</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/milprazon-worming-chewable-for-kittens-upto-4-4lbs-4-chews-m4250177-milprazon-worming-chewable-2994" data-tier="" data-store="Budget Pet Care" data-off="0" data-price="14.89">
-        
-        <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/Milprazon-4mg-or-10mg-Tablets-for-Small-Cats-and-Kittens_08302022_050329.jpg" alt="Milprazon Worming Chewable For Kittens Upto 4.4lbs 4 Chews" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Milprazon Worming Chewable For Kittens Upto 4.4lbs 4 Chews</div>
-          <div class="store">Budget Pet Care</div>
-          <div class="price">$14.89</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/milprazon-worming-chewable-for-small-dogs-puppies-upto-11lbs-m4250177-milprazon-worming-chewable-2988" data-tier="" data-store="Budget Pet Care" data-off="0" data-price="14.89">
-        
-        <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/Milprazon-2.5mg-or-25mg-Chewable-Tablets-for-Small-Dogs-and-Puppies_08302022_045536.jpg" alt="Milprazon Worming Chewable For Small Dogs/Puppies Upto 11lbs 4 Chews" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Milprazon Worming Chewable For Small Dogs/Puppies Upto 11lbs 4 Chews</div>
-          <div class="store">Budget Pet Care</div>
-          <div class="price">$14.89</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/triworm-d-dewormer-for-large-dogs-35kg-1-tablet-m4250177-triworm-d-dewormer-2816" data-tier="" data-store="Budget Pet Care" data-off="0" data-price="14.89">
-        
-        <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/TRIWORM-D-XL-TABS-15_05172021_225928.jpg" alt="Triworm-D Dewormer For Large Dogs (35kg) 1 Tablet" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Triworm-D Dewormer For Large Dogs (35kg) 1 Tablet</div>
-          <div class="store">Budget Pet Care</div>
-          <div class="price">$14.89</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/376491209442?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="14.99">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/e1AAAOSwU49nPC1x/s-l500.jpg" alt="Vibrant Life Tough Buddy Camo Moose Squeaky Plush Dog Toy Level 3 Durable Chew" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Vibrant Life Tough Buddy Camo Moose Squeaky Plush Dog Toy Level 3 Durable Chew</div>
-          <div class="store">eBay</div>
-          <div class="price">$14.99</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/otosol-ear-drops-100-ml-m4247933-otosol-169" data-tier="" data-store="Canada Pet Care" data-off="0" data-price="15.63">
-        
-        <div class="shot"><img src="https://www.canadapetcare.com/images/ProductImagesNew/otosol-ear-drops-1600.jpg" alt="Otosol Ear Drops 100 Ml" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Otosol Ear Drops 100 Ml</div>
-          <div class="store">Canada Pet Care</div>
-          <div class="price">$15.63</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/pet-dent-oral-rinse-for-dogs-cats-1-pack-m4247933-pet-dent-oral-rinse-955" data-tier="" data-store="Canada Pet Care" data-off="0" data-price="15.63">
-        
-        <div class="shot"><img src="https://www.canadapetcare.com/images/ProductImagesNew/pet-dent-oral-rinse-100ml-1600.jpg" alt="Pet Dent Oral Rinse For Dogs/Cats 1 Pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Pet Dent Oral Rinse For Dogs/Cats 1 Pack</div>
-          <div class="store">Canada Pet Care</div>
-          <div class="price">$15.63</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/triworm-c-dewormer-for-cats-6-tablets-m4247933-triworm-c-dewormer-1245" data-tier="" data-store="Canada Pet Care" data-off="0" data-price="15.63">
-        
-        <div class="shot"><img src="https://www.canadapetcare.com/images/ProductImagesNew/triworm-c-dewormer-for-cats-1600.jpg" alt="Triworm-C Dewormer For Cats 6 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Triworm-C Dewormer For Cats 6 Tablets</div>
-          <div class="store">Canada Pet Care</div>
-          <div class="price">$15.63</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/dermavet-20-grams-1-tube-g357319548038-2" data-tier="" data-store="Best Vet Care" data-off="0" data-price="15.73">
-        
-        <div class="shot"><img src="https://www.bestvetcare.com/images_new/NEW_PROD/dermavet-for-cats-20-gm-1600.jpg" alt="Dermavet 20 Grams 1 Tube" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Dermavet 20 Grams 1 Tube</div>
-          <div class="store">Best Vet Care</div>
-          <div class="price">$15.73</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/mediworm-for-small-medium-dogs-10-22-lbs-8-tablets-m4247934-mediworm-1097" data-tier="" data-store="Best Vet Care" data-off="0" data-price="15.73">
-        
-        <div class="shot"><img src="https://www.bestvetcare.com/images_new/NEW_PROD/mediworm-for-small-dogs-10-22-lbs-1600.jpg" alt="Mediworm For Small &amp; Medium Dogs (10-22 Lbs) 8 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Mediworm For Small &amp; Medium Dogs (10-22 Lbs) 8 Tablets</div>
-          <div class="store">Best Vet Care</div>
-          <div class="price">$15.73</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/milpro-allwormer-for-dogs-0-5-5-kg-up-to-11lbs-2-tablet-m4247934-milpro-allwormer-2817" data-tier="" data-store="Best Vet Care" data-off="0" data-price="15.73">
-        
-        <div class="shot"><img src="https://www.bestvetcare.com/images_new/NEW_PROD/636982170956494568Milpro-Broad-Spectrum-Wormer-For-Puppies-And-Dogs-0.5-10kg-2-Tablets_11262020_195903.jpg" alt="Milpro Allwormer For Dogs 0.5 - 5 Kg (Up To 11lbs) 2 Tablet" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Milpro Allwormer For Dogs 0.5 - 5 Kg (Up To 11lbs) 2 Tablet</div>
-          <div class="store">Best Vet Care</div>
-          <div class="price">$15.73</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/fiprotec-spot-on-for-small-dogs-up-to-22lbs-blue-1-pack-m4250177-fiprotec-spot-on-3278" data-tier="" data-store="Budget Pet Care" data-off="0" data-price="15.89">
-        
-        <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/FIPROTEC-DOG-0-10KG-SML-BLUE_10022023_213757.jpg" alt="Fiprotec Spot-On For Small Dogs Up To 22lbs (Blue) 1 Pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Fiprotec Spot-On For Small Dogs Up To 22lbs (Blue) 1 Pack</div>
-          <div class="store">Budget Pet Care</div>
-          <div class="price">$15.89</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/mediworm-plus-for-dogs-22-lbs-10-kg-4-tablets-m4250177-mediworm-plus-1294" data-tier="" data-store="Budget Pet Care" data-off="0" data-price="15.89">
-        
-        <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/637138565038553632-mediworm-plus-tablets-for-dogs-pack.jpg" alt="Mediworm Plus For Dogs 22 Lbs (10 Kg) 4 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Mediworm Plus For Dogs 22 Lbs (10 Kg) 4 Tablets</div>
-          <div class="store">Budget Pet Care</div>
-          <div class="price">$15.89</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/mediworm-powder-for-caged-birds-100-gm-m4250177-mediworm-powder-1296" data-tier="" data-store="Budget Pet Care" data-off="0" data-price="15.89">
-        
-        <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/Mediworm-Powder.jpg" alt="Mediworm Powder For Caged Birds 100 Gm" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Mediworm Powder For Caged Birds 100 Gm</div>
-          <div class="store">Budget Pet Care</div>
-          <div class="price">$15.89</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/probivet-pre-probiotic-sachets-for-dogs-and-cats-5-gms-5-sac-m4250177-probivet-pre-probiotic-sachets-3660" data-tier="" data-store="Budget Pet Care" data-off="0" data-price="15.89">
-        
-        <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/probivet-pet_03102026_223358.jpg" alt="Probivet Pre &amp; Probiotic Sachets For Dogs And Cats - 5 Gms 5 Sachets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Probivet Pre &amp; Probiotic Sachets For Dogs And Cats - 5 Gms 5 Sachets</div>
-          <div class="store">Budget Pet Care</div>
-          <div class="price">$15.89</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/ultrum-line-up-spot-on-for-small-dogs-up-to-22-lbs-blue-4-pa-m4250177-ultrum-line-up-spot-on-1397" data-tier="" data-store="Budget Pet Care" data-off="0" data-price="15.89">
-        
-        <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/Ultrum-Line-Up-Spot-On-for-Dogs.jpg" alt="Ultrum Line-Up Spot On For Small Dogs Up To 22 Lbs (Blue) 4 Pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Ultrum Line-Up Spot On For Small Dogs Up To 22 Lbs (Blue) 4 Pack</div>
-          <div class="store">Budget Pet Care</div>
-          <div class="price">$15.89</div>
-        </div>
-      </a>
   </div>
+
+
 
   <p class="note">Shelves here: <a href="/search?cat=pets&sub=Dog">Dog</a> &middot; <a href="/search?cat=pets&sub=Pet Health">Pet Health</a> &middot; <a href="/search?cat=pets&sub=Cat">Cat</a> &middot; <a href="/search?cat=pets&sub=Food &amp; Treats">Food &amp; Treats</a></p>
 
@@ -866,25 +482,6 @@ veterinary source.</p></div>
     sync();
   }
 
-  var chips = document.querySelectorAll('.fchip');
-  var cards = document.querySelectorAll('.grid .card');
-  var count = document.querySelector('.fcount');
-  if (!chips.length || !cards.length) return;
-  chips.forEach(function (c) {
-    c.addEventListener('click', function () {
-      var want = c.getAttribute('data-filter') || '';
-      chips.forEach(function (o) {
-        o.setAttribute('aria-pressed', String(o === c));
-      });
-      var shown = 0;
-      cards.forEach(function (card) {
-        var ok = !want || card.getAttribute('data-tier') === want;
-        card.style.display = ok ? '' : 'none';
-        if (ok) shown++;
-      });
-      if (count) count.textContent = shown + ' of ' + cards.length + ' shown';
-    });
-  });
 })();
 </script>
 </body>

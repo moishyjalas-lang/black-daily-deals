@@ -1221,11 +1221,6 @@ CSS = """
   .fig b{display:block;font-family:'Playfair Display',Georgia,serif;
          color:var(--gold2);font-size:28px;line-height:1.1;margin-bottom:4px;}
   .fig span{font-size:12.5px;color:var(--muted);}
-  /* ---- MJ's deal pins -------------------------------------------------
-     His artwork, placed, never redrawn. It sits half over the card's top
-     edge like a wax seal, at a third of the card's width, so it never covers
-     the photograph or the price. The card itself is untouched: same glass,
-     same gold edge. The pin simply sits on top of it. */
   /* ---- the shelf strip ------------------------------------------------
      Scrolls right to left, with a visible arrow each side and a thin gold
      bar underneath. Nielsen Norman's finding is that people miss sideways
@@ -1242,15 +1237,31 @@ CSS = """
   .strip-rail::-webkit-scrollbar-track{background:rgba(255,255,255,.08);border-radius:99px;}
   .strip-rail::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#d5a047,#f0cd84);
                                        border-radius:99px;}
-  .shelf-chip{flex:0 0 auto;display:flex;align-items:center;gap:9px;
-              background:var(--glass);backdrop-filter:blur(13px);
-              border:1px solid var(--glass-edge);border-radius:14px;
-              padding:10px 15px;text-decoration:none;color:var(--ivory);
-              font-size:14.5px;white-space:nowrap;}
-  .shelf-chip:hover{border-color:rgba(213,160,71,.55);color:var(--gold2);}
-  .shelf-chip b{color:var(--gold2);font-weight:600;}
-  .shelf-chip span{color:var(--muted);font-size:12.5px;}
-  .strip-arrow{position:absolute;top:calc(50% - 26px);transform:translateY(-50%);
+  /* A shelf tile is three REAL product photographs from the feed, built by
+     build-sub-collage.py. Nothing drawn, nothing generated. A shelf with no
+     tile shows its name on glass rather than an invented picture. */
+  .shelf-tile{flex:0 0 auto;width:246px;position:relative;display:block;
+              border-radius:16px;overflow:hidden;text-decoration:none;
+              border:1px solid var(--glass-edge);background:var(--glass);
+              backdrop-filter:blur(13px);}
+  .shelf-tile img{display:block;width:100%;height:152px;object-fit:cover;
+                  object-position:50% 78%;}
+  .shelf-tile:hover{border-color:rgba(213,160,71,.55);}
+  /* The caption sits over the foot of the photo as a gradient, not a slab,
+     so the photograph still reads through it. */
+  .shelf-tile-cap{position:absolute;left:0;right:0;bottom:0;padding:24px 12px 9px;
+                  display:flex;align-items:baseline;gap:7px;
+                  background:linear-gradient(to top,rgba(10,8,6,.85),rgba(10,8,6,0));}
+  .shelf-tile-cap b{color:var(--ivory);font-size:14px;font-weight:600;}
+  .shelf-tile-cap i{color:var(--gold2);font-size:12.5px;font-style:normal;}
+  .shelf-tile.noimg{height:152px;display:flex;align-items:flex-end;}
+  .shelf-tile.noimg .shelf-tile-cap{background:none;position:static;width:100%;}
+  /* ---- MJ's four pins, as section headers ----------------------------
+     Where the Doorbusters band used to be. The pin heads the row of deals
+     that earned it; it is never stuck on a product card. */
+  /* Always on screen, never hover-only -- NN/g's own fix for sideways
+     scrolling, which people otherwise miss entirely. */
+  .strip-arrow{position:absolute;top:76px;transform:translateY(-50%);
                width:38px;height:38px;border-radius:50%;cursor:pointer;z-index:4;
                background:var(--glass);backdrop-filter:blur(13px);
                border:1px solid rgba(213,160,71,.45);color:var(--gold2);
@@ -1258,24 +1269,10 @@ CSS = """
                justify-content:center;}
   .strip-arrow:hover{border-color:var(--gold2);}
   .strip-arrow.left{left:-6px;} .strip-arrow.right{right:-6px;}
-  /* ---- the filter -----------------------------------------------------
-     Glass, never a slab: MJ's standing rule is that the showroom behind has
-     to stay visible. Chips rather than a sidebar, so it works the same on a
-     phone, where a left-hand panel would eat the screen. */
-  .filters{display:flex;flex-wrap:wrap;gap:9px;align-items:center;
-           background:var(--glass);backdrop-filter:blur(13px);
-           border:1px solid var(--glass-edge);border-radius:16px;
-           padding:13px 15px;margin:0 0 18px;}
-  .filters .flabel{color:var(--muted);font-size:12.5px;margin-right:2px;}
-  .fchip{background:transparent;border:1px solid var(--glass-edge);
-         color:var(--ivory);border-radius:99px;padding:7px 13px;font-size:13.5px;
-         cursor:pointer;font-family:inherit;}
-  .fchip:hover{border-color:rgba(213,160,71,.5);color:var(--gold2);}
-  .fchip[aria-pressed="true"]{border-color:var(--gold2);color:var(--gold2);
-                              background:rgba(213,160,71,.12);}
-  .fcount{color:var(--muted);font-size:12.5px;margin-left:auto;}
+  .tier{margin:36px 0 10px;}
+  .tier-pin{display:block;height:auto;width:min(340px,78vw);margin:0 0 14px;
+            filter:drop-shadow(0 4px 10px rgba(8,6,4,.55));}
   @media(max-width:640px){
-    .card .pin{width:70%;}
     .strip-arrow{display:none;}   /* a thumb swipes; the bar still shows */
   }
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
@@ -1284,15 +1281,6 @@ CSS = """
         border-radius:16px;overflow:hidden;text-decoration:none;
         color:var(--text);display:flex;flex-direction:column;}
   .card:hover{border-color:rgba(213,160,71,.5);}
-  /* The pin hangs over the card's top edge, so this card must not clip its
-     own children -- the base rule above sets overflow:hidden for the photo
-     corners, and these three lines have to come after it to win. */
-  .card{overflow:visible;position:relative;}
-  .card .shot{border-radius:15px 15px 0 0;overflow:hidden;}
-  .card .pin{position:absolute;top:-12px;left:50%;transform:translateX(-50%);
-             width:62%;max-width:150px;height:auto;z-index:3;pointer-events:none;
-             filter:drop-shadow(0 3px 7px rgba(8,6,4,.5));}
-  .card.haspin{padding-top:18px;}
   /* A text-only card shares a grid row with photo cards, so it stretches
      to their height. Centring its content makes that read as a tile
      rather than a card with a hole in it. */
@@ -1408,25 +1396,6 @@ PAGE_JS = r'''<script>
     sync();
   }
 
-  var chips = document.querySelectorAll('.fchip');
-  var cards = document.querySelectorAll('.grid .card');
-  var count = document.querySelector('.fcount');
-  if (!chips.length || !cards.length) return;
-  chips.forEach(function (c) {
-    c.addEventListener('click', function () {
-      var want = c.getAttribute('data-filter') || '';
-      chips.forEach(function (o) {
-        o.setAttribute('aria-pressed', String(o === c));
-      });
-      var shown = 0;
-      cards.forEach(function (card) {
-        var ok = !want || card.getAttribute('data-tier') === want;
-        card.style.display = ok ? '' : 'none';
-        if (ok) shown++;
-      });
-      if (count) count.textContent = shown + ' of ' + cards.length + ' shown';
-    });
-  });
 })();
 </script>
 '''
@@ -1453,10 +1422,28 @@ def shelf_strip(key, items):
     if len(shelves) < 2:
         return "", ""
 
-    chips = "\n".join(
-        f'      <a class="shelf-chip" href="/search?cat={esc(key)}&sub={esc(name)}">'
-        f'<b>{esc(name)}</b><span>{n}</span></a>'
-        for name, n in shelves)
+    def tile_for(name):
+        """The real-photograph tile build-sub-collage.py made for this shelf.
+
+        Three actual product photographs from the feed. That builder's own
+        header carries MJ's rule: nothing drawn, nothing generated. A shelf
+        with no tile shows its name on glass rather than an invented picture.
+        """
+        f = name.lower().replace(" & ", "-and-").replace(" ", "-")
+        rel = f"assets/categories/sub/{key}--{f}.jpg"
+        return rel if (ROOT / rel).exists() else None
+
+    parts = []
+    for name, n in shelves:
+        tile = tile_for(name)
+        cap = (f'<span class="shelf-tile-cap"><b>{esc(name)}</b>'
+               f'<i>{n}</i></span>')
+        img = (f'<img src="/{tile}" alt="{esc(name)}" loading="lazy" '
+               f'decoding="async">' if tile else "")
+        parts.append(
+            f'      <a class="shelf-tile{"" if tile else " noimg"}" '
+            f'href="/search?cat={esc(key)}&sub={esc(name)}">{img}{cap}</a>')
+    chips = "\n".join(parts)
     strip = (
         '  <nav class="strip" aria-label="Shelves in this department">\n'
         '    <button class="strip-arrow left" type="button" aria-label="Scroll left">&lsaquo;</button>\n'
@@ -1476,9 +1463,22 @@ def shelf_strip(key, items):
     return strip, plain
 
 
-def tier_filter(items):
-    """Chips that narrow the grid to one of MJ's four tiers, plus a store."""
-    tiers = {}
+def tier_sections(items, card_of, already=()):
+    """MJ's four pins as section headers, each over its own row of deals.
+
+    Not stickers on products -- his words: the pins go where the Doorbusters
+    band used to be. You land on the best deals, then each pin heads the band
+    of deals that earned it.
+
+    A pin is a claim, so a band only exists against a was-price the merchant
+    actually gave us. No was-price, no band.
+
+    `already` is what the landing grid at the top of the page has shown
+    already. Without it the Steals band repeats the first row of the page
+    word for word, which reads as a bug rather than as a section.
+    """
+    seen = set(already)
+    buckets = {t: [] for _f, t, _a in TIER_PINS}
     for i in items:
         try:
             pp, oo = float(i.get("price") or 0), float(i.get("original_price") or 0)
@@ -1489,23 +1489,25 @@ def tier_filter(items):
         off = (oo - pp) / oo * 100
         for floor, slug_, _alt in TIER_PINS:
             if off >= floor:
-                tiers[slug_] = tiers.get(slug_, 0) + 1
+                if id(i) not in seen:
+                    buckets[slug_].append((off, i))
                 break
-    if not tiers:
-        return ""
-    label = {"black-friday-steals": "Black Friday Steals",
-             "gold-deals": "Gold Deals",
-             "black-friday-prices": "Black Friday Prices"}
-    chips = "".join(
-        f'<button class="fchip" type="button" data-filter="{t}" aria-pressed="false">'
-        f'{label[t]} <span style="opacity:.6">{n}</span></button>'
-        for _f, t, _a in TIER_PINS if (n := tiers.get(t)))
-    return ('  <div class="filters">\n'
-            '    <span class="flabel">Show</span>\n'
-            '    <button class="fchip" type="button" data-filter="" aria-pressed="true">Everything</button>\n'
-            f'    {chips}\n'
-            '    <span class="fcount"></span>\n'
-            '  </div>')
+
+    out = []
+    for _floor, slug_, alt in TIER_PINS:
+        rows = sorted(buckets[slug_], key=lambda r: -r[0])[:12]
+        if len(rows) < 3:
+            continue
+        inner = "\n".join(card_of(i) for _o, i in rows)
+        if not inner.strip():
+            continue
+        out.append(
+            '  <section class="tier">\n'
+            f'    <img class="tier-pin" src="/assets/badges/{slug_}.png" '
+            f'alt="{alt}" loading="lazy" decoding="async">\n'
+            f'    <div class="grid">\n{inner}\n    </div>\n'
+            '  </section>')
+    return "\n".join(out)
 
 
 def live_offers(key):
@@ -1577,6 +1579,8 @@ def build(key, meta, items, all_depts, stamp):
             shown = shown[:MAX_CARDS - len(top_up)] + top_up
 
     cards = []
+
+    card_html = {}
     for i in shown:
         p, o = num(i.get("price")), num(i.get("original_price"))
         title = i.get("title") or "Deal"
@@ -1618,9 +1622,7 @@ def build(key, meta, items, all_depts, stamp):
         shot_block = (f'<div class="shot">{shot}{badge}</div>' if shot
                       else '')
         name_badge = '' if shot else badge
-        pin_html, pin_slug = tier_pin(p, o)
-        cards.append(f"""      <a class="card{'' if shot else ' noshot'}{' haspin' if pin_html else ''}" href="{esc(href)}"{rel} data-tier="{pin_slug}" data-store="{esc(i.get('store') or '')}" data-off="{((o - p) / o * 100) if (p and o and o > p) else 0:.0f}" data-price="{p or 0}">
-        {pin_html}
+        _card = f"""      <a class="card{'' if shot else ' noshot'}" href="{esc(href)}"{rel}>
         {shot_block}
         <div class="info">
           {name_badge}
@@ -1628,10 +1630,16 @@ def build(key, meta, items, all_depts, stamp):
           <div class="store">{esc(i.get('store') or '')}</div>
           <div class="price">{money(p) if p else ''}{was}</div>
         </div>
-      </a>""")
+      </a>"""
+        cards.append(_card)
+        card_html[id(i)] = _card
 
     strip_html, shelf_links = shelf_strip(key, items)
-    filter_html = tier_filter(items)
+
+    # The landing grid already showed these; a band must not repeat them.
+    shown_ids = [id(i) for i in items][:12]
+    tiers_html = tier_sections(items, lambda i: card_html.get(id(i), ""),
+                               already=shown_ids)
 
     figs = [f'<div class="fig"><b>{len(items):,}</b><span>deals tracked here</span></div>']
     if checkable:
@@ -1821,11 +1829,11 @@ def build(key, meta, items, all_depts, stamp):
        first thing. The sentence that used to sit here is below the grid. -->
 {strip_html}
 
-{filter_html}
-
   <div class="grid">
-{chr(10).join(cards)}
+{chr(10).join(cards[:12])}
   </div>
+
+{tiers_html}
 
 {shelf_links}
 

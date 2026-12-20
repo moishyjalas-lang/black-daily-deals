@@ -14,6 +14,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 W, H = 880, 495
 BG   = (26, 21, 16)
 CACHE = "/tmp/pimg"
+# The cache directory has to exist before curl can write into it. It did not,
+# and curl's failure is silent here: every fetch returned None and the tool
+# reported "only found 0 usable photos", which reads like the catalogue has no
+# pictures rather than like a missing folder. Cost twenty minutes on 20 Dec.
+os.makedirs(CACHE, exist_ok=True)
 
 
 def fetch(url):

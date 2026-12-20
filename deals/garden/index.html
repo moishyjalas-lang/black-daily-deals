@@ -68,11 +68,6 @@
   .fig b{display:block;font-family:'Playfair Display',Georgia,serif;
          color:var(--gold2);font-size:28px;line-height:1.1;margin-bottom:4px;}
   .fig span{font-size:12.5px;color:var(--muted);}
-  /* ---- MJ's deal pins -------------------------------------------------
-     His artwork, placed, never redrawn. It sits half over the card's top
-     edge like a wax seal, at a third of the card's width, so it never covers
-     the photograph or the price. The card itself is untouched: same glass,
-     same gold edge. The pin simply sits on top of it. */
   /* ---- the shelf strip ------------------------------------------------
      Scrolls right to left, with a visible arrow each side and a thin gold
      bar underneath. Nielsen Norman's finding is that people miss sideways
@@ -89,15 +84,31 @@
   .strip-rail::-webkit-scrollbar-track{background:rgba(255,255,255,.08);border-radius:99px;}
   .strip-rail::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#d5a047,#f0cd84);
                                        border-radius:99px;}
-  .shelf-chip{flex:0 0 auto;display:flex;align-items:center;gap:9px;
-              background:var(--glass);backdrop-filter:blur(13px);
-              border:1px solid var(--glass-edge);border-radius:14px;
-              padding:10px 15px;text-decoration:none;color:var(--ivory);
-              font-size:14.5px;white-space:nowrap;}
-  .shelf-chip:hover{border-color:rgba(213,160,71,.55);color:var(--gold2);}
-  .shelf-chip b{color:var(--gold2);font-weight:600;}
-  .shelf-chip span{color:var(--muted);font-size:12.5px;}
-  .strip-arrow{position:absolute;top:calc(50% - 26px);transform:translateY(-50%);
+  /* A shelf tile is three REAL product photographs from the feed, built by
+     build-sub-collage.py. Nothing drawn, nothing generated. A shelf with no
+     tile shows its name on glass rather than an invented picture. */
+  .shelf-tile{flex:0 0 auto;width:246px;position:relative;display:block;
+              border-radius:16px;overflow:hidden;text-decoration:none;
+              border:1px solid var(--glass-edge);background:var(--glass);
+              backdrop-filter:blur(13px);}
+  .shelf-tile img{display:block;width:100%;height:152px;object-fit:cover;
+                  object-position:50% 78%;}
+  .shelf-tile:hover{border-color:rgba(213,160,71,.55);}
+  /* The caption sits over the foot of the photo as a gradient, not a slab,
+     so the photograph still reads through it. */
+  .shelf-tile-cap{position:absolute;left:0;right:0;bottom:0;padding:24px 12px 9px;
+                  display:flex;align-items:baseline;gap:7px;
+                  background:linear-gradient(to top,rgba(10,8,6,.85),rgba(10,8,6,0));}
+  .shelf-tile-cap b{color:var(--ivory);font-size:14px;font-weight:600;}
+  .shelf-tile-cap i{color:var(--gold2);font-size:12.5px;font-style:normal;}
+  .shelf-tile.noimg{height:152px;display:flex;align-items:flex-end;}
+  .shelf-tile.noimg .shelf-tile-cap{background:none;position:static;width:100%;}
+  /* ---- MJ's four pins, as section headers ----------------------------
+     Where the Doorbusters band used to be. The pin heads the row of deals
+     that earned it; it is never stuck on a product card. */
+  /* Always on screen, never hover-only -- NN/g's own fix for sideways
+     scrolling, which people otherwise miss entirely. */
+  .strip-arrow{position:absolute;top:76px;transform:translateY(-50%);
                width:38px;height:38px;border-radius:50%;cursor:pointer;z-index:4;
                background:var(--glass);backdrop-filter:blur(13px);
                border:1px solid rgba(213,160,71,.45);color:var(--gold2);
@@ -105,24 +116,10 @@
                justify-content:center;}
   .strip-arrow:hover{border-color:var(--gold2);}
   .strip-arrow.left{left:-6px;} .strip-arrow.right{right:-6px;}
-  /* ---- the filter -----------------------------------------------------
-     Glass, never a slab: MJ's standing rule is that the showroom behind has
-     to stay visible. Chips rather than a sidebar, so it works the same on a
-     phone, where a left-hand panel would eat the screen. */
-  .filters{display:flex;flex-wrap:wrap;gap:9px;align-items:center;
-           background:var(--glass);backdrop-filter:blur(13px);
-           border:1px solid var(--glass-edge);border-radius:16px;
-           padding:13px 15px;margin:0 0 18px;}
-  .filters .flabel{color:var(--muted);font-size:12.5px;margin-right:2px;}
-  .fchip{background:transparent;border:1px solid var(--glass-edge);
-         color:var(--ivory);border-radius:99px;padding:7px 13px;font-size:13.5px;
-         cursor:pointer;font-family:inherit;}
-  .fchip:hover{border-color:rgba(213,160,71,.5);color:var(--gold2);}
-  .fchip[aria-pressed="true"]{border-color:var(--gold2);color:var(--gold2);
-                              background:rgba(213,160,71,.12);}
-  .fcount{color:var(--muted);font-size:12.5px;margin-left:auto;}
+  .tier{margin:36px 0 10px;}
+  .tier-pin{display:block;height:auto;width:min(340px,78vw);margin:0 0 14px;
+            filter:drop-shadow(0 4px 10px rgba(8,6,4,.55));}
   @media(max-width:640px){
-    .card .pin{width:70%;}
     .strip-arrow{display:none;}   /* a thumb swipes; the bar still shows */
   }
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
@@ -131,15 +128,6 @@
         border-radius:16px;overflow:hidden;text-decoration:none;
         color:var(--text);display:flex;flex-direction:column;}
   .card:hover{border-color:rgba(213,160,71,.5);}
-  /* The pin hangs over the card's top edge, so this card must not clip its
-     own children -- the base rule above sets overflow:hidden for the photo
-     corners, and these three lines have to come after it to win. */
-  .card{overflow:visible;position:relative;}
-  .card .shot{border-radius:15px 15px 0 0;overflow:hidden;}
-  .card .pin{position:absolute;top:-12px;left:50%;transform:translateX(-50%);
-             width:62%;max-width:150px;height:auto;z-index:3;pointer-events:none;
-             filter:drop-shadow(0 3px 7px rgba(8,6,4,.5));}
-  .card.haspin{padding-top:18px;}
   /* A text-only card shares a grid row with photo cards, so it stretches
      to their height. Centring its content makes that read as a tile
      rather than a card with a hole in it. */
@@ -243,24 +231,16 @@
   <nav class="strip" aria-label="Shelves in this department">
     <button class="strip-arrow left" type="button" aria-label="Scroll left">&lsaquo;</button>
     <div class="strip-rail">
-      <a class="shelf-chip" href="/search?cat=garden&sub=Flowers &amp; Plants"><b>Flowers &amp; Plants</b><span>126</span></a>
-      <a class="shelf-chip" href="/search?cat=garden&sub=Gardening"><b>Gardening</b><span>85</span></a>
-      <a class="shelf-chip" href="/search?cat=garden&sub=Camping &amp; Outdoor"><b>Camping &amp; Outdoor</b><span>19</span></a>
-      <a class="shelf-chip" href="/search?cat=garden&sub=Outdoor Lighting"><b>Outdoor Lighting</b><span>1</span></a>
+      <a class="shelf-tile noimg" href="/search?cat=garden&sub=Flowers &amp; Plants"><span class="shelf-tile-cap"><b>Flowers &amp; Plants</b><i>126</i></span></a>
+      <a class="shelf-tile" href="/search?cat=garden&sub=Gardening"><img src="/assets/categories/sub/garden--gardening.jpg" alt="Gardening" loading="lazy" decoding="async"><span class="shelf-tile-cap"><b>Gardening</b><i>85</i></span></a>
+      <a class="shelf-tile" href="/search?cat=garden&sub=Camping &amp; Outdoor"><img src="/assets/categories/sub/garden--camping-and-outdoor.jpg" alt="Camping &amp; Outdoor" loading="lazy" decoding="async"><span class="shelf-tile-cap"><b>Camping &amp; Outdoor</b><i>19</i></span></a>
+      <a class="shelf-tile" href="/search?cat=garden&sub=Outdoor Lighting"><img src="/assets/categories/sub/garden--outdoor-lighting.jpg" alt="Outdoor Lighting" loading="lazy" decoding="async"><span class="shelf-tile-cap"><b>Outdoor Lighting</b><i>1</i></span></a>
     </div>
     <button class="strip-arrow right" type="button" aria-label="Scroll right">&rsaquo;</button>
   </nav>
 
-  <div class="filters">
-    <span class="flabel">Show</span>
-    <button class="fchip" type="button" data-filter="" aria-pressed="true">Everything</button>
-    <button class="fchip" type="button" data-filter="gold-deals" aria-pressed="false">Gold Deals <span style="opacity:.6">2</span></button><button class="fchip" type="button" data-filter="black-friday-prices" aria-pressed="false">Black Friday Prices <span style="opacity:.6">1</span></button>
-    <span class="fcount"></span>
-  </div>
-
   <div class="grid">
-      <a class="card haspin" href="/deal/smart-garden-9-pro-holiday-bundle-l4297609-98285526d729" data-tier="gold-deals" data-store="Click &amp; Grow" data-off="33" data-price="229.95">
-        <img class="pin" src="/assets/badges/gold-deals.png" alt="Gold Deals, 30 to 49% off" loading="lazy" decoding="async">
+      <a class="card" href="/deal/smart-garden-9-pro-holiday-bundle-l4297609-98285526d729">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0156/0137/files/smart-garden-9-pro-holiday-bundle-white.jpg?v=1797251218" alt="Smart Garden 9 PRO Holiday Bundle" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">33% off</span></div>
         <div class="info">
           
@@ -269,8 +249,7 @@
           <div class="price">$229.95<span class="was">$344.80</span></div>
         </div>
       </a>
-      <a class="card haspin" href="/deal/holiday-salad-bundle-l4297609-88645844c664" data-tier="gold-deals" data-store="Click &amp; Grow" data-off="33" data-price="29.95">
-        <img class="pin" src="/assets/badges/gold-deals.png" alt="Gold Deals, 30 to 49% off" loading="lazy" decoding="async">
+      <a class="card" href="/deal/holiday-salad-bundle-l4297609-88645844c664">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0156/0137/files/holiday-salad-bundle-packs.png?v=1795628315" alt="Holiday Salad Bundle" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">33% off</span></div>
         <div class="info">
           
@@ -279,8 +258,7 @@
           <div class="price">$29.95<span class="was">$44.85</span></div>
         </div>
       </a>
-      <a class="card haspin" href="/deal/airseekers-tron-robotic-lawn-mower-rtk-vio-3d-vision-navigat-gb531630" data-tier="black-friday-prices" data-store="Geekbuying" data-off="25" data-price="1336.61">
-        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
+      <a class="card" href="/deal/airseekers-tron-robotic-lawn-mower-rtk-vio-3d-vision-navigat-gb531630">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-06-15/AIRSEEKERS-TRON-Robotic-Lawn-Mower-531630-0._w800_.jpg" alt="AIRSEEKERS TRON Robotic Lawn Mower, RTK + VIO + 3D Vision Navigation, 15Ah Battery, 200m²/h Efficiency, 300mm Cutting Width, 33° Slope Climbing, Full Coverage Path Planning, IPX6 Waterproof, App Control, 3H Runtime, Auto Charging" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">25% off</span></div>
         <div class="info">
           
@@ -289,8 +267,7 @@
           <div class="price">$1,336.61<span class="was">$1,775.53</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/petit-bouquet-perfume-3-4-oz-g400000208855" data-tier="" data-store="Perfumania.com" data-off="8" data-price="109.95">
-        
+      <a class="card" href="/deal/petit-bouquet-perfume-3-4-oz-g400000208855">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/PetitBouquet_MichaelMalul_SET.jpg?v=1666111758" alt="Petit Bouquet Perfume - 3.4 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">8% off</span></div>
         <div class="info">
           
@@ -299,8 +276,7 @@
           <div class="price">$109.95<span class="was">$120.00</span></div>
         </div>
       </a>
-      <a class="card noshot" href="https://www.amazon.com/dp/B081W9LGL2?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="Amazon" data-off="0" data-price="0">
-        
+      <a class="card noshot" href="https://www.amazon.com/dp/B081W9LGL2?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener">
         
         <div class="info">
           
@@ -309,8 +285,7 @@
           <div class="price"></div>
         </div>
       </a>
-      <a class="card noshot" href="https://www.amazon.com/dp/B07GY462JK?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="Amazon" data-off="0" data-price="0">
-        
+      <a class="card noshot" href="https://www.amazon.com/dp/B07GY462JK?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener">
         
         <div class="info">
           
@@ -319,8 +294,7 @@
           <div class="price"></div>
         </div>
       </a>
-      <a class="card noshot" href="https://www.amazon.com/dp/B0DRG32269?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="Amazon" data-off="0" data-price="0">
-        
+      <a class="card noshot" href="https://www.amazon.com/dp/B0DRG32269?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener">
         
         <div class="info">
           
@@ -329,8 +303,7 @@
           <div class="price"></div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/407311380890?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="4.03">
-        
+      <a class="card" href="https://www.ebay.com/itm/407311380890?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/EyMAAeSwmKxq22U3/s-l500.jpg" alt="Heavy Duty Ergonomic Garden Trowel Shovel with Long Handle Garden Hand Tool Set" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -339,8 +312,7 @@
           <div class="price">$4.03</div>
         </div>
       </a>
-      <a class="card" href="/deal/refills-for-plant-watering-indicator-size-m-m4297609-cg-sensor01-r-m" data-tier="" data-store="Click &amp; Grow" data-off="0" data-price="6.95">
-        
+      <a class="card" href="/deal/refills-for-plant-watering-indicator-size-m-m4297609-cg-sensor01-r-m">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0156/0137/files/refill-for-plant-watering-indicator-size-m-01.png?v=1793978665" alt="Refills For Plant Watering Indicator, Size M" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -349,8 +321,7 @@
           <div class="price">$6.95</div>
         </div>
       </a>
-      <a class="card" href="/deal/tray-handle-for-the-click-grow-25-m4297609-cg25wpl2h-sp" data-tier="" data-store="Click &amp; Grow" data-off="0" data-price="8.95">
-        
+      <a class="card" href="/deal/tray-handle-for-the-click-grow-25-m4297609-cg25wpl2h-sp">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0156/0137/products/tray-handle-for-the-click-grow-25-01.jpg?v=1793978707" alt="Tray handle for the Click &amp; Grow 25" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -359,8 +330,7 @@
           <div class="price">$8.95</div>
         </div>
       </a>
-      <a class="card" href="/deal/click-grow-herb-shears-true-precision-g4742793001678" data-tier="" data-store="Click &amp; Grow" data-off="0" data-price="9.95">
-        
+      <a class="card" href="/deal/click-grow-herb-shears-true-precision-g4742793001678">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0156/0137/products/Herb_Shears.jpg?v=1582273951" alt="Click &amp; Grow Herb Shears - True precision" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -369,8 +339,7 @@
           <div class="price">$9.95</div>
         </div>
       </a>
-      <a class="card" href="/deal/pollination-brush-m4297609-cg-brush" data-tier="" data-store="Click &amp; Grow" data-off="0" data-price="9.95">
-        
+      <a class="card" href="/deal/pollination-brush-m4297609-cg-brush">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0156/0137/files/PollinationBrush.jpg?v=1738062932" alt="Pollination Brush" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -379,367 +348,9 @@
           <div class="price">$9.95</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/353914501045?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="9.99">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/IgcAAeSwYEBotk4M/s-l500.jpg" alt="150 LED Solar Firework Lights Outdoor Waterproof Path Lawn Garden Decor Lamp" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">150 LED Solar Firework Lights Outdoor Waterproof Path Lawn Garden Decor Lamp</div>
-          <div class="store">eBay</div>
-          <div class="price">$9.99</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/295338522536?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="10.98">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/xY4AAeSwma5olHPd/s-l500.jpg" alt="Outdoor Garden Solar Firework Lights Waterproof Path Lawn Xmas Decor 150 LED 1PC" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Outdoor Garden Solar Firework Lights Waterproof Path Lawn Xmas Decor 150 LED 1PC</div>
-          <div class="store">eBay</div>
-          <div class="price">$10.98</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/natural-reed-straws-true-support-10-pcs-g4742793003443" data-tier="" data-store="Click &amp; Grow" data-off="0" data-price="11.95">
-        
-        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0156/0137/files/Reed-Straws-1200x1200.png?v=1767863027" alt="Natural Reed Straws - True support (10 pcs)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Natural Reed Straws - True support (10 pcs)</div>
-          <div class="store">Click &amp; Grow</div>
-          <div class="price">$11.95</div>
-        </div>
-      </a>
-      <a class="card" href="https://www.ebay.com/itm/820157231905?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="12.25">
-        
-        <div class="shot"><img src="https://i.ebayimg.com/images/g/c7sAAeSw2Dxqsh33/s-l500.jpg" alt="LED Solar Fairy Firework Lights Outdoor Garden Decor Waterproof Path Lawn Lamp" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">LED Solar Fairy Firework Lights Outdoor Garden Decor Waterproof Path Lawn Lamp</div>
-          <div class="store">eBay</div>
-          <div class="price">$12.25</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/invisible-bug-trap-m4297609-cgibt" data-tier="" data-store="Click &amp; Grow" data-off="0" data-price="12.95">
-        
-        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0156/0137/files/Bug_trap_1.png?v=1791962506" alt="Invisible Bug Trap" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Invisible Bug Trap</div>
-          <div class="store">Click &amp; Grow</div>
-          <div class="price">$12.95</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/plant-watering-indicator-size-l-m4297609-cg-sensor01-wl" data-tier="" data-store="Click &amp; Grow" data-off="0" data-price="12.95">
-        
-        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0156/0137/files/plant-watering-indicator-size-l-01.jpg?v=1793978665" alt="Plant Watering Indicator, Size L" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Plant Watering Indicator, Size L</div>
-          <div class="store">Click &amp; Grow</div>
-          <div class="price">$12.95</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/arugula-plant-pods-3-pack-g4742793008769" data-tier="" data-store="Click &amp; Grow" data-off="0" data-price="14.95">
-        
-        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0156/0137/products/arugula-plant-pods-01_0a81ff5b-fadb-4016-8fdc-328b64ccdb97.jpg?v=1793807648" alt="Arugula Plant Pods 3-pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Arugula Plant Pods 3-pack</div>
-          <div class="store">Click &amp; Grow</div>
-          <div class="price">$14.95</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/basil-plant-pods-3-pack-g4742793007199" data-tier="" data-store="Click &amp; Grow" data-off="0" data-price="14.95">
-        
-        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0156/0137/products/basil-plant-pods-01_a4ae65b3-23d0-48d8-8aa1-08c43d3e4d16.jpg?v=1793807204" alt="Basil Plant Pods 3-pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Basil Plant Pods 3-pack</div>
-          <div class="store">Click &amp; Grow</div>
-          <div class="price">$14.95</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/black-pansy-plant-pods-3-pack-g4742793009230" data-tier="" data-store="Click &amp; Grow" data-off="0" data-price="14.95">
-        
-        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0156/0137/products/black-pansy-plant-pods-01_88219747-fc3a-4ce5-9481-b227de0b4d94.jpg?v=1793807649" alt="Black Pansy Plant Pods 3-pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Black Pansy Plant Pods 3-pack</div>
-          <div class="store">Click &amp; Grow</div>
-          <div class="price">$14.95</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/calendula-plant-pods-3-pack-g4742793003160" data-tier="" data-store="Click &amp; Grow" data-off="0" data-price="14.95">
-        
-        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0156/0137/products/Calendula_3pack_whitebg.jpg?v=1638442038" alt="Calendula Plant Pods 3-pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Calendula Plant Pods 3-pack</div>
-          <div class="store">Click &amp; Grow</div>
-          <div class="price">$14.95</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/chili-pepper-plant-pods-3-pack-g4742793007311" data-tier="" data-store="Click &amp; Grow" data-off="0" data-price="14.95">
-        
-        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0156/0137/products/chili-pepper-plant-pods-01_f15c74c8-29cb-40f7-b4b3-a014040b5c2d.jpg?v=1793807647" alt="Chili Pepper Plant Pods 3-pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Chili Pepper Plant Pods 3-pack</div>
-          <div class="store">Click &amp; Grow</div>
-          <div class="price">$14.95</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/chives-plant-pods-3-pack-g4742793007540" data-tier="" data-store="Click &amp; Grow" data-off="0" data-price="14.95">
-        
-        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0156/0137/products/chives-plant-pods-01_ad45145a-b4ad-4997-93e7-4bf03d87275a.jpg?v=1793807648" alt="Chives Plant Pods 3-pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Chives Plant Pods 3-pack</div>
-          <div class="store">Click &amp; Grow</div>
-          <div class="price">$14.95</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/cilantro-coriander-plant-pods-3-pack-g4742793008417" data-tier="" data-store="Click &amp; Grow" data-off="0" data-price="14.95">
-        
-        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0156/0137/products/cilantro-coriander-plant-pods-01_f84a933c-b41e-488b-880c-ff2b61fa5598.jpg?v=1793807648" alt="Cilantro (Coriander) Plant Pods 3-pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Cilantro (Coriander) Plant Pods 3-pack</div>
-          <div class="store">Click &amp; Grow</div>
-          <div class="price">$14.95</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/cinnamon-basil-plant-pods-3-pack-g4742793001494" data-tier="" data-store="Click &amp; Grow" data-off="0" data-price="14.95">
-        
-        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0156/0137/products/cinnamon-basil-plant-pods-01_06b84367-2c8f-4e86-896b-dac67e7fb20a.jpg?v=1793807649" alt="Cinnamon Basil Plant Pods 3-pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Cinnamon Basil Plant Pods 3-pack</div>
-          <div class="store">Click &amp; Grow</div>
-          <div class="price">$14.95</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/cockscomb-plant-pods-3-pack-g4742793007298" data-tier="" data-store="Click &amp; Grow" data-off="0" data-price="14.95">
-        
-        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0156/0137/products/cockscomb-plant-pods-01_238d8d7d-0598-43ec-bb32-1bc9bd60675a.jpg?v=1793807648" alt="Cockscomb Plant Pods 3-pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Cockscomb Plant Pods 3-pack</div>
-          <div class="store">Click &amp; Grow</div>
-          <div class="price">$14.95</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/cornflower-plant-pods-3-pack-g4742793007526" data-tier="" data-store="Click &amp; Grow" data-off="0" data-price="14.95">
-        
-        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0156/0137/products/cornflower-plant-pods-01_583eb08a-ea5f-4108-b68b-6a19ca3616f2.jpg?v=1793807648" alt="Cornflower Plant Pods 3-pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Cornflower Plant Pods 3-pack</div>
-          <div class="store">Click &amp; Grow</div>
-          <div class="price">$14.95</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/dill-plant-pods-3-pack-g4742793008813" data-tier="" data-store="Click &amp; Grow" data-off="0" data-price="14.95">
-        
-        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0156/0137/products/dill-plant-pods-01_32388f25-ec91-4a75-87b8-889390d4a884.jpg?v=1793807648" alt="Dill Plant Pods 3-pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Dill Plant Pods 3-pack</div>
-          <div class="store">Click &amp; Grow</div>
-          <div class="price">$14.95</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/dwarf-pea-plant-pods-3-pack-g4742793008998" data-tier="" data-store="Click &amp; Grow" data-off="0" data-price="14.95">
-        
-        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0156/0137/products/dwarf-pea-plant-pods-01_5587d3e8-204b-4e94-902a-f419f77b4b88.jpg?v=1793807649" alt="Dwarf Pea Plant Pods 3-pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Dwarf Pea Plant Pods 3-pack</div>
-          <div class="store">Click &amp; Grow</div>
-          <div class="price">$14.95</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/gazania-plant-pods-3-pack-g4742793003641" data-tier="" data-store="Click &amp; Grow" data-off="0" data-price="14.95">
-        
-        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0156/0137/products/gazania-plant-pods-01_a1457652-f852-484d-9c35-cd7f5bd80d78.jpg?v=1793807649" alt="Gazania Plant Pods 3-pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Gazania Plant Pods 3-pack</div>
-          <div class="store">Click &amp; Grow</div>
-          <div class="price">$14.95</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/greek-basil-plant-pods-3-pack-g4742793007380" data-tier="" data-store="Click &amp; Grow" data-off="0" data-price="14.95">
-        
-        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0156/0137/products/greek-basil-plant-pods-01_b17b3c6f-391b-4314-85ed-c71fa949ae01.jpg?v=1793807648" alt="Greek Basil Plant Pods 3-pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Greek Basil Plant Pods 3-pack</div>
-          <div class="store">Click &amp; Grow</div>
-          <div class="price">$14.95</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/green-sorrel-plant-pods-3-pack-g4742793009001" data-tier="" data-store="Click &amp; Grow" data-off="0" data-price="14.95">
-        
-        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0156/0137/products/green-sorrel-plant-pods-01_d1d6cda7-217b-496d-a9e1-d870a22454a8.jpg?v=1793807648" alt="Green Sorrel Plant Pods 3-pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Green Sorrel Plant Pods 3-pack</div>
-          <div class="store">Click &amp; Grow</div>
-          <div class="price">$14.95</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/grow-anything-plant-pods-3-pack-g4742793007267" data-tier="" data-store="Click &amp; Grow" data-off="0" data-price="14.95">
-        
-        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0156/0137/products/grow-anything-plant-pods-01.jpg?v=1793978343" alt="Grow Anything Plant Pods 3-pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Grow Anything Plant Pods 3-pack</div>
-          <div class="store">Click &amp; Grow</div>
-          <div class="price">$14.95</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/grow-anything-plant-pods-3-pack-optimised-for-fruiting-plant-g4742793003818" data-tier="" data-store="Click &amp; Grow" data-off="0" data-price="14.95">
-        
-        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0156/0137/products/grow-anything-fruiting-plant-pods-01.jpg?v=1793978507" alt="Grow Anything Plant Pods 3-pack (optimised for fruiting plants)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Grow Anything Plant Pods 3-pack (optimised for fruiting plants)</div>
-          <div class="store">Click &amp; Grow</div>
-          <div class="price">$14.95</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/holy-basil-plant-pods-3-pack-g4742793009315" data-tier="" data-store="Click &amp; Grow" data-off="0" data-price="14.95">
-        
-        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0156/0137/products/holy-basil-plant-pods-01_95f0edfd-e37b-42dd-bd1c-0728e461ef91.jpg?v=1793807648" alt="Holy Basil Plant Pods 3-pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Holy Basil Plant Pods 3-pack</div>
-          <div class="store">Click &amp; Grow</div>
-          <div class="price">$14.95</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/lavender-plant-pods-3-pack-g4742793007472" data-tier="" data-store="Click &amp; Grow" data-off="0" data-price="14.95">
-        
-        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0156/0137/products/lavender-plant-pods-01_7c2da40e-9fbe-4a18-a71f-3c578fd4fad0.jpg?v=1793807649" alt="Lavender Plant Pods 3-pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Lavender Plant Pods 3-pack</div>
-          <div class="store">Click &amp; Grow</div>
-          <div class="price">$14.95</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/lime-basil-plant-pods-3-pack-g4742793004006" data-tier="" data-store="Click &amp; Grow" data-off="0" data-price="14.95">
-        
-        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0156/0137/products/lime-basil-plant-pods-01_b0afd0e2-15a8-4839-b05d-d76ca3c41957.jpg?v=1793807649" alt="Lime Basil Plant Pods 3-pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Lime Basil Plant Pods 3-pack</div>
-          <div class="store">Click &amp; Grow</div>
-          <div class="price">$14.95</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/mini-sunflower-plant-pods-3-pack-m4297609-sgr65x3" data-tier="" data-store="Click &amp; Grow" data-off="0" data-price="14.95">
-        
-        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0156/0137/files/minisunflower3-packimage.jpg?v=1754380619" alt="Mini Sunflower Plant Pods 3-pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Mini Sunflower Plant Pods 3-pack</div>
-          <div class="store">Click &amp; Grow</div>
-          <div class="price">$14.95</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/mini-tomato-plant-pods-3-pack-g4742793007304" data-tier="" data-store="Click &amp; Grow" data-off="0" data-price="14.95">
-        
-        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0156/0137/products/mini-tomato-plant-pods-01_c295da8e-5564-49c4-ad70-7db34cddf0bb.jpg?v=1793807648" alt="Mini Tomato Plant Pods 3-pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Mini Tomato Plant Pods 3-pack</div>
-          <div class="store">Click &amp; Grow</div>
-          <div class="price">$14.95</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/painted-nettle-plant-pods-3-pack-g4742793007281" data-tier="" data-store="Click &amp; Grow" data-off="0" data-price="14.95">
-        
-        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0156/0137/products/painted-nettle-plant-pods-01_36446eb1-8f66-4452-86fe-85bbbaedc88e.jpg?v=1793807648" alt="Painted Nettle Plant Pods 3-pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Painted Nettle Plant Pods 3-pack</div>
-          <div class="store">Click &amp; Grow</div>
-          <div class="price">$14.95</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/petunia-plant-pods-3-pack-g4742793007441" data-tier="" data-store="Click &amp; Grow" data-off="0" data-price="14.95">
-        
-        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0156/0137/products/petunia-plant-pods-01_88221bbd-e1ce-4aa3-a451-1df4c5ef8256.jpg?v=1793807648" alt="Petunia Plant Pods 3-pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Petunia Plant Pods 3-pack</div>
-          <div class="store">Click &amp; Grow</div>
-          <div class="price">$14.95</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/piri-piri-chili-pepper-plant-pods-3-pack-g4742793001401" data-tier="" data-store="Click &amp; Grow" data-off="0" data-price="14.95">
-        
-        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0156/0137/products/piri-piri-chili-pepper-plant-pods-01_9f2ef4d6-f725-4c80-814d-bdd004853df2.jpg?v=1793807649" alt="Piri Piri Chili Pepper Plant Pods 3-pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Piri Piri Chili Pepper Plant Pods 3-pack</div>
-          <div class="store">Click &amp; Grow</div>
-          <div class="price">$14.95</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/plain-parsley-plant-pods-3-pack-g4742793001425" data-tier="" data-store="Click &amp; Grow" data-off="0" data-price="14.95">
-        
-        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0156/0137/products/plain-parsley-plant-pods-01_b2e23aca-5f0f-4ba6-a7c8-acd6f3535e90.jpg?v=1793807648" alt="Plain Parsley Plant Pods 3-pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Plain Parsley Plant Pods 3-pack</div>
-          <div class="store">Click &amp; Grow</div>
-          <div class="price">$14.95</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/red-basil-plant-pods-3-pack-g4742793007427" data-tier="" data-store="Click &amp; Grow" data-off="0" data-price="14.95">
-        
-        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0156/0137/products/red-basil-plant-pods-01_7ed7045c-31c1-4bef-90e3-694b8a367a6f.jpg?v=1793807648" alt="Red Basil Plant Pods 3-pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Red Basil Plant Pods 3-pack</div>
-          <div class="store">Click &amp; Grow</div>
-          <div class="price">$14.95</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/red-romaine-lettuce-plant-pods-3-pack-g4742793003689" data-tier="" data-store="Click &amp; Grow" data-off="0" data-price="14.95">
-        
-        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0156/0137/products/red-romaine-lettuce-plant-pods-01_c2ac932f-2888-48f1-9d12-c33d73f2077e.jpg?v=1793807649" alt="Red Romaine Lettuce Plant Pods 3-pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Red Romaine Lettuce Plant Pods 3-pack</div>
-          <div class="store">Click &amp; Grow</div>
-          <div class="price">$14.95</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/romaine-lettuce-plant-pods-3-pack-g4742793008820" data-tier="" data-store="Click &amp; Grow" data-off="0" data-price="14.95">
-        
-        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0156/0137/products/romaine-lettuce-plant-pods-01_1d4d739e-7afc-4add-a9be-26371561a3df.jpg?v=1793807648" alt="Romaine Lettuce Plant Pods 3-pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Romaine Lettuce Plant Pods 3-pack</div>
-          <div class="store">Click &amp; Grow</div>
-          <div class="price">$14.95</div>
-        </div>
-      </a>
-      <a class="card" href="/deal/rosemary-plant-pods-3-pack-g4742793008936" data-tier="" data-store="Click &amp; Grow" data-off="0" data-price="14.95">
-        
-        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0156/0137/products/rosemary-plant-pods-01_48c942d5-cee1-4861-aceb-556d9cfb448c.jpg?v=1793807648" alt="Rosemary Plant Pods 3-pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
-        <div class="info">
-          
-          <div class="name">Rosemary Plant Pods 3-pack</div>
-          <div class="store">Click &amp; Grow</div>
-          <div class="price">$14.95</div>
-        </div>
-      </a>
   </div>
+
+
 
   <p class="note">Shelves here: <a href="/search?cat=garden&sub=Flowers &amp; Plants">Flowers &amp; Plants</a> &middot; <a href="/search?cat=garden&sub=Gardening">Gardening</a> &middot; <a href="/search?cat=garden&sub=Camping &amp; Outdoor">Camping &amp; Outdoor</a> &middot; <a href="/search?cat=garden&sub=Outdoor Lighting">Outdoor Lighting</a></p>
 
@@ -870,25 +481,6 @@ between two near-identical listings normally lives.</p>
     sync();
   }
 
-  var chips = document.querySelectorAll('.fchip');
-  var cards = document.querySelectorAll('.grid .card');
-  var count = document.querySelector('.fcount');
-  if (!chips.length || !cards.length) return;
-  chips.forEach(function (c) {
-    c.addEventListener('click', function () {
-      var want = c.getAttribute('data-filter') || '';
-      chips.forEach(function (o) {
-        o.setAttribute('aria-pressed', String(o === c));
-      });
-      var shown = 0;
-      cards.forEach(function (card) {
-        var ok = !want || card.getAttribute('data-tier') === want;
-        card.style.display = ok ? '' : 'none';
-        if (ok) shown++;
-      });
-      if (count) count.textContent = shown + ' of ' + cards.length + ' shown';
-    });
-  });
 })();
 </script>
 </body>
