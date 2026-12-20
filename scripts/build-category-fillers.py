@@ -10,7 +10,7 @@ live catalogue tonight:
     eBay picks that carry a subcategory at all         0 of 1,731
 
 All 1,731 eBay picks are filed by department only, so a shopper who walks
-down into "TVs & Home Theatre" or "Tablets & E-readers" finds nothing. The
+down into "TVs & Home Theater" or "Tablets & E-readers" finds nothing. The
 deep pages are the ones the category tree was built to create, and they are
 the ones that are bare.
 

@@ -91,7 +91,7 @@ CONFIRM = {
     ("electronics", "Audio"): re.compile(
         r"\b(headphone|earbud|earphone|speaker|soundbar|sound bar|"
         r"airpods|headset)\b", re.I),
-    ("electronics", "TVs & Home Theatre"): re.compile(
+    ("electronics", "TVs & Home Theater"): re.compile(
         r"\b(tv|television|fire tv|roku|streaming stick|projector)\b", re.I),
     ("electronics", "Displays & Printing"): re.compile(
         r"\b(monitor|display|printer|scanner|ink|toner)\b", re.I),

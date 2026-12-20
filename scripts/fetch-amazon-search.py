@@ -83,7 +83,7 @@ QUERIES = {
         "wireless earbuds", "noise cancelling headphones", "bluetooth speaker",
         "soundbar",
     ],
-    ("electronics", "TVs & Home Theatre"): [
+    ("electronics", "TVs & Home Theater"): [
         "smart tv", "4k tv", "streaming device",
     ],
     ("electronics", "Displays & Printing"): [

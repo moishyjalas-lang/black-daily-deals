@@ -170,7 +170,7 @@ RULES = [
      ("electronics", "Cameras")),
 
     (r"\b(projector|tv box|android tv|set.?top box|home theat\w*)\b",
-     ("electronics", "TVs & Home Theatre")),
+     ("electronics", "TVs & Home Theater")),
 
     (r"\b(doorbell|security camera|smart lock|smart plug|smart bulb)\b",
      ("electronics", "Smart Home")),

@@ -969,8 +969,8 @@ locally and some simply stop.</p>
                  "How to tell a real discount from a fake one")],
     ),
     "jewelry-watches": dict(
-        name="Jewellery & watches",
-        heading="Jewellery and watch deals",
+        name="Jewelry & watches",
+        heading="Jewelry and watch deals",
         lead="Watches and jewellery, where the hallmark and the movement "
              "are the specification.",
         body="""

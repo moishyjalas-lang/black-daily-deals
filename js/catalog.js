@@ -21,7 +21,8 @@ window.EBF_CATALOG = {
     "Smart Home",
     "Wearables",
     "Power & Solar",
-    "TVs & Home Theatre"
+    "TVs & Home Theatre",
+    "TVs & Home Theater"
    ],
    "subImg": {
     "Phones": "assets/categories/type/phones-and-tablets--smartphones.jpg",

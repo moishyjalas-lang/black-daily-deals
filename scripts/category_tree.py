@@ -107,7 +107,7 @@ TREE = [
         ("Displays & Printing", ["projectors", "monitors", "printers", "ink"]),            # live
         ("Storage & Networking", ["external drives", "routers", "memory cards"]),          # live
         ("Power & Solar", ["power stations", "solar panels", "power banks", "chargers"]),  # live
-        ("TVs & Home Theatre", ["tvs", "streaming devices", "av receivers"]),
+        ("TVs & Home Theater", ["tvs", "streaming devices", "av receivers"]),
         ("Phones & Wearables", ["unlocked phones", "cases", "smartwatches", "trackers"]),
         ("Car Electronics", ["dash cams", "car stereos", "gps"]),
         ("Electric Rides", ["e-bikes", "scooters", "hoverboards"]),
