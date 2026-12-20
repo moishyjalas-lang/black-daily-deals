@@ -443,6 +443,18 @@ letter.</p>
   document.addEventListener('ebf:cards-added', function(){
     cards = [].slice.call(grid.querySelectorAll('.card'));
     prune();
+    // The pin asked for in the address may only have become fillable now
+    // that the live deals are in, so try it again before falling back.
+    if (want) {
+      var late = pinFor(want);
+      if (late && !late.hidden && !late.classList.contains('on')) {
+        [].forEach.call(bar.querySelectorAll('.pinb'), function(x){
+          var on2 = x === late;
+          x.classList.toggle('on', on2);
+          x.setAttribute('aria-pressed', on2 ? 'true' : 'false');
+        });
+      }
+    }
     var on = bar.querySelector('.pinb.on');
     apply(on ? parseInt(on.getAttribute('data-min'), 10) : -1,
           on && on.hasAttribute('data-max')
@@ -499,12 +511,20 @@ letter.</p>
   // Arriving with a pin already chosen on the page before.
   var want = null;
   try { want = new URL(location.href).searchParams.get('deal'); } catch (e) {}
-  var start = null;
-  if (want) {
+
+  function pinFor(tag){
+    var hit = null;
     [].forEach.call(bar.querySelectorAll('.pinb'), function(b){
-      if (!b.hidden && slugOf(b) === want) start = b;
+      if (slugOf(b) === tag) hit = b;
     });
+    return hit;
   }
+
+  // Do NOT require the pin to be showing yet. prune() runs before Amazon's
+  // deals arrive, so on a shelf whose only 30-49% deals come from Amazon
+  // the Gold pin is still hidden at this moment -- which is why arriving at
+  // a shelf with ?deal=gold-deals landed on All Deals instead.
+  var start = want ? pinFor(want) : null;
   if (start) {
     [].forEach.call(bar.querySelectorAll('.pinb'), function(x){
       var on = x === start;
