@@ -114,9 +114,50 @@ def check_buttons(page, url: str, faults: list) -> int:
         (".strip-arrow", "shelf arrow", "the strip scrolls"),
     ]
     # Named so a missing control is reported rather than passing silently.
+    # Presence is not the test. Until 20 Dec this only counted the element,
+    # which would have passed an empty box that filtered nothing -- exactly
+    # the failure the pin bar had for weeks. So tick the first option and
+    # check every surviving card really is inside the band it claims.
     for sel, name in ((".filters-toggle, .filter-col, [data-filters-toggle]", "Filters"),):
         if not page.locator(sel).count():
             faults.append((url, f"NOT BUILT: no '{name}' control on this page"))
+            continue
+        rail = page.locator(sel).first
+        if not rail.is_visible():
+            # Hidden is correct when the cards carry nothing to filter on
+            # (no price, one store). Only wrong if there is data to use.
+            usable = page.evaluate(
+                """() => [].slice.call(document.querySelectorAll('#deals .card'))
+                     .filter(function(c){ return c.getAttribute('data-price'); }).length""")
+            if usable > 3:
+                faults.append((url, f"'{name}' hidden with {usable} priced cards"))
+            continue
+        box = page.locator("#fprice input[type=checkbox]")
+        if not box.count():
+            continue
+        key = box.first.get_attribute("value")
+        box.first.check()
+        page.wait_for_timeout(450)
+        leak = page.evaluate("""(k) => {
+            var B = {'u25':[0,25],'25-50':[25,50],'50-100':[50,100],
+                     '100-250':[100,250],'250':[250,null]}[k];
+            if (!B) return {bad: 0, shown: -1};
+            var bad = 0, shown = 0;
+            document.querySelectorAll('#deals .card').forEach(function(c){
+              if (c.hidden) return;
+              shown++;
+              var v = parseFloat(c.getAttribute('data-price'));
+              if (isNaN(v) || v < B[0] || (B[1] !== null && v >= B[1])) bad++;
+            });
+            return {bad: bad, shown: shown};
+        }""", key)
+        if leak["shown"] == 0:
+            faults.append((url, f"'{name}' price {key} hid every card"))
+        elif leak["bad"]:
+            faults.append((url,
+                f"'{name}' price {key} still shows {leak['bad']} card(s) outside it"))
+        page.locator("#fclear").click()
+        page.wait_for_timeout(300)
     for sel, name, expect in spec:
         loc = page.locator(sel)
         try:

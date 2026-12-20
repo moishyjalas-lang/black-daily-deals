@@ -2395,7 +2395,7 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
 {pin_bar(card_offs[:60])}
 
   <div class="shoprow">
-  <aside class="frail" id="frail" hidden>
+  <aside class="frail filter-col" id="frail" hidden>
     <h2>Filters</h2>
     <div class="fgroup" id="fprice"></div>
     <div class="fgroup" id="fstore"></div>
