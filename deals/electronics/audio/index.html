@@ -124,6 +124,44 @@
   }
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
         gap:16px;margin:22px 0 10px;}
+
+  /* MJ, 20 Dec call, item 4: "filters down the side of every shelf." The
+     rail sits beside the grid on a desktop and folds above it on a phone,
+     where a fixed side column would squeeze the cards to one per row.
+     It is built from the cards actually on the page, so a department with
+     one store shows no store group at all rather than a list of one. */
+  .shoprow{display:flex;gap:20px;align-items:flex-start;}
+  .gridwrap{flex:1 1 auto;min-width:0;}
+  .frail{flex:0 0 206px;position:sticky;top:84px;margin:22px 0 10px;
+         background:var(--glass);backdrop-filter:blur(13px);
+         border:1px solid var(--glass-edge);border-radius:16px;
+         padding:16px 15px 15px;}
+  .frail[hidden]{display:none !important;}
+  .frail h2{margin:0 0 11px;font-size:15px;letter-spacing:.06em;
+            text-transform:uppercase;color:#e9cf9b;}
+  .fgroup{margin:0 0 14px;}
+  .fgroup:last-of-type{margin-bottom:10px;}
+  .fgroup h3{margin:0 0 7px;font-size:12.5px;letter-spacing:.05em;
+             text-transform:uppercase;color:#bfae8e;font-weight:600;}
+  .fopt{display:flex;align-items:center;gap:8px;padding:3px 0;
+        font-size:14px;color:var(--text);cursor:pointer;}
+  .fopt input{accent-color:#d5a047;width:15px;height:15px;cursor:pointer;
+              flex:0 0 auto;}
+  .fopt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .fopt .fn{margin-left:auto;color:#9b8e75;font-size:12.5px;flex:0 0 auto;}
+  .fclear{width:100%;margin-top:4px;padding:8px 10px;cursor:pointer;
+          background:rgba(213,160,71,.14);color:#f0d9a7;font-family:inherit;
+          border:1px solid rgba(213,160,71,.42);border-radius:9px;
+          font-size:13.5px;}
+  .fclear:hover{background:rgba(213,160,71,.22);}
+  .fclear[hidden]{display:none !important;}
+  @media(max-width:900px){
+    .shoprow{display:block;}
+    .frail{position:static;margin:16px 0 0;flex:none;}
+    .frail h2{margin-bottom:9px;}
+    .fgroup{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;}
+    .fgroup h3{width:100%;margin-bottom:4px;}
+  }
   .card{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
         border-radius:16px;overflow:hidden;text-decoration:none;
         color:var(--text);display:flex;flex-direction:column;}
@@ -292,8 +330,16 @@
     <p class="pincount" role="status"></p>
   </nav>
 
+  <div class="shoprow">
+  <aside class="frail" id="frail" hidden>
+    <h2>Filters</h2>
+    <div class="fgroup" id="fprice"></div>
+    <div class="fgroup" id="fstore"></div>
+    <button class="fclear" id="fclear" type="button" hidden>Clear filters</button>
+  </aside>
+  <div class="gridwrap">
   <div class="grid" id="deals">
-      <a class="card" data-off="52" href="/deal/soundcore-c30i-open-ear-clip-earbuds-with-secure-fit-white-r5355213891313264453354120">
+      <a class="card" data-off="52" data-price="32.99" data-store="Anker SOLIX" href="/deal/soundcore-c30i-open-ear-clip-earbuds-with-secure-fit-white-r5355213891313264453354120">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/A3330Z21.png?v=1777367299" alt="soundcore C30i Open-Ear Clip Earbuds with Secure Fit White" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">53% off</span></div>
         <div class="info">
           
@@ -302,7 +348,7 @@
           <div class="price">$32.99<span class="was">$69.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="45" href="/deal/tronsmart-bang-max-portable-party-speaker-130w-3-way-sound-n-gb532445">
+      <a class="card" data-off="45" data-price="113.91" data-store="Geekbuying" href="/deal/tronsmart-bang-max-portable-party-speaker-130w-3-way-sound-n-gb532445">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-10-23/Tronsmart-Bang-Max-Portable-Party-Speaker-Black-532445-0._w800_.jpg" alt="Tronsmart Bang Max Portable Party Speaker, 130W 3‑Way Sound, No Mic Input, IPX6 Waterproof, 24H Playtime, TWS &amp; TuneConn, App Control, Dynamic LED Lights ‑ Black" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">45% off</span></div>
         <div class="info">
           
@@ -311,7 +357,7 @@
           <div class="price">$113.91<span class="was">$207.96</span></div>
         </div>
       </a>
-      <a class="card" data-off="37" href="/deal/sport-x10-true-wireless-earbuds-for-exercise-black-r535522960739014589746702">
+      <a class="card" data-off="37" data-price="49.99" data-store="Anker SOLIX" href="/deal/sport-x10-true-wireless-earbuds-for-exercise-black-r535522960739014589746702">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/20260304-122806.png?v=1777366213" alt="Sport X10 True Wireless Earbuds for Exercise Black" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">38% off</span></div>
         <div class="info">
           
@@ -320,7 +366,7 @@
           <div class="price">$49.99<span class="was">$79.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="30" href="/deal/sounarc-xr3-mini-portable-bluetooth-speaker-5w-stereo-sound-gb531458">
+      <a class="card" data-off="30" data-price="14.62" data-store="Geekbuying" href="/deal/sounarc-xr3-mini-portable-bluetooth-speaker-5w-stereo-sound-gb531458">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-04-24/SOUNARC-XR3-Mini-Portable-Bluetooth-Speaker-531458-0._w800_.jpg" alt="SOUNARC XR3 Mini Portable Bluetooth Speaker – 5W Stereo Sound, Bluetooth 5.3, TWS Pairing, 10H Playtime, LED Lighting, microSD &amp; AUX Compatible" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">30% off</span></div>
         <div class="info">
           
@@ -329,7 +375,7 @@
           <div class="price">$14.62<span class="was">$20.89</span></div>
         </div>
       </a>
-      <a class="card" data-off="30" href="/deal/sounarc-r1-portable-bluetooth-speaker-40w-blue-gb531103">
+      <a class="card" data-off="30" data-price="29.25" data-store="Geekbuying" href="/deal/sounarc-r1-portable-bluetooth-speaker-40w-blue-gb531103">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-03-03/sounarc-r1-portable-bluetooth-speaker-40w-blue-12e75a-1772530068756._w800_.jpg" alt="SOUNARC R1 Portable Bluetooth Speaker 40W Blue" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">30% off</span></div>
         <div class="info">
           
@@ -338,7 +384,7 @@
           <div class="price">$29.25<span class="was">$41.79</span></div>
         </div>
       </a>
-      <a class="card" data-off="28" href="/deal/soundcore-boom-2-portable-bluetooth-speaker-for-bass-phantom-r53552860745339596497567">
+      <a class="card" data-off="28" data-price="99.99" data-store="Anker SOLIX" href="/deal/soundcore-boom-2-portable-bluetooth-speaker-for-bass-phantom-r53552860745339596497567">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/A3138011-Boom_2-2000x2000-01.png?v=1776924660" alt="soundcore Boom 2 Portable Bluetooth Speaker for Bass Phantom Black" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">29% off</span></div>
         <div class="info">
           
@@ -347,7 +393,7 @@
           <div class="price">$99.99<span class="was">$139.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="20" href="/deal/sounarc-xr3-portable-bluetooth-speaker-10w-stereo-sound-blue-gb531459">
+      <a class="card" data-off="20" data-price="20.89" data-store="Geekbuying" href="/deal/sounarc-xr3-portable-bluetooth-speaker-10w-stereo-sound-blue-gb531459">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-04-24/SOUNARC-XR3-Portable-Bluetooth-Speaker-531459-0._w800_.jpg" alt="SOUNARC XR3 Portable Bluetooth Speaker, 10W Stereo Sound, Bluetooth 5.3, TWS Pairing, RGB LED Lights, 8H Playtime, IPX5 Waterproof, TF Card &amp; AUX" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">20% off</span></div>
         <div class="info">
           
@@ -356,7 +402,7 @@
           <div class="price">$20.89<span class="was">$26.12</span></div>
         </div>
       </a>
-      <a class="card" data-off="19" href="/deal/tronsmart-openfly-2-pro-open-ear-headphones-black-gb528245">
+      <a class="card" data-off="19" data-price="33.44" data-store="Geekbuying" href="/deal/tronsmart-openfly-2-pro-open-ear-headphones-black-gb528245">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-03-28/d25307207557408f915646876c161eda-528245-0._w800_.jpg" alt="Tronsmart OpenFly 2 Pro Open-ear Headphones - Black" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">20% off</span></div>
         <div class="info">
           
@@ -365,7 +411,7 @@
           <div class="price">$33.44<span class="was">$41.79</span></div>
         </div>
       </a>
-      <a class="card" data-off="17" href="/deal/soundcore-sleep-a20-next-level-sleep-earbuds-with-enhanced-c-r5355213362083862319461103">
+      <a class="card" data-off="17" data-price="149.00" data-store="Anker SOLIX" href="/deal/soundcore-sleep-a20-next-level-sleep-earbuds-with-enhanced-c-r5355213362083862319461103">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/A6611Z21_TD01_V1.png?v=1777365485" alt="soundcore Sleep A20 Next-Level Sleep Earbuds with Enhanced Comfort Solo" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">17% off</span></div>
         <div class="info">
           
@@ -374,7 +420,7 @@
           <div class="price">$149.00<span class="was">$179.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="13" href="/deal/sounarc-l1-party-speaker-50w-max-various-lighting-modes-eq-s-gb528994">
+      <a class="card" data-off="13" data-price="41.79" data-store="Geekbuying" href="/deal/sounarc-l1-party-speaker-50w-max-various-lighting-modes-eq-s-gb528994">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-05-27/159d7baed8fc40bcbb1155da746c9b0f-528994-0._w800_.jpg" alt="SOUNARC L1 Party Speaker, 50W Max, Various Lighting Modes, EQ, Stereo Pairing, 12 Hours of Playtime" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">13% off</span></div>
         <div class="info">
           
@@ -383,7 +429,7 @@
           <div class="price">$41.79<span class="was">$48.06</span></div>
         </div>
       </a>
-      <a class="card" data-off="8" href="/deal/ultimea-skywave-f40-boom-5-1-2-soundbar-dolby-atmos-surround-gb531497">
+      <a class="card" data-off="8" data-price="228.86" data-store="Geekbuying" href="/deal/ultimea-skywave-f40-boom-5-1-2-soundbar-dolby-atmos-surround-gb531497">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-05-11/ULTIMEA-Skywave-F40-Boom-5-1-2-Soundbar-531497-0._w800_.jpg" alt="Ultimea Skywave F40 Boom 5.1.2 Soundbar, Dolby Atmos Surround Sound System, HDMI eARC, 8 Drivers, Bluetooth 5.4, App Control, Adjustable Bass, Wireless Subwoofer &amp; Rear Speakers" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">8% off</span></div>
         <div class="info">
           
@@ -392,7 +438,7 @@
           <div class="price">$228.86<span class="was">$249.77</span></div>
         </div>
       </a>
-      <a class="card" data-off="7" href="/deal/ultimea-poseidon-d80-boom-7-1-soundbar-subwoofer-speaker-kit-gb529799">
+      <a class="card" data-off="7" data-price="260.22" data-store="Geekbuying" href="/deal/ultimea-poseidon-d80-boom-7-1-soundbar-subwoofer-speaker-kit-gb529799">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-08-01/Ultimea-Poseidon-D80-Boom-7-1-Soundbar-529799-0._w800_.jpg" alt="Ultimea Poseidon D80 Boom 7.1 Soundbar Subwoofer Speaker Kit, Dolby Atmos, 500W Peak Power, APP Control, 10 Bands Equalizer Settings, 121 Preset EQ Matrices, Bluetooth 5.3" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">8% off</span></div>
         <div class="info">
           
@@ -401,7 +447,7 @@
           <div class="price">$260.22<span class="was">$282.15</span></div>
         </div>
       </a>
-      <a class="card" data-off="7" href="/deal/ultimea-poseidon-r3t-2-1ch-soundbar-subwoofer-speaker-kit-24-gb531433">
+      <a class="card" data-off="7" data-price="88.83" data-store="Geekbuying" href="/deal/ultimea-poseidon-r3t-2-1ch-soundbar-subwoofer-speaker-kit-24-gb531433">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-04-17/ULTIMEA-Poseidon-R3T-Soundbar-Subwoofer-Speaker-Kit-531433-0._w800_.jpg" alt="ULTIMEA Poseidon R3T 2.1ch Soundbar Subwoofer Speaker Kit, 240W Peak Power, Wireless Subwoofer, VoiceMX Dialogue Enhancement, APP Control, 10-Band Equalizer, 121 Preset EQ Settings, HDMI ARC/eARC, Bluetooth 6.0" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">8% off</span></div>
         <div class="info">
           
@@ -410,7 +456,7 @@
           <div class="price">$88.83<span class="was">$96.14</span></div>
         </div>
       </a>
-      <a class="card" data-off="7" href="/deal/netflix-1080p-ultimea-poseidon-e40-projector-1000-ansi-lumen-gb523755">
+      <a class="card" data-off="7" data-price="406.52" data-store="Geekbuying" href="/deal/netflix-1080p-ultimea-poseidon-e40-projector-1000-ansi-lumen-gb523755">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2024-06-06/ultimea-poseidon-e40-1000-ansi-1080p-projector-a19e1d-1717653536506._w800_.jpg" alt="[ Netflix 1080P ] Ultimea Poseidon E40 Projector, 1000 ANSI Lumens, Android TV 11.0, 4K Decoding, Native 1080P, Dolby Audio, 6D Keystone Correction, Auto Focus, 2 x 10W Speakers, WiFi 6, Bluetooth 5.3" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">7% off</span></div>
         <div class="info">
           
@@ -419,7 +465,7 @@
           <div class="price">$406.52<span class="was">$437.87</span></div>
         </div>
       </a>
-      <a class="card" data-off="6" href="/deal/sounarc-r1-portable-bluetooth-speaker-40w-purple-red-gb531681">
+      <a class="card" data-off="6" data-price="29.25" data-store="Geekbuying" href="/deal/sounarc-r1-portable-bluetooth-speaker-40w-purple-red-gb531681">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-07-03/669e2a37b46940a2b5fd41165ed823ee-531681-0._w800_.jpg" alt="SOUNARC R1 Portable Bluetooth Speaker 40W Purple-Red" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">7% off</span></div>
         <div class="info">
           
@@ -428,7 +474,7 @@
           <div class="price">$29.25<span class="was">$31.34</span></div>
         </div>
       </a>
-      <a class="card" data-off="5" href="/deal/lenovo-xiaoxin-100p-smart-projector-850-ansi-1080p-hdr10-wif-gb528123">
+      <a class="card" data-off="5" data-price="187.06" data-store="Geekbuying" href="/deal/lenovo-xiaoxin-100p-smart-projector-850-ansi-1080p-hdr10-wif-gb528123">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-03-25/Lenovo-Xiaoxin-100P-Smart-Projector-850-ANSI-1080P-528123-0._w800_.jpg" alt="Lenovo Xiaoxin 100P Smart Projector, 850 ANSI, 1080P, HDR10, WiFi 6, 2*5W Speaker, Automatic Keystone Correction" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">5% off</span></div>
         <div class="info">
           
@@ -437,7 +483,7 @@
           <div class="price">$187.06<span class="was">$197.51</span></div>
         </div>
       </a>
-      <a class="card" data-off="4" href="/deal/ultimea-skywave-f40-5-1-2-channel-soundbar-dolby-atmos-bluet-gb530795">
+      <a class="card" data-off="4" data-price="207.96" data-store="Geekbuying" href="/deal/ultimea-skywave-f40-5-1-2-channel-soundbar-dolby-atmos-bluet-gb530795">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-12-09/ULTIMEA-Skywave-F40-5-1-2-Channel-Soundbar-530795-0._w800_.jpg" alt="Ultimea Skywave F40 5.1.2 Channel Soundbar, Dolby Atmos, Bluetooth 5.4, 400W Peak Power, App Control" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">5% off</span></div>
         <div class="info">
           
@@ -446,7 +492,7 @@
           <div class="price">$207.96<span class="was">$218.41</span></div>
         </div>
       </a>
-      <a class="card" data-off="2" href="/deal/etoe-whale-pro-smart-projector-2026-1800-ansi-lumens-native-gb528352">
+      <a class="card" data-off="2" data-price="385.62" data-store="Geekbuying" href="/deal/etoe-whale-pro-smart-projector-2026-1800-ansi-lumens-native-gb528352">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-12-15/etoe-whale-pro-projector-1800lm--android-tv-14--9938f5-1797318783237._w800_.jpg" alt="ETOE Whale Pro Smart Projector 2026, 1800 ANSI Lumens, Native 1080P, Android TV 14, Netflix Certified, 4K Decoding, Auto Focus &amp; Auto Keystone, Dolby Audio,  Dual 10W Speakers" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">3% off</span></div>
         <div class="info">
           
@@ -455,7 +501,7 @@
           <div class="price">$385.62<span class="was">$396.07</span></div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/dell-10vw4-dell-023-400ii-0001-left-and-right-2-5w-speaker-a-m3297514-10vw4">
+      <a class="card" data-off="-1" data-price="6.97" data-store="Tech For Less" href="/deal/dell-10vw4-dell-023-400ii-0001-left-and-right-2-5w-speaker-a-m3297514-10vw4">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/fe12e04b-58a6-4fa4-a545-d135182f03ae.jpeg?v=639156972820580375" alt="Dell 10VW4 (Dell 023.400II.0001) Left And Right 2.5W Speaker Assembly" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -464,7 +510,7 @@
           <div class="price">$6.97</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/dell-nt6w3-dell-023-400f8-0001-left-and-right-speaker-set-m3297514-nt6w3">
+      <a class="card" data-off="-1" data-price="7.49" data-store="Tech For Less" href="/deal/dell-nt6w3-dell-023-400f8-0001-left-and-right-speaker-set-m3297514-nt6w3">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/31e0fe92-86a6-426e-986b-12ebf22a6a16.jpeg?v=639156972829306202" alt="Dell NT6W3 (Dell 023.400F8.0001) Left and Right Speaker Set" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -473,7 +519,7 @@
           <div class="price">$7.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/hp-l91407-001-bib23ff-sps-speaker-mesh-m3297514-l91407-001">
+      <a class="card" data-off="-1" data-price="9.49" data-store="Tech For Less" href="/deal/hp-l91407-001-bib23ff-sps-speaker-mesh-m3297514-l91407-001">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/68b5b447-8627-40bd-b833-d662b5ac6c04.jpeg?v=639161340944471494" alt="HP L91407-001 BIB23FF SPS-speaker Mesh" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -482,7 +528,7 @@
           <div class="price">$9.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/sony-fy23-w22l-fb-1-016-432-21-speaker-box-assembly-m3297514-1-016-432-21">
+      <a class="card" data-off="-1" data-price="21.49" data-store="Tech For Less" href="/deal/sony-fy23-w22l-fb-1-016-432-21-speaker-box-assembly-m3297514-1-016-432-21">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/8199c83a-2253-4ffe-8b3d-b0b6b8f335e3.jpeg?v=639156970377902194" alt="Sony FY23 W22L-FB 1-016-432-21 Speaker Box Assembly" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -491,7 +537,7 @@
           <div class="price">$21.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/soundcore-c30i-open-ear-clip-earbuds-with-secure-fit-black-r535524466534430753362335">
+      <a class="card" data-off="-1" data-price="69.99" data-store="Anker SOLIX" href="/deal/soundcore-c30i-open-ear-clip-earbuds-with-secure-fit-black-r535524466534430753362335">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/A3330Z21.png?v=1777367299" alt="soundcore C30i Open-Ear Clip Earbuds with Secure Fit Black" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -500,7 +546,7 @@
           <div class="price">$69.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/soundcore-boom-2-portable-bluetooth-speaker-for-bass-adventu-r535524014739746529225529">
+      <a class="card" data-off="-1" data-price="99.99" data-store="Anker SOLIX" href="/deal/soundcore-boom-2-portable-bluetooth-speaker-for-bass-adventu-r535524014739746529225529">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/A3138061-Boom_2-2000x2000-01.png?v=1776924660" alt="soundcore Boom 2 Portable Bluetooth Speaker for Bass Adventure Green" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -509,7 +555,7 @@
           <div class="price">$99.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/soundcore-boom-2-portable-bluetooth-speaker-for-bass-explore-r5355211683191168897187973">
+      <a class="card" data-off="-1" data-price="99.99" data-store="Anker SOLIX" href="/deal/soundcore-boom-2-portable-bluetooth-speaker-for-bass-explore-r5355211683191168897187973">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/A3138031-Boom_2-2000x2000-01.png?v=1776924661" alt="soundcore Boom 2 Portable Bluetooth Speaker for Bass Explorer Blue" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -518,7 +564,7 @@
           <div class="price">$99.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/soundcore-space-one-active-noise-cancelling-headphones-jet-b-r5355217664680837514502009">
+      <a class="card" data-off="-1" data-price="99.99" data-store="Anker SOLIX" href="/deal/soundcore-space-one-active-noise-cancelling-headphones-jet-b-r5355217664680837514502009">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/A3035Z31_Rich_image_TD01_US_V1.png?v=1776924668" alt="soundcore Space One Active Noise Cancelling Headphones Jet Black" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -527,7 +573,7 @@
           <div class="price">$99.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/soundcore-space-one-active-noise-cancelling-headphones-latte-r53552584912799986257006">
+      <a class="card" data-off="-1" data-price="99.99" data-store="Anker SOLIX" href="/deal/soundcore-space-one-active-noise-cancelling-headphones-latte-r53552584912799986257006">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/A3035Z31_Rich_image_TD01_US_V1.png?v=1776924668" alt="soundcore Space One Active Noise Cancelling Headphones Latte Cream" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -536,7 +582,7 @@
           <div class="price">$99.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/soundcore-space-one-active-noise-cancelling-headphones-pink-r535523771981032052377032">
+      <a class="card" data-off="-1" data-price="99.99" data-store="Anker SOLIX" href="/deal/soundcore-space-one-active-noise-cancelling-headphones-pink-r535523771981032052377032">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/A3035Z31_Rich_image_TD01_US_V1.png?v=1776924668" alt="soundcore Space One Active Noise Cancelling Headphones Pink" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -545,7 +591,7 @@
           <div class="price">$99.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/soundcore-space-one-active-noise-cancelling-headphones-sky-b-r535526698962084443618659">
+      <a class="card" data-off="-1" data-price="99.99" data-store="Anker SOLIX" href="/deal/soundcore-space-one-active-noise-cancelling-headphones-sky-b-r535526698962084443618659">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/A3035Z31_Rich_image_TD01_US_V1.png?v=1776924668" alt="soundcore Space One Active Noise Cancelling Headphones Sky Blue" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -554,7 +600,7 @@
           <div class="price">$99.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/netflix-android-tv-certified-etoe-starfish-projector-android-gb526734">
+      <a class="card" data-off="-1" data-price="141.08" data-store="Geekbuying" href="/deal/netflix-android-tv-certified-etoe-starfish-projector-android-gb526734">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2024-11-26/etoe-starfish-android-tv-11-0-projector-4fdeb3-1732613902470._w800_.jpg" alt="[Netflix &amp; Android TV Certified] ETOE Starfish Projector, Android TV 11.0, Dolby Digital, Touch Night Light, 140° Rotation, 300 ANSI, 4K Decoding, WideVine L1, Auto Keystone Correction, Built-in Chromecast, 5W Speaker" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -563,7 +609,7 @@
           <div class="price">$141.08</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/soundcore-boom-2-plus-powerful-outdoor-bass-bluetooth-speake-r5355212644211159723123369">
+      <a class="card" data-off="-1" data-price="169.99" data-store="Anker SOLIX" href="/deal/soundcore-boom-2-plus-powerful-outdoor-bass-bluetooth-speake-r5355212644211159723123369">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/A3134061-Boom_2_plus-2000x2000-01.png?v=1776924654" alt="soundcore Boom 2 Plus Powerful Outdoor Bass Bluetooth Speaker Adventure Green" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -572,7 +618,7 @@
           <div class="price">$169.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/soundcore-boom-2-plus-powerful-outdoor-bass-bluetooth-speake-r535524246177559794845973">
+      <a class="card" data-off="-1" data-price="169.99" data-store="Anker SOLIX" href="/deal/soundcore-boom-2-plus-powerful-outdoor-bass-bluetooth-speake-r535524246177559794845973">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/A3134031-Boom_2_plus-2000x2000-01.png?v=1776924655" alt="soundcore Boom 2 Plus Powerful Outdoor Bass Bluetooth Speaker Explorer Blue" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -581,7 +627,7 @@
           <div class="price">$169.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/soundcore-rave-3s-ai-karaoke-party-speaker-with-200w-sound-1-r535521964248055872995159">
+      <a class="card" data-off="-1" data-price="299.99" data-store="Anker SOLIX" href="/deal/soundcore-rave-3s-ai-karaoke-party-speaker-with-200w-sound-1-r535521964248055872995159">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/DTC_13b5b327-dc6c-4f01-b5ec-2fc51273b69d.png?v=1776924657" alt="soundcore Rave 3S AI Karaoke Party Speaker with 200W Sound 1" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -594,6 +640,8 @@
 
   <p class="nohits" hidden>No deals at that level in this department right now.
      Tap <strong>All Deals</strong> to see everything again.</p>
+  </div>
+  </div>
 
 
 
@@ -741,10 +789,16 @@ actually means</a>.</p>
 
   function apply(min, max){
     var shown = 0;
+    // The side Filters rail narrows the same cards on another axis (price,
+    // store). Both verdicts are combined here on purpose: if the rail set
+    // `hidden` itself the two would fight, each undoing the other on every
+    // tap -- the same class of bug as the user-agent `hidden` rule above.
+    var extra = window.EBF_RAIL_OK || null;
     cards.forEach(function(c){
       var off = parseInt(c.getAttribute('data-off'), 10);
-      var ok  = (min < 0) ||
-                (off >= min && (max === null || off <= max));
+      var ok  = ((min < 0) ||
+                 (off >= min && (max === null || off <= max)))
+                && (!extra || extra(c));
       c.hidden = !ok;
       if (ok) shown++;
     });
@@ -806,6 +860,15 @@ actually means</a>.</p>
     });
   }
 
+  // The rail calls this after a tick box changes: it re-runs the current
+  // pin with the rail's new verdict folded in.
+  window.EBF_REAPPLY = function(){
+    var on = bar.querySelector('.pinb.on');
+    apply(on ? parseInt(on.getAttribute('data-min'), 10) : -1,
+          on && on.hasAttribute('data-max')
+            ? parseInt(on.getAttribute('data-max'), 10) : null);
+  };
+
   bar.addEventListener('click', function(e){
     var b = e.target.closest('.pinb');
     if (!b) return;
@@ -855,6 +918,162 @@ actually means</a>.</p>
   } else {
     apply(-1, null);
   }
+})();
+
+/* MJ, 20 Dec call, item 4: the Filters rail down the side.
+
+   It narrows the same grid the pins narrow, on a different axis: price and
+   store. The pins own the discount axis already, so this does not repeat
+   them. Every option is built from the cards actually on the page -- a
+   department selling from one store shows no store group, and a price band
+   nothing falls into is never offered. If this script never runs the page is
+   complete and the rail simply stays hidden, same contract as the pins. */
+(function(){
+  var railEl = document.getElementById('frail');
+  var grid   = document.getElementById('deals');
+  var clear  = document.getElementById('fclear');
+  if (!railEl || !grid) return;
+
+  var BANDS = [
+    ['u25',   'Under $25',     0,    25],
+    ['25-50', '$25 to $50',    25,   50],
+    ['50-100','$50 to $100',   50,  100],
+    ['100-250','$100 to $250', 100, 250],
+    ['250',   '$250 and up',   250, null]
+  ];
+
+  var cards = [];
+  var picked = { price: {}, store: {} };
+
+  function priceOf(c){
+    var v = c.getAttribute('data-price');
+    if (v === null || v === '') return null;
+    var n = parseFloat(v);
+    return isNaN(n) ? null : n;
+  }
+  function bandOf(c){
+    var n = priceOf(c);
+    if (n === null) return null;
+    for (var i = 0; i < BANDS.length; i++){
+      var lo = BANDS[i][2], hi = BANDS[i][3];
+      if (n >= lo && (hi === null || n < hi)) return BANDS[i][0];
+    }
+    return null;
+  }
+  function storeOf(c){
+    return (c.getAttribute('data-store') || '').trim();
+  }
+
+  function anyPicked(){
+    return Object.keys(picked.price).length > 0 ||
+           Object.keys(picked.store).length > 0;
+  }
+
+  // The verdict the pin engine folds in beside its own.
+  window.EBF_RAIL_OK = function(c){
+    var pk = Object.keys(picked.price);
+    if (pk.length){
+      var b = bandOf(c);
+      if (!b || pk.indexOf(b) < 0) return false;
+    }
+    var sk = Object.keys(picked.store);
+    if (sk.length){
+      if (sk.indexOf(storeOf(c)) < 0) return false;
+    }
+    return true;
+  };
+
+  function redraw(){
+    if (window.EBF_REAPPLY) { window.EBF_REAPPLY(); return; }
+    // No pin bar on this page, so the rail is the only filter here.
+    var none = document.querySelector('.nohits'), shown = 0;
+    cards.forEach(function(c){
+      var ok = window.EBF_RAIL_OK(c);
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (none) none.hidden = shown !== 0;
+  }
+
+  function esc(t){
+    return String(t).replace(/[&<>"]/g, function(ch){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]; });
+  }
+
+  // Counts are of the whole page, not of what the other groups leave
+  // standing. Recomputing them against the current selection makes an
+  // option you just ticked read "0", which looks broken.
+  function group(host, title, kind, opts){
+    if (opts.length < 2) { host.innerHTML = ''; return 0; }
+    var h = '<h3>' + esc(title) + '</h3>';
+    opts.forEach(function(o){
+      var on = picked[kind][o.key] ? ' checked' : '';
+      h += '<label class="fopt"><input type="checkbox" data-kind="' + kind +
+           '" value="' + esc(o.key) + '"' + on + '>' +
+           '<span>' + esc(o.label) + '</span>' +
+           '<span class="fn">' + o.n + '</span></label>';
+    });
+    host.innerHTML = h;
+    return opts.length;
+  }
+
+  function build(){
+    cards = [].slice.call(grid.querySelectorAll('.card'));
+
+    var pc = {};
+    cards.forEach(function(c){
+      var b = bandOf(c); if (b) pc[b] = (pc[b] || 0) + 1; });
+    var popts = [];
+    BANDS.forEach(function(b){
+      if (pc[b[0]]) popts.push({ key: b[0], label: b[1], n: pc[b[0]] }); });
+
+    var sc = {};
+    cards.forEach(function(c){
+      var st = storeOf(c); if (st) sc[st] = (sc[st] || 0) + 1; });
+    var sopts = Object.keys(sc).sort(function(a, b){
+      return sc[b] - sc[a] || a.localeCompare(b); })
+      .slice(0, 8)
+      .map(function(k){ return { key: k, label: k, n: sc[k] }; });
+
+    // Drop a tick for an option that no longer exists, or the rail would
+    // filter the grid down to nothing with no visible reason why.
+    Object.keys(picked.price).forEach(function(k){ if (!pc[k]) delete picked.price[k]; });
+    Object.keys(picked.store).forEach(function(k){ if (!sc[k]) delete picked.store[k]; });
+
+    var n = group(document.getElementById('fprice'), 'Price', 'price', popts)
+          + group(document.getElementById('fstore'), 'Store', 'store', sopts);
+    railEl.hidden = n === 0;
+    if (clear) clear.hidden = !anyPicked();
+  }
+
+  railEl.addEventListener('change', function(e){
+    var box = e.target;
+    if (!box || box.type !== 'checkbox') return;
+    var kind = box.getAttribute('data-kind');
+    if (!kind || !picked[kind]) return;
+    if (box.checked) picked[kind][box.value] = 1;
+    else delete picked[kind][box.value];
+    if (clear) clear.hidden = !anyPicked();
+    redraw();
+  });
+
+  if (clear) clear.addEventListener('click', function(){
+    picked = { price: {}, store: {} };
+    [].forEach.call(railEl.querySelectorAll('input[type=checkbox]'),
+      function(b){ b.checked = false; });
+    clear.hidden = true;
+    redraw();
+  });
+
+  // Amazon's cards are fetched after the page loads, so the bands and the
+  // store list are rebuilt when they land -- otherwise a department whose
+  // Amazon deals are its cheapest would offer no "Under $25".
+  document.addEventListener('ebf:cards-added', function(){
+    build();
+    if (anyPicked()) redraw();
+  });
+
+  build();
 })();
 
 /* The strip arrows and the tier filter.

@@ -124,6 +124,44 @@
   }
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
         gap:16px;margin:22px 0 10px;}
+
+  /* MJ, 20 Dec call, item 4: "filters down the side of every shelf." The
+     rail sits beside the grid on a desktop and folds above it on a phone,
+     where a fixed side column would squeeze the cards to one per row.
+     It is built from the cards actually on the page, so a department with
+     one store shows no store group at all rather than a list of one. */
+  .shoprow{display:flex;gap:20px;align-items:flex-start;}
+  .gridwrap{flex:1 1 auto;min-width:0;}
+  .frail{flex:0 0 206px;position:sticky;top:84px;margin:22px 0 10px;
+         background:var(--glass);backdrop-filter:blur(13px);
+         border:1px solid var(--glass-edge);border-radius:16px;
+         padding:16px 15px 15px;}
+  .frail[hidden]{display:none !important;}
+  .frail h2{margin:0 0 11px;font-size:15px;letter-spacing:.06em;
+            text-transform:uppercase;color:#e9cf9b;}
+  .fgroup{margin:0 0 14px;}
+  .fgroup:last-of-type{margin-bottom:10px;}
+  .fgroup h3{margin:0 0 7px;font-size:12.5px;letter-spacing:.05em;
+             text-transform:uppercase;color:#bfae8e;font-weight:600;}
+  .fopt{display:flex;align-items:center;gap:8px;padding:3px 0;
+        font-size:14px;color:var(--text);cursor:pointer;}
+  .fopt input{accent-color:#d5a047;width:15px;height:15px;cursor:pointer;
+              flex:0 0 auto;}
+  .fopt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .fopt .fn{margin-left:auto;color:#9b8e75;font-size:12.5px;flex:0 0 auto;}
+  .fclear{width:100%;margin-top:4px;padding:8px 10px;cursor:pointer;
+          background:rgba(213,160,71,.14);color:#f0d9a7;font-family:inherit;
+          border:1px solid rgba(213,160,71,.42);border-radius:9px;
+          font-size:13.5px;}
+  .fclear:hover{background:rgba(213,160,71,.22);}
+  .fclear[hidden]{display:none !important;}
+  @media(max-width:900px){
+    .shoprow{display:block;}
+    .frail{position:static;margin:16px 0 0;flex:none;}
+    .frail h2{margin-bottom:9px;}
+    .fgroup{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;}
+    .fgroup h3{width:100%;margin-bottom:4px;}
+  }
   .card{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
         border-radius:16px;overflow:hidden;text-decoration:none;
         color:var(--text);display:flex;flex-direction:column;}
@@ -292,8 +330,16 @@
     <p class="pincount" role="status"></p>
   </nav>
 
+  <div class="shoprow">
+  <aside class="frail" id="frail" hidden>
+    <h2>Filters</h2>
+    <div class="fgroup" id="fprice"></div>
+    <div class="fgroup" id="fstore"></div>
+    <button class="fclear" id="fclear" type="button" hidden>Clear filters</button>
+  </aside>
+  <div class="gridwrap">
   <div class="grid" id="deals">
-      <a class="card" data-off="-1" href="/deal/boss-revolution-egift-r4443213719317547648606915">
+      <a class="card" data-off="-1" data-price="10.00" data-store="Giftcards.com" href="/deal/boss-revolution-egift-r4443213719317547648606915">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675029215/07675029215_93439_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Boss Revolution eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -302,7 +348,7 @@
           <div class="price">$10.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/imvu-egift-r4443214812297101191243744">
+      <a class="card" data-off="-1" data-price="10.00" data-store="Giftcards.com" href="/deal/imvu-egift-r4443214812297101191243744">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675014004/07675014004_67909_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="IMVU eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -311,7 +357,7 @@
           <div class="price">$10.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/kentucky-fried-chicken-gift-card-r444328381012575623520512">
+      <a class="card" data-off="-1" data-price="10.00" data-store="Giftcards.com" href="/deal/kentucky-fried-chicken-gift-card-r444328381012575623520512">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675059836/07675059836_1033871_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Kentucky Fried Chicken Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -320,7 +366,7 @@
           <div class="price">$10.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/kentucky-fried-chicken-egift-r4443216338807796387004145">
+      <a class="card" data-off="-1" data-price="10.00" data-store="Giftcards.com" href="/deal/kentucky-fried-chicken-egift-r4443216338807796387004145">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675062132/07675062132_1038384_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Kentucky Fried Chicken eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -329,7 +375,7 @@
           <div class="price">$10.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/kings-isle-10-egift-r44432936701682403149146">
+      <a class="card" data-off="-1" data-price="10.00" data-store="Giftcards.com" href="/deal/kings-isle-10-egift-r44432936701682403149146">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675026721/07675026721_88412_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Kings Isle $10 eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -338,7 +384,7 @@
           <div class="price">$10.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/kings-isle-wizard-10-egift-r444324394089246030684040">
+      <a class="card" data-off="-1" data-price="10.00" data-store="Giftcards.com" href="/deal/kings-isle-wizard-10-egift-r444324394089246030684040">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675024244/07675024244_87125_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Kings Isle Wizard $10 eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -347,7 +393,7 @@
           <div class="price">$10.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/league-of-legends-10-egift-r4443212538776646201805664">
+      <a class="card" data-off="-1" data-price="10.00" data-store="Giftcards.com" href="/deal/league-of-legends-10-egift-r4443212538776646201805664">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675049662/07675049662_1013533_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="League of Legends $10 eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -356,7 +402,7 @@
           <div class="price">$10.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/shop-unipin-voucher-egift-card-r4443212237497247306947485">
+      <a class="card" data-off="-1" data-price="10.00" data-store="Giftcards.com" href="/deal/shop-unipin-voucher-egift-card-r4443212237497247306947485">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675063275/07675063275_1040519_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop UniPin Voucher eGift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -365,7 +411,7 @@
           <div class="price">$10.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/shop-zepeto-10-egift-r444329796479569782250601">
+      <a class="card" data-off="-1" data-price="10.00" data-store="Giftcards.com" href="/deal/shop-zepeto-10-egift-r444329796479569782250601">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675070904/07675070904_1057430_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop ZEPETO $10 eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -374,7 +420,7 @@
           <div class="price">$10.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/valorant-10-egift-r444326571607760182918407">
+      <a class="card" data-off="-1" data-price="10.00" data-store="Giftcards.com" href="/deal/valorant-10-egift-r444326571607760182918407">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675049677/07675049677_1013537_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Valorant $10 eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -383,7 +429,7 @@
           <div class="price">$10.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/shop-nfl-premium-monthly-14-99-egift-r444324713529840008533903">
+      <a class="card" data-off="-1" data-price="14.99" data-store="Giftcards.com" href="/deal/shop-nfl-premium-monthly-14-99-egift-r444324713529840008533903">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675071201/07675071201_1057977_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop NFL+ Premium Monthly $14.99 eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -392,7 +438,7 @@
           <div class="price">$14.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/shop-ifit-train-1-month-membership-15-egift-card-r4443210512802591315985926">
+      <a class="card" data-off="-1" data-price="15.00" data-store="Giftcards.com" href="/deal/shop-ifit-train-1-month-membership-15-egift-card-r4443210512802591315985926">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675066946/07675066946_1048856_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop iFIT - Train 1 Month Membership $15 eGift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -401,7 +447,7 @@
           <div class="price">$15.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/doordash-egift-card-r4443211063889750440984105">
+      <a class="card" data-off="-1" data-price="20.00" data-store="Giftcards.com" href="/deal/doordash-egift-card-r4443211063889750440984105">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675039017/07675039017_1038445_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Doordash eGift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -410,7 +456,7 @@
           <div class="price">$20.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/kings-isle-pirate-20-egift-r444321441236866657145568">
+      <a class="card" data-off="-1" data-price="20.00" data-store="Giftcards.com" href="/deal/kings-isle-pirate-20-egift-r444321441236866657145568">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675024246/07675024246_87127_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Kings Isle Pirate $20 eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -419,7 +465,7 @@
           <div class="price">$20.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/kings-isle-wizard-20-egift-r4443213961574827605413023">
+      <a class="card" data-off="-1" data-price="20.00" data-store="Giftcards.com" href="/deal/kings-isle-wizard-20-egift-r4443213961574827605413023">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675024245/07675024245_87126_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Kings Isle Wizard $20 eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -428,7 +474,7 @@
           <div class="price">$20.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/shop-andy-s-frozen-custard-gift-card-r444329453732417807237795">
+      <a class="card" data-off="-1" data-price="20.00" data-store="Giftcards.com" href="/deal/shop-andy-s-frozen-custard-gift-card-r444329453732417807237795">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675067840/07675067840_1050963_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop Andy&#x27;s Frozen Custard Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -437,7 +483,7 @@
           <div class="price">$20.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/shop-andy-s-frozen-custard-egift-r444329554634065966962650">
+      <a class="card" data-off="-1" data-price="20.00" data-store="Giftcards.com" href="/deal/shop-andy-s-frozen-custard-egift-r444329554634065966962650">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675067842/07675067842_1050965_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop Andy&#x27;s Frozen Custard eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -446,7 +492,7 @@
           <div class="price">$20.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/shop-boost-20-prepaid-phone-card-e-delivery-r4443211279622532637124471">
+      <a class="card" data-off="-1" data-price="20.00" data-store="Giftcards.com" href="/deal/shop-boost-20-prepaid-phone-card-e-delivery-r4443211279622532637124471">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675023989/07675023989_86784_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop Boost $20 Prepaid Phone Card (e-delivery)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -455,7 +501,7 @@
           <div class="price">$20.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/shop-maggiano-s-egift-r444328317315047423454325">
+      <a class="card" data-off="-1" data-price="20.00" data-store="Giftcards.com" href="/deal/shop-maggiano-s-egift-r444328317315047423454325">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675068802/07675068802_1052979_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop Maggiano&#x27;s eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -464,7 +510,7 @@
           <div class="price">$20.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/shop-melting-pot-egift-r4443217550522137038624754">
+      <a class="card" data-off="-1" data-price="20.00" data-store="Giftcards.com" href="/deal/shop-melting-pot-egift-r4443217550522137038624754">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675057499/07675057499_1029369_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop Melting Pot eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -473,7 +519,7 @@
           <div class="price">$20.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/shop-smashburger-egift-r4443212964125604558174491">
+      <a class="card" data-off="-1" data-price="20.00" data-store="Giftcards.com" href="/deal/shop-smashburger-egift-r4443212964125604558174491">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675051030/07675051030_1015783_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop Smashburger eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -482,7 +528,7 @@
           <div class="price">$20.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/arbys-physical-gift-card-r444322637526807518633763">
+      <a class="card" data-off="-1" data-price="25.00" data-store="Giftcards.com" href="/deal/arbys-physical-gift-card-r444322637526807518633763">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675026138/07675026138_85405_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Arbys Physical Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -491,7 +537,7 @@
           <div class="price">$25.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/baja-fresh-gift-card-r444328855554884565635931">
+      <a class="card" data-off="-1" data-price="25.00" data-store="Giftcards.com" href="/deal/baja-fresh-gift-card-r444328855554884565635931">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675013687/07675013687_88782_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Baja Fresh Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -500,7 +546,7 @@
           <div class="price">$25.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/bubba-s-33-gift-card-r444327922934093699508982">
+      <a class="card" data-off="-1" data-price="25.00" data-store="Giftcards.com" href="/deal/bubba-s-33-gift-card-r444327922934093699508982">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675044664/07675044664_1009519_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Bubba&#x27;s 33 Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -509,7 +555,7 @@
           <div class="price">$25.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/bubba-s-33-egift-r44432136948697217060315">
+      <a class="card" data-off="-1" data-price="25.00" data-store="Giftcards.com" href="/deal/bubba-s-33-egift-r44432136948697217060315">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675047436/07675047436_1003804_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Bubba&#x27;s 33 eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -518,7 +564,7 @@
           <div class="price">$25.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/cabelas-25-egift-r4443211053359942279111522">
+      <a class="card" data-off="-1" data-price="25.00" data-store="Giftcards.com" href="/deal/cabelas-25-egift-r4443211053359942279111522">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675051166/07675051166_1016182_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Cabelas $25 eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -527,7 +573,7 @@
           <div class="price">$25.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/cici-s-holiday-gift-card-r444323853421835215906261">
+      <a class="card" data-off="-1" data-price="25.00" data-store="Giftcards.com" href="/deal/cici-s-holiday-gift-card-r444323853421835215906261">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675011427/07675011427_63498_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="CiCi&#x27;s Holiday Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -536,7 +582,7 @@
           <div class="price">$25.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/dsw-egift-card-r4443215293874196329836511">
+      <a class="card" data-off="-1" data-price="25.00" data-store="Giftcards.com" href="/deal/dsw-egift-card-r4443215293874196329836511">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675008840/07675008840_71302_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Dsw eGift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -545,7 +591,7 @@
           <div class="price">$25.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/first-watch-restaurants-gift-card-r444327660700078186767278">
+      <a class="card" data-off="-1" data-price="25.00" data-store="Giftcards.com" href="/deal/first-watch-restaurants-gift-card-r444327660700078186767278">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675013822/07675013822_67537_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="First Watch Restaurants Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -554,7 +600,7 @@
           <div class="price">$25.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/friendly-s-ice-cream-25-gift-card-r444325184007796202722737">
+      <a class="card" data-off="-1" data-price="25.00" data-store="Giftcards.com" href="/deal/friendly-s-ice-cream-25-gift-card-r444325184007796202722737">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675013972/07675013972_67849_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Friendly&#x27;s Ice Cream $25 Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -563,7 +609,7 @@
           <div class="price">$25.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/friendly-s-ice-cream-25-egift-r4443213532366774138388725">
+      <a class="card" data-off="-1" data-price="25.00" data-store="Giftcards.com" href="/deal/friendly-s-ice-cream-25-egift-r4443213532366774138388725">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675013973/07675013973_67850_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Friendly&#x27;s Ice Cream $25 eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -572,7 +618,7 @@
           <div class="price">$25.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/giftofcollege-com-egift-r4443210743027257139360315">
+      <a class="card" data-off="-1" data-price="25.00" data-store="Giftcards.com" href="/deal/giftofcollege-com-egift-r4443210743027257139360315">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675049430/07675049430_1043654_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="GiftofCollege.com eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -581,7 +627,7 @@
           <div class="price">$25.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/gulf-oil-25-gift-card-r444323698742951704434744">
+      <a class="card" data-off="-1" data-price="25.00" data-store="Giftcards.com" href="/deal/gulf-oil-25-gift-card-r444323698742951704434744">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675005187/07675005187_18849_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Gulf Oil $25 Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -590,7 +636,7 @@
           <div class="price">$25.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/hopcat-gift-card-r444325629679438260902641">
+      <a class="card" data-off="-1" data-price="25.00" data-store="Giftcards.com" href="/deal/hopcat-gift-card-r444325629679438260902641">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675022269/07675022269_79214_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="HopCat Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -599,7 +645,7 @@
           <div class="price">$25.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/hopcat-egift-r4443214915538066115125144">
+      <a class="card" data-off="-1" data-price="25.00" data-store="Giftcards.com" href="/deal/hopcat-egift-r4443214915538066115125144">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675022270/07675022270_79215_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="HopCat eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -608,7 +654,7 @@
           <div class="price">$25.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/jack-in-the-box-physical-gift-card-r4443213951366899025907063">
+      <a class="card" data-off="-1" data-price="25.00" data-store="Giftcards.com" href="/deal/jack-in-the-box-physical-gift-card-r4443213951366899025907063">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675005282/07675005282_94498_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Jack In The Box Physical Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -617,7 +663,7 @@
           <div class="price">$25.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/league-of-legends-25-egift-r4443211225129030209214763">
+      <a class="card" data-off="-1" data-price="25.00" data-store="Giftcards.com" href="/deal/league-of-legends-25-egift-r4443211225129030209214763">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675049664/07675049664_1013534_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="League of Legends $25 eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -626,7 +672,7 @@
           <div class="price">$25.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/meta-quest-egift-card-r4443211640872669028967718">
+      <a class="card" data-off="-1" data-price="25.00" data-store="Giftcards.com" href="/deal/meta-quest-egift-card-r4443211640872669028967718">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675056461/07675056461_1027444_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Meta Quest eGift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -635,7 +681,7 @@
           <div class="price">$25.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/on-the-border-multi-brand-egift-card-r444321143680915661124912">
+      <a class="card" data-off="-1" data-price="25.00" data-store="Giftcards.com" href="/deal/on-the-border-multi-brand-egift-card-r444321143680915661124912">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675008492/07675008492_82913_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="On the Border Multi Brand eGift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -644,7 +690,7 @@
           <div class="price">$25.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/papa-johns-egift-card-r4443210011745648362057734">
+      <a class="card" data-off="-1" data-price="25.00" data-store="Giftcards.com" href="/deal/papa-johns-egift-card-r4443210011745648362057734">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675012760/07675012760_76356_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Papa Johns eGift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -653,7 +699,7 @@
           <div class="price">$25.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/planet-smoothie-gift-card-r4443216388924350073959751">
+      <a class="card" data-off="-1" data-price="25.00" data-store="Giftcards.com" href="/deal/planet-smoothie-gift-card-r4443216388924350073959751">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675030947/07675030947_101740_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Planet Smoothie Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -662,7 +708,7 @@
           <div class="price">$25.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/quaker-steak-lube-atomic-egift-r4443215982312757921257139">
+      <a class="card" data-off="-1" data-price="25.00" data-store="Giftcards.com" href="/deal/quaker-steak-lube-atomic-egift-r4443215982312757921257139">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675012596/07675012596_65618_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Quaker Steak &amp; Lube Atomic eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -671,7 +717,7 @@
           <div class="price">$25.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/rocky-mountain-chocolate-factory-25-egift-r4443212658288144138834219">
+      <a class="card" data-off="-1" data-price="25.00" data-store="Giftcards.com" href="/deal/rocky-mountain-chocolate-factory-25-egift-r4443212658288144138834219">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675012764/07675012764_65935_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Rocky Mountain Chocolate Factory $25 eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -680,7 +726,7 @@
           <div class="price">$25.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/roosters-standard-25-gift-card-r444321330329346178060505">
+      <a class="card" data-off="-1" data-price="25.00" data-store="Giftcards.com" href="/deal/roosters-standard-25-gift-card-r444321330329346178060505">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675010347/07675010347_60662_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Roosters Standard $25 Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -689,7 +735,7 @@
           <div class="price">$25.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/rubio-s-egift-r444328003675408889489058">
+      <a class="card" data-off="-1" data-price="25.00" data-store="Giftcards.com" href="/deal/rubio-s-egift-r444328003675408889489058">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675029865/07675029865_94676_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Rubio&#x27;s eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -698,7 +744,7 @@
           <div class="price">$25.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/ruby-tuesday-traditional-25-gift-card-r4443213513476289516231155">
+      <a class="card" data-off="-1" data-price="25.00" data-store="Giftcards.com" href="/deal/ruby-tuesday-traditional-25-gift-card-r4443213513476289516231155">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675005091/07675005091_9567_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Ruby Tuesday Traditional $25 Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -707,7 +753,7 @@
           <div class="price">$25.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/rusty-pelican-gift-card-r444326431233075973691141">
+      <a class="card" data-off="-1" data-price="25.00" data-store="Giftcards.com" href="/deal/rusty-pelican-gift-card-r444326431233075973691141">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675017430/07675017430_76122_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Rusty Pelican Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -716,7 +762,7 @@
           <div class="price">$25.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/sonic-egift-card-r4443216652141808836643477">
+      <a class="card" data-off="-1" data-price="25.00" data-store="Giftcards.com" href="/deal/sonic-egift-card-r4443216652141808836643477">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675041489/07675041489_1006345_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="SONIC eGift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -729,6 +775,8 @@
 
   <p class="nohits" hidden>No deals at that level in this department right now.
      Tap <strong>All Deals</strong> to see everything again.</p>
+  </div>
+  </div>
 
 
 
@@ -870,10 +918,16 @@ can usually be recovered if it is lost, and almost never if you have neither.</p
 
   function apply(min, max){
     var shown = 0;
+    // The side Filters rail narrows the same cards on another axis (price,
+    // store). Both verdicts are combined here on purpose: if the rail set
+    // `hidden` itself the two would fight, each undoing the other on every
+    // tap -- the same class of bug as the user-agent `hidden` rule above.
+    var extra = window.EBF_RAIL_OK || null;
     cards.forEach(function(c){
       var off = parseInt(c.getAttribute('data-off'), 10);
-      var ok  = (min < 0) ||
-                (off >= min && (max === null || off <= max));
+      var ok  = ((min < 0) ||
+                 (off >= min && (max === null || off <= max)))
+                && (!extra || extra(c));
       c.hidden = !ok;
       if (ok) shown++;
     });
@@ -935,6 +989,15 @@ can usually be recovered if it is lost, and almost never if you have neither.</p
     });
   }
 
+  // The rail calls this after a tick box changes: it re-runs the current
+  // pin with the rail's new verdict folded in.
+  window.EBF_REAPPLY = function(){
+    var on = bar.querySelector('.pinb.on');
+    apply(on ? parseInt(on.getAttribute('data-min'), 10) : -1,
+          on && on.hasAttribute('data-max')
+            ? parseInt(on.getAttribute('data-max'), 10) : null);
+  };
+
   bar.addEventListener('click', function(e){
     var b = e.target.closest('.pinb');
     if (!b) return;
@@ -984,6 +1047,162 @@ can usually be recovered if it is lost, and almost never if you have neither.</p
   } else {
     apply(-1, null);
   }
+})();
+
+/* MJ, 20 Dec call, item 4: the Filters rail down the side.
+
+   It narrows the same grid the pins narrow, on a different axis: price and
+   store. The pins own the discount axis already, so this does not repeat
+   them. Every option is built from the cards actually on the page -- a
+   department selling from one store shows no store group, and a price band
+   nothing falls into is never offered. If this script never runs the page is
+   complete and the rail simply stays hidden, same contract as the pins. */
+(function(){
+  var railEl = document.getElementById('frail');
+  var grid   = document.getElementById('deals');
+  var clear  = document.getElementById('fclear');
+  if (!railEl || !grid) return;
+
+  var BANDS = [
+    ['u25',   'Under $25',     0,    25],
+    ['25-50', '$25 to $50',    25,   50],
+    ['50-100','$50 to $100',   50,  100],
+    ['100-250','$100 to $250', 100, 250],
+    ['250',   '$250 and up',   250, null]
+  ];
+
+  var cards = [];
+  var picked = { price: {}, store: {} };
+
+  function priceOf(c){
+    var v = c.getAttribute('data-price');
+    if (v === null || v === '') return null;
+    var n = parseFloat(v);
+    return isNaN(n) ? null : n;
+  }
+  function bandOf(c){
+    var n = priceOf(c);
+    if (n === null) return null;
+    for (var i = 0; i < BANDS.length; i++){
+      var lo = BANDS[i][2], hi = BANDS[i][3];
+      if (n >= lo && (hi === null || n < hi)) return BANDS[i][0];
+    }
+    return null;
+  }
+  function storeOf(c){
+    return (c.getAttribute('data-store') || '').trim();
+  }
+
+  function anyPicked(){
+    return Object.keys(picked.price).length > 0 ||
+           Object.keys(picked.store).length > 0;
+  }
+
+  // The verdict the pin engine folds in beside its own.
+  window.EBF_RAIL_OK = function(c){
+    var pk = Object.keys(picked.price);
+    if (pk.length){
+      var b = bandOf(c);
+      if (!b || pk.indexOf(b) < 0) return false;
+    }
+    var sk = Object.keys(picked.store);
+    if (sk.length){
+      if (sk.indexOf(storeOf(c)) < 0) return false;
+    }
+    return true;
+  };
+
+  function redraw(){
+    if (window.EBF_REAPPLY) { window.EBF_REAPPLY(); return; }
+    // No pin bar on this page, so the rail is the only filter here.
+    var none = document.querySelector('.nohits'), shown = 0;
+    cards.forEach(function(c){
+      var ok = window.EBF_RAIL_OK(c);
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (none) none.hidden = shown !== 0;
+  }
+
+  function esc(t){
+    return String(t).replace(/[&<>"]/g, function(ch){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]; });
+  }
+
+  // Counts are of the whole page, not of what the other groups leave
+  // standing. Recomputing them against the current selection makes an
+  // option you just ticked read "0", which looks broken.
+  function group(host, title, kind, opts){
+    if (opts.length < 2) { host.innerHTML = ''; return 0; }
+    var h = '<h3>' + esc(title) + '</h3>';
+    opts.forEach(function(o){
+      var on = picked[kind][o.key] ? ' checked' : '';
+      h += '<label class="fopt"><input type="checkbox" data-kind="' + kind +
+           '" value="' + esc(o.key) + '"' + on + '>' +
+           '<span>' + esc(o.label) + '</span>' +
+           '<span class="fn">' + o.n + '</span></label>';
+    });
+    host.innerHTML = h;
+    return opts.length;
+  }
+
+  function build(){
+    cards = [].slice.call(grid.querySelectorAll('.card'));
+
+    var pc = {};
+    cards.forEach(function(c){
+      var b = bandOf(c); if (b) pc[b] = (pc[b] || 0) + 1; });
+    var popts = [];
+    BANDS.forEach(function(b){
+      if (pc[b[0]]) popts.push({ key: b[0], label: b[1], n: pc[b[0]] }); });
+
+    var sc = {};
+    cards.forEach(function(c){
+      var st = storeOf(c); if (st) sc[st] = (sc[st] || 0) + 1; });
+    var sopts = Object.keys(sc).sort(function(a, b){
+      return sc[b] - sc[a] || a.localeCompare(b); })
+      .slice(0, 8)
+      .map(function(k){ return { key: k, label: k, n: sc[k] }; });
+
+    // Drop a tick for an option that no longer exists, or the rail would
+    // filter the grid down to nothing with no visible reason why.
+    Object.keys(picked.price).forEach(function(k){ if (!pc[k]) delete picked.price[k]; });
+    Object.keys(picked.store).forEach(function(k){ if (!sc[k]) delete picked.store[k]; });
+
+    var n = group(document.getElementById('fprice'), 'Price', 'price', popts)
+          + group(document.getElementById('fstore'), 'Store', 'store', sopts);
+    railEl.hidden = n === 0;
+    if (clear) clear.hidden = !anyPicked();
+  }
+
+  railEl.addEventListener('change', function(e){
+    var box = e.target;
+    if (!box || box.type !== 'checkbox') return;
+    var kind = box.getAttribute('data-kind');
+    if (!kind || !picked[kind]) return;
+    if (box.checked) picked[kind][box.value] = 1;
+    else delete picked[kind][box.value];
+    if (clear) clear.hidden = !anyPicked();
+    redraw();
+  });
+
+  if (clear) clear.addEventListener('click', function(){
+    picked = { price: {}, store: {} };
+    [].forEach.call(railEl.querySelectorAll('input[type=checkbox]'),
+      function(b){ b.checked = false; });
+    clear.hidden = true;
+    redraw();
+  });
+
+  // Amazon's cards are fetched after the page loads, so the bands and the
+  // store list are rebuilt when they land -- otherwise a department whose
+  // Amazon deals are its cheapest would offer no "Under $25".
+  document.addEventListener('ebf:cards-added', function(){
+    build();
+    if (anyPicked()) redraw();
+  });
+
+  build();
 })();
 
 /* The strip arrows and the tier filter.

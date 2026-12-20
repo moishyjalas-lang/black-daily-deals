@@ -124,6 +124,44 @@
   }
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
         gap:16px;margin:22px 0 10px;}
+
+  /* MJ, 20 Dec call, item 4: "filters down the side of every shelf." The
+     rail sits beside the grid on a desktop and folds above it on a phone,
+     where a fixed side column would squeeze the cards to one per row.
+     It is built from the cards actually on the page, so a department with
+     one store shows no store group at all rather than a list of one. */
+  .shoprow{display:flex;gap:20px;align-items:flex-start;}
+  .gridwrap{flex:1 1 auto;min-width:0;}
+  .frail{flex:0 0 206px;position:sticky;top:84px;margin:22px 0 10px;
+         background:var(--glass);backdrop-filter:blur(13px);
+         border:1px solid var(--glass-edge);border-radius:16px;
+         padding:16px 15px 15px;}
+  .frail[hidden]{display:none !important;}
+  .frail h2{margin:0 0 11px;font-size:15px;letter-spacing:.06em;
+            text-transform:uppercase;color:#e9cf9b;}
+  .fgroup{margin:0 0 14px;}
+  .fgroup:last-of-type{margin-bottom:10px;}
+  .fgroup h3{margin:0 0 7px;font-size:12.5px;letter-spacing:.05em;
+             text-transform:uppercase;color:#bfae8e;font-weight:600;}
+  .fopt{display:flex;align-items:center;gap:8px;padding:3px 0;
+        font-size:14px;color:var(--text);cursor:pointer;}
+  .fopt input{accent-color:#d5a047;width:15px;height:15px;cursor:pointer;
+              flex:0 0 auto;}
+  .fopt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .fopt .fn{margin-left:auto;color:#9b8e75;font-size:12.5px;flex:0 0 auto;}
+  .fclear{width:100%;margin-top:4px;padding:8px 10px;cursor:pointer;
+          background:rgba(213,160,71,.14);color:#f0d9a7;font-family:inherit;
+          border:1px solid rgba(213,160,71,.42);border-radius:9px;
+          font-size:13.5px;}
+  .fclear:hover{background:rgba(213,160,71,.22);}
+  .fclear[hidden]{display:none !important;}
+  @media(max-width:900px){
+    .shoprow{display:block;}
+    .frail{position:static;margin:16px 0 0;flex:none;}
+    .frail h2{margin-bottom:9px;}
+    .fgroup{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;}
+    .fgroup h3{width:100%;margin-bottom:4px;}
+  }
   .card{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
         border-radius:16px;overflow:hidden;text-decoration:none;
         color:var(--text);display:flex;flex-direction:column;}
@@ -292,8 +330,16 @@
     <p class="pincount" role="status"></p>
   </nav>
 
+  <div class="shoprow">
+  <aside class="frail" id="frail" hidden>
+    <h2>Filters</h2>
+    <div class="fgroup" id="fprice"></div>
+    <div class="fgroup" id="fstore"></div>
+    <button class="fclear" id="fclear" type="button" hidden>Clear filters</button>
+  </aside>
+  <div class="gridwrap">
   <div class="grid" id="deals">
-      <a class="card" data-off="-1" href="/deal/elastic-slip-on-knee-pain-support-sleeve-for-osteoarthritis-g641061979104">
+      <a class="card" data-off="-1" data-price="19.99" data-store="BraceAbility" href="/deal/elastic-slip-on-knee-pain-support-sleeve-for-osteoarthritis-g641061979104">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/files/06k0501-elastic-cotton-slip-on-knee-sleeve-main_800x.jpg?v=1710533390" alt="Elastic Slip-on Knee Pain Support Sleeve for Osteoarthritis and Bursitis Relief - M" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -302,7 +348,7 @@
           <div class="price">$19.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/knee-strap-brace-patellar-tendonitis-band-for-osgood-schlatt-g641061982678">
+      <a class="card" data-off="-1" data-price="19.99" data-store="BraceAbility" href="/deal/knee-strap-brace-patellar-tendonitis-band-for-osgood-schlatt-g641061982678">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/products/03k0203-patella-band-for-runners-knee-osgood-schlatter_800x.jpg?v=1632942973" alt="Knee Strap Brace | Patellar Tendonitis Band for Osgood Schlatter Support &amp; Running Stabilization - S" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -311,7 +357,7 @@
           <div class="price">$19.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/patellar-tendon-knee-strap-brace-runner-s-or-jumper-s-tendon-g810069364735">
+      <a class="card" data-off="-1" data-price="19.99" data-store="BraceAbility" href="/deal/patellar-tendon-knee-strap-brace-runner-s-or-jumper-s-tendon-g810069364735">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/products/03k0203-patellar-tendon-support-strap-plus-size_800x.jpg?v=1705085474" alt="Patellar Tendon Knee Strap Brace | Runner&#x27;s or Jumper&#x27;s Tendonitis &amp; Osgood Schlatter Support Band - 3XL" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -320,7 +366,7 @@
           <div class="price">$19.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/patellar-tendon-strap-brace-adjustable-under-knee-band-for-t-g641061982692">
+      <a class="card" data-off="-1" data-price="19.99" data-store="BraceAbility" href="/deal/patellar-tendon-strap-brace-adjustable-under-knee-band-for-t-g641061982692">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/products/03k0203-patellar-tendon-support-strap-plus-size_800x.jpg?v=1705085474" alt="Patellar Tendon Strap Brace | Adjustable Under Knee Band for Tendonitis, Osgood Schlatter, Running - L" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -329,7 +375,7 @@
           <div class="price">$19.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/compression-knee-sleeve-athletic-knit-compression-support-br-g89170900466">
+      <a class="card" data-off="-1" data-price="29.99" data-store="BraceAbility" href="/deal/compression-knee-sleeve-athletic-knit-compression-support-br-g89170900466">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/files/11k06-braceability-compression-athletic-bamboo-knee-sleeve_800x.jpg?v=1749157568" alt="Compression Knee Sleeve | Athletic Knit Compression Support Brace for Sports Pain Relief - XS/S Gray" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -338,7 +384,7 @@
           <div class="price">$29.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/compression-knee-sleeve-athletic-knit-support-brace-for-runn-g810069365220">
+      <a class="card" data-off="-1" data-price="29.99" data-store="BraceAbility" href="/deal/compression-knee-sleeve-athletic-knit-support-brace-for-runn-g810069365220">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/files/11k06-black-compression-knee-sleeve-for-sports_800x.jpg?v=1750347891" alt="Compression Knee Sleeve | Athletic Knit Support Brace for Running and Sports Pain Relief - M/L Black" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -347,7 +393,7 @@
           <div class="price">$29.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/plus-size-compression-knee-sleeve-support-brace-for-osteoart-g810069365251">
+      <a class="card" data-off="-1" data-price="29.99" data-store="BraceAbility" href="/deal/plus-size-compression-knee-sleeve-support-brace-for-osteoart-g810069365251">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/files/11k06-black-plus-size-compression-knee-sleeve_800x.jpg?v=1750345443" alt="Plus Size Compression Knee Sleeve – Support Brace for Osteoarthritis, Bursitis, Swelling, and Meniscus Tears - 3XL/4XL Wide Black" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -356,7 +402,7 @@
           <div class="price">$29.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/plus-size-compression-knee-sleeve-support-brace-for-osteoart-g810069365060">
+      <a class="card" data-off="-1" data-price="29.99" data-store="BraceAbility" href="/deal/plus-size-compression-knee-sleeve-support-brace-for-osteoart-g810069365060">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/files/11k06-plus-size-knee-compression-sleeve_800x.jpg?v=1749487465" alt="Plus Size Compression Knee Sleeve – Support Brace for Osteoarthritis, Bursitis, Swelling, and Meniscus Tears - 3XL/4XL Wide Gray" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -365,7 +411,7 @@
           <div class="price">$29.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/plus-size-compression-knee-sleeve-support-brace-for-osteoart-g810069365275">
+      <a class="card" data-off="-1" data-price="29.99" data-store="BraceAbility" href="/deal/plus-size-compression-knee-sleeve-support-brace-for-osteoart-g810069365275">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/files/11k06-black-plus-size-compression-knee-sleeve_800x.jpg?v=1750345443" alt="Plus Size Compression Knee Sleeve – Support Brace for Osteoarthritis, Bursitis, Swelling, and Meniscus Tears - 5XL/6XL Wide Black" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -374,7 +420,7 @@
           <div class="price">$29.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/plus-size-compression-knee-sleeve-support-brace-for-osteoart-g810069364919">
+      <a class="card" data-off="-1" data-price="29.99" data-store="BraceAbility" href="/deal/plus-size-compression-knee-sleeve-support-brace-for-osteoart-g810069364919">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/files/11k06-plus-size-knee-compression-sleeve_800x.jpg?v=1749487465" alt="Plus Size Compression Knee Sleeve – Support Brace for Osteoarthritis, Bursitis, Swelling, and Meniscus Tears - XL/2XL Gray" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -383,7 +429,7 @@
           <div class="price">$29.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/plus-size-neoprene-knee-compression-sleeve-large-brace-for-a-g810069364575">
+      <a class="card" data-off="-1" data-price="29.99" data-store="BraceAbility" href="/deal/plus-size-neoprene-knee-compression-sleeve-large-brace-for-a-g810069364575">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/files/03k19-grey-plus-size-compression-knee-sleeve-6xl_800x.jpg?v=1712091074" alt="Plus Size Neoprene Knee Compression Sleeve | Large Brace for Arthritis Pain &amp; Support (up to 6XL) - XL Gray" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -392,7 +438,7 @@
           <div class="price">$29.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/bariatric-hinged-knee-brace-plus-size-6x-large-wraparound-su-g641061982821">
+      <a class="card" data-off="-1" data-price="34.99" data-store="BraceAbility" href="/deal/bariatric-hinged-knee-brace-plus-size-6x-large-wraparound-su-g641061982821">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/products/bariatric-plus-size-knee-brace_800x.jpg?v=1621892535" alt="Bariatric Hinged Knee Brace | Plus Size 6X Large Wraparound Support with Side Stabilizers for Obese Legs - 6XL" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -401,7 +447,7 @@
           <div class="price">$34.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/bariatric-knee-brace-plus-size-xxxl-wrap-around-hinged-torn-g641061974864">
+      <a class="card" data-off="-1" data-price="34.99" data-store="BraceAbility" href="/deal/bariatric-knee-brace-plus-size-xxxl-wrap-around-hinged-torn-g641061974864">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/products/bariatric-plus-size-knee-brace_800x.jpg?v=1621892535" alt="Bariatric Knee Brace | Plus Size XXXL Wrap Around Hinged Torn Meniscus Support with Stability Straps - 3XL" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -410,7 +456,7 @@
           <div class="price">$34.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/big-knee-brace-for-large-legs-with-patella-support-xxl-adjus-g641061974642">
+      <a class="card" data-off="-1" data-price="34.99" data-store="BraceAbility" href="/deal/big-knee-brace-for-large-legs-with-patella-support-xxl-adjus-g641061974642">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/products/06k0101-knee-brace-for-large-legs-with-patella-support_800x.jpg?v=1615403419" alt="Big Knee Brace for Large Legs with Patella Support | XXL Adjustable Pull-On Sleeve for Big Thighs - 2XL" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -419,7 +465,7 @@
           <div class="price">$34.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/big-knee-brace-for-large-legs-plus-size-patella-support-slee-g810069361611">
+      <a class="card" data-off="-1" data-price="34.99" data-store="BraceAbility" href="/deal/big-knee-brace-for-large-legs-plus-size-patella-support-slee-g810069361611">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/products/06k0101-knee-brace-for-large-legs-with-patella-support_800x.jpg?v=1615403419" alt="Big Knee Brace for Large Legs | Plus Size Patella Support Sleeve with Adjustable Thigh &amp; Calf Straps - 5XL" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -428,7 +474,7 @@
           <div class="price">$34.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/deluxe-hinged-knee-brace-best-xxxl-wrap-around-arthritis-com-g641061976332">
+      <a class="card" data-off="-1" data-price="34.99" data-store="BraceAbility" href="/deal/deluxe-hinged-knee-brace-best-xxxl-wrap-around-arthritis-com-g641061976332">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/products/10k0101-wrap-around-hinged-knee-brace_800x.jpg?v=1635262854" alt="Deluxe Hinged Knee Brace | Best XXXL Wrap Around Arthritis Compression Support with Bilateral Hinges - 3XL" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -437,7 +483,7 @@
           <div class="price">$34.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/knee-brace-for-large-legs-extra-large-plus-size-adjustable-k-g641061974635">
+      <a class="card" data-off="-1" data-price="34.99" data-store="BraceAbility" href="/deal/knee-brace-for-large-legs-extra-large-plus-size-adjustable-k-g641061974635">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/products/06k0101-knee-brace-for-large-legs-with-patella-support_800x.jpg?v=1615403419" alt="Knee Brace for Large Legs | Extra-Large Plus Size Adjustable Kneecap Support Sleeve for Big Thighs - XL" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -446,7 +492,7 @@
           <div class="price">$34.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/neoprene-open-patella-open-back-water-resistant-athletic-kne-g641061979623">
+      <a class="card" data-off="-1" data-price="34.99" data-store="BraceAbility" href="/deal/neoprene-open-patella-open-back-water-resistant-athletic-kne-g641061979623">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/files/03k0501-neoprene-open-patella-open-back-athletic-knee-sleeve_800x.jpg?v=1738967282" alt="Neoprene Open Patella / Open Back Water-Resistant Athletic Knee Sleeve - L" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -455,7 +501,7 @@
           <div class="price">$34.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/plus-size-hinged-knee-brace-xxxxxl-adjustable-wraparound-neo-g641061976318">
+      <a class="card" data-off="-1" data-price="34.99" data-store="BraceAbility" href="/deal/plus-size-hinged-knee-brace-xxxxxl-adjustable-wraparound-neo-g641061976318">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/products/10k0101-wrap-around-hinged-knee-brace_800x.jpg?v=1635262854" alt="Plus Size Hinged Knee Brace | XXXXXL Adjustable Wraparound Neoprene Support for Chronic Kneecap Pain - 5XL" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -464,7 +510,7 @@
           <div class="price">$34.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/plus-size-knee-brace-for-large-legs-xxxl-adjustable-pull-on-g641061974659">
+      <a class="card" data-off="-1" data-price="34.99" data-store="BraceAbility" href="/deal/plus-size-knee-brace-for-large-legs-xxxl-adjustable-pull-on-g641061974659">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/products/06k0101-knee-brace-for-large-legs-with-patella-support_800x.jpg?v=1615403419" alt="Plus Size Knee Brace for Large Legs | XXXL Adjustable Pull-On Sleeve with Patella Support for Big Thighs - 3XL" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -473,7 +519,7 @@
           <div class="price">$34.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/wrap-around-hinged-knee-brace-neoprene-open-patella-support-g641061976356">
+      <a class="card" data-off="-1" data-price="34.99" data-store="BraceAbility" href="/deal/wrap-around-hinged-knee-brace-neoprene-open-patella-support-g641061976356">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/products/10k0101-wrap-around-hinged-knee-brace_800x.jpg?v=1635262854" alt="Wrap Around Hinged Knee Brace | Neoprene Open Patella Support with Adjustable Straps for Women &amp; Men - XL" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -482,7 +528,7 @@
           <div class="price">$34.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/short-lightweight-patella-tracking-brace-for-runner-s-kneeca-g641427943039">
+      <a class="card" data-off="-1" data-price="39.99" data-store="BraceAbility" href="/deal/short-lightweight-patella-tracking-brace-for-runner-s-kneeca-g641427943039">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/files/03k01-short-lightweight-patella-tracking-brace_800x.jpg?v=1741639340" alt="Short &amp; Lightweight Patella Tracking Brace for Runner&#x27;s Kneecap Pain, Dislocation &amp; Subluxation - 2XL" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -491,7 +537,7 @@
           <div class="price">$39.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/short-lightweight-patella-tracking-brace-for-runner-s-kneeca-g641427943053">
+      <a class="card" data-off="-1" data-price="39.99" data-store="BraceAbility" href="/deal/short-lightweight-patella-tracking-brace-for-runner-s-kneeca-g641427943053">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/files/03k01-short-lightweight-patella-tracking-brace_800x.jpg?v=1741639340" alt="Short &amp; Lightweight Patella Tracking Brace for Runner&#x27;s Kneecap Pain, Dislocation &amp; Subluxation - 4XL" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -500,7 +546,7 @@
           <div class="price">$39.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/acl-knee-brace-dual-hinged-wraparound-support-for-torn-menis-g810069360171">
+      <a class="card" data-off="-1" data-price="54.99" data-store="BraceAbility" href="/deal/acl-knee-brace-dual-hinged-wraparound-support-for-torn-menis-g810069360171">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/products/10k10-hinged-rom-knee-brace-post-op-immobilizer_800x.jpg?v=1638395290" alt="ACL Knee Brace | Dual-Hinged Wraparound Support for Torn Meniscus Injury Recovery After Surgery - S" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -509,7 +555,7 @@
           <div class="price">$54.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/hinged-rom-knee-brace-xxxl-immobilizer-support-for-osteoarth-g810069360225">
+      <a class="card" data-off="-1" data-price="54.99" data-store="BraceAbility" href="/deal/hinged-rom-knee-brace-xxxl-immobilizer-support-for-osteoarth-g810069360225">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/products/10k10-hinged-rom-knee-brace-post-op-immobilizer_800x.jpg?v=1638395290" alt="Hinged ROM Knee Brace | XXXL Immobilizer Support for Osteoarthritis, Torn Meniscus &amp; ACL Tear Surgery - 3XL" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -518,7 +564,7 @@
           <div class="price">$54.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/hyperextension-knee-brace-for-recovery-prevention-xs-g810069361871">
+      <a class="card" data-off="-1" data-price="54.99" data-store="BraceAbility" href="/deal/hyperextension-knee-brace-for-recovery-prevention-xs-g810069361871">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/products/03k1002-hyperextension-knee-brace-for-recovery-and-prevention-18_800x.jpg?v=1665526547" alt="Hyperextension Knee Brace for Recovery &amp; Prevention - XS" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -527,7 +573,7 @@
           <div class="price">$54.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/obesity-knee-pain-brace-big-xxl-plus-size-support-for-overwe-g641061974819">
+      <a class="card" data-off="-1" data-price="54.99" data-store="BraceAbility" href="/deal/obesity-knee-pain-brace-big-xxl-plus-size-support-for-overwe-g641061974819">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/products/03k0401-obesity-knee-pain-brace-for-knee-pain_800x.jpg?v=1680725633" alt="Obesity Knee Pain Brace | Big XXL Plus Size Support for Overweight Person with Some Extra Leg Fat - 2XL" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -536,7 +582,7 @@
           <div class="price">$54.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/obesity-knee-pain-brace-big-xxxxl-plus-size-support-for-over-g641061974833">
+      <a class="card" data-off="-1" data-price="54.99" data-store="BraceAbility" href="/deal/obesity-knee-pain-brace-big-xxxxl-plus-size-support-for-over-g641061974833">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/products/03k04-knee-brace-for-obese-men-and-women_800x.jpg?v=1704464883" alt="Obesity Knee Pain Brace | Big XXXXL Plus Size Support for Overweight Person with Some Extra Leg Fat - 4XL" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -545,7 +591,7 @@
           <div class="price">$54.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/obesity-knee-pain-brace-big-xxxxxxl-plus-size-support-for-an-g641061977490">
+      <a class="card" data-off="-1" data-price="54.99" data-store="BraceAbility" href="/deal/obesity-knee-pain-brace-big-xxxxxxl-plus-size-support-for-an-g641061977490">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/products/03k04-knee-brace-for-obese-men-and-women_800x.jpg?v=1704464883" alt="Obesity Knee Pain Brace | Big XXXXXXL Plus Size Support for an Overweight Person with Excess Leg Fat - 6XL" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -554,7 +600,7 @@
           <div class="price">$54.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/torn-meniscus-knee-brace-for-cartilage-tears-degeneration-l-g641061976783">
+      <a class="card" data-off="-1" data-price="54.99" data-store="BraceAbility" href="/deal/torn-meniscus-knee-brace-for-cartilage-tears-degeneration-l-g641061976783">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/products/03k10-knee-hyperextension-brace-shopify_800x.jpg?v=1665525903" alt="Torn Meniscus Knee Brace for Cartilage Tears &amp; Degeneration - L" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -563,7 +609,7 @@
           <div class="price">$54.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/torn-meniscus-knee-brace-for-cartilage-tears-degeneration-xs-g810069361864">
+      <a class="card" data-off="-1" data-price="54.99" data-store="BraceAbility" href="/deal/torn-meniscus-knee-brace-for-cartilage-tears-degeneration-xs-g810069361864">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/products/03k10-knee-hyperextension-brace-shopify_800x.jpg?v=1665525903" alt="Torn Meniscus Knee Brace for Cartilage Tears &amp; Degeneration - XS" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -572,7 +618,7 @@
           <div class="price">$54.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/torn-meniscus-knee-brace-plus-size-hinged-rom-support-for-ca-g810069361901">
+      <a class="card" data-off="-1" data-price="54.99" data-store="BraceAbility" href="/deal/torn-meniscus-knee-brace-plus-size-hinged-rom-support-for-ca-g810069361901">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/products/03k10-knee-hyperextension-brace-shopify_800x.jpg?v=1665525903" alt="Torn Meniscus Knee Brace | Plus-Size Hinged ROM Support for Cartilage Tears and Degeneration - 6XL" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -581,7 +627,7 @@
           <div class="price">$54.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/patella-stabilizing-chondromalacia-knee-brace-extra-large-u-g641061982340">
+      <a class="card" data-off="-1" data-price="59.99" data-store="BraceAbility" href="/deal/patella-stabilizing-chondromalacia-knee-brace-extra-large-u-g641061982340">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/products/03k07-u-shaped-patella-stabilizing-knee-brace_800x.jpg?v=1617205618" alt="Patella Stabilizing Chondromalacia Knee Brace | Extra-Large U-Shaped Support for Inner Kneecap Pain - XL" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -590,7 +636,7 @@
           <div class="price">$59.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/u-shaped-patella-stabilizing-knee-brace-chondromalacia-suppo-g641061982326">
+      <a class="card" data-off="-1" data-price="59.99" data-store="BraceAbility" href="/deal/u-shaped-patella-stabilizing-knee-brace-chondromalacia-suppo-g641061982326">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/products/03k07-u-shaped-patella-stabilizing-knee-brace_800x.jpg?v=1617205618" alt="U-Shaped Patella Stabilizing Knee Brace | Chondromalacia Support Sleeve for Inner &amp; Outer Kneecap Pain - M" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -603,6 +649,8 @@
 
   <p class="nohits" hidden>No deals at that level in this department right now.
      Tap <strong>All Deals</strong> to see everything again.</p>
+  </div>
+  </div>
 
 
 
@@ -753,10 +801,16 @@ knows your history &mdash; not for a deals site.</p></div>
 
   function apply(min, max){
     var shown = 0;
+    // The side Filters rail narrows the same cards on another axis (price,
+    // store). Both verdicts are combined here on purpose: if the rail set
+    // `hidden` itself the two would fight, each undoing the other on every
+    // tap -- the same class of bug as the user-agent `hidden` rule above.
+    var extra = window.EBF_RAIL_OK || null;
     cards.forEach(function(c){
       var off = parseInt(c.getAttribute('data-off'), 10);
-      var ok  = (min < 0) ||
-                (off >= min && (max === null || off <= max));
+      var ok  = ((min < 0) ||
+                 (off >= min && (max === null || off <= max)))
+                && (!extra || extra(c));
       c.hidden = !ok;
       if (ok) shown++;
     });
@@ -818,6 +872,15 @@ knows your history &mdash; not for a deals site.</p></div>
     });
   }
 
+  // The rail calls this after a tick box changes: it re-runs the current
+  // pin with the rail's new verdict folded in.
+  window.EBF_REAPPLY = function(){
+    var on = bar.querySelector('.pinb.on');
+    apply(on ? parseInt(on.getAttribute('data-min'), 10) : -1,
+          on && on.hasAttribute('data-max')
+            ? parseInt(on.getAttribute('data-max'), 10) : null);
+  };
+
   bar.addEventListener('click', function(e){
     var b = e.target.closest('.pinb');
     if (!b) return;
@@ -867,6 +930,162 @@ knows your history &mdash; not for a deals site.</p></div>
   } else {
     apply(-1, null);
   }
+})();
+
+/* MJ, 20 Dec call, item 4: the Filters rail down the side.
+
+   It narrows the same grid the pins narrow, on a different axis: price and
+   store. The pins own the discount axis already, so this does not repeat
+   them. Every option is built from the cards actually on the page -- a
+   department selling from one store shows no store group, and a price band
+   nothing falls into is never offered. If this script never runs the page is
+   complete and the rail simply stays hidden, same contract as the pins. */
+(function(){
+  var railEl = document.getElementById('frail');
+  var grid   = document.getElementById('deals');
+  var clear  = document.getElementById('fclear');
+  if (!railEl || !grid) return;
+
+  var BANDS = [
+    ['u25',   'Under $25',     0,    25],
+    ['25-50', '$25 to $50',    25,   50],
+    ['50-100','$50 to $100',   50,  100],
+    ['100-250','$100 to $250', 100, 250],
+    ['250',   '$250 and up',   250, null]
+  ];
+
+  var cards = [];
+  var picked = { price: {}, store: {} };
+
+  function priceOf(c){
+    var v = c.getAttribute('data-price');
+    if (v === null || v === '') return null;
+    var n = parseFloat(v);
+    return isNaN(n) ? null : n;
+  }
+  function bandOf(c){
+    var n = priceOf(c);
+    if (n === null) return null;
+    for (var i = 0; i < BANDS.length; i++){
+      var lo = BANDS[i][2], hi = BANDS[i][3];
+      if (n >= lo && (hi === null || n < hi)) return BANDS[i][0];
+    }
+    return null;
+  }
+  function storeOf(c){
+    return (c.getAttribute('data-store') || '').trim();
+  }
+
+  function anyPicked(){
+    return Object.keys(picked.price).length > 0 ||
+           Object.keys(picked.store).length > 0;
+  }
+
+  // The verdict the pin engine folds in beside its own.
+  window.EBF_RAIL_OK = function(c){
+    var pk = Object.keys(picked.price);
+    if (pk.length){
+      var b = bandOf(c);
+      if (!b || pk.indexOf(b) < 0) return false;
+    }
+    var sk = Object.keys(picked.store);
+    if (sk.length){
+      if (sk.indexOf(storeOf(c)) < 0) return false;
+    }
+    return true;
+  };
+
+  function redraw(){
+    if (window.EBF_REAPPLY) { window.EBF_REAPPLY(); return; }
+    // No pin bar on this page, so the rail is the only filter here.
+    var none = document.querySelector('.nohits'), shown = 0;
+    cards.forEach(function(c){
+      var ok = window.EBF_RAIL_OK(c);
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (none) none.hidden = shown !== 0;
+  }
+
+  function esc(t){
+    return String(t).replace(/[&<>"]/g, function(ch){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]; });
+  }
+
+  // Counts are of the whole page, not of what the other groups leave
+  // standing. Recomputing them against the current selection makes an
+  // option you just ticked read "0", which looks broken.
+  function group(host, title, kind, opts){
+    if (opts.length < 2) { host.innerHTML = ''; return 0; }
+    var h = '<h3>' + esc(title) + '</h3>';
+    opts.forEach(function(o){
+      var on = picked[kind][o.key] ? ' checked' : '';
+      h += '<label class="fopt"><input type="checkbox" data-kind="' + kind +
+           '" value="' + esc(o.key) + '"' + on + '>' +
+           '<span>' + esc(o.label) + '</span>' +
+           '<span class="fn">' + o.n + '</span></label>';
+    });
+    host.innerHTML = h;
+    return opts.length;
+  }
+
+  function build(){
+    cards = [].slice.call(grid.querySelectorAll('.card'));
+
+    var pc = {};
+    cards.forEach(function(c){
+      var b = bandOf(c); if (b) pc[b] = (pc[b] || 0) + 1; });
+    var popts = [];
+    BANDS.forEach(function(b){
+      if (pc[b[0]]) popts.push({ key: b[0], label: b[1], n: pc[b[0]] }); });
+
+    var sc = {};
+    cards.forEach(function(c){
+      var st = storeOf(c); if (st) sc[st] = (sc[st] || 0) + 1; });
+    var sopts = Object.keys(sc).sort(function(a, b){
+      return sc[b] - sc[a] || a.localeCompare(b); })
+      .slice(0, 8)
+      .map(function(k){ return { key: k, label: k, n: sc[k] }; });
+
+    // Drop a tick for an option that no longer exists, or the rail would
+    // filter the grid down to nothing with no visible reason why.
+    Object.keys(picked.price).forEach(function(k){ if (!pc[k]) delete picked.price[k]; });
+    Object.keys(picked.store).forEach(function(k){ if (!sc[k]) delete picked.store[k]; });
+
+    var n = group(document.getElementById('fprice'), 'Price', 'price', popts)
+          + group(document.getElementById('fstore'), 'Store', 'store', sopts);
+    railEl.hidden = n === 0;
+    if (clear) clear.hidden = !anyPicked();
+  }
+
+  railEl.addEventListener('change', function(e){
+    var box = e.target;
+    if (!box || box.type !== 'checkbox') return;
+    var kind = box.getAttribute('data-kind');
+    if (!kind || !picked[kind]) return;
+    if (box.checked) picked[kind][box.value] = 1;
+    else delete picked[kind][box.value];
+    if (clear) clear.hidden = !anyPicked();
+    redraw();
+  });
+
+  if (clear) clear.addEventListener('click', function(){
+    picked = { price: {}, store: {} };
+    [].forEach.call(railEl.querySelectorAll('input[type=checkbox]'),
+      function(b){ b.checked = false; });
+    clear.hidden = true;
+    redraw();
+  });
+
+  // Amazon's cards are fetched after the page loads, so the bands and the
+  // store list are rebuilt when they land -- otherwise a department whose
+  // Amazon deals are its cheapest would offer no "Under $25".
+  document.addEventListener('ebf:cards-added', function(){
+    build();
+    if (anyPicked()) redraw();
+  });
+
+  build();
 })();
 
 /* The strip arrows and the tier filter.

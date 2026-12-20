@@ -124,6 +124,44 @@
   }
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
         gap:16px;margin:22px 0 10px;}
+
+  /* MJ, 20 Dec call, item 4: "filters down the side of every shelf." The
+     rail sits beside the grid on a desktop and folds above it on a phone,
+     where a fixed side column would squeeze the cards to one per row.
+     It is built from the cards actually on the page, so a department with
+     one store shows no store group at all rather than a list of one. */
+  .shoprow{display:flex;gap:20px;align-items:flex-start;}
+  .gridwrap{flex:1 1 auto;min-width:0;}
+  .frail{flex:0 0 206px;position:sticky;top:84px;margin:22px 0 10px;
+         background:var(--glass);backdrop-filter:blur(13px);
+         border:1px solid var(--glass-edge);border-radius:16px;
+         padding:16px 15px 15px;}
+  .frail[hidden]{display:none !important;}
+  .frail h2{margin:0 0 11px;font-size:15px;letter-spacing:.06em;
+            text-transform:uppercase;color:#e9cf9b;}
+  .fgroup{margin:0 0 14px;}
+  .fgroup:last-of-type{margin-bottom:10px;}
+  .fgroup h3{margin:0 0 7px;font-size:12.5px;letter-spacing:.05em;
+             text-transform:uppercase;color:#bfae8e;font-weight:600;}
+  .fopt{display:flex;align-items:center;gap:8px;padding:3px 0;
+        font-size:14px;color:var(--text);cursor:pointer;}
+  .fopt input{accent-color:#d5a047;width:15px;height:15px;cursor:pointer;
+              flex:0 0 auto;}
+  .fopt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .fopt .fn{margin-left:auto;color:#9b8e75;font-size:12.5px;flex:0 0 auto;}
+  .fclear{width:100%;margin-top:4px;padding:8px 10px;cursor:pointer;
+          background:rgba(213,160,71,.14);color:#f0d9a7;font-family:inherit;
+          border:1px solid rgba(213,160,71,.42);border-radius:9px;
+          font-size:13.5px;}
+  .fclear:hover{background:rgba(213,160,71,.22);}
+  .fclear[hidden]{display:none !important;}
+  @media(max-width:900px){
+    .shoprow{display:block;}
+    .frail{position:static;margin:16px 0 0;flex:none;}
+    .frail h2{margin-bottom:9px;}
+    .fgroup{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;}
+    .fgroup h3{width:100%;margin-bottom:4px;}
+  }
   .card{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
         border-radius:16px;overflow:hidden;text-decoration:none;
         color:var(--text);display:flex;flex-direction:column;}
@@ -292,8 +330,16 @@
     <p class="pincount" role="status"></p>
   </nav>
 
+  <div class="shoprow">
+  <aside class="frail" id="frail" hidden>
+    <h2>Filters</h2>
+    <div class="fgroup" id="fprice"></div>
+    <div class="fgroup" id="fstore"></div>
+    <button class="fclear" id="fclear" type="button" hidden>Clear filters</button>
+  </aside>
+  <div class="gridwrap">
   <div class="grid" id="deals">
-      <a class="card" data-off="36" href="/deal/coq-10-power-plex-15-capsules-g703308890495">
+      <a class="card" data-off="36" data-price="12.00" data-store="Botanic Choice" href="/deal/coq-10-power-plex-15-capsules-g703308890495">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308890495/703308890495-1.jpg" alt="CoQ-10 Power Plex - 15 Capsules" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">37% off</span></div>
         <div class="info">
           
@@ -302,7 +348,7 @@
           <div class="price">$12.00<span class="was">$19.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="34" href="/deal/vitamin-c-ester-brightening-serum-by-perricone-md-for-unisex-g651473705956">
+      <a class="card" data-off="34" data-price="47.95" data-store="Perfumania.com" href="/deal/vitamin-c-ester-brightening-serum-by-perricone-md-for-unisex-g651473705956">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/I0087939larger.jpg?v=1628177408" alt="Vitamin C Ester Brightening Serum by Perricone MD for Unisex - 1 oz Serum - Default Title" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">34% off</span></div>
         <div class="info">
           
@@ -311,7 +357,7 @@
           <div class="price">$47.95<span class="was">$73.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="33" href="/deal/oil-of-oregano-extract-1500-mg-30-softgels-g703308892451">
+      <a class="card" data-off="33" data-price="5.00" data-store="Botanic Choice" href="/deal/oil-of-oregano-extract-1500-mg-30-softgels-g703308892451">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308892451/703308892451-1.jpg" alt="Oil of Oregano Extract 1500 mg - 30 Softgels" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">33% off</span></div>
         <div class="info">
           
@@ -320,7 +366,7 @@
           <div class="price">$5.00<span class="was">$7.50</span></div>
         </div>
       </a>
-      <a class="card" data-off="20" href="/deal/triple-magnesium-advantage-total-health-support-supplement-4-g703308811452">
+      <a class="card" data-off="20" data-price="8.00" data-store="Botanic Choice" href="/deal/triple-magnesium-advantage-total-health-support-supplement-4-g703308811452">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308811452/703308811452-1.jpg" alt="Triple Magnesium Advantage™ - Total Health Support Supplement - 45 Capsules" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">20% off</span></div>
         <div class="info">
           
@@ -329,7 +375,7 @@
           <div class="price">$8.00<span class="was">$10.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="11" href="/deal/echinacea-extract-immune-support-supplement-90-capsules-g703308030938">
+      <a class="card" data-off="11" data-price="16.00" data-store="Botanic Choice" href="/deal/echinacea-extract-immune-support-supplement-90-capsules-g703308030938">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308030938/703308030938-1.jpg" alt="Echinacea Extract - Immune Support Supplement - 90 Capsules" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">11% off</span></div>
         <div class="info">
           
@@ -338,7 +384,7 @@
           <div class="price">$16.00<span class="was">$18.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/noni-fruit-300-mg-immune-support-supplement-30-capsules-g703308010541">
+      <a class="card" data-off="-1" data-price="7.00" data-store="Botanic Choice" href="/deal/noni-fruit-300-mg-immune-support-supplement-30-capsules-g703308010541">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308010541/703308010541-1.jpg" alt="Noni Fruit 300 mg - Immune Support Supplement - 30 Capsules" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -347,7 +393,7 @@
           <div class="price">$7.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/black-seed-oil-essential-fatty-acids-support-supplement-30-c-g703308811360">
+      <a class="card" data-off="-1" data-price="7.50" data-store="Botanic Choice" href="/deal/black-seed-oil-essential-fatty-acids-support-supplement-30-c-g703308811360">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308811360/703308811360-1.jpg" alt="Black Seed Oil - Essential Fatty Acids Support Supplement - 30 Capsules" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -356,7 +402,7 @@
           <div class="price">$7.50</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/butcher-s-broom-extract-110-mg-circulation-support-supplemen-g703308010718">
+      <a class="card" data-off="-1" data-price="8.00" data-store="Botanic Choice" href="/deal/butcher-s-broom-extract-110-mg-circulation-support-supplemen-g703308010718">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308010718/703308010718-1.jpg" alt="Butcher&#x27;s Broom Extract 110 mg - Circulation Support Supplement - 30 Capsules" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -365,7 +411,7 @@
           <div class="price">$8.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/echinacea-extract-45-capsules-g703308091380">
+      <a class="card" data-off="-1" data-price="8.00" data-store="Botanic Choice" href="/deal/echinacea-extract-45-capsules-g703308091380">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308091380/703308091380-1.jpg" alt="Echinacea Extract - 45 Capsules" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -374,7 +420,7 @@
           <div class="price">$8.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/potassium-99-mg-muscles-and-bones-support-supplement-90-tabl-g703308830071">
+      <a class="card" data-off="-1" data-price="8.00" data-store="Botanic Choice" href="/deal/potassium-99-mg-muscles-and-bones-support-supplement-90-tabl-g703308830071">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308830071/703308830071-1.jpg" alt="Potassium 99 mg - Muscles And Bones Support Supplement - 90 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -383,7 +429,7 @@
           <div class="price">$8.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/wild-lettuce-extract-nighttime-support-supplement-30-capsule-g703308010787">
+      <a class="card" data-off="-1" data-price="8.00" data-store="Botanic Choice" href="/deal/wild-lettuce-extract-nighttime-support-supplement-30-capsule-g703308010787">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308010787/703308010787-1.jpg" alt="Wild Lettuce Extract - Nighttime Support Supplement - 30 Capsules" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -392,7 +438,7 @@
           <div class="price">$8.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/cinnamon-650-mg-blood-sugar-support-supplement-60-capsules-g703308820416">
+      <a class="card" data-off="-1" data-price="9.00" data-store="Botanic Choice" href="/deal/cinnamon-650-mg-blood-sugar-support-supplement-60-capsules-g703308820416">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308820416/703308820416-1.jpg" alt="Cinnamon 650 mg - Blood Sugar Support Supplement - 60 Capsules" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -401,7 +447,7 @@
           <div class="price">$9.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/ginkgo-biloba-100-mg-memory-support-supplement-30-capsules-g703308010527">
+      <a class="card" data-off="-1" data-price="9.00" data-store="Botanic Choice" href="/deal/ginkgo-biloba-100-mg-memory-support-supplement-30-capsules-g703308010527">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308010527/703308010527-1.jpg" alt="Ginkgo Biloba 100 mg - Memory Support Supplement - 30 Capsules" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -410,7 +456,7 @@
           <div class="price">$9.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/melatonin-3-mg-dual-release-60-vegetarian-capsules-g703308520064">
+      <a class="card" data-off="-1" data-price="9.00" data-store="Botanic Choice" href="/deal/melatonin-3-mg-dual-release-60-vegetarian-capsules-g703308520064">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308520064/703308520064-1.jpg" alt="Melatonin 3 mg Dual Release - 60 Vegetarian Capsules" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -419,7 +465,7 @@
           <div class="price">$9.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/valerian-root-liquid-extract-1-oz-g703308200089">
+      <a class="card" data-off="-1" data-price="9.00" data-store="Botanic Choice" href="/deal/valerian-root-liquid-extract-1-oz-g703308200089">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308200089/703308200089-1.jpg" alt="Valerian Root Liquid Extract - 1 Oz" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -428,7 +474,7 @@
           <div class="price">$9.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/bioperine-joint-support-supplement-60-vegetarian-capsules-g703308821666">
+      <a class="card" data-off="-1" data-price="10.00" data-store="Botanic Choice" href="/deal/bioperine-joint-support-supplement-60-vegetarian-capsules-g703308821666">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308821666/703308821666-1.jpg" alt="BioPerine® - Joint Support Supplement - 60 Vegetarian Capsules" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -437,7 +483,7 @@
           <div class="price">$10.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/biotin-5000-mcg-energy-support-supplement-60-vegetarian-caps-g703308821413">
+      <a class="card" data-off="-1" data-price="10.00" data-store="Botanic Choice" href="/deal/biotin-5000-mcg-energy-support-supplement-60-vegetarian-caps-g703308821413">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308821413/703308821413-1.jpg" alt="Biotin 5000 mcg - Energy Support Supplement - 60 Vegetarian Capsules" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -446,7 +492,7 @@
           <div class="price">$10.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/l-glutamine-500-mg-amino-acids-supplement-60-capsules-g703308820423">
+      <a class="card" data-off="-1" data-price="10.00" data-store="Botanic Choice" href="/deal/l-glutamine-500-mg-amino-acids-supplement-60-capsules-g703308820423">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308820423/703308820423-1.jpg" alt="L-Glutamine 500 mg - Amino Acids Supplement - 60 Capsules" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -455,7 +501,7 @@
           <div class="price">$10.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/l-taurine-500-mg-amino-acids-supplement-60-tablets-g703308820294">
+      <a class="card" data-off="-1" data-price="10.00" data-store="Botanic Choice" href="/deal/l-taurine-500-mg-amino-acids-supplement-60-tablets-g703308820294">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308820294/703308820294-1.jpg" alt="L-Taurine 500 mg - Amino Acids Supplement - 60 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -464,7 +510,7 @@
           <div class="price">$10.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/melatonin-5-mg-60-vege-vegetarian-capsules-nighttime-support-g703308520088">
+      <a class="card" data-off="-1" data-price="10.00" data-store="Botanic Choice" href="/deal/melatonin-5-mg-60-vege-vegetarian-capsules-nighttime-support-g703308520088">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308520088/703308520088-1.jpg" alt="Melatonin 5 mg 60 Vege Vegetarian Capsules - Nighttime Support Supplement - 60 Vegetarian Capsules" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -473,7 +519,7 @@
           <div class="price">$10.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/melatonin-orange-flavored-lozenges-3-mg-nighttime-support-su-g703308520040">
+      <a class="card" data-off="-1" data-price="10.00" data-store="Botanic Choice" href="/deal/melatonin-orange-flavored-lozenges-3-mg-nighttime-support-su-g703308520040">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308520040/703308520040-1.jpg" alt="Melatonin Orange Flavored Lozenges 3 mg - Nighttime Support Supplement - 60 Lozenges" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -482,7 +528,7 @@
           <div class="price">$10.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/pau-d-arco-bark-liquid-extract-immune-system-support-supplem-g703308200041">
+      <a class="card" data-off="-1" data-price="10.00" data-store="Botanic Choice" href="/deal/pau-d-arco-bark-liquid-extract-immune-system-support-supplem-g703308200041">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308200041/703308200041-1.jpg" alt="Pau D&#x27;Arco Bark Liquid Extract - Immune System Support Supplement - 1 Oz" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -491,7 +537,7 @@
           <div class="price">$10.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/bilberry-extract-standardized-for-10-vision-support-suppleme-g703308020113">
+      <a class="card" data-off="-1" data-price="12.00" data-store="Botanic Choice" href="/deal/bilberry-extract-standardized-for-10-vision-support-suppleme-g703308020113">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308020113/703308020113-1.jpg" alt="Bilberry Extract Standardized for 10% - Vision Support Supplement - 60 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -500,7 +546,7 @@
           <div class="price">$12.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/devil-s-cla-1170-mgw-root-liquid-extract-joint-health-suppor-g703308200751">
+      <a class="card" data-off="-1" data-price="12.00" data-store="Botanic Choice" href="/deal/devil-s-cla-1170-mgw-root-liquid-extract-joint-health-suppor-g703308200751">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308200751/703308200751-1.jpg" alt="Devil&#x27;s CLA 1170 mgw Root Liquid Extract - Joint Health Support Supplement - 1 Oz" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -509,7 +555,7 @@
           <div class="price">$12.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/elderberry-liquid-extract-1-oz-g703308200270">
+      <a class="card" data-off="-1" data-price="12.00" data-store="Botanic Choice" href="/deal/elderberry-liquid-extract-1-oz-g703308200270">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308200270/703308200270-1.jpg" alt="Elderberry Liquid Extract - 1 Oz" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -518,7 +564,7 @@
           <div class="price">$12.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/folic-acid-800-mcg-250-tablets-g703308980028">
+      <a class="card" data-off="-1" data-price="12.00" data-store="Botanic Choice" href="/deal/folic-acid-800-mcg-250-tablets-g703308980028">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308980028/703308980028-1.jpg" alt="Folic Acid 800 mcg. - 250 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -527,7 +573,7 @@
           <div class="price">$12.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/ginger-root-capsules-550-mg-digestive-support-supplement-30-g703308090543">
+      <a class="card" data-off="-1" data-price="12.00" data-store="Botanic Choice" href="/deal/ginger-root-capsules-550-mg-digestive-support-supplement-30-g703308090543">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308090543/703308090543-1.jpg" alt="Ginger Root Capsules 550 mg - Digestive Support Supplement - 30 Capsules" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -536,7 +582,7 @@
           <div class="price">$12.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/magnesium-120-tablets-g703308950076">
+      <a class="card" data-off="-1" data-price="12.00" data-store="Botanic Choice" href="/deal/magnesium-120-tablets-g703308950076">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308950076/703308950076-1.jpg" alt="Magnesium - 120 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -545,7 +591,7 @@
           <div class="price">$12.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/melatonin-5-mg-gummy-60-gummies-g703308892628">
+      <a class="card" data-off="-1" data-price="12.00" data-store="Botanic Choice" href="/deal/melatonin-5-mg-gummy-60-gummies-g703308892628">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308892628/703308892628-1.jpg" alt="Melatonin 5 mg Gummy - 60 Gummies" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -554,7 +600,7 @@
           <div class="price">$12.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/oat-extract-300-mg-weight-loss-support-supplement-30-capsule-g703308010282">
+      <a class="card" data-off="-1" data-price="12.00" data-store="Botanic Choice" href="/deal/oat-extract-300-mg-weight-loss-support-supplement-30-capsule-g703308010282">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308010282/703308010282-1.jpg" alt="Oat Extract 300 mg - Weight Loss Support Supplement - 30 Capsules" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -563,7 +609,7 @@
           <div class="price">$12.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/pumpkin-seed-oil-1000-mg-prostate-support-supplement-90-soft-g703308040753">
+      <a class="card" data-off="-1" data-price="12.00" data-store="Botanic Choice" href="/deal/pumpkin-seed-oil-1000-mg-prostate-support-supplement-90-soft-g703308040753">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308040753/703308040753-1.jpg" alt="Pumpkin Seed Oil 1000 mg - Prostate Support Supplement - 90 Softgels" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -572,7 +618,7 @@
           <div class="price">$12.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/valerian-root-capsules-500-mg-nighttime-support-supplement-6-g703308030747">
+      <a class="card" data-off="-1" data-price="12.00" data-store="Botanic Choice" href="/deal/valerian-root-capsules-500-mg-nighttime-support-supplement-6-g703308030747">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308030747/703308030747-1.jpg" alt="Valerian Root Capsules 500 mg - Nighttime Support Supplement - 60 Capsules" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -581,7 +627,7 @@
           <div class="price">$12.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/cayenne-capsules-500-mg-circulation-support-supplement-90-ca-g703308030020">
+      <a class="card" data-off="-1" data-price="14.00" data-store="Botanic Choice" href="/deal/cayenne-capsules-500-mg-circulation-support-supplement-90-ca-g703308030020">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308030020/703308030020-1.jpg" alt="Cayenne Capsules 500 mg - Circulation Support Supplement - 90 Capsules" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -590,7 +636,7 @@
           <div class="price">$14.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/chamomile-flower-liquid-extract-soothing-support-supplement-g703308200027">
+      <a class="card" data-off="-1" data-price="14.00" data-store="Botanic Choice" href="/deal/chamomile-flower-liquid-extract-soothing-support-supplement-g703308200027">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308200027/703308200027-1.jpg" alt="Chamomile Flower Liquid Extract - Soothing Support Supplement - 1 Oz" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -599,7 +645,7 @@
           <div class="price">$14.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/curcumin-300-mg-antioxidants-supplement-30-capsules-g703308010763">
+      <a class="card" data-off="-1" data-price="14.00" data-store="Botanic Choice" href="/deal/curcumin-300-mg-antioxidants-supplement-30-capsules-g703308010763">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308010763/703308010763-1.jpg" alt="Curcumin 300 mg - Antioxidants Supplement - 30 Capsules" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -608,7 +654,7 @@
           <div class="price">$14.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/fenugreek-seed-liquid-extract-blood-sugar-support-supplement-g703308200256">
+      <a class="card" data-off="-1" data-price="14.00" data-store="Botanic Choice" href="/deal/fenugreek-seed-liquid-extract-blood-sugar-support-supplement-g703308200256">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308200256/703308200256-1.jpg" alt="Fenugreek Seed Liquid Extract - Blood Sugar Support Supplement - 1 Oz" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -617,7 +663,7 @@
           <div class="price">$14.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/ginger-root-liquid-extract-general-health-support-1-oz-g703308200263">
+      <a class="card" data-off="-1" data-price="14.00" data-store="Botanic Choice" href="/deal/ginger-root-liquid-extract-general-health-support-1-oz-g703308200263">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308200263/703308200263-1.jpg" alt="Ginger Root Liquid Extract - General Health Support - 1 Oz" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -626,7 +672,7 @@
           <div class="price">$14.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/hawthorn-berry-500-mg-blood-pressure-support-supplement-90-t-g703308040401">
+      <a class="card" data-off="-1" data-price="14.00" data-store="Botanic Choice" href="/deal/hawthorn-berry-500-mg-blood-pressure-support-supplement-90-t-g703308040401">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308040401/703308040401-1.jpg" alt="Hawthorn Berry 500 mg - Blood Pressure Support Supplement - 90 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -635,7 +681,7 @@
           <div class="price">$14.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/msm-500-mg-joint-support-supplement-90-capsules-g703308640069">
+      <a class="card" data-off="-1" data-price="14.00" data-store="Botanic Choice" href="/deal/msm-500-mg-joint-support-supplement-90-capsules-g703308640069">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308640069/703308640069-1.jpg" alt="MSM 500 mg - Joint Support Supplement - 90 Capsules" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -644,7 +690,7 @@
           <div class="price">$14.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/tribulus-terrestris-250-mg-90-capsules-g703308030839">
+      <a class="card" data-off="-1" data-price="14.00" data-store="Botanic Choice" href="/deal/tribulus-terrestris-250-mg-90-capsules-g703308030839">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308030839/703308030839-1.jpg" alt="Tribulus Terrestris 250 mg - 90 Capsules" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -653,7 +699,7 @@
           <div class="price">$14.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/ultra-olive-leaf-500-mg-antioxidants-supplement-60-capsules-g703308020076">
+      <a class="card" data-off="-1" data-price="14.00" data-store="Botanic Choice" href="/deal/ultra-olive-leaf-500-mg-antioxidants-supplement-60-capsules-g703308020076">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308020076/703308020076-1.jpg" alt="Ultra Olive Leaf 500 mg - Antioxidants Supplement - 60 Capsules" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -662,7 +708,7 @@
           <div class="price">$14.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/alpha-lipoic-acid-250-mg-30-capsules-g703308810226">
+      <a class="card" data-off="-1" data-price="15.00" data-store="Botanic Choice" href="/deal/alpha-lipoic-acid-250-mg-30-capsules-g703308810226">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308810226/703308810226-1.jpg" alt="Alpha Lipoic Acid 250 mg - 30 Capsules" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -671,7 +717,7 @@
           <div class="price">$15.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/coq-10-plus-acetyl-l-carnitine-heart-support-supplement-30-c-g703308410020">
+      <a class="card" data-off="-1" data-price="15.00" data-store="Botanic Choice" href="/deal/coq-10-plus-acetyl-l-carnitine-heart-support-supplement-30-c-g703308410020">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308410020/703308410020-1.jpg" alt="CoQ-10 Plus Acetyl-L-Carnitine - Heart Support Supplement - 30 Capsules" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -680,7 +726,7 @@
           <div class="price">$15.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/herbal-water-balance-kidneys-support-supplement-90-tablets-g703308040357">
+      <a class="card" data-off="-1" data-price="15.00" data-store="Botanic Choice" href="/deal/herbal-water-balance-kidneys-support-supplement-90-tablets-g703308040357">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308040357/703308040357-1.jpg" alt="Herbal Water Balance™ - Kidneys Support Supplement - 90 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -689,7 +735,7 @@
           <div class="price">$15.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/oil-of-oregano-extract-1500-mg-immune-support-supplement-60-g703308030228">
+      <a class="card" data-off="-1" data-price="15.00" data-store="Botanic Choice" href="/deal/oil-of-oregano-extract-1500-mg-immune-support-supplement-60-g703308030228">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308030228/703308030228-1.jpg" alt="Oil of Oregano Extract 1500 mg - Immune Support Supplement - 60 Softgels" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -698,7 +744,7 @@
           <div class="price">$15.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/turmeric-500-mg-joint-support-supplement-90-capsules-g703308030730">
+      <a class="card" data-off="-1" data-price="15.00" data-store="Botanic Choice" href="/deal/turmeric-500-mg-joint-support-supplement-90-capsules-g703308030730">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308030730/703308030730-1.jpg" alt="Turmeric 500 mg - Joint Support Supplement - 90 Capsules" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -707,7 +753,7 @@
           <div class="price">$15.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/cinnamon-1000-mg-blood-sugar-support-supplement-60-capsules-g703308029338">
+      <a class="card" data-off="-1" data-price="16.00" data-store="Botanic Choice" href="/deal/cinnamon-1000-mg-blood-sugar-support-supplement-60-capsules-g703308029338">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308029338/703308029338-1.jpg" alt="Cinnamon 1000 mg - Blood Sugar Support Supplement - 60 Capsules" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -716,7 +762,7 @@
           <div class="price">$16.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/coenzyme-q10-75mg-heart-support-supplement-30-capsules-g703308410143">
+      <a class="card" data-off="-1" data-price="16.00" data-store="Botanic Choice" href="/deal/coenzyme-q10-75mg-heart-support-supplement-30-capsules-g703308410143">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308410143/703308410143-1.jpg" alt="CoEnzyme Q10 75mg - Heart Support Supplement - 30 Capsules" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -729,6 +775,8 @@
 
   <p class="nohits" hidden>No deals at that level in this department right now.
      Tap <strong>All Deals</strong> to see everything again.</p>
+  </div>
+  </div>
 
 
 
@@ -882,10 +930,16 @@ knows your history &mdash; not for a deals site.</p></div>
 
   function apply(min, max){
     var shown = 0;
+    // The side Filters rail narrows the same cards on another axis (price,
+    // store). Both verdicts are combined here on purpose: if the rail set
+    // `hidden` itself the two would fight, each undoing the other on every
+    // tap -- the same class of bug as the user-agent `hidden` rule above.
+    var extra = window.EBF_RAIL_OK || null;
     cards.forEach(function(c){
       var off = parseInt(c.getAttribute('data-off'), 10);
-      var ok  = (min < 0) ||
-                (off >= min && (max === null || off <= max));
+      var ok  = ((min < 0) ||
+                 (off >= min && (max === null || off <= max)))
+                && (!extra || extra(c));
       c.hidden = !ok;
       if (ok) shown++;
     });
@@ -947,6 +1001,15 @@ knows your history &mdash; not for a deals site.</p></div>
     });
   }
 
+  // The rail calls this after a tick box changes: it re-runs the current
+  // pin with the rail's new verdict folded in.
+  window.EBF_REAPPLY = function(){
+    var on = bar.querySelector('.pinb.on');
+    apply(on ? parseInt(on.getAttribute('data-min'), 10) : -1,
+          on && on.hasAttribute('data-max')
+            ? parseInt(on.getAttribute('data-max'), 10) : null);
+  };
+
   bar.addEventListener('click', function(e){
     var b = e.target.closest('.pinb');
     if (!b) return;
@@ -996,6 +1059,162 @@ knows your history &mdash; not for a deals site.</p></div>
   } else {
     apply(-1, null);
   }
+})();
+
+/* MJ, 20 Dec call, item 4: the Filters rail down the side.
+
+   It narrows the same grid the pins narrow, on a different axis: price and
+   store. The pins own the discount axis already, so this does not repeat
+   them. Every option is built from the cards actually on the page -- a
+   department selling from one store shows no store group, and a price band
+   nothing falls into is never offered. If this script never runs the page is
+   complete and the rail simply stays hidden, same contract as the pins. */
+(function(){
+  var railEl = document.getElementById('frail');
+  var grid   = document.getElementById('deals');
+  var clear  = document.getElementById('fclear');
+  if (!railEl || !grid) return;
+
+  var BANDS = [
+    ['u25',   'Under $25',     0,    25],
+    ['25-50', '$25 to $50',    25,   50],
+    ['50-100','$50 to $100',   50,  100],
+    ['100-250','$100 to $250', 100, 250],
+    ['250',   '$250 and up',   250, null]
+  ];
+
+  var cards = [];
+  var picked = { price: {}, store: {} };
+
+  function priceOf(c){
+    var v = c.getAttribute('data-price');
+    if (v === null || v === '') return null;
+    var n = parseFloat(v);
+    return isNaN(n) ? null : n;
+  }
+  function bandOf(c){
+    var n = priceOf(c);
+    if (n === null) return null;
+    for (var i = 0; i < BANDS.length; i++){
+      var lo = BANDS[i][2], hi = BANDS[i][3];
+      if (n >= lo && (hi === null || n < hi)) return BANDS[i][0];
+    }
+    return null;
+  }
+  function storeOf(c){
+    return (c.getAttribute('data-store') || '').trim();
+  }
+
+  function anyPicked(){
+    return Object.keys(picked.price).length > 0 ||
+           Object.keys(picked.store).length > 0;
+  }
+
+  // The verdict the pin engine folds in beside its own.
+  window.EBF_RAIL_OK = function(c){
+    var pk = Object.keys(picked.price);
+    if (pk.length){
+      var b = bandOf(c);
+      if (!b || pk.indexOf(b) < 0) return false;
+    }
+    var sk = Object.keys(picked.store);
+    if (sk.length){
+      if (sk.indexOf(storeOf(c)) < 0) return false;
+    }
+    return true;
+  };
+
+  function redraw(){
+    if (window.EBF_REAPPLY) { window.EBF_REAPPLY(); return; }
+    // No pin bar on this page, so the rail is the only filter here.
+    var none = document.querySelector('.nohits'), shown = 0;
+    cards.forEach(function(c){
+      var ok = window.EBF_RAIL_OK(c);
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (none) none.hidden = shown !== 0;
+  }
+
+  function esc(t){
+    return String(t).replace(/[&<>"]/g, function(ch){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]; });
+  }
+
+  // Counts are of the whole page, not of what the other groups leave
+  // standing. Recomputing them against the current selection makes an
+  // option you just ticked read "0", which looks broken.
+  function group(host, title, kind, opts){
+    if (opts.length < 2) { host.innerHTML = ''; return 0; }
+    var h = '<h3>' + esc(title) + '</h3>';
+    opts.forEach(function(o){
+      var on = picked[kind][o.key] ? ' checked' : '';
+      h += '<label class="fopt"><input type="checkbox" data-kind="' + kind +
+           '" value="' + esc(o.key) + '"' + on + '>' +
+           '<span>' + esc(o.label) + '</span>' +
+           '<span class="fn">' + o.n + '</span></label>';
+    });
+    host.innerHTML = h;
+    return opts.length;
+  }
+
+  function build(){
+    cards = [].slice.call(grid.querySelectorAll('.card'));
+
+    var pc = {};
+    cards.forEach(function(c){
+      var b = bandOf(c); if (b) pc[b] = (pc[b] || 0) + 1; });
+    var popts = [];
+    BANDS.forEach(function(b){
+      if (pc[b[0]]) popts.push({ key: b[0], label: b[1], n: pc[b[0]] }); });
+
+    var sc = {};
+    cards.forEach(function(c){
+      var st = storeOf(c); if (st) sc[st] = (sc[st] || 0) + 1; });
+    var sopts = Object.keys(sc).sort(function(a, b){
+      return sc[b] - sc[a] || a.localeCompare(b); })
+      .slice(0, 8)
+      .map(function(k){ return { key: k, label: k, n: sc[k] }; });
+
+    // Drop a tick for an option that no longer exists, or the rail would
+    // filter the grid down to nothing with no visible reason why.
+    Object.keys(picked.price).forEach(function(k){ if (!pc[k]) delete picked.price[k]; });
+    Object.keys(picked.store).forEach(function(k){ if (!sc[k]) delete picked.store[k]; });
+
+    var n = group(document.getElementById('fprice'), 'Price', 'price', popts)
+          + group(document.getElementById('fstore'), 'Store', 'store', sopts);
+    railEl.hidden = n === 0;
+    if (clear) clear.hidden = !anyPicked();
+  }
+
+  railEl.addEventListener('change', function(e){
+    var box = e.target;
+    if (!box || box.type !== 'checkbox') return;
+    var kind = box.getAttribute('data-kind');
+    if (!kind || !picked[kind]) return;
+    if (box.checked) picked[kind][box.value] = 1;
+    else delete picked[kind][box.value];
+    if (clear) clear.hidden = !anyPicked();
+    redraw();
+  });
+
+  if (clear) clear.addEventListener('click', function(){
+    picked = { price: {}, store: {} };
+    [].forEach.call(railEl.querySelectorAll('input[type=checkbox]'),
+      function(b){ b.checked = false; });
+    clear.hidden = true;
+    redraw();
+  });
+
+  // Amazon's cards are fetched after the page loads, so the bands and the
+  // store list are rebuilt when they land -- otherwise a department whose
+  // Amazon deals are its cheapest would offer no "Under $25".
+  document.addEventListener('ebf:cards-added', function(){
+    build();
+    if (anyPicked()) redraw();
+  });
+
+  build();
 })();
 
 /* The strip arrows and the tier filter.

@@ -124,6 +124,44 @@
   }
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
         gap:16px;margin:22px 0 10px;}
+
+  /* MJ, 20 Dec call, item 4: "filters down the side of every shelf." The
+     rail sits beside the grid on a desktop and folds above it on a phone,
+     where a fixed side column would squeeze the cards to one per row.
+     It is built from the cards actually on the page, so a department with
+     one store shows no store group at all rather than a list of one. */
+  .shoprow{display:flex;gap:20px;align-items:flex-start;}
+  .gridwrap{flex:1 1 auto;min-width:0;}
+  .frail{flex:0 0 206px;position:sticky;top:84px;margin:22px 0 10px;
+         background:var(--glass);backdrop-filter:blur(13px);
+         border:1px solid var(--glass-edge);border-radius:16px;
+         padding:16px 15px 15px;}
+  .frail[hidden]{display:none !important;}
+  .frail h2{margin:0 0 11px;font-size:15px;letter-spacing:.06em;
+            text-transform:uppercase;color:#e9cf9b;}
+  .fgroup{margin:0 0 14px;}
+  .fgroup:last-of-type{margin-bottom:10px;}
+  .fgroup h3{margin:0 0 7px;font-size:12.5px;letter-spacing:.05em;
+             text-transform:uppercase;color:#bfae8e;font-weight:600;}
+  .fopt{display:flex;align-items:center;gap:8px;padding:3px 0;
+        font-size:14px;color:var(--text);cursor:pointer;}
+  .fopt input{accent-color:#d5a047;width:15px;height:15px;cursor:pointer;
+              flex:0 0 auto;}
+  .fopt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .fopt .fn{margin-left:auto;color:#9b8e75;font-size:12.5px;flex:0 0 auto;}
+  .fclear{width:100%;margin-top:4px;padding:8px 10px;cursor:pointer;
+          background:rgba(213,160,71,.14);color:#f0d9a7;font-family:inherit;
+          border:1px solid rgba(213,160,71,.42);border-radius:9px;
+          font-size:13.5px;}
+  .fclear:hover{background:rgba(213,160,71,.22);}
+  .fclear[hidden]{display:none !important;}
+  @media(max-width:900px){
+    .shoprow{display:block;}
+    .frail{position:static;margin:16px 0 0;flex:none;}
+    .frail h2{margin-bottom:9px;}
+    .fgroup{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;}
+    .fgroup h3{width:100%;margin-bottom:4px;}
+  }
   .card{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
         border-radius:16px;overflow:hidden;text-decoration:none;
         color:var(--text);display:flex;flex-direction:column;}
@@ -292,8 +330,16 @@
     <p class="pincount" role="status"></p>
   </nav>
 
+  <div class="shoprow">
+  <aside class="frail" id="frail" hidden>
+    <h2>Filters</h2>
+    <div class="fgroup" id="fprice"></div>
+    <div class="fgroup" id="fstore"></div>
+    <button class="fclear" id="fclear" type="button" hidden>Clear filters</button>
+  </aside>
+  <div class="gridwrap">
   <div class="grid" id="deals">
-      <a class="card" data-off="-1" href="/deal/funko-pocket-pop-egg-jurassic-world-spring-dilophosaurus-g889698890465">
+      <a class="card" data-off="-1" data-price="6.43" data-store="GameFly" href="/deal/funko-pocket-pop-egg-jurassic-world-spring-dilophosaurus-g889698890465">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/10/4422910-3469767.jpg" alt="Funko Pocket POP! Egg: Jurassic World Spring,Dilophosaurus" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -302,7 +348,7 @@
           <div class="price">$6.43</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/banpresto-ultraman-dyna-special-effects-stagement-zeluganoid-g4983164184266">
+      <a class="card" data-off="-1" data-price="10.43" data-store="GameFly" href="/deal/banpresto-ultraman-dyna-special-effects-stagement-zeluganoid-g4983164184266">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/29/4026029-2760708.jpg" alt="BanPresto - Ultraman Dyna - Special Effects Stagement - Zeluganoid Statue" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -311,7 +357,7 @@
           <div class="price">$10.43</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/masters-of-the-universe-2026-movie-man-at-arms-action-figure-g194735350476">
+      <a class="card" data-off="-1" data-price="12.64" data-store="GameFly" href="/deal/masters-of-the-universe-2026-movie-man-at-arms-action-figure-g194735350476">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/50/4496650-3629468.jpg" alt="Masters of the Universe 2026 Movie Man-at-Arms Action Figure (He-Man, MOTU)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -320,7 +366,7 @@
           <div class="price">$12.64</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/funko-pop-television-power-rangers-zeo-red-zeo-ranger-g889698862714">
+      <a class="card" data-off="-1" data-price="13.53" data-store="GameFly" href="/deal/funko-pop-television-power-rangers-zeo-red-zeo-ranger-g889698862714">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/68/4393368-3406099.jpg" alt="Funko POP! Television: Power Rangers Zeo - Red Zeo Ranger" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -329,7 +375,7 @@
           <div class="price">$13.53</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/funko-pop-animation-jem-and-the-holograms-shana-elmsford-g889698837347">
+      <a class="card" data-off="-1" data-price="14.23" data-store="GameFly" href="/deal/funko-pop-animation-jem-and-the-holograms-shana-elmsford-g889698837347">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/40/4350640-3314017.jpg" alt="FUNKO POP! Animation: Jem and the Holograms - Shana Elmsford" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -338,7 +384,7 @@
           <div class="price">$14.23</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/funko-pop-animation-new-batman-adventures-nightwing-dc-g889698931717">
+      <a class="card" data-off="-1" data-price="14.23" data-store="GameFly" href="/deal/funko-pop-animation-new-batman-adventures-nightwing-dc-g889698931717">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/73/4493473-3705411.jpg" alt="Funko POP! Animation: New Batman Adventures - Nightwing (DC)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -347,7 +393,7 @@
           <div class="price">$14.23</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/funko-pop-icons-skeleton-summer-skater-skully-g889698883320">
+      <a class="card" data-off="-1" data-price="14.23" data-store="GameFly" href="/deal/funko-pop-icons-skeleton-summer-skater-skully-g889698883320">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/25/4468525-3602090.jpg" alt="Funko POP! Icons: Skeleton Summer - Skater Skully" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -356,7 +402,7 @@
           <div class="price">$14.23</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/funko-pop-star-wars-star-wars-deleted-scenes-biggs-darklight-g889698864510">
+      <a class="card" data-off="-1" data-price="14.28" data-store="GameFly" href="/deal/funko-pop-star-wars-star-wars-deleted-scenes-biggs-darklight-g889698864510">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/17/4409117-3458531.jpg" alt="Funko POP! Star Wars: Star Wars Deleted Scenes - Biggs Darklighter" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -365,7 +411,7 @@
           <div class="price">$14.28</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/funko-pop-animation-simpsons-skeleton-homer-g889698931182">
+      <a class="card" data-off="-1" data-price="15.45" data-store="GameFly" href="/deal/funko-pop-animation-simpsons-skeleton-homer-g889698931182">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/39/4486939-3700410.jpg" alt="Funko POP! Animation: Simpsons - Skeleton Homer" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -374,7 +420,7 @@
           <div class="price">$15.45</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/funko-pop-anime-jujutsu-kaisen-momo-nishimiya-g889698802819">
+      <a class="card" data-off="-1" data-price="15.45" data-store="GameFly" href="/deal/funko-pop-anime-jujutsu-kaisen-momo-nishimiya-g889698802819">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/32/4270632-3194872.jpg" alt="Funko POP! Anime: Jujutsu Kaisen - Momo Nishimiya" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -383,7 +429,7 @@
           <div class="price">$15.45</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/funko-pop-movies-harry-potter-albus-dumbledore-g889698948104">
+      <a class="card" data-off="-1" data-price="15.45" data-store="GameFly" href="/deal/funko-pop-movies-harry-potter-albus-dumbledore-g889698948104">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/57/4493557-3700448.jpg" alt="Funko POP! Movies: Harry Potter - Albus Dumbledore" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -392,7 +438,7 @@
           <div class="price">$15.45</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/funko-pop-anime-one-piece-vegapunk-g889698865180">
+      <a class="card" data-off="-1" data-price="15.50" data-store="GameFly" href="/deal/funko-pop-anime-one-piece-vegapunk-g889698865180">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/25/4409125-3449651.jpg" alt="Funko POP! Anime: One Piece - Vegapunk" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -401,7 +447,7 @@
           <div class="price">$15.50</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/funko-pop-games-world-of-warcraft-xal-atath-g889698871211">
+      <a class="card" data-off="-1" data-price="15.50" data-store="GameFly" href="/deal/funko-pop-games-world-of-warcraft-xal-atath-g889698871211">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/74/4388674-3412429.jpg" alt="Funko POP! Games: World of Warcraft - Xal&#x27;Atath" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -410,7 +456,7 @@
           <div class="price">$15.50</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/funko-pop-marvel-strange-tales-dormammu-g889698724289">
+      <a class="card" data-off="-1" data-price="15.50" data-store="GameFly" href="/deal/funko-pop-marvel-strange-tales-dormammu-g889698724289">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/59/4402759-3417895.jpg" alt="Funko POP! Marvel: Strange Tales - Dormammu" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -419,7 +465,7 @@
           <div class="price">$15.50</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/demon-slayer-anime-heroes-mega-tanjiro-kamado-12-action-figu-g045557384661">
+      <a class="card" data-off="-1" data-price="16.90" data-store="GameFly" href="/deal/demon-slayer-anime-heroes-mega-tanjiro-kamado-12-action-figu-g045557384661">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/22/4516422-3600971.jpg" alt="Demon Slayer - Anime Heroes: Mega - Tanjiro Kamado 12&quot;&quot; Action Figure" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -428,7 +474,7 @@
           <div class="price">$16.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/banpresto-demon-slayer-kimetsu-no-yaiba-vol-37-tamayo-statue-g4983164880526">
+      <a class="card" data-off="-1" data-price="19.12" data-store="GameFly" href="/deal/banpresto-demon-slayer-kimetsu-no-yaiba-vol-37-tamayo-statue-g4983164880526">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/53/4169053-2933229.jpg" alt="BanPresto - Demon Slayer: Kimetsu No Yaiba - Vol.37 - Tamayo Statue" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -437,7 +483,7 @@
           <div class="price">$19.12</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/funko-pop-nhl-legends-wayne-gretzky-new-york-rangers-forward-g889698905268">
+      <a class="card" data-off="-1" data-price="19.12" data-store="GameFly" href="/deal/funko-pop-nhl-legends-wayne-gretzky-new-york-rangers-forward-g889698905268">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/12/4486912-3602087.jpg" alt="Funko POP! NHL: Legends - Wayne Gretzky (New York Rangers Forward)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -446,7 +492,7 @@
           <div class="price">$19.12</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/banpresto-hell-s-paradise-vibration-stars-yamada-asaemon-fuc-g4983164884944">
+      <a class="card" data-off="-1" data-price="19.45" data-store="GameFly" href="/deal/banpresto-hell-s-paradise-vibration-stars-yamada-asaemon-fuc-g4983164884944">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/64/4219364-2984241.jpg" alt="BanPresto - Hell&#x27;s Paradise - Vibration Stars - Yamada Asaemon Fuchi Statue" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -455,7 +501,7 @@
           <div class="price">$19.45</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/godzilla-metallic-purple-and-green-limited-edition-vinyl-fig-g818730027347">
+      <a class="card" data-off="-1" data-price="19.99" data-store="GameFly" href="/deal/godzilla-metallic-purple-and-green-limited-edition-vinyl-fig-g818730027347">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/96/4435396-3458582.jpg" alt="Godzilla Metallic Purple and Green Limited Edition Vinyl Figure" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -464,7 +510,7 @@
           <div class="price">$19.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/how-to-train-your-dragon-astrid-vinyl-figure-g818730026722">
+      <a class="card" data-off="-1" data-price="19.99" data-store="GameFly" href="/deal/how-to-train-your-dragon-astrid-vinyl-figure-g818730026722">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/24/4396224-3418035.jpg" alt="How to Train Your Dragon - Astrid Vinyl Figure" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -473,7 +519,7 @@
           <div class="price">$19.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/star-wars-stormtrooper-vinyl-figure-g818730028764">
+      <a class="card" data-off="-1" data-price="19.99" data-store="GameFly" href="/deal/star-wars-stormtrooper-vinyl-figure-g818730028764">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/89/4489889-3589879.jpg" alt="Star Wars - Stormtrooper Vinyl Figure" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -482,7 +528,7 @@
           <div class="price">$19.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/super7-thin-lizzy-reaction-figures-wv2-jailbreak-g840418816127">
+      <a class="card" data-off="-1" data-price="20.00" data-store="GameFly" href="/deal/super7-thin-lizzy-reaction-figures-wv2-jailbreak-g840418816127">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/50/4451150-3438010.jpg" alt="Super7 - Thin Lizzy - ReAction Figures Wv2 - Jailbreak" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -491,7 +537,7 @@
           <div class="price">$20.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/masters-of-the-universe-origins-200x-cartoon-collection-stra-g194735333509">
+      <a class="card" data-off="-1" data-price="21.24" data-store="GameFly" href="/deal/masters-of-the-universe-origins-200x-cartoon-collection-stra-g194735333509">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/10/4450710-3451357.jpg" alt="Masters of the Universe Origins 200X Cartoon Collection Stratos Action Figure (He-Man, MOTU)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -500,7 +546,7 @@
           <div class="price">$21.24</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/mcfarlane-sportspicks-nfl-lamar-jackson-baltimore-ravens-6-a-g787926205060">
+      <a class="card" data-off="-1" data-price="21.53" data-store="GameFly" href="/deal/mcfarlane-sportspicks-nfl-lamar-jackson-baltimore-ravens-6-a-g787926205060">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/62/4510462-3712410.jpg" alt="McFarlane SportsPicks - NFL - Lamar Jackson (Baltimore Ravens) 6&quot;&quot; Action Figure" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -509,7 +555,7 @@
           <div class="price">$21.53</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/the-fantastic-four-firts-steps-titan-hero-series-12-galactus-g5010996310255">
+      <a class="card" data-off="-1" data-price="21.99" data-store="GameFly" href="/deal/the-fantastic-four-firts-steps-titan-hero-series-12-galactus-g5010996310255">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/51/4489151-3518550.jpg" alt="The Fantastic Four: Firts Steps - Titan Hero Series - 12&quot;&quot; Galactus Action Figure" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -518,7 +564,7 @@
           <div class="price">$21.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/banpresto-chainsaw-man-big-sofvimates-pochita-soft-vinyl-fig-g4983164286731">
+      <a class="card" data-off="-1" data-price="22.32" data-store="GameFly" href="/deal/banpresto-chainsaw-man-big-sofvimates-pochita-soft-vinyl-fig-g4983164286731">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/83/4375483-3265889.jpg" alt="BanPresto - Chainsaw Man - Big Sofvimates - Pochita Soft Vinyl Figure" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -527,7 +573,7 @@
           <div class="price">$22.32</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/banpresto-naruto-shippuden-banpresto-colosseum-hatake-kakash-g4983164897050">
+      <a class="card" data-off="-1" data-price="22.32" data-store="GameFly" href="/deal/banpresto-naruto-shippuden-banpresto-colosseum-hatake-kakash-g4983164897050">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/12/4348212-3190599.jpg" alt="BanPresto - Naruto Shippuden - Banpresto Colosseum - Hatake Kakashi Statue" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -536,7 +582,7 @@
           <div class="price">$22.32</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/banpresto-the-idolm-ster-shiny-colors-espresto-clear-materia-g4983164286465">
+      <a class="card" data-off="-1" data-price="22.32" data-store="GameFly" href="/deal/banpresto-the-idolm-ster-shiny-colors-espresto-clear-materia-g4983164286465">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/58/4375458-3265791.jpg" alt="BanPresto - The Idolm@Ster Shiny Colors - Espresto - Clear Material - Hana Suzuki" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -545,7 +591,7 @@
           <div class="price">$22.32</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/bandai-america-anime-heroes-naruto-gaara-6-5-action-figure-g045557369064">
+      <a class="card" data-off="-1" data-price="23.99" data-store="GameFly" href="/deal/bandai-america-anime-heroes-naruto-gaara-6-5-action-figure-g045557369064">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/81/3953281-2691257.jpg" alt="Bandai America - Anime Heroes Naruto Gaara 6.5 Action Figure" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -554,7 +600,7 @@
           <div class="price">$23.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/doctor-who-the-war-doctor-new-packaging-figure-g5056474210068">
+      <a class="card" data-off="-1" data-price="24.99" data-store="GameFly" href="/deal/doctor-who-the-war-doctor-new-packaging-figure-g5056474210068">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/39/4547339-3732632.jpg" alt="Doctor Who - The War Doctor (New Packaging) Figure" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -563,7 +609,7 @@
           <div class="price">$24.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/super7-toho-reaction-figures-wv10-godzilla-shin-g840418823149">
+      <a class="card" data-off="-1" data-price="25.00" data-store="GameFly" href="/deal/super7-toho-reaction-figures-wv10-godzilla-shin-g840418823149">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/55/4485655-3527701.jpg" alt="Super7 - Toho - ReAction Figures Wv10 - Godzilla (Shin)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -572,7 +618,7 @@
           <div class="price">$25.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/mcfarlane-toys-qmx-dc-poison-ivy-batman-the-animated-series-g787926203240">
+      <a class="card" data-off="-1" data-price="26.42" data-store="GameFly" href="/deal/mcfarlane-toys-qmx-dc-poison-ivy-batman-the-animated-series-g787926203240">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/78/4492878-3704890.jpg" alt="McFarlane Toys - QMx - DC Poison Ivy (Batman: The Animated Series) 4&quot;&quot; Q-Fig Posed Figure" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -581,7 +627,7 @@
           <div class="price">$26.42</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/wwe-elite-collection-6-tonga-loa-action-figure-g194735271283">
+      <a class="card" data-off="-1" data-price="27.07" data-store="GameFly" href="/deal/wwe-elite-collection-6-tonga-loa-action-figure-g194735271283">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/10/4386210-3381200.jpg" alt="WWE Elite Collection 6&quot;&quot; Tonga Loa Action Figure" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -590,7 +636,7 @@
           <div class="price">$27.07</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/squadron-supreme-marvel-legends-power-princess-action-figure-g5010996196729">
+      <a class="card" data-off="-1" data-price="27.99" data-store="GameFly" href="/deal/squadron-supreme-marvel-legends-power-princess-action-figure-g5010996196729">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/02/4221802-3049928.jpg" alt="Squadron Supreme - Marvel Legends - Power Princess Action Figure" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -599,7 +645,7 @@
           <div class="price">$27.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/transformers-age-of-the-primes-deluxe-class-venin-action-fig-g5010996332974">
+      <a class="card" data-off="-1" data-price="27.99" data-store="GameFly" href="/deal/transformers-age-of-the-primes-deluxe-class-venin-action-fig-g5010996332974">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/37/4383337-3406579.jpg" alt="Transformers - Age of the Primes - Deluxe Class Venin Action Figure" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -608,7 +654,7 @@
           <div class="price">$27.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/wwe-elite-collection-6-seth-freakin-rollins-action-figure-g194735271658">
+      <a class="card" data-off="-1" data-price="28.84" data-store="GameFly" href="/deal/wwe-elite-collection-6-seth-freakin-rollins-action-figure-g194735271658">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/05/4386205-3403126.jpg" alt="WWE Elite Collection 6&quot;&quot; Seth &quot;&quot;Freakin&quot;&quot; Rollins Action Figure" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -617,7 +663,7 @@
           <div class="price">$28.84</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/bandai-dragon-ball-super-dragon-stars-super-saiyan-3-goku-ac-g045557361846">
+      <a class="card" data-off="-1" data-price="29.57" data-store="GameFly" href="/deal/bandai-dragon-ball-super-dragon-stars-super-saiyan-3-goku-ac-g045557361846">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/28/3999528-2734675.jpg" alt="Bandai - Dragon Ball Super - Dragon Stars - Super Saiyan 3 Goku Action Figure" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -626,7 +672,7 @@
           <div class="price">$29.57</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/youtooz-breaking-bad-20-marie-schrader-vinyl-figure-g810085552284">
+      <a class="card" data-off="-1" data-price="29.99" data-store="GameFly" href="/deal/youtooz-breaking-bad-20-marie-schrader-vinyl-figure-g810085552284">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/28/4448628-3454625.jpg" alt="Youtooz - Breaking Bad - #20 Marie Schrader Vinyl Figure" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -635,7 +681,7 @@
           <div class="price">$29.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/godzilla-hollywood-rides-1-24-2009-nissan-gt-r-r35-ben-sopra-g801310362853">
+      <a class="card" data-off="-1" data-price="30.15" data-store="GameFly" href="/deal/godzilla-hollywood-rides-1-24-2009-nissan-gt-r-r35-ben-sopra-g801310362853">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/24/4526424-3650869.jpg" alt="Godzilla - Hollywood Rides - 1:24 2009 Nissan GT-R R35 Ben Sopra Die-Cast Car &amp; Mechagodzilla Figure" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -644,7 +690,7 @@
           <div class="price">$30.15</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/funko-pop-ride-super-deluxe-marvel-black-panther-wakanda-for-g889698639477">
+      <a class="card" data-off="-1" data-price="33.08" data-store="GameFly" href="/deal/funko-pop-ride-super-deluxe-marvel-black-panther-wakanda-for-g889698639477">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/37/4087137-2860003.jpg" alt="FUNKO POP! RIDE SUPER DELUXE: Marvel: Black Panther - Wakanda Forever - Shuri in Sunbird" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -653,7 +699,7 @@
           <div class="price">$33.08</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/my-hero-academia-mha-izuku-shoto-vinyl-figure-2-pack-g840460716154">
+      <a class="card" data-off="-1" data-price="34.99" data-store="GameFly" href="/deal/my-hero-academia-mha-izuku-shoto-vinyl-figure-2-pack-g840460716154">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/00/4452400-3478490.jpg" alt="My Hero Academia (MHA) - Izuku &amp; Shoto Vinyl Figure 2-Pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -662,7 +708,7 @@
           <div class="price">$34.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/youtooz-warhammer-40k-space-marine-2-10-lictor-vinyl-figure-g810208717804">
+      <a class="card" data-off="-1" data-price="34.99" data-store="GameFly" href="/deal/youtooz-warhammer-40k-space-marine-2-10-lictor-vinyl-figure-g810208717804">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/27/4506827-3561415.jpg" alt="Youtooz - Warhammer 40K: Space Marine 2 - #10 Lictor Vinyl Figure" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -671,7 +717,7 @@
           <div class="price">$34.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/mcfarlane-collector-edition-63-dc-multiverse-hawkgirl-kendra-g787926180572">
+      <a class="card" data-off="-1" data-price="38.45" data-store="GameFly" href="/deal/mcfarlane-collector-edition-63-dc-multiverse-hawkgirl-kendra-g787926180572">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/17/4477717-3665210.jpg" alt="McFarlane Collector Edition #63 - DC Multiverse - Hawkgirl (Kendra Saunders) 7&quot;&quot; Deluxe Action Figure" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -680,7 +726,7 @@
           <div class="price">$38.45</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/mcfarlane-sportspicks-nfl-ricky-pearsall-san-francisco-49ers-g787926105179">
+      <a class="card" data-off="-1" data-price="42.73" data-store="GameFly" href="/deal/mcfarlane-sportspicks-nfl-ricky-pearsall-san-francisco-49ers-g787926105179">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/87/4496187-3673824.jpg" alt="McFarlane SportsPicks - NFL - Ricky Pearsall (San Francisco 49ers) 7&quot;&quot; Posed Figure" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -689,7 +735,7 @@
           <div class="price">$42.73</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/warhammer-40k-the-horus-heresy-white-scars-legion-praetor-1-g6927054402939">
+      <a class="card" data-off="-1" data-price="45.51" data-store="GameFly" href="/deal/warhammer-40k-the-horus-heresy-white-scars-legion-praetor-1-g6927054402939">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/32/4484132-3506598.jpg" alt="Warhammer 40K: The Horus Heresy - White Scars: Legion Praetor 1/18 Action Figure" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -698,7 +744,7 @@
           <div class="price">$45.51</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/mortal-kombat-minico-scorpion-figure-g618231956517">
+      <a class="card" data-off="-1" data-price="45.80" data-store="GameFly" href="/deal/mortal-kombat-minico-scorpion-figure-g618231956517">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/87/4381187-3275901.jpg" alt="Mortal Kombat - MiniCo - Scorpion Figure" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -707,7 +753,7 @@
           <div class="price">$45.80</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/king-of-fighters-98-ultimate-match-kof-98um-97-special-team-g6927054402625">
+      <a class="card" data-off="-1" data-price="45.99" data-store="GameFly" href="/deal/king-of-fighters-98-ultimate-match-kof-98um-97-special-team-g6927054402625">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/48/4473248-3503105.jpg" alt="King of Fighters &#x27;98: Ultimate Match (KOF&#x27;98UM) - &#x27;97 Special Team Blue Mary 1/18 Action Figure" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -716,7 +762,7 @@
           <div class="price">$45.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/g-i-joe-classified-series-196-professor-rottclaw-cobra-deino-g5010996361103">
+      <a class="card" data-off="-1" data-price="51.99" data-store="GameFly" href="/deal/g-i-joe-classified-series-196-professor-rottclaw-cobra-deino-g5010996361103">
         <div class="shot"><img src="https://mediacdn.aent-m.com/prod-img/500/55/4501155-3551205.jpg" alt="G.I. Joe - Classified Series - #196, Professor Rottclaw &amp; Cobra Deinonychus Action Figure 2-Pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -729,6 +775,8 @@
 
   <p class="nohits" hidden>No deals at that level in this department right now.
      Tap <strong>All Deals</strong> to see everything again.</p>
+  </div>
+  </div>
 
 
 
@@ -863,10 +911,16 @@ on the floor, not the instructions.</p>
 
   function apply(min, max){
     var shown = 0;
+    // The side Filters rail narrows the same cards on another axis (price,
+    // store). Both verdicts are combined here on purpose: if the rail set
+    // `hidden` itself the two would fight, each undoing the other on every
+    // tap -- the same class of bug as the user-agent `hidden` rule above.
+    var extra = window.EBF_RAIL_OK || null;
     cards.forEach(function(c){
       var off = parseInt(c.getAttribute('data-off'), 10);
-      var ok  = (min < 0) ||
-                (off >= min && (max === null || off <= max));
+      var ok  = ((min < 0) ||
+                 (off >= min && (max === null || off <= max)))
+                && (!extra || extra(c));
       c.hidden = !ok;
       if (ok) shown++;
     });
@@ -928,6 +982,15 @@ on the floor, not the instructions.</p>
     });
   }
 
+  // The rail calls this after a tick box changes: it re-runs the current
+  // pin with the rail's new verdict folded in.
+  window.EBF_REAPPLY = function(){
+    var on = bar.querySelector('.pinb.on');
+    apply(on ? parseInt(on.getAttribute('data-min'), 10) : -1,
+          on && on.hasAttribute('data-max')
+            ? parseInt(on.getAttribute('data-max'), 10) : null);
+  };
+
   bar.addEventListener('click', function(e){
     var b = e.target.closest('.pinb');
     if (!b) return;
@@ -977,6 +1040,162 @@ on the floor, not the instructions.</p>
   } else {
     apply(-1, null);
   }
+})();
+
+/* MJ, 20 Dec call, item 4: the Filters rail down the side.
+
+   It narrows the same grid the pins narrow, on a different axis: price and
+   store. The pins own the discount axis already, so this does not repeat
+   them. Every option is built from the cards actually on the page -- a
+   department selling from one store shows no store group, and a price band
+   nothing falls into is never offered. If this script never runs the page is
+   complete and the rail simply stays hidden, same contract as the pins. */
+(function(){
+  var railEl = document.getElementById('frail');
+  var grid   = document.getElementById('deals');
+  var clear  = document.getElementById('fclear');
+  if (!railEl || !grid) return;
+
+  var BANDS = [
+    ['u25',   'Under $25',     0,    25],
+    ['25-50', '$25 to $50',    25,   50],
+    ['50-100','$50 to $100',   50,  100],
+    ['100-250','$100 to $250', 100, 250],
+    ['250',   '$250 and up',   250, null]
+  ];
+
+  var cards = [];
+  var picked = { price: {}, store: {} };
+
+  function priceOf(c){
+    var v = c.getAttribute('data-price');
+    if (v === null || v === '') return null;
+    var n = parseFloat(v);
+    return isNaN(n) ? null : n;
+  }
+  function bandOf(c){
+    var n = priceOf(c);
+    if (n === null) return null;
+    for (var i = 0; i < BANDS.length; i++){
+      var lo = BANDS[i][2], hi = BANDS[i][3];
+      if (n >= lo && (hi === null || n < hi)) return BANDS[i][0];
+    }
+    return null;
+  }
+  function storeOf(c){
+    return (c.getAttribute('data-store') || '').trim();
+  }
+
+  function anyPicked(){
+    return Object.keys(picked.price).length > 0 ||
+           Object.keys(picked.store).length > 0;
+  }
+
+  // The verdict the pin engine folds in beside its own.
+  window.EBF_RAIL_OK = function(c){
+    var pk = Object.keys(picked.price);
+    if (pk.length){
+      var b = bandOf(c);
+      if (!b || pk.indexOf(b) < 0) return false;
+    }
+    var sk = Object.keys(picked.store);
+    if (sk.length){
+      if (sk.indexOf(storeOf(c)) < 0) return false;
+    }
+    return true;
+  };
+
+  function redraw(){
+    if (window.EBF_REAPPLY) { window.EBF_REAPPLY(); return; }
+    // No pin bar on this page, so the rail is the only filter here.
+    var none = document.querySelector('.nohits'), shown = 0;
+    cards.forEach(function(c){
+      var ok = window.EBF_RAIL_OK(c);
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (none) none.hidden = shown !== 0;
+  }
+
+  function esc(t){
+    return String(t).replace(/[&<>"]/g, function(ch){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]; });
+  }
+
+  // Counts are of the whole page, not of what the other groups leave
+  // standing. Recomputing them against the current selection makes an
+  // option you just ticked read "0", which looks broken.
+  function group(host, title, kind, opts){
+    if (opts.length < 2) { host.innerHTML = ''; return 0; }
+    var h = '<h3>' + esc(title) + '</h3>';
+    opts.forEach(function(o){
+      var on = picked[kind][o.key] ? ' checked' : '';
+      h += '<label class="fopt"><input type="checkbox" data-kind="' + kind +
+           '" value="' + esc(o.key) + '"' + on + '>' +
+           '<span>' + esc(o.label) + '</span>' +
+           '<span class="fn">' + o.n + '</span></label>';
+    });
+    host.innerHTML = h;
+    return opts.length;
+  }
+
+  function build(){
+    cards = [].slice.call(grid.querySelectorAll('.card'));
+
+    var pc = {};
+    cards.forEach(function(c){
+      var b = bandOf(c); if (b) pc[b] = (pc[b] || 0) + 1; });
+    var popts = [];
+    BANDS.forEach(function(b){
+      if (pc[b[0]]) popts.push({ key: b[0], label: b[1], n: pc[b[0]] }); });
+
+    var sc = {};
+    cards.forEach(function(c){
+      var st = storeOf(c); if (st) sc[st] = (sc[st] || 0) + 1; });
+    var sopts = Object.keys(sc).sort(function(a, b){
+      return sc[b] - sc[a] || a.localeCompare(b); })
+      .slice(0, 8)
+      .map(function(k){ return { key: k, label: k, n: sc[k] }; });
+
+    // Drop a tick for an option that no longer exists, or the rail would
+    // filter the grid down to nothing with no visible reason why.
+    Object.keys(picked.price).forEach(function(k){ if (!pc[k]) delete picked.price[k]; });
+    Object.keys(picked.store).forEach(function(k){ if (!sc[k]) delete picked.store[k]; });
+
+    var n = group(document.getElementById('fprice'), 'Price', 'price', popts)
+          + group(document.getElementById('fstore'), 'Store', 'store', sopts);
+    railEl.hidden = n === 0;
+    if (clear) clear.hidden = !anyPicked();
+  }
+
+  railEl.addEventListener('change', function(e){
+    var box = e.target;
+    if (!box || box.type !== 'checkbox') return;
+    var kind = box.getAttribute('data-kind');
+    if (!kind || !picked[kind]) return;
+    if (box.checked) picked[kind][box.value] = 1;
+    else delete picked[kind][box.value];
+    if (clear) clear.hidden = !anyPicked();
+    redraw();
+  });
+
+  if (clear) clear.addEventListener('click', function(){
+    picked = { price: {}, store: {} };
+    [].forEach.call(railEl.querySelectorAll('input[type=checkbox]'),
+      function(b){ b.checked = false; });
+    clear.hidden = true;
+    redraw();
+  });
+
+  // Amazon's cards are fetched after the page loads, so the bands and the
+  // store list are rebuilt when they land -- otherwise a department whose
+  // Amazon deals are its cheapest would offer no "Under $25".
+  document.addEventListener('ebf:cards-added', function(){
+    build();
+    if (anyPicked()) redraw();
+  });
+
+  build();
 })();
 
 /* The strip arrows and the tier filter.

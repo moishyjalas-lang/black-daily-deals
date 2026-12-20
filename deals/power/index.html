@@ -124,6 +124,44 @@
   }
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
         gap:16px;margin:22px 0 10px;}
+
+  /* MJ, 20 Dec call, item 4: "filters down the side of every shelf." The
+     rail sits beside the grid on a desktop and folds above it on a phone,
+     where a fixed side column would squeeze the cards to one per row.
+     It is built from the cards actually on the page, so a department with
+     one store shows no store group at all rather than a list of one. */
+  .shoprow{display:flex;gap:20px;align-items:flex-start;}
+  .gridwrap{flex:1 1 auto;min-width:0;}
+  .frail{flex:0 0 206px;position:sticky;top:84px;margin:22px 0 10px;
+         background:var(--glass);backdrop-filter:blur(13px);
+         border:1px solid var(--glass-edge);border-radius:16px;
+         padding:16px 15px 15px;}
+  .frail[hidden]{display:none !important;}
+  .frail h2{margin:0 0 11px;font-size:15px;letter-spacing:.06em;
+            text-transform:uppercase;color:#e9cf9b;}
+  .fgroup{margin:0 0 14px;}
+  .fgroup:last-of-type{margin-bottom:10px;}
+  .fgroup h3{margin:0 0 7px;font-size:12.5px;letter-spacing:.05em;
+             text-transform:uppercase;color:#bfae8e;font-weight:600;}
+  .fopt{display:flex;align-items:center;gap:8px;padding:3px 0;
+        font-size:14px;color:var(--text);cursor:pointer;}
+  .fopt input{accent-color:#d5a047;width:15px;height:15px;cursor:pointer;
+              flex:0 0 auto;}
+  .fopt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .fopt .fn{margin-left:auto;color:#9b8e75;font-size:12.5px;flex:0 0 auto;}
+  .fclear{width:100%;margin-top:4px;padding:8px 10px;cursor:pointer;
+          background:rgba(213,160,71,.14);color:#f0d9a7;font-family:inherit;
+          border:1px solid rgba(213,160,71,.42);border-radius:9px;
+          font-size:13.5px;}
+  .fclear:hover{background:rgba(213,160,71,.22);}
+  .fclear[hidden]{display:none !important;}
+  @media(max-width:900px){
+    .shoprow{display:block;}
+    .frail{position:static;margin:16px 0 0;flex:none;}
+    .frail h2{margin-bottom:9px;}
+    .fgroup{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;}
+    .fgroup h3{width:100%;margin-bottom:4px;}
+  }
   .card{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
         border-radius:16px;overflow:hidden;text-decoration:none;
         color:var(--text);display:flex;flex-direction:column;}
@@ -292,8 +330,16 @@
     <p class="pincount" role="status"></p>
   </nav>
 
+  <div class="shoprow">
+  <aside class="frail" id="frail" hidden>
+    <h2>Filters</h2>
+    <div class="fgroup" id="fprice"></div>
+    <div class="fgroup" id="fstore"></div>
+    <button class="fclear" id="fclear" type="button" hidden>Clear filters</button>
+  </aside>
+  <div class="gridwrap">
   <div class="grid" id="deals">
-      <a class="card" data-off="2" href="/deal/solarplay-t400-400w-portable-solar-panel-25-conversion-effic-gb532411">
+      <a class="card" data-off="2" data-price="385.62" data-store="Geekbuying" href="/deal/solarplay-t400-400w-portable-solar-panel-25-conversion-effic-gb532411">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-10-19/SolarPlay-T400-400W-Portable-Solar-Panel-532411-0._w800_.jpg" alt="SolarPlay T400 400W Portable Solar Panel, 25% Conversion Efficiency, IP65 Waterproof, Adjustable Tilt Angle, Series &amp; Parallel Connection" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">3% off</span></div>
         <div class="info">
           
@@ -302,7 +348,7 @@
           <div class="price">$385.62<span class="was">$396.07</span></div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/168816654661?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="65.07" data-store="eBay" href="https://www.ebay.com/itm/168816654661?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/DrIAAOSwAzVhg0wo/s-l500.jpg" alt="Portable Station Solar Panel Power Inverter Electric Generator Set +4 LED Light" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -311,7 +357,7 @@
           <div class="price">$65.07</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/178053043629?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="65.07" data-store="eBay" href="https://www.ebay.com/itm/178053043629?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/L8wAAOSwZJJhg0sW/s-l500.jpg" alt="Portable Power Station with Solar Panel, Outdoor Generator Power Supply for Home" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -320,7 +366,7 @@
           <div class="price">$65.07</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/307221983948?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="65.08" data-store="eBay" href="https://www.ebay.com/itm/307221983948?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/OPsAAeSwICVqCSZ6/s-l500.jpg" alt="Solar Panel Power Generator Kit Battery Pack Power Station w/ 4 Bulbs Portable" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -329,7 +375,7 @@
           <div class="price">$65.08</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/147648121582?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="65.57" data-store="eBay" href="https://www.ebay.com/itm/147648121582?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/WJUAAeSwHbdq2ryb/s-l500.jpg" alt="Flashfish 120W Portable Power Station Solar Generator Backup Battery RV Camping" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -338,7 +384,7 @@
           <div class="price">$65.57</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/147008787705?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="69.99" data-store="eBay" href="https://www.ebay.com/itm/147008787705?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/CXcAAeSwAUBq3yCM/s-l500.jpg" alt="Portable Power Station 110V 120W AC/DC Solar Generator Storage Energy Power Bank" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -347,7 +393,7 @@
           <div class="price">$69.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/318635543335?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="79.20" data-store="eBay" href="https://www.ebay.com/itm/318635543335?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/KAAAAeSw6wpqZX9c/s-l500.jpg" alt="Portable Solar Generator 88.8Wh Power Station with 21W Solar Panel Camping" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -356,7 +402,7 @@
           <div class="price">$79.20</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/144843667815?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="89.99" data-store="eBay" href="https://www.ebay.com/itm/144843667815?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/gUsAAOSwS1RlUtB4/s-l500.jpg" alt="Powkey Portable Power Station 200W AC DC 146Wh Lithium Battery Solar Generator" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -365,7 +411,7 @@
           <div class="price">$89.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/298180895931?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="94.58" data-store="eBay" href="https://www.ebay.com/itm/298180895931?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/4BIAAeSwRmRpzHr3/s-l500.jpg" alt="120W Portable Power Station Generator with 30W Solar Panel for Outdoor Camping" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -374,7 +420,7 @@
           <div class="price">$94.58</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/297030070140?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="96.75" data-store="eBay" href="https://www.ebay.com/itm/297030070140?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/004AAOSw4uBns~aY/s-l500.jpg" alt="240W Portable Power Station, 240Wh Solar Generator with LiFePO4 Battery Backup" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -383,7 +429,7 @@
           <div class="price">$96.75</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/185460912367?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="99.49" data-store="eBay" href="https://www.ebay.com/itm/185460912367?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/V3UAAeSwPjpq9Vim/s-l500.jpg" alt="Portable Power Station Solar Generator Panel Power Bank Outlet Camping Emergency" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -392,7 +438,7 @@
           <div class="price">$99.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/298679978813?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="105.00" data-store="eBay" href="https://www.ebay.com/itm/298679978813?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/JdQAAeSw5yJpzHr3/s-l500.jpg" alt="Portable Power Station 120W 98Wh with 30W Solar Panel for Outdoor Camping" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -401,7 +447,7 @@
           <div class="price">$105.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/147649775905?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="114.00" data-store="eBay" href="https://www.ebay.com/itm/147649775905?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/XJYAAeSwEv1pxerb/s-l500.jpg" alt="FlashFish A201 200W Portable Power Station 172.8Wh Solar Generator for Camping" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -410,7 +456,7 @@
           <div class="price">$114.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/146744617100?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="136.25" data-store="eBay" href="https://www.ebay.com/itm/146744617100?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/PiEAAeSw6ttq8acY/s-l500.jpg" alt="EcoFlow TRAIL 200 DC Portable Power Station 192Wh Battery 220W Solar Generator" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -419,7 +465,7 @@
           <div class="price">$136.25</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/800458526721?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="139.00" data-store="eBay" href="https://www.ebay.com/itm/800458526721?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/moAAAeSwtURq~-KM/s-l500.jpg" alt="ALLWEI Portable Power Station 300W LiFePO4 Solar Generator for Camping RV" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -428,7 +474,7 @@
           <div class="price">$139.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/800420454598?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="139.99" data-store="eBay" href="https://www.ebay.com/itm/800420454598?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/2H4AAeSwSq1q1YqL/s-l500.jpg" alt="ALLWEI 300W Portable Power Station Solar Generator Backup Battery RV Camping" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -437,7 +483,7 @@
           <div class="price">$139.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/336653401281?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="142.49" data-store="eBay" href="https://www.ebay.com/itm/336653401281?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/YEAAAOSwE19mXmYH/s-l500.jpg" alt="Portable Power Station Solar Generator Power Bank AC Outlet Camping Emergency" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -446,7 +492,7 @@
           <div class="price">$142.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/800436845613?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="149.99" data-store="eBay" href="https://www.ebay.com/itm/800436845613?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/YI8AAeSwws5qbER8/s-l500.jpg" alt="ALLWEI Portable Power Station 300W 280Wh Solar Generator for Home Camping Travel" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -455,7 +501,7 @@
           <div class="price">$149.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/800420587300?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="149.99" data-store="eBay" href="https://www.ebay.com/itm/800420587300?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/pmAAAeSwgMtqbESj/s-l500.jpg" alt="300W Portable Power Station 280Wh Solar Generator for Power Outage Backup" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -464,7 +510,7 @@
           <div class="price">$149.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/800489398056?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="149.99" data-store="eBay" href="https://www.ebay.com/itm/800489398056?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/YI8AAeSwws5qbER8/s-l500.jpg" alt="Portable Power Station 300W 280Wh 110V AC DC Solar Generator for Camping CPAP RV" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -473,7 +519,7 @@
           <div class="price">$149.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/336868961878?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="169.99" data-store="eBay" href="https://www.ebay.com/itm/336868961878?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/wksAAeSwZbpq6qZp/s-l500.jpg" alt="MHPOWOS 150W Solar Panel N-Type 18BB 25% High Efficiency for Power Station RV" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -482,7 +528,7 @@
           <div class="price">$169.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/800722060587?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="179.99" data-store="eBay" href="https://www.ebay.com/itm/800722060587?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/fLwAAeSwvdxqaHkZ/s-l500.jpg" alt="ChinTiyan 600W 336Wh LiFePO4 Portable Power Station Solar Generator Camping RV" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -491,7 +537,7 @@
           <div class="price">$179.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/407067265444?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="181.99" data-store="eBay" href="https://www.ebay.com/itm/407067265444?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/UgMAAeSwEM5qU3QE/s-l500.jpg" alt="iGen400s 400 Watt 183Wh Portable Power Station &amp; Solar Generator W/ LED Display" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -500,7 +546,7 @@
           <div class="price">$181.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/860127159439?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="199.99" data-store="eBay" href="https://www.ebay.com/itm/860127159439?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/hpkAAeSwDTdq8XMN/s-l500.jpg" alt="VTOMAN Jump 300 300W Portable Power Station 230Wh Solar Generator for Camping" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -509,7 +555,7 @@
           <div class="price">$199.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/307302086133?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="209.42" data-store="eBay" href="https://www.ebay.com/itm/307302086133?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/bOEAAeSwyKBrB036/s-l500.jpg" alt="Portable Power Station 330W 230.88Wh Solar Generator Solar Generator W/ 60W" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -518,7 +564,7 @@
           <div class="price">$209.42</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/168255600878?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="223.75" data-store="eBay" href="https://www.ebay.com/itm/168255600878?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/phoAAeSwdWNpuSCA/s-l500.jpg" alt="EcoFlow TRAIL Plus 300 DC Portable Power Station 288Wh 140W USB-C Camping Travel" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -527,7 +573,7 @@
           <div class="price">$223.75</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/137969775680?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="237.92" data-store="eBay" href="https://www.ebay.com/itm/137969775680?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/nfQAAOSwxR1npzgP/s-l500.jpg" alt="300W Solar Generator Kit Portable Power Station with Panel Home Backup RV" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -536,7 +582,7 @@
           <div class="price">$237.92</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/316809353711?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="239.99" data-store="eBay" href="https://www.ebay.com/itm/316809353711?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/EDQAAeSwR2JqrOV4/s-l500.jpg" alt="VTOMAN Jump 600X Portable Power Station 600W 268.8Wh LiFePO4 Battery Generator" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -545,7 +591,7 @@
           <div class="price">$239.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/265046996587?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="243.99" data-store="eBay" href="https://www.ebay.com/itm/265046996587?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/-tkAAeSw4Gdq8iEQ/s-l500.jpg" alt="SereneLife Rechargeable Battery Portable Power Generator 222W Solar Panel" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -554,7 +600,7 @@
           <div class="price">$243.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/920083367144?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="248.87" data-store="eBay" href="https://www.ebay.com/itm/920083367144?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/zTEAAeSwLo5q4qhs/s-l500.jpg" alt="240W Portable Power Station - 153.6Wh Solar Generator for Outdoor Adventures" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -563,7 +609,7 @@
           <div class="price">$248.87</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/364328580390?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="262.38" data-store="eBay" href="https://www.ebay.com/itm/364328580390?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/Y9EAAeSwf1dqM7qm/s-l500.jpg" alt="300W Portable Power Station Outdoor, Camping Solar Generator Lithium Battery" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -572,7 +618,7 @@
           <div class="price">$262.38</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/406682817085?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="269.00" data-store="eBay" href="https://www.ebay.com/itm/406682817085?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/QwYAAeSwoBFq2WRt/s-l500.jpg" alt="PECRON Portable Power Station E500LFP 576Wh 600W LiFePO4 Battery Solar Generator" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -581,7 +627,7 @@
           <div class="price">$269.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/223739081057?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="279.99" data-store="eBay" href="https://www.ebay.com/itm/223739081057?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/mbAAAeSwBslpeIUR/s-l500.jpg" alt="500W 519Wh Portable Power Station Solar Generator for Camping Backup Battery" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -590,7 +636,7 @@
           <div class="price">$279.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/307175689519?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="288.99" data-store="eBay" href="https://www.ebay.com/itm/307175689519?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/n8wAAeSwjKhqpXss/s-l500.jpg" alt="Portable Solar Generator 300W Power Station with 60W Foldable Solar Panel" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -599,7 +645,7 @@
           <div class="price">$288.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/336870796897?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="299.99" data-store="eBay" href="https://www.ebay.com/itm/336870796897?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/R8UAAeSwWJFq4ulU/s-l500.jpg" alt="300W Solar Panel kit XT60 for Anker SOLIX S2000 C1000 C2000 Gen 2 Power Station" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -608,7 +654,7 @@
           <div class="price">$299.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/147222597055?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="329.99" data-store="eBay" href="https://www.ebay.com/itm/147222597055?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/W8UAAeSwjVFpgGLI/s-l500.jpg" alt="Portable Power Station 650W 576Wh Battery Camping Battery Backup Solar Generator" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -617,7 +663,7 @@
           <div class="price">$329.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/406717754064?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="369.00" data-store="eBay" href="https://www.ebay.com/itm/406717754064?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/QdUAAeSwP5tq2WYC/s-l500.jpg" alt="Portable Power Station F1000LFP PECRON 960Wh 1500W LiFePO4 Battery backupOutdoor" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -626,7 +672,7 @@
           <div class="price">$369.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/406748828322?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="369.00" data-store="eBay" href="https://www.ebay.com/itm/406748828322?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/CHcAAeSwSFlpris~/s-l500.jpg" alt="PECRON F1000LFP Portable Power Station Solar Generator for Off-grid Outdoor" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -635,7 +681,7 @@
           <div class="price">$369.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/198624211941?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="399.00" data-store="eBay" href="https://www.ebay.com/itm/198624211941?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/NJYAAeSwWkBqYXyg/s-l500.jpg" alt="ALLPOWERS P1800 1800W Portable Power Station Solar Generator AC for Home Camping" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -644,7 +690,7 @@
           <div class="price">$399.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/206434337760?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="399.00" data-store="eBay" href="https://www.ebay.com/itm/206434337760?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/ZKAAAeSwU6VqYX32/s-l500.jpg" alt="ALLPOWERS P1800 1024Wh 1800W Portable Power Station Solar Generator LFP Battery" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -653,7 +699,7 @@
           <div class="price">$399.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/406666976493?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="399.00" data-store="eBay" href="https://www.ebay.com/itm/406666976493?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/SPIAAeSwP5dq2WXQ/s-l500.jpg" alt="PECRON Portable Power Station E1000LFP 1024Wh 1800W LiFePO4 Battery Expandable" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -662,7 +708,7 @@
           <div class="price">$399.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/297510488550?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="451.24" data-store="eBay" href="https://www.ebay.com/itm/297510488550?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/oiEAAeSwjINq6Cjl/s-l500.jpg" alt="NEW 2400W Portable Power Station 1843.2Wh Solar Power Generator Camping Travel" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -671,7 +717,7 @@
           <div class="price">$451.24</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/157505940553?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="459.99" data-store="eBay" href="https://www.ebay.com/itm/157505940553?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/8BwAAeSwn0hqJ6ni/s-l500.jpg" alt="2400W 1843.2Wh Portable Power Station Solar Power Generator for Camping Travel" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -680,7 +726,7 @@
           <div class="price">$459.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/168068999072?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="459.99" data-store="eBay" href="https://www.ebay.com/itm/168068999072?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/Lr0AAeSwPqFpuQVi/s-l500.jpg" alt="2400W Power Station Portable Generator 1843.2Wh for Solar Outdoor Camping NEW" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -689,7 +735,7 @@
           <div class="price">$459.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/800675025425?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="529.00" data-store="eBay" href="https://www.ebay.com/itm/800675025425?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/D38AAeSwkOJqq7EK/s-l500.jpg" alt="BLUETTI Elite 100 mini 1004.8Wh Portable Power Station+100W Solar Panel for Trip" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -698,7 +744,7 @@
           <div class="price">$529.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/307204905264?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="545.58" data-store="eBay" href="https://www.ebay.com/itm/307204905264?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/6kIAAOSw0qFmUFxG/s-l500.jpg" alt="ALLPOWERS 2400W S2000 Pro Portable Power Station Generator For Outdoor Camping" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -707,7 +753,7 @@
           <div class="price">$545.58</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/307204905267?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="545.58" data-store="eBay" href="https://www.ebay.com/itm/307204905267?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/yCUAAOSwnpBmUF4Y/s-l500.jpg" alt="ALLPOWERS S2000 Pro Solar Generator Portable Power Station For Outdoor Camping" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -716,7 +762,7 @@
           <div class="price">$545.58</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/406666311495?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="549.00" data-store="eBay" href="https://www.ebay.com/itm/406666311495?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/kVwAAeSweDlq2WYh/s-l500.jpg" alt="PECRON Portable Power Station E1500LFP 1536Wh 2200W LiFePO4 Solar Generator" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -729,6 +775,8 @@
 
   <p class="nohits" hidden>No deals at that level in this department right now.
      Tap <strong>All Deals</strong> to see everything again.</p>
+  </div>
+  </div>
 
 
 
@@ -868,10 +916,16 @@ the connector matches the station: a mismatch means an adapter nobody mentioned.
 
   function apply(min, max){
     var shown = 0;
+    // The side Filters rail narrows the same cards on another axis (price,
+    // store). Both verdicts are combined here on purpose: if the rail set
+    // `hidden` itself the two would fight, each undoing the other on every
+    // tap -- the same class of bug as the user-agent `hidden` rule above.
+    var extra = window.EBF_RAIL_OK || null;
     cards.forEach(function(c){
       var off = parseInt(c.getAttribute('data-off'), 10);
-      var ok  = (min < 0) ||
-                (off >= min && (max === null || off <= max));
+      var ok  = ((min < 0) ||
+                 (off >= min && (max === null || off <= max)))
+                && (!extra || extra(c));
       c.hidden = !ok;
       if (ok) shown++;
     });
@@ -933,6 +987,15 @@ the connector matches the station: a mismatch means an adapter nobody mentioned.
     });
   }
 
+  // The rail calls this after a tick box changes: it re-runs the current
+  // pin with the rail's new verdict folded in.
+  window.EBF_REAPPLY = function(){
+    var on = bar.querySelector('.pinb.on');
+    apply(on ? parseInt(on.getAttribute('data-min'), 10) : -1,
+          on && on.hasAttribute('data-max')
+            ? parseInt(on.getAttribute('data-max'), 10) : null);
+  };
+
   bar.addEventListener('click', function(e){
     var b = e.target.closest('.pinb');
     if (!b) return;
@@ -982,6 +1045,162 @@ the connector matches the station: a mismatch means an adapter nobody mentioned.
   } else {
     apply(-1, null);
   }
+})();
+
+/* MJ, 20 Dec call, item 4: the Filters rail down the side.
+
+   It narrows the same grid the pins narrow, on a different axis: price and
+   store. The pins own the discount axis already, so this does not repeat
+   them. Every option is built from the cards actually on the page -- a
+   department selling from one store shows no store group, and a price band
+   nothing falls into is never offered. If this script never runs the page is
+   complete and the rail simply stays hidden, same contract as the pins. */
+(function(){
+  var railEl = document.getElementById('frail');
+  var grid   = document.getElementById('deals');
+  var clear  = document.getElementById('fclear');
+  if (!railEl || !grid) return;
+
+  var BANDS = [
+    ['u25',   'Under $25',     0,    25],
+    ['25-50', '$25 to $50',    25,   50],
+    ['50-100','$50 to $100',   50,  100],
+    ['100-250','$100 to $250', 100, 250],
+    ['250',   '$250 and up',   250, null]
+  ];
+
+  var cards = [];
+  var picked = { price: {}, store: {} };
+
+  function priceOf(c){
+    var v = c.getAttribute('data-price');
+    if (v === null || v === '') return null;
+    var n = parseFloat(v);
+    return isNaN(n) ? null : n;
+  }
+  function bandOf(c){
+    var n = priceOf(c);
+    if (n === null) return null;
+    for (var i = 0; i < BANDS.length; i++){
+      var lo = BANDS[i][2], hi = BANDS[i][3];
+      if (n >= lo && (hi === null || n < hi)) return BANDS[i][0];
+    }
+    return null;
+  }
+  function storeOf(c){
+    return (c.getAttribute('data-store') || '').trim();
+  }
+
+  function anyPicked(){
+    return Object.keys(picked.price).length > 0 ||
+           Object.keys(picked.store).length > 0;
+  }
+
+  // The verdict the pin engine folds in beside its own.
+  window.EBF_RAIL_OK = function(c){
+    var pk = Object.keys(picked.price);
+    if (pk.length){
+      var b = bandOf(c);
+      if (!b || pk.indexOf(b) < 0) return false;
+    }
+    var sk = Object.keys(picked.store);
+    if (sk.length){
+      if (sk.indexOf(storeOf(c)) < 0) return false;
+    }
+    return true;
+  };
+
+  function redraw(){
+    if (window.EBF_REAPPLY) { window.EBF_REAPPLY(); return; }
+    // No pin bar on this page, so the rail is the only filter here.
+    var none = document.querySelector('.nohits'), shown = 0;
+    cards.forEach(function(c){
+      var ok = window.EBF_RAIL_OK(c);
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (none) none.hidden = shown !== 0;
+  }
+
+  function esc(t){
+    return String(t).replace(/[&<>"]/g, function(ch){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]; });
+  }
+
+  // Counts are of the whole page, not of what the other groups leave
+  // standing. Recomputing them against the current selection makes an
+  // option you just ticked read "0", which looks broken.
+  function group(host, title, kind, opts){
+    if (opts.length < 2) { host.innerHTML = ''; return 0; }
+    var h = '<h3>' + esc(title) + '</h3>';
+    opts.forEach(function(o){
+      var on = picked[kind][o.key] ? ' checked' : '';
+      h += '<label class="fopt"><input type="checkbox" data-kind="' + kind +
+           '" value="' + esc(o.key) + '"' + on + '>' +
+           '<span>' + esc(o.label) + '</span>' +
+           '<span class="fn">' + o.n + '</span></label>';
+    });
+    host.innerHTML = h;
+    return opts.length;
+  }
+
+  function build(){
+    cards = [].slice.call(grid.querySelectorAll('.card'));
+
+    var pc = {};
+    cards.forEach(function(c){
+      var b = bandOf(c); if (b) pc[b] = (pc[b] || 0) + 1; });
+    var popts = [];
+    BANDS.forEach(function(b){
+      if (pc[b[0]]) popts.push({ key: b[0], label: b[1], n: pc[b[0]] }); });
+
+    var sc = {};
+    cards.forEach(function(c){
+      var st = storeOf(c); if (st) sc[st] = (sc[st] || 0) + 1; });
+    var sopts = Object.keys(sc).sort(function(a, b){
+      return sc[b] - sc[a] || a.localeCompare(b); })
+      .slice(0, 8)
+      .map(function(k){ return { key: k, label: k, n: sc[k] }; });
+
+    // Drop a tick for an option that no longer exists, or the rail would
+    // filter the grid down to nothing with no visible reason why.
+    Object.keys(picked.price).forEach(function(k){ if (!pc[k]) delete picked.price[k]; });
+    Object.keys(picked.store).forEach(function(k){ if (!sc[k]) delete picked.store[k]; });
+
+    var n = group(document.getElementById('fprice'), 'Price', 'price', popts)
+          + group(document.getElementById('fstore'), 'Store', 'store', sopts);
+    railEl.hidden = n === 0;
+    if (clear) clear.hidden = !anyPicked();
+  }
+
+  railEl.addEventListener('change', function(e){
+    var box = e.target;
+    if (!box || box.type !== 'checkbox') return;
+    var kind = box.getAttribute('data-kind');
+    if (!kind || !picked[kind]) return;
+    if (box.checked) picked[kind][box.value] = 1;
+    else delete picked[kind][box.value];
+    if (clear) clear.hidden = !anyPicked();
+    redraw();
+  });
+
+  if (clear) clear.addEventListener('click', function(){
+    picked = { price: {}, store: {} };
+    [].forEach.call(railEl.querySelectorAll('input[type=checkbox]'),
+      function(b){ b.checked = false; });
+    clear.hidden = true;
+    redraw();
+  });
+
+  // Amazon's cards are fetched after the page loads, so the bands and the
+  // store list are rebuilt when they land -- otherwise a department whose
+  // Amazon deals are its cheapest would offer no "Under $25".
+  document.addEventListener('ebf:cards-added', function(){
+    build();
+    if (anyPicked()) redraw();
+  });
+
+  build();
 })();
 
 /* The strip arrows and the tier filter.

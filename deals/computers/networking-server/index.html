@@ -124,6 +124,44 @@
   }
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
         gap:16px;margin:22px 0 10px;}
+
+  /* MJ, 20 Dec call, item 4: "filters down the side of every shelf." The
+     rail sits beside the grid on a desktop and folds above it on a phone,
+     where a fixed side column would squeeze the cards to one per row.
+     It is built from the cards actually on the page, so a department with
+     one store shows no store group at all rather than a list of one. */
+  .shoprow{display:flex;gap:20px;align-items:flex-start;}
+  .gridwrap{flex:1 1 auto;min-width:0;}
+  .frail{flex:0 0 206px;position:sticky;top:84px;margin:22px 0 10px;
+         background:var(--glass);backdrop-filter:blur(13px);
+         border:1px solid var(--glass-edge);border-radius:16px;
+         padding:16px 15px 15px;}
+  .frail[hidden]{display:none !important;}
+  .frail h2{margin:0 0 11px;font-size:15px;letter-spacing:.06em;
+            text-transform:uppercase;color:#e9cf9b;}
+  .fgroup{margin:0 0 14px;}
+  .fgroup:last-of-type{margin-bottom:10px;}
+  .fgroup h3{margin:0 0 7px;font-size:12.5px;letter-spacing:.05em;
+             text-transform:uppercase;color:#bfae8e;font-weight:600;}
+  .fopt{display:flex;align-items:center;gap:8px;padding:3px 0;
+        font-size:14px;color:var(--text);cursor:pointer;}
+  .fopt input{accent-color:#d5a047;width:15px;height:15px;cursor:pointer;
+              flex:0 0 auto;}
+  .fopt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .fopt .fn{margin-left:auto;color:#9b8e75;font-size:12.5px;flex:0 0 auto;}
+  .fclear{width:100%;margin-top:4px;padding:8px 10px;cursor:pointer;
+          background:rgba(213,160,71,.14);color:#f0d9a7;font-family:inherit;
+          border:1px solid rgba(213,160,71,.42);border-radius:9px;
+          font-size:13.5px;}
+  .fclear:hover{background:rgba(213,160,71,.22);}
+  .fclear[hidden]{display:none !important;}
+  @media(max-width:900px){
+    .shoprow{display:block;}
+    .frail{position:static;margin:16px 0 0;flex:none;}
+    .frail h2{margin-bottom:9px;}
+    .fgroup{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;}
+    .fgroup h3{width:100%;margin-bottom:4px;}
+  }
   .card{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
         border-radius:16px;overflow:hidden;text-decoration:none;
         color:var(--text);display:flex;flex-direction:column;}
@@ -292,8 +330,16 @@
     <p class="pincount" role="status"></p>
   </nav>
 
+  <div class="shoprow">
+  <aside class="frail" id="frail" hidden>
+    <h2>Filters</h2>
+    <div class="fgroup" id="fprice"></div>
+    <div class="fgroup" id="fstore"></div>
+    <button class="fclear" id="fclear" type="button" hidden>Clear filters</button>
+  </aside>
+  <div class="gridwrap">
   <div class="grid" id="deals">
-      <a class="card" data-off="-1" href="/deal/c2g-757120010722-1-feet-cat6-slim-ethernet-network-patch-cab-g757120010722">
+      <a class="card" data-off="-1" data-price="5.49" data-store="Tech For Less" href="/deal/c2g-757120010722-1-feet-cat6-slim-ethernet-network-patch-cab-g757120010722">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/580cbc4d-4b0a-4a20-b76a-7eadb23cdb8f.jpeg?v=639161252380164445" alt="C2G 757120010722 1-feet CAT6 Slim Ethernet Network Patch Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -302,7 +348,7 @@
           <div class="price">$5.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/c2g-757120007661-10-feet-cat6a-ethernet-network-patch-cable-g757120007661">
+      <a class="card" data-off="-1" data-price="6.49" data-store="Tech For Less" href="/deal/c2g-757120007661-10-feet-cat6a-ethernet-network-patch-cable-g757120007661">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/a1b0e8a2-e6a1-4d30-b28f-5fea1e5648af.jpeg?v=639161252369009104" alt="C2G 757120007661 10-feet CAT6a Ethernet Network Patch Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -311,7 +357,7 @@
           <div class="price">$6.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/cables-to-go-15206-network-cable-g757120152064">
+      <a class="card" data-off="-1" data-price="6.49" data-store="Tech For Less" href="/deal/cables-to-go-15206-network-cable-g757120152064">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/88287761-0150-46c4-83e9-ecb3b1698c91.jpeg?v=639161240045560625" alt="Cables To Go 15206 Network Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -320,7 +366,7 @@
           <div class="price">$6.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/c2g-28693-10-feet-cat5e-molded-shielded-stp-network-patch-ca-g757120286936">
+      <a class="card" data-off="-1" data-price="7.49" data-store="Tech For Less" href="/deal/c2g-28693-10-feet-cat5e-molded-shielded-stp-network-patch-ca-g757120286936">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/77d46e35-7911-44c5-8af8-89d5dbe16093.jpeg?v=639161242714755023" alt="C2G 28693 10 Feet Cat5e Molded Shielded (STP) Network Patch Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -329,7 +375,7 @@
           <div class="price">$7.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/dell-8t47v-dell-fclf-8521-3-dl-1000base-t-transceiver-module-m3297514-8t47v">
+      <a class="card" data-off="-1" data-price="7.49" data-store="Tech For Less" href="/deal/dell-8t47v-dell-fclf-8521-3-dl-1000base-t-transceiver-module-m3297514-8t47v">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/b9060058-29ce-447a-8887-8fcc7b3ba5ac.jpeg?v=639232769738227206" alt="Dell 8T47V (Dell FCLF-8521-3-DL) 1000Base-T Transceiver Module" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -338,7 +384,7 @@
           <div class="price">$7.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/c2g-27113-lc-lc-duplex-multimode-fiber-coupler-g757120271130">
+      <a class="card" data-off="-1" data-price="7.97" data-store="Tech For Less" href="/deal/c2g-27113-lc-lc-duplex-multimode-fiber-coupler-g757120271130">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/c3f2b087-4dcd-4db7-8d7a-f60b4e546b54.jpeg?v=639161242470827832" alt="C2G 27113 LC / LC Duplex Multimode Fiber Coupler" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -347,7 +393,7 @@
           <div class="price">$7.97</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/allied-telesis-at-sptx-90-sfp-transceiver-g767035212791">
+      <a class="card" data-off="-1" data-price="11.49" data-store="Tech For Less" href="/deal/allied-telesis-at-sptx-90-sfp-transceiver-g767035212791">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/9c96ef9a-f85f-4319-8364-463d57b696a3.jpeg?v=639161264090776565" alt="Allied Telesis AT-SPTX-90 SFP Transceiver" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -356,7 +402,7 @@
           <div class="price">$11.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/dell-r7415-high-performance-server-processor-heatsink-g818251497940">
+      <a class="card" data-off="-1" data-price="13.49" data-store="Tech For Less" href="/deal/dell-r7415-high-performance-server-processor-heatsink-g818251497940">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/1b06e6f3-08ca-4124-b950-1d5095743ee3.jpeg?v=639161276360043501" alt="Dell R7415 High Performance Server Processor Heatsink" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -365,7 +411,7 @@
           <div class="price">$13.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/lantronix-n-fxe-sc-02b-100-base-fx-fast-ethernet-fiber-netwo-m3297514-nfxesc02b">
+      <a class="card" data-off="-1" data-price="19.97" data-store="Tech For Less" href="/deal/lantronix-n-fxe-sc-02b-100-base-fx-fast-ethernet-fiber-netwo-m3297514-nfxesc02b">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/eeab9142-7f97-419b-85cc-422400f83554.jpeg?v=639156958392262552" alt="Lantronix N-FXE-SC-02B 100 Base-FX Fast Ethernet Fiber Network" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -374,7 +420,7 @@
           <div class="price">$19.97</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/dell-4vxp3-high-performance-fan-hot-plug-server-cooling-fan-m3297514-4vxp3">
+      <a class="card" data-off="-1" data-price="33.49" data-store="Tech For Less" href="/deal/dell-4vxp3-high-performance-fan-hot-plug-server-cooling-fan-m3297514-4vxp3">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/5b703fa8-a66a-4c5d-90f8-37b01cd621b4.jpeg?v=639161309753757275" alt="Dell 4VXP3 High Performance Fan Hot Plug Server Cooling Fan" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -383,7 +429,7 @@
           <div class="price">$33.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/c2g-757120314219-31421-65-6-feet-20m-mtp-10gb-om3-multimode-g757120314219">
+      <a class="card" data-off="-1" data-price="44.97" data-store="Tech For Less" href="/deal/c2g-757120314219-31421-65-6-feet-20m-mtp-10gb-om3-multimode-g757120314219">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/11ce4534-7b78-4072-8741-ea94aab03b26.jpeg?v=639161254489644985" alt="C2G 757120314219 31421 65.6-feet (20m) MTP 10Gb OM3 Multimode Fiber" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -392,7 +438,7 @@
           <div class="price">$44.97</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/dell-broadcom-57810s-network-adapter-m3297514-57810s">
+      <a class="card" data-off="-1" data-price="50.49" data-store="Tech For Less" href="/deal/dell-broadcom-57810s-network-adapter-m3297514-57810s">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/9ee4dad5-8190-46a2-928d-9507eaf872b1.jpg?v=639240427994724702" alt="Dell Broadcom 57810S Network Adapter" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -401,7 +447,7 @@
           <div class="price">$50.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/intel-xeon-gold-6142-cd8067303405400-server-processor-g675901454438">
+      <a class="card" data-off="-1" data-price="56.97" data-store="Tech For Less" href="/deal/intel-xeon-gold-6142-cd8067303405400-server-processor-g675901454438">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/f295f1af-6cfc-4f9e-808c-e8aec075fb2a.jpeg?v=639156966062083103" alt="Intel Xeon Gold 6142 CD8067303405400 Server Processor" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -410,7 +456,7 @@
           <div class="price">$56.97</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/panorama-lp-in2382-w-cellular-network-antenna-m3297514-lp-in2382-w">
+      <a class="card" data-off="-1" data-price="71.49" data-store="Tech For Less" href="/deal/panorama-lp-in2382-w-cellular-network-antenna-m3297514-lp-in2382-w">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/5be06181-d388-4686-b5de-5d28ca1f2984.jpeg?v=639161286284392222" alt="Panorama LP-IN2382-W Cellular Network Antenna" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -419,7 +465,7 @@
           <div class="price">$71.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/addon-mellanox-mfm1t02a-t-compatible-sfp-plus-transceiver-mo-g821455857397">
+      <a class="card" data-off="-1" data-price="132.49" data-store="Tech For Less" href="/deal/addon-mellanox-mfm1t02a-t-compatible-sfp-plus-transceiver-mo-g821455857397">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/1d92fdb6-201d-4184-8757-022af816fe6d.jpeg?v=639220592485341132" alt="Addon Mellanox MFM1T02A-T Compatible SFP-Plus Transceiver Module" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -428,7 +474,7 @@
           <div class="price">$132.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/canon-pixma-ts6520-7179c002-duplex-color-inkjet-printer-g013803386400">
+      <a class="card" data-off="-1" data-price="136.97" data-store="Tech For Less" href="/deal/canon-pixma-ts6520-7179c002-duplex-color-inkjet-printer-g013803386400">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/4bb681b2-1b1a-45c8-aac0-c8eb7b59f738.jpeg?v=639281414302021054" alt="Canon Pixma TS6520 7179C002 Duplex Color Inkjet Printer" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -437,7 +483,7 @@
           <div class="price">$136.97</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/server-technology-pro2-c2l36te-dqme2m99-pdu-g786685974729">
+      <a class="card" data-off="-1" data-price="167.49" data-store="Tech For Less" href="/deal/server-technology-pro2-c2l36te-dqme2m99-pdu-g786685974729">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/a042747c-6711-42fb-be1b-881f1d9691ff.jpeg?v=639161266784031235" alt="Server Technology PRO2 C2L36TE-DQME2M99 PDU" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -446,7 +492,7 @@
           <div class="price">$167.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/100-103302-om5-traffic-analysis-port-patch-cassette-m3297514-100-103302">
+      <a class="card" data-off="-1" data-price="177.97" data-store="Tech For Less" href="/deal/100-103302-om5-traffic-analysis-port-patch-cassette-m3297514-100-103302">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/4e933003-0c18-4219-93c5-a7350fd5b825.jpeg?v=639156941919324545" alt="100-103302 OM5 Traffic Analysis Port Patch Cassette" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -455,7 +501,7 @@
           <div class="price">$177.97</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/dell-fx2-wjfhj-poweredge-fx2-server-chassis-with-wjfhj-mothe-m3297514-fx2-wjfhj">
+      <a class="card" data-off="-1" data-price="239.97" data-store="Tech For Less" href="/deal/dell-fx2-wjfhj-poweredge-fx2-server-chassis-with-wjfhj-mothe-m3297514-fx2-wjfhj">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/5626d36c-6b79-4f0c-979d-48dcca91f77c.jpeg?v=639264745636914026" alt="Dell FX2-WJFHJ PowerEdge FX2 Server Chassis with WJFHJ Motherboard" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -464,7 +510,7 @@
           <div class="price">$239.97</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/brocade-10g-sfpp-lr-sa8-transceiver-m3297514-10g-sfpp-lr-sa8">
+      <a class="card" data-off="-1" data-price="312.49" data-store="Tech For Less" href="/deal/brocade-10g-sfpp-lr-sa8-transceiver-m3297514-10g-sfpp-lr-sa8">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/e6a71415-0c7e-462b-b405-7e089d0f6527.jpeg?v=639161240015943434" alt="Brocade 10G-SFPP-LR-SA8 Transceiver" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -473,7 +519,7 @@
           <div class="price">$312.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/logitech-939-001950-10-1-inches-tap-controller-with-cat5e-ki-g097855163769">
+      <a class="card" data-off="-1" data-price="366.49" data-store="Tech For Less" href="/deal/logitech-939-001950-10-1-inches-tap-controller-with-cat5e-ki-g097855163769">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/a58c147f-7a2a-4ab5-9c10-1f703e50c10e.jpeg?v=639161259536031502" alt="Logitech 939-001950 10.1 inches Tap Controller with Cat5e Kit" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -482,7 +528,7 @@
           <div class="price">$366.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/hp-microsoft-windows-server-2019-datacenter-edition-g190017333779">
+      <a class="card" data-off="-1" data-price="385.68" data-store="Tech For Less" href="/deal/hp-microsoft-windows-server-2019-datacenter-edition-g190017333779">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/575b74ef-e67b-45c6-9feb-1aeb9f5e27b2.jpeg?v=639156958807009363" alt="HP Microsoft Windows Server 2019 Datacenter Edition" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -491,7 +537,7 @@
           <div class="price">$385.68</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/eaton-emacfl36ja6a6r2-high-density-managed-rack-epdu-g3-m3297514-emacfl36ja6a6r2">
+      <a class="card" data-off="-1" data-price="474.97" data-store="Tech For Less" href="/deal/eaton-emacfl36ja6a6r2-high-density-managed-rack-epdu-g3-m3297514-emacfl36ja6a6r2">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/d7e4c558-4362-4a19-92f7-54c93b94dcdf.jpeg?v=639156951708006690" alt="Eaton EMACFL36JA6A6R2 High Density Managed Rack ePDU G3" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -500,7 +546,7 @@
           <div class="price">$474.97</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/powerswitch-s4112f-on-12-port-10gbe-sfp-plus-3-port-100gbe-q-m3297514-67wp6">
+      <a class="card" data-off="-1" data-price="536.49" data-store="Tech For Less" href="/deal/powerswitch-s4112f-on-12-port-10gbe-sfp-plus-3-port-100gbe-q-m3297514-67wp6">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/2869abe2-9f93-4d29-b4b0-206d569835b6.jpeg?v=639311394942866004" alt="Powerswitch S4112f-on 12-port 10gbe Sfp-plus / 3-port 100gbe Qsfp28" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -509,7 +555,7 @@
           <div class="price">$536.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/intel-cd8069504449401-xeon-gold-server-processor-g675901818414">
+      <a class="card" data-off="-1" data-price="757.49" data-store="Tech For Less" href="/deal/intel-cd8069504449401-xeon-gold-server-processor-g675901818414">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/8356d8e2-3b5f-4ce5-ac0f-8f5821ae4b18.jpeg?v=639156997317134230" alt="Intel CD8069504449401 Xeon Gold Server Processor" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -518,7 +564,7 @@
           <div class="price">$757.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/dell-connectx-7-nvidia-mcx75310aas-neat-x485v-400gb-s-networ-m3297514-x485v">
+      <a class="card" data-off="-1" data-price="1179.49" data-store="Tech For Less" href="/deal/dell-connectx-7-nvidia-mcx75310aas-neat-x485v-400gb-s-networ-m3297514-x485v">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/699f7c44-0ec9-49b9-8901-e2178250cf5b.jpeg?v=639258387180196804" alt="Dell ConnectX-7 (Nvidia MCX75310AAS-NEAT) X485V 400Gb/s Network" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -527,7 +573,7 @@
           <div class="price">$1,179.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/dell-w9c6f-force10-s4810p-48-port-10-gbe-sfp-network-switch-m3297514-w9c6f">
+      <a class="card" data-off="-1" data-price="1290.97" data-store="Tech For Less" href="/deal/dell-w9c6f-force10-s4810p-48-port-10-gbe-sfp-network-switch-m3297514-w9c6f">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/05b2247a-6d7b-4184-a1b5-ce522e8c3f19.jpeg?v=639299342017573013" alt="Dell W9C6F Force10 S4810P 48-port 10 Gbe SFP+ Network Switch" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -540,6 +586,8 @@
 
   <p class="nohits" hidden>No deals at that level in this department right now.
      Tap <strong>All Deals</strong> to see everything again.</p>
+  </div>
+  </div>
 
 
 
@@ -685,10 +733,16 @@ buying rather than after.</p>
 
   function apply(min, max){
     var shown = 0;
+    // The side Filters rail narrows the same cards on another axis (price,
+    // store). Both verdicts are combined here on purpose: if the rail set
+    // `hidden` itself the two would fight, each undoing the other on every
+    // tap -- the same class of bug as the user-agent `hidden` rule above.
+    var extra = window.EBF_RAIL_OK || null;
     cards.forEach(function(c){
       var off = parseInt(c.getAttribute('data-off'), 10);
-      var ok  = (min < 0) ||
-                (off >= min && (max === null || off <= max));
+      var ok  = ((min < 0) ||
+                 (off >= min && (max === null || off <= max)))
+                && (!extra || extra(c));
       c.hidden = !ok;
       if (ok) shown++;
     });
@@ -750,6 +804,15 @@ buying rather than after.</p>
     });
   }
 
+  // The rail calls this after a tick box changes: it re-runs the current
+  // pin with the rail's new verdict folded in.
+  window.EBF_REAPPLY = function(){
+    var on = bar.querySelector('.pinb.on');
+    apply(on ? parseInt(on.getAttribute('data-min'), 10) : -1,
+          on && on.hasAttribute('data-max')
+            ? parseInt(on.getAttribute('data-max'), 10) : null);
+  };
+
   bar.addEventListener('click', function(e){
     var b = e.target.closest('.pinb');
     if (!b) return;
@@ -799,6 +862,162 @@ buying rather than after.</p>
   } else {
     apply(-1, null);
   }
+})();
+
+/* MJ, 20 Dec call, item 4: the Filters rail down the side.
+
+   It narrows the same grid the pins narrow, on a different axis: price and
+   store. The pins own the discount axis already, so this does not repeat
+   them. Every option is built from the cards actually on the page -- a
+   department selling from one store shows no store group, and a price band
+   nothing falls into is never offered. If this script never runs the page is
+   complete and the rail simply stays hidden, same contract as the pins. */
+(function(){
+  var railEl = document.getElementById('frail');
+  var grid   = document.getElementById('deals');
+  var clear  = document.getElementById('fclear');
+  if (!railEl || !grid) return;
+
+  var BANDS = [
+    ['u25',   'Under $25',     0,    25],
+    ['25-50', '$25 to $50',    25,   50],
+    ['50-100','$50 to $100',   50,  100],
+    ['100-250','$100 to $250', 100, 250],
+    ['250',   '$250 and up',   250, null]
+  ];
+
+  var cards = [];
+  var picked = { price: {}, store: {} };
+
+  function priceOf(c){
+    var v = c.getAttribute('data-price');
+    if (v === null || v === '') return null;
+    var n = parseFloat(v);
+    return isNaN(n) ? null : n;
+  }
+  function bandOf(c){
+    var n = priceOf(c);
+    if (n === null) return null;
+    for (var i = 0; i < BANDS.length; i++){
+      var lo = BANDS[i][2], hi = BANDS[i][3];
+      if (n >= lo && (hi === null || n < hi)) return BANDS[i][0];
+    }
+    return null;
+  }
+  function storeOf(c){
+    return (c.getAttribute('data-store') || '').trim();
+  }
+
+  function anyPicked(){
+    return Object.keys(picked.price).length > 0 ||
+           Object.keys(picked.store).length > 0;
+  }
+
+  // The verdict the pin engine folds in beside its own.
+  window.EBF_RAIL_OK = function(c){
+    var pk = Object.keys(picked.price);
+    if (pk.length){
+      var b = bandOf(c);
+      if (!b || pk.indexOf(b) < 0) return false;
+    }
+    var sk = Object.keys(picked.store);
+    if (sk.length){
+      if (sk.indexOf(storeOf(c)) < 0) return false;
+    }
+    return true;
+  };
+
+  function redraw(){
+    if (window.EBF_REAPPLY) { window.EBF_REAPPLY(); return; }
+    // No pin bar on this page, so the rail is the only filter here.
+    var none = document.querySelector('.nohits'), shown = 0;
+    cards.forEach(function(c){
+      var ok = window.EBF_RAIL_OK(c);
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (none) none.hidden = shown !== 0;
+  }
+
+  function esc(t){
+    return String(t).replace(/[&<>"]/g, function(ch){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]; });
+  }
+
+  // Counts are of the whole page, not of what the other groups leave
+  // standing. Recomputing them against the current selection makes an
+  // option you just ticked read "0", which looks broken.
+  function group(host, title, kind, opts){
+    if (opts.length < 2) { host.innerHTML = ''; return 0; }
+    var h = '<h3>' + esc(title) + '</h3>';
+    opts.forEach(function(o){
+      var on = picked[kind][o.key] ? ' checked' : '';
+      h += '<label class="fopt"><input type="checkbox" data-kind="' + kind +
+           '" value="' + esc(o.key) + '"' + on + '>' +
+           '<span>' + esc(o.label) + '</span>' +
+           '<span class="fn">' + o.n + '</span></label>';
+    });
+    host.innerHTML = h;
+    return opts.length;
+  }
+
+  function build(){
+    cards = [].slice.call(grid.querySelectorAll('.card'));
+
+    var pc = {};
+    cards.forEach(function(c){
+      var b = bandOf(c); if (b) pc[b] = (pc[b] || 0) + 1; });
+    var popts = [];
+    BANDS.forEach(function(b){
+      if (pc[b[0]]) popts.push({ key: b[0], label: b[1], n: pc[b[0]] }); });
+
+    var sc = {};
+    cards.forEach(function(c){
+      var st = storeOf(c); if (st) sc[st] = (sc[st] || 0) + 1; });
+    var sopts = Object.keys(sc).sort(function(a, b){
+      return sc[b] - sc[a] || a.localeCompare(b); })
+      .slice(0, 8)
+      .map(function(k){ return { key: k, label: k, n: sc[k] }; });
+
+    // Drop a tick for an option that no longer exists, or the rail would
+    // filter the grid down to nothing with no visible reason why.
+    Object.keys(picked.price).forEach(function(k){ if (!pc[k]) delete picked.price[k]; });
+    Object.keys(picked.store).forEach(function(k){ if (!sc[k]) delete picked.store[k]; });
+
+    var n = group(document.getElementById('fprice'), 'Price', 'price', popts)
+          + group(document.getElementById('fstore'), 'Store', 'store', sopts);
+    railEl.hidden = n === 0;
+    if (clear) clear.hidden = !anyPicked();
+  }
+
+  railEl.addEventListener('change', function(e){
+    var box = e.target;
+    if (!box || box.type !== 'checkbox') return;
+    var kind = box.getAttribute('data-kind');
+    if (!kind || !picked[kind]) return;
+    if (box.checked) picked[kind][box.value] = 1;
+    else delete picked[kind][box.value];
+    if (clear) clear.hidden = !anyPicked();
+    redraw();
+  });
+
+  if (clear) clear.addEventListener('click', function(){
+    picked = { price: {}, store: {} };
+    [].forEach.call(railEl.querySelectorAll('input[type=checkbox]'),
+      function(b){ b.checked = false; });
+    clear.hidden = true;
+    redraw();
+  });
+
+  // Amazon's cards are fetched after the page loads, so the bands and the
+  // store list are rebuilt when they land -- otherwise a department whose
+  // Amazon deals are its cheapest would offer no "Under $25".
+  document.addEventListener('ebf:cards-added', function(){
+    build();
+    if (anyPicked()) redraw();
+  });
+
+  build();
 })();
 
 /* The strip arrows and the tier filter.

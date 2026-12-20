@@ -124,6 +124,44 @@
   }
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
         gap:16px;margin:22px 0 10px;}
+
+  /* MJ, 20 Dec call, item 4: "filters down the side of every shelf." The
+     rail sits beside the grid on a desktop and folds above it on a phone,
+     where a fixed side column would squeeze the cards to one per row.
+     It is built from the cards actually on the page, so a department with
+     one store shows no store group at all rather than a list of one. */
+  .shoprow{display:flex;gap:20px;align-items:flex-start;}
+  .gridwrap{flex:1 1 auto;min-width:0;}
+  .frail{flex:0 0 206px;position:sticky;top:84px;margin:22px 0 10px;
+         background:var(--glass);backdrop-filter:blur(13px);
+         border:1px solid var(--glass-edge);border-radius:16px;
+         padding:16px 15px 15px;}
+  .frail[hidden]{display:none !important;}
+  .frail h2{margin:0 0 11px;font-size:15px;letter-spacing:.06em;
+            text-transform:uppercase;color:#e9cf9b;}
+  .fgroup{margin:0 0 14px;}
+  .fgroup:last-of-type{margin-bottom:10px;}
+  .fgroup h3{margin:0 0 7px;font-size:12.5px;letter-spacing:.05em;
+             text-transform:uppercase;color:#bfae8e;font-weight:600;}
+  .fopt{display:flex;align-items:center;gap:8px;padding:3px 0;
+        font-size:14px;color:var(--text);cursor:pointer;}
+  .fopt input{accent-color:#d5a047;width:15px;height:15px;cursor:pointer;
+              flex:0 0 auto;}
+  .fopt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .fopt .fn{margin-left:auto;color:#9b8e75;font-size:12.5px;flex:0 0 auto;}
+  .fclear{width:100%;margin-top:4px;padding:8px 10px;cursor:pointer;
+          background:rgba(213,160,71,.14);color:#f0d9a7;font-family:inherit;
+          border:1px solid rgba(213,160,71,.42);border-radius:9px;
+          font-size:13.5px;}
+  .fclear:hover{background:rgba(213,160,71,.22);}
+  .fclear[hidden]{display:none !important;}
+  @media(max-width:900px){
+    .shoprow{display:block;}
+    .frail{position:static;margin:16px 0 0;flex:none;}
+    .frail h2{margin-bottom:9px;}
+    .fgroup{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;}
+    .fgroup h3{width:100%;margin-bottom:4px;}
+  }
   .card{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
         border-radius:16px;overflow:hidden;text-decoration:none;
         color:var(--text);display:flex;flex-direction:column;}
@@ -292,8 +330,16 @@
     <p class="pincount" role="status"></p>
   </nav>
 
+  <div class="shoprow">
+  <aside class="frail" id="frail" hidden>
+    <h2>Filters</h2>
+    <div class="fgroup" id="fprice"></div>
+    <div class="fgroup" id="fstore"></div>
+    <button class="fclear" id="fclear" type="button" hidden>Clear filters</button>
+  </aside>
+  <div class="gridwrap">
   <div class="grid" id="deals">
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/353369446178?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="24.95" data-store="eBay" href="https://www.ebay.com/itm/353369446178?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/tjgAAeSwMQNqoxxz/s-l500.jpg" alt="Rockville Z-STREAM USB Condenser Computer Microphone Youtube Zoom Podcasting Mic" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -302,7 +348,7 @@
           <div class="price">$24.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/202954749246?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="46.90" data-store="eBay" href="https://www.ebay.com/itm/202954749246?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/JrgAAeSwbDlrBVn3/s-l500.jpg" alt="Kids Blue Karaoke Electric Guitar Set MP3 Player Learning Toys Microphone, Amp" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -311,7 +357,7 @@
           <div class="price">$46.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/355113918368?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="49.95" data-store="eBay" href="https://www.ebay.com/itm/355113918368?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/HWUAAeSw9VxqozfM/s-l500.jpg" alt="512 Audio Warm Audio Skylight Studio Condenser Recording Microphone+Shockmount" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -320,7 +366,7 @@
           <div class="price">$49.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/303891248918?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="49.95" data-store="eBay" href="https://www.ebay.com/itm/303891248918?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/V9UAAeSwlr9qoVIh/s-l500.jpg" alt="Rockville RCM SR Studio/Recording Condenser Microphone Mic w/ Samsung Capacitors" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -329,7 +375,7 @@
           <div class="price">$49.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/316829656448?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="49.99" data-store="eBay" href="https://www.ebay.com/itm/316829656448?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/XUEAAeSwNqlrBAgd/s-l500.jpg" alt="Solid Body Full-Size 39 Inch Electric Guitar Beginner Starter Bag Black Friday" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -338,7 +384,7 @@
           <div class="price">$49.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/142643813669?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="54.95" data-store="eBay" href="https://www.ebay.com/itm/142643813669?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/ZA0AAeSwnador3sk/s-l500.jpg" alt="Dynamic Vocal Microphones 6 PACK - Stage Singing Music Recording Home Studio Mic" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -347,7 +393,7 @@
           <div class="price">$54.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/266686507894?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="56.95" data-store="eBay" href="https://www.ebay.com/itm/266686507894?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/jQ0AAeSw18tq~abf/s-l500.jpg" alt="38-inch Beginner Acoustic Guitar Package - Starter Kit &amp; Accessories - Red" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -356,7 +402,7 @@
           <div class="price">$56.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/304483178724?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="56.99" data-store="eBay" href="https://www.ebay.com/itm/304483178724?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/x7EAAeSw4-Zq4Dri/s-l500.jpg" alt="30-inch Beginner Acoustic Guitar Package - Starter Bundle Kit &amp; Accessories" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -365,7 +411,7 @@
           <div class="price">$56.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/352318463588?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="59.95" data-store="eBay" href="https://www.ebay.com/itm/352318463588?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/kkEAAeSwXHtqoKcr/s-l500.jpg" alt="Rockville RCM PRO Studio/Recording Condenser Microphone w Samsung Capacitors" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -374,7 +420,7 @@
           <div class="price">$59.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/127197364352?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="68.39" data-store="eBay" href="https://www.ebay.com/itm/127197364352?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/M6UAAOSwKXFoW51i/s-l500.jpg" alt="SONICAKE Electric Drum Amplifier 20W Bluetooth Speaker System Dual Drivers" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -383,7 +429,7 @@
           <div class="price">$68.39</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/136850737868?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="76.25" data-store="eBay" href="https://www.ebay.com/itm/136850737868?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/j2AAAeSwmnZpP9Vc/s-l500.jpg" alt="3-Piece Beginner Drum Set with Cymbal &amp; Seat - Complete Kit, Metallic Black" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -392,7 +438,7 @@
           <div class="price">$76.25</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/353857726733?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="89.99" data-store="eBay" href="https://www.ebay.com/itm/353857726733?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/HxwAAeSwFtpq~PsJ/s-l500.jpg" alt="41-inch Beginner Cutaway Acoustic Guitar Package, Full Size Basic Starter Kit" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -401,7 +447,7 @@
           <div class="price">$89.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/358828744377?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="97.99" data-store="eBay" href="https://www.ebay.com/itm/358828744377?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/~v0AAeSwJshpSQsW/s-l500.jpg" alt="Donner DST-80 Electric Guitar Beginner Bundle Kit With Amplifier HSS Pickups" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -410,7 +456,7 @@
           <div class="price">$97.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/116262658380?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="99.00" data-store="eBay" href="https://www.ebay.com/itm/116262658380?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/gskAAeSwNslqznBX/s-l500.jpg" alt="Audio-Technica AT2020 Cardioid Condenser Microphone" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -419,7 +465,7 @@
           <div class="price">$99.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/374994999949?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="99.99" data-store="eBay" href="https://www.ebay.com/itm/374994999949?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/gZkAAeSwwl9q9rqU/s-l500.jpg" alt="30&quot; Beginner Electric Guitar &amp; Amplifier, Kid&#x27;s Starter Bundle Kit with Gig Bag" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -428,7 +474,7 @@
           <div class="price">$99.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/376380084261?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="106.99" data-store="eBay" href="https://www.ebay.com/itm/376380084261?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/u3EAAeSwJWtpykTz/s-l500.jpg" alt="Uimoso 5-Piece Junior Drum Kit with 14-Inch Bass Drum for Kids (Black)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -437,7 +483,7 @@
           <div class="price">$106.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/183590396111?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="117.60" data-store="eBay" href="https://www.ebay.com/itm/183590396111?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/BGAAAeSwOJZpbeh9/s-l500.jpg" alt="Fold 88 Key Electric Digital Piano Keyboard Weighted Key w/Pedal,Power Supply" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -446,7 +492,7 @@
           <div class="price">$117.60</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/117329719791?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="129.00" data-store="eBay" href="https://www.ebay.com/itm/117329719791?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/K6gAAeSw-8tpc9e4/s-l500.jpg" alt="Audio-Technica Cardioid Condenser Microphone AT2035" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -455,7 +501,7 @@
           <div class="price">$129.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/355148851268?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="129.98" data-store="eBay" href="https://www.ebay.com/itm/355148851268?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/I6oAAeSwOfNom~gK/s-l500.jpg" alt="Donner DST-80 Electric Guitar SSS Pickups Wood Grain Design With Amplifier | Red" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -464,7 +510,7 @@
           <div class="price">$129.98</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/820261548186?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="129.99" data-store="eBay" href="https://www.ebay.com/itm/820261548186?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/7hUAAeSwBxdpt3sN/s-l500.jpg" alt="Donner DST-95 Electric Guitar with Amp and Accessories Full-Size Violet Purple" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -473,7 +519,7 @@
           <div class="price">$129.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/354393062402?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="133.95" data-store="eBay" href="https://www.ebay.com/itm/354393062402?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/t7MAAeSw8SBqpt8L/s-l500.jpg" alt="SAMSON G-Track Pro Studio USB Condenser Microphone Mic+Audio Technica Boom Arm" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -482,7 +528,7 @@
           <div class="price">$133.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/358823695822?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="149.99" data-store="eBay" href="https://www.ebay.com/itm/358823695822?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/lFMAAeSw~vBqHpiy/s-l500.jpg" alt="Donner DED-70SE Electronic Drum Kit 150 Sounds Beginner Set Black Bundle" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -491,7 +537,7 @@
           <div class="price">$149.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/358823695871?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="149.99" data-store="eBay" href="https://www.ebay.com/itm/358823695871?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/MZgAAeSw5PlqHq6v/s-l500.jpg" alt="Donner DED-70SE Electric Drum Set 15 Kits 150 Sounds Quiet Silicone Pads" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -500,7 +546,7 @@
           <div class="price">$149.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/820216283893?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="149.99" data-store="eBay" href="https://www.ebay.com/itm/820216283893?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/FAsAAeSwrHVopBbU/s-l500.jpg" alt="Donner RISING-G1 38&quot; Carbon Fiber X Wood Acoustic Guitar Bundle Glossy Black" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -509,7 +555,7 @@
           <div class="price">$149.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/292036543854?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="152.00" data-store="eBay" href="https://www.ebay.com/itm/292036543854?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/ejgAAeSwmalq83yg/s-l500.jpg" alt="Electric Mandolins New Custom Hand Made 8 String Solid Electric Mando/Guitar" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -518,7 +564,7 @@
           <div class="price">$152.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/327439646262?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="166.25" data-store="eBay" href="https://www.ebay.com/itm/327439646262?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/QcMAAeSwCJJq6275/s-l500.jpg" alt="NEW 12 STRING NATURAL SOLID RIGHT HANDED VNT ST. STYLE ELECTRIC GUITAR + GIG BAG" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -527,7 +573,7 @@
           <div class="price">$166.25</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/355404082628?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="175.00" data-store="eBay" href="https://www.ebay.com/itm/355404082628?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/~bYAAeSw5oRqZtEA/s-l500.jpg" alt="Donner DEP-1S Digital Piano Keyboard Wood Grain Design With Sustain Pedal 88 Key" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -536,7 +582,7 @@
           <div class="price">$175.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/287649049523?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="176.25" data-store="eBay" href="https://www.ebay.com/itm/287649049523?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/m94AAeSwPolq0EG8/s-l500.jpg" alt="Silver Burst Electric Guitar, Black Pickguard HH Pickup mahogany neck in stock" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -545,7 +591,7 @@
           <div class="price">$176.25</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/326898945093?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="180.49" data-store="eBay" href="https://www.ebay.com/itm/326898945093?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/fRwAAeSwlXRqz8hV/s-l500.jpg" alt="BANKRUPTCY SALE NATURAL 12 STRING ELECTRIC GUITAR NEW CUSTOM BUILT WITH GIG BAG" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -554,7 +600,7 @@
           <div class="price">$180.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/357732875393?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="189.98" data-store="eBay" href="https://www.ebay.com/itm/357732875393?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/9WEAAeSwZ41pbzLI/s-l500.jpg" alt="Donner DED-70 Electric Drum Set With Headphones Throne Cubase &amp; Melodics Lessons" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -563,7 +609,7 @@
           <div class="price">$189.98</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/372572115222?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="209.99" data-store="eBay" href="https://www.ebay.com/itm/372572115222?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/UWQAAeSwBQtq~b10/s-l500.jpg" alt="5-Piece Junior Drum Set with Brass Cymbals - Starter Kit" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -572,7 +618,7 @@
           <div class="price">$209.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/820113635971?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="239.98" data-store="eBay" href="https://www.ebay.com/itm/820113635971?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/93QAAOSwEPVoCbA6/s-l500.jpg" alt="Donner DST-700 Electric Guitar With Tremolo Bridge Coil Split H-H Pickups" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -581,7 +627,7 @@
           <div class="price">$239.98</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/315173414816?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="289.98" data-store="eBay" href="https://www.ebay.com/itm/315173414816?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/rBYAAOSwfyZoGtsc/s-l500.jpg" alt="Donner DEP-20 Digital Piano Keyboard 88 Weighted Key With Sustain Pedal" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -590,7 +636,7 @@
           <div class="price">$289.98</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/355660031078?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="289.99" data-store="eBay" href="https://www.ebay.com/itm/355660031078?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/tnEAAeSwMndqcWiJ/s-l500.jpg" alt="Donner DEP-16 Digital Piano Keyboard 88 Weighted Key 238 Tone With Sustain Pedal" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -599,7 +645,7 @@
           <div class="price">$289.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/358823695490?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="290.38" data-store="eBay" href="https://www.ebay.com/itm/358823695490?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/2z8AAeSw7B1qUHOz/s-l500.jpg" alt="Donner Electric Drum Set - DED-100 Electronic Drum Kit with Quiet Mesh Pads" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -608,7 +654,7 @@
           <div class="price">$290.38</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/372515760186?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="365.99" data-store="eBay" href="https://www.ebay.com/itm/372515760186?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/Lg8AAeSwhIlq~RQ6/s-l500.jpg" alt="5-Piece Complete Full Size Pro Adult Drum Set Kit with Genuine Remo Heads" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -617,7 +663,7 @@
           <div class="price">$365.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/168595304661?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="379.99" data-store="eBay" href="https://www.ebay.com/itm/168595304661?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/2ywAAeSwLUZq9fyX/s-l500.jpg" alt="Squier Classic Vibe &#x27;60s Jazzmaster Limited Edition Electric Guitar Shell Pink" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -626,7 +672,7 @@
           <div class="price">$379.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/900116963707?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="384.30" data-store="eBay" href="https://www.ebay.com/itm/900116963707?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/kP4AAeSwgAVrBppa/s-l500.jpg" alt="Solid spruce top acoustic electric guitar - 6 strings Ebony fretboard in stock" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -635,7 +681,7 @@
           <div class="price">$384.30</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/198753591302?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="399.10" data-store="eBay" href="https://www.ebay.com/itm/198753591302?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/im0AAeSwzC1q4rq0/s-l500.jpg" alt="914 Acoustic Guitar 6s Top Solid Binding Body NO EQ Free Ship" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -644,7 +690,7 @@
           <div class="price">$399.10</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/166778662483?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="399.99" data-store="eBay" href="https://www.ebay.com/itm/166778662483?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/5FsAAeSwca1rB7tA/s-l500.jpg" alt="Yamaha P45 88Key WeightedAction Digital Piano Black" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -653,7 +699,7 @@
           <div class="price">$399.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/318772057192?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="399.99" data-store="eBay" href="https://www.ebay.com/itm/318772057192?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/WkwAAeSwgW9qiBqg/s-l500.jpg" alt="Donner OURA S100 Digital Piano Keyboard Bluetooth 88 Key Graded Hammer Black" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -662,7 +708,7 @@
           <div class="price">$399.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/800928536518?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="399.99" data-store="eBay" href="https://www.ebay.com/itm/800928536518?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/JdoAAeSwPMdpbyYK/s-l500.jpg" alt="Donner DED-200X Electric Drum Set With Throne Headphones Dual Zone Quiet Pads" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -671,7 +717,7 @@
           <div class="price">$399.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/366736425436?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="419.99" data-store="eBay" href="https://www.ebay.com/itm/366736425436?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/KYAAAeSwS8prB710/s-l500.jpg" alt="Yamaha Rydeen 5Piece Shell Pack With 22&quot; Bass Drum Champagne Glitter" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -680,7 +726,7 @@
           <div class="price">$419.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/940113296750?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="427.46" data-store="eBay" href="https://www.ebay.com/itm/940113296750?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/ynIAAeSwyMNrAwMc/s-l500.jpg" alt="🔥 GRETSCH CATALINA CLUB 18&quot; PIANO BLACK LACQUER BASS DRUM for YOUR SET! 🔥 M491" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -689,7 +735,7 @@
           <div class="price">$427.46</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/137610007582?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="439.99" data-store="eBay" href="https://www.ebay.com/itm/137610007582?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/oncAAeSwbIFq~Kw9/s-l500.jpg" alt="Yamaha P145 88Key Digital Piano Package Black Essentials Package" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -698,7 +744,7 @@
           <div class="price">$439.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/256421284212?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="440.95" data-store="eBay" href="https://www.ebay.com/itm/256421284212?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/PMQAAeSwpXtq~gc2/s-l500.jpg" alt="Full Size Pro Adult 5-Piece Drum Set Kit - Remo Heads, Brass Cymbals - Blue" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -707,7 +753,7 @@
           <div class="price">$440.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/357441163347?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="469.99" data-store="eBay" href="https://www.ebay.com/itm/357441163347?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/cqQAAeSwZatomZqO/s-l500.jpg" alt="Donner DDP-80 Digital Piano 88 Key Weighted Keyboard Full-size Retro Wood Color" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -716,7 +762,7 @@
           <div class="price">$469.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/355403568720?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="479.99" data-store="eBay" href="https://www.ebay.com/itm/355403568720?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/9dcAAOSwj2ti60I2/s-l500.jpg" alt="🎹 Donner DDP-80 Digital Piano Keyboard 88 Key 128 Polyphony | Sound Upgraded" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -729,6 +775,8 @@
 
   <p class="nohits" hidden>No deals at that level in this department right now.
      Tap <strong>All Deals</strong> to see everything again.</p>
+  </div>
+  </div>
 
 
 
@@ -860,10 +908,16 @@ headphones plugged into a phone will be disappointingly quiet.</p>
 
   function apply(min, max){
     var shown = 0;
+    // The side Filters rail narrows the same cards on another axis (price,
+    // store). Both verdicts are combined here on purpose: if the rail set
+    // `hidden` itself the two would fight, each undoing the other on every
+    // tap -- the same class of bug as the user-agent `hidden` rule above.
+    var extra = window.EBF_RAIL_OK || null;
     cards.forEach(function(c){
       var off = parseInt(c.getAttribute('data-off'), 10);
-      var ok  = (min < 0) ||
-                (off >= min && (max === null || off <= max));
+      var ok  = ((min < 0) ||
+                 (off >= min && (max === null || off <= max)))
+                && (!extra || extra(c));
       c.hidden = !ok;
       if (ok) shown++;
     });
@@ -925,6 +979,15 @@ headphones plugged into a phone will be disappointingly quiet.</p>
     });
   }
 
+  // The rail calls this after a tick box changes: it re-runs the current
+  // pin with the rail's new verdict folded in.
+  window.EBF_REAPPLY = function(){
+    var on = bar.querySelector('.pinb.on');
+    apply(on ? parseInt(on.getAttribute('data-min'), 10) : -1,
+          on && on.hasAttribute('data-max')
+            ? parseInt(on.getAttribute('data-max'), 10) : null);
+  };
+
   bar.addEventListener('click', function(e){
     var b = e.target.closest('.pinb');
     if (!b) return;
@@ -974,6 +1037,162 @@ headphones plugged into a phone will be disappointingly quiet.</p>
   } else {
     apply(-1, null);
   }
+})();
+
+/* MJ, 20 Dec call, item 4: the Filters rail down the side.
+
+   It narrows the same grid the pins narrow, on a different axis: price and
+   store. The pins own the discount axis already, so this does not repeat
+   them. Every option is built from the cards actually on the page -- a
+   department selling from one store shows no store group, and a price band
+   nothing falls into is never offered. If this script never runs the page is
+   complete and the rail simply stays hidden, same contract as the pins. */
+(function(){
+  var railEl = document.getElementById('frail');
+  var grid   = document.getElementById('deals');
+  var clear  = document.getElementById('fclear');
+  if (!railEl || !grid) return;
+
+  var BANDS = [
+    ['u25',   'Under $25',     0,    25],
+    ['25-50', '$25 to $50',    25,   50],
+    ['50-100','$50 to $100',   50,  100],
+    ['100-250','$100 to $250', 100, 250],
+    ['250',   '$250 and up',   250, null]
+  ];
+
+  var cards = [];
+  var picked = { price: {}, store: {} };
+
+  function priceOf(c){
+    var v = c.getAttribute('data-price');
+    if (v === null || v === '') return null;
+    var n = parseFloat(v);
+    return isNaN(n) ? null : n;
+  }
+  function bandOf(c){
+    var n = priceOf(c);
+    if (n === null) return null;
+    for (var i = 0; i < BANDS.length; i++){
+      var lo = BANDS[i][2], hi = BANDS[i][3];
+      if (n >= lo && (hi === null || n < hi)) return BANDS[i][0];
+    }
+    return null;
+  }
+  function storeOf(c){
+    return (c.getAttribute('data-store') || '').trim();
+  }
+
+  function anyPicked(){
+    return Object.keys(picked.price).length > 0 ||
+           Object.keys(picked.store).length > 0;
+  }
+
+  // The verdict the pin engine folds in beside its own.
+  window.EBF_RAIL_OK = function(c){
+    var pk = Object.keys(picked.price);
+    if (pk.length){
+      var b = bandOf(c);
+      if (!b || pk.indexOf(b) < 0) return false;
+    }
+    var sk = Object.keys(picked.store);
+    if (sk.length){
+      if (sk.indexOf(storeOf(c)) < 0) return false;
+    }
+    return true;
+  };
+
+  function redraw(){
+    if (window.EBF_REAPPLY) { window.EBF_REAPPLY(); return; }
+    // No pin bar on this page, so the rail is the only filter here.
+    var none = document.querySelector('.nohits'), shown = 0;
+    cards.forEach(function(c){
+      var ok = window.EBF_RAIL_OK(c);
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (none) none.hidden = shown !== 0;
+  }
+
+  function esc(t){
+    return String(t).replace(/[&<>"]/g, function(ch){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]; });
+  }
+
+  // Counts are of the whole page, not of what the other groups leave
+  // standing. Recomputing them against the current selection makes an
+  // option you just ticked read "0", which looks broken.
+  function group(host, title, kind, opts){
+    if (opts.length < 2) { host.innerHTML = ''; return 0; }
+    var h = '<h3>' + esc(title) + '</h3>';
+    opts.forEach(function(o){
+      var on = picked[kind][o.key] ? ' checked' : '';
+      h += '<label class="fopt"><input type="checkbox" data-kind="' + kind +
+           '" value="' + esc(o.key) + '"' + on + '>' +
+           '<span>' + esc(o.label) + '</span>' +
+           '<span class="fn">' + o.n + '</span></label>';
+    });
+    host.innerHTML = h;
+    return opts.length;
+  }
+
+  function build(){
+    cards = [].slice.call(grid.querySelectorAll('.card'));
+
+    var pc = {};
+    cards.forEach(function(c){
+      var b = bandOf(c); if (b) pc[b] = (pc[b] || 0) + 1; });
+    var popts = [];
+    BANDS.forEach(function(b){
+      if (pc[b[0]]) popts.push({ key: b[0], label: b[1], n: pc[b[0]] }); });
+
+    var sc = {};
+    cards.forEach(function(c){
+      var st = storeOf(c); if (st) sc[st] = (sc[st] || 0) + 1; });
+    var sopts = Object.keys(sc).sort(function(a, b){
+      return sc[b] - sc[a] || a.localeCompare(b); })
+      .slice(0, 8)
+      .map(function(k){ return { key: k, label: k, n: sc[k] }; });
+
+    // Drop a tick for an option that no longer exists, or the rail would
+    // filter the grid down to nothing with no visible reason why.
+    Object.keys(picked.price).forEach(function(k){ if (!pc[k]) delete picked.price[k]; });
+    Object.keys(picked.store).forEach(function(k){ if (!sc[k]) delete picked.store[k]; });
+
+    var n = group(document.getElementById('fprice'), 'Price', 'price', popts)
+          + group(document.getElementById('fstore'), 'Store', 'store', sopts);
+    railEl.hidden = n === 0;
+    if (clear) clear.hidden = !anyPicked();
+  }
+
+  railEl.addEventListener('change', function(e){
+    var box = e.target;
+    if (!box || box.type !== 'checkbox') return;
+    var kind = box.getAttribute('data-kind');
+    if (!kind || !picked[kind]) return;
+    if (box.checked) picked[kind][box.value] = 1;
+    else delete picked[kind][box.value];
+    if (clear) clear.hidden = !anyPicked();
+    redraw();
+  });
+
+  if (clear) clear.addEventListener('click', function(){
+    picked = { price: {}, store: {} };
+    [].forEach.call(railEl.querySelectorAll('input[type=checkbox]'),
+      function(b){ b.checked = false; });
+    clear.hidden = true;
+    redraw();
+  });
+
+  // Amazon's cards are fetched after the page loads, so the bands and the
+  // store list are rebuilt when they land -- otherwise a department whose
+  // Amazon deals are its cheapest would offer no "Under $25".
+  document.addEventListener('ebf:cards-added', function(){
+    build();
+    if (anyPicked()) redraw();
+  });
+
+  build();
 })();
 
 /* The strip arrows and the tier filter.

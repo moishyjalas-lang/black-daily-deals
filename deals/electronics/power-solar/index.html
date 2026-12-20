@@ -124,6 +124,44 @@
   }
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
         gap:16px;margin:22px 0 10px;}
+
+  /* MJ, 20 Dec call, item 4: "filters down the side of every shelf." The
+     rail sits beside the grid on a desktop and folds above it on a phone,
+     where a fixed side column would squeeze the cards to one per row.
+     It is built from the cards actually on the page, so a department with
+     one store shows no store group at all rather than a list of one. */
+  .shoprow{display:flex;gap:20px;align-items:flex-start;}
+  .gridwrap{flex:1 1 auto;min-width:0;}
+  .frail{flex:0 0 206px;position:sticky;top:84px;margin:22px 0 10px;
+         background:var(--glass);backdrop-filter:blur(13px);
+         border:1px solid var(--glass-edge);border-radius:16px;
+         padding:16px 15px 15px;}
+  .frail[hidden]{display:none !important;}
+  .frail h2{margin:0 0 11px;font-size:15px;letter-spacing:.06em;
+            text-transform:uppercase;color:#e9cf9b;}
+  .fgroup{margin:0 0 14px;}
+  .fgroup:last-of-type{margin-bottom:10px;}
+  .fgroup h3{margin:0 0 7px;font-size:12.5px;letter-spacing:.05em;
+             text-transform:uppercase;color:#bfae8e;font-weight:600;}
+  .fopt{display:flex;align-items:center;gap:8px;padding:3px 0;
+        font-size:14px;color:var(--text);cursor:pointer;}
+  .fopt input{accent-color:#d5a047;width:15px;height:15px;cursor:pointer;
+              flex:0 0 auto;}
+  .fopt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .fopt .fn{margin-left:auto;color:#9b8e75;font-size:12.5px;flex:0 0 auto;}
+  .fclear{width:100%;margin-top:4px;padding:8px 10px;cursor:pointer;
+          background:rgba(213,160,71,.14);color:#f0d9a7;font-family:inherit;
+          border:1px solid rgba(213,160,71,.42);border-radius:9px;
+          font-size:13.5px;}
+  .fclear:hover{background:rgba(213,160,71,.22);}
+  .fclear[hidden]{display:none !important;}
+  @media(max-width:900px){
+    .shoprow{display:block;}
+    .frail{position:static;margin:16px 0 0;flex:none;}
+    .frail h2{margin-bottom:9px;}
+    .fgroup{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;}
+    .fgroup h3{width:100%;margin-bottom:4px;}
+  }
   .card{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
         border-radius:16px;overflow:hidden;text-decoration:none;
         color:var(--text);display:flex;flex-direction:column;}
@@ -292,8 +330,16 @@
     <p class="pincount" role="status"></p>
   </nav>
 
+  <div class="shoprow">
+  <aside class="frail" id="frail" hidden>
+    <h2>Filters</h2>
+    <div class="fgroup" id="fprice"></div>
+    <div class="fgroup" id="fstore"></div>
+    <button class="fclear" id="fclear" type="button" hidden>Clear filters</button>
+  </aside>
+  <div class="gridwrap">
   <div class="grid" id="deals">
-      <a class="card" data-off="50" href="/deal/anker-solix-240v-bypass-charging-cable-for-f3800-plus-wall-o-r5355213498253303677781324">
+      <a class="card" data-off="50" data-price="199.99" data-store="Anker SOLIX" href="/deal/anker-solix-240v-bypass-charging-cable-for-f3800-plus-wall-o-r5355213498253303677781324">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/A17D0111_Product_Image_02_V1_1.png?v=1741243338" alt="Anker SOLIX 240V Bypass Charging Cable for F3800 Plus (Wall Outlet or Generator)" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">50% off</span></div>
         <div class="info">
           
@@ -302,7 +348,7 @@
           <div class="price">$199.99<span class="was">$399.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="41" href="/deal/home-backup-kit-120v-240v-30-amp-cable-10-circuit-transfer-s-r5355213956897822677701616">
+      <a class="card" data-off="41" data-price="499.99" data-store="Anker SOLIX" href="/deal/home-backup-kit-120v-240v-30-amp-cable-10-circuit-transfer-s-r5355213956897822677701616">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/Frame_2121235007.png?v=1753321630" alt="Home Backup Kit (120V/240V, 30 Amp Cable, 10-Circuit Transfer Switch + Cable, For S5000) Home Backup Kit" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">42% off</span></div>
         <div class="info">
           
@@ -311,7 +357,7 @@
           <div class="price">$499.99<span class="was">$859.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="35" href="/deal/anker-solix-s2000-protective-cover-r535525327103428811265290">
+      <a class="card" data-off="35" data-price="779.99" data-store="Anker SOLIX" href="/deal/anker-solix-s2000-protective-cover-r535525327103428811265290">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/AS220___TD01_V1_e05a6b68-572c-4aa9-8a1c-071f12e058a7.png?v=1794542849" alt="Anker SOLIX S2000 + Protective Cover" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">35% off</span></div>
         <div class="info">
           
@@ -320,7 +366,7 @@
           <div class="price">$779.99<span class="was">$1,199.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="33" href="/deal/4-s2000-portable-power-station-r5355214239512123978708831">
+      <a class="card" data-off="33" data-price="2659.96" data-store="Anker SOLIX" href="/deal/4-s2000-portable-power-station-r5355214239512123978708831">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/1200_1200.png?v=1786933059" alt="4× S2000 Portable Power Station" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">34% off</span></div>
         <div class="info">
           
@@ -329,7 +375,7 @@
           <div class="price">$2,659.96<span class="was">$3,999.96</span></div>
         </div>
       </a>
-      <a class="card" data-off="31" href="/deal/2-anker-solix-s2000-portable-power-station-r5355215204739483699837566">
+      <a class="card" data-off="31" data-price="1379.99" data-store="Anker SOLIX" href="/deal/2-anker-solix-s2000-portable-power-station-r5355215204739483699837566">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/AS220_TD01_V1_c485e7e8-b2fb-4ce1-be09-aa754f4089ed.png?v=1780281146" alt="2× Anker SOLIX S2000 Portable Power Station" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">31% off</span></div>
         <div class="info">
           
@@ -338,7 +384,7 @@
           <div class="price">$1,379.99<span class="was">$1,999.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="30" href="/deal/2-anker-solix-s2000-2-400w-portable-solar-panel-r5355212391483788215564400">
+      <a class="card" data-off="30" data-price="2379.98" data-store="Anker SOLIX" href="/deal/2-anker-solix-s2000-2-400w-portable-solar-panel-r5355212391483788215564400">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/AS220_400W_TD01_V1.png?v=1788921141" alt="2× Anker SOLIX S2000 + 2× 400W Portable Solar Panel" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">30% off</span></div>
         <div class="info">
           
@@ -347,7 +393,7 @@
           <div class="price">$2,379.98<span class="was">$3,399.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="30" href="/deal/anker-solix-s2000-portable-power-station-r535521325112404935681084">
+      <a class="card" data-off="30" data-price="699.99" data-store="Anker SOLIX" href="/deal/anker-solix-s2000-portable-power-station-r535521325112404935681084">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/AS220_TD01_V1_794c1250-e02a-4604-a387-e3dbf9bdd1d9.png?v=1780281143" alt="Anker SOLIX S2000 Portable Power Station" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">30% off</span></div>
         <div class="info">
           
@@ -356,7 +402,7 @@
           <div class="price">$699.99<span class="was">$999.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="28" href="/deal/anker-solix-c1000-gen-2-2-100w-bifacial-solar-panel-r535527253275343546531288">
+      <a class="card" data-off="28" data-price="929.99" data-store="Anker SOLIX" href="/deal/anker-solix-c1000-gen-2-2-100w-bifacial-solar-panel-r535527253275343546531288">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/G17631A5.png?v=1794798279" alt="Anker SOLIX C1000 Gen 2 + 2× 100W Bifacial Solar Panel" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">28% off</span></div>
         <div class="info">
           
@@ -365,7 +411,7 @@
           <div class="price">$929.99<span class="was">$1,299.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="24" href="/deal/anker-solix-c1000-gen-2-portable-power-station-1-024wh-2-000-r5355213323601003999466324">
+      <a class="card" data-off="24" data-price="529.99" data-store="Anker SOLIX" href="/deal/anker-solix-c1000-gen-2-portable-power-station-1-024wh-2-000-r5355213323601003999466324">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/A17631A1_Product_Image_01_V1.png?v=1757296369" alt="Anker SOLIX C1000 Gen 2 Portable Power Station - 1,024Wh 2,000W" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">24% off</span></div>
         <div class="info">
           
@@ -374,7 +420,7 @@
           <div class="price">$529.99<span class="was">$699.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="24" href="/deal/anker-solix-c1000-gen-2-portable-power-station-1-024wh-2-000-r535528617216113832231908">
+      <a class="card" data-off="24" data-price="529.99" data-store="Anker SOLIX" href="/deal/anker-solix-c1000-gen-2-portable-power-station-1-024wh-2-000-r535528617216113832231908">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/A17631A1_Product_Image_01_V1.png?v=1757296369" alt="Anker SOLIX C1000 Gen 2 Portable Power Station - 1,024Wh 2,000W Go Without Solar" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">24% off</span></div>
         <div class="info">
           
@@ -383,7 +429,7 @@
           <div class="price">$529.99<span class="was">$699.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="23" href="/deal/anker-solix-s5000-expansion-battery-2-400w-solar-panel-r535521737012701520221743">
+      <a class="card" data-off="23" data-price="5899.99" data-store="Anker SOLIX" href="/deal/anker-solix-s5000-expansion-battery-2-400w-solar-panel-r535521737012701520221743">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/AS5101A1_AS5101A1-85_2_AS340111.png?v=1793003367" alt="Anker SOLIX S5000 + Expansion Battery + 2× 400W Solar Panel" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">23% off</span></div>
         <div class="info">
           
@@ -392,7 +438,7 @@
           <div class="price">$5,899.99<span class="was">$7,699.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="22" href="/deal/anker-solix-s5000-portable-power-station-ul9540-and-ul9540a-r5355211641736546239531619">
+      <a class="card" data-off="22" data-price="2799.99" data-store="Anker SOLIX" href="/deal/anker-solix-s5000-portable-power-station-ul9540-and-ul9540a-r5355211641736546239531619">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/AS510_bd97c5d7-923e-4529-9c3e-63a13fb87726.png?v=1793079810" alt="Anker SOLIX S5000 Portable Power Station (UL9540 and UL9540A Certified)" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">22% off</span></div>
         <div class="info">
           
@@ -401,7 +447,7 @@
           <div class="price">$2,799.99<span class="was">$3,599.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="21" href="/deal/anker-solix-s5000-expansion-battery-400w-solar-panel-r5355212110432530496034173">
+      <a class="card" data-off="21" data-price="5399.99" data-store="Anker SOLIX" href="/deal/anker-solix-s5000-expansion-battery-400w-solar-panel-r5355212110432530496034173">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/AS510_AS510-85-1.png?v=1793071689" alt="Anker SOLIX S5000 + Expansion Battery + 400W Solar Panel" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">22% off</span></div>
         <div class="info">
           
@@ -410,7 +456,7 @@
           <div class="price">$5,399.99<span class="was">$6,899.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="19" href="/deal/anker-solix-smart-generator-5500-for-s5000-smart-generator-5-r5355211775029424948918121">
+      <a class="card" data-off="19" data-price="1600.00" data-store="Anker SOLIX" href="/deal/anker-solix-smart-generator-5500-for-s5000-smart-generator-5-r5355211775029424948918121">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/B7320J43.png?v=1795149316" alt="Anker SOLIX Smart Generator 5500 (For S5000) Smart Generator 5500" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">20% off</span></div>
         <div class="info">
           
@@ -419,7 +465,7 @@
           <div class="price">$1,600.00<span class="was">$1,999.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="19" href="/deal/anker-solix-s5000-expansion-battery-r535521963193984430524946">
+      <a class="card" data-off="19" data-price="4899.99" data-store="Anker SOLIX" href="/deal/anker-solix-s5000-expansion-battery-r535521963193984430524946">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/AS510_AS510-85.png?v=1793071953" alt="Anker SOLIX S5000 + Expansion Battery" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">20% off</span></div>
         <div class="info">
           
@@ -428,7 +474,7 @@
           <div class="price">$4,899.99<span class="was">$6,099.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="16" href="/deal/anker-solix-c2000-gen-2-portable-power-station-r535528909059527460781530">
+      <a class="card" data-off="16" data-price="999.99" data-store="Anker SOLIX" href="/deal/anker-solix-c2000-gen-2-portable-power-station-r535528909059527460781530">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/A1783-US.png?v=1764560305" alt="Anker SOLIX C2000 Gen 2 Portable Power Station" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">17% off</span></div>
         <div class="info">
           
@@ -437,7 +483,7 @@
           <div class="price">$999.99<span class="was">$1,199.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="16" href="/deal/anker-solix-c2000-gen-2-portable-power-station-r5355217520157798942339289">
+      <a class="card" data-off="16" data-price="999.99" data-store="Anker SOLIX" href="/deal/anker-solix-c2000-gen-2-portable-power-station-r5355217520157798942339289">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/A1783-US.png?v=1764560305" alt="Anker SOLIX C2000 Gen 2 Portable Power Station" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">17% off</span></div>
         <div class="info">
           
@@ -446,7 +492,7 @@
           <div class="price">$999.99<span class="was">$1,199.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="14" href="/deal/anker-solix-ps400-bifacial-portable-solar-panel-400w-bifacia-r5355210619941676552232138">
+      <a class="card" data-off="14" data-price="599.99" data-store="Anker SOLIX" href="/deal/anker-solix-ps400-bifacial-portable-solar-panel-400w-bifacia-r5355210619941676552232138">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/AS340_US_1000x_1825950f-fb5c-42ba-94fd-3bdc05fc7004.webp?v=1777022015" alt="Anker SOLIX PS400 Bifacial Portable Solar Panel 400W Bifacial Portable Solar Panel" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">14% off</span></div>
         <div class="info">
           
@@ -455,7 +501,7 @@
           <div class="price">$599.99<span class="was">$699.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="13" href="/deal/anker-solix-s2000-everfrost-2-40l-electric-cooler-r535525388588867690531127">
+      <a class="card" data-off="13" data-price="1549.98" data-store="Anker SOLIX" href="/deal/anker-solix-s2000-everfrost-2-40l-electric-cooler-r535525388588867690531127">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/20260715-174035.png?v=1784108494" alt="Anker SOLIX S2000 + EverFrost 2 40L Electric Cooler" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">14% off</span></div>
         <div class="info">
           
@@ -464,7 +510,7 @@
           <div class="price">$1,549.98<span class="was">$1,799.98</span></div>
         </div>
       </a>
-      <a class="card" data-off="11" href="/deal/anker-solix-e10-battery-module-b6000-add-on-b6000-battery-mo-r535522534330398040762457">
+      <a class="card" data-off="11" data-price="2200.00" data-store="Anker SOLIX" href="/deal/anker-solix-e10-battery-module-b6000-add-on-b6000-battery-mo-r535522534330398040762457">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/E10_PACK.png?v=1767854356" alt="Anker SOLIX E10 Battery Module (B6000）(Add-On) B6000 Battery Module" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">12% off</span></div>
         <div class="info">
           
@@ -473,7 +519,7 @@
           <div class="price">$2,200.00<span class="was">$2,499.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="8" href="/deal/anker-solix-e10-battery-module-b6000-2-b6000-battery-module-r535522594952054741063221">
+      <a class="card" data-off="8" data-price="4598.00" data-store="Anker SOLIX" href="/deal/anker-solix-e10-battery-module-b6000-2-b6000-battery-module-r535522594952054741063221">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/E10_PACK_x2_18fc33cf-7217-4bc3-baa9-bc383c46bec8.png?v=1770098953" alt="Anker SOLIX E10 Battery Module (B6000） 2× B6000 Battery Module" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">8% off</span></div>
         <div class="info">
           
@@ -482,7 +528,7 @@
           <div class="price">$4,598.00<span class="was">$4,998.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="8" href="/deal/anker-solix-e10-battery-module-b6000-3-b6000-battery-module-r535527181383009879533825">
+      <a class="card" data-off="8" data-price="6897.00" data-store="Anker SOLIX" href="/deal/anker-solix-e10-battery-module-b6000-3-b6000-battery-module-r535527181383009879533825">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/E10_PACK_x3_be69e488-b11b-427f-a1cc-2681191e5d5b.png?v=1770098976" alt="Anker SOLIX E10 Battery Module (B6000） 3× B6000 Battery Module" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">8% off</span></div>
         <div class="info">
           
@@ -491,7 +537,7 @@
           <div class="price">$6,897.00<span class="was">$7,497.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="8" href="/deal/anker-solix-e10-battery-module-b6000-b6000-battery-module-r535524539360187271980876">
+      <a class="card" data-off="8" data-price="2299.00" data-store="Anker SOLIX" href="/deal/anker-solix-e10-battery-module-b6000-b6000-battery-module-r535524539360187271980876">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/E10_PACK.png?v=1767854356" alt="Anker SOLIX E10 Battery Module (B6000） B6000 Battery Module" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">8% off</span></div>
         <div class="info">
           
@@ -500,7 +546,7 @@
           <div class="price">$2,299.00<span class="was">$2,499.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="6" href="/deal/anker-solix-e10-whole-home-backup-ul9540-9540a-certified-r535524666010649041478365">
+      <a class="card" data-off="6" data-price="3999.00" data-store="Anker SOLIX" href="/deal/anker-solix-e10-whole-home-backup-ul9540-9540a-certified-r535524666010649041478365">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/E10_PCS_PACK.png?v=1772416985" alt="Anker SOLIX E10 Whole-Home Backup (UL9540 &amp; 9540A Certified)" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">7% off</span></div>
         <div class="info">
           
@@ -509,7 +555,7 @@
           <div class="price">$3,999.00<span class="was">$4,299.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="6" href="/deal/anker-solix-e10-smart-inlet-box-r5355210565190019657450147">
+      <a class="card" data-off="6" data-price="4299.00" data-store="Anker SOLIX" href="/deal/anker-solix-e10-smart-inlet-box-r5355210565190019657450147">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/E10_PCS_PACK_SIB_9b2eca26-e7bc-45ca-9aa5-b8d74e07d0ea.png?v=1770112483" alt="Anker SOLIX E10 + Smart Inlet Box" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">7% off</span></div>
         <div class="info">
           
@@ -518,7 +564,7 @@
           <div class="price">$4,299.00<span class="was">$4,599.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="4" href="/deal/e10-smart-generator-5500-tri-fuel-r5355215363294217028287895">
+      <a class="card" data-off="4" data-price="5998.00" data-store="Anker SOLIX" href="/deal/e10-smart-generator-5500-tri-fuel-r5355215363294217028287895">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/E10_PCS_PACK_f44433c0-1459-425b-86e0-d3a75b98b896.png?v=1770085389" alt="E10 + Smart Generator 5500 (Tri-Fuel)" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">5% off</span></div>
         <div class="info">
           
@@ -527,7 +573,7 @@
           <div class="price">$5,998.00<span class="was">$6,298.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="4" href="/deal/anker-solix-e10-battery-1-power-module-2-battery-r535529817408260438139777">
+      <a class="card" data-off="4" data-price="6199.00" data-store="Anker SOLIX" href="/deal/anker-solix-e10-battery-1-power-module-2-battery-r535529817408260438139777">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/E10_PCS_2PACK.png?v=1770112481" alt="Anker SOLIX E10 + Battery (1× Power Module + 2× Battery)" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">5% off</span></div>
         <div class="info">
           
@@ -536,7 +582,7 @@
           <div class="price">$6,199.00<span class="was">$6,499.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="4" href="/deal/anker-solix-e10-smart-inlet-box-smart-generator-5500-tri-fue-r535522427815023524453836">
+      <a class="card" data-off="4" data-price="6298.00" data-store="Anker SOLIX" href="/deal/anker-solix-e10-smart-inlet-box-smart-generator-5500-tri-fue-r535522427815023524453836">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/E10__1xPCS_1PACK_SIB.png?v=1770085390" alt="Anker SOLIX E10 + Smart Inlet Box + Smart Generator 5500 (Tri-Fuel)" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">5% off</span></div>
         <div class="info">
           
@@ -545,7 +591,7 @@
           <div class="price">$6,298.00<span class="was">$6,598.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="4" href="/deal/anker-solix-e10-1-power-module-2-battery-smart-inlet-box-r5355213213975819523727035">
+      <a class="card" data-off="4" data-price="6499.00" data-store="Anker SOLIX" href="/deal/anker-solix-e10-1-power-module-2-battery-smart-inlet-box-r5355213213975819523727035">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/E10_2_PCS_2PACK_SIB.png?v=1768211535" alt="Anker SOLIX E10 (1× Power Module + 2× Battery) + Smart Inlet Box" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">4% off</span></div>
         <div class="info">
           
@@ -554,7 +600,7 @@
           <div class="price">$6,499.00<span class="was">$6,799.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="3" href="/deal/e10-power-module-2-battery-smart-generator-5500-r535526223412985018724348">
+      <a class="card" data-off="3" data-price="8198.00" data-store="Anker SOLIX" href="/deal/e10-power-module-2-battery-smart-generator-5500-r535526223412985018724348">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/E10_2packs_20_1.png?v=1781063635" alt="E10 (Power Module + 2× Battery) + Smart Generator 5500" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">4% off</span></div>
         <div class="info">
           
@@ -563,7 +609,7 @@
           <div class="price">$8,198.00<span class="was">$8,498.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="3" href="/deal/e10-power-module-3x-battery-r535528987573641699263450">
+      <a class="card" data-off="3" data-price="8399.00" data-store="Anker SOLIX" href="/deal/e10-power-module-3x-battery-r535528987573641699263450">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/E10_2_PCS_2PACK_SIB_0a58151e-40ad-4e34-aed9-e393f02e49d9.png?v=1780999765" alt="E10 (Power Module + 3x Battery)" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">3% off</span></div>
         <div class="info">
           
@@ -572,7 +618,7 @@
           <div class="price">$8,399.00<span class="was">$8,699.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="2" href="/deal/2-e10-1-power-module-1-battery-power-dock-r53552534385874484944361">
+      <a class="card" data-off="2" data-price="9798.00" data-store="Anker SOLIX" href="/deal/2-e10-1-power-module-1-battery-power-dock-r53552534385874484944361">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/E10_2xPCS_2PACK_ATS.png?v=1770114758" alt="2× E10 (1× Power Module + 1× Battery) + Power Dock" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">3% off</span></div>
         <div class="info">
           
@@ -581,7 +627,7 @@
           <div class="price">$9,798.00<span class="was">$10,098.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="2" href="/deal/e10-3-power-module-6-battery-power-dock-r535523282775205094060495">
+      <a class="card" data-off="2" data-price="20397.00" data-store="Anker SOLIX" href="/deal/e10-3-power-module-6-battery-power-dock-r535523282775205094060495">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/E10_4_2xPCS_4PACK_ATS_3609e5ae-7847-4c1d-849c-80e019a14459.png?v=1770263606" alt="E10 (3× Power Module + 6× Battery) + Power Dock" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">3% off</span></div>
         <div class="info">
           
@@ -590,7 +636,7 @@
           <div class="price">$20,397.00<span class="was">$20,997.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="2" href="/deal/e10-power-module-4x-battery-r5355214957591420217679029">
+      <a class="card" data-off="2" data-price="10599.00" data-store="Anker SOLIX" href="/deal/e10-power-module-4x-battery-r5355214957591420217679029">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/E10_2_PCS_2PACK_SIB_1.png?v=1781000729" alt="E10 (Power Module + 4x Battery)" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">3% off</span></div>
         <div class="info">
           
@@ -599,7 +645,7 @@
           <div class="price">$10,599.00<span class="was">$10,899.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="2" href="/deal/e10-prime-off-grid-kit-10-440w-rigid-solar-panel-r5355218227356695442001292">
+      <a class="card" data-off="2" data-price="11194.00" data-store="Anker SOLIX" href="/deal/e10-prime-off-grid-kit-10-440w-rigid-solar-panel-r5355218227356695442001292">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/E10_PCS_2PACK_791739ec-eb90-4c4a-9900-5e0310731721.png?v=1777456838" alt="E10 Prime Off-Grid Kit + 10× 440W Rigid Solar Panel" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">3% off</span></div>
         <div class="info">
           
@@ -608,7 +654,7 @@
           <div class="price">$11,194.00<span class="was">$11,494.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="2" href="/deal/e10-power-module-5x-battery-r53552310524354347090388">
+      <a class="card" data-off="2" data-price="12799.00" data-store="Anker SOLIX" href="/deal/e10-power-module-5x-battery-r53552310524354347090388">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/E10_2_PCS_2PACK_SIB_2.png?v=1781000820" alt="E10 (Power Module + 5x Battery)" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">2% off</span></div>
         <div class="info">
           
@@ -617,7 +663,7 @@
           <div class="price">$12,799.00<span class="was">$13,099.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="2" href="/deal/e10-2-power-module-4-battery-power-dock-r535527648440713720401659">
+      <a class="card" data-off="2" data-price="14198.00" data-store="Anker SOLIX" href="/deal/e10-2-power-module-4-battery-power-dock-r535527648440713720401659">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/2_E10_PCS_PACK_ATS_4a6d6702-1497-4d2e-b96c-55dc72b18652.png?v=1770114128" alt="E10 (2× Power Module + 4× Battery) + Power Dock" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">2% off</span></div>
         <div class="info">
           
@@ -626,7 +672,7 @@
           <div class="price">$14,198.00<span class="was">$14,498.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="1" href="/deal/e10-prime-off-grid-kit-20-440w-rigid-solar-panel-r535523559190124315191447">
+      <a class="card" data-off="1" data-price="16189.00" data-store="Anker SOLIX" href="/deal/e10-prime-off-grid-kit-20-440w-rigid-solar-panel-r535523559190124315191447">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/E10_2packs_10.png?v=1777710601" alt="E10 Prime Off-Grid Kit + 20× 440W Rigid Solar Panel" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">2% off</span></div>
         <div class="info">
           
@@ -635,7 +681,7 @@
           <div class="price">$16,189.00<span class="was">$16,489.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="1" href="/deal/e10-prime-off-grid-kit-smart-generator-5500-20-440w-rigid-so-r535528560976093572847523">
+      <a class="card" data-off="1" data-price="18188.00" data-store="Anker SOLIX" href="/deal/e10-prime-off-grid-kit-smart-generator-5500-20-440w-rigid-so-r535528560976093572847523">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/E10_2packs_20.png?v=1778060806" alt="E10 Prime Off-Grid Kit + Smart Generator 5500 + 20× 440W Rigid Solar Panel" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">2% off</span></div>
         <div class="info">
           
@@ -644,7 +690,7 @@
           <div class="price">$18,188.00<span class="was">$18,488.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="1" href="/deal/e10-ultra-off-grid-kit-10-440w-rigid-solar-panel-r535525382939598507603620">
+      <a class="card" data-off="1" data-price="19193.00" data-store="Anker SOLIX" href="/deal/e10-ultra-off-grid-kit-10-440w-rigid-solar-panel-r535525382939598507603620">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/E10_PCS_2PACK_1.png?v=1777457011" alt="E10 Ultra Off-Grid Kit + 10× 440W Rigid Solar Panel" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">2% off</span></div>
         <div class="info">
           
@@ -653,7 +699,7 @@
           <div class="price">$19,193.00<span class="was">$19,493.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="1" href="/deal/e10-ultra-off-grid-kit-20-440w-rigid-solar-panel-r5355213704521134927337215">
+      <a class="card" data-off="1" data-price="24188.00" data-store="Anker SOLIX" href="/deal/e10-ultra-off-grid-kit-20-440w-rigid-solar-panel-r5355213704521134927337215">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/E10_PCS_2PACK_5.png?v=1778058068" alt="E10 Ultra Off-Grid Kit + 20× 440W Rigid Solar Panel" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">1% off</span></div>
         <div class="info">
           
@@ -662,7 +708,7 @@
           <div class="price">$24,188.00<span class="was">$24,488.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="1" href="/deal/e10-ultra-off-grid-kit-30-440w-rigid-solar-panel-r5355214258676624720529612">
+      <a class="card" data-off="1" data-price="29183.00" data-store="Anker SOLIX" href="/deal/e10-ultra-off-grid-kit-30-440w-rigid-solar-panel-r5355214258676624720529612">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/E10_PCS_2PACK_30panel.png?v=1777710890" alt="E10 Ultra Off-Grid Kit + 30× 440W Rigid Solar Panel" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">1% off</span></div>
         <div class="info">
           
@@ -671,7 +717,7 @@
           <div class="price">$29,183.00<span class="was">$29,483.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="0" href="/deal/e10-ultra-off-grid-kit-40-440w-rigid-solar-panel-r535521025625256071796141">
+      <a class="card" data-off="0" data-price="34178.00" data-store="Anker SOLIX" href="/deal/e10-ultra-off-grid-kit-40-440w-rigid-solar-panel-r535521025625256071796141">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/E10_PCS_2PACK_40panel.png?v=1777711001" alt="E10 Ultra Off-Grid Kit + 40× 440W Rigid Solar Panel" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">1% off</span></div>
         <div class="info">
           
@@ -680,7 +726,7 @@
           <div class="price">$34,178.00<span class="was">$34,478.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/anker-solix-power-strip-power-strip-r535524693263641731771802">
+      <a class="card" data-off="-1" data-price="28.99" data-store="Anker SOLIX" href="/deal/anker-solix-power-strip-power-strip-r535524693263641731771802">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/AS220___TD01_V1.png?v=1790657969" alt="Anker SOLIX Power Strip Power Strip" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -689,7 +735,7 @@
           <div class="price">$28.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/anker-521-portable-power-station-car-charging-cable-r53552121078001439013174">
+      <a class="card" data-off="-1" data-price="29.99" data-store="Anker SOLIX" href="/deal/anker-521-portable-power-station-car-charging-cable-r53552121078001439013174">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/20250528-105005-removebg-preview.png?v=1748400812" alt="Anker 521 Portable Power Station Car Charging Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -698,7 +744,7 @@
           <div class="price">$29.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/anker-solix-solar-to-xt60-charging-cable-r5355215486866484654962757">
+      <a class="card" data-off="-1" data-price="29.99" data-store="Anker SOLIX" href="/deal/anker-solix-solar-to-xt60-charging-cable-r5355215486866484654962757">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/8P6A9489-removebg1.png?v=1753755503" alt="Anker SOLIX Solar to XT60 Charging Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -707,7 +753,7 @@
           <div class="price">$29.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/anker-solix-xt-60-2-port-solar-charging-cable-r5355211625565779456458549">
+      <a class="card" data-off="-1" data-price="29.99" data-store="Anker SOLIX" href="/deal/anker-solix-xt-60-2-port-solar-charging-cable-r5355211625565779456458549">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/A24V3_1.png?v=1733920505" alt="Anker SOLIX XT-60 2-Port Solar Charging Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -716,7 +762,7 @@
           <div class="price">$29.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/anker-solix-car-charging-cable-male-car-outlet-to-female-xt6-r5355214770260955005378145">
+      <a class="card" data-off="-1" data-price="34.99" data-store="Anker SOLIX" href="/deal/anker-solix-car-charging-cable-male-car-outlet-to-female-xt6-r5355214770260955005378145">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/A17U5011_Richimage_TD01_US_V1-Photoroom.png?v=1733918938" alt="Anker SOLIX Car Charging Cable (Male Car Outlet to Female XT60)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -729,6 +775,8 @@
 
   <p class="nohits" hidden>No deals at that level in this department right now.
      Tap <strong>All Deals</strong> to see everything again.</p>
+  </div>
+  </div>
 
 
 
@@ -876,10 +924,16 @@ actually means</a>.</p>
 
   function apply(min, max){
     var shown = 0;
+    // The side Filters rail narrows the same cards on another axis (price,
+    // store). Both verdicts are combined here on purpose: if the rail set
+    // `hidden` itself the two would fight, each undoing the other on every
+    // tap -- the same class of bug as the user-agent `hidden` rule above.
+    var extra = window.EBF_RAIL_OK || null;
     cards.forEach(function(c){
       var off = parseInt(c.getAttribute('data-off'), 10);
-      var ok  = (min < 0) ||
-                (off >= min && (max === null || off <= max));
+      var ok  = ((min < 0) ||
+                 (off >= min && (max === null || off <= max)))
+                && (!extra || extra(c));
       c.hidden = !ok;
       if (ok) shown++;
     });
@@ -941,6 +995,15 @@ actually means</a>.</p>
     });
   }
 
+  // The rail calls this after a tick box changes: it re-runs the current
+  // pin with the rail's new verdict folded in.
+  window.EBF_REAPPLY = function(){
+    var on = bar.querySelector('.pinb.on');
+    apply(on ? parseInt(on.getAttribute('data-min'), 10) : -1,
+          on && on.hasAttribute('data-max')
+            ? parseInt(on.getAttribute('data-max'), 10) : null);
+  };
+
   bar.addEventListener('click', function(e){
     var b = e.target.closest('.pinb');
     if (!b) return;
@@ -990,6 +1053,162 @@ actually means</a>.</p>
   } else {
     apply(-1, null);
   }
+})();
+
+/* MJ, 20 Dec call, item 4: the Filters rail down the side.
+
+   It narrows the same grid the pins narrow, on a different axis: price and
+   store. The pins own the discount axis already, so this does not repeat
+   them. Every option is built from the cards actually on the page -- a
+   department selling from one store shows no store group, and a price band
+   nothing falls into is never offered. If this script never runs the page is
+   complete and the rail simply stays hidden, same contract as the pins. */
+(function(){
+  var railEl = document.getElementById('frail');
+  var grid   = document.getElementById('deals');
+  var clear  = document.getElementById('fclear');
+  if (!railEl || !grid) return;
+
+  var BANDS = [
+    ['u25',   'Under $25',     0,    25],
+    ['25-50', '$25 to $50',    25,   50],
+    ['50-100','$50 to $100',   50,  100],
+    ['100-250','$100 to $250', 100, 250],
+    ['250',   '$250 and up',   250, null]
+  ];
+
+  var cards = [];
+  var picked = { price: {}, store: {} };
+
+  function priceOf(c){
+    var v = c.getAttribute('data-price');
+    if (v === null || v === '') return null;
+    var n = parseFloat(v);
+    return isNaN(n) ? null : n;
+  }
+  function bandOf(c){
+    var n = priceOf(c);
+    if (n === null) return null;
+    for (var i = 0; i < BANDS.length; i++){
+      var lo = BANDS[i][2], hi = BANDS[i][3];
+      if (n >= lo && (hi === null || n < hi)) return BANDS[i][0];
+    }
+    return null;
+  }
+  function storeOf(c){
+    return (c.getAttribute('data-store') || '').trim();
+  }
+
+  function anyPicked(){
+    return Object.keys(picked.price).length > 0 ||
+           Object.keys(picked.store).length > 0;
+  }
+
+  // The verdict the pin engine folds in beside its own.
+  window.EBF_RAIL_OK = function(c){
+    var pk = Object.keys(picked.price);
+    if (pk.length){
+      var b = bandOf(c);
+      if (!b || pk.indexOf(b) < 0) return false;
+    }
+    var sk = Object.keys(picked.store);
+    if (sk.length){
+      if (sk.indexOf(storeOf(c)) < 0) return false;
+    }
+    return true;
+  };
+
+  function redraw(){
+    if (window.EBF_REAPPLY) { window.EBF_REAPPLY(); return; }
+    // No pin bar on this page, so the rail is the only filter here.
+    var none = document.querySelector('.nohits'), shown = 0;
+    cards.forEach(function(c){
+      var ok = window.EBF_RAIL_OK(c);
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (none) none.hidden = shown !== 0;
+  }
+
+  function esc(t){
+    return String(t).replace(/[&<>"]/g, function(ch){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]; });
+  }
+
+  // Counts are of the whole page, not of what the other groups leave
+  // standing. Recomputing them against the current selection makes an
+  // option you just ticked read "0", which looks broken.
+  function group(host, title, kind, opts){
+    if (opts.length < 2) { host.innerHTML = ''; return 0; }
+    var h = '<h3>' + esc(title) + '</h3>';
+    opts.forEach(function(o){
+      var on = picked[kind][o.key] ? ' checked' : '';
+      h += '<label class="fopt"><input type="checkbox" data-kind="' + kind +
+           '" value="' + esc(o.key) + '"' + on + '>' +
+           '<span>' + esc(o.label) + '</span>' +
+           '<span class="fn">' + o.n + '</span></label>';
+    });
+    host.innerHTML = h;
+    return opts.length;
+  }
+
+  function build(){
+    cards = [].slice.call(grid.querySelectorAll('.card'));
+
+    var pc = {};
+    cards.forEach(function(c){
+      var b = bandOf(c); if (b) pc[b] = (pc[b] || 0) + 1; });
+    var popts = [];
+    BANDS.forEach(function(b){
+      if (pc[b[0]]) popts.push({ key: b[0], label: b[1], n: pc[b[0]] }); });
+
+    var sc = {};
+    cards.forEach(function(c){
+      var st = storeOf(c); if (st) sc[st] = (sc[st] || 0) + 1; });
+    var sopts = Object.keys(sc).sort(function(a, b){
+      return sc[b] - sc[a] || a.localeCompare(b); })
+      .slice(0, 8)
+      .map(function(k){ return { key: k, label: k, n: sc[k] }; });
+
+    // Drop a tick for an option that no longer exists, or the rail would
+    // filter the grid down to nothing with no visible reason why.
+    Object.keys(picked.price).forEach(function(k){ if (!pc[k]) delete picked.price[k]; });
+    Object.keys(picked.store).forEach(function(k){ if (!sc[k]) delete picked.store[k]; });
+
+    var n = group(document.getElementById('fprice'), 'Price', 'price', popts)
+          + group(document.getElementById('fstore'), 'Store', 'store', sopts);
+    railEl.hidden = n === 0;
+    if (clear) clear.hidden = !anyPicked();
+  }
+
+  railEl.addEventListener('change', function(e){
+    var box = e.target;
+    if (!box || box.type !== 'checkbox') return;
+    var kind = box.getAttribute('data-kind');
+    if (!kind || !picked[kind]) return;
+    if (box.checked) picked[kind][box.value] = 1;
+    else delete picked[kind][box.value];
+    if (clear) clear.hidden = !anyPicked();
+    redraw();
+  });
+
+  if (clear) clear.addEventListener('click', function(){
+    picked = { price: {}, store: {} };
+    [].forEach.call(railEl.querySelectorAll('input[type=checkbox]'),
+      function(b){ b.checked = false; });
+    clear.hidden = true;
+    redraw();
+  });
+
+  // Amazon's cards are fetched after the page loads, so the bands and the
+  // store list are rebuilt when they land -- otherwise a department whose
+  // Amazon deals are its cheapest would offer no "Under $25".
+  document.addEventListener('ebf:cards-added', function(){
+    build();
+    if (anyPicked()) redraw();
+  });
+
+  build();
 })();
 
 /* The strip arrows and the tier filter.

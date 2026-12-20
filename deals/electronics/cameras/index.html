@@ -124,6 +124,44 @@
   }
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
         gap:16px;margin:22px 0 10px;}
+
+  /* MJ, 20 Dec call, item 4: "filters down the side of every shelf." The
+     rail sits beside the grid on a desktop and folds above it on a phone,
+     where a fixed side column would squeeze the cards to one per row.
+     It is built from the cards actually on the page, so a department with
+     one store shows no store group at all rather than a list of one. */
+  .shoprow{display:flex;gap:20px;align-items:flex-start;}
+  .gridwrap{flex:1 1 auto;min-width:0;}
+  .frail{flex:0 0 206px;position:sticky;top:84px;margin:22px 0 10px;
+         background:var(--glass);backdrop-filter:blur(13px);
+         border:1px solid var(--glass-edge);border-radius:16px;
+         padding:16px 15px 15px;}
+  .frail[hidden]{display:none !important;}
+  .frail h2{margin:0 0 11px;font-size:15px;letter-spacing:.06em;
+            text-transform:uppercase;color:#e9cf9b;}
+  .fgroup{margin:0 0 14px;}
+  .fgroup:last-of-type{margin-bottom:10px;}
+  .fgroup h3{margin:0 0 7px;font-size:12.5px;letter-spacing:.05em;
+             text-transform:uppercase;color:#bfae8e;font-weight:600;}
+  .fopt{display:flex;align-items:center;gap:8px;padding:3px 0;
+        font-size:14px;color:var(--text);cursor:pointer;}
+  .fopt input{accent-color:#d5a047;width:15px;height:15px;cursor:pointer;
+              flex:0 0 auto;}
+  .fopt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .fopt .fn{margin-left:auto;color:#9b8e75;font-size:12.5px;flex:0 0 auto;}
+  .fclear{width:100%;margin-top:4px;padding:8px 10px;cursor:pointer;
+          background:rgba(213,160,71,.14);color:#f0d9a7;font-family:inherit;
+          border:1px solid rgba(213,160,71,.42);border-radius:9px;
+          font-size:13.5px;}
+  .fclear:hover{background:rgba(213,160,71,.22);}
+  .fclear[hidden]{display:none !important;}
+  @media(max-width:900px){
+    .shoprow{display:block;}
+    .frail{position:static;margin:16px 0 0;flex:none;}
+    .frail h2{margin-bottom:9px;}
+    .fgroup{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;}
+    .fgroup h3{width:100%;margin-bottom:4px;}
+  }
   .card{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
         border-radius:16px;overflow:hidden;text-decoration:none;
         color:var(--text);display:flex;flex-direction:column;}
@@ -292,8 +330,16 @@
     <p class="pincount" role="status"></p>
   </nav>
 
+  <div class="shoprow">
+  <aside class="frail" id="frail" hidden>
+    <h2>Filters</h2>
+    <div class="fgroup" id="fprice"></div>
+    <div class="fgroup" id="fstore"></div>
+    <button class="fclear" id="fclear" type="button" hidden>Clear filters</button>
+  </aside>
+  <div class="gridwrap">
   <div class="grid" id="deals">
-      <a class="card" data-off="73" href="/deal/rexing-woodlens-h6-dual-camera-trail-cam-4k-fhd-ultra-hd-vid-g810046604717">
+      <a class="card" data-off="73" data-price="69.99" data-store="Rexing" href="/deal/rexing-woodlens-h6-dual-camera-trail-cam-4k-fhd-ultra-hd-vid-g810046604717">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0556/5536/6846/files/H6-Main.webp?v=1686082652" alt="Rexing Woodlens H6 Dual Camera Trail Cam 4K+FHD Ultra HD Video" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">73% off</span></div>
         <div class="info">
           
@@ -302,7 +348,7 @@
           <div class="price">$69.99<span class="was">$259.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="65" href="/deal/rexing-a1-two-way-action-camera-front-back-1080p-30fps-with-g810046604809">
+      <a class="card" data-off="65" data-price="69.99" data-store="Rexing" href="/deal/rexing-a1-two-way-action-camera-front-back-1080p-30fps-with-g810046604809">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0556/5536/6846/products/MAIN_cbeec3fa-60fc-4e8c-bff4-e246ec94e004.jpg?v=1674666905" alt="Rexing A1 Two Way Action Camera Front &amp; Back 1080p@30fps with Wi-Fi Connect" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">65% off</span></div>
         <div class="info">
           
@@ -311,7 +357,7 @@
           <div class="price">$69.99<span class="was">$199.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="65" href="/deal/rexing-h3-electronic-animal-caller-trail-cam-2-7k-video-20mp-g810046604700">
+      <a class="card" data-off="65" data-price="69.99" data-store="Rexing" href="/deal/rexing-h3-electronic-animal-caller-trail-cam-2-7k-video-20mp-g810046604700">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0556/5536/6846/products/MAIN2_815d46a6-054b-4178-b260-33b313c98f97.jpg?v=1674574532" alt="Rexing H3 Electronic Animal Caller Trail Cam 2.7K Video + 20MP Photo" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">65% off</span></div>
         <div class="info">
           
@@ -320,7 +366,7 @@
           <div class="price">$69.99<span class="was">$199.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="61" href="/deal/rexing-sdb1-free-2-year-warranty-smart-wireless-video-doorbe-g810046604861">
+      <a class="card" data-off="61" data-price="49.99" data-store="Rexing" href="/deal/rexing-sdb1-free-2-year-warranty-smart-wireless-video-doorbe-g810046604861">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0556/5536/6846/products/MAIN1_f2861a5a-4867-40e5-81bb-7ce69a23f9f2.jpg?v=1740777828" alt="Rexing SDB1 + Free 2 Year Warranty Smart Wireless Video Doorbell Camera 1080p Recording with WiFi" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">62% off</span></div>
         <div class="info">
           
@@ -329,7 +375,7 @@
           <div class="price">$49.99<span class="was">$129.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="56" href="/deal/rexing-b1-compass-night-vision-binoculars-4k-ultra-hd-g810046608135">
+      <a class="card" data-off="56" data-price="99.99" data-store="Rexing" href="/deal/rexing-b1-compass-night-vision-binoculars-4k-ultra-hd-g810046608135">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0556/5536/6846/files/B1C-8.jpg?v=1740688462" alt="Rexing B1 Compass Night Vision Binoculars 4K Ultra HD" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">57% off</span></div>
         <div class="info">
           
@@ -338,7 +384,7 @@
           <div class="price">$99.99<span class="was">$229.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="55" href="/deal/rexing-woodlens-h2-4k-wi-fi-trail-camera-2pcs-pack-g810046604694">
+      <a class="card" data-off="55" data-price="179.99" data-store="Rexing" href="/deal/rexing-woodlens-h2-4k-wi-fi-trail-camera-2pcs-pack-g810046604694">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0556/5536/6846/files/main-image-4.jpg?v=1685828694" alt="Rexing Woodlens H2 4K Wi-Fi Trail Camera * 2PCS PACK" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">55% off</span></div>
         <div class="info">
           
@@ -347,7 +393,7 @@
           <div class="price">$179.99<span class="was">$399.98</span></div>
         </div>
       </a>
-      <a class="card" data-off="50" href="/deal/rexing-b1-digital-camo-night-vision-goggles-binoculars-g810046604762">
+      <a class="card" data-off="50" data-price="99.99" data-store="Rexing" href="/deal/rexing-b1-digital-camo-night-vision-goggles-binoculars-g810046604762">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0556/5536/6846/files/B1-Digital-Camo-1.jpg?v=1686252324" alt="Rexing B1 (Digital Camo) Night Vision Goggles Binoculars" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">50% off</span></div>
         <div class="info">
           
@@ -356,7 +402,7 @@
           <div class="price">$99.99<span class="was">$199.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="50" href="/deal/rexing-woodlens-h2-4k-wi-fi-trail-camera-1-pack-g850012807667">
+      <a class="card" data-off="50" data-price="99.99" data-store="Rexing" href="/deal/rexing-woodlens-h2-4k-wi-fi-trail-camera-1-pack-g850012807667">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0556/5536/6846/files/main-image-4.jpg?v=1685828694" alt="Rexing Woodlens H2 4K Wi-Fi Trail Camera (1 Pack)" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">50% off</span></div>
         <div class="info">
           
@@ -365,7 +411,7 @@
           <div class="price">$99.99<span class="was">$199.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="41" href="/deal/rexing-h1-blackhawk-night-vision-trail-camera-full-hd-1920-1-g810046604687">
+      <a class="card" data-off="41" data-price="69.99" data-store="Rexing" href="/deal/rexing-h1-blackhawk-night-vision-trail-camera-full-hd-1920-1-g810046604687">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0556/5536/6846/files/H1-Blackhawk-1_1.jpg?v=1686173088" alt="REXING H1 Blackhawk Night Vision Trail Camera Full HD 1920×1080" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">42% off</span></div>
         <div class="info">
           
@@ -374,7 +420,7 @@
           <div class="price">$69.99<span class="was">$119.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="37" href="/deal/rexing-b1-mini-1080p-night-vision-digital-binoculars-with-vi-g810046606582">
+      <a class="card" data-off="37" data-price="99.99" data-store="Rexing" href="/deal/rexing-b1-mini-1080p-night-vision-digital-binoculars-with-vi-g810046606582">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0556/5536/6846/products/MAIN_b852b7e7-1a52-4ec6-873a-f539b22ce7dc.jpg?v=1674589308" alt="Rexing B1 Mini 1080p Night Vision Digital Binoculars with Viewing Screen and Photo/Video Recording" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">38% off</span></div>
         <div class="info">
           
@@ -383,7 +429,7 @@
           <div class="price">$99.99<span class="was">$159.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="35" href="/deal/rexing-p2-fhd-body-camera-1080p-full-hd-with-type-c-port-m5357356-p2-b3pcs">
+      <a class="card" data-off="35" data-price="249.99" data-store="Rexing" href="/deal/rexing-p2-fhd-body-camera-1080p-full-hd-with-type-c-port-m5357356-p2-b3pcs">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0556/5536/6846/files/P2-New-Main-scaled.webp?v=1696952496" alt="Rexing P2 FHD Body Camera 1080p Full HD With Type-C Port" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">36% off</span></div>
         <div class="info">
           
@@ -392,7 +438,7 @@
           <div class="price">$249.99<span class="was">$389.97</span></div>
         </div>
       </a>
-      <a class="card" data-off="35" href="/deal/rexing-p2-fhd-body-camera-1080p-full-hd-with-type-c-port-m5357356-p2-b5pcs">
+      <a class="card" data-off="35" data-price="419.99" data-store="Rexing" href="/deal/rexing-p2-fhd-body-camera-1080p-full-hd-with-type-c-port-m5357356-p2-b5pcs">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0556/5536/6846/files/P2-New-Main-scaled.webp?v=1696952496" alt="Rexing P2 FHD Body Camera 1080p Full HD With Type-C Port" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">35% off</span></div>
         <div class="info">
           
@@ -401,7 +447,7 @@
           <div class="price">$419.99<span class="was">$649.94</span></div>
         </div>
       </a>
-      <a class="card" data-off="30" href="/deal/rexing-p2-fhd-body-camera-1080p-full-hd-with-type-c-port-g810046607701">
+      <a class="card" data-off="30" data-price="89.99" data-store="Rexing" href="/deal/rexing-p2-fhd-body-camera-1080p-full-hd-with-type-c-port-g810046607701">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0556/5536/6846/files/P2-New-1-scaled.webp?v=1740693778" alt="Rexing P2 FHD Body Camera 1080p Full HD With Type-C Port" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">31% off</span></div>
         <div class="info">
           
@@ -410,7 +456,7 @@
           <div class="price">$89.99<span class="was">$129.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="29" href="/deal/rexing-p3-mini-fhd-body-camera-1080p-m5357356-p3-mini-b5pcs">
+      <a class="card" data-off="29" data-price="350.00" data-store="Rexing" href="/deal/rexing-p3-mini-fhd-body-camera-1080p-m5357356-p3-mini-b5pcs">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0556/5536/6846/files/P3-Main.jpg?v=1744299401" alt="Rexing P3 Mini FHD Body Camera 1080p" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">30% off</span></div>
         <div class="info">
           
@@ -419,7 +465,7 @@
           <div class="price">$350.00<span class="was">$499.95</span></div>
         </div>
       </a>
-      <a class="card" data-off="20" href="/deal/rexing-p3-mini-fhd-body-camera-1080p-m5357356-p3-mini-1pcs">
+      <a class="card" data-off="20" data-price="79.99" data-store="Rexing" href="/deal/rexing-p3-mini-fhd-body-camera-1080p-m5357356-p3-mini-1pcs">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0556/5536/6846/files/P3-Main.jpg?v=1744299401" alt="Rexing P3 Mini FHD Body Camera 1080p" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">20% off</span></div>
         <div class="info">
           
@@ -428,7 +474,7 @@
           <div class="price">$79.99<span class="was">$99.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="15" href="/deal/mecpow-mc5-5mp-lightburn-camera-gb527390">
+      <a class="card" data-off="15" data-price="61.66" data-store="Geekbuying" href="/deal/mecpow-mc5-5mp-lightburn-camera-gb527390">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-01-13/mecpow-mc5-5-megapixels-camera-for-laser-engravers-dd089d-1736758211411._w800_.jpg" alt="Mecpow MC5: 5MP Lightburn Camera" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">16% off</span></div>
         <div class="info">
           
@@ -437,7 +483,7 @@
           <div class="price">$61.66<span class="was">$73.14</span></div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/rexing-mount-for-p1-p2-body-camera-g810046601396">
+      <a class="card" data-off="-1" data-price="14.99" data-store="Rexing" href="/deal/rexing-mount-for-p1-p2-body-camera-g810046601396">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0556/5536/6846/files/P1_Mount_-_Main1.jpg?v=1740806154" alt="Rexing Mount for P1 &amp; P2 Body Camera" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -446,7 +492,7 @@
           <div class="price">$14.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/smarttrack-card-black-r5355212259804273313340026">
+      <a class="card" data-off="-1" data-price="29.88" data-store="Anker SOLIX" href="/deal/smarttrack-card-black-r5355212259804273313340026">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/Mask_group_e26fd5fe-c98b-4775-8169-ee2dfb72a89e.png?v=1776924608" alt="SmartTrack Card Black" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -455,7 +501,7 @@
           <div class="price">$29.88</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/indoor-cam-s350-white-r535524106587412570086030">
+      <a class="card" data-off="-1" data-price="139.99" data-store="Anker SOLIX" href="/deal/indoor-cam-s350-white-r535524106587412570086030">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/T8416-ID-Frontview.png?v=1776924611" alt="Indoor Cam S350 White" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -464,7 +510,7 @@
           <div class="price">$139.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/video-doorbell-e340-battery-powered-black-r535523015522361460884528">
+      <a class="card" data-off="-1" data-price="149.99" data-store="Anker SOLIX" href="/deal/video-doorbell-e340-battery-powered-black-r535523015522361460884528">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/Frame_47_1.png?v=1776924610" alt="Video Doorbell E340 (Battery Powered) Black" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -473,7 +519,7 @@
           <div class="price">$149.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/eufy-floodlight-camera-e340-white-r5355218066612376692398088">
+      <a class="card" data-off="-1" data-price="219.99" data-store="Anker SOLIX" href="/deal/eufy-floodlight-camera-e340-white-r5355218066612376692398088">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/Frame12881018.png?v=1776924615" alt="eufy Floodlight Camera E340 White" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -482,7 +528,7 @@
           <div class="price">$219.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/eufy-4g-lte-cam-s330-white-r535522146342980809605410">
+      <a class="card" data-off="-1" data-price="249.99" data-store="Anker SOLIX" href="/deal/eufy-4g-lte-cam-s330-white-r535522146342980809605410">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/Frame_169.png?v=1776924617" alt="eufy 4G LTE Cam S330 white" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -491,7 +537,7 @@
           <div class="price">$249.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/canon-6052c012-eos-r100-mirrorless-camera-with-rf-s-18-45mm-g013803356632">
+      <a class="card" data-off="-1" data-price="446.49" data-store="Tech For Less" href="/deal/canon-6052c012-eos-r100-mirrorless-camera-with-rf-s-18-45mm-g013803356632">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/d5263537-ac2f-4495-afe3-83f9321d853b.jpeg?v=639161249914825665" alt="Canon 6052C012 EOS R100 Mirrorless Camera with RF-S 18-45MM F/4.5-6.3" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -500,7 +546,7 @@
           <div class="price">$446.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/eufycam-s4-2-cam-kit-video-doorbell-e340-bundle-r5355215149686098219667195">
+      <a class="card" data-off="-1" data-price="949.98" data-store="Anker SOLIX" href="/deal/eufycam-s4-2-cam-kit-video-doorbell-e340-bundle-r5355215149686098219667195">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/S4_2_1_2e6fb69d-b10a-494f-a597-45de309e5971.png?v=1776924635" alt="eufyCam S4 2-Cam Kit + Video Doorbell E340 bundle" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -509,7 +555,7 @@
           <div class="price">$949.98</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/solocam-s340-4-cam-pack-homebase-s380-1-tb-hard-drive-r5355214128706573803402883">
+      <a class="card" data-off="-1" data-price="1029.99" data-store="Anker SOLIX" href="/deal/solocam-s340-4-cam-pack-homebase-s380-1-tb-hard-drive-r5355214128706573803402883">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/20250416-185047_fa925d8d-4010-4cd3-823a-fe60d5659373.png?v=1776924623" alt="SoloCam S340 (4-Cam Pack) + HomeBase S380+ 1 TB Hard Drive" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -518,7 +564,7 @@
           <div class="price">$1,029.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/eufy-poe-nvr-security-system-s4-r5355216422945933118010785">
+      <a class="card" data-off="-1" data-price="1099.99" data-store="Anker SOLIX" href="/deal/eufy-poe-nvr-security-system-s4-r5355216422945933118010785">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/1200_1200-1_028dc399-2d58-490c-b957-cadf2f23f75e.png?v=1776924626" alt="eufy PoE NVR Security System S4" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -527,7 +573,7 @@
           <div class="price">$1,099.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/eufycam-s4-4-cam-kit-white-r53552491550486989127973">
+      <a class="card" data-off="-1" data-price="1399.99" data-store="Anker SOLIX" href="/deal/eufycam-s4-4-cam-kit-white-r53552491550486989127973">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/6_fe0c954a-689a-460f-bef8-518e1388dbc7.png?v=1776924628" alt="eufyCam S4 4-Cam Kit White" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -540,6 +586,8 @@
 
   <p class="nohits" hidden>No deals at that level in this department right now.
      Tap <strong>All Deals</strong> to see everything again.</p>
+  </div>
+  </div>
 
 
 
@@ -687,10 +735,16 @@ actually means</a>.</p>
 
   function apply(min, max){
     var shown = 0;
+    // The side Filters rail narrows the same cards on another axis (price,
+    // store). Both verdicts are combined here on purpose: if the rail set
+    // `hidden` itself the two would fight, each undoing the other on every
+    // tap -- the same class of bug as the user-agent `hidden` rule above.
+    var extra = window.EBF_RAIL_OK || null;
     cards.forEach(function(c){
       var off = parseInt(c.getAttribute('data-off'), 10);
-      var ok  = (min < 0) ||
-                (off >= min && (max === null || off <= max));
+      var ok  = ((min < 0) ||
+                 (off >= min && (max === null || off <= max)))
+                && (!extra || extra(c));
       c.hidden = !ok;
       if (ok) shown++;
     });
@@ -752,6 +806,15 @@ actually means</a>.</p>
     });
   }
 
+  // The rail calls this after a tick box changes: it re-runs the current
+  // pin with the rail's new verdict folded in.
+  window.EBF_REAPPLY = function(){
+    var on = bar.querySelector('.pinb.on');
+    apply(on ? parseInt(on.getAttribute('data-min'), 10) : -1,
+          on && on.hasAttribute('data-max')
+            ? parseInt(on.getAttribute('data-max'), 10) : null);
+  };
+
   bar.addEventListener('click', function(e){
     var b = e.target.closest('.pinb');
     if (!b) return;
@@ -801,6 +864,162 @@ actually means</a>.</p>
   } else {
     apply(-1, null);
   }
+})();
+
+/* MJ, 20 Dec call, item 4: the Filters rail down the side.
+
+   It narrows the same grid the pins narrow, on a different axis: price and
+   store. The pins own the discount axis already, so this does not repeat
+   them. Every option is built from the cards actually on the page -- a
+   department selling from one store shows no store group, and a price band
+   nothing falls into is never offered. If this script never runs the page is
+   complete and the rail simply stays hidden, same contract as the pins. */
+(function(){
+  var railEl = document.getElementById('frail');
+  var grid   = document.getElementById('deals');
+  var clear  = document.getElementById('fclear');
+  if (!railEl || !grid) return;
+
+  var BANDS = [
+    ['u25',   'Under $25',     0,    25],
+    ['25-50', '$25 to $50',    25,   50],
+    ['50-100','$50 to $100',   50,  100],
+    ['100-250','$100 to $250', 100, 250],
+    ['250',   '$250 and up',   250, null]
+  ];
+
+  var cards = [];
+  var picked = { price: {}, store: {} };
+
+  function priceOf(c){
+    var v = c.getAttribute('data-price');
+    if (v === null || v === '') return null;
+    var n = parseFloat(v);
+    return isNaN(n) ? null : n;
+  }
+  function bandOf(c){
+    var n = priceOf(c);
+    if (n === null) return null;
+    for (var i = 0; i < BANDS.length; i++){
+      var lo = BANDS[i][2], hi = BANDS[i][3];
+      if (n >= lo && (hi === null || n < hi)) return BANDS[i][0];
+    }
+    return null;
+  }
+  function storeOf(c){
+    return (c.getAttribute('data-store') || '').trim();
+  }
+
+  function anyPicked(){
+    return Object.keys(picked.price).length > 0 ||
+           Object.keys(picked.store).length > 0;
+  }
+
+  // The verdict the pin engine folds in beside its own.
+  window.EBF_RAIL_OK = function(c){
+    var pk = Object.keys(picked.price);
+    if (pk.length){
+      var b = bandOf(c);
+      if (!b || pk.indexOf(b) < 0) return false;
+    }
+    var sk = Object.keys(picked.store);
+    if (sk.length){
+      if (sk.indexOf(storeOf(c)) < 0) return false;
+    }
+    return true;
+  };
+
+  function redraw(){
+    if (window.EBF_REAPPLY) { window.EBF_REAPPLY(); return; }
+    // No pin bar on this page, so the rail is the only filter here.
+    var none = document.querySelector('.nohits'), shown = 0;
+    cards.forEach(function(c){
+      var ok = window.EBF_RAIL_OK(c);
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (none) none.hidden = shown !== 0;
+  }
+
+  function esc(t){
+    return String(t).replace(/[&<>"]/g, function(ch){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]; });
+  }
+
+  // Counts are of the whole page, not of what the other groups leave
+  // standing. Recomputing them against the current selection makes an
+  // option you just ticked read "0", which looks broken.
+  function group(host, title, kind, opts){
+    if (opts.length < 2) { host.innerHTML = ''; return 0; }
+    var h = '<h3>' + esc(title) + '</h3>';
+    opts.forEach(function(o){
+      var on = picked[kind][o.key] ? ' checked' : '';
+      h += '<label class="fopt"><input type="checkbox" data-kind="' + kind +
+           '" value="' + esc(o.key) + '"' + on + '>' +
+           '<span>' + esc(o.label) + '</span>' +
+           '<span class="fn">' + o.n + '</span></label>';
+    });
+    host.innerHTML = h;
+    return opts.length;
+  }
+
+  function build(){
+    cards = [].slice.call(grid.querySelectorAll('.card'));
+
+    var pc = {};
+    cards.forEach(function(c){
+      var b = bandOf(c); if (b) pc[b] = (pc[b] || 0) + 1; });
+    var popts = [];
+    BANDS.forEach(function(b){
+      if (pc[b[0]]) popts.push({ key: b[0], label: b[1], n: pc[b[0]] }); });
+
+    var sc = {};
+    cards.forEach(function(c){
+      var st = storeOf(c); if (st) sc[st] = (sc[st] || 0) + 1; });
+    var sopts = Object.keys(sc).sort(function(a, b){
+      return sc[b] - sc[a] || a.localeCompare(b); })
+      .slice(0, 8)
+      .map(function(k){ return { key: k, label: k, n: sc[k] }; });
+
+    // Drop a tick for an option that no longer exists, or the rail would
+    // filter the grid down to nothing with no visible reason why.
+    Object.keys(picked.price).forEach(function(k){ if (!pc[k]) delete picked.price[k]; });
+    Object.keys(picked.store).forEach(function(k){ if (!sc[k]) delete picked.store[k]; });
+
+    var n = group(document.getElementById('fprice'), 'Price', 'price', popts)
+          + group(document.getElementById('fstore'), 'Store', 'store', sopts);
+    railEl.hidden = n === 0;
+    if (clear) clear.hidden = !anyPicked();
+  }
+
+  railEl.addEventListener('change', function(e){
+    var box = e.target;
+    if (!box || box.type !== 'checkbox') return;
+    var kind = box.getAttribute('data-kind');
+    if (!kind || !picked[kind]) return;
+    if (box.checked) picked[kind][box.value] = 1;
+    else delete picked[kind][box.value];
+    if (clear) clear.hidden = !anyPicked();
+    redraw();
+  });
+
+  if (clear) clear.addEventListener('click', function(){
+    picked = { price: {}, store: {} };
+    [].forEach.call(railEl.querySelectorAll('input[type=checkbox]'),
+      function(b){ b.checked = false; });
+    clear.hidden = true;
+    redraw();
+  });
+
+  // Amazon's cards are fetched after the page loads, so the bands and the
+  // store list are rebuilt when they land -- otherwise a department whose
+  // Amazon deals are its cheapest would offer no "Under $25".
+  document.addEventListener('ebf:cards-added', function(){
+    build();
+    if (anyPicked()) redraw();
+  });
+
+  build();
 })();
 
 /* The strip arrows and the tier filter.

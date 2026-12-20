@@ -124,6 +124,44 @@
   }
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
         gap:16px;margin:22px 0 10px;}
+
+  /* MJ, 20 Dec call, item 4: "filters down the side of every shelf." The
+     rail sits beside the grid on a desktop and folds above it on a phone,
+     where a fixed side column would squeeze the cards to one per row.
+     It is built from the cards actually on the page, so a department with
+     one store shows no store group at all rather than a list of one. */
+  .shoprow{display:flex;gap:20px;align-items:flex-start;}
+  .gridwrap{flex:1 1 auto;min-width:0;}
+  .frail{flex:0 0 206px;position:sticky;top:84px;margin:22px 0 10px;
+         background:var(--glass);backdrop-filter:blur(13px);
+         border:1px solid var(--glass-edge);border-radius:16px;
+         padding:16px 15px 15px;}
+  .frail[hidden]{display:none !important;}
+  .frail h2{margin:0 0 11px;font-size:15px;letter-spacing:.06em;
+            text-transform:uppercase;color:#e9cf9b;}
+  .fgroup{margin:0 0 14px;}
+  .fgroup:last-of-type{margin-bottom:10px;}
+  .fgroup h3{margin:0 0 7px;font-size:12.5px;letter-spacing:.05em;
+             text-transform:uppercase;color:#bfae8e;font-weight:600;}
+  .fopt{display:flex;align-items:center;gap:8px;padding:3px 0;
+        font-size:14px;color:var(--text);cursor:pointer;}
+  .fopt input{accent-color:#d5a047;width:15px;height:15px;cursor:pointer;
+              flex:0 0 auto;}
+  .fopt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .fopt .fn{margin-left:auto;color:#9b8e75;font-size:12.5px;flex:0 0 auto;}
+  .fclear{width:100%;margin-top:4px;padding:8px 10px;cursor:pointer;
+          background:rgba(213,160,71,.14);color:#f0d9a7;font-family:inherit;
+          border:1px solid rgba(213,160,71,.42);border-radius:9px;
+          font-size:13.5px;}
+  .fclear:hover{background:rgba(213,160,71,.22);}
+  .fclear[hidden]{display:none !important;}
+  @media(max-width:900px){
+    .shoprow{display:block;}
+    .frail{position:static;margin:16px 0 0;flex:none;}
+    .frail h2{margin-bottom:9px;}
+    .fgroup{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;}
+    .fgroup h3{width:100%;margin-bottom:4px;}
+  }
   .card{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
         border-radius:16px;overflow:hidden;text-decoration:none;
         color:var(--text);display:flex;flex-direction:column;}
@@ -292,8 +330,16 @@
     <p class="pincount" role="status"></p>
   </nav>
 
+  <div class="shoprow">
+  <aside class="frail" id="frail" hidden>
+    <h2>Filters</h2>
+    <div class="fgroup" id="fprice"></div>
+    <div class="fgroup" id="fstore"></div>
+    <button class="fclear" id="fclear" type="button" hidden>Clear filters</button>
+  </aside>
+  <div class="gridwrap">
   <div class="grid" id="deals">
-      <a class="card" data-off="-1" href="/deal/chinese-style-embroidered-non-shedding-soft-and-absorbent-fo-l3992613-b37c3376c827">
+      <a class="card" data-off="-1" data-price="16.00" data-store="DHGate" href="/deal/chinese-style-embroidered-non-shedding-soft-and-absorbent-fo-l3992613-b37c3376c827">
         <div class="shot"><img src="https://www.dhresource.com/f3/albu/bw/l/09/10e8b613-bc6a-44f0-a62e-947fcf897584.jpg" alt="Chinese-style embroidered, non-shedding soft and absorbent for home use, face towel, new hand towel" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -302,7 +348,7 @@
           <div class="price">$16.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/groundluxe-eco-friendly-laundry-detergent-sheets-g198168454220">
+      <a class="card" data-off="-1" data-price="19.99" data-store="GroundLuxe" href="/deal/groundluxe-eco-friendly-laundry-detergent-sheets-g198168454220">
         <div class="shot"><img src="https://groundluxe.com/cdn/shop/files/1_large.jpg?v=1757961018" alt="GroundLuxe Eco-friendly Laundry Detergent Sheets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -311,7 +357,7 @@
           <div class="price">$19.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/tissue-box-cover-modern-pu-leather-rectangular-tissue-box-ho-l3992613-7dae96792b6b">
+      <a class="card" data-off="-1" data-price="28.00" data-store="DHGate" href="/deal/tissue-box-cover-modern-pu-leather-rectangular-tissue-box-ho-l3992613-7dae96792b6b">
         <div class="shot"><img src="https://www.dhresource.com/f3/albu/ys/s/24/e0dcacbf-b5f5-481f-8382-0e4e3e9e2eea.jpg" alt="Tissue Box Cover Modern PU Leather Rectangular Tissue Box Holder for BathroomM251124" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -320,7 +366,7 @@
           <div class="price">$28.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/letter-flocked-tufted-absorbent-bathroom-mat-quick-drying-ba-l3992613-e93bd3727c33">
+      <a class="card" data-off="-1" data-price="42.35" data-store="DHGate" href="/deal/letter-flocked-tufted-absorbent-bathroom-mat-quick-drying-ba-l3992613-e93bd3727c33">
         <div class="shot"><img src="https://www.dhresource.com/f3/albu/bw/z/26/c4a683f8-b638-4572-a042-f8b628b0a4d8.jpg" alt="Letter flocked tufted absorbent bathroom mat, quick-drying bathroom mat, non-slip carpet, tablecloth.259701" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -329,7 +375,7 @@
           <div class="price">$42.35</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/spot-european-ceramic-small-living-pumping-carton-home-dinin-l3992613-9b7d1c93ed66">
+      <a class="card" data-off="-1" data-price="45.51" data-store="DHGate" href="/deal/spot-european-ceramic-small-living-pumping-carton-home-dinin-l3992613-9b7d1c93ed66">
         <div class="shot"><img src="https://www.dhresource.com/f3/albu/bw/h/13/59dd5f5e-3be6-4420-894f-cfbcdfd0c0d3.jpg" alt="Spot European ceramic small living pumping carton home dining room coffee table creative tissue box" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -338,7 +384,7 @@
           <div class="price">$45.51</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/3pcs-pink-seersucker-duvet-1-duvet-cover-2-pillowcase-withou-l3992613-decc1461089a">
+      <a class="card" data-off="-1" data-price="96.72" data-store="DHGate" href="/deal/3pcs-pink-seersucker-duvet-1-duvet-cover-2-pillowcase-withou-l3992613-decc1461089a">
         <div class="shot"><img src="https://www.dhresource.com/f3/albu/bw/l/11/413c32ab-aad7-4e2e-8374-5ca9cbe0e102.jpg" alt="3pcs pink seersucker Duvet 1*Duvet Cover + 2*Pillowcase, Without Core,pink bow Bedding Set H260311" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -347,7 +393,7 @@
           <div class="price">$96.72</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/yl-38264-textured-waterproof-gradient-shower-curtain-bathroo-l3992613-befd801fd86c">
+      <a class="card" data-off="-1" data-price="100.78" data-store="DHGate" href="/deal/yl-38264-textured-waterproof-gradient-shower-curtain-bathroo-l3992613-befd801fd86c">
         <div class="shot"><img src="https://www.dhresource.com/f3/albu/bw/t/03/402a26eb-24a6-4be3-ba9f-4aad2e0b0dd6.jpg" alt="YL-38264 Textured Waterproof Gradient Shower Curtain, Bathroom Toilet Partition Curtain, Customizable" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -356,7 +402,7 @@
           <div class="price">$100.78</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/groundluxe-grounding-sheet-fitted-beige-twin-75-in-x-38-in-g196852576197">
+      <a class="card" data-off="-1" data-price="129.95" data-store="GroundLuxe" href="/deal/groundluxe-grounding-sheet-fitted-beige-twin-75-in-x-38-in-g196852576197">
         <div class="shot"><img src="https://groundluxe.com/cdn/shop/files/Groundluxe_beige_fitted_sheet_packaged_large.png?v=1757434550" alt="GroundLuxe Grounding Sheet (Fitted) Beige / Twin (75 in x 38 in)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -365,7 +411,7 @@
           <div class="price">$129.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/groundluxe-grounding-sheet-fitted-dark-gray-twin-75-in-x-38-g196852535293">
+      <a class="card" data-off="-1" data-price="129.95" data-store="GroundLuxe" href="/deal/groundluxe-grounding-sheet-fitted-dark-gray-twin-75-in-x-38-g196852535293">
         <div class="shot"><img src="https://groundluxe.com/cdn/shop/files/Dark_Gray_organic_fitted_grounding_sheet_by_GroundLuxe_large.jpg?v=1758649250" alt="GroundLuxe Grounding Sheet (Fitted) Dark Gray / Twin (75 in x 38 in)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -374,7 +420,7 @@
           <div class="price">$129.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/groundluxe-grounding-sheet-fitted-light-gray-twin-75-in-x-38-g198168701799">
+      <a class="card" data-off="-1" data-price="129.95" data-store="GroundLuxe" href="/deal/groundluxe-grounding-sheet-fitted-light-gray-twin-75-in-x-38-g198168701799">
         <div class="shot"><img src="https://groundluxe.com/cdn/shop/files/GroundLuxe_Fitted_Grounding_Sheet_for_Earthing_At_Night_large.png?v=1757433323" alt="GroundLuxe Grounding Sheet (Fitted) Light Gray / Twin (75 in x 38 in)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -383,7 +429,7 @@
           <div class="price">$129.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/groundluxe-grounding-sheet-flat-beige-twin-72-x110-g198168476406">
+      <a class="card" data-off="-1" data-price="129.95" data-store="GroundLuxe" href="/deal/groundluxe-grounding-sheet-flat-beige-twin-72-x110-g198168476406">
         <div class="shot"><img src="https://groundluxe.com/cdn/shop/files/groundluxe-flat-grounding-sheet-gray-folded-cord_large.jpg?v=1757433225" alt="GroundLuxe Grounding Sheet (Flat) Beige / Twin - 72&quot;x110&quot;" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -392,7 +438,7 @@
           <div class="price">$129.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/groundluxe-grounding-sheet-flat-dark-gray-twin-72-x110-g198168779453">
+      <a class="card" data-off="-1" data-price="129.95" data-store="GroundLuxe" href="/deal/groundluxe-grounding-sheet-flat-dark-gray-twin-72-x110-g198168779453">
         <div class="shot"><img src="https://groundluxe.com/cdn/shop/files/groundluxe-flat-grounding-sheet-gray-folded-cord_large.jpg?v=1757433225" alt="GroundLuxe Grounding Sheet (Flat) Dark Gray / Twin - 72&quot;x110&quot;" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -401,7 +447,7 @@
           <div class="price">$129.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/groundluxe-grounding-sheet-flat-light-gray-twin-72-x110-g198168126752">
+      <a class="card" data-off="-1" data-price="129.95" data-store="GroundLuxe" href="/deal/groundluxe-grounding-sheet-flat-light-gray-twin-72-x110-g198168126752">
         <div class="shot"><img src="https://groundluxe.com/cdn/shop/files/groundluxe-flat-grounding-sheet-light-gray-folded-cord_large.jpg?v=1757433225" alt="GroundLuxe Grounding Sheet (Flat) Light Gray / Twin - 72&quot;x110&quot;" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -410,7 +456,7 @@
           <div class="price">$129.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/groundluxe-grounding-sheet-flat-beige-twin-xl-72-x112-g198168119310">
+      <a class="card" data-off="-1" data-price="139.95" data-store="GroundLuxe" href="/deal/groundluxe-grounding-sheet-flat-beige-twin-xl-72-x112-g198168119310">
         <div class="shot"><img src="https://groundluxe.com/cdn/shop/files/Groundluxe_beige_flt_sheet_packaged_large.png?v=1757434392" alt="GroundLuxe Grounding Sheet (Flat) Beige / Twin XL - 72&quot;x112&quot;" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -419,7 +465,7 @@
           <div class="price">$139.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/groundluxe-grounding-sheet-flat-dark-gray-twin-xl-72-x112-g198168606162">
+      <a class="card" data-off="-1" data-price="139.95" data-store="GroundLuxe" href="/deal/groundluxe-grounding-sheet-flat-dark-gray-twin-xl-72-x112-g198168606162">
         <div class="shot"><img src="https://groundluxe.com/cdn/shop/files/groundluxe-flat-grounding-sheet-gray-folded-cord_large.jpg?v=1757433225" alt="GroundLuxe Grounding Sheet (Flat) Dark Gray / Twin XL - 72&quot;x112&quot;" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -428,7 +474,7 @@
           <div class="price">$139.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/groundluxe-grounding-sheet-flat-light-gray-twin-xl-72-x112-g198168711415">
+      <a class="card" data-off="-1" data-price="139.95" data-store="GroundLuxe" href="/deal/groundluxe-grounding-sheet-flat-light-gray-twin-xl-72-x112-g198168711415">
         <div class="shot"><img src="https://groundluxe.com/cdn/shop/files/groundluxe-flat-grounding-sheet-light-gray-folded-cord_large.jpg?v=1757433225" alt="GroundLuxe Grounding Sheet (Flat) Light Gray / Twin XL - 72&quot;x112&quot;" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -437,7 +483,7 @@
           <div class="price">$139.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/groundluxe-grounding-sheet-fitted-beige-twin-xl-80-in-x-38-i-g196852081905">
+      <a class="card" data-off="-1" data-price="149.95" data-store="GroundLuxe" href="/deal/groundluxe-grounding-sheet-fitted-beige-twin-xl-80-in-x-38-i-g196852081905">
         <div class="shot"><img src="https://groundluxe.com/cdn/shop/files/Groundluxe_beige_fitted_sheet_packaged_large.png?v=1757434550" alt="GroundLuxe Grounding Sheet (Fitted) Beige / Twin XL (80 in x 38 in)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -446,7 +492,7 @@
           <div class="price">$149.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/groundluxe-grounding-sheet-fitted-dark-gray-twin-xl-80-in-x-g196852391363">
+      <a class="card" data-off="-1" data-price="149.95" data-store="GroundLuxe" href="/deal/groundluxe-grounding-sheet-fitted-dark-gray-twin-xl-80-in-x-g196852391363">
         <div class="shot"><img src="https://groundluxe.com/cdn/shop/files/Dark_Gray_organic_fitted_grounding_sheet_by_GroundLuxe_large.jpg?v=1758649250" alt="GroundLuxe Grounding Sheet (Fitted) Dark Gray / Twin XL (80 in x 38 in)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -455,7 +501,7 @@
           <div class="price">$149.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/groundluxe-grounding-sheet-fitted-light-gray-twin-xl-80-in-x-g198168988299">
+      <a class="card" data-off="-1" data-price="149.95" data-store="GroundLuxe" href="/deal/groundluxe-grounding-sheet-fitted-light-gray-twin-xl-80-in-x-g198168988299">
         <div class="shot"><img src="https://groundluxe.com/cdn/shop/files/GroundLuxe_Fitted_Grounding_Sheet_for_Earthing_At_Night_large.png?v=1757433323" alt="GroundLuxe Grounding Sheet (Fitted) Light Gray / Twin XL (80 in x 38 in)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -464,7 +510,7 @@
           <div class="price">$149.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/groundluxe-grounding-sheet-flat-beige-full-92-x112-g198168135716">
+      <a class="card" data-off="-1" data-price="149.95" data-store="GroundLuxe" href="/deal/groundluxe-grounding-sheet-flat-beige-full-92-x112-g198168135716">
         <div class="shot"><img src="https://groundluxe.com/cdn/shop/files/Groundluxe_beige_flt_sheet_packaged_large.png?v=1757434392" alt="GroundLuxe Grounding Sheet (Flat) Beige / Full - 92&quot;x112&quot;" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -473,7 +519,7 @@
           <div class="price">$149.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/groundluxe-grounding-sheet-flat-dark-gray-full-92-x112-g198168328675">
+      <a class="card" data-off="-1" data-price="149.95" data-store="GroundLuxe" href="/deal/groundluxe-grounding-sheet-flat-dark-gray-full-92-x112-g198168328675">
         <div class="shot"><img src="https://groundluxe.com/cdn/shop/files/groundluxe-flat-grounding-sheet-gray-folded-cord_large.jpg?v=1757433225" alt="GroundLuxe Grounding Sheet (Flat) Dark Gray / Full - 92&quot;x112&quot;" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -482,7 +528,7 @@
           <div class="price">$149.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/groundluxe-grounding-sheet-flat-light-gray-full-92-x112-g198168913086">
+      <a class="card" data-off="-1" data-price="149.95" data-store="GroundLuxe" href="/deal/groundluxe-grounding-sheet-flat-light-gray-full-92-x112-g198168913086">
         <div class="shot"><img src="https://groundluxe.com/cdn/shop/files/groundluxe-flat-grounding-sheet-light-gray-folded-cord_large.jpg?v=1757433225" alt="GroundLuxe Grounding Sheet (Flat) Light Gray / Full - 92&quot;x112&quot;" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -491,7 +537,7 @@
           <div class="price">$149.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/groundluxe-grounding-sheet-flat-light-gray-queen-96-x112-g198168951699">
+      <a class="card" data-off="-1" data-price="149.95" data-store="GroundLuxe" href="/deal/groundluxe-grounding-sheet-flat-light-gray-queen-96-x112-g198168951699">
         <div class="shot"><img src="https://groundluxe.com/cdn/shop/files/groundluxe-flat-grounding-sheet-light-gray-folded-cord_large.jpg?v=1757433225" alt="GroundLuxe Grounding Sheet (Flat) Light Gray / Queen - 96&quot;x112&quot;" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -500,7 +546,7 @@
           <div class="price">$149.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/groundluxe-grounding-sheet-fitted-beige-full-75-in-x-53-in-g196852980383">
+      <a class="card" data-off="-1" data-price="159.95" data-store="GroundLuxe" href="/deal/groundluxe-grounding-sheet-fitted-beige-full-75-in-x-53-in-g196852980383">
         <div class="shot"><img src="https://groundluxe.com/cdn/shop/files/Groundluxe_beige_fitted_sheet_packaged_large.png?v=1757434550" alt="GroundLuxe Grounding Sheet (Fitted) Beige / Full (75 in x 53 in)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -509,7 +555,7 @@
           <div class="price">$159.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/groundluxe-grounding-sheet-fitted-dark-gray-full-75-in-x-53-g196852092567">
+      <a class="card" data-off="-1" data-price="159.95" data-store="GroundLuxe" href="/deal/groundluxe-grounding-sheet-fitted-dark-gray-full-75-in-x-53-g196852092567">
         <div class="shot"><img src="https://groundluxe.com/cdn/shop/files/Dark_Gray_organic_fitted_grounding_sheet_by_GroundLuxe_large.jpg?v=1758649250" alt="GroundLuxe Grounding Sheet (Fitted) Dark Gray / Full (75 in x 53 in)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -518,7 +564,7 @@
           <div class="price">$159.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/groundluxe-grounding-sheet-fitted-light-gray-full-75-in-x-53-g198168952528">
+      <a class="card" data-off="-1" data-price="159.95" data-store="GroundLuxe" href="/deal/groundluxe-grounding-sheet-fitted-light-gray-full-75-in-x-53-g198168952528">
         <div class="shot"><img src="https://groundluxe.com/cdn/shop/files/GroundLuxe_Fitted_Grounding_Sheet_for_Earthing_At_Night_large.png?v=1757433323" alt="GroundLuxe Grounding Sheet (Fitted) Light Gray / Full (75 in x 53 in)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -527,7 +573,7 @@
           <div class="price">$159.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/groundluxe-grounding-sheet-flat-beige-queen-96-x112-g198168499429">
+      <a class="card" data-off="-1" data-price="159.95" data-store="GroundLuxe" href="/deal/groundluxe-grounding-sheet-flat-beige-queen-96-x112-g198168499429">
         <div class="shot"><img src="https://groundluxe.com/cdn/shop/files/Groundluxe_beige_flt_sheet_packaged_large.png?v=1757434392" alt="GroundLuxe Grounding Sheet (Flat) Beige / Queen - 96&quot;x112&quot;" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -536,7 +582,7 @@
           <div class="price">$159.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/groundluxe-grounding-sheet-flat-dark-gray-queen-96-x112-g198168128459">
+      <a class="card" data-off="-1" data-price="159.95" data-store="GroundLuxe" href="/deal/groundluxe-grounding-sheet-flat-dark-gray-queen-96-x112-g198168128459">
         <div class="shot"><img src="https://groundluxe.com/cdn/shop/files/groundluxe-flat-grounding-sheet-gray-folded-cord_large.jpg?v=1757433225" alt="GroundLuxe Grounding Sheet (Flat) Dark Gray / Queen - 96&quot;x112&quot;" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -545,7 +591,7 @@
           <div class="price">$159.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/groundluxe-grounding-sheet-fitted-beige-queen-80-in-x-60-in-g196852357277">
+      <a class="card" data-off="-1" data-price="169.95" data-store="GroundLuxe" href="/deal/groundluxe-grounding-sheet-fitted-beige-queen-80-in-x-60-in-g196852357277">
         <div class="shot"><img src="https://groundluxe.com/cdn/shop/files/Groundluxe_beige_fitted_sheet_packaged_large.png?v=1757434550" alt="GroundLuxe Grounding Sheet (Fitted) Beige / Queen (80 in x 60 in)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -554,7 +600,7 @@
           <div class="price">$169.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/groundluxe-grounding-sheet-fitted-dark-gray-queen-80-in-x-60-g195893456222">
+      <a class="card" data-off="-1" data-price="169.95" data-store="GroundLuxe" href="/deal/groundluxe-grounding-sheet-fitted-dark-gray-queen-80-in-x-60-g195893456222">
         <div class="shot"><img src="https://groundluxe.com/cdn/shop/files/Dark_Gray_organic_fitted_grounding_sheet_by_GroundLuxe_large.jpg?v=1758649250" alt="GroundLuxe Grounding Sheet (Fitted) Dark Gray / Queen (80 in x 60 in)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -563,7 +609,7 @@
           <div class="price">$169.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/groundluxe-grounding-sheet-fitted-light-gray-queen-80-in-x-6-g198168719923">
+      <a class="card" data-off="-1" data-price="169.95" data-store="GroundLuxe" href="/deal/groundluxe-grounding-sheet-fitted-light-gray-queen-80-in-x-6-g198168719923">
         <div class="shot"><img src="https://groundluxe.com/cdn/shop/files/GroundLuxe_Fitted_Grounding_Sheet_for_Earthing_At_Night_large.png?v=1757433323" alt="GroundLuxe Grounding Sheet (Fitted) Light Gray / Queen (80 in x 60 in)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -572,7 +618,7 @@
           <div class="price">$169.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/groundluxe-grounding-sheet-flat-beige-california-king-108-x1-g198168868416">
+      <a class="card" data-off="-1" data-price="169.95" data-store="GroundLuxe" href="/deal/groundluxe-grounding-sheet-flat-beige-california-king-108-x1-g198168868416">
         <div class="shot"><img src="https://groundluxe.com/cdn/shop/files/Groundluxe_beige_flt_sheet_packaged_large.png?v=1757434392" alt="GroundLuxe Grounding Sheet (Flat) Beige / California King - 108&quot;x112&quot;" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -581,7 +627,7 @@
           <div class="price">$169.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/groundluxe-grounding-sheet-flat-beige-king-112-x112-g198168101834">
+      <a class="card" data-off="-1" data-price="169.95" data-store="GroundLuxe" href="/deal/groundluxe-grounding-sheet-flat-beige-king-112-x112-g198168101834">
         <div class="shot"><img src="https://groundluxe.com/cdn/shop/files/Groundluxe_beige_flt_sheet_packaged_large.png?v=1757434392" alt="GroundLuxe Grounding Sheet (Flat) Beige / King - 112&quot;x112&quot;" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -590,7 +636,7 @@
           <div class="price">$169.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/groundluxe-grounding-sheet-flat-dark-gray-california-king-10-g198168859544">
+      <a class="card" data-off="-1" data-price="169.95" data-store="GroundLuxe" href="/deal/groundluxe-grounding-sheet-flat-dark-gray-california-king-10-g198168859544">
         <div class="shot"><img src="https://groundluxe.com/cdn/shop/files/groundluxe-flat-grounding-sheet-gray-folded-cord_large.jpg?v=1757433225" alt="GroundLuxe Grounding Sheet (Flat) Dark Gray / California King - 108&quot;x112&quot;" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -599,7 +645,7 @@
           <div class="price">$169.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/groundluxe-grounding-sheet-flat-dark-gray-king-112-x112-g198168259184">
+      <a class="card" data-off="-1" data-price="169.95" data-store="GroundLuxe" href="/deal/groundluxe-grounding-sheet-flat-dark-gray-king-112-x112-g198168259184">
         <div class="shot"><img src="https://groundluxe.com/cdn/shop/files/groundluxe-flat-grounding-sheet-gray-folded-cord_large.jpg?v=1757433225" alt="GroundLuxe Grounding Sheet (Flat) Dark Gray / King - 112&quot;x112&quot;" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -608,7 +654,7 @@
           <div class="price">$169.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/groundluxe-grounding-sheet-flat-light-gray-california-king-1-g198168565209">
+      <a class="card" data-off="-1" data-price="169.95" data-store="GroundLuxe" href="/deal/groundluxe-grounding-sheet-flat-light-gray-california-king-1-g198168565209">
         <div class="shot"><img src="https://groundluxe.com/cdn/shop/files/groundluxe-flat-grounding-sheet-light-gray-folded-cord_large.jpg?v=1757433225" alt="GroundLuxe Grounding Sheet (Flat) Light Gray / California King - 108&quot;x112&quot;" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -617,7 +663,7 @@
           <div class="price">$169.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/groundluxe-grounding-sheet-flat-light-gray-king-112-x112-g198168569184">
+      <a class="card" data-off="-1" data-price="169.95" data-store="GroundLuxe" href="/deal/groundluxe-grounding-sheet-flat-light-gray-king-112-x112-g198168569184">
         <div class="shot"><img src="https://groundluxe.com/cdn/shop/files/groundluxe-flat-grounding-sheet-light-gray-folded-cord_large.jpg?v=1757433225" alt="GroundLuxe Grounding Sheet (Flat) Light Gray / King - 112&quot;x112&quot;" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -626,7 +672,7 @@
           <div class="price">$169.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/groundluxe-grounding-sheet-fitted-beige-california-king-84-i-g196852932481">
+      <a class="card" data-off="-1" data-price="179.95" data-store="GroundLuxe" href="/deal/groundluxe-grounding-sheet-fitted-beige-california-king-84-i-g196852932481">
         <div class="shot"><img src="https://groundluxe.com/cdn/shop/files/Groundluxe_beige_fitted_sheet_packaged_large.png?v=1757434550" alt="GroundLuxe Grounding Sheet (Fitted) Beige / California King (84 in x 72 in)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -635,7 +681,7 @@
           <div class="price">$179.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/groundluxe-grounding-sheet-fitted-beige-king-80-in-x-76-in-g196852772889">
+      <a class="card" data-off="-1" data-price="179.95" data-store="GroundLuxe" href="/deal/groundluxe-grounding-sheet-fitted-beige-king-80-in-x-76-in-g196852772889">
         <div class="shot"><img src="https://groundluxe.com/cdn/shop/files/Groundluxe_beige_fitted_sheet_packaged_large.png?v=1757434550" alt="GroundLuxe Grounding Sheet (Fitted) Beige / King (80 in x 76 in)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -644,7 +690,7 @@
           <div class="price">$179.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/groundluxe-grounding-sheet-fitted-dark-gray-king-80-in-x-76-g195893246373">
+      <a class="card" data-off="-1" data-price="179.95" data-store="GroundLuxe" href="/deal/groundluxe-grounding-sheet-fitted-dark-gray-king-80-in-x-76-g195893246373">
         <div class="shot"><img src="https://groundluxe.com/cdn/shop/files/Dark_Gray_organic_fitted_grounding_sheet_by_GroundLuxe_large.jpg?v=1758649250" alt="GroundLuxe Grounding Sheet (Fitted) Dark Gray / King (80 in x 76 in)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -653,7 +699,7 @@
           <div class="price">$179.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/groundluxe-grounding-sheet-fitted-light-gray-king-80-in-x-76-g198168345801">
+      <a class="card" data-off="-1" data-price="179.95" data-store="GroundLuxe" href="/deal/groundluxe-grounding-sheet-fitted-light-gray-king-80-in-x-76-g198168345801">
         <div class="shot"><img src="https://groundluxe.com/cdn/shop/files/GroundLuxe_Fitted_Grounding_Sheet_for_Earthing_At_Night_large.png?v=1757433323" alt="GroundLuxe Grounding Sheet (Fitted) Light Gray / King (80 in x 76 in)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -662,7 +708,7 @@
           <div class="price">$179.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/groundluxe-grounding-sheet-fitted-dark-gray-california-king-g196852565801">
+      <a class="card" data-off="-1" data-price="189.95" data-store="GroundLuxe" href="/deal/groundluxe-grounding-sheet-fitted-dark-gray-california-king-g196852565801">
         <div class="shot"><img src="https://groundluxe.com/cdn/shop/files/Dark_Gray_organic_fitted_grounding_sheet_by_GroundLuxe_large.jpg?v=1758649250" alt="GroundLuxe Grounding Sheet (Fitted) Dark Gray / California King (84 in x 72 in)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -671,7 +717,7 @@
           <div class="price">$189.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/groundluxe-grounding-sheet-fitted-light-gray-california-king-g198168164662">
+      <a class="card" data-off="-1" data-price="189.95" data-store="GroundLuxe" href="/deal/groundluxe-grounding-sheet-fitted-light-gray-california-king-g198168164662">
         <div class="shot"><img src="https://groundluxe.com/cdn/shop/files/GroundLuxe_Fitted_Grounding_Sheet_for_Earthing_At_Night_large.png?v=1757433323" alt="GroundLuxe Grounding Sheet (Fitted) Light Gray / California King (84 in x 72 in)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -684,6 +730,8 @@
 
   <p class="nohits" hidden>No deals at that level in this department right now.
      Tap <strong>All Deals</strong> to see everything again.</p>
+  </div>
+  </div>
 
 
 
@@ -823,10 +871,16 @@ centimetres against the actual space before buying.</p>
 
   function apply(min, max){
     var shown = 0;
+    // The side Filters rail narrows the same cards on another axis (price,
+    // store). Both verdicts are combined here on purpose: if the rail set
+    // `hidden` itself the two would fight, each undoing the other on every
+    // tap -- the same class of bug as the user-agent `hidden` rule above.
+    var extra = window.EBF_RAIL_OK || null;
     cards.forEach(function(c){
       var off = parseInt(c.getAttribute('data-off'), 10);
-      var ok  = (min < 0) ||
-                (off >= min && (max === null || off <= max));
+      var ok  = ((min < 0) ||
+                 (off >= min && (max === null || off <= max)))
+                && (!extra || extra(c));
       c.hidden = !ok;
       if (ok) shown++;
     });
@@ -888,6 +942,15 @@ centimetres against the actual space before buying.</p>
     });
   }
 
+  // The rail calls this after a tick box changes: it re-runs the current
+  // pin with the rail's new verdict folded in.
+  window.EBF_REAPPLY = function(){
+    var on = bar.querySelector('.pinb.on');
+    apply(on ? parseInt(on.getAttribute('data-min'), 10) : -1,
+          on && on.hasAttribute('data-max')
+            ? parseInt(on.getAttribute('data-max'), 10) : null);
+  };
+
   bar.addEventListener('click', function(e){
     var b = e.target.closest('.pinb');
     if (!b) return;
@@ -937,6 +1000,162 @@ centimetres against the actual space before buying.</p>
   } else {
     apply(-1, null);
   }
+})();
+
+/* MJ, 20 Dec call, item 4: the Filters rail down the side.
+
+   It narrows the same grid the pins narrow, on a different axis: price and
+   store. The pins own the discount axis already, so this does not repeat
+   them. Every option is built from the cards actually on the page -- a
+   department selling from one store shows no store group, and a price band
+   nothing falls into is never offered. If this script never runs the page is
+   complete and the rail simply stays hidden, same contract as the pins. */
+(function(){
+  var railEl = document.getElementById('frail');
+  var grid   = document.getElementById('deals');
+  var clear  = document.getElementById('fclear');
+  if (!railEl || !grid) return;
+
+  var BANDS = [
+    ['u25',   'Under $25',     0,    25],
+    ['25-50', '$25 to $50',    25,   50],
+    ['50-100','$50 to $100',   50,  100],
+    ['100-250','$100 to $250', 100, 250],
+    ['250',   '$250 and up',   250, null]
+  ];
+
+  var cards = [];
+  var picked = { price: {}, store: {} };
+
+  function priceOf(c){
+    var v = c.getAttribute('data-price');
+    if (v === null || v === '') return null;
+    var n = parseFloat(v);
+    return isNaN(n) ? null : n;
+  }
+  function bandOf(c){
+    var n = priceOf(c);
+    if (n === null) return null;
+    for (var i = 0; i < BANDS.length; i++){
+      var lo = BANDS[i][2], hi = BANDS[i][3];
+      if (n >= lo && (hi === null || n < hi)) return BANDS[i][0];
+    }
+    return null;
+  }
+  function storeOf(c){
+    return (c.getAttribute('data-store') || '').trim();
+  }
+
+  function anyPicked(){
+    return Object.keys(picked.price).length > 0 ||
+           Object.keys(picked.store).length > 0;
+  }
+
+  // The verdict the pin engine folds in beside its own.
+  window.EBF_RAIL_OK = function(c){
+    var pk = Object.keys(picked.price);
+    if (pk.length){
+      var b = bandOf(c);
+      if (!b || pk.indexOf(b) < 0) return false;
+    }
+    var sk = Object.keys(picked.store);
+    if (sk.length){
+      if (sk.indexOf(storeOf(c)) < 0) return false;
+    }
+    return true;
+  };
+
+  function redraw(){
+    if (window.EBF_REAPPLY) { window.EBF_REAPPLY(); return; }
+    // No pin bar on this page, so the rail is the only filter here.
+    var none = document.querySelector('.nohits'), shown = 0;
+    cards.forEach(function(c){
+      var ok = window.EBF_RAIL_OK(c);
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (none) none.hidden = shown !== 0;
+  }
+
+  function esc(t){
+    return String(t).replace(/[&<>"]/g, function(ch){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]; });
+  }
+
+  // Counts are of the whole page, not of what the other groups leave
+  // standing. Recomputing them against the current selection makes an
+  // option you just ticked read "0", which looks broken.
+  function group(host, title, kind, opts){
+    if (opts.length < 2) { host.innerHTML = ''; return 0; }
+    var h = '<h3>' + esc(title) + '</h3>';
+    opts.forEach(function(o){
+      var on = picked[kind][o.key] ? ' checked' : '';
+      h += '<label class="fopt"><input type="checkbox" data-kind="' + kind +
+           '" value="' + esc(o.key) + '"' + on + '>' +
+           '<span>' + esc(o.label) + '</span>' +
+           '<span class="fn">' + o.n + '</span></label>';
+    });
+    host.innerHTML = h;
+    return opts.length;
+  }
+
+  function build(){
+    cards = [].slice.call(grid.querySelectorAll('.card'));
+
+    var pc = {};
+    cards.forEach(function(c){
+      var b = bandOf(c); if (b) pc[b] = (pc[b] || 0) + 1; });
+    var popts = [];
+    BANDS.forEach(function(b){
+      if (pc[b[0]]) popts.push({ key: b[0], label: b[1], n: pc[b[0]] }); });
+
+    var sc = {};
+    cards.forEach(function(c){
+      var st = storeOf(c); if (st) sc[st] = (sc[st] || 0) + 1; });
+    var sopts = Object.keys(sc).sort(function(a, b){
+      return sc[b] - sc[a] || a.localeCompare(b); })
+      .slice(0, 8)
+      .map(function(k){ return { key: k, label: k, n: sc[k] }; });
+
+    // Drop a tick for an option that no longer exists, or the rail would
+    // filter the grid down to nothing with no visible reason why.
+    Object.keys(picked.price).forEach(function(k){ if (!pc[k]) delete picked.price[k]; });
+    Object.keys(picked.store).forEach(function(k){ if (!sc[k]) delete picked.store[k]; });
+
+    var n = group(document.getElementById('fprice'), 'Price', 'price', popts)
+          + group(document.getElementById('fstore'), 'Store', 'store', sopts);
+    railEl.hidden = n === 0;
+    if (clear) clear.hidden = !anyPicked();
+  }
+
+  railEl.addEventListener('change', function(e){
+    var box = e.target;
+    if (!box || box.type !== 'checkbox') return;
+    var kind = box.getAttribute('data-kind');
+    if (!kind || !picked[kind]) return;
+    if (box.checked) picked[kind][box.value] = 1;
+    else delete picked[kind][box.value];
+    if (clear) clear.hidden = !anyPicked();
+    redraw();
+  });
+
+  if (clear) clear.addEventListener('click', function(){
+    picked = { price: {}, store: {} };
+    [].forEach.call(railEl.querySelectorAll('input[type=checkbox]'),
+      function(b){ b.checked = false; });
+    clear.hidden = true;
+    redraw();
+  });
+
+  // Amazon's cards are fetched after the page loads, so the bands and the
+  // store list are rebuilt when they land -- otherwise a department whose
+  // Amazon deals are its cheapest would offer no "Under $25".
+  document.addEventListener('ebf:cards-added', function(){
+    build();
+    if (anyPicked()) redraw();
+  });
+
+  build();
 })();
 
 /* The strip arrows and the tier filter.

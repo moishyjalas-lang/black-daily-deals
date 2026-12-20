@@ -51,6 +51,11 @@
     var a = document.createElement('a');
     a.className = 'card';
     a.setAttribute('data-off', String(off));
+    // The side Filters rail reads these. Without them an Amazon-fed shelf --
+    // Watering had 58 cards and no static ones at all -- offered no filters,
+    // because every option is built from the cards actually on the page.
+    if (p) a.setAttribute('data-price', p.toFixed(2));
+    a.setAttribute('data-store', 'Amazon');
     a.setAttribute('data-amazon', '1');
     a.href = row.affiliate_url || ('https://www.amazon.com/dp/' + row.external_id);
     a.target = '_blank';

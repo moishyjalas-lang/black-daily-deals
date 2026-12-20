@@ -124,6 +124,44 @@
   }
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
         gap:16px;margin:22px 0 10px;}
+
+  /* MJ, 20 Dec call, item 4: "filters down the side of every shelf." The
+     rail sits beside the grid on a desktop and folds above it on a phone,
+     where a fixed side column would squeeze the cards to one per row.
+     It is built from the cards actually on the page, so a department with
+     one store shows no store group at all rather than a list of one. */
+  .shoprow{display:flex;gap:20px;align-items:flex-start;}
+  .gridwrap{flex:1 1 auto;min-width:0;}
+  .frail{flex:0 0 206px;position:sticky;top:84px;margin:22px 0 10px;
+         background:var(--glass);backdrop-filter:blur(13px);
+         border:1px solid var(--glass-edge);border-radius:16px;
+         padding:16px 15px 15px;}
+  .frail[hidden]{display:none !important;}
+  .frail h2{margin:0 0 11px;font-size:15px;letter-spacing:.06em;
+            text-transform:uppercase;color:#e9cf9b;}
+  .fgroup{margin:0 0 14px;}
+  .fgroup:last-of-type{margin-bottom:10px;}
+  .fgroup h3{margin:0 0 7px;font-size:12.5px;letter-spacing:.05em;
+             text-transform:uppercase;color:#bfae8e;font-weight:600;}
+  .fopt{display:flex;align-items:center;gap:8px;padding:3px 0;
+        font-size:14px;color:var(--text);cursor:pointer;}
+  .fopt input{accent-color:#d5a047;width:15px;height:15px;cursor:pointer;
+              flex:0 0 auto;}
+  .fopt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .fopt .fn{margin-left:auto;color:#9b8e75;font-size:12.5px;flex:0 0 auto;}
+  .fclear{width:100%;margin-top:4px;padding:8px 10px;cursor:pointer;
+          background:rgba(213,160,71,.14);color:#f0d9a7;font-family:inherit;
+          border:1px solid rgba(213,160,71,.42);border-radius:9px;
+          font-size:13.5px;}
+  .fclear:hover{background:rgba(213,160,71,.22);}
+  .fclear[hidden]{display:none !important;}
+  @media(max-width:900px){
+    .shoprow{display:block;}
+    .frail{position:static;margin:16px 0 0;flex:none;}
+    .frail h2{margin-bottom:9px;}
+    .fgroup{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;}
+    .fgroup h3{width:100%;margin-bottom:4px;}
+  }
   .card{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
         border-radius:16px;overflow:hidden;text-decoration:none;
         color:var(--text);display:flex;flex-direction:column;}
@@ -292,8 +330,16 @@
     <p class="pincount" role="status"></p>
   </nav>
 
+  <div class="shoprow">
+  <aside class="frail" id="frail" hidden>
+    <h2>Filters</h2>
+    <div class="fgroup" id="fprice"></div>
+    <div class="fgroup" id="fstore"></div>
+    <button class="fclear" id="fclear" type="button" hidden>Clear filters</button>
+  </aside>
+  <div class="gridwrap">
   <div class="grid" id="deals">
-      <a class="card" data-off="78" href="/deal/yacht-man-chocolate-cologne-3-4-oz-g568546254122">
+      <a class="card" data-off="78" data-price="9.45" data-store="Perfumania.com" href="/deal/yacht-man-chocolate-cologne-3-4-oz-g568546254122">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/M-4187larger.jpg?v=1581453540" alt="Yacht Man Chocolate Cologne - 3.4 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">79% off</span></div>
         <div class="info">
           
@@ -302,7 +348,7 @@
           <div class="price">$9.45<span class="was">$45.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="77" href="/deal/red-cologne-4-3-oz-g5425017731986">
+      <a class="card" data-off="77" data-price="8.95" data-store="Perfumania.com" href="/deal/red-cologne-4-3-oz-g5425017731986">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/M-4034larger.jpg?v=1602084661" alt="Red Cologne - 4.3 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">78% off</span></div>
         <div class="info">
           
@@ -311,7 +357,7 @@
           <div class="price">$8.95<span class="was">$40.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="75" href="/deal/red-cologne-1-17-oz-g5425017732136">
+      <a class="card" data-off="75" data-price="6.00" data-store="Perfumania.com" href="/deal/red-cologne-1-17-oz-g5425017732136">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/Cuba-Red-Mens-Eau-de-Toilette-Spray-1.17-Best-Price-Fragrance-Parfume-FragranceOutlet.com-Details.jpg?v=1598987966" alt="Red Cologne - 1.17 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">75% off</span></div>
         <div class="info">
           
@@ -320,7 +366,7 @@
           <div class="price">$6.00<span class="was">$24.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="74" href="/deal/rose-noire-absolue-perfume-3-4-oz-g3610400000714">
+      <a class="card" data-off="74" data-price="16.99" data-store="Perfumania.com" href="/deal/rose-noire-absolue-perfume-3-4-oz-g3610400000714">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/W-5618larger.jpg?v=1579129868" alt="Rose Noire Absolue Perfume - 3.4 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">74% off</span></div>
         <div class="info">
           
@@ -329,7 +375,7 @@
           <div class="price">$16.99<span class="was">$66.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="73" href="/deal/romeo-gigli-perfume-3-4-oz-g8056684890002">
+      <a class="card" data-off="73" data-price="20.40" data-store="Perfumania.com" href="/deal/romeo-gigli-perfume-3-4-oz-g8056684890002">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/W-1800larger_d3f58369-8d8a-45cf-aa20-86cd1f483745.jpg?v=1679661936" alt="Romeo Gigli Perfume - 3.4 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">74% off</span></div>
         <div class="info">
           
@@ -338,7 +384,7 @@
           <div class="price">$20.40<span class="was">$78.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="73" href="/deal/miss-boucheron-perfume-3-3-oz-g3386460088794">
+      <a class="card" data-off="73" data-price="29.68" data-store="Perfumania.com" href="/deal/miss-boucheron-perfume-3-3-oz-g3386460088794">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/W-3978larger.jpg?v=1579128188" alt="Miss Boucheron Perfume - 3.3 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">73% off</span></div>
         <div class="info">
           
@@ -347,7 +393,7 @@
           <div class="price">$29.68<span class="was">$110.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="71" href="/deal/curve-perfume-1-7-oz-g98691005039">
+      <a class="card" data-off="71" data-price="19.99" data-store="Perfumania.com" href="/deal/curve-perfume-1-7-oz-g98691005039">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/Claiborne-Curve-Women-Eau-de-Toilette-Spray-3.4-Best-Price-Fragrance-Parfume-FragranceOutlet.com-Main.jpg?v=1579123730" alt="Curve Perfume - 1.7 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">71% off</span></div>
         <div class="info">
           
@@ -356,7 +402,7 @@
           <div class="price">$19.99<span class="was">$70.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="71" href="/deal/touch-perfume-1-7-oz-g3386463710210">
+      <a class="card" data-off="71" data-price="29.99" data-store="Perfumania.com" href="/deal/touch-perfume-1-7-oz-g3386463710210">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/Burberry-Touch-Women-Eau-de-Parfume-Spray-1.7-Best-Price-Fragrance-Parfume-FragranceOutlet.com-Details.jpg?v=1580148163" alt="Touch Perfume - 1.7 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">71% off</span></div>
         <div class="info">
           
@@ -365,7 +411,7 @@
           <div class="price">$29.99<span class="was">$105.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="71" href="/deal/cabotine-perfume-3-4-oz-g7640111494133">
+      <a class="card" data-off="71" data-price="19.99" data-store="Perfumania.com" href="/deal/cabotine-perfume-3-4-oz-g7640111494133">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/W-3554larger.jpg?v=1579128630" alt="Cabotine Perfume - 3.4 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">71% off</span></div>
         <div class="info">
           
@@ -374,7 +420,7 @@
           <div class="price">$19.99<span class="was">$69.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="70" href="/deal/charlie-silver-perfume-3-4-oz-g5000386147745">
+      <a class="card" data-off="70" data-price="9.99" data-store="Perfumania.com" href="/deal/charlie-silver-perfume-3-4-oz-g5000386147745">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/W-1505larger.jpg?v=1579127942" alt="Charlie Silver Perfume - 3.4 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">71% off</span></div>
         <div class="info">
           
@@ -383,7 +429,7 @@
           <div class="price">$9.99<span class="was">$34.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="70" href="/deal/vision-iii-cologne-3-4-oz-g7640111525011">
+      <a class="card" data-off="70" data-price="17.63" data-store="Perfumania.com" href="/deal/vision-iii-cologne-3-4-oz-g7640111525011">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/M-3741larger.jpg?v=1581453525" alt="Vision Iii Cologne - 3.4 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">71% off</span></div>
         <div class="info">
           
@@ -392,7 +438,7 @@
           <div class="price">$17.63<span class="was">$60.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="70" href="/deal/encre-noire-cologne-3-3-oz-g3454960022522">
+      <a class="card" data-off="70" data-price="36.95" data-store="Perfumania.com" href="/deal/encre-noire-cologne-3-3-oz-g3454960022522">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/Lalique-Encre-Noire-Mens-Eau-De-Toilette-EDT-Spray-3.3-oz.-Best-Price-Fragrance-Parfume-FragranceOutlet.com-DETAILS.jpg?v=1587305344" alt="Encre Noire Cologne - 3.3 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">70% off</span></div>
         <div class="info">
           
@@ -401,7 +447,7 @@
           <div class="price">$36.95<span class="was">$125.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="69" href="/deal/cuba-black-by-cuba-for-men-2-pc-gift-set-default-title-g5425017736110">
+      <a class="card" data-off="69" data-price="12.95" data-store="Perfumania.com" href="/deal/cuba-black-by-cuba-for-men-2-pc-gift-set-default-title-g5425017736110">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/I0101715larger.jpg?v=1635449387" alt="Cuba Black by Cuba for Men - 2 Pc Gift Set - Default Title" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">69% off</span></div>
         <div class="info">
           
@@ -410,7 +456,7 @@
           <div class="price">$12.95<span class="was">$42.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="67" href="/deal/je-reviens-perfume-3-3-oz-g5023977030509">
+      <a class="card" data-off="67" data-price="19.48" data-store="Perfumania.com" href="/deal/je-reviens-perfume-3-3-oz-g5023977030509">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/W-2115larger.jpg?v=1579128297" alt="Je Reviens Perfume - 3.3 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">68% off</span></div>
         <div class="info">
           
@@ -419,7 +465,7 @@
           <div class="price">$19.48<span class="was">$60.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="66" href="/deal/cabotine-rose-perfume-1-69-oz-g7640111492504">
+      <a class="card" data-off="66" data-price="14.95" data-store="Perfumania.com" href="/deal/cabotine-rose-perfume-1-69-oz-g7640111492504">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/W-9583larger.jpg?v=1579128635" alt="Cabotine Rose Perfume - 1.69 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">67% off</span></div>
         <div class="info">
           
@@ -428,7 +474,7 @@
           <div class="price">$14.95<span class="was">$45.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="66" href="/deal/amberley-pur-oud-unisex-fragrance-3-4-oz-g6291108735268">
+      <a class="card" data-off="66" data-price="24.95" data-store="Perfumania.com" href="/deal/amberley-pur-oud-unisex-fragrance-3-4-oz-g6291108735268">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/files/Lattafa_Amberley_Pur_Oud_EDP_34.jpg?v=1775843924" alt="Amberley Pur Oud Unisex Fragrance - 3.4 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">67% off</span></div>
         <div class="info">
           
@@ -437,7 +483,7 @@
           <div class="price">$24.95<span class="was">$75.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="66" href="/deal/grey-flannel-cologne-4-0-oz-tester-g719346021814">
+      <a class="card" data-off="66" data-price="14.99" data-store="Perfumania.com" href="/deal/grey-flannel-cologne-4-0-oz-tester-g719346021814">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/Beene-Grey-Flannel-Mens-Eau-de-Toilette-Spray-4-Best-Price-Fragrance-Parfume-FragranceOutlet.com-Main.jpg?v=1738956838" alt="Grey Flannel Cologne - 4.0 oz. Tester" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">67% off</span></div>
         <div class="info">
           
@@ -446,7 +492,7 @@
           <div class="price">$14.99<span class="was">$45.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="66" href="/deal/hollywood-perfume-3-4-oz-g837015000585">
+      <a class="card" data-off="66" data-price="18.55" data-store="Perfumania.com" href="/deal/hollywood-perfume-3-4-oz-g837015000585">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/W-1660larger.jpg?v=1579127974" alt="Hollywood Perfume - 3.4 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">66% off</span></div>
         <div class="info">
           
@@ -455,7 +501,7 @@
           <div class="price">$18.55<span class="was">$55.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="65" href="/deal/game-of-spades-rouge-unisex-fragrance-3-4-oz-g860009248656">
+      <a class="card" data-off="65" data-price="74.95" data-store="Perfumania.com" href="/deal/game-of-spades-rouge-unisex-fragrance-3-4-oz-g860009248656">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/files/Game_of_Spades_Rouge_Extrait_de_Parfum_34.png?v=1782237466" alt="Game of Spades Rouge Unisex Fragrance - 3.4 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">66% off</span></div>
         <div class="info">
           
@@ -464,7 +510,7 @@
           <div class="price">$74.95<span class="was">$220.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="65" href="/deal/halston-1-12-cologne-4-2-oz-g716393017883">
+      <a class="card" data-off="65" data-price="14.99" data-store="Perfumania.com" href="/deal/halston-1-12-cologne-4-2-oz-g716393017883">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/M-1104larger.jpg?v=1579128248" alt="Halston 1-12 Cologne - 4.2 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">66% off</span></div>
         <div class="info">
           
@@ -473,7 +519,7 @@
           <div class="price">$14.99<span class="was">$44.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="65" href="/deal/defy-spray-cologne-3-4-oz-g3616301296669">
+      <a class="card" data-off="65" data-price="39.99" data-store="Perfumania.com" href="/deal/defy-spray-cologne-3-4-oz-g3616301296669">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/files/defy.webp?v=1712845383" alt="Defy Spray Cologne - 3.4 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">66% off</span></div>
         <div class="info">
           
@@ -482,7 +528,7 @@
           <div class="price">$39.99<span class="was">$117.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="65" href="/deal/halloween-kiss-perfume-3-4-oz-g8431754347042">
+      <a class="card" data-off="65" data-price="26.90" data-store="Perfumania.com" href="/deal/halloween-kiss-perfume-3-4-oz-g8431754347042">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/Jesus-Del-Pozo-Halloween-Kiss-Women-Eau-de-Toilette-Spray-Best-Price-Fragrance-Parfume-FragranceOutlet.com-DETAILS.jpg?v=1579127198" alt="Halloween Kiss Perfume - 3.4 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">65% off</span></div>
         <div class="info">
           
@@ -491,7 +537,7 @@
           <div class="price">$26.90<span class="was">$77.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="65" href="/deal/brazil-copacabana-perfume-1-17-oz-g5425017732846">
+      <a class="card" data-off="65" data-price="5.95" data-store="Perfumania.com" href="/deal/brazil-copacabana-perfume-1-17-oz-g5425017732846">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/W-5286larger.jpg?v=1600285253" alt="Brazil Copacabana Perfume - 1.17 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">65% off</span></div>
         <div class="info">
           
@@ -500,7 +546,7 @@
           <div class="price">$5.95<span class="was">$17.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="65" href="/deal/mexico-maya-perfume-1-17-oz-g5425017732884">
+      <a class="card" data-off="65" data-price="5.95" data-store="Perfumania.com" href="/deal/mexico-maya-perfume-1-17-oz-g5425017732884">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/W-5295larger.jpg?v=1600285358" alt="Mexico Maya Perfume - 1.17 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">65% off</span></div>
         <div class="info">
           
@@ -509,7 +555,7 @@
           <div class="price">$5.95<span class="was">$17.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="63" href="/deal/360-green-cologne-3-4-oz-g844061007994">
+      <a class="card" data-off="63" data-price="19.99" data-store="Perfumania.com" href="/deal/360-green-cologne-3-4-oz-g844061007994">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/M-4266larger.jpg?v=1579128331" alt="360 Green Cologne - 3.4 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">64% off</span></div>
         <div class="info">
           
@@ -518,7 +564,7 @@
           <div class="price">$19.99<span class="was">$55.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="62" href="/deal/jungle-zebra-perfume-3-4-oz-g5425017732464">
+      <a class="card" data-off="62" data-price="12.99" data-store="Perfumania.com" href="/deal/jungle-zebra-perfume-3-4-oz-g5425017732464">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/W-5293larger.jpg?v=1579128779" alt="Jungle Zebra Perfume - 3.4 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">63% off</span></div>
         <div class="info">
           
@@ -527,7 +573,7 @@
           <div class="price">$12.99<span class="was">$35.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="61" href="/deal/platinum-label-cologne-3-4-oz-g844061004146">
+      <a class="card" data-off="61" data-price="22.95" data-store="Perfumania.com" href="/deal/platinum-label-cologne-3-4-oz-g844061004146">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/M-3247larger.jpg?v=1610729937" alt="Platinum Label Cologne - 3.4 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">62% off</span></div>
         <div class="info">
           
@@ -536,7 +582,7 @@
           <div class="price">$22.95<span class="was">$60.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="61" href="/deal/oscar-perfume-1-7-oz-g085715568007">
+      <a class="card" data-off="61" data-price="32.98" data-store="Perfumania.com" href="/deal/oscar-perfume-1-7-oz-g085715568007">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/Oscar-de-la-Renta-Oscar-Women-Eau-de-Toilette-Spray-1.7-Best-Price-Fragrance-Parfume-FragranceOutlet.com-MAIN.jpg?v=1623768214" alt="Oscar Perfume - 1.7 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">62% off</span></div>
         <div class="info">
           
@@ -545,7 +591,7 @@
           <div class="price">$32.98<span class="was">$86.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="61" href="/deal/kenneth-cole-copper-black-cologne-1-7-oz-g608940580479">
+      <a class="card" data-off="61" data-price="24.99" data-store="Perfumania.com" href="/deal/kenneth-cole-copper-black-cologne-1-7-oz-g608940580479">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/files/KC_Cooper_Black.jpg?v=1748636270" alt="Kenneth Cole Copper Black Cologne - 1.7 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">62% off</span></div>
         <div class="info">
           
@@ -554,7 +600,7 @@
           <div class="price">$24.99<span class="was">$65.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="60" href="/deal/claiborne-sport-cologne-3-4-oz-g098691008719">
+      <a class="card" data-off="60" data-price="18.55" data-store="Perfumania.com" href="/deal/claiborne-sport-cologne-3-4-oz-g098691008719">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/Liz-Claiborne-Claiborne-Sport-Men-Cologne-Spray-Best-Price-Fragrance-Parfume-FragranceOutlet.com-Details.jpg?v=1627495627" alt="Claiborne Sport Cologne - 3.4 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">61% off</span></div>
         <div class="info">
           
@@ -563,7 +609,7 @@
           <div class="price">$18.55<span class="was">$47.50</span></div>
         </div>
       </a>
-      <a class="card" data-off="58" href="/deal/guess-cologne-3-4-oz-g3607341792617">
+      <a class="card" data-off="58" data-price="24.99" data-store="Perfumania.com" href="/deal/guess-cologne-3-4-oz-g3607341792617">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/Guess-Guess-By-Marciano-For-Men-Men-Eau-de-Toilette-Spray-Best-Price-Fragrance-Parfume-FragranceOutlet.com-DETAILS.jpg?v=1637938820" alt="Guess Cologne - 3.4 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">58% off</span></div>
         <div class="info">
           
@@ -572,7 +618,7 @@
           <div class="price">$24.99<span class="was">$60.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="57" href="/deal/wild-heart-cologne-1-17-oz-g5425017736356">
+      <a class="card" data-off="57" data-price="7.99" data-store="Perfumania.com" href="/deal/wild-heart-cologne-1-17-oz-g5425017736356">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/M-3590larger.jpg?v=1579128787" alt="Wild Heart Cologne - 1.17 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">58% off</span></div>
         <div class="info">
           
@@ -581,7 +627,7 @@
           <div class="price">$7.99<span class="was">$19.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="57" href="/deal/in2u-perfume-1-7-oz-g088300196852">
+      <a class="card" data-off="57" data-price="19.71" data-store="Perfumania.com" href="/deal/in2u-perfume-1-7-oz-g088300196852">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/Calvin-Klein-In2U-Womens-Eau-de-Toilette-Spray-5-Best-Price-Fragrance-Parfume-FragranceOutlet.com-Details.jpg?v=1598980118" alt="In2U Perfume - 1.7 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">57% off</span></div>
         <div class="info">
           
@@ -590,7 +636,7 @@
           <div class="price">$19.71<span class="was">$46.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="56" href="/deal/insignia-vert-unisex-fragrance-3-6-oz-g6294015178999">
+      <a class="card" data-off="56" data-price="27.95" data-store="Perfumania.com" href="/deal/insignia-vert-unisex-fragrance-3-6-oz-g6294015178999">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/files/Hamidi_Insignia_Vert_Parfum_36.jpg?v=1775664138" alt="Insignia Vert Unisex Fragrance - 3.6 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">57% off</span></div>
         <div class="info">
           
@@ -599,7 +645,7 @@
           <div class="price">$27.95<span class="was">$65.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="55" href="/deal/passion-cologne-4-oz-g719346125536">
+      <a class="card" data-off="55" data-price="18.55" data-store="Perfumania.com" href="/deal/passion-cologne-4-oz-g719346125536">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/M-1664larger.jpg?v=1579128054" alt="Passion Cologne - 4 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">56% off</span></div>
         <div class="info">
           
@@ -608,7 +654,7 @@
           <div class="price">$18.55<span class="was">$42.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="54" href="/deal/desire-red-cologne-3-3-oz-g3139420225018">
+      <a class="card" data-off="54" data-price="33.99" data-store="Perfumania.com" href="/deal/desire-red-cologne-3-3-oz-g3139420225018">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/files/Dunhill_Desire_Red_B.jpg?v=1789757235" alt="Desire Red Cologne - 3.3 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">55% off</span></div>
         <div class="info">
           
@@ -617,7 +663,7 @@
           <div class="price">$33.99<span class="was">$75.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="54" href="/deal/eclaire-pistache-perfume-3-4-oz-g6290362349129">
+      <a class="card" data-off="54" data-price="22.99" data-store="Perfumania.com" href="/deal/eclaire-pistache-perfume-3-4-oz-g6290362349129">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/files/Lattafa_Eclair_Pistache1.jpg?v=1768427263" alt="Eclaire Pistache Perfume - 3.4 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">54% off</span></div>
         <div class="info">
           
@@ -626,7 +672,7 @@
           <div class="price">$22.99<span class="was">$50.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="54" href="/deal/mcm-crush-perfume-1-0-oz-g85715151377">
+      <a class="card" data-off="54" data-price="34.95" data-store="Perfumania.com" href="/deal/mcm-crush-perfume-1-0-oz-g85715151377">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/files/MCM_Crush_EDP_10.png?v=1776866143" alt="MCM Crush Perfume - 1.0 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">54% off</span></div>
         <div class="info">
           
@@ -635,7 +681,7 @@
           <div class="price">$34.95<span class="was">$76.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="53" href="/deal/xoxo-perfume-3-4-oz-g603531670027">
+      <a class="card" data-off="53" data-price="22.99" data-store="Perfumania.com" href="/deal/xoxo-perfume-3-4-oz-g603531670027">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/W-2211larger.jpg?v=1579130255" alt="Xoxo Perfume - 3.4 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">53% off</span></div>
         <div class="info">
           
@@ -644,7 +690,7 @@
           <div class="price">$22.99<span class="was">$49.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="52" href="/deal/dynamic-pulse-cologne-3-4-oz-g3412242310071">
+      <a class="card" data-off="52" data-price="12.95" data-store="Perfumania.com" href="/deal/dynamic-pulse-cologne-3-4-oz-g3412242310071">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/Adidas-Dynamic-Pulse-Mens-Eau-de-Toilette-Spray-3.4-Best-Price-Fragrance-Parfume-FragranceOutlet.com-Details.jpg?v=1709584187" alt="Dynamic Pulse Cologne - 3.4 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">53% off</span></div>
         <div class="info">
           
@@ -653,7 +699,7 @@
           <div class="price">$12.95<span class="was">$27.50</span></div>
         </div>
       </a>
-      <a class="card" data-off="52" href="/deal/victory-league-cologne-3-4-oz-g3607345397641">
+      <a class="card" data-off="52" data-price="12.95" data-store="Perfumania.com" href="/deal/victory-league-cologne-3-4-oz-g3607345397641">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/Adidas-Victory-League-Mens-Eau-de-Toilette-Spray-3.4-Best-Price-Fragrance-Parfume-FragranceOutlet.com-Details.jpg?v=1583784798" alt="Victory League Cologne - 3.4 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">53% off</span></div>
         <div class="info">
           
@@ -662,7 +708,7 @@
           <div class="price">$12.95<span class="was">$27.50</span></div>
         </div>
       </a>
-      <a class="card" data-off="52" href="/deal/lovely-perfume-1-7-oz-g5060426150012">
+      <a class="card" data-off="52" data-price="24.95" data-store="Perfumania.com" href="/deal/lovely-perfume-1-7-oz-g5060426150012">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/Sarah-Jessica-Parker-Lovely-Womens-Eau-de-Parfum-EDP-S-1.7-oz.-Best-Price-Fragrance-Parfume-FragranceOutlet.com-Details.jpg?v=1579880641" alt="Lovely Perfume - 1.7 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">52% off</span></div>
         <div class="info">
           
@@ -671,7 +717,7 @@
           <div class="price">$24.95<span class="was">$52.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="51" href="/deal/all-of-me-eau-de-parfum-3-0-oz-g3423222080969">
+      <a class="card" data-off="51" data-price="69.95" data-store="Perfumania.com" href="/deal/all-of-me-eau-de-parfum-3-0-oz-g3423222080969">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/files/allofme_walkintomymystery.jpg?v=1743601339" alt="All of Me Eau de Parfum - 3.0 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">52% off</span></div>
         <div class="info">
           
@@ -680,7 +726,7 @@
           <div class="price">$69.95<span class="was">$145.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="51" href="/deal/bentley-azure-cologne-3-4-oz-g7640111505631">
+      <a class="card" data-off="51" data-price="38.95" data-store="Perfumania.com" href="/deal/bentley-azure-cologne-3-4-oz-g7640111505631">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/M-4555larger.jpg?v=1579128512" alt="Bentley Azure Cologne - 3.4 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">51% off</span></div>
         <div class="info">
           
@@ -689,7 +735,7 @@
           <div class="price">$38.95<span class="was">$80.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="50" href="/deal/club-de-nuit-milestone-3-6-oz-g6294015132120">
+      <a class="card" data-off="50" data-price="41.95" data-store="Perfumania.com" href="/deal/club-de-nuit-milestone-3-6-oz-g6294015132120">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/I0121148larger.jpg?v=1631117873" alt="Club De Nuit Milestone - 3.6 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">51% off</span></div>
         <div class="info">
           
@@ -698,7 +744,7 @@
           <div class="price">$41.95<span class="was">$85.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="50" href="/deal/philos-rosso-perfume-3-4-oz-g6291107459356">
+      <a class="card" data-off="50" data-price="18.95" data-store="Perfumania.com" href="/deal/philos-rosso-perfume-3-4-oz-g6291107459356">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/files/Philos_Rosso.jpg?v=1747679853" alt="Philos Rosso Perfume - 3.4 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">50% off</span></div>
         <div class="info">
           
@@ -707,7 +753,7 @@
           <div class="price">$18.95<span class="was">$38.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="50" href="/deal/signorina-eleganza-perfume-3-4-oz-g8034097955747">
+      <a class="card" data-off="50" data-price="39.95" data-store="Perfumania.com" href="/deal/signorina-eleganza-perfume-3-4-oz-g8034097955747">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/W-7570larger.jpg?v=1579129953" alt="Signorina Eleganza Perfume - 3.4 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">50% off</span></div>
         <div class="info">
           
@@ -716,7 +762,7 @@
           <div class="price">$39.95<span class="was">$80.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="50" href="/deal/swiss-army-cologne-3-4-oz-g7640131390019">
+      <a class="card" data-off="50" data-price="23.99" data-store="Perfumania.com" href="/deal/swiss-army-cologne-3-4-oz-g7640131390019">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/files/M-4015larger.jpg?v=1733331590" alt="Swiss Army Cologne - 3.4 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">50% off</span></div>
         <div class="info">
           
@@ -729,6 +775,8 @@
 
   <p class="nohits" hidden>No deals at that level in this department right now.
      Tap <strong>All Deals</strong> to see everything again.</p>
+  </div>
+  </div>
 
 
 
@@ -877,10 +925,16 @@ getting burned</a>.</p>
 
   function apply(min, max){
     var shown = 0;
+    // The side Filters rail narrows the same cards on another axis (price,
+    // store). Both verdicts are combined here on purpose: if the rail set
+    // `hidden` itself the two would fight, each undoing the other on every
+    // tap -- the same class of bug as the user-agent `hidden` rule above.
+    var extra = window.EBF_RAIL_OK || null;
     cards.forEach(function(c){
       var off = parseInt(c.getAttribute('data-off'), 10);
-      var ok  = (min < 0) ||
-                (off >= min && (max === null || off <= max));
+      var ok  = ((min < 0) ||
+                 (off >= min && (max === null || off <= max)))
+                && (!extra || extra(c));
       c.hidden = !ok;
       if (ok) shown++;
     });
@@ -942,6 +996,15 @@ getting burned</a>.</p>
     });
   }
 
+  // The rail calls this after a tick box changes: it re-runs the current
+  // pin with the rail's new verdict folded in.
+  window.EBF_REAPPLY = function(){
+    var on = bar.querySelector('.pinb.on');
+    apply(on ? parseInt(on.getAttribute('data-min'), 10) : -1,
+          on && on.hasAttribute('data-max')
+            ? parseInt(on.getAttribute('data-max'), 10) : null);
+  };
+
   bar.addEventListener('click', function(e){
     var b = e.target.closest('.pinb');
     if (!b) return;
@@ -991,6 +1054,162 @@ getting burned</a>.</p>
   } else {
     apply(-1, null);
   }
+})();
+
+/* MJ, 20 Dec call, item 4: the Filters rail down the side.
+
+   It narrows the same grid the pins narrow, on a different axis: price and
+   store. The pins own the discount axis already, so this does not repeat
+   them. Every option is built from the cards actually on the page -- a
+   department selling from one store shows no store group, and a price band
+   nothing falls into is never offered. If this script never runs the page is
+   complete and the rail simply stays hidden, same contract as the pins. */
+(function(){
+  var railEl = document.getElementById('frail');
+  var grid   = document.getElementById('deals');
+  var clear  = document.getElementById('fclear');
+  if (!railEl || !grid) return;
+
+  var BANDS = [
+    ['u25',   'Under $25',     0,    25],
+    ['25-50', '$25 to $50',    25,   50],
+    ['50-100','$50 to $100',   50,  100],
+    ['100-250','$100 to $250', 100, 250],
+    ['250',   '$250 and up',   250, null]
+  ];
+
+  var cards = [];
+  var picked = { price: {}, store: {} };
+
+  function priceOf(c){
+    var v = c.getAttribute('data-price');
+    if (v === null || v === '') return null;
+    var n = parseFloat(v);
+    return isNaN(n) ? null : n;
+  }
+  function bandOf(c){
+    var n = priceOf(c);
+    if (n === null) return null;
+    for (var i = 0; i < BANDS.length; i++){
+      var lo = BANDS[i][2], hi = BANDS[i][3];
+      if (n >= lo && (hi === null || n < hi)) return BANDS[i][0];
+    }
+    return null;
+  }
+  function storeOf(c){
+    return (c.getAttribute('data-store') || '').trim();
+  }
+
+  function anyPicked(){
+    return Object.keys(picked.price).length > 0 ||
+           Object.keys(picked.store).length > 0;
+  }
+
+  // The verdict the pin engine folds in beside its own.
+  window.EBF_RAIL_OK = function(c){
+    var pk = Object.keys(picked.price);
+    if (pk.length){
+      var b = bandOf(c);
+      if (!b || pk.indexOf(b) < 0) return false;
+    }
+    var sk = Object.keys(picked.store);
+    if (sk.length){
+      if (sk.indexOf(storeOf(c)) < 0) return false;
+    }
+    return true;
+  };
+
+  function redraw(){
+    if (window.EBF_REAPPLY) { window.EBF_REAPPLY(); return; }
+    // No pin bar on this page, so the rail is the only filter here.
+    var none = document.querySelector('.nohits'), shown = 0;
+    cards.forEach(function(c){
+      var ok = window.EBF_RAIL_OK(c);
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (none) none.hidden = shown !== 0;
+  }
+
+  function esc(t){
+    return String(t).replace(/[&<>"]/g, function(ch){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]; });
+  }
+
+  // Counts are of the whole page, not of what the other groups leave
+  // standing. Recomputing them against the current selection makes an
+  // option you just ticked read "0", which looks broken.
+  function group(host, title, kind, opts){
+    if (opts.length < 2) { host.innerHTML = ''; return 0; }
+    var h = '<h3>' + esc(title) + '</h3>';
+    opts.forEach(function(o){
+      var on = picked[kind][o.key] ? ' checked' : '';
+      h += '<label class="fopt"><input type="checkbox" data-kind="' + kind +
+           '" value="' + esc(o.key) + '"' + on + '>' +
+           '<span>' + esc(o.label) + '</span>' +
+           '<span class="fn">' + o.n + '</span></label>';
+    });
+    host.innerHTML = h;
+    return opts.length;
+  }
+
+  function build(){
+    cards = [].slice.call(grid.querySelectorAll('.card'));
+
+    var pc = {};
+    cards.forEach(function(c){
+      var b = bandOf(c); if (b) pc[b] = (pc[b] || 0) + 1; });
+    var popts = [];
+    BANDS.forEach(function(b){
+      if (pc[b[0]]) popts.push({ key: b[0], label: b[1], n: pc[b[0]] }); });
+
+    var sc = {};
+    cards.forEach(function(c){
+      var st = storeOf(c); if (st) sc[st] = (sc[st] || 0) + 1; });
+    var sopts = Object.keys(sc).sort(function(a, b){
+      return sc[b] - sc[a] || a.localeCompare(b); })
+      .slice(0, 8)
+      .map(function(k){ return { key: k, label: k, n: sc[k] }; });
+
+    // Drop a tick for an option that no longer exists, or the rail would
+    // filter the grid down to nothing with no visible reason why.
+    Object.keys(picked.price).forEach(function(k){ if (!pc[k]) delete picked.price[k]; });
+    Object.keys(picked.store).forEach(function(k){ if (!sc[k]) delete picked.store[k]; });
+
+    var n = group(document.getElementById('fprice'), 'Price', 'price', popts)
+          + group(document.getElementById('fstore'), 'Store', 'store', sopts);
+    railEl.hidden = n === 0;
+    if (clear) clear.hidden = !anyPicked();
+  }
+
+  railEl.addEventListener('change', function(e){
+    var box = e.target;
+    if (!box || box.type !== 'checkbox') return;
+    var kind = box.getAttribute('data-kind');
+    if (!kind || !picked[kind]) return;
+    if (box.checked) picked[kind][box.value] = 1;
+    else delete picked[kind][box.value];
+    if (clear) clear.hidden = !anyPicked();
+    redraw();
+  });
+
+  if (clear) clear.addEventListener('click', function(){
+    picked = { price: {}, store: {} };
+    [].forEach.call(railEl.querySelectorAll('input[type=checkbox]'),
+      function(b){ b.checked = false; });
+    clear.hidden = true;
+    redraw();
+  });
+
+  // Amazon's cards are fetched after the page loads, so the bands and the
+  // store list are rebuilt when they land -- otherwise a department whose
+  // Amazon deals are its cheapest would offer no "Under $25".
+  document.addEventListener('ebf:cards-added', function(){
+    build();
+    if (anyPicked()) redraw();
+  });
+
+  build();
 })();
 
 /* The strip arrows and the tier filter.

@@ -124,6 +124,44 @@
   }
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
         gap:16px;margin:22px 0 10px;}
+
+  /* MJ, 20 Dec call, item 4: "filters down the side of every shelf." The
+     rail sits beside the grid on a desktop and folds above it on a phone,
+     where a fixed side column would squeeze the cards to one per row.
+     It is built from the cards actually on the page, so a department with
+     one store shows no store group at all rather than a list of one. */
+  .shoprow{display:flex;gap:20px;align-items:flex-start;}
+  .gridwrap{flex:1 1 auto;min-width:0;}
+  .frail{flex:0 0 206px;position:sticky;top:84px;margin:22px 0 10px;
+         background:var(--glass);backdrop-filter:blur(13px);
+         border:1px solid var(--glass-edge);border-radius:16px;
+         padding:16px 15px 15px;}
+  .frail[hidden]{display:none !important;}
+  .frail h2{margin:0 0 11px;font-size:15px;letter-spacing:.06em;
+            text-transform:uppercase;color:#e9cf9b;}
+  .fgroup{margin:0 0 14px;}
+  .fgroup:last-of-type{margin-bottom:10px;}
+  .fgroup h3{margin:0 0 7px;font-size:12.5px;letter-spacing:.05em;
+             text-transform:uppercase;color:#bfae8e;font-weight:600;}
+  .fopt{display:flex;align-items:center;gap:8px;padding:3px 0;
+        font-size:14px;color:var(--text);cursor:pointer;}
+  .fopt input{accent-color:#d5a047;width:15px;height:15px;cursor:pointer;
+              flex:0 0 auto;}
+  .fopt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .fopt .fn{margin-left:auto;color:#9b8e75;font-size:12.5px;flex:0 0 auto;}
+  .fclear{width:100%;margin-top:4px;padding:8px 10px;cursor:pointer;
+          background:rgba(213,160,71,.14);color:#f0d9a7;font-family:inherit;
+          border:1px solid rgba(213,160,71,.42);border-radius:9px;
+          font-size:13.5px;}
+  .fclear:hover{background:rgba(213,160,71,.22);}
+  .fclear[hidden]{display:none !important;}
+  @media(max-width:900px){
+    .shoprow{display:block;}
+    .frail{position:static;margin:16px 0 0;flex:none;}
+    .frail h2{margin-bottom:9px;}
+    .fgroup{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;}
+    .fgroup h3{width:100%;margin-bottom:4px;}
+  }
   .card{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
         border-radius:16px;overflow:hidden;text-decoration:none;
         color:var(--text);display:flex;flex-direction:column;}
@@ -292,8 +330,16 @@
     <p class="pincount" role="status"></p>
   </nav>
 
+  <div class="shoprow">
+  <aside class="frail" id="frail" hidden>
+    <h2>Filters</h2>
+    <div class="fgroup" id="fprice"></div>
+    <div class="fgroup" id="fstore"></div>
+    <button class="fclear" id="fclear" type="button" hidden>Clear filters</button>
+  </aside>
+  <div class="gridwrap">
   <div class="grid" id="deals">
-      <a class="card" data-off="34" href="/deal/mecpow-45cm-leather-welding-hood-40cm-heat-resistant-welding-gb527432">
+      <a class="card" data-off="34" data-price="17.77" data-store="Geekbuying" href="/deal/mecpow-45cm-leather-welding-hood-40cm-heat-resistant-welding-gb527432">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-01-15/mecpow-leather-welding-hood-ba4662-1736927196603._w800_.jpg" alt="Mecpow 45cm Leather Welding Hood + 40cm Heat Resistant Welding Gloves" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">35% off</span></div>
         <div class="info">
           
@@ -302,7 +348,7 @@
           <div class="price">$17.77<span class="was">$27.16</span></div>
         </div>
       </a>
-      <a class="card noshot" data-off="-1" href="https://www.amazon.com/dp/B0GZ8FCFLV?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card noshot" data-off="-1" data-store="Amazon" href="https://www.amazon.com/dp/B0GZ8FCFLV?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener">
         
         <div class="info">
           
@@ -311,7 +357,7 @@
           <div class="price"></div>
         </div>
       </a>
-      <a class="card noshot" data-off="-1" href="https://www.amazon.com/dp/B07KKH3TY5?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card noshot" data-off="-1" data-store="Amazon" href="https://www.amazon.com/dp/B07KKH3TY5?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener">
         
         <div class="info">
           
@@ -320,7 +366,7 @@
           <div class="price"></div>
         </div>
       </a>
-      <a class="card noshot" data-off="-1" href="https://www.amazon.com/dp/B0F91652KM?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card noshot" data-off="-1" data-store="Amazon" href="https://www.amazon.com/dp/B0F91652KM?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener">
         
         <div class="info">
           
@@ -329,7 +375,7 @@
           <div class="price"></div>
         </div>
       </a>
-      <a class="card noshot" data-off="-1" href="https://www.amazon.com/dp/B0BLMQ8BXB?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card noshot" data-off="-1" data-store="Amazon" href="https://www.amazon.com/dp/B0BLMQ8BXB?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener">
         
         <div class="info">
           
@@ -338,7 +384,7 @@
           <div class="price"></div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/186732543941?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="9.95" data-store="eBay" href="https://www.ebay.com/itm/186732543941?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/rUAAAeSwtgFq3g5g/s-l500.jpg" alt="DeWalt Cordless Circular Saw Blade Bolt (2 Pack) - 605097-00-2PK" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -347,7 +393,7 @@
           <div class="price">$9.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/192557082104?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="11.95" data-store="eBay" href="https://www.ebay.com/itm/192557082104?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/1yoAAOSwdfZa4SeZ/s-l500.jpg" alt="11 pc Torx Star Bit External Female E Socket Set Automotive Shop Tools with Rail" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -356,7 +402,7 @@
           <div class="price">$11.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/135076209886?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="14.66" data-store="eBay" href="https://www.ebay.com/itm/135076209886?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/5y8AAOSwef5lTQ7H/s-l500.jpg" alt="CRAFTSMAN HAND TOOLS 18pc Short 1/4 SAE METRIC MM 6pt ratchet wrench socket set" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -365,7 +411,7 @@
           <div class="price">$14.66</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/175365224095?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="19.99" data-store="eBay" href="https://www.ebay.com/itm/175365224095?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/KTAAAeSwz6hq-wzN/s-l500.jpg" alt="Ryobi RY6202 2 Pack of OEM Genuine OEM 5 1/2&quot; 18 Tooth Saw Blade Blades -" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -374,7 +420,7 @@
           <div class="price">$19.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/117326846566?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="22.98" data-store="eBay" href="https://www.ebay.com/itm/117326846566?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/DHoAAeSwRo9qaK90/s-l500.jpg" alt="10x 1/2&quot; Flexible Socket Extension Bar Set for Impact Wrench Ratchet Auto Repair" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -383,7 +429,7 @@
           <div class="price">$22.98</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/127856095053?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="25.99" data-store="eBay" href="https://www.ebay.com/itm/127856095053?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/VTgAAeSw3QVrAlOx/s-l500.jpg" alt="20 V Cordless Electric Drill Screwdriver 2x 3.0Ah Batteries Tool Kit Red" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -392,7 +438,7 @@
           <div class="price">$25.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/groundluxe-grounding-continuity-tester-kit-g197644324637">
+      <a class="card" data-off="-1" data-price="26.99" data-store="GroundLuxe" href="/deal/groundluxe-grounding-continuity-tester-kit-g197644324637">
         <div class="shot"><img src="https://groundluxe.com/cdn/shop/files/groundluxe_continuity_tester_closeup_view_large.jpg?v=1755715119" alt="GroundLuxe Grounding Continuity Tester Kit" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -401,7 +447,7 @@
           <div class="price">$26.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/197834248178?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="26.99" data-store="eBay" href="https://www.ebay.com/itm/197834248178?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/D4AAAeSwnWdpDD6D/s-l500.jpg" alt="14PC Flare Nut Wrench Set Metric &amp; SAE Brake Line Offset Repairing with TFE Tape" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -410,7 +456,7 @@
           <div class="price">$26.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/297477404355?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="27.99" data-store="eBay" href="https://www.ebay.com/itm/297477404355?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/Yi0AAeSwqzdoeL~W/s-l500.jpg" alt="Cordless Brushless Impact Driver Hammer Drill Combo Kit with Battery &amp; Charger" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -419,7 +465,7 @@
           <div class="price">$27.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/195328872121?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="29.15" data-store="eBay" href="https://www.ebay.com/itm/195328872121?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/LyMAAeSw1nRqld9M/s-l500.jpg" alt="Craftsman 11 pc METRIC Combination Wrench Set 12pt." loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -428,7 +474,7 @@
           <div class="price">$29.15</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/groundluxe-multimeter-grounding-testing-kit-g860014200601">
+      <a class="card" data-off="-1" data-price="29.99" data-store="GroundLuxe" href="/deal/groundluxe-multimeter-grounding-testing-kit-g860014200601">
         <div class="shot"><img src="https://groundluxe.com/cdn/shop/files/1_a87d54a1-fa40-427d-a843-f45fcd5b0fdb_large.jpg?v=1758039571" alt="GroundLuxe Multimeter Grounding Testing Kit" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -437,7 +483,7 @@
           <div class="price">$29.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/197310703500?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="29.99" data-store="eBay" href="https://www.ebay.com/itm/197310703500?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/4RkAAOSw9QloIb-6/s-l500.jpg" alt="19PC SAE &amp; Metric Thin Open End Wrench Set Bike Wrench Set W/ Rolling Pouch CR-V" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -446,7 +492,7 @@
           <div class="price">$29.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/900014685807?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="32.49" data-store="eBay" href="https://www.ebay.com/itm/900014685807?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/Pb8AAeSwG-Bq0J9R/s-l500.jpg" alt="Cordless Angle Grinder 20V Brushless 4.5&quot; 35PCS Kit Battery Charger 2 Batteries" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -455,7 +501,7 @@
           <div class="price">$32.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/186908950204?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="33.24" data-store="eBay" href="https://www.ebay.com/itm/186908950204?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/lD4AAOSwudJnSWfx/s-l500.jpg" alt="33PCS Hex Bit Socket Set, 1/4&quot;, 3/8&quot; and 1/2&quot; Drive, SAE &amp; Metric Allen Socket" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -464,7 +510,7 @@
           <div class="price">$33.24</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/133605244473?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="33.57" data-store="eBay" href="https://www.ebay.com/itm/133605244473?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/jI0AAOSw-tBf1idx/s-l500.jpg" alt="CRAFTSMAN HAND TOOLS 30pc 3/8 drive SAE METRIC MM 6pt ratchet wrench socket set" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -473,7 +519,7 @@
           <div class="price">$33.57</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/192308129558?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="33.83" data-store="eBay" href="https://www.ebay.com/itm/192308129558?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/wvoAAeSw7AlqtHVU/s-l500.jpg" alt="26pc Duo Metric SAE Combination Spanner Set Gear Wrench Standard Head Extra long" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -482,7 +528,7 @@
           <div class="price">$33.83</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/143933890952?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="36.66" data-store="eBay" href="https://www.ebay.com/itm/143933890952?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/4YwAAOSwUNZgFdNC/s-l500.jpg" alt="CRAFTSMAN TOOLS 26pc Short &amp; Deep 1/4 METRIC MM 6pt ratchet wrench socket set" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -491,7 +537,7 @@
           <div class="price">$36.66</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/285512304025?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="37.52" data-store="eBay" href="https://www.ebay.com/itm/285512304025?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/J0QAAOSwucllJrLP/s-l500.jpg" alt="Extra Long Box End Wrench Set, Metric Durable Aviation Spanner CRV 6PC 8mm-19mm" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -500,7 +546,7 @@
           <div class="price">$37.52</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/146502308083?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="39.45" data-store="eBay" href="https://www.ebay.com/itm/146502308083?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/6TwAAOSwysxn890N/s-l500.jpg" alt="Hammer Drill Cordless Brushless Impact Driver Combo Kit With 2 Battery &amp; Charger" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -509,7 +555,7 @@
           <div class="price">$39.45</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/298566833162?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="39.99" data-store="eBay" href="https://www.ebay.com/itm/298566833162?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/9igAAeSw2CZrBQhZ/s-l500.jpg" alt="20V Cordless Angle Grinder Brushless 4-1/2&quot;-5&quot; 9500RPM 2x4.0Ah Battery 35PCS" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -518,7 +564,7 @@
           <div class="price">$39.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/273720223195?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="40.40" data-store="eBay" href="https://www.ebay.com/itm/273720223195?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/FM4AAOSwMl1oSoq4/s-l500.jpg" alt="60Pcs Master Torx Bit Socket and External Torx Socket Set | S2 and Cr-V Steel" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -527,7 +573,7 @@
           <div class="price">$40.40</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/186867614881?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="40.84" data-store="eBay" href="https://www.ebay.com/itm/186867614881?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/RHsAAOSwUC1nB-QY/s-l500.jpg" alt="49 PCS 3/8&quot; Drive Impact Socket Set 6-Point Standard SAE &amp; Metric Sockets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -536,7 +582,7 @@
           <div class="price">$40.84</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/383397056126?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="41.79" data-store="eBay" href="https://www.ebay.com/itm/383397056126?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/4TQAAOSw2bReMf~6/s-l500.jpg" alt="12PCS 8-19mm Metric Flexible Head Ratcheting Wrench Combination Spanner Tool Set" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -545,7 +591,7 @@
           <div class="price">$41.79</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/167482225617?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="42.33" data-store="eBay" href="https://www.ebay.com/itm/167482225617?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/QzAAAeSwUrdqf8RG/s-l500.jpg" alt="Electric Cordless Ratchet 3/8&quot; Right Angle Wrench Impact Power Tool + 2 Battery" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -554,7 +600,7 @@
           <div class="price">$42.33</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/177662788550?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="45.90" data-store="eBay" href="https://www.ebay.com/itm/177662788550?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/mhUAAeSwRfJpOQli/s-l500.jpg" alt="16PC 6-22mm Metric Flexible Head Ratcheting Wrench Combination Spanner Tool Set" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -563,7 +609,7 @@
           <div class="price">$45.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/126966184638?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="47.99" data-store="eBay" href="https://www.ebay.com/itm/126966184638?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/WpIAAeSwCYNpORVS/s-l500.jpg" alt="9PC Ratcheting Wrench Set Extra Long Anti-Slip Double Box End 8-22MM With Pouch" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -572,7 +618,7 @@
           <div class="price">$47.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/158329411945?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="49.86" data-store="eBay" href="https://www.ebay.com/itm/158329411945?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/j5cAAeSwQltovvFA/s-l500.jpg" alt="Impact Wrench Electric Cordless 1/2 Inch Driver Tool +Battery for Car Tyre Wheel" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -581,7 +627,7 @@
           <div class="price">$49.86</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/326630818866?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="50.99" data-store="eBay" href="https://www.ebay.com/itm/326630818866?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/oBMAAOSwk2lmmU~j/s-l500.jpg" alt="HART Brushless 1/2-inch Cordless Drill/Driver (Brand New, Sealed Box) TOOL ONLY" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -590,7 +636,7 @@
           <div class="price">$50.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/206092275331?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="51.90" data-store="eBay" href="https://www.ebay.com/itm/206092275331?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/3YoAAeSwBS5pXxka/s-l500.jpg" alt="6PCS Extra Long Flex Head Ratcheting Wrench set Double Box End Set Metric 8-19mm" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -599,7 +645,7 @@
           <div class="price">$51.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/377556494365?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="58.95" data-store="eBay" href="https://www.ebay.com/itm/377556494365?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/-woAAeSwCbtqzZVm/s-l500.jpg" alt="20V Max Cordless Circular Saw Wood Cutting Tool with 1 Battery &amp; Fast Charger" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -608,7 +654,7 @@
           <div class="price">$58.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/133605515656?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="59.79" data-store="eBay" href="https://www.ebay.com/itm/133605515656?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/VI4AAOSwxFhf1m7S/s-l500.jpg" alt="CRAFTSMAN HAND TOOLS 26pc Deep 3/8 SAE METRIC MM 6pt ratchet wrench socket set" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -617,7 +663,7 @@
           <div class="price">$59.79</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/186765367607?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="59.84" data-store="eBay" href="https://www.ebay.com/itm/186765367607?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/RzUAAeSwPnxn1El2/s-l500.jpg" alt="Mechanics Tool Set and Socket Set 1/4in 3/8in Drive 145 Pcs SAE and Metric" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -626,7 +672,7 @@
           <div class="price">$59.84</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/860093970956?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="68.90" data-store="eBay" href="https://www.ebay.com/itm/860093970956?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/o1AAAeSwMMRq8rkN/s-l500.jpg" alt="Flex-Head Ratcheting Wrench Set Combination Spanner Tool Set 24-Piece SAE Metric" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -635,7 +681,7 @@
           <div class="price">$68.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/392421750027?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="69.99" data-store="eBay" href="https://www.ebay.com/itm/392421750027?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/-FsAAeSwq-JqwDFd/s-l500.jpg" alt="WX439L Worx WORXSAW 4-1/2&quot; 4.5 AMP Corded Compact Circular Saw" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -644,7 +690,7 @@
           <div class="price">$69.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/168873396466?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="72.51" data-store="eBay" href="https://www.ebay.com/itm/168873396466?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/rNkAAeSwU21qeJd8/s-l500.jpg" alt="NEW Craftsman Stubby Combination Wrench Set 12pc SAE/Metric Short 10mm 12-15, 17" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -653,7 +699,7 @@
           <div class="price">$72.51</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/137835720012?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="73.59" data-store="eBay" href="https://www.ebay.com/itm/137835720012?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/67QAAeSw-NdqzBTK/s-l500.jpg" alt="CRAFTSMAN TOOLS 19pc Chrome Stubby SAE METRIC MM 12pt Combination Wrench set" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -662,7 +708,7 @@
           <div class="price">$73.59</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/366407952673?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="73.67" data-store="eBay" href="https://www.ebay.com/itm/366407952673?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/x80AAeSwollqrN0e/s-l500.jpg" alt="VEVOR Combination Wrench Set 30 PCS SAE 1/4&quot; to 1&quot;, Metric 8mm to 24mm Rack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -671,7 +717,7 @@
           <div class="price">$73.67</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/286589639365?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="79.98" data-store="eBay" href="https://www.ebay.com/itm/286589639365?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/SwsAAeSwF4Jq9eeW/s-l500.jpg" alt="Makita Maktrak Medium Tool Box" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -680,7 +726,7 @@
           <div class="price">$79.98</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/358170567094?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="89.63" data-store="eBay" href="https://www.ebay.com/itm/358170567094?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/eIYAAeSwRytpe~yn/s-l500.jpg" alt="[Bosch] GKS10.8V-Li Cordless Circular Saw BareTool" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -689,7 +735,7 @@
           <div class="price">$89.63</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/255501663837?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="89.99" data-store="eBay" href="https://www.ebay.com/itm/255501663837?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/X2YAAeSwSBtq9ptq/s-l500.jpg" alt="WX177L.9 WORX NITRO 20V Switchdriver 2.0 2-in-1 Cordless Drill/Driver- Tool Only" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -698,7 +744,7 @@
           <div class="price">$89.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/137845223294?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="89.99" data-store="eBay" href="https://www.ebay.com/itm/137845223294?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/EUcAAeSwEWpq0Hji/s-l500.jpg" alt="Klein Tools 69418CG 18pc Ratcheting Wrench Set SAE/Metric 90T MODbox" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -707,7 +753,7 @@
           <div class="price">$89.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/276054565118?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="90.12" data-store="eBay" href="https://www.ebay.com/itm/276054565118?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/8ncAAOSwT1hlCUFk/s-l500.jpg" alt="32pcs Combination Wrench Set, Metric 6 to 32mm &amp; SAE 1/4&quot; to 1-1/4&quot; Raised Panel" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -716,7 +762,7 @@
           <div class="price">$90.12</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/255393666845?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="95.99" data-store="eBay" href="https://www.ebay.com/itm/255393666845?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/9ogAAeSw5wZq~wsC/s-l500.jpg" alt="Rockwell 6.5 Amp 4 1/2 in Compact Circular Saw (RK437)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -729,6 +775,8 @@
 
   <p class="nohits" hidden>No deals at that level in this department right now.
      Tap <strong>All Deals</strong> to see everything again.</p>
+  </div>
+  </div>
 
 
 
@@ -874,10 +922,16 @@ between tools of the same brand and ignore it across brands.</p>
 
   function apply(min, max){
     var shown = 0;
+    // The side Filters rail narrows the same cards on another axis (price,
+    // store). Both verdicts are combined here on purpose: if the rail set
+    // `hidden` itself the two would fight, each undoing the other on every
+    // tap -- the same class of bug as the user-agent `hidden` rule above.
+    var extra = window.EBF_RAIL_OK || null;
     cards.forEach(function(c){
       var off = parseInt(c.getAttribute('data-off'), 10);
-      var ok  = (min < 0) ||
-                (off >= min && (max === null || off <= max));
+      var ok  = ((min < 0) ||
+                 (off >= min && (max === null || off <= max)))
+                && (!extra || extra(c));
       c.hidden = !ok;
       if (ok) shown++;
     });
@@ -939,6 +993,15 @@ between tools of the same brand and ignore it across brands.</p>
     });
   }
 
+  // The rail calls this after a tick box changes: it re-runs the current
+  // pin with the rail's new verdict folded in.
+  window.EBF_REAPPLY = function(){
+    var on = bar.querySelector('.pinb.on');
+    apply(on ? parseInt(on.getAttribute('data-min'), 10) : -1,
+          on && on.hasAttribute('data-max')
+            ? parseInt(on.getAttribute('data-max'), 10) : null);
+  };
+
   bar.addEventListener('click', function(e){
     var b = e.target.closest('.pinb');
     if (!b) return;
@@ -988,6 +1051,162 @@ between tools of the same brand and ignore it across brands.</p>
   } else {
     apply(-1, null);
   }
+})();
+
+/* MJ, 20 Dec call, item 4: the Filters rail down the side.
+
+   It narrows the same grid the pins narrow, on a different axis: price and
+   store. The pins own the discount axis already, so this does not repeat
+   them. Every option is built from the cards actually on the page -- a
+   department selling from one store shows no store group, and a price band
+   nothing falls into is never offered. If this script never runs the page is
+   complete and the rail simply stays hidden, same contract as the pins. */
+(function(){
+  var railEl = document.getElementById('frail');
+  var grid   = document.getElementById('deals');
+  var clear  = document.getElementById('fclear');
+  if (!railEl || !grid) return;
+
+  var BANDS = [
+    ['u25',   'Under $25',     0,    25],
+    ['25-50', '$25 to $50',    25,   50],
+    ['50-100','$50 to $100',   50,  100],
+    ['100-250','$100 to $250', 100, 250],
+    ['250',   '$250 and up',   250, null]
+  ];
+
+  var cards = [];
+  var picked = { price: {}, store: {} };
+
+  function priceOf(c){
+    var v = c.getAttribute('data-price');
+    if (v === null || v === '') return null;
+    var n = parseFloat(v);
+    return isNaN(n) ? null : n;
+  }
+  function bandOf(c){
+    var n = priceOf(c);
+    if (n === null) return null;
+    for (var i = 0; i < BANDS.length; i++){
+      var lo = BANDS[i][2], hi = BANDS[i][3];
+      if (n >= lo && (hi === null || n < hi)) return BANDS[i][0];
+    }
+    return null;
+  }
+  function storeOf(c){
+    return (c.getAttribute('data-store') || '').trim();
+  }
+
+  function anyPicked(){
+    return Object.keys(picked.price).length > 0 ||
+           Object.keys(picked.store).length > 0;
+  }
+
+  // The verdict the pin engine folds in beside its own.
+  window.EBF_RAIL_OK = function(c){
+    var pk = Object.keys(picked.price);
+    if (pk.length){
+      var b = bandOf(c);
+      if (!b || pk.indexOf(b) < 0) return false;
+    }
+    var sk = Object.keys(picked.store);
+    if (sk.length){
+      if (sk.indexOf(storeOf(c)) < 0) return false;
+    }
+    return true;
+  };
+
+  function redraw(){
+    if (window.EBF_REAPPLY) { window.EBF_REAPPLY(); return; }
+    // No pin bar on this page, so the rail is the only filter here.
+    var none = document.querySelector('.nohits'), shown = 0;
+    cards.forEach(function(c){
+      var ok = window.EBF_RAIL_OK(c);
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (none) none.hidden = shown !== 0;
+  }
+
+  function esc(t){
+    return String(t).replace(/[&<>"]/g, function(ch){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]; });
+  }
+
+  // Counts are of the whole page, not of what the other groups leave
+  // standing. Recomputing them against the current selection makes an
+  // option you just ticked read "0", which looks broken.
+  function group(host, title, kind, opts){
+    if (opts.length < 2) { host.innerHTML = ''; return 0; }
+    var h = '<h3>' + esc(title) + '</h3>';
+    opts.forEach(function(o){
+      var on = picked[kind][o.key] ? ' checked' : '';
+      h += '<label class="fopt"><input type="checkbox" data-kind="' + kind +
+           '" value="' + esc(o.key) + '"' + on + '>' +
+           '<span>' + esc(o.label) + '</span>' +
+           '<span class="fn">' + o.n + '</span></label>';
+    });
+    host.innerHTML = h;
+    return opts.length;
+  }
+
+  function build(){
+    cards = [].slice.call(grid.querySelectorAll('.card'));
+
+    var pc = {};
+    cards.forEach(function(c){
+      var b = bandOf(c); if (b) pc[b] = (pc[b] || 0) + 1; });
+    var popts = [];
+    BANDS.forEach(function(b){
+      if (pc[b[0]]) popts.push({ key: b[0], label: b[1], n: pc[b[0]] }); });
+
+    var sc = {};
+    cards.forEach(function(c){
+      var st = storeOf(c); if (st) sc[st] = (sc[st] || 0) + 1; });
+    var sopts = Object.keys(sc).sort(function(a, b){
+      return sc[b] - sc[a] || a.localeCompare(b); })
+      .slice(0, 8)
+      .map(function(k){ return { key: k, label: k, n: sc[k] }; });
+
+    // Drop a tick for an option that no longer exists, or the rail would
+    // filter the grid down to nothing with no visible reason why.
+    Object.keys(picked.price).forEach(function(k){ if (!pc[k]) delete picked.price[k]; });
+    Object.keys(picked.store).forEach(function(k){ if (!sc[k]) delete picked.store[k]; });
+
+    var n = group(document.getElementById('fprice'), 'Price', 'price', popts)
+          + group(document.getElementById('fstore'), 'Store', 'store', sopts);
+    railEl.hidden = n === 0;
+    if (clear) clear.hidden = !anyPicked();
+  }
+
+  railEl.addEventListener('change', function(e){
+    var box = e.target;
+    if (!box || box.type !== 'checkbox') return;
+    var kind = box.getAttribute('data-kind');
+    if (!kind || !picked[kind]) return;
+    if (box.checked) picked[kind][box.value] = 1;
+    else delete picked[kind][box.value];
+    if (clear) clear.hidden = !anyPicked();
+    redraw();
+  });
+
+  if (clear) clear.addEventListener('click', function(){
+    picked = { price: {}, store: {} };
+    [].forEach.call(railEl.querySelectorAll('input[type=checkbox]'),
+      function(b){ b.checked = false; });
+    clear.hidden = true;
+    redraw();
+  });
+
+  // Amazon's cards are fetched after the page loads, so the bands and the
+  // store list are rebuilt when they land -- otherwise a department whose
+  // Amazon deals are its cheapest would offer no "Under $25".
+  document.addEventListener('ebf:cards-added', function(){
+    build();
+    if (anyPicked()) redraw();
+  });
+
+  build();
 })();
 
 /* The strip arrows and the tier filter.

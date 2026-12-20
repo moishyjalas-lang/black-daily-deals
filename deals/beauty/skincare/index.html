@@ -124,6 +124,44 @@
   }
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
         gap:16px;margin:22px 0 10px;}
+
+  /* MJ, 20 Dec call, item 4: "filters down the side of every shelf." The
+     rail sits beside the grid on a desktop and folds above it on a phone,
+     where a fixed side column would squeeze the cards to one per row.
+     It is built from the cards actually on the page, so a department with
+     one store shows no store group at all rather than a list of one. */
+  .shoprow{display:flex;gap:20px;align-items:flex-start;}
+  .gridwrap{flex:1 1 auto;min-width:0;}
+  .frail{flex:0 0 206px;position:sticky;top:84px;margin:22px 0 10px;
+         background:var(--glass);backdrop-filter:blur(13px);
+         border:1px solid var(--glass-edge);border-radius:16px;
+         padding:16px 15px 15px;}
+  .frail[hidden]{display:none !important;}
+  .frail h2{margin:0 0 11px;font-size:15px;letter-spacing:.06em;
+            text-transform:uppercase;color:#e9cf9b;}
+  .fgroup{margin:0 0 14px;}
+  .fgroup:last-of-type{margin-bottom:10px;}
+  .fgroup h3{margin:0 0 7px;font-size:12.5px;letter-spacing:.05em;
+             text-transform:uppercase;color:#bfae8e;font-weight:600;}
+  .fopt{display:flex;align-items:center;gap:8px;padding:3px 0;
+        font-size:14px;color:var(--text);cursor:pointer;}
+  .fopt input{accent-color:#d5a047;width:15px;height:15px;cursor:pointer;
+              flex:0 0 auto;}
+  .fopt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .fopt .fn{margin-left:auto;color:#9b8e75;font-size:12.5px;flex:0 0 auto;}
+  .fclear{width:100%;margin-top:4px;padding:8px 10px;cursor:pointer;
+          background:rgba(213,160,71,.14);color:#f0d9a7;font-family:inherit;
+          border:1px solid rgba(213,160,71,.42);border-radius:9px;
+          font-size:13.5px;}
+  .fclear:hover{background:rgba(213,160,71,.22);}
+  .fclear[hidden]{display:none !important;}
+  @media(max-width:900px){
+    .shoprow{display:block;}
+    .frail{position:static;margin:16px 0 0;flex:none;}
+    .frail h2{margin-bottom:9px;}
+    .fgroup{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;}
+    .fgroup h3{width:100%;margin-bottom:4px;}
+  }
   .card{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
         border-radius:16px;overflow:hidden;text-decoration:none;
         color:var(--text);display:flex;flex-direction:column;}
@@ -292,8 +330,16 @@
     <p class="pincount" role="status"></p>
   </nav>
 
+  <div class="shoprow">
+  <aside class="frail" id="frail" hidden>
+    <h2>Filters</h2>
+    <div class="fgroup" id="fprice"></div>
+    <div class="fgroup" id="fstore"></div>
+    <button class="fclear" id="fclear" type="button" hidden>Clear filters</button>
+  </aside>
+  <div class="gridwrap">
   <div class="grid" id="deals">
-      <a class="card" data-off="25" href="/deal/iluma-intense-lightening-serum-by-image-for-unisex-1-oz-seru-g819984011564">
+      <a class="card" data-off="25" data-price="37.43" data-store="Perfumania.com" href="/deal/iluma-intense-lightening-serum-by-image-for-unisex-1-oz-seru-g819984011564">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/U-SC-4990larger.jpg?v=1579130527" alt="Iluma Intense Lightening Serum by Image for Unisex - 1 oz Serum - Default Title" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">25% off</span></div>
         <div class="info">
           
@@ -302,7 +348,7 @@
           <div class="price">$37.43<span class="was">$50.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="18" href="/deal/liquid-facial-soap-oily-skin-formula-by-clinique-for-unisex-g20714227685">
+      <a class="card" data-off="18" data-price="21.95" data-store="Perfumania.com" href="/deal/liquid-facial-soap-oily-skin-formula-by-clinique-for-unisex-g20714227685">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/45003larger.jpg?v=1616432325" alt="Liquid Facial Soap Oily Skin Formula by Clinique for Unisex - 6.7 oz Soap - 6.7 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">19% off</span></div>
         <div class="info">
           
@@ -311,7 +357,7 @@
           <div class="price">$21.95<span class="was">$27.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="15" href="/deal/ormedic-balancing-facial-cleanser-by-image-for-unisex-6-oz-c-g94922883902">
+      <a class="card" data-off="15" data-price="24.00" data-store="Perfumania.com" href="/deal/ormedic-balancing-facial-cleanser-by-image-for-unisex-6-oz-c-g94922883902">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/imagefacialcleanser.png?v=1597662954" alt="Ormedic Balancing Facial Cleanser by Image for Unisex - 6 oz Cleanser - Default Title" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">16% off</span></div>
         <div class="info">
           
@@ -320,7 +366,7 @@
           <div class="price">$24.00<span class="was">$28.50</span></div>
         </div>
       </a>
-      <a class="card" data-off="10" href="/deal/clear-skin-willow-bark-booster-serum-by-eminence-for-unisex-g823638012807">
+      <a class="card" data-off="10" data-price="57.95" data-store="Perfumania.com" href="/deal/clear-skin-willow-bark-booster-serum-by-eminence-for-unisex-g823638012807">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/I0084592larger.jpg?v=1628177556" alt="Clear Skin Willow Bark Booster-Serum by Eminence for Unisex - 1 oz Serum - Default Title" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">11% off</span></div>
         <div class="info">
           
@@ -329,7 +375,7 @@
           <div class="price">$57.95<span class="was">$65.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="8" href="/deal/advanced-night-repair-synchronized-multi-recovery-complex-by-g887167485488">
+      <a class="card" data-off="8" data-price="114.95" data-store="Perfumania.com" href="/deal/advanced-night-repair-synchronized-multi-recovery-complex-by-g887167485488">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/I0115259larger_e5261029-8e8c-4b70-909d-ad0ce32a9c40.jpg?v=1666111497" alt="Advanced Night Repair Synchronized Multi-Recovery Complex by Estee Lauder for Unisex - 1.7 oz Serum - Default Title" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">8% off</span></div>
         <div class="info">
           
@@ -338,7 +384,7 @@
           <div class="price">$114.95<span class="was">$125.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="5" href="/deal/advanced-night-repair-synchronized-multi-recovery-complex-by-g887167485471">
+      <a class="card" data-off="5" data-price="82.95" data-store="Perfumania.com" href="/deal/advanced-night-repair-synchronized-multi-recovery-complex-by-g887167485471">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/I0113189larger.jpg?v=1628177602" alt="Advanced Night Repair Synchronized Multi-Recovery Complex by Estee Lauder for Unisex - 1 oz Serum - Default Title" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">6% off</span></div>
         <div class="info">
           
@@ -347,7 +393,7 @@
           <div class="price">$82.95<span class="was">$88.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="3" href="/deal/cleanser-cream-by-eve-lom-for-unisex-3-3-oz-cleanser-default-g5050013006549">
+      <a class="card" data-off="3" data-price="88.65" data-store="Perfumania.com" href="/deal/cleanser-cream-by-eve-lom-for-unisex-3-3-oz-cleanser-default-g5050013006549">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/U-SC-3764larger.jpg?v=1579130438" alt="Cleanser Cream by Eve Lom for Unisex - 3.3 oz Cleanser - Default Title" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">4% off</span></div>
         <div class="info">
           
@@ -356,7 +402,7 @@
           <div class="price">$88.65<span class="was">$92.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/jack-black-by-jack-black-intense-therapy-lip-balm-spf-25-wit-r216178034">
+      <a class="card" data-off="-1" data-price="9.79" data-store="FragranceNet.com" href="/deal/jack-black-by-jack-black-intense-therapy-lip-balm-spf-25-wit-r216178034">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/178034.jpg" alt="Jack Black by Jack Black Intense Therapy Lip Balm SPF 25 With Natural Mint &amp; Shea Butter -7g/0.25OZ for MEN" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -365,7 +411,7 @@
           <div class="price">$9.79</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/pure-cocoa-butter-moisturizing-cream-2-oz-g703308320053">
+      <a class="card" data-off="-1" data-price="10.00" data-store="Botanic Choice" href="/deal/pure-cocoa-butter-moisturizing-cream-2-oz-g703308320053">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308320053/703308320053-1.jpg" alt="Pure Cocoa Butter Moisturizing Cream - 2 Oz" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -374,7 +420,7 @@
           <div class="price">$10.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/elizabeth-arden-by-elizabeth-arden-elizabeth-arden-2-in-1-cl-r216130062">
+      <a class="card" data-off="-1" data-price="10.49" data-store="FragranceNet.com" href="/deal/elizabeth-arden-by-elizabeth-arden-elizabeth-arden-2-in-1-cl-r216130062">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/130062.jpg" alt="Elizabeth Arden by Elizabeth Arden Elizabeth Arden 2 in 1 Cleanser -150ml/5OZ for WOMEN" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -383,7 +429,7 @@
           <div class="price">$10.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/mavala-switzerland-by-mavala-switzerland-colorfix-10ml-0-3oz-r216135496">
+      <a class="card" data-off="-1" data-price="10.49" data-store="FragranceNet.com" href="/deal/mavala-switzerland-by-mavala-switzerland-colorfix-10ml-0-3oz-r216135496">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/135496.jpg" alt="Mavala Switzerland by Mavala Switzerland Colorfix-10ml/0.3OZ for WOMEN" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -392,7 +438,7 @@
           <div class="price">$10.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/elizabeth-arden-by-elizabeth-arden-elizabeth-arden-hydra-gen-r216130063">
+      <a class="card" data-off="-1" data-price="11.89" data-store="FragranceNet.com" href="/deal/elizabeth-arden-by-elizabeth-arden-elizabeth-arden-hydra-gen-r216130063">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/130063.jpg" alt="Elizabeth Arden by Elizabeth Arden Elizabeth Arden Hydra Gentle Cream Cleanser ( Dry/Sensitive Skin )-150ml/5OZ for WOMEN" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -401,7 +447,7 @@
           <div class="price">$11.89</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/molton-brown-by-molton-brown-re-charge-black-pepper-body-was-r216183472">
+      <a class="card" data-off="-1" data-price="11.89" data-store="FragranceNet.com" href="/deal/molton-brown-by-molton-brown-re-charge-black-pepper-body-was-r216183472">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/183472.jpg" alt="Molton Brown by Molton Brown Re-charge Black Pepper Body Wash ( Travel Size ) -100ml/3.3OZ for MEN" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -410,7 +456,7 @@
           <div class="price">$11.89</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/mavala-switzerland-by-mavala-switzerland-cuticle-cream-15ml-r216135504">
+      <a class="card" data-off="-1" data-price="12.59" data-store="FragranceNet.com" href="/deal/mavala-switzerland-by-mavala-switzerland-cuticle-cream-15ml-r216135504">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/135504.jpg" alt="Mavala Switzerland by Mavala Switzerland Cuticle Cream-15ml/0.5OZ for WOMEN" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -419,7 +465,7 @@
           <div class="price">$12.59</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/philosophy-by-philosophy-purity-made-simple-one-step-facial-r216185492">
+      <a class="card" data-off="-1" data-price="12.59" data-store="FragranceNet.com" href="/deal/philosophy-by-philosophy-purity-made-simple-one-step-facial-r216185492">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/185492.jpg" alt="Philosophy by Philosophy Purity Made Simple - One Step Facial Cleanser -90ml/3OZ for WOMEN" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -428,7 +474,7 @@
           <div class="price">$12.59</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/ahava-by-ahava-mineral-botanic-velvet-cream-wash-hibiscus-fi-r216175958">
+      <a class="card" data-off="-1" data-price="13.29" data-store="FragranceNet.com" href="/deal/ahava-by-ahava-mineral-botanic-velvet-cream-wash-hibiscus-fi-r216175958">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/175958.jpg" alt="Ahava by AHAVA Mineral Botanic Velvet Cream Wash - Hibiscus &amp; Fig (Very Dry Skin) -500ml/17OZ for WOMEN" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -437,7 +483,7 @@
           <div class="price">$13.29</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/elizabeth-arden-by-elizabeth-arden-hydra-splash-alcohol-free-r216139198">
+      <a class="card" data-off="-1" data-price="13.29" data-store="FragranceNet.com" href="/deal/elizabeth-arden-by-elizabeth-arden-hydra-splash-alcohol-free-r216139198">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/139198.jpg" alt="Elizabeth Arden by Elizabeth Arden Hydra- Splash Alcohol-Free Toner ( Dry/Normal Skin )-200ml/6.8OZ for WOMEN" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -446,7 +492,7 @@
           <div class="price">$13.29</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/dermalogica-by-dermalogica-special-cleansing-gel-travel-size-r216160318">
+      <a class="card" data-off="-1" data-price="13.99" data-store="FragranceNet.com" href="/deal/dermalogica-by-dermalogica-special-cleansing-gel-travel-size-r216160318">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/160318.jpg" alt="Dermalogica by Dermalogica Special Cleansing Gel ( Travel Size )-50ml/1.7OZ for WOMEN" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -455,7 +501,7 @@
           <div class="price">$13.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/elizabeth-arden-by-elizabeth-arden-eight-hour-cream-intensiv-r216139183">
+      <a class="card" data-off="-1" data-price="13.99" data-store="FragranceNet.com" href="/deal/elizabeth-arden-by-elizabeth-arden-eight-hour-cream-intensiv-r216139183">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/139183.jpg" alt="Elizabeth Arden by Elizabeth Arden Eight Hour Cream Intensive Moisturizing Hand Treatment -75ml/2.5OZ for WOMEN" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -464,7 +510,7 @@
           <div class="price">$13.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/juvena-by-juvena-pure-clarifying-cleansing-foam-200ml-6-8oz-r216156356">
+      <a class="card" data-off="-1" data-price="13.99" data-store="FragranceNet.com" href="/deal/juvena-by-juvena-pure-clarifying-cleansing-foam-200ml-6-8oz-r216156356">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/156356.jpg" alt="Juvena by Juvena Pure Clarifying Cleansing Foam -200ml/6.8OZ for WOMEN" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -473,7 +519,7 @@
           <div class="price">$13.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/mavala-switzerland-by-mavala-switzerland-eye-lite-eye-contou-r216148521">
+      <a class="card" data-off="-1" data-price="14.69" data-store="FragranceNet.com" href="/deal/mavala-switzerland-by-mavala-switzerland-eye-lite-eye-contou-r216148521">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/148521.jpg" alt="Mavala Switzerland by Mavala Switzerland Eye Lite Eye Contour Double Cream-15ml/0.6OZ for WOMEN" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -482,7 +528,7 @@
           <div class="price">$14.69</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/fresh-by-fresh-soy-face-cleanser-50ml-1-7oz-for-women-r216192353">
+      <a class="card" data-off="-1" data-price="15.39" data-store="FragranceNet.com" href="/deal/fresh-by-fresh-soy-face-cleanser-50ml-1-7oz-for-women-r216192353">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/192353.jpg" alt="Fresh by Fresh Soy Face Cleanser -50ml/1.7OZ for WOMEN" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -491,7 +537,7 @@
           <div class="price">$15.39</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/jurlique-by-jurlique-lavender-shower-gel-300ml-10-1oz-for-wo-r216157916">
+      <a class="card" data-off="-1" data-price="15.39" data-store="FragranceNet.com" href="/deal/jurlique-by-jurlique-lavender-shower-gel-300ml-10-1oz-for-wo-r216157916">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/157916.jpg" alt="Jurlique by Jurlique Lavender Shower Gel-300ml/10.1OZ for WOMEN" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -500,7 +546,7 @@
           <div class="price">$15.39</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/elizabeth-arden-by-elizabeth-arden-all-gone-lip-eye-makeup-r-r216135592">
+      <a class="card" data-off="-1" data-price="16.09" data-store="FragranceNet.com" href="/deal/elizabeth-arden-by-elizabeth-arden-all-gone-lip-eye-makeup-r-r216135592">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/135592.jpg" alt="Elizabeth Arden by Elizabeth Arden All Gone Lip/Eye Makeup Remover -100ml/3.3OZ for WOMEN" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -509,7 +555,7 @@
           <div class="price">$16.09</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/jack-black-by-jack-black-face-buff-energizing-scrub-88ml-3oz-r216159523">
+      <a class="card" data-off="-1" data-price="16.09" data-store="FragranceNet.com" href="/deal/jack-black-by-jack-black-face-buff-energizing-scrub-88ml-3oz-r216159523">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/159523.jpg" alt="Jack Black by Jack Black Face Buff Energizing Scrub-88ml/3OZ for MEN" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -518,7 +564,7 @@
           <div class="price">$16.09</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/jurlique-by-jurlique-citrus-hand-cream-40ml-1-4oz-for-women-r216161657">
+      <a class="card" data-off="-1" data-price="16.09" data-store="FragranceNet.com" href="/deal/jurlique-by-jurlique-citrus-hand-cream-40ml-1-4oz-for-women-r216161657">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/161657.jpg" alt="Jurlique by Jurlique Citrus Hand Cream -40ml/1.4OZ for WOMEN" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -527,7 +573,7 @@
           <div class="price">$16.09</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/juvena-by-juvena-pure-calming-tonic-200ml-6-8oz-for-women-r216156355">
+      <a class="card" data-off="-1" data-price="16.09" data-store="FragranceNet.com" href="/deal/juvena-by-juvena-pure-calming-tonic-200ml-6-8oz-for-women-r216156355">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/156355.jpg" alt="Juvena by Juvena Pure Calming Tonic -200ml/6.8OZ for WOMEN" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -536,7 +582,7 @@
           <div class="price">$16.09</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/mavala-switzerland-by-mavala-switzerland-eye-lite-eye-contou-r216148522">
+      <a class="card" data-off="-1" data-price="16.09" data-store="FragranceNet.com" href="/deal/mavala-switzerland-by-mavala-switzerland-eye-lite-eye-contou-r216148522">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/148522.jpg" alt="Mavala Switzerland by Mavala Switzerland Eye Lite Eye Contour Gel-15ml/0.6OZ for WOMEN" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -545,7 +591,7 @@
           <div class="price">$16.09</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/biotherm-by-biotherm-biotherm-biomains-age-delaying-hand-nai-r216135549">
+      <a class="card" data-off="-1" data-price="16.79" data-store="FragranceNet.com" href="/deal/biotherm-by-biotherm-biotherm-biomains-age-delaying-hand-nai-r216135549">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/135549.jpg" alt="Biotherm by BIOTHERM Biotherm Biomains Age Delaying Hand &amp; Nail Treatment - Water Resistant-100ml/3.3OZ for WOMEN" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -554,7 +600,7 @@
           <div class="price">$16.79</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/clinique-by-clinique-dramatically-different-moisturising-gel-r216143715">
+      <a class="card" data-off="-1" data-price="16.79" data-store="FragranceNet.com" href="/deal/clinique-by-clinique-dramatically-different-moisturising-gel-r216143715">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/143715.jpg" alt="Clinique by Clinique Dramatically Different Moisturising Gel - Combination Oily to Oily (Tube) -50ml/1.7OZ for WOMEN" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -563,7 +609,7 @@
           <div class="price">$16.79</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/clinique-by-clinique-dramatically-different-moisturising-lot-r216145793">
+      <a class="card" data-off="-1" data-price="16.79" data-store="FragranceNet.com" href="/deal/clinique-by-clinique-dramatically-different-moisturising-lot-r216145793">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/145793.jpg" alt="Clinique by Clinique Dramatically Different Moisturising Lotion - Very Dry to Dry Combination ( Tube )-50ml/1.7OZ for WOMEN" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -572,7 +618,7 @@
           <div class="price">$16.79</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/juvena-by-juvena-pure-calming-cleansing-milk-200ml-6-8oz-for-r216156354">
+      <a class="card" data-off="-1" data-price="17.49" data-store="FragranceNet.com" href="/deal/juvena-by-juvena-pure-calming-cleansing-milk-200ml-6-8oz-for-r216156354">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/156354.jpg" alt="Juvena by Juvena Pure Calming Cleansing Milk -200ml/6.8OZ for WOMEN" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -581,7 +627,7 @@
           <div class="price">$17.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/origins-by-origins-peace-of-mind-on-the-spot-relief-15ml-0-5-r216162744">
+      <a class="card" data-off="-1" data-price="17.49" data-store="FragranceNet.com" href="/deal/origins-by-origins-peace-of-mind-on-the-spot-relief-15ml-0-5-r216162744">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/162744.jpg" alt="Origins by Origins Peace Of Mind - On-The-Spot Relief -15ml/0.5OZ for WOMEN" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -590,7 +636,7 @@
           <div class="price">$17.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/avocado-moisturizing-oil-4-oz-g703308140187">
+      <a class="card" data-off="-1" data-price="18.00" data-store="Botanic Choice" href="/deal/avocado-moisturizing-oil-4-oz-g703308140187">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308140187/703308140187-1.jpg" alt="Avocado Moisturizing Oil - 4 Oz" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -599,7 +645,7 @@
           <div class="price">$18.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/elizabeth-arden-by-elizabeth-arden-elizabeth-arden-millenium-r216130024">
+      <a class="card" data-off="-1" data-price="18.19" data-store="FragranceNet.com" href="/deal/elizabeth-arden-by-elizabeth-arden-elizabeth-arden-millenium-r216130024">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/130024.jpg" alt="Elizabeth Arden by Elizabeth Arden Elizabeth Arden Millenium Eye Renewal Cream-15ml/0.5OZ for WOMEN" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -608,7 +654,7 @@
           <div class="price">$18.19</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/origins-by-origins-checks-balances-frothy-face-wash-150ml-5o-r216161887">
+      <a class="card" data-off="-1" data-price="18.19" data-store="FragranceNet.com" href="/deal/origins-by-origins-checks-balances-frothy-face-wash-150ml-5o-r216161887">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/161887.jpg" alt="Origins by Origins Checks &amp; Balances Frothy Face Wash -150ml/5OZ for WOMEN" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -617,7 +663,7 @@
           <div class="price">$18.19</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/jack-black-by-jack-black-pure-clean-daily-facial-cleanser-17-r216159533">
+      <a class="card" data-off="-1" data-price="18.89" data-store="FragranceNet.com" href="/deal/jack-black-by-jack-black-pure-clean-daily-facial-cleanser-17-r216159533">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/159533.jpg" alt="Jack Black by Jack Black Pure Clean Daily Facial Cleanser-177ml/6OZ for MEN" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -626,7 +672,7 @@
           <div class="price">$18.89</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/clinique-by-clinique-anti-perspirant-deodorant-roll-on-75ml-r216144335">
+      <a class="card" data-off="-1" data-price="19.59" data-store="FragranceNet.com" href="/deal/clinique-by-clinique-anti-perspirant-deodorant-roll-on-75ml-r216144335">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/144335.jpg" alt="Clinique by Clinique Anti-Perspirant Deodorant Roll-On-75ml/2.5OZ for WOMEN" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -635,7 +681,7 @@
           <div class="price">$19.59</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/clinique-by-clinique-liquid-facial-soap-extra-mild-very-dry-r216143172">
+      <a class="card" data-off="-1" data-price="19.59" data-store="FragranceNet.com" href="/deal/clinique-by-clinique-liquid-facial-soap-extra-mild-very-dry-r216143172">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/143172.jpg" alt="Clinique by Clinique Liquid Facial Soap Extra-Mild ( Very Dry to Dry )-200ml/6.7OZ for WOMEN" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -644,7 +690,7 @@
           <div class="price">$19.59</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/elizabeth-arden-by-elizabeth-arden-perpetual-moisture-24-cre-r216145533">
+      <a class="card" data-off="-1" data-price="19.59" data-store="FragranceNet.com" href="/deal/elizabeth-arden-by-elizabeth-arden-perpetual-moisture-24-cre-r216145533">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/145533.jpg" alt="Elizabeth Arden by Elizabeth Arden Perpetual Moisture 24 Cream-50ml/1.7OZ for WOMEN" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -653,7 +699,7 @@
           <div class="price">$19.59</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/hempz-by-hempz-original-herbal-body-moisturizer-500ml-17oz-f-r216166915">
+      <a class="card" data-off="-1" data-price="19.59" data-store="FragranceNet.com" href="/deal/hempz-by-hempz-original-herbal-body-moisturizer-500ml-17oz-f-r216166915">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/166915.jpg" alt="Hempz by Hempz Original Herbal Body Moisturizer -500ml/17OZ for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -662,7 +708,7 @@
           <div class="price">$19.59</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/jurlique-by-jurlique-lemon-body-oil-100ml-3-4oz-for-women-r216138652">
+      <a class="card" data-off="-1" data-price="19.59" data-store="FragranceNet.com" href="/deal/jurlique-by-jurlique-lemon-body-oil-100ml-3-4oz-for-women-r216138652">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/138652.jpg" alt="Jurlique by Jurlique Lemon Body Oil -100ml/3.4OZ for WOMEN" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -671,7 +717,7 @@
           <div class="price">$19.59</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/coq-10-skin-repair-complex-moisturizing-cream-2-oz-g703308320473">
+      <a class="card" data-off="-1" data-price="20.00" data-store="Botanic Choice" href="/deal/coq-10-skin-repair-complex-moisturizing-cream-2-oz-g703308320473">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308320473/703308320473-1.jpg" alt="CoQ-10 Skin Repair Complex™ Moisturizing Cream - 2 Oz" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -680,7 +726,7 @@
           <div class="price">$20.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/clinique-by-clinique-all-about-clean-liquid-facial-soap-mild-r216143942">
+      <a class="card" data-off="-1" data-price="20.29" data-store="FragranceNet.com" href="/deal/clinique-by-clinique-all-about-clean-liquid-facial-soap-mild-r216143942">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/143942.jpg" alt="Clinique by Clinique All About Clean Liquid Facial Soap Mild -200ml/6.7OZ for WOMEN" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -689,7 +735,7 @@
           <div class="price">$20.29</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/clinique-by-clinique-take-the-day-off-make-up-remover-125ml-r216129645">
+      <a class="card" data-off="-1" data-price="20.29" data-store="FragranceNet.com" href="/deal/clinique-by-clinique-take-the-day-off-make-up-remover-125ml-r216129645">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/129645.jpg" alt="Clinique by Clinique Take The Day Off Make Up Remover -125ml/4.2OZ for WOMEN" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -698,7 +744,7 @@
           <div class="price">$20.29</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/clinique-by-clinique-skin-supplies-for-men-aloe-shave-gel-12-r216138712">
+      <a class="card" data-off="-1" data-price="20.99" data-store="FragranceNet.com" href="/deal/clinique-by-clinique-skin-supplies-for-men-aloe-shave-gel-12-r216138712">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/138712.jpg" alt="Clinique by Clinique Skin Supplies For Men: Aloe Shave Gel-125ml/4.2OZ for MEN" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -707,7 +753,7 @@
           <div class="price">$20.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/clarins-by-clarins-purifying-toning-lotion-with-meadowsweet-r216129541">
+      <a class="card" data-off="-1" data-price="21.69" data-store="FragranceNet.com" href="/deal/clarins-by-clarins-purifying-toning-lotion-with-meadowsweet-r216129541">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/129541.jpg" alt="Clarins by Clarins Purifying Toning Lotion with Meadowsweet &amp; Saffron Flower Extracts - Combination to Oily Skin -200ml/6.7OZ for WOMEN" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -716,7 +762,7 @@
           <div class="price">$21.69</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/clinique-by-clinique-liquid-facial-soap-oily-skin-formula-20-r216143171">
+      <a class="card" data-off="-1" data-price="21.69" data-store="FragranceNet.com" href="/deal/clinique-by-clinique-liquid-facial-soap-oily-skin-formula-20-r216143171">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/143171.jpg" alt="Clinique by Clinique Liquid Facial Soap Oily Skin Formula -200ml/6.7OZ for WOMEN" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -729,6 +775,8 @@
 
   <p class="nohits" hidden>No deals at that level in this department right now.
      Tap <strong>All Deals</strong> to see everything again.</p>
+  </div>
+  </div>
 
 
 
@@ -877,10 +925,16 @@ getting burned</a>.</p>
 
   function apply(min, max){
     var shown = 0;
+    // The side Filters rail narrows the same cards on another axis (price,
+    // store). Both verdicts are combined here on purpose: if the rail set
+    // `hidden` itself the two would fight, each undoing the other on every
+    // tap -- the same class of bug as the user-agent `hidden` rule above.
+    var extra = window.EBF_RAIL_OK || null;
     cards.forEach(function(c){
       var off = parseInt(c.getAttribute('data-off'), 10);
-      var ok  = (min < 0) ||
-                (off >= min && (max === null || off <= max));
+      var ok  = ((min < 0) ||
+                 (off >= min && (max === null || off <= max)))
+                && (!extra || extra(c));
       c.hidden = !ok;
       if (ok) shown++;
     });
@@ -942,6 +996,15 @@ getting burned</a>.</p>
     });
   }
 
+  // The rail calls this after a tick box changes: it re-runs the current
+  // pin with the rail's new verdict folded in.
+  window.EBF_REAPPLY = function(){
+    var on = bar.querySelector('.pinb.on');
+    apply(on ? parseInt(on.getAttribute('data-min'), 10) : -1,
+          on && on.hasAttribute('data-max')
+            ? parseInt(on.getAttribute('data-max'), 10) : null);
+  };
+
   bar.addEventListener('click', function(e){
     var b = e.target.closest('.pinb');
     if (!b) return;
@@ -991,6 +1054,162 @@ getting burned</a>.</p>
   } else {
     apply(-1, null);
   }
+})();
+
+/* MJ, 20 Dec call, item 4: the Filters rail down the side.
+
+   It narrows the same grid the pins narrow, on a different axis: price and
+   store. The pins own the discount axis already, so this does not repeat
+   them. Every option is built from the cards actually on the page -- a
+   department selling from one store shows no store group, and a price band
+   nothing falls into is never offered. If this script never runs the page is
+   complete and the rail simply stays hidden, same contract as the pins. */
+(function(){
+  var railEl = document.getElementById('frail');
+  var grid   = document.getElementById('deals');
+  var clear  = document.getElementById('fclear');
+  if (!railEl || !grid) return;
+
+  var BANDS = [
+    ['u25',   'Under $25',     0,    25],
+    ['25-50', '$25 to $50',    25,   50],
+    ['50-100','$50 to $100',   50,  100],
+    ['100-250','$100 to $250', 100, 250],
+    ['250',   '$250 and up',   250, null]
+  ];
+
+  var cards = [];
+  var picked = { price: {}, store: {} };
+
+  function priceOf(c){
+    var v = c.getAttribute('data-price');
+    if (v === null || v === '') return null;
+    var n = parseFloat(v);
+    return isNaN(n) ? null : n;
+  }
+  function bandOf(c){
+    var n = priceOf(c);
+    if (n === null) return null;
+    for (var i = 0; i < BANDS.length; i++){
+      var lo = BANDS[i][2], hi = BANDS[i][3];
+      if (n >= lo && (hi === null || n < hi)) return BANDS[i][0];
+    }
+    return null;
+  }
+  function storeOf(c){
+    return (c.getAttribute('data-store') || '').trim();
+  }
+
+  function anyPicked(){
+    return Object.keys(picked.price).length > 0 ||
+           Object.keys(picked.store).length > 0;
+  }
+
+  // The verdict the pin engine folds in beside its own.
+  window.EBF_RAIL_OK = function(c){
+    var pk = Object.keys(picked.price);
+    if (pk.length){
+      var b = bandOf(c);
+      if (!b || pk.indexOf(b) < 0) return false;
+    }
+    var sk = Object.keys(picked.store);
+    if (sk.length){
+      if (sk.indexOf(storeOf(c)) < 0) return false;
+    }
+    return true;
+  };
+
+  function redraw(){
+    if (window.EBF_REAPPLY) { window.EBF_REAPPLY(); return; }
+    // No pin bar on this page, so the rail is the only filter here.
+    var none = document.querySelector('.nohits'), shown = 0;
+    cards.forEach(function(c){
+      var ok = window.EBF_RAIL_OK(c);
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (none) none.hidden = shown !== 0;
+  }
+
+  function esc(t){
+    return String(t).replace(/[&<>"]/g, function(ch){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]; });
+  }
+
+  // Counts are of the whole page, not of what the other groups leave
+  // standing. Recomputing them against the current selection makes an
+  // option you just ticked read "0", which looks broken.
+  function group(host, title, kind, opts){
+    if (opts.length < 2) { host.innerHTML = ''; return 0; }
+    var h = '<h3>' + esc(title) + '</h3>';
+    opts.forEach(function(o){
+      var on = picked[kind][o.key] ? ' checked' : '';
+      h += '<label class="fopt"><input type="checkbox" data-kind="' + kind +
+           '" value="' + esc(o.key) + '"' + on + '>' +
+           '<span>' + esc(o.label) + '</span>' +
+           '<span class="fn">' + o.n + '</span></label>';
+    });
+    host.innerHTML = h;
+    return opts.length;
+  }
+
+  function build(){
+    cards = [].slice.call(grid.querySelectorAll('.card'));
+
+    var pc = {};
+    cards.forEach(function(c){
+      var b = bandOf(c); if (b) pc[b] = (pc[b] || 0) + 1; });
+    var popts = [];
+    BANDS.forEach(function(b){
+      if (pc[b[0]]) popts.push({ key: b[0], label: b[1], n: pc[b[0]] }); });
+
+    var sc = {};
+    cards.forEach(function(c){
+      var st = storeOf(c); if (st) sc[st] = (sc[st] || 0) + 1; });
+    var sopts = Object.keys(sc).sort(function(a, b){
+      return sc[b] - sc[a] || a.localeCompare(b); })
+      .slice(0, 8)
+      .map(function(k){ return { key: k, label: k, n: sc[k] }; });
+
+    // Drop a tick for an option that no longer exists, or the rail would
+    // filter the grid down to nothing with no visible reason why.
+    Object.keys(picked.price).forEach(function(k){ if (!pc[k]) delete picked.price[k]; });
+    Object.keys(picked.store).forEach(function(k){ if (!sc[k]) delete picked.store[k]; });
+
+    var n = group(document.getElementById('fprice'), 'Price', 'price', popts)
+          + group(document.getElementById('fstore'), 'Store', 'store', sopts);
+    railEl.hidden = n === 0;
+    if (clear) clear.hidden = !anyPicked();
+  }
+
+  railEl.addEventListener('change', function(e){
+    var box = e.target;
+    if (!box || box.type !== 'checkbox') return;
+    var kind = box.getAttribute('data-kind');
+    if (!kind || !picked[kind]) return;
+    if (box.checked) picked[kind][box.value] = 1;
+    else delete picked[kind][box.value];
+    if (clear) clear.hidden = !anyPicked();
+    redraw();
+  });
+
+  if (clear) clear.addEventListener('click', function(){
+    picked = { price: {}, store: {} };
+    [].forEach.call(railEl.querySelectorAll('input[type=checkbox]'),
+      function(b){ b.checked = false; });
+    clear.hidden = true;
+    redraw();
+  });
+
+  // Amazon's cards are fetched after the page loads, so the bands and the
+  // store list are rebuilt when they land -- otherwise a department whose
+  // Amazon deals are its cheapest would offer no "Under $25".
+  document.addEventListener('ebf:cards-added', function(){
+    build();
+    if (anyPicked()) redraw();
+  });
+
+  build();
 })();
 
 /* The strip arrows and the tier filter.

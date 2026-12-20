@@ -124,6 +124,44 @@
   }
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
         gap:16px;margin:22px 0 10px;}
+
+  /* MJ, 20 Dec call, item 4: "filters down the side of every shelf." The
+     rail sits beside the grid on a desktop and folds above it on a phone,
+     where a fixed side column would squeeze the cards to one per row.
+     It is built from the cards actually on the page, so a department with
+     one store shows no store group at all rather than a list of one. */
+  .shoprow{display:flex;gap:20px;align-items:flex-start;}
+  .gridwrap{flex:1 1 auto;min-width:0;}
+  .frail{flex:0 0 206px;position:sticky;top:84px;margin:22px 0 10px;
+         background:var(--glass);backdrop-filter:blur(13px);
+         border:1px solid var(--glass-edge);border-radius:16px;
+         padding:16px 15px 15px;}
+  .frail[hidden]{display:none !important;}
+  .frail h2{margin:0 0 11px;font-size:15px;letter-spacing:.06em;
+            text-transform:uppercase;color:#e9cf9b;}
+  .fgroup{margin:0 0 14px;}
+  .fgroup:last-of-type{margin-bottom:10px;}
+  .fgroup h3{margin:0 0 7px;font-size:12.5px;letter-spacing:.05em;
+             text-transform:uppercase;color:#bfae8e;font-weight:600;}
+  .fopt{display:flex;align-items:center;gap:8px;padding:3px 0;
+        font-size:14px;color:var(--text);cursor:pointer;}
+  .fopt input{accent-color:#d5a047;width:15px;height:15px;cursor:pointer;
+              flex:0 0 auto;}
+  .fopt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .fopt .fn{margin-left:auto;color:#9b8e75;font-size:12.5px;flex:0 0 auto;}
+  .fclear{width:100%;margin-top:4px;padding:8px 10px;cursor:pointer;
+          background:rgba(213,160,71,.14);color:#f0d9a7;font-family:inherit;
+          border:1px solid rgba(213,160,71,.42);border-radius:9px;
+          font-size:13.5px;}
+  .fclear:hover{background:rgba(213,160,71,.22);}
+  .fclear[hidden]{display:none !important;}
+  @media(max-width:900px){
+    .shoprow{display:block;}
+    .frail{position:static;margin:16px 0 0;flex:none;}
+    .frail h2{margin-bottom:9px;}
+    .fgroup{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;}
+    .fgroup h3{width:100%;margin-bottom:4px;}
+  }
   .card{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
         border-radius:16px;overflow:hidden;text-decoration:none;
         color:var(--text);display:flex;flex-direction:column;}
@@ -292,8 +330,16 @@
     <p class="pincount" role="status"></p>
   </nav>
 
+  <div class="shoprow">
+  <aside class="frail" id="frail" hidden>
+    <h2>Filters</h2>
+    <div class="fgroup" id="fprice"></div>
+    <div class="fgroup" id="fstore"></div>
+    <button class="fclear" id="fclear" type="button" hidden>Clear filters</button>
+  </aside>
+  <div class="gridwrap">
   <div class="grid" id="deals">
-      <a class="card" data-off="60" href="/deal/curl-crush-r4943448058144129113">
+      <a class="card" data-off="60" data-price="44.00" data-store="Verb Products" href="/deal/curl-crush-r4943448058144129113">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Verb_2026_Mystery-Box_Web_Curl.jpg?v=1796411873" alt="CURL CRUSH" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">60% off</span></div>
         <div class="info">
           
@@ -302,7 +348,7 @@
           <div class="price">$44.00<span class="was">$110.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="60" href="/deal/ice-ice-baby-r4943448057992773721">
+      <a class="card" data-off="60" data-price="44.00" data-store="Verb Products" href="/deal/ice-ice-baby-r4943448057992773721">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Verb_2026_Mystery-Box_Web_Purple.jpg?v=1796411873" alt="ICE ICE BABY" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">60% off</span></div>
         <div class="info">
           
@@ -311,7 +357,7 @@
           <div class="price">$44.00<span class="was">$110.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="60" href="/deal/it-girl-era-r4943448058061750361">
+      <a class="card" data-off="60" data-price="44.00" data-store="Verb Products" href="/deal/it-girl-era-r4943448058061750361">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Verb_2026_Mystery-Box_Web_Volume.jpg?v=1796411873" alt="IT GIRL ERA" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">60% off</span></div>
         <div class="info">
           
@@ -320,7 +366,7 @@
           <div class="price">$44.00<span class="was">$110.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="60" href="/deal/moisture-power-up-r4943448058013843545">
+      <a class="card" data-off="60" data-price="44.00" data-store="Verb Products" href="/deal/moisture-power-up-r4943448058013843545">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Verb_2026_Mystery-Box_Web_Hydrate.jpg?v=1796411873" alt="MOISTURE POWER-UP" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">60% off</span></div>
         <div class="info">
           
@@ -329,7 +375,7 @@
           <div class="price">$44.00<span class="was">$110.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="60" href="/deal/smooth-move-r4943448058222706777">
+      <a class="card" data-off="60" data-price="44.00" data-store="Verb Products" href="/deal/smooth-move-r4943448058222706777">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Verb_2026_Mystery-Box_Web_Stylers.jpg?v=1796411873" alt="SMOOTH MOVE" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">60% off</span></div>
         <div class="info">
           
@@ -338,7 +384,7 @@
           <div class="price">$44.00<span class="was">$110.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="54" href="/deal/forming-fiber-r4943440326101270617">
+      <a class="card" data-off="54" data-price="10.00" data-store="Verb Products" href="/deal/forming-fiber-r4943440326101270617">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Verb_Forming_Fiber_2oz_85767cba-e517-4d49-b1c5-58f478e04aa3.jpg?v=1777580261" alt="Forming Fiber" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">55% off</span></div>
         <div class="info">
           
@@ -347,7 +393,7 @@
           <div class="price">$10.00<span class="was">$22.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="54" href="/deal/sculpting-clay-r4943440326101958745">
+      <a class="card" data-off="54" data-price="10.00" data-store="Verb Products" href="/deal/sculpting-clay-r4943440326101958745">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Verb_Sculpting_Clay_2oz_f8b504dc-ea7c-4c31-85e6-60c45ad01cd2.jpg?v=1777580231" alt="Sculpting Clay" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">55% off</span></div>
         <div class="info">
           
@@ -356,7 +402,7 @@
           <div class="price">$10.00<span class="was">$22.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="40" href="/deal/blow-dry-brush-r4943440326101762137">
+      <a class="card" data-off="40" data-price="12.00" data-store="Verb Products" href="/deal/blow-dry-brush-r4943440326101762137">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/0008_Verb_Blow_Dry_Brush_ae0d8583-8ad5-43fe-b40d-e1c56a7b9036.png?v=1762440874" alt="Blow Dry Brush" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">40% off</span></div>
         <div class="info">
           
@@ -365,7 +411,7 @@
           <div class="price">$12.00<span class="was">$20.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="40" href="/deal/bold-moisture-kit-r4943443095598039129">
+      <a class="card" data-off="40" data-price="33.00" data-store="Verb Products" href="/deal/bold-moisture-kit-r4943443095598039129">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Verb_1H26_Bold_Moisture_Kit_Angle_Web.jpg?v=1779803395" alt="Bold Moisture Kit" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">40% off</span></div>
         <div class="info">
           
@@ -374,7 +420,7 @@
           <div class="price">$33.00<span class="was">$55.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="40" href="/deal/carry-on-friendly-kit-r4943443100222554201">
+      <a class="card" data-off="40" data-price="21.60" data-store="Verb Products" href="/deal/carry-on-friendly-kit-r4943443100222554201">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Verb_1H26_Carry_On_Friendly_Kit_Angle_Web.jpg?v=1779803460" alt="Carry-on Friendly Kit" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">40% off</span></div>
         <div class="info">
           
@@ -383,7 +429,7 @@
           <div class="price">$21.60<span class="was">$36.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="40" href="/deal/detangling-brush-r4943418657500823641">
+      <a class="card" data-off="40" data-price="12.00" data-store="Verb Products" href="/deal/detangling-brush-r4943418657500823641">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/0007_Verb_Detangle_Brush_b19b2cee-a82b-46dc-a688-c8e50917b490.png?v=1762439583" alt="detangling brush" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">40% off</span></div>
         <div class="info">
           
@@ -392,7 +438,7 @@
           <div class="price">$12.00<span class="was">$20.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="33" href="/deal/dandruff-shampoo-r4943442365966811225">
+      <a class="card" data-off="33" data-price="44.00" data-store="Verb Products" href="/deal/dandruff-shampoo-r4943442365966811225">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Verb_3Dandruff_Web.jpg?v=1780429384" alt="Dandruff Shampoo" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">33% off</span></div>
         <div class="info">
           
@@ -401,7 +447,7 @@
           <div class="price">$44.00<span class="was">$66.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="30" href="/deal/ghost-oil-limited-edition-r4943444689244258393">
+      <a class="card" data-off="30" data-price="25.20" data-store="Verb Products" href="/deal/ghost-oil-limited-edition-r4943444689244258393">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Verb_Ghost_Oil_4oz_13th_Anniversary_Packshot.jpg?v=1790106032" alt="Ghost Oil Limited Edition" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">30% off</span></div>
         <div class="info">
           
@@ -410,7 +456,7 @@
           <div class="price">$25.20<span class="was">$36.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="30" href="/deal/full-size-duo-r4943440593746821209">
+      <a class="card" data-off="30" data-price="30.80" data-store="Verb Products" href="/deal/full-size-duo-r4943440593746821209">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Verb_Full_Size_Duo_Ghost_Web.jpg?v=1780420773" alt="Full Size Duo" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">30% off</span></div>
         <div class="info">
           
@@ -419,7 +465,7 @@
           <div class="price">$30.80<span class="was">$44.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="30" href="/deal/full-size-duo-r4943440593746853977">
+      <a class="card" data-off="30" data-price="30.80" data-store="Verb Products" href="/deal/full-size-duo-r4943440593746853977">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Verb_Full_Size_Duo_Hydrate_Web.jpg?v=1780420773" alt="Full Size Duo" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">30% off</span></div>
         <div class="info">
           
@@ -428,7 +474,7 @@
           <div class="price">$30.80<span class="was">$44.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="30" href="/deal/full-size-duo-r4943440593746886745">
+      <a class="card" data-off="30" data-price="30.80" data-store="Verb Products" href="/deal/full-size-duo-r4943440593746886745">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Verb_Full_Size_Duo_Curl_Web.jpg?v=1780420773" alt="Full Size Duo" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">30% off</span></div>
         <div class="info">
           
@@ -437,7 +483,7 @@
           <div class="price">$30.80<span class="was">$44.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="30" href="/deal/full-size-duo-r4943440593746919513">
+      <a class="card" data-off="30" data-price="30.80" data-store="Verb Products" href="/deal/full-size-duo-r4943440593746919513">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Verb_Full_Size_Duo_Volume_Web.jpg?v=1780420773" alt="Full Size Duo" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">30% off</span></div>
         <div class="info">
           
@@ -446,7 +492,7 @@
           <div class="price">$30.80<span class="was">$44.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="30" href="/deal/full-size-duo-r4943440971832721497">
+      <a class="card" data-off="30" data-price="30.80" data-store="Verb Products" href="/deal/full-size-duo-r4943440971832721497">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Verb_Full_Size_Duo_Glossy_Web.jpg?v=1780420773" alt="Full Size Duo" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">30% off</span></div>
         <div class="info">
           
@@ -455,7 +501,7 @@
           <div class="price">$30.80<span class="was">$44.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="25" href="/deal/curl-cream-r4943440326102319193">
+      <a class="card" data-off="25" data-price="16.50" data-store="Verb Products" href="/deal/curl-cream-r4943440326102319193">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Curl_Cream_5.3oz_Packshot_WEB.jpg?v=1777388029" alt="Curl Cream" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">25% off</span></div>
         <div class="info">
           
@@ -464,7 +510,7 @@
           <div class="price">$16.50<span class="was">$22.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="25" href="/deal/curl-foaming-gel-r4943441866165780569">
+      <a class="card" data-off="25" data-price="16.50" data-store="Verb Products" href="/deal/curl-foaming-gel-r4943441866165780569">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Curl_Foaming_Gel_6.7oz_Packshot_WEB.jpg?v=1777387848" alt="Curl Foaming Gel" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">25% off</span></div>
         <div class="info">
           
@@ -473,7 +519,7 @@
           <div class="price">$16.50<span class="was">$22.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="25" href="/deal/curl-oil-r4943442987028185177">
+      <a class="card" data-off="25" data-price="16.50" data-store="Verb Products" href="/deal/curl-oil-r4943442987028185177">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Verb_Curl_Oil_3oz_Packshot_WEB.jpg?v=1777385525" alt="Curl Oil" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">25% off</span></div>
         <div class="info">
           
@@ -482,7 +528,7 @@
           <div class="price">$16.50<span class="was">$22.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="25" href="/deal/dry-shampoo-r4943440531575079001">
+      <a class="card" data-off="25" data-price="16.50" data-store="Verb Products" href="/deal/dry-shampoo-r4943440531575079001">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Verb_Dry_Shampoo_Dark_5oz_Packshot.jpg?v=1777904102" alt="Dry Shampoo" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">25% off</span></div>
         <div class="info">
           
@@ -491,7 +537,7 @@
           <div class="price">$16.50<span class="was">$22.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="25" href="/deal/dry-shampoo-r4943440531575144537">
+      <a class="card" data-off="25" data-price="16.50" data-store="Verb Products" href="/deal/dry-shampoo-r4943440531575144537">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Verb_Dry_Shampoo_Light_5oz_Packshot.jpg?v=1777904102" alt="Dry Shampoo" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">25% off</span></div>
         <div class="info">
           
@@ -500,7 +546,7 @@
           <div class="price">$16.50<span class="was">$22.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="25" href="/deal/dry-shampoo-r4943442684694167641">
+      <a class="card" data-off="25" data-price="25.50" data-store="Verb Products" href="/deal/dry-shampoo-r4943442684694167641">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Verb_Dry_Shampoo_Dark_10oz_Packshot_49832db3-96db-4cc3-b0b7-23f5d8d62b6f.jpg?v=1777904102" alt="Dry Shampoo" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">25% off</span></div>
         <div class="info">
           
@@ -509,7 +555,7 @@
           <div class="price">$25.50<span class="was">$34.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="25" href="/deal/dry-shampoo-r4943442684698132569">
+      <a class="card" data-off="25" data-price="25.50" data-store="Verb Products" href="/deal/dry-shampoo-r4943442684698132569">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Verb_Dry_Shampoo_Light_10oz_Packshot_5bceb111-9d70-41ac-b55b-5ad75dd05198.jpg?v=1777904102" alt="Dry Shampoo" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">25% off</span></div>
         <div class="info">
           
@@ -518,7 +564,7 @@
           <div class="price">$25.50<span class="was">$34.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="25" href="/deal/frizz-defense-smoothing-spray-r4943442184672313433">
+      <a class="card" data-off="25" data-price="16.50" data-store="Verb Products" href="/deal/frizz-defense-smoothing-spray-r4943442184672313433">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Verb_Frizz_Defense_Smoothing_Spray_NewPump_5.4oz_833c377b-6aa3-469d-842f-e779bc1b5513.jpg?v=1778172687" alt="Frizz Defense Smoothing Spray" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">25% off</span></div>
         <div class="info">
           
@@ -527,7 +573,7 @@
           <div class="price">$16.50<span class="was">$22.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="25" href="/deal/ghost-air-dry-whip-r4943441927089389657">
+      <a class="card" data-off="25" data-price="16.50" data-store="Verb Products" href="/deal/ghost-air-dry-whip-r4943441927089389657">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Verb_Ghost_Air_Dry_Whip_5oz_Packshot_WEB.jpg?v=1777556947" alt="Ghost Air Dry Whip" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">25% off</span></div>
         <div class="info">
           
@@ -536,7 +582,7 @@
           <div class="price">$16.50<span class="was">$22.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="25" href="/deal/ghost-flexible-hairspray-r4943442648777064537">
+      <a class="card" data-off="25" data-price="16.50" data-store="Verb Products" href="/deal/ghost-flexible-hairspray-r4943442648777064537">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Verb_Ghost_Flexible_Hairspray_7oz_Packshot_WEB.jpg?v=1777559592" alt="Ghost Flexible Hairspray" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">25% off</span></div>
         <div class="info">
           
@@ -545,7 +591,7 @@
           <div class="price">$16.50<span class="was">$22.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="25" href="/deal/ghost-oil-r4943440867396124761">
+      <a class="card" data-off="25" data-price="16.50" data-store="Verb Products" href="/deal/ghost-oil-r4943440867396124761">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Verb_Ghost_Oil_2oz_Packshot_WEB.jpg?v=1776868110" alt="Ghost Oil" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">25% off</span></div>
         <div class="info">
           
@@ -554,7 +600,7 @@
           <div class="price">$16.50<span class="was">$22.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="25" href="/deal/ghost-oil-r4943440867396157529">
+      <a class="card" data-off="25" data-price="27.00" data-store="Verb Products" href="/deal/ghost-oil-r4943440867396157529">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Verb_Ghost_Oil_4oz_Packshot_WEB.jpg?v=1777559726" alt="Ghost Oil" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">25% off</span></div>
         <div class="info">
           
@@ -563,7 +609,7 @@
           <div class="price">$27.00<span class="was">$36.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="25" href="/deal/ghost-primer-r4943440326102089817">
+      <a class="card" data-off="25" data-price="16.50" data-store="Verb Products" href="/deal/ghost-primer-r4943440326102089817">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Verb_Ghost_Primer_4oz_Packshot_WEB.jpg?v=1777559524" alt="Ghost Primer" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">25% off</span></div>
         <div class="info">
           
@@ -572,7 +618,7 @@
           <div class="price">$16.50<span class="was">$22.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="25" href="/deal/glossy-shine-spray-with-heat-protection-r4943441036495192153">
+      <a class="card" data-off="25" data-price="16.50" data-store="Verb Products" href="/deal/glossy-shine-spray-with-heat-protection-r4943441036495192153">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Glossy_Shine_Spray_6.5oz_Packshot_fd6d3a96-eb2d-42d8-bdd2-0ba7668bf348.jpg?v=1777907975" alt="Glossy Shine Spray with Heat Protection" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">25% off</span></div>
         <div class="info">
           
@@ -581,7 +627,7 @@
           <div class="price">$16.50<span class="was">$22.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="25" href="/deal/hydrate-leave-in-conditioner-r4943440326101237849">
+      <a class="card" data-off="25" data-price="16.50" data-store="Verb Products" href="/deal/hydrate-leave-in-conditioner-r4943440326101237849">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Hydrate_Leave-In_Conditioner_6.5oz_Packshot.jpg?v=1777570158" alt="Hydrate Leave-in Conditioner" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">25% off</span></div>
         <div class="info">
           
@@ -590,7 +636,7 @@
           <div class="price">$16.50<span class="was">$22.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="25" href="/deal/hydrate-oil-r4943442237929422937">
+      <a class="card" data-off="25" data-price="16.50" data-store="Verb Products" href="/deal/hydrate-oil-r4943442237929422937">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Hydrate_Oil_2oz_Packshot.jpg?v=1777569984" alt="Hydrate Oil" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">25% off</span></div>
         <div class="info">
           
@@ -599,7 +645,7 @@
           <div class="price">$16.50<span class="was">$22.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="25" href="/deal/hydrate-oil-r4943442549317664857">
+      <a class="card" data-off="25" data-price="27.00" data-store="Verb Products" href="/deal/hydrate-oil-r4943442549317664857">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Hydrate_Oil_4oz_Packshot.jpg?v=1777569984" alt="Hydrate Oil" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">25% off</span></div>
         <div class="info">
           
@@ -608,7 +654,7 @@
           <div class="price">$27.00<span class="was">$36.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="25" href="/deal/hydrate-styling-cream-r4943441418994843737">
+      <a class="card" data-off="25" data-price="16.50" data-store="Verb Products" href="/deal/hydrate-styling-cream-r4943441418994843737">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Hydrate_Styling_Cream_5.3oz_Packshot.jpg?v=1777570131" alt="Hydrate Styling Cream" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">25% off</span></div>
         <div class="info">
           
@@ -617,7 +663,7 @@
           <div class="price">$16.50<span class="was">$22.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="25" href="/deal/smooth-repair-oil-r4943443677019209817">
+      <a class="card" data-off="25" data-price="16.50" data-store="Verb Products" href="/deal/smooth-repair-oil-r4943443677019209817">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Verb_2.0_2026_Infographics_Smooth-Repair-Collection_Square_01_Packshots_web.jpg?v=1785772151" alt="Smooth Repair Oil" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">25% off</span></div>
         <div class="info">
           
@@ -626,7 +672,7 @@
           <div class="price">$16.50<span class="was">$22.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="25" href="/deal/strong-finishing-hairspray-r4943440326100844633">
+      <a class="card" data-off="25" data-price="16.50" data-store="Verb Products" href="/deal/strong-finishing-hairspray-r4943440326100844633">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Verb_Strong_Finishing_Hairspray_7oz.jpg?v=1777583143" alt="Strong Finishing Hairspray" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">25% off</span></div>
         <div class="info">
           
@@ -635,7 +681,7 @@
           <div class="price">$16.50<span class="was">$22.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="25" href="/deal/verb-dry-shampoo-powder-r4943443314837684313">
+      <a class="card" data-off="25" data-price="16.50" data-store="Verb Products" href="/deal/verb-dry-shampoo-powder-r4943443314837684313">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Verb_DSP_2026_2oz_Packshot.jpg?v=1778687573" alt="Verb Dry Shampoo Powder" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">25% off</span></div>
         <div class="info">
           
@@ -644,7 +690,7 @@
           <div class="price">$16.50<span class="was">$22.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="25" href="/deal/volume-dry-texture-spray-r4943440528735273049">
+      <a class="card" data-off="25" data-price="16.50" data-store="Verb Products" href="/deal/volume-dry-texture-spray-r4943440528735273049">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Verb_Volume_Dry_Texture_Spray_5oz_Packshot.jpg?v=1777573864" alt="Volume Dry Texture Spray" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">25% off</span></div>
         <div class="info">
           
@@ -653,7 +699,7 @@
           <div class="price">$16.50<span class="was">$22.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="25" href="/deal/volume-dry-texture-spray-r4943442684705800281">
+      <a class="card" data-off="25" data-price="25.50" data-store="Verb Products" href="/deal/volume-dry-texture-spray-r4943442684705800281">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Verb_Volume_Dry_Texture_Spray_10oz_Packshot_cdba935d-4400-41b0-a7d2-6dca3f0b2d2a.jpg?v=1778172120" alt="Volume Dry Texture Spray" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">25% off</span></div>
         <div class="info">
           
@@ -662,7 +708,7 @@
           <div class="price">$25.50<span class="was">$34.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="25" href="/deal/volume-spray-r4943440326101860441">
+      <a class="card" data-off="25" data-price="16.50" data-store="Verb Products" href="/deal/volume-spray-r4943440326101860441">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Verb_Volume_Spray_6.5oz_Packshot_Web.jpg?v=1777573886" alt="Volume Spray" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">25% off</span></div>
         <div class="info">
           
@@ -671,7 +717,7 @@
           <div class="price">$16.50<span class="was">$22.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="22" href="/deal/jumbo-trio-bundle-r4943440822858514521">
+      <a class="card" data-off="22" data-price="99.00" data-store="Verb Products" href="/deal/jumbo-trio-bundle-r4943440822858514521">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Verb_Jumbo_Trio_Bundle_Ghost_Web.jpg?v=1780421315" alt="Jumbo Trio Bundle" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">23% off</span></div>
         <div class="info">
           
@@ -680,7 +726,7 @@
           <div class="price">$99.00<span class="was">$128.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="22" href="/deal/jumbo-trio-bundle-r4943440822858547289">
+      <a class="card" data-off="22" data-price="99.00" data-store="Verb Products" href="/deal/jumbo-trio-bundle-r4943440822858547289">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Verb_Jumbo_Trio_Bundle_Hydrate_Web.jpg?v=1780421316" alt="Jumbo Trio Bundle" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">23% off</span></div>
         <div class="info">
           
@@ -689,7 +735,7 @@
           <div class="price">$99.00<span class="was">$128.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="22" href="/deal/jumbo-trio-bundle-r4943440822859006041">
+      <a class="card" data-off="22" data-price="99.00" data-store="Verb Products" href="/deal/jumbo-trio-bundle-r4943440822859006041">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Verb_Jumbo_Trio_Bundle_Curl_Web.jpg?v=1780421371" alt="Jumbo Trio Bundle" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">23% off</span></div>
         <div class="info">
           
@@ -698,7 +744,7 @@
           <div class="price">$99.00<span class="was">$128.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="22" href="/deal/jumbo-trio-bundle-r4943440822859071577">
+      <a class="card" data-off="22" data-price="99.00" data-store="Verb Products" href="/deal/jumbo-trio-bundle-r4943440822859071577">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Verb_Jumbo_Trio_Bundle_Volume_Web.jpg?v=1780421316" alt="Jumbo Trio Bundle" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">23% off</span></div>
         <div class="info">
           
@@ -707,7 +753,7 @@
           <div class="price">$99.00<span class="was">$128.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="22" href="/deal/jumbo-trio-bundle-r4943440971856445529">
+      <a class="card" data-off="22" data-price="99.00" data-store="Verb Products" href="/deal/jumbo-trio-bundle-r4943440971856445529">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Verb_Jumbo_Trio_Bundle_Glossy_Web.jpg?v=1780421316" alt="Jumbo Trio Bundle" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">23% off</span></div>
         <div class="info">
           
@@ -716,7 +762,7 @@
           <div class="price">$99.00<span class="was">$128.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="21" href="/deal/define-shine-bundle-r4943443061852176473">
+      <a class="card" data-off="21" data-price="52.00" data-store="Verb Products" href="/deal/define-shine-bundle-r4943443061852176473">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Verb_2.0_2026_Define-Shine-Bundle_PDP.jpg?v=1780072932" alt="Define + Shine Bundle" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">21% off</span></div>
         <div class="info">
           
@@ -729,6 +775,8 @@
 
   <p class="nohits" hidden>No deals at that level in this department right now.
      Tap <strong>All Deals</strong> to see everything again.</p>
+  </div>
+  </div>
 
 
 
@@ -877,10 +925,16 @@ getting burned</a>.</p>
 
   function apply(min, max){
     var shown = 0;
+    // The side Filters rail narrows the same cards on another axis (price,
+    // store). Both verdicts are combined here on purpose: if the rail set
+    // `hidden` itself the two would fight, each undoing the other on every
+    // tap -- the same class of bug as the user-agent `hidden` rule above.
+    var extra = window.EBF_RAIL_OK || null;
     cards.forEach(function(c){
       var off = parseInt(c.getAttribute('data-off'), 10);
-      var ok  = (min < 0) ||
-                (off >= min && (max === null || off <= max));
+      var ok  = ((min < 0) ||
+                 (off >= min && (max === null || off <= max)))
+                && (!extra || extra(c));
       c.hidden = !ok;
       if (ok) shown++;
     });
@@ -942,6 +996,15 @@ getting burned</a>.</p>
     });
   }
 
+  // The rail calls this after a tick box changes: it re-runs the current
+  // pin with the rail's new verdict folded in.
+  window.EBF_REAPPLY = function(){
+    var on = bar.querySelector('.pinb.on');
+    apply(on ? parseInt(on.getAttribute('data-min'), 10) : -1,
+          on && on.hasAttribute('data-max')
+            ? parseInt(on.getAttribute('data-max'), 10) : null);
+  };
+
   bar.addEventListener('click', function(e){
     var b = e.target.closest('.pinb');
     if (!b) return;
@@ -991,6 +1054,162 @@ getting burned</a>.</p>
   } else {
     apply(-1, null);
   }
+})();
+
+/* MJ, 20 Dec call, item 4: the Filters rail down the side.
+
+   It narrows the same grid the pins narrow, on a different axis: price and
+   store. The pins own the discount axis already, so this does not repeat
+   them. Every option is built from the cards actually on the page -- a
+   department selling from one store shows no store group, and a price band
+   nothing falls into is never offered. If this script never runs the page is
+   complete and the rail simply stays hidden, same contract as the pins. */
+(function(){
+  var railEl = document.getElementById('frail');
+  var grid   = document.getElementById('deals');
+  var clear  = document.getElementById('fclear');
+  if (!railEl || !grid) return;
+
+  var BANDS = [
+    ['u25',   'Under $25',     0,    25],
+    ['25-50', '$25 to $50',    25,   50],
+    ['50-100','$50 to $100',   50,  100],
+    ['100-250','$100 to $250', 100, 250],
+    ['250',   '$250 and up',   250, null]
+  ];
+
+  var cards = [];
+  var picked = { price: {}, store: {} };
+
+  function priceOf(c){
+    var v = c.getAttribute('data-price');
+    if (v === null || v === '') return null;
+    var n = parseFloat(v);
+    return isNaN(n) ? null : n;
+  }
+  function bandOf(c){
+    var n = priceOf(c);
+    if (n === null) return null;
+    for (var i = 0; i < BANDS.length; i++){
+      var lo = BANDS[i][2], hi = BANDS[i][3];
+      if (n >= lo && (hi === null || n < hi)) return BANDS[i][0];
+    }
+    return null;
+  }
+  function storeOf(c){
+    return (c.getAttribute('data-store') || '').trim();
+  }
+
+  function anyPicked(){
+    return Object.keys(picked.price).length > 0 ||
+           Object.keys(picked.store).length > 0;
+  }
+
+  // The verdict the pin engine folds in beside its own.
+  window.EBF_RAIL_OK = function(c){
+    var pk = Object.keys(picked.price);
+    if (pk.length){
+      var b = bandOf(c);
+      if (!b || pk.indexOf(b) < 0) return false;
+    }
+    var sk = Object.keys(picked.store);
+    if (sk.length){
+      if (sk.indexOf(storeOf(c)) < 0) return false;
+    }
+    return true;
+  };
+
+  function redraw(){
+    if (window.EBF_REAPPLY) { window.EBF_REAPPLY(); return; }
+    // No pin bar on this page, so the rail is the only filter here.
+    var none = document.querySelector('.nohits'), shown = 0;
+    cards.forEach(function(c){
+      var ok = window.EBF_RAIL_OK(c);
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (none) none.hidden = shown !== 0;
+  }
+
+  function esc(t){
+    return String(t).replace(/[&<>"]/g, function(ch){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]; });
+  }
+
+  // Counts are of the whole page, not of what the other groups leave
+  // standing. Recomputing them against the current selection makes an
+  // option you just ticked read "0", which looks broken.
+  function group(host, title, kind, opts){
+    if (opts.length < 2) { host.innerHTML = ''; return 0; }
+    var h = '<h3>' + esc(title) + '</h3>';
+    opts.forEach(function(o){
+      var on = picked[kind][o.key] ? ' checked' : '';
+      h += '<label class="fopt"><input type="checkbox" data-kind="' + kind +
+           '" value="' + esc(o.key) + '"' + on + '>' +
+           '<span>' + esc(o.label) + '</span>' +
+           '<span class="fn">' + o.n + '</span></label>';
+    });
+    host.innerHTML = h;
+    return opts.length;
+  }
+
+  function build(){
+    cards = [].slice.call(grid.querySelectorAll('.card'));
+
+    var pc = {};
+    cards.forEach(function(c){
+      var b = bandOf(c); if (b) pc[b] = (pc[b] || 0) + 1; });
+    var popts = [];
+    BANDS.forEach(function(b){
+      if (pc[b[0]]) popts.push({ key: b[0], label: b[1], n: pc[b[0]] }); });
+
+    var sc = {};
+    cards.forEach(function(c){
+      var st = storeOf(c); if (st) sc[st] = (sc[st] || 0) + 1; });
+    var sopts = Object.keys(sc).sort(function(a, b){
+      return sc[b] - sc[a] || a.localeCompare(b); })
+      .slice(0, 8)
+      .map(function(k){ return { key: k, label: k, n: sc[k] }; });
+
+    // Drop a tick for an option that no longer exists, or the rail would
+    // filter the grid down to nothing with no visible reason why.
+    Object.keys(picked.price).forEach(function(k){ if (!pc[k]) delete picked.price[k]; });
+    Object.keys(picked.store).forEach(function(k){ if (!sc[k]) delete picked.store[k]; });
+
+    var n = group(document.getElementById('fprice'), 'Price', 'price', popts)
+          + group(document.getElementById('fstore'), 'Store', 'store', sopts);
+    railEl.hidden = n === 0;
+    if (clear) clear.hidden = !anyPicked();
+  }
+
+  railEl.addEventListener('change', function(e){
+    var box = e.target;
+    if (!box || box.type !== 'checkbox') return;
+    var kind = box.getAttribute('data-kind');
+    if (!kind || !picked[kind]) return;
+    if (box.checked) picked[kind][box.value] = 1;
+    else delete picked[kind][box.value];
+    if (clear) clear.hidden = !anyPicked();
+    redraw();
+  });
+
+  if (clear) clear.addEventListener('click', function(){
+    picked = { price: {}, store: {} };
+    [].forEach.call(railEl.querySelectorAll('input[type=checkbox]'),
+      function(b){ b.checked = false; });
+    clear.hidden = true;
+    redraw();
+  });
+
+  // Amazon's cards are fetched after the page loads, so the bands and the
+  // store list are rebuilt when they land -- otherwise a department whose
+  // Amazon deals are its cheapest would offer no "Under $25".
+  document.addEventListener('ebf:cards-added', function(){
+    build();
+    if (anyPicked()) redraw();
+  });
+
+  build();
 })();
 
 /* The strip arrows and the tier filter.

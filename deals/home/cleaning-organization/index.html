@@ -124,6 +124,44 @@
   }
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
         gap:16px;margin:22px 0 10px;}
+
+  /* MJ, 20 Dec call, item 4: "filters down the side of every shelf." The
+     rail sits beside the grid on a desktop and folds above it on a phone,
+     where a fixed side column would squeeze the cards to one per row.
+     It is built from the cards actually on the page, so a department with
+     one store shows no store group at all rather than a list of one. */
+  .shoprow{display:flex;gap:20px;align-items:flex-start;}
+  .gridwrap{flex:1 1 auto;min-width:0;}
+  .frail{flex:0 0 206px;position:sticky;top:84px;margin:22px 0 10px;
+         background:var(--glass);backdrop-filter:blur(13px);
+         border:1px solid var(--glass-edge);border-radius:16px;
+         padding:16px 15px 15px;}
+  .frail[hidden]{display:none !important;}
+  .frail h2{margin:0 0 11px;font-size:15px;letter-spacing:.06em;
+            text-transform:uppercase;color:#e9cf9b;}
+  .fgroup{margin:0 0 14px;}
+  .fgroup:last-of-type{margin-bottom:10px;}
+  .fgroup h3{margin:0 0 7px;font-size:12.5px;letter-spacing:.05em;
+             text-transform:uppercase;color:#bfae8e;font-weight:600;}
+  .fopt{display:flex;align-items:center;gap:8px;padding:3px 0;
+        font-size:14px;color:var(--text);cursor:pointer;}
+  .fopt input{accent-color:#d5a047;width:15px;height:15px;cursor:pointer;
+              flex:0 0 auto;}
+  .fopt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .fopt .fn{margin-left:auto;color:#9b8e75;font-size:12.5px;flex:0 0 auto;}
+  .fclear{width:100%;margin-top:4px;padding:8px 10px;cursor:pointer;
+          background:rgba(213,160,71,.14);color:#f0d9a7;font-family:inherit;
+          border:1px solid rgba(213,160,71,.42);border-radius:9px;
+          font-size:13.5px;}
+  .fclear:hover{background:rgba(213,160,71,.22);}
+  .fclear[hidden]{display:none !important;}
+  @media(max-width:900px){
+    .shoprow{display:block;}
+    .frail{position:static;margin:16px 0 0;flex:none;}
+    .frail h2{margin-bottom:9px;}
+    .fgroup{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;}
+    .fgroup h3{width:100%;margin-bottom:4px;}
+  }
   .card{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
         border-radius:16px;overflow:hidden;text-decoration:none;
         color:var(--text);display:flex;flex-direction:column;}
@@ -292,8 +330,16 @@
     <p class="pincount" role="status"></p>
   </nav>
 
+  <div class="shoprow">
+  <aside class="frail" id="frail" hidden>
+    <h2>Filters</h2>
+    <div class="fgroup" id="fprice"></div>
+    <div class="fgroup" id="fstore"></div>
+    <button class="fclear" id="fclear" type="button" hidden>Clear filters</button>
+  </aside>
+  <div class="gridwrap">
   <div class="grid" id="deals">
-      <a class="card" data-off="40" href="/deal/tasvac-eb5-electric-spin-scrubber-450rpm-cordless-shower-bru-gb524742">
+      <a class="card" data-off="40" data-price="31.34" data-store="Geekbuying" href="/deal/tasvac-eb5-electric-spin-scrubber-450rpm-cordless-shower-bru-gb524742">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2024-06-05/TASVAC-EB5-Electric-Spin-Scrubber-524742-0._w800_.jpg" alt="TASVAC EB5 Electric Spin Scrubber, 450RPM Cordless Shower Brush with 5 Replaceable Cleaning Heads &amp; Adjustable Extension Arm" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">40% off</span></div>
         <div class="info">
           
@@ -302,7 +348,7 @@
           <div class="price">$31.34<span class="was">$52.24</span></div>
         </div>
       </a>
-      <a class="card" data-off="16" href="/deal/wybot-c2-cordless-pool-robot-2025-battery-powered-cleaner-fo-gb527814">
+      <a class="card" data-off="16" data-price="416.97" data-store="Geekbuying" href="/deal/wybot-c2-cordless-pool-robot-2025-battery-powered-cleaner-fo-gb527814">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-02-27/WYBOT-C2-Cordless-Pool-Robot-Vacuum-Black-Green-527814-0._w800_.jpg" alt="WYBOT C2 Cordless Pool Robot 2025 – Battery-Powered Cleaner for In-Ground Pools up to 200 m², Wall &amp; Waterline Cleaning, Dual Filtration - Black/Green" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">17% off</span></div>
         <div class="info">
           
@@ -311,7 +357,7 @@
           <div class="price">$416.97<span class="was">$500.58</span></div>
         </div>
       </a>
-      <a class="card" data-off="15" href="/deal/liectroux-yw710-window-cleaning-robot-double-water-spray-250-gb523978">
+      <a class="card" data-off="15" data-price="97.19" data-store="Geekbuying" href="/deal/liectroux-yw710-window-cleaning-robot-double-water-spray-250-gb523978">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2024-03-26/Liectroux-YW710-Window-Cleaning-Robot-White-EU-Plug-523978-1._w800_.jpg" alt="Liectroux YW710 Window Cleaning Robot, Double Water Spray, 2500Pa Suction, Low Noise, 360° Guide Wheel, Remote and App Control, White" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">15% off</span></div>
         <div class="info">
           
@@ -320,7 +366,7 @@
           <div class="price">$97.19<span class="was">$114.94</span></div>
         </div>
       </a>
-      <a class="card" data-off="15" href="/deal/acgam-jsd5-a1-02-height-adjustable-electric-desk-ergonomic-g-gb529373">
+      <a class="card" data-off="15" data-price="176.61" data-store="Geekbuying" href="/deal/acgam-jsd5-a1-02-height-adjustable-electric-desk-ergonomic-g-gb529373">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-06-25/ACGAM-JSD5-A1-02-Electric-Height-Adjustable-Desk-529373-0._w800_.jpg" alt="ACGAM JSD5-A1-02 Height Adjustable Electric Desk, Ergonomic Gamer Table, Adjustable height 72-118cm, with LED Light Strip, Cable Storage Box, USB Charging Port, 140 x 68 cm, Black" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">15% off</span></div>
         <div class="info">
           
@@ -329,7 +375,7 @@
           <div class="price">$176.61<span class="was">$207.96</span></div>
         </div>
       </a>
-      <a class="card" data-off="12" href="/deal/fmart-t10-pro-window-cleaning-robot-dry-wet-cleaning-3800pa-gb531544">
+      <a class="card" data-off="12" data-price="128.54" data-store="Geekbuying" href="/deal/fmart-t10-pro-window-cleaning-robot-dry-wet-cleaning-3800pa-gb531544">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-05-21/FMART-T10-PRO-Window-Cleaning-Robot-531544-0._w800_.jpg" alt="FMART T10 PRO Window Cleaning Robot, Dry &amp; Wet Cleaning, 3800Pa Strong Suction, Dual Cross-Spray System, AI Path Planning, 4 Cleaning Modes, APP &amp; Remote Control, 120ml Water Tank, Edge Detection, UPS Safety Protection" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">12% off</span></div>
         <div class="info">
           
@@ -338,7 +384,7 @@
           <div class="price">$128.54<span class="was">$146.30</span></div>
         </div>
       </a>
-      <a class="card" data-off="11" href="/deal/liectroux-g8-window-cleaning-robot-3000pa-suction-55n-downfo-gb531704">
+      <a class="card" data-off="11" data-price="119.13" data-store="Geekbuying" href="/deal/liectroux-g8-window-cleaning-robot-3000pa-suction-55n-downfo-gb531704">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-07-09/Liectroux-G8-Window-Cleaning-Robot-531704-0._w800_.jpg" alt="Liectroux G8 Window Cleaning Robot, 3000Pa Suction, 55N Downforce, Dry &amp; Wet Mop, 3-in-1 Spray, Wipe &amp; Squeegee Cleaning, 120mL Water Tank, App &amp; Remote Control, 2-Way Water Spray, Bionic Edge &amp; Corner Cleaning" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">12% off</span></div>
         <div class="info">
           
@@ -347,7 +393,7 @@
           <div class="price">$119.13<span class="was">$134.81</span></div>
         </div>
       </a>
-      <a class="card" data-off="10" href="/deal/liectroux-yw710-window-cleaning-robot-2500pa-strong-suction-gb531701">
+      <a class="card" data-off="10" data-price="110.77" data-store="Geekbuying" href="/deal/liectroux-yw710-window-cleaning-robot-2500pa-strong-suction-gb531701">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-07-08/Liectroux-YW710-Window-Cleaning-Robot-531701-0._w800_.jpg" alt="Liectroux YW710 Window Cleaning Robot, 2500Pa Strong Suction, Dual Automatic Nano Water Spray, 40ml Water Tank, 3 Cleaning Modes, APP &amp; Remote Control, Automatic Edge Detection, 360° Guide Wheel" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">11% off</span></div>
         <div class="info">
           
@@ -356,7 +402,7 @@
           <div class="price">$110.77<span class="was">$124.36</span></div>
         </div>
       </a>
-      <a class="card" data-off="9" href="/deal/fmart-t11-window-cleaning-robot-with-10-wipes-5300pa-suction-gb531123">
+      <a class="card" data-off="9" data-price="141.08" data-store="Geekbuying" href="/deal/fmart-t11-window-cleaning-robot-with-10-wipes-5300pa-suction-gb531123">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-03-03/FMART-T11-Window-Cleaning-Robot-with-10-Wipes-531123-0._w800_.jpg" alt="FMART T11 Window Cleaning Robot with 10 Wipes, 5300Pa Suction, 4-Way Auto Spray, 100ml Tank, 60mm Slim Design, 20min UPS, 4m Safety Rope, Smart Navigation, Remote Control" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">10% off</span></div>
         <div class="info">
           
@@ -365,7 +411,7 @@
           <div class="price">$141.08<span class="was">$156.75</span></div>
         </div>
       </a>
-      <a class="card" data-off="9" href="/deal/liectroux-s11-window-cleaning-robot-8000pa-strong-suction-4-gb530331">
+      <a class="card" data-off="9" data-price="141.08" data-store="Geekbuying" href="/deal/liectroux-s11-window-cleaning-robot-8000pa-strong-suction-4-gb530331">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-10-15/Liectroux-S11-Window-Cleaning-Robot-530331-0._w800_.jpg" alt="Liectroux S11 Window Cleaning Robot, 8000Pa Strong Suction, 4-Way Auto Water Spray, Intelligent Navigation, Tuya App &amp; Remote Control, Voice Prompts" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">9% off</span></div>
         <div class="info">
           
@@ -374,7 +420,7 @@
           <div class="price">$141.08<span class="was">$155.71</span></div>
         </div>
       </a>
-      <a class="card" data-off="7" href="/deal/liectroux-s9-window-cleaning-robot-dual-roller-brushes-6-way-gb530007">
+      <a class="card" data-off="7" data-price="172.43" data-store="Geekbuying" href="/deal/liectroux-s9-window-cleaning-robot-dual-roller-brushes-6-way-gb530007">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-02-19/liectroux-s9-window-cleaning-robot-white-c4aff7-1771431996772._w800_.jpg" alt="Liectroux S9 Window Cleaning Robot, Dual Roller Brushes, 6-way Water Spray, 9000Pa Suction, Remote and App Control" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">8% off</span></div>
         <div class="info">
           
@@ -383,7 +429,7 @@
           <div class="price">$172.43<span class="was">$187.06</span></div>
         </div>
       </a>
-      <a class="card" data-off="7" href="/deal/fmart-w8-smart-window-cleaning-robot-8000pa-suction-4-way-ul-gb532722">
+      <a class="card" data-off="7" data-price="153.62" data-store="Geekbuying" href="/deal/fmart-w8-smart-window-cleaning-robot-8000pa-suction-4-way-ul-gb532722">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-11-24/FMART-W8-Smart-Window-Cleaning-Robot-532722-0._w800_.jpg" alt="FMART W8 Smart Window Cleaning Robot, 8000Pa Suction, 4-Way Ultrasonic Spray, 60mm Ultra-Slim Design, 4 Cleaning Modes, Smart Path Planning, Edge Detection, 95ml Water Tank, App &amp; Remote Control, 9-Stage Safety Protection" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">8% off</span></div>
         <div class="info">
           
@@ -392,7 +438,7 @@
           <div class="price">$153.62<span class="was">$166.16</span></div>
         </div>
       </a>
-      <a class="card" data-off="7" href="/deal/fmart-w6-window-cleaning-robot-3800pa-powerful-suction-dual-gb531124">
+      <a class="card" data-off="7" data-price="135.84" data-store="Geekbuying" href="/deal/fmart-w6-window-cleaning-robot-3800pa-powerful-suction-dual-gb531124">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-03-03/FMART-W6-Window-Cleaner-Robot-White-531124-0._w800_.jpg" alt="FMART W6 Window Cleaning Robot, 3800Pa Powerful Suction, Dual Ultrasonic Water Spray, AI SLAM Navigation, App &amp; 2.4G Remote Control, UPS Backup, for Indoor &amp; High-Rise Frameless Windows" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">7% off</span></div>
         <div class="info">
           
@@ -401,7 +447,7 @@
           <div class="price">$135.84<span class="was">$146.30</span></div>
         </div>
       </a>
-      <a class="card" data-off="3" href="/deal/teendow-hw225a-window-cleaning-robot-5500pa-strong-suction-d-gb531623">
+      <a class="card" data-off="3" data-price="100.32" data-store="Geekbuying" href="/deal/teendow-hw225a-window-cleaning-robot-5500pa-strong-suction-d-gb531623">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-06-11/Teendow-HW225A-Window-Cleaning-Robot-531623-0._w800_.jpg" alt="Teendow HW225A Window Cleaning Robot, 5500Pa Strong Suction, Dual Water Spray System, 100ml Water Tank, APP &amp; Remote Control, Voice Broadcast, 5 Cleaning Modes for Windows, Mirrors &amp; Glass Doors" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">4% off</span></div>
         <div class="info">
           
@@ -410,7 +456,7 @@
           <div class="price">$100.32<span class="was">$104.49</span></div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/singleshoulder-knitted-for-vacation-beach-letter-printed-lar-l3992613-d0a28d67b435">
+      <a class="card" data-off="-1" data-price="21.50" data-store="DHGate" href="/deal/singleshoulder-knitted-for-vacation-beach-letter-printed-lar-l3992613-d0a28d67b435">
         <div class="shot"><img src="https://www.dhresource.com/f3/albu/bw/y/05/1d466fe0-1ba3-4f45-811f-27117d69f63a.jpg" alt="SingleShoulder Knitted for Vacation Beach Letter Printed Large Capacity Travel Storage Gym Yoga Bag" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -419,7 +465,7 @@
           <div class="price">$21.50</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/mage-safe-leather-holder-magnetic-phone-case-nfc-accessories-l3992613-6ac0f9e782c0">
+      <a class="card" data-off="-1" data-price="22.17" data-store="DHGate" href="/deal/mage-safe-leather-holder-magnetic-phone-case-nfc-accessories-l3992613-6ac0f9e782c0">
         <div class="shot"><img src="https://www.dhresource.com/f3/albu/ys/g/15/4b9db91a-1041-47a0-866d-84c1b2a9c5d5.jpg" alt="Mage Safe, Leather Holder Magnetic Phone Case NFC Accessories, ID Card Storage Bag" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -428,7 +474,7 @@
           <div class="price">$22.17</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/hot-original-lishi-vag2015-2-in-1-locksmith-tool-decoder-and-l3992613-5b31984c2c60">
+      <a class="card" data-off="-1" data-price="26.80" data-store="DHGate" href="/deal/hot-original-lishi-vag2015-2-in-1-locksmith-tool-decoder-and-l3992613-5b31984c2c60">
         <div class="shot"><img src="https://www.dhresource.com/f2/albu/g8/M01/06/5F/rBVaVFzjuLmAV6DWAABUHZ0bXg8810.jpg" alt="Hot Original Lishi VAG2015 2 in 1 locksmith tool decoder and lockpick combination,used for VW.GOLF,POLO 2015" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -437,7 +483,7 @@
           <div class="price">$26.80</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/b5224-movable-coffee-table-rack-bedroom-bedside-table-l3992613-edff0b1482e8">
+      <a class="card" data-off="-1" data-price="131.96" data-store="DHGate" href="/deal/b5224-movable-coffee-table-rack-bedroom-bedside-table-l3992613-edff0b1482e8">
         <div class="shot"><img src="https://www.dhresource.com/f3/albu/ys/m/22/f045b056-6a41-4790-8500-00e4eb6208c1.jpg" alt="B5224 Movable coffee table rack bedroom bedside table" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -446,7 +492,7 @@
           <div class="price">$131.96</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/eufy-robot-vacuum-omni-s2-r535525392394564007205900">
+      <a class="card" data-off="-1" data-price="1599.99" data-store="Anker SOLIX" href="/deal/eufy-robot-vacuum-omni-s2-r535525392394564007205900">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/listing_e0f22ca7-723e-41d8-a8c5-bc23e498c85c.png?v=1776924634" alt="eufy Robot Vacuum Omni S2" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -459,6 +505,8 @@
 
   <p class="nohits" hidden>No deals at that level in this department right now.
      Tap <strong>All Deals</strong> to see everything again.</p>
+  </div>
+  </div>
 
 
 
@@ -601,10 +649,16 @@ centimetres against the actual space before buying.</p>
 
   function apply(min, max){
     var shown = 0;
+    // The side Filters rail narrows the same cards on another axis (price,
+    // store). Both verdicts are combined here on purpose: if the rail set
+    // `hidden` itself the two would fight, each undoing the other on every
+    // tap -- the same class of bug as the user-agent `hidden` rule above.
+    var extra = window.EBF_RAIL_OK || null;
     cards.forEach(function(c){
       var off = parseInt(c.getAttribute('data-off'), 10);
-      var ok  = (min < 0) ||
-                (off >= min && (max === null || off <= max));
+      var ok  = ((min < 0) ||
+                 (off >= min && (max === null || off <= max)))
+                && (!extra || extra(c));
       c.hidden = !ok;
       if (ok) shown++;
     });
@@ -666,6 +720,15 @@ centimetres against the actual space before buying.</p>
     });
   }
 
+  // The rail calls this after a tick box changes: it re-runs the current
+  // pin with the rail's new verdict folded in.
+  window.EBF_REAPPLY = function(){
+    var on = bar.querySelector('.pinb.on');
+    apply(on ? parseInt(on.getAttribute('data-min'), 10) : -1,
+          on && on.hasAttribute('data-max')
+            ? parseInt(on.getAttribute('data-max'), 10) : null);
+  };
+
   bar.addEventListener('click', function(e){
     var b = e.target.closest('.pinb');
     if (!b) return;
@@ -715,6 +778,162 @@ centimetres against the actual space before buying.</p>
   } else {
     apply(-1, null);
   }
+})();
+
+/* MJ, 20 Dec call, item 4: the Filters rail down the side.
+
+   It narrows the same grid the pins narrow, on a different axis: price and
+   store. The pins own the discount axis already, so this does not repeat
+   them. Every option is built from the cards actually on the page -- a
+   department selling from one store shows no store group, and a price band
+   nothing falls into is never offered. If this script never runs the page is
+   complete and the rail simply stays hidden, same contract as the pins. */
+(function(){
+  var railEl = document.getElementById('frail');
+  var grid   = document.getElementById('deals');
+  var clear  = document.getElementById('fclear');
+  if (!railEl || !grid) return;
+
+  var BANDS = [
+    ['u25',   'Under $25',     0,    25],
+    ['25-50', '$25 to $50',    25,   50],
+    ['50-100','$50 to $100',   50,  100],
+    ['100-250','$100 to $250', 100, 250],
+    ['250',   '$250 and up',   250, null]
+  ];
+
+  var cards = [];
+  var picked = { price: {}, store: {} };
+
+  function priceOf(c){
+    var v = c.getAttribute('data-price');
+    if (v === null || v === '') return null;
+    var n = parseFloat(v);
+    return isNaN(n) ? null : n;
+  }
+  function bandOf(c){
+    var n = priceOf(c);
+    if (n === null) return null;
+    for (var i = 0; i < BANDS.length; i++){
+      var lo = BANDS[i][2], hi = BANDS[i][3];
+      if (n >= lo && (hi === null || n < hi)) return BANDS[i][0];
+    }
+    return null;
+  }
+  function storeOf(c){
+    return (c.getAttribute('data-store') || '').trim();
+  }
+
+  function anyPicked(){
+    return Object.keys(picked.price).length > 0 ||
+           Object.keys(picked.store).length > 0;
+  }
+
+  // The verdict the pin engine folds in beside its own.
+  window.EBF_RAIL_OK = function(c){
+    var pk = Object.keys(picked.price);
+    if (pk.length){
+      var b = bandOf(c);
+      if (!b || pk.indexOf(b) < 0) return false;
+    }
+    var sk = Object.keys(picked.store);
+    if (sk.length){
+      if (sk.indexOf(storeOf(c)) < 0) return false;
+    }
+    return true;
+  };
+
+  function redraw(){
+    if (window.EBF_REAPPLY) { window.EBF_REAPPLY(); return; }
+    // No pin bar on this page, so the rail is the only filter here.
+    var none = document.querySelector('.nohits'), shown = 0;
+    cards.forEach(function(c){
+      var ok = window.EBF_RAIL_OK(c);
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (none) none.hidden = shown !== 0;
+  }
+
+  function esc(t){
+    return String(t).replace(/[&<>"]/g, function(ch){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]; });
+  }
+
+  // Counts are of the whole page, not of what the other groups leave
+  // standing. Recomputing them against the current selection makes an
+  // option you just ticked read "0", which looks broken.
+  function group(host, title, kind, opts){
+    if (opts.length < 2) { host.innerHTML = ''; return 0; }
+    var h = '<h3>' + esc(title) + '</h3>';
+    opts.forEach(function(o){
+      var on = picked[kind][o.key] ? ' checked' : '';
+      h += '<label class="fopt"><input type="checkbox" data-kind="' + kind +
+           '" value="' + esc(o.key) + '"' + on + '>' +
+           '<span>' + esc(o.label) + '</span>' +
+           '<span class="fn">' + o.n + '</span></label>';
+    });
+    host.innerHTML = h;
+    return opts.length;
+  }
+
+  function build(){
+    cards = [].slice.call(grid.querySelectorAll('.card'));
+
+    var pc = {};
+    cards.forEach(function(c){
+      var b = bandOf(c); if (b) pc[b] = (pc[b] || 0) + 1; });
+    var popts = [];
+    BANDS.forEach(function(b){
+      if (pc[b[0]]) popts.push({ key: b[0], label: b[1], n: pc[b[0]] }); });
+
+    var sc = {};
+    cards.forEach(function(c){
+      var st = storeOf(c); if (st) sc[st] = (sc[st] || 0) + 1; });
+    var sopts = Object.keys(sc).sort(function(a, b){
+      return sc[b] - sc[a] || a.localeCompare(b); })
+      .slice(0, 8)
+      .map(function(k){ return { key: k, label: k, n: sc[k] }; });
+
+    // Drop a tick for an option that no longer exists, or the rail would
+    // filter the grid down to nothing with no visible reason why.
+    Object.keys(picked.price).forEach(function(k){ if (!pc[k]) delete picked.price[k]; });
+    Object.keys(picked.store).forEach(function(k){ if (!sc[k]) delete picked.store[k]; });
+
+    var n = group(document.getElementById('fprice'), 'Price', 'price', popts)
+          + group(document.getElementById('fstore'), 'Store', 'store', sopts);
+    railEl.hidden = n === 0;
+    if (clear) clear.hidden = !anyPicked();
+  }
+
+  railEl.addEventListener('change', function(e){
+    var box = e.target;
+    if (!box || box.type !== 'checkbox') return;
+    var kind = box.getAttribute('data-kind');
+    if (!kind || !picked[kind]) return;
+    if (box.checked) picked[kind][box.value] = 1;
+    else delete picked[kind][box.value];
+    if (clear) clear.hidden = !anyPicked();
+    redraw();
+  });
+
+  if (clear) clear.addEventListener('click', function(){
+    picked = { price: {}, store: {} };
+    [].forEach.call(railEl.querySelectorAll('input[type=checkbox]'),
+      function(b){ b.checked = false; });
+    clear.hidden = true;
+    redraw();
+  });
+
+  // Amazon's cards are fetched after the page loads, so the bands and the
+  // store list are rebuilt when they land -- otherwise a department whose
+  // Amazon deals are its cheapest would offer no "Under $25".
+  document.addEventListener('ebf:cards-added', function(){
+    build();
+    if (anyPicked()) redraw();
+  });
+
+  build();
 })();
 
 /* The strip arrows and the tier filter.

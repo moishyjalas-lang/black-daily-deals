@@ -124,6 +124,44 @@
   }
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
         gap:16px;margin:22px 0 10px;}
+
+  /* MJ, 20 Dec call, item 4: "filters down the side of every shelf." The
+     rail sits beside the grid on a desktop and folds above it on a phone,
+     where a fixed side column would squeeze the cards to one per row.
+     It is built from the cards actually on the page, so a department with
+     one store shows no store group at all rather than a list of one. */
+  .shoprow{display:flex;gap:20px;align-items:flex-start;}
+  .gridwrap{flex:1 1 auto;min-width:0;}
+  .frail{flex:0 0 206px;position:sticky;top:84px;margin:22px 0 10px;
+         background:var(--glass);backdrop-filter:blur(13px);
+         border:1px solid var(--glass-edge);border-radius:16px;
+         padding:16px 15px 15px;}
+  .frail[hidden]{display:none !important;}
+  .frail h2{margin:0 0 11px;font-size:15px;letter-spacing:.06em;
+            text-transform:uppercase;color:#e9cf9b;}
+  .fgroup{margin:0 0 14px;}
+  .fgroup:last-of-type{margin-bottom:10px;}
+  .fgroup h3{margin:0 0 7px;font-size:12.5px;letter-spacing:.05em;
+             text-transform:uppercase;color:#bfae8e;font-weight:600;}
+  .fopt{display:flex;align-items:center;gap:8px;padding:3px 0;
+        font-size:14px;color:var(--text);cursor:pointer;}
+  .fopt input{accent-color:#d5a047;width:15px;height:15px;cursor:pointer;
+              flex:0 0 auto;}
+  .fopt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .fopt .fn{margin-left:auto;color:#9b8e75;font-size:12.5px;flex:0 0 auto;}
+  .fclear{width:100%;margin-top:4px;padding:8px 10px;cursor:pointer;
+          background:rgba(213,160,71,.14);color:#f0d9a7;font-family:inherit;
+          border:1px solid rgba(213,160,71,.42);border-radius:9px;
+          font-size:13.5px;}
+  .fclear:hover{background:rgba(213,160,71,.22);}
+  .fclear[hidden]{display:none !important;}
+  @media(max-width:900px){
+    .shoprow{display:block;}
+    .frail{position:static;margin:16px 0 0;flex:none;}
+    .frail h2{margin-bottom:9px;}
+    .fgroup{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;}
+    .fgroup h3{width:100%;margin-bottom:4px;}
+  }
   .card{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
         border-radius:16px;overflow:hidden;text-decoration:none;
         color:var(--text);display:flex;flex-direction:column;}
@@ -292,8 +330,16 @@
     <p class="pincount" role="status"></p>
   </nav>
 
+  <div class="shoprow">
+  <aside class="frail" id="frail" hidden>
+    <h2>Filters</h2>
+    <div class="fgroup" id="fprice"></div>
+    <div class="fgroup" id="fstore"></div>
+    <button class="fclear" id="fclear" type="button" hidden>Clear filters</button>
+  </aside>
+  <div class="gridwrap">
   <div class="grid" id="deals">
-      <a class="card" data-off="-1" href="/deal/anker-solix-adjustable-strap-r535529160323137603051892">
+      <a class="card" data-off="-1" data-price="29.99" data-store="Anker SOLIX" href="/deal/anker-solix-adjustable-strap-r535529160323137603051892">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/DTC-Photoroom_f358882e-db1a-48ce-a1f5-70402fcfc0a9.png?v=1733919276" alt="Anker SOLIX Adjustable Strap" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -302,7 +348,7 @@
           <div class="price">$29.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/anker-solix-camping-light-r5355214038891755502712882">
+      <a class="card" data-off="-1" data-price="29.99" data-store="Anker SOLIX" href="/deal/anker-solix-camping-light-r5355214038891755502712882">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/20260922-150426.png?v=1790060984" alt="Anker SOLIX Camping Light" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -311,7 +357,7 @@
           <div class="price">$29.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/anker-solix-tote-bag-blue-r535522671510373354542672">
+      <a class="card" data-off="-1" data-price="32.00" data-store="Anker SOLIX" href="/deal/anker-solix-tote-bag-blue-r535522671510373354542672">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/3L8A1356.png?v=1754900422" alt="Anker SOLIX Tote Bag (Blue)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -320,7 +366,7 @@
           <div class="price">$32.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/anker-solix-tote-bag-green-r535521831177150459885399">
+      <a class="card" data-off="-1" data-price="32.00" data-store="Anker SOLIX" href="/deal/anker-solix-tote-bag-green-r535521831177150459885399">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/3L8A1314.png?v=1754900742" alt="Anker SOLIX Tote Bag (Green)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -329,7 +375,7 @@
           <div class="price">$32.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/anker-solix-inflatable-sofa-r535522753579372233329261">
+      <a class="card" data-off="-1" data-price="39.99" data-store="Anker SOLIX" href="/deal/anker-solix-inflatable-sofa-r535522753579372233329261">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/20260922-150421.png?v=1790061175" alt="Anker SOLIX Inflatable Sofa" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -338,7 +384,7 @@
           <div class="price">$39.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/anker-carrying-case-s-size-r535525045259894614459906">
+      <a class="card" data-off="-1" data-price="49.99" data-store="Anker SOLIX" href="/deal/anker-carrying-case-s-size-r535525045259894614459906">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/81OCMu44vsL._AC_SX679-Photoroom.png?v=1737616425" alt="Anker Carrying Case (S Size)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -347,7 +393,7 @@
           <div class="price">$49.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/anker-solix-picnic-blanket-r5355210743584746096874754">
+      <a class="card" data-off="-1" data-price="49.99" data-store="Anker SOLIX" href="/deal/anker-solix-picnic-blanket-r5355210743584746096874754">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/20260922-150414.jpg?v=1790061114" alt="Anker SOLIX Picnic Blanket" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -356,7 +402,7 @@
           <div class="price">$49.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/anker-solix-thermos-flask-r5355210825897288270268735">
+      <a class="card" data-off="-1" data-price="59.00" data-store="Anker SOLIX" href="/deal/anker-solix-thermos-flask-r5355210825897288270268735">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/3L8A1359.png?v=1754899420" alt="Anker SOLIX Thermos Flask" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -365,7 +411,7 @@
           <div class="price">$59.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/anker-solix-everfrost-2-hook-on-tray-r5355214107093279273053111">
+      <a class="card" data-off="-1" data-price="79.99" data-store="Anker SOLIX" href="/deal/anker-solix-everfrost-2-hook-on-tray-r5355214107093279273053111">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/19-Photoroom.png?v=1741266105" alt="Anker SOLIX EverFrost 2 Hook-On Tray" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -374,7 +420,7 @@
           <div class="price">$79.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/anker-solix-everfrost-2-beach-wheels-r535526096001392359337108">
+      <a class="card" data-off="-1" data-price="99.99" data-store="Anker SOLIX" href="/deal/anker-solix-everfrost-2-beach-wheels-r535526096001392359337108">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/A17A51A1-80_ProductImage_01__V1.png?v=1741266131" alt="Anker SOLIX EverFrost 2 Beach Wheels" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -383,7 +429,7 @@
           <div class="price">$99.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/anker-solix-fold-up-chair-for-camping-r5355215102586950027130379">
+      <a class="card" data-off="-1" data-price="129.00" data-store="Anker SOLIX" href="/deal/anker-solix-fold-up-chair-for-camping-r5355215102586950027130379">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/3L8A1392.png?v=1754897886" alt="Anker SOLIX Fold-Up Chair for Camping" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -392,7 +438,7 @@
           <div class="price">$129.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/anker-detachable-battery-new-for-portable-cooler-r535527414330046495482752">
+      <a class="card" data-off="-1" data-price="249.00" data-store="Anker SOLIX" href="/deal/anker-detachable-battery-new-for-portable-cooler-r535527414330046495482752">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/50_1.png?v=1733921232" alt="Anker Detachable Battery(NEW) for Portable Cooler" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -401,7 +447,7 @@
           <div class="price">$249.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/anker-solix-everfrost-2-removable-battery-for-23l-40l-58l-el-r535527879845884082510293">
+      <a class="card" data-off="-1" data-price="359.99" data-store="Anker SOLIX" href="/deal/anker-solix-everfrost-2-removable-battery-for-23l-40l-58l-el-r535527879845884082510293">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/A17D2011_ProductImage_09_V1.png?v=1741265990" alt="Anker SOLIX EverFrost 2 Removable Battery, For 23L / 40L / 58L Electric Cooler" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -410,7 +456,7 @@
           <div class="price">$359.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/anker-everfrost-portable-cooler-30-with-299wh-battery-new-r5355216667313905435844153">
+      <a class="card" data-off="-1" data-price="699.00" data-store="Anker SOLIX" href="/deal/anker-everfrost-portable-cooler-30-with-299wh-battery-new-r5355216667313905435844153">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/Group1_cdbae934-487a-41cf-a1d1-80dc836808fc.png?v=1733918588" alt="Anker EverFrost Portable Cooler 30 with 299Wh Battery(New)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -419,7 +465,7 @@
           <div class="price">$699.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/anker-solix-everfrost-2-40l-electric-cooler-42-qt-1-288wh-lf-r535524731994876387026975">
+      <a class="card" data-off="-1" data-price="799.99" data-store="Anker SOLIX" href="/deal/anker-solix-everfrost-2-40l-electric-cooler-42-qt-1-288wh-lf-r535524731994876387026975">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/A17A41A1_Product_Image_04_V1_1.png?v=1750842203" alt="Anker SOLIX EverFrost 2 40L Electric Cooler (42 qt)｜1× 288Wh LFP Battery Included Go Without Solar" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -428,7 +474,7 @@
           <div class="price">$799.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/anker-solix-everfrost-2-40l-electric-cooler-42-qt-road-trip-r5355213596505397715507034">
+      <a class="card" data-off="-1" data-price="849.99" data-store="Anker SOLIX" href="/deal/anker-solix-everfrost-2-40l-electric-cooler-42-qt-road-trip-r5355213596505397715507034">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/Frame_2121235110-Photoroom_3838x_ed3f65ef-6707-4ce4-8164-4a26c6e46765.webp?v=1750910625" alt="Anker SOLIX EverFrost 2 40L Electric Cooler (42 qt) + Road Trip Kit Road Trip Kit" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -437,7 +483,7 @@
           <div class="price">$849.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/anker-everfrost-dual-zone-portable-cooler-50-with-299wh-batt-r5355215894088246900546945">
+      <a class="card" data-off="-1" data-price="949.00" data-store="Anker SOLIX" href="/deal/anker-everfrost-dual-zone-portable-cooler-50-with-299wh-batt-r5355215894088246900546945">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/Group_1312319024_3838x_c38220c4-0f8c-4ab0-b71e-434d2a76d8b4.png?v=1733921313" alt="Anker EverFrost Dual-Zone Portable Cooler 50 with 299Wh Battery(New), Powered by AC/DC or Solar" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -446,7 +492,7 @@
           <div class="price">$949.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/anker-solix-everfrost-2-58l-electric-cooler-61-qt-1-288wh-lf-r535526648973428322257347">
+      <a class="card" data-off="-1" data-price="999.99" data-store="Anker SOLIX" href="/deal/anker-solix-everfrost-2-58l-electric-cooler-61-qt-1-288wh-lf-r535526648973428322257347">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/Adobe_Express_-_file.png?v=1750843389" alt="Anker SOLIX EverFrost 2 58L Electric Cooler (61 qt)｜1× 288Wh LFP Battery Included Go Without Solar" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -455,7 +501,7 @@
           <div class="price">$999.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/anker-solix-everfrost-2-58l-electric-cooler-61-qt-road-trip-r5355211323261864961873793">
+      <a class="card" data-off="-1" data-price="1049.99" data-store="Anker SOLIX" href="/deal/anker-solix-everfrost-2-58l-electric-cooler-61-qt-road-trip-r5355211323261864961873793">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0854/3820/2186/files/Frame_2121235111-Photoroom_1_3838x_4f73b650-f067-40a2-b847-d1d00b6418b3.webp?v=1750925445" alt="Anker SOLIX EverFrost 2 58L Electric Cooler (61 qt) + Road Trip Kit Road Trip Kit" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -468,6 +514,8 @@
 
   <p class="nohits" hidden>No deals at that level in this department right now.
      Tap <strong>All Deals</strong> to see everything again.</p>
+  </div>
+  </div>
 
 
 
@@ -609,10 +657,16 @@ between two near-identical listings normally lives.</p>
 
   function apply(min, max){
     var shown = 0;
+    // The side Filters rail narrows the same cards on another axis (price,
+    // store). Both verdicts are combined here on purpose: if the rail set
+    // `hidden` itself the two would fight, each undoing the other on every
+    // tap -- the same class of bug as the user-agent `hidden` rule above.
+    var extra = window.EBF_RAIL_OK || null;
     cards.forEach(function(c){
       var off = parseInt(c.getAttribute('data-off'), 10);
-      var ok  = (min < 0) ||
-                (off >= min && (max === null || off <= max));
+      var ok  = ((min < 0) ||
+                 (off >= min && (max === null || off <= max)))
+                && (!extra || extra(c));
       c.hidden = !ok;
       if (ok) shown++;
     });
@@ -674,6 +728,15 @@ between two near-identical listings normally lives.</p>
     });
   }
 
+  // The rail calls this after a tick box changes: it re-runs the current
+  // pin with the rail's new verdict folded in.
+  window.EBF_REAPPLY = function(){
+    var on = bar.querySelector('.pinb.on');
+    apply(on ? parseInt(on.getAttribute('data-min'), 10) : -1,
+          on && on.hasAttribute('data-max')
+            ? parseInt(on.getAttribute('data-max'), 10) : null);
+  };
+
   bar.addEventListener('click', function(e){
     var b = e.target.closest('.pinb');
     if (!b) return;
@@ -723,6 +786,162 @@ between two near-identical listings normally lives.</p>
   } else {
     apply(-1, null);
   }
+})();
+
+/* MJ, 20 Dec call, item 4: the Filters rail down the side.
+
+   It narrows the same grid the pins narrow, on a different axis: price and
+   store. The pins own the discount axis already, so this does not repeat
+   them. Every option is built from the cards actually on the page -- a
+   department selling from one store shows no store group, and a price band
+   nothing falls into is never offered. If this script never runs the page is
+   complete and the rail simply stays hidden, same contract as the pins. */
+(function(){
+  var railEl = document.getElementById('frail');
+  var grid   = document.getElementById('deals');
+  var clear  = document.getElementById('fclear');
+  if (!railEl || !grid) return;
+
+  var BANDS = [
+    ['u25',   'Under $25',     0,    25],
+    ['25-50', '$25 to $50',    25,   50],
+    ['50-100','$50 to $100',   50,  100],
+    ['100-250','$100 to $250', 100, 250],
+    ['250',   '$250 and up',   250, null]
+  ];
+
+  var cards = [];
+  var picked = { price: {}, store: {} };
+
+  function priceOf(c){
+    var v = c.getAttribute('data-price');
+    if (v === null || v === '') return null;
+    var n = parseFloat(v);
+    return isNaN(n) ? null : n;
+  }
+  function bandOf(c){
+    var n = priceOf(c);
+    if (n === null) return null;
+    for (var i = 0; i < BANDS.length; i++){
+      var lo = BANDS[i][2], hi = BANDS[i][3];
+      if (n >= lo && (hi === null || n < hi)) return BANDS[i][0];
+    }
+    return null;
+  }
+  function storeOf(c){
+    return (c.getAttribute('data-store') || '').trim();
+  }
+
+  function anyPicked(){
+    return Object.keys(picked.price).length > 0 ||
+           Object.keys(picked.store).length > 0;
+  }
+
+  // The verdict the pin engine folds in beside its own.
+  window.EBF_RAIL_OK = function(c){
+    var pk = Object.keys(picked.price);
+    if (pk.length){
+      var b = bandOf(c);
+      if (!b || pk.indexOf(b) < 0) return false;
+    }
+    var sk = Object.keys(picked.store);
+    if (sk.length){
+      if (sk.indexOf(storeOf(c)) < 0) return false;
+    }
+    return true;
+  };
+
+  function redraw(){
+    if (window.EBF_REAPPLY) { window.EBF_REAPPLY(); return; }
+    // No pin bar on this page, so the rail is the only filter here.
+    var none = document.querySelector('.nohits'), shown = 0;
+    cards.forEach(function(c){
+      var ok = window.EBF_RAIL_OK(c);
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (none) none.hidden = shown !== 0;
+  }
+
+  function esc(t){
+    return String(t).replace(/[&<>"]/g, function(ch){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]; });
+  }
+
+  // Counts are of the whole page, not of what the other groups leave
+  // standing. Recomputing them against the current selection makes an
+  // option you just ticked read "0", which looks broken.
+  function group(host, title, kind, opts){
+    if (opts.length < 2) { host.innerHTML = ''; return 0; }
+    var h = '<h3>' + esc(title) + '</h3>';
+    opts.forEach(function(o){
+      var on = picked[kind][o.key] ? ' checked' : '';
+      h += '<label class="fopt"><input type="checkbox" data-kind="' + kind +
+           '" value="' + esc(o.key) + '"' + on + '>' +
+           '<span>' + esc(o.label) + '</span>' +
+           '<span class="fn">' + o.n + '</span></label>';
+    });
+    host.innerHTML = h;
+    return opts.length;
+  }
+
+  function build(){
+    cards = [].slice.call(grid.querySelectorAll('.card'));
+
+    var pc = {};
+    cards.forEach(function(c){
+      var b = bandOf(c); if (b) pc[b] = (pc[b] || 0) + 1; });
+    var popts = [];
+    BANDS.forEach(function(b){
+      if (pc[b[0]]) popts.push({ key: b[0], label: b[1], n: pc[b[0]] }); });
+
+    var sc = {};
+    cards.forEach(function(c){
+      var st = storeOf(c); if (st) sc[st] = (sc[st] || 0) + 1; });
+    var sopts = Object.keys(sc).sort(function(a, b){
+      return sc[b] - sc[a] || a.localeCompare(b); })
+      .slice(0, 8)
+      .map(function(k){ return { key: k, label: k, n: sc[k] }; });
+
+    // Drop a tick for an option that no longer exists, or the rail would
+    // filter the grid down to nothing with no visible reason why.
+    Object.keys(picked.price).forEach(function(k){ if (!pc[k]) delete picked.price[k]; });
+    Object.keys(picked.store).forEach(function(k){ if (!sc[k]) delete picked.store[k]; });
+
+    var n = group(document.getElementById('fprice'), 'Price', 'price', popts)
+          + group(document.getElementById('fstore'), 'Store', 'store', sopts);
+    railEl.hidden = n === 0;
+    if (clear) clear.hidden = !anyPicked();
+  }
+
+  railEl.addEventListener('change', function(e){
+    var box = e.target;
+    if (!box || box.type !== 'checkbox') return;
+    var kind = box.getAttribute('data-kind');
+    if (!kind || !picked[kind]) return;
+    if (box.checked) picked[kind][box.value] = 1;
+    else delete picked[kind][box.value];
+    if (clear) clear.hidden = !anyPicked();
+    redraw();
+  });
+
+  if (clear) clear.addEventListener('click', function(){
+    picked = { price: {}, store: {} };
+    [].forEach.call(railEl.querySelectorAll('input[type=checkbox]'),
+      function(b){ b.checked = false; });
+    clear.hidden = true;
+    redraw();
+  });
+
+  // Amazon's cards are fetched after the page loads, so the bands and the
+  // store list are rebuilt when they land -- otherwise a department whose
+  // Amazon deals are its cheapest would offer no "Under $25".
+  document.addEventListener('ebf:cards-added', function(){
+    build();
+    if (anyPicked()) redraw();
+  });
+
+  build();
 })();
 
 /* The strip arrows and the tier filter.

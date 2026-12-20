@@ -124,6 +124,44 @@
   }
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
         gap:16px;margin:22px 0 10px;}
+
+  /* MJ, 20 Dec call, item 4: "filters down the side of every shelf." The
+     rail sits beside the grid on a desktop and folds above it on a phone,
+     where a fixed side column would squeeze the cards to one per row.
+     It is built from the cards actually on the page, so a department with
+     one store shows no store group at all rather than a list of one. */
+  .shoprow{display:flex;gap:20px;align-items:flex-start;}
+  .gridwrap{flex:1 1 auto;min-width:0;}
+  .frail{flex:0 0 206px;position:sticky;top:84px;margin:22px 0 10px;
+         background:var(--glass);backdrop-filter:blur(13px);
+         border:1px solid var(--glass-edge);border-radius:16px;
+         padding:16px 15px 15px;}
+  .frail[hidden]{display:none !important;}
+  .frail h2{margin:0 0 11px;font-size:15px;letter-spacing:.06em;
+            text-transform:uppercase;color:#e9cf9b;}
+  .fgroup{margin:0 0 14px;}
+  .fgroup:last-of-type{margin-bottom:10px;}
+  .fgroup h3{margin:0 0 7px;font-size:12.5px;letter-spacing:.05em;
+             text-transform:uppercase;color:#bfae8e;font-weight:600;}
+  .fopt{display:flex;align-items:center;gap:8px;padding:3px 0;
+        font-size:14px;color:var(--text);cursor:pointer;}
+  .fopt input{accent-color:#d5a047;width:15px;height:15px;cursor:pointer;
+              flex:0 0 auto;}
+  .fopt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .fopt .fn{margin-left:auto;color:#9b8e75;font-size:12.5px;flex:0 0 auto;}
+  .fclear{width:100%;margin-top:4px;padding:8px 10px;cursor:pointer;
+          background:rgba(213,160,71,.14);color:#f0d9a7;font-family:inherit;
+          border:1px solid rgba(213,160,71,.42);border-radius:9px;
+          font-size:13.5px;}
+  .fclear:hover{background:rgba(213,160,71,.22);}
+  .fclear[hidden]{display:none !important;}
+  @media(max-width:900px){
+    .shoprow{display:block;}
+    .frail{position:static;margin:16px 0 0;flex:none;}
+    .frail h2{margin-bottom:9px;}
+    .fgroup{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;}
+    .fgroup h3{width:100%;margin-bottom:4px;}
+  }
   .card{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
         border-radius:16px;overflow:hidden;text-decoration:none;
         color:var(--text);display:flex;flex-direction:column;}
@@ -308,8 +346,16 @@
     <p class="pincount" role="status"></p>
   </nav>
 
+  <div class="shoprow">
+  <aside class="frail" id="frail" hidden>
+    <h2>Filters</h2>
+    <div class="fgroup" id="fprice"></div>
+    <div class="fgroup" id="fstore"></div>
+    <button class="fclear" id="fclear" type="button" hidden>Clear filters</button>
+  </aside>
+  <div class="gridwrap">
   <div class="grid" id="deals">
-      <a class="card" data-off="46" href="/deal/neocable-60w-fast-charging-cable-2-pack-2m-6-56ft-white-m7951347-dlz-neocable-white">
+      <a class="card" data-off="46" data-price="15.99" data-store="Torras" href="/deal/neocable-60w-fast-charging-cable-2-pack-2m-6-56ft-white-m7951347-dlz-neocable-white">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/20260707-164630.jpg?v=1783414670" alt="NeoCable 60W Fast Charging Cable 2-Pack (2m / 6.56ft) - White" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">47% off</span></div>
         <div class="info">
           
@@ -318,7 +364,7 @@
           <div class="price">$15.99<span class="was">$29.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="41" href="/deal/aftershot-pro-3-photo-editor-upgrade-g735163150094">
+      <a class="card" data-off="41" data-price="34.99" data-store="Corel Corporation" href="/deal/aftershot-pro-3-photo-editor-upgrade-g735163150094">
         <div class="shot"><img src="https://www.aftershotpro.com/static/asp/images/products/aftershot/aftershot-pro-3.png" alt="AfterShot Pro 3, Photo Editor (Upgrade)" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">42% off</span></div>
         <div class="info">
           
@@ -327,7 +373,7 @@
           <div class="price">$34.99<span class="was">$59.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="40" href="/deal/aftershot-pro-3-photo-editor-g735163148459">
+      <a class="card" data-off="40" data-price="47.99" data-store="Corel Corporation" href="/deal/aftershot-pro-3-photo-editor-g735163148459">
         <div class="shot"><img src="https://www.aftershotpro.com/static/asp/images/products/aftershot/aftershot-pro-3.png" alt="AfterShot Pro 3, Photo Editor" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">40% off</span></div>
         <div class="info">
           
@@ -336,7 +382,7 @@
           <div class="price">$47.99<span class="was">$79.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="36" href="/deal/us-plug-flasheye-dot-smart-interactive-display-charger-45w-w-m7951347-x005bbwgh9">
+      <a class="card" data-off="36" data-price="69.99" data-store="Torras" href="/deal/us-plug-flasheye-dot-smart-interactive-display-charger-45w-w-m7951347-x005bbwgh9">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/1-2_47a504c0-0fa7-4970-906c-1a50aa5dce51.png?v=1796307227" alt="[US Plug] FlashEye-Dot Smart Interactive Display Charger 45W - White / Charger+Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">36% off</span></div>
         <div class="info">
           
@@ -345,7 +391,7 @@
           <div class="price">$69.99<span class="was">$109.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="36" href="/deal/us-plug-flasheye-dot-smart-interactive-display-charger-45w-y-m7951347-x005bc19ad">
+      <a class="card" data-off="36" data-price="69.99" data-store="Torras" href="/deal/us-plug-flasheye-dot-smart-interactive-display-charger-45w-y-m7951347-x005bc19ad">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/1_01dc86a8-2a7b-498f-91c5-2c6260032681.png?v=1796307138" alt="[US Plug] FlashEye-Dot Smart Interactive Display Charger 45W - Yellow / Charger+Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">36% off</span></div>
         <div class="info">
           
@@ -354,7 +400,7 @@
           <div class="price">$69.99<span class="was">$109.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="31" href="/deal/us-plug-flasheye-dot-smart-interactive-display-charger-45w-b-m7951347-x005bbm2i7">
+      <a class="card" data-off="31" data-price="74.99" data-store="Torras" href="/deal/us-plug-flasheye-dot-smart-interactive-display-charger-45w-b-m7951347-x005bbm2i7">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/1_20df163e-fafa-4b9d-aae4-0cf50a5bfd9e.png?v=1796307257" alt="[US Plug] FlashEye-Dot Smart Interactive Display Charger 45W - Burgundy / Charger+Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">32% off</span></div>
         <div class="info">
           
@@ -363,7 +409,7 @@
           <div class="price">$74.99<span class="was">$109.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="25" href="/deal/videostudio-pro-2023-video-editing-software-upgrade-g735163165319">
+      <a class="card" data-off="25" data-price="59.99" data-store="Corel Corporation" href="/deal/videostudio-pro-2023-video-editing-software-upgrade-g735163165319">
         <div class="shot"><img src="https://www.videostudiopro.com/static/vsp/images/product-icons/2022/vs2022-pro-205x211.png" alt="VideoStudio Pro 2023, Video Editing Software [Upgrade]" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">25% off</span></div>
         <div class="info">
           
@@ -372,7 +418,7 @@
           <div class="price">$59.99<span class="was">$79.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="21" href="/deal/corel-pdf-fusion-the-all-in-one-pdf-creator-g735163145281">
+      <a class="card" data-off="21" data-price="54.99" data-store="Corel Corporation" href="/deal/corel-pdf-fusion-the-all-in-one-pdf-creator-g735163145281">
         <div class="shot"><img src="https://www.wordperfect.com/static/wpo/dyn/dyn/MEDIA_CustomProductCatalog/m4280152_pdf_fusion_205x211.png" alt="Corel PDF Fusion, The all-in-one PDF creator" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">21% off</span></div>
         <div class="info">
           
@@ -381,7 +427,7 @@
           <div class="price">$54.99<span class="was">$69.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="20" href="/deal/paintshop-pro-2023-ultimate-upgrade-photo-editing-software-b-g735163164671">
+      <a class="card" data-off="20" data-price="79.99" data-store="Corel Corporation" href="/deal/paintshop-pro-2023-ultimate-upgrade-photo-editing-software-b-g735163164671">
         <div class="shot"><img src="https://www.paintshoppro.com/static/psp/images/products/paintshop-pro/2023/psp-2023-205x211.png" alt="PaintShop Pro 2023 Ultimate [upgrade] - Photo editing software &amp; bonus collection" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">20% off</span></div>
         <div class="info">
           
@@ -390,7 +436,7 @@
           <div class="price">$79.99<span class="was">$99.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="20" href="/deal/videostudio-ultimate-2023-video-editing-software-upgrade-g735163165326">
+      <a class="card" data-off="20" data-price="79.99" data-store="Corel Corporation" href="/deal/videostudio-ultimate-2023-video-editing-software-upgrade-g735163165326">
         <div class="shot"><img src="https://www.videostudiopro.com/static/vsp/images/product-icons/2022/vs2022-ult-205x211.png" alt="VideoStudio Ultimate 2023, Video Editing Software [Upgrade]" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">20% off</span></div>
         <div class="info">
           
@@ -399,7 +445,7 @@
           <div class="price">$79.99<span class="was">$99.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="13" href="/deal/2019-ram-1500-laramine-crew-cab-pickup-truck-california-high-m2357926-76997">
+      <a class="card" data-off="13" data-price="32.99" data-store="Diecast" href="/deal/2019-ram-1500-laramine-crew-cab-pickup-truck-california-high-m2357926-76997">
         <div class="shot"><img src="https://cdn11.bigcommerce.com/s-4df9uz5/products/38450/images/235646/76997_1__24135.1787856749.1280.1280.jpg?c=2" alt="2019 RAM 1500 Laramine Crew Cab Pickup Truck &quot;California Highway Patrol&quot; Black and White with Truck Bed Camper &quot;Law Enforcement and Public Service&quot; Se" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">13% off</span></div>
         <div class="info">
           
@@ -408,7 +454,7 @@
           <div class="price">$32.99<span class="was">$37.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="12" href="/deal/unboxed-titan-army-c24a1h-gaming-monitor-23-6-inch-1500r-cur-gb530089">
+      <a class="card" data-off="12" data-price="73.14" data-store="Geekbuying" href="/deal/unboxed-titan-army-c24a1h-gaming-monitor-23-6-inch-1500r-cur-gb530089">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-09-05/TITAN-ARMY-C24A1H-Gaming-Monitor-R1500-16-9-VA-FHD-240Hz--EU--530089-0._w800_.jpg" alt="Unboxed TITAN ARMY C24A1H Gaming Monitor, 23.6 inch 1500R Curved VA Screen, 1920*1080, 240Hz Refresh Rate, Dynamic OD, FreeSync, HDR10, 10 Scenario Modes, 96% sRGB, Game+, 1*HDMI 2.0, 1*DP1.2, 1*Audio, Low Blue Light" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">13% off</span></div>
         <div class="info">
           
@@ -417,7 +463,7 @@
           <div class="price">$73.14<span class="was">$83.59</span></div>
         </div>
       </a>
-      <a class="card" data-off="9" href="/deal/newtral-magich-gpro-ergonomic-chair-with-footrest-detachable-gb524901">
+      <a class="card" data-off="9" data-price="302.02" data-store="Geekbuying" href="/deal/newtral-magich-gpro-ergonomic-chair-with-footrest-detachable-gb524901">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-12-03/newtral-magich-gpro-ergonomic-chair-with-footrest-and-desktop-gray-860231-1764758102107._w800_.jpg" alt="NEWTRAL MagicH-GPro Ergonomic Chair with Footrest + Detachable Workstation Desktop, Gray" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">9% off</span></div>
         <div class="info">
           
@@ -426,7 +472,7 @@
           <div class="price">$302.02<span class="was">$333.37</span></div>
         </div>
       </a>
-      <a class="card" data-off="7" href="/deal/titan-army-c27a1h-gaming-monitor-27-inch-1500r-curved-va-scr-gb530090">
+      <a class="card" data-off="7" data-price="125.39" data-store="Geekbuying" href="/deal/titan-army-c27a1h-gaming-monitor-27-inch-1500r-curved-va-scr-gb530090">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-09-05/titan-army-c27a1h-27-inch-curved-gaming-monitor-32bb1b-1757058486169._w800_.jpg" alt="TITAN ARMY C27A1H Gaming Monitor, 27 inch 1500R Curved VA Screen, 1920*1080, 300Hz Refresh Rate,1ms GTG Response Time, FreeSync, HDR10, 4000:1 Contrast Ratio, Game+, Dynamic OD, 10 Scenario Modes, PBP &amp; PIP Display, 2*HDMI2.0, 2*DP1.4, 1*Audio" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">8% off</span></div>
         <div class="info">
           
@@ -435,7 +481,7 @@
           <div class="price">$125.39<span class="was">$135.85</span></div>
         </div>
       </a>
-      <a class="card" data-off="6" href="/deal/newtral-freedom-x-fp-criss-cross-legged-chair-without-armres-gb530043">
+      <a class="card" data-off="6" data-price="145.26" data-store="Geekbuying" href="/deal/newtral-freedom-x-fp-criss-cross-legged-chair-without-armres-gb530043">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-09-01/Newtral-FP-A-Freedom-X-Multi-Posture-Cross-Legged-Chair--No-Armrests--530043-0._w800_.jpg" alt="NEWTRAL Freedom-X-FP Criss Cross Legged Chair without Armrests, Ergonomic Multi-Posture Home Office Desk Chair, Adjustable Laptop Tray for Work &amp; Relax - Apricot" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">7% off</span></div>
         <div class="info">
           
@@ -444,7 +490,7 @@
           <div class="price">$145.26<span class="was">$155.71</span></div>
         </div>
       </a>
-      <a class="card" data-off="6" href="/deal/unboxed-ktc-h27e8-gaming-monitor-27-inch-2560-1440-fast-ips-gb531480">
+      <a class="card" data-off="6" data-price="146.30" data-store="Geekbuying" href="/deal/unboxed-ktc-h27e8-gaming-monitor-27-inch-2560-1440-fast-ips-gb531480">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-05-08/ktc-h27e8-27-inch-gaming-monitor-c09191-1778228361582._w800_.jpg" alt="Unboxed KTC H27E8 Gaming Monitor, 27-inch 2560×1440 Fast IPS Screen, 240Hz Refresh Rate &amp; 275Hz OC, 1ms MPRT Response Time, HDR400, FreeSync &amp; G-Sync Compatible, Low Blue Light &amp; Flicker-Free, Adjustable Stand &amp; 100x100mm VESA Mount Supported" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">7% off</span></div>
         <div class="info">
           
@@ -453,7 +499,7 @@
           <div class="price">$146.30<span class="was">$156.75</span></div>
         </div>
       </a>
-      <a class="card" data-off="5" href="/deal/titan-army-p2710s-gaming-monitor-27-inch-2560-1440-16-9-fast-gb525334">
+      <a class="card" data-off="5" data-price="167.20" data-store="Geekbuying" href="/deal/titan-army-p2710s-gaming-monitor-27-inch-2560-1440-16-9-fast-gb525334">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-05-27/titan-army-p2710s-16-9-fast-ips-qhd-240hz-gaming-monitor-c45ac9-1748341745938._w800_.jpg" alt="TITAN ARMY P2710S Gaming Monitor, 27-inch 2560*1440 16:9 Fast IPS LCD Screen, 240Hz Refresh Rate, 1ms GTG, HDR 400, Adaptive-Sync, Dynamic OD, Game Mode &amp; 10 scenario Modes, PBP &amp; PIP Split-screen Mode, Rotating Stand, Wall Mounting" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">6% off</span></div>
         <div class="info">
           
@@ -462,7 +508,7 @@
           <div class="price">$167.20<span class="was">$177.65</span></div>
         </div>
       </a>
-      <a class="card" data-off="5" href="/deal/newtral-nt002-ergonomic-chair-with-footrest-detachable-works-gb526550">
+      <a class="card" data-off="5" data-price="354.27" data-store="Geekbuying" href="/deal/newtral-nt002-ergonomic-chair-with-footrest-detachable-works-gb526550">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2024-11-22/newtral-nt002-ergonomic-chair-gray-a0dabf-1732242690906._w800_.jpg" alt="NEWTRAL NT002 Ergonomic Chair with Footrest + Detachable Workstation Desktop, Gray" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">6% off</span></div>
         <div class="info">
           
@@ -471,7 +517,7 @@
           <div class="price">$354.27<span class="was">$375.17</span></div>
         </div>
       </a>
-      <a class="card" data-off="3" href="/deal/newtral-nt001-ergonomic-chair-detachable-workstation-desktop-gb525180">
+      <a class="card" data-off="3" data-price="291.57" data-store="Geekbuying" href="/deal/newtral-nt001-ergonomic-chair-detachable-workstation-desktop-gb525180">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2024-11-29/newtral-chair-standard-nt001-266505-1732878525146._w800_.jpeg" alt="NEWTRAL NT001 Ergonomic Chair + Detachable Workstation Desktop, Black" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">3% off</span></div>
         <div class="info">
           
@@ -480,7 +526,7 @@
           <div class="price">$291.57<span class="was">$302.02</span></div>
         </div>
       </a>
-      <a class="card" data-off="1" href="/deal/ostand-aircircle-qi2-25w-fast-fan-cooling-wireless-charger-w-m7951347-dlz-aircircle-black">
+      <a class="card" data-off="1" data-price="68.99" data-store="Torras" href="/deal/ostand-aircircle-qi2-25w-fast-fan-cooling-wireless-charger-w-m7951347-dlz-aircircle-black">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/4e6fd06d3f5553200a93cb3488e70ea2.png?v=1791540279" alt="Ostand AirCircle Qi2 25W Fast &amp; Fan Cooling Wireless Charger with Adapter - Black" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">1% off</span></div>
         <div class="info">
           
@@ -489,7 +535,7 @@
           <div class="price">$68.99<span class="was">$69.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="1" href="/deal/ostand-aircircle-qi2-25w-fast-fan-cooling-wireless-charger-w-m7951347-dlz-aircircle-white">
+      <a class="card" data-off="1" data-price="68.99" data-store="Torras" href="/deal/ostand-aircircle-qi2-25w-fast-fan-cooling-wireless-charger-w-m7951347-dlz-aircircle-white">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/814fe45314ea11227a926532512016d6.png?v=1791540279" alt="Ostand AirCircle Qi2 25W Fast &amp; Fan Cooling Wireless Charger with Adapter - White" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">1% off</span></div>
         <div class="info">
           
@@ -498,7 +544,7 @@
           <div class="price">$68.99<span class="was">$69.99</span></div>
         </div>
       </a>
-      <a class="card noshot" data-off="-1" href="https://www.amazon.com/dp/B0HJCJ63J2?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card noshot" data-off="-1" data-store="Amazon" href="https://www.amazon.com/dp/B0HJCJ63J2?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener">
         
         <div class="info">
           
@@ -507,7 +553,7 @@
           <div class="price"></div>
         </div>
       </a>
-      <a class="card noshot" data-off="-1" href="https://www.amazon.com/dp/B0HM9XRGR2?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card noshot" data-off="-1" data-store="Amazon" href="https://www.amazon.com/dp/B0HM9XRGR2?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener">
         
         <div class="info">
           
@@ -516,7 +562,7 @@
           <div class="price"></div>
         </div>
       </a>
-      <a class="card noshot" data-off="-1" href="https://www.amazon.com/dp/B0H5X2GC1Y?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card noshot" data-off="-1" data-store="Amazon" href="https://www.amazon.com/dp/B0H5X2GC1Y?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener">
         
         <div class="info">
           
@@ -525,7 +571,7 @@
           <div class="price"></div>
         </div>
       </a>
-      <a class="card noshot" data-off="-1" href="https://www.amazon.com/dp/B0H9KW7VDZ?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card noshot" data-off="-1" data-store="Amazon" href="https://www.amazon.com/dp/B0H9KW7VDZ?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener">
         
         <div class="info">
           
@@ -534,7 +580,7 @@
           <div class="price"></div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/c2g-757120010722-1-feet-cat6-slim-ethernet-network-patch-cab-g757120010722">
+      <a class="card" data-off="-1" data-price="5.49" data-store="Tech For Less" href="/deal/c2g-757120010722-1-feet-cat6-slim-ethernet-network-patch-cab-g757120010722">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/580cbc4d-4b0a-4a20-b76a-7eadb23cdb8f.jpeg?v=639161252380164445" alt="C2G 757120010722 1-feet CAT6 Slim Ethernet Network Patch Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -543,7 +589,7 @@
           <div class="price">$5.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/specialty-rolls-1213-r-thermal-printer-paper-m3297514-1213-r">
+      <a class="card" data-off="-1" data-price="5.49" data-store="Tech For Less" href="/deal/specialty-rolls-1213-r-thermal-printer-paper-m3297514-1213-r">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/df9c39c3-1133-466b-be82-a13538e3823a.jpeg?v=639161240023221166" alt="Specialty Rolls 1213-R Thermal Printer Paper" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -552,7 +598,7 @@
           <div class="price">$5.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/185263932652?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="5.49" data-store="eBay" href="https://www.ebay.com/itm/185263932652?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/UAMAAOSw3W9iWErq/s-l500.jpg" alt="HP Elite Dragonfly G2 BACKLIT LAPTOP KEYBOARD KEYS KEYCAPS (INDIVIDUAL KEY)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -561,7 +607,7 @@
           <div class="price">$5.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/accell-b143b-003b-3-28-feet-ultraav-mini-displayport-to-disp-g826388110601">
+      <a class="card" data-off="-1" data-price="6.49" data-store="Tech For Less" href="/deal/accell-b143b-003b-3-28-feet-ultraav-mini-displayport-to-disp-g826388110601">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/a89e06ae-c8d1-4cf0-b535-a3eb226d5a80.jpeg?v=639161264346246767" alt="Accell B143B-003B 3.28 Feet UltraAV Mini DisplayPort to DisplayPort" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -570,7 +616,7 @@
           <div class="price">$6.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/c2g-757120007661-10-feet-cat6a-ethernet-network-patch-cable-g757120007661">
+      <a class="card" data-off="-1" data-price="6.49" data-store="Tech For Less" href="/deal/c2g-757120007661-10-feet-cat6a-ethernet-network-patch-cable-g757120007661">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/a1b0e8a2-e6a1-4d30-b28f-5fea1e5648af.jpeg?v=639161252369009104" alt="C2G 757120007661 10-feet CAT6a Ethernet Network Patch Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -579,7 +625,7 @@
           <div class="price">$6.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/cables-to-go-15206-network-cable-g757120152064">
+      <a class="card" data-off="-1" data-price="6.49" data-store="Tech For Less" href="/deal/cables-to-go-15206-network-cable-g757120152064">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/88287761-0150-46c4-83e9-ecb3b1698c91.jpeg?v=639161240045560625" alt="Cables To Go 15206 Network Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -588,7 +634,7 @@
           <div class="price">$6.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/cpu-heatsink-assembly-for-intel-and-amd-series-latitude-3440-m3297514-8w8vc">
+      <a class="card" data-off="-1" data-price="6.97" data-store="Tech For Less" href="/deal/cpu-heatsink-assembly-for-intel-and-amd-series-latitude-3440-m3297514-8w8vc">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/d038ffd6-7cbb-47af-8530-ba279f13e07c.jpeg?v=639156946918247570" alt="Cpu Heatsink Assembly For Intel And Amd Series Latitude 3440 With" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -597,7 +643,7 @@
           <div class="price">$6.97</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/verifone-08398-02-r-data-transfer-cable-g731916915118">
+      <a class="card" data-off="-1" data-price="6.97" data-store="Tech For Less" href="/deal/verifone-08398-02-r-data-transfer-cable-g731916915118">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/1192c90b-2292-4e9f-b109-7cf80d460d12.jpeg?v=639161237639215922" alt="VeriFone 08398-02-R Data Transfer Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -606,7 +652,7 @@
           <div class="price">$6.97</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/c2g-28693-10-feet-cat5e-molded-shielded-stp-network-patch-ca-g757120286936">
+      <a class="card" data-off="-1" data-price="7.49" data-store="Tech For Less" href="/deal/c2g-28693-10-feet-cat5e-molded-shielded-stp-network-patch-ca-g757120286936">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/77d46e35-7911-44c5-8af8-89d5dbe16093.jpeg?v=639161242714755023" alt="C2G 28693 10 Feet Cat5e Molded Shielded (STP) Network Patch Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -615,7 +661,7 @@
           <div class="price">$7.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/dell-8t47v-dell-fclf-8521-3-dl-1000base-t-transceiver-module-m3297514-8t47v">
+      <a class="card" data-off="-1" data-price="7.49" data-store="Tech For Less" href="/deal/dell-8t47v-dell-fclf-8521-3-dl-1000base-t-transceiver-module-m3297514-8t47v">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/b9060058-29ce-447a-8887-8fcc7b3ba5ac.jpeg?v=639232769738227206" alt="Dell 8T47V (Dell FCLF-8521-3-DL) 1000Base-T Transceiver Module" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -624,7 +670,7 @@
           <div class="price">$7.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/c2g-27113-lc-lc-duplex-multimode-fiber-coupler-g757120271130">
+      <a class="card" data-off="-1" data-price="7.97" data-store="Tech For Less" href="/deal/c2g-27113-lc-lc-duplex-multimode-fiber-coupler-g757120271130">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/c3f2b087-4dcd-4db7-8d7a-f60b4e546b54.jpeg?v=639161242470827832" alt="C2G 27113 LC / LC Duplex Multimode Fiber Coupler" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -633,7 +679,7 @@
           <div class="price">$7.97</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/noble-ng12t-cable-lock-g852668710322">
+      <a class="card" data-off="-1" data-price="7.97" data-store="Tech For Less" href="/deal/noble-ng12t-cable-lock-g852668710322">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/b3c93d3d-985a-4c7c-b04f-25c0441e373e.jpeg?v=639156958698512269" alt="Noble NG12T Cable Lock" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -642,7 +688,7 @@
           <div class="price">$7.97</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/dell-vnx78-cpu-heatsink-m3297514-vnx78">
+      <a class="card" data-off="-1" data-price="8.49" data-store="Tech For Less" href="/deal/dell-vnx78-cpu-heatsink-m3297514-vnx78">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/34c1f359-92b7-46ad-b5cf-739424daf3c2.jpeg?v=639161302547281947" alt="Dell VNX78 CPU Heatsink" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -651,7 +697,7 @@
           <div class="price">$8.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/startech-com-mdp2dvimm6bs-video-cable-g132018493854">
+      <a class="card" data-off="-1" data-price="8.49" data-store="Tech For Less" href="/deal/startech-com-mdp2dvimm6bs-video-cable-g132018493854">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/dabd0dc6-c72f-4c04-a140-d718347246e6.jpeg?v=639161288071696132" alt="StarTech.com MDP2DVIMM6BS Video Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -660,7 +706,7 @@
           <div class="price">$8.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/dell-m5jxw-laptop-cooling-fan-heatsink-m3297514-m5jxw">
+      <a class="card" data-off="-1" data-price="8.97" data-store="Tech For Less" href="/deal/dell-m5jxw-laptop-cooling-fan-heatsink-m3297514-m5jxw">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/11a8ec7f-9025-4a4b-8975-7b7939a5785b.jpeg?v=639156956423887352" alt="Dell M5JXW Laptop Cooling Fan Heatsink" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -669,7 +715,7 @@
           <div class="price">$8.97</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/startech-com-dp2hd4kadap-a-v-adapter-g065030861908">
+      <a class="card" data-off="-1" data-price="9.49" data-store="Tech For Less" href="/deal/startech-com-dp2hd4kadap-a-v-adapter-g065030861908">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/4464707b-44d9-41fc-a379-1e2bc2b51f40.jpeg?v=639161331359476612" alt="StarTech.com DP2HD4KADAP A/V Adapter" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -678,7 +724,7 @@
           <div class="price">$9.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/data2pocket-2025-finds-and-saves-files-on-your-usb-device-l6260179-af09f6d2a0d5">
+      <a class="card" data-off="-1" data-price="9.95" data-store="Abelssoft Int" href="/deal/data2pocket-2025-finds-and-saves-files-on-your-usb-device-l6260179-af09f6d2a0d5">
         <div class="shot"><img src="https://static.abelssoft.de/resize/storage/uploads/2022/12/07/data2pocket_en_uid_638ff6da4efbc.png?h=490" alt="Data2Pocket 2025 | Finds and saves files on your USB device" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -687,7 +733,7 @@
           <div class="price">$9.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/foldervisualizer-2025-your-hard-drive-x-ray-l6260179-27b8fb897b57">
+      <a class="card" data-off="-1" data-price="9.95" data-store="Abelssoft Int" href="/deal/foldervisualizer-2025-your-hard-drive-x-ray-l6260179-27b8fb897b57">
         <div class="shot"><img src="https://static.abelssoft.de/resize/storage/uploads/2022/12/08/foldervisualizer_en_uid_63916474a29a1.png?h=490" alt="FolderVisualizer 2025 | Your hard drive x-ray" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -696,7 +742,7 @@
           <div class="price">$9.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/win10privacyfix-2025-prevents-data-from-being-sent-to-ms-l6260179-a7ca425f74ae">
+      <a class="card" data-off="-1" data-price="9.95" data-store="Abelssoft Int" href="/deal/win10privacyfix-2025-prevents-data-from-being-sent-to-ms-l6260179-a7ca425f74ae">
         <div class="shot"><img src="https://static.abelssoft.de/resize/storage/uploads/2025/07/17/win10privacyfix_en_uid_6878d05eaf713.png?h=490" alt="Win10PrivacyFix 2025 | Prevents data from being sent to MS" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -705,7 +751,7 @@
           <div class="price">$9.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/win11-privacyfix-2025-prevents-data-from-being-sent-to-ms-l6260179-bf0834dc7dae">
+      <a class="card" data-off="-1" data-price="9.95" data-store="Abelssoft Int" href="/deal/win11-privacyfix-2025-prevents-data-from-being-sent-to-ms-l6260179-bf0834dc7dae">
         <div class="shot"><img src="https://static.abelssoft.de/resize/storage/uploads/2025/07/17/win11privacyfix_en_uid_6878d59638974.png?h=490" alt="Win11 PrivacyFix 2025 | Prevents data from being sent to MS" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -714,7 +760,7 @@
           <div class="price">$9.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/allied-telesis-at-sptx-90-sfp-transceiver-g767035212791">
+      <a class="card" data-off="-1" data-price="11.49" data-store="Tech For Less" href="/deal/allied-telesis-at-sptx-90-sfp-transceiver-g767035212791">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/9c96ef9a-f85f-4319-8364-463d57b696a3.jpeg?v=639161264090776565" alt="Allied Telesis AT-SPTX-90 SFP Transceiver" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -723,7 +769,7 @@
           <div class="price">$11.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/dell-478vc-dell-460-0qd04-0011-heatsink-assembly-m3297514-478vc">
+      <a class="card" data-off="-1" data-price="11.49" data-store="Tech For Less" href="/deal/dell-478vc-dell-460-0qd04-0011-heatsink-assembly-m3297514-478vc">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/8f94d89b-3a78-4e35-a009-7553afb808d3.jpeg?v=639161247253213498" alt="Dell 478VC (Dell 460.0QD04.0011) Heatsink Assembly" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -732,7 +778,7 @@
           <div class="price">$11.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="https://www.ebay.com/itm/327394058463?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" data-price="17.49" data-store="eBay" href="https://www.ebay.com/itm/327394058463?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/tUcAAeSwwMRohBWZ/s-l500.jpg" alt="UGREEN HDMI KVM Switch 1 Monitor 2 Computers, 4K@60Hz, with 4 USB Ports" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -745,6 +791,8 @@
 
   <p class="nohits" hidden>No deals at that level in this department right now.
      Tap <strong>All Deals</strong> to see everything again.</p>
+  </div>
+  </div>
 
   <p class="note">Shelves here: <a href="/deals/computers/peripherals-accessories/">Peripherals &amp; Accessories</a> &middot; <a href="/deals/computers/parts-upgrades/">Parts &amp; Upgrades</a> &middot; <a href="/deals/computers/networking-server/">Networking &amp; Server</a> &middot; <a href="/deals/computers/laptops-desktops/">Laptops &amp; Desktops</a> &middot; <a href="/deals/computers/security-privacy/">Security &amp; Privacy</a> &middot; <a href="/deals/computers/photo-video-audio/">Photo, Video &amp; Audio</a> &middot; <a href="/deals/computers/storage-memory/">Storage &amp; Memory</a> &middot; <a href="/deals/computers/pc-tune-up-repair/">PC Tune-Up &amp; Repair</a> &middot; <a href="/deals/computers/backup-file-management/">Backup &amp; File Management</a> &middot; <a href="/deals/computers/office-pdf/">Office &amp; PDF</a> &middot; <a href="/deals/computers/design-creative/">Design &amp; Creative</a></p>
 
@@ -893,10 +941,16 @@ buying rather than after.</p>
 
   function apply(min, max){
     var shown = 0;
+    // The side Filters rail narrows the same cards on another axis (price,
+    // store). Both verdicts are combined here on purpose: if the rail set
+    // `hidden` itself the two would fight, each undoing the other on every
+    // tap -- the same class of bug as the user-agent `hidden` rule above.
+    var extra = window.EBF_RAIL_OK || null;
     cards.forEach(function(c){
       var off = parseInt(c.getAttribute('data-off'), 10);
-      var ok  = (min < 0) ||
-                (off >= min && (max === null || off <= max));
+      var ok  = ((min < 0) ||
+                 (off >= min && (max === null || off <= max)))
+                && (!extra || extra(c));
       c.hidden = !ok;
       if (ok) shown++;
     });
@@ -958,6 +1012,15 @@ buying rather than after.</p>
     });
   }
 
+  // The rail calls this after a tick box changes: it re-runs the current
+  // pin with the rail's new verdict folded in.
+  window.EBF_REAPPLY = function(){
+    var on = bar.querySelector('.pinb.on');
+    apply(on ? parseInt(on.getAttribute('data-min'), 10) : -1,
+          on && on.hasAttribute('data-max')
+            ? parseInt(on.getAttribute('data-max'), 10) : null);
+  };
+
   bar.addEventListener('click', function(e){
     var b = e.target.closest('.pinb');
     if (!b) return;
@@ -1007,6 +1070,162 @@ buying rather than after.</p>
   } else {
     apply(-1, null);
   }
+})();
+
+/* MJ, 20 Dec call, item 4: the Filters rail down the side.
+
+   It narrows the same grid the pins narrow, on a different axis: price and
+   store. The pins own the discount axis already, so this does not repeat
+   them. Every option is built from the cards actually on the page -- a
+   department selling from one store shows no store group, and a price band
+   nothing falls into is never offered. If this script never runs the page is
+   complete and the rail simply stays hidden, same contract as the pins. */
+(function(){
+  var railEl = document.getElementById('frail');
+  var grid   = document.getElementById('deals');
+  var clear  = document.getElementById('fclear');
+  if (!railEl || !grid) return;
+
+  var BANDS = [
+    ['u25',   'Under $25',     0,    25],
+    ['25-50', '$25 to $50',    25,   50],
+    ['50-100','$50 to $100',   50,  100],
+    ['100-250','$100 to $250', 100, 250],
+    ['250',   '$250 and up',   250, null]
+  ];
+
+  var cards = [];
+  var picked = { price: {}, store: {} };
+
+  function priceOf(c){
+    var v = c.getAttribute('data-price');
+    if (v === null || v === '') return null;
+    var n = parseFloat(v);
+    return isNaN(n) ? null : n;
+  }
+  function bandOf(c){
+    var n = priceOf(c);
+    if (n === null) return null;
+    for (var i = 0; i < BANDS.length; i++){
+      var lo = BANDS[i][2], hi = BANDS[i][3];
+      if (n >= lo && (hi === null || n < hi)) return BANDS[i][0];
+    }
+    return null;
+  }
+  function storeOf(c){
+    return (c.getAttribute('data-store') || '').trim();
+  }
+
+  function anyPicked(){
+    return Object.keys(picked.price).length > 0 ||
+           Object.keys(picked.store).length > 0;
+  }
+
+  // The verdict the pin engine folds in beside its own.
+  window.EBF_RAIL_OK = function(c){
+    var pk = Object.keys(picked.price);
+    if (pk.length){
+      var b = bandOf(c);
+      if (!b || pk.indexOf(b) < 0) return false;
+    }
+    var sk = Object.keys(picked.store);
+    if (sk.length){
+      if (sk.indexOf(storeOf(c)) < 0) return false;
+    }
+    return true;
+  };
+
+  function redraw(){
+    if (window.EBF_REAPPLY) { window.EBF_REAPPLY(); return; }
+    // No pin bar on this page, so the rail is the only filter here.
+    var none = document.querySelector('.nohits'), shown = 0;
+    cards.forEach(function(c){
+      var ok = window.EBF_RAIL_OK(c);
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (none) none.hidden = shown !== 0;
+  }
+
+  function esc(t){
+    return String(t).replace(/[&<>"]/g, function(ch){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]; });
+  }
+
+  // Counts are of the whole page, not of what the other groups leave
+  // standing. Recomputing them against the current selection makes an
+  // option you just ticked read "0", which looks broken.
+  function group(host, title, kind, opts){
+    if (opts.length < 2) { host.innerHTML = ''; return 0; }
+    var h = '<h3>' + esc(title) + '</h3>';
+    opts.forEach(function(o){
+      var on = picked[kind][o.key] ? ' checked' : '';
+      h += '<label class="fopt"><input type="checkbox" data-kind="' + kind +
+           '" value="' + esc(o.key) + '"' + on + '>' +
+           '<span>' + esc(o.label) + '</span>' +
+           '<span class="fn">' + o.n + '</span></label>';
+    });
+    host.innerHTML = h;
+    return opts.length;
+  }
+
+  function build(){
+    cards = [].slice.call(grid.querySelectorAll('.card'));
+
+    var pc = {};
+    cards.forEach(function(c){
+      var b = bandOf(c); if (b) pc[b] = (pc[b] || 0) + 1; });
+    var popts = [];
+    BANDS.forEach(function(b){
+      if (pc[b[0]]) popts.push({ key: b[0], label: b[1], n: pc[b[0]] }); });
+
+    var sc = {};
+    cards.forEach(function(c){
+      var st = storeOf(c); if (st) sc[st] = (sc[st] || 0) + 1; });
+    var sopts = Object.keys(sc).sort(function(a, b){
+      return sc[b] - sc[a] || a.localeCompare(b); })
+      .slice(0, 8)
+      .map(function(k){ return { key: k, label: k, n: sc[k] }; });
+
+    // Drop a tick for an option that no longer exists, or the rail would
+    // filter the grid down to nothing with no visible reason why.
+    Object.keys(picked.price).forEach(function(k){ if (!pc[k]) delete picked.price[k]; });
+    Object.keys(picked.store).forEach(function(k){ if (!sc[k]) delete picked.store[k]; });
+
+    var n = group(document.getElementById('fprice'), 'Price', 'price', popts)
+          + group(document.getElementById('fstore'), 'Store', 'store', sopts);
+    railEl.hidden = n === 0;
+    if (clear) clear.hidden = !anyPicked();
+  }
+
+  railEl.addEventListener('change', function(e){
+    var box = e.target;
+    if (!box || box.type !== 'checkbox') return;
+    var kind = box.getAttribute('data-kind');
+    if (!kind || !picked[kind]) return;
+    if (box.checked) picked[kind][box.value] = 1;
+    else delete picked[kind][box.value];
+    if (clear) clear.hidden = !anyPicked();
+    redraw();
+  });
+
+  if (clear) clear.addEventListener('click', function(){
+    picked = { price: {}, store: {} };
+    [].forEach.call(railEl.querySelectorAll('input[type=checkbox]'),
+      function(b){ b.checked = false; });
+    clear.hidden = true;
+    redraw();
+  });
+
+  // Amazon's cards are fetched after the page loads, so the bands and the
+  // store list are rebuilt when they land -- otherwise a department whose
+  // Amazon deals are its cheapest would offer no "Under $25".
+  document.addEventListener('ebf:cards-added', function(){
+    build();
+    if (anyPicked()) redraw();
+  });
+
+  build();
 })();
 
 /* The strip arrows and the tier filter.

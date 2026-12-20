@@ -124,6 +124,44 @@
   }
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
         gap:16px;margin:22px 0 10px;}
+
+  /* MJ, 20 Dec call, item 4: "filters down the side of every shelf." The
+     rail sits beside the grid on a desktop and folds above it on a phone,
+     where a fixed side column would squeeze the cards to one per row.
+     It is built from the cards actually on the page, so a department with
+     one store shows no store group at all rather than a list of one. */
+  .shoprow{display:flex;gap:20px;align-items:flex-start;}
+  .gridwrap{flex:1 1 auto;min-width:0;}
+  .frail{flex:0 0 206px;position:sticky;top:84px;margin:22px 0 10px;
+         background:var(--glass);backdrop-filter:blur(13px);
+         border:1px solid var(--glass-edge);border-radius:16px;
+         padding:16px 15px 15px;}
+  .frail[hidden]{display:none !important;}
+  .frail h2{margin:0 0 11px;font-size:15px;letter-spacing:.06em;
+            text-transform:uppercase;color:#e9cf9b;}
+  .fgroup{margin:0 0 14px;}
+  .fgroup:last-of-type{margin-bottom:10px;}
+  .fgroup h3{margin:0 0 7px;font-size:12.5px;letter-spacing:.05em;
+             text-transform:uppercase;color:#bfae8e;font-weight:600;}
+  .fopt{display:flex;align-items:center;gap:8px;padding:3px 0;
+        font-size:14px;color:var(--text);cursor:pointer;}
+  .fopt input{accent-color:#d5a047;width:15px;height:15px;cursor:pointer;
+              flex:0 0 auto;}
+  .fopt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .fopt .fn{margin-left:auto;color:#9b8e75;font-size:12.5px;flex:0 0 auto;}
+  .fclear{width:100%;margin-top:4px;padding:8px 10px;cursor:pointer;
+          background:rgba(213,160,71,.14);color:#f0d9a7;font-family:inherit;
+          border:1px solid rgba(213,160,71,.42);border-radius:9px;
+          font-size:13.5px;}
+  .fclear:hover{background:rgba(213,160,71,.22);}
+  .fclear[hidden]{display:none !important;}
+  @media(max-width:900px){
+    .shoprow{display:block;}
+    .frail{position:static;margin:16px 0 0;flex:none;}
+    .frail h2{margin-bottom:9px;}
+    .fgroup{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;}
+    .fgroup h3{width:100%;margin-bottom:4px;}
+  }
   .card{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
         border-radius:16px;overflow:hidden;text-decoration:none;
         color:var(--text);display:flex;flex-direction:column;}
@@ -292,8 +330,16 @@
     <p class="pincount" role="status"></p>
   </nav>
 
+  <div class="shoprow">
+  <aside class="frail" id="frail" hidden>
+    <h2>Filters</h2>
+    <div class="fgroup" id="fprice"></div>
+    <div class="fgroup" id="fstore"></div>
+    <button class="fclear" id="fclear" type="button" hidden>Clear filters</button>
+  </aside>
+  <div class="gridwrap">
   <div class="grid" id="deals">
-      <a class="card" data-off="-1" href="/deal/ftd-peaceful-thoughts-bouquet-m231679-c7-3121">
+      <a class="card" data-off="-1" data-price="39.90" data-store="Flowers Fast" href="/deal/ftd-peaceful-thoughts-bouquet-m231679-c7-3121">
         <div class="shot"><img src="https://flowersfast.com/f3121l.jpg" alt="FTD Peaceful Thoughts Bouquet" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -302,7 +348,7 @@
           <div class="price">$39.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/hanging-ivy-m231679-n113-1">
+      <a class="card" data-off="-1" data-price="39.90" data-store="Flowers Fast" href="/deal/hanging-ivy-m231679-n113-1">
         <div class="shot"><img src="https://flowersfast.com/n113-1l.jpg" alt="Hanging Ivy" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -311,7 +357,7 @@
           <div class="price">$39.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/bold-and-bright-a-florist-original-m231679-b-6022">
+      <a class="card" data-off="-1" data-price="44.90" data-store="Flowers Fast" href="/deal/bold-and-bright-a-florist-original-m231679-b-6022">
         <div class="shot"><img src="https://flowersfast.com/fb-6022l.jpg" alt="Bold and Bright A Florist Original" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -320,7 +366,7 @@
           <div class="price">$44.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/festival-of-lights-a-florist-original-m231679-fo4">
+      <a class="card" data-off="-1" data-price="44.90" data-store="Flowers Fast" href="/deal/festival-of-lights-a-florist-original-m231679-fo4">
         <div class="shot"><img src="https://flowersfast.com/ffo4l.jpg" alt="Festival of Lights - A Florist Original" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -329,7 +375,7 @@
           <div class="price">$44.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/jade-succulent-and-rainbow-bridge-lovepop-pop-up-card-fedex-m231679-p4076lb">
+      <a class="card" data-off="-1" data-price="44.90" data-store="Flowers Fast" href="/deal/jade-succulent-and-rainbow-bridge-lovepop-pop-up-card-fedex-m231679-p4076lb">
         <div class="shot"><img src="https://flowersfast.com/fp4076lbl.jpg" alt="Jade Succulent and Rainbow Bridge Lovepop Pop - Up Card - FedEx" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -338,7 +384,7 @@
           <div class="price">$44.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/a-multi-colored-florist-designed-bouquet-m231679-eo-6042">
+      <a class="card" data-off="-1" data-price="49.90" data-store="Flowers Fast" href="/deal/a-multi-colored-florist-designed-bouquet-m231679-eo-6042">
         <div class="shot"><img src="https://flowersfast.com/f6042l.jpg" alt="A Multi Colored Florist Designed Bouquet" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -347,7 +393,7 @@
           <div class="price">$49.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/be-bold-bouquet-by-better-homes-and-gardens-m231679-c15-4949">
+      <a class="card" data-off="-1" data-price="49.90" data-store="Flowers Fast" href="/deal/be-bold-bouquet-by-better-homes-and-gardens-m231679-c15-4949">
         <div class="shot"><img src="https://flowersfast.com/f4949l.jpg" alt="Be Bold Bouquet by Better Homes and Gardens" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -356,7 +402,7 @@
           <div class="price">$49.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/brighter-days-bouquet-m231679-f5513">
+      <a class="card" data-off="-1" data-price="49.90" data-store="Flowers Fast" href="/deal/brighter-days-bouquet-m231679-f5513">
         <div class="shot"><img src="https://flowersfast.com/ff5513l.jpg" alt="Brighter Days Bouquet" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -365,7 +411,7 @@
           <div class="price">$49.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/flannel-scarf-bouquet-m231679-v5571">
+      <a class="card" data-off="-1" data-price="49.90" data-store="Flowers Fast" href="/deal/flannel-scarf-bouquet-m231679-v5571">
         <div class="shot"><img src="https://flowersfast.com/fv5571l.jpg" alt="Flannel Scarf Bouquet" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -374,7 +420,7 @@
           <div class="price">$49.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/god-s-gifts-bouquet-m231679-ft1">
+      <a class="card" data-off="-1" data-price="49.90" data-store="Flowers Fast" href="/deal/god-s-gifts-bouquet-m231679-ft1">
         <div class="shot"><img src="https://flowersfast.com/fft1l.jpg" alt="God&#x27;s Gifts Bouquet" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -383,7 +429,7 @@
           <div class="price">$49.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/holly-jolly-waxed-amaryllis-bulb-fedex-m231679-p4138">
+      <a class="card" data-off="-1" data-price="49.90" data-store="Flowers Fast" href="/deal/holly-jolly-waxed-amaryllis-bulb-fedex-m231679-p4138">
         <div class="shot"><img src="https://flowersfast.com/fp4138l.jpg" alt="Holly Jolly Waxed Amaryllis Bulb - FedEx" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -392,7 +438,7 @@
           <div class="price">$49.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/little-boy-blue-bouquet-m231679-d6-5210">
+      <a class="card" data-off="-1" data-price="49.90" data-store="Flowers Fast" href="/deal/little-boy-blue-bouquet-m231679-d6-5210">
         <div class="shot"><img src="https://flowersfast.com/f5210l.jpg" alt="Little Boy Blue Bouquet" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -401,7 +447,7 @@
           <div class="price">$49.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/one-and-only-bouquet-m231679-v5668">
+      <a class="card" data-off="-1" data-price="49.90" data-store="Flowers Fast" href="/deal/one-and-only-bouquet-m231679-v5668">
         <div class="shot"><img src="https://flowersfast.com/fv5668l.jpg" alt="One and Only Bouquet" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -410,7 +456,7 @@
           <div class="price">$49.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/perfect-pair-bouquet-m231679-v5602">
+      <a class="card" data-off="-1" data-price="49.90" data-store="Flowers Fast" href="/deal/perfect-pair-bouquet-m231679-v5602">
         <div class="shot"><img src="https://flowersfast.com/fv5602l.jpg" alt="Perfect Pair Bouquet" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -419,7 +465,7 @@
           <div class="price">$49.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/pure-bliss-bouquet-m231679-c21-5184">
+      <a class="card" data-off="-1" data-price="49.90" data-store="Flowers Fast" href="/deal/pure-bliss-bouquet-m231679-c21-5184">
         <div class="shot"><img src="https://flowersfast.com/f5184l.jpg" alt="Pure Bliss Bouquet" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -428,7 +474,7 @@
           <div class="price">$49.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/spiced-latte-bouquet-m231679-v5749">
+      <a class="card" data-off="-1" data-price="49.90" data-store="Flowers Fast" href="/deal/spiced-latte-bouquet-m231679-v5749">
         <div class="shot"><img src="https://flowersfast.com/fv5749l.jpg" alt="Spiced Latte Bouquet" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -437,7 +483,7 @@
           <div class="price">$49.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/sunny-side-bouquet-m231679-v5741">
+      <a class="card" data-off="-1" data-price="49.90" data-store="Flowers Fast" href="/deal/sunny-side-bouquet-m231679-v5741">
         <div class="shot"><img src="https://flowersfast.com/fv5741l.jpg" alt="Sunny Side Bouquet" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -446,7 +492,7 @@
           <div class="price">$49.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/sunset-serenade-bouquet-m231679-r5550">
+      <a class="card" data-off="-1" data-price="49.90" data-store="Flowers Fast" href="/deal/sunset-serenade-bouquet-m231679-r5550">
         <div class="shot"><img src="https://flowersfast.com/fr5550l.jpg" alt="Sunset Serenade Bouquet" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -455,7 +501,7 @@
           <div class="price">$49.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/sweet-moments-bouquet-m231679-b41">
+      <a class="card" data-off="-1" data-price="49.90" data-store="Flowers Fast" href="/deal/sweet-moments-bouquet-m231679-b41">
         <div class="shot"><img src="https://flowersfast.com/fb41l.jpg" alt="Sweet Moments Bouquet" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -464,7 +510,7 @@
           <div class="price">$49.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/autumn-air-pumpkin-bouquet-m231679-f4">
+      <a class="card" data-off="-1" data-price="54.90" data-store="Flowers Fast" href="/deal/autumn-air-pumpkin-bouquet-m231679-f4">
         <div class="shot"><img src="https://flowersfast.com/ff4l.jpg" alt="Autumn Air Pumpkin Bouquet" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -473,7 +519,7 @@
           <div class="price">$54.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/autumn-s-embrace-centerpiece-m231679-v5854">
+      <a class="card" data-off="-1" data-price="54.90" data-store="Flowers Fast" href="/deal/autumn-s-embrace-centerpiece-m231679-v5854">
         <div class="shot"><img src="https://flowersfast.com/fv5854l.jpg" alt="Autumn&#x27;s Embrace Centerpiece" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -482,7 +528,7 @@
           <div class="price">$54.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/bliss-white-orchid-fedex-m231679-p2162">
+      <a class="card" data-off="-1" data-price="54.90" data-store="Flowers Fast" href="/deal/bliss-white-orchid-fedex-m231679-p2162">
         <div class="shot"><img src="https://flowersfast.com/fp2162l.jpg" alt="Bliss White Orchid - FedEx" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -491,7 +537,7 @@
           <div class="price">$54.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/cheerleader-bouquet-m231679-l5497">
+      <a class="card" data-off="-1" data-price="54.90" data-store="Flowers Fast" href="/deal/cheerleader-bouquet-m231679-l5497">
         <div class="shot"><img src="https://flowersfast.com/fl5497l.jpg" alt="Cheerleader Bouquet" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -500,7 +546,7 @@
           <div class="price">$54.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/i-m-sorry-succulent-gift-box-fedex-m231679-p4250ms">
+      <a class="card" data-off="-1" data-price="54.90" data-store="Flowers Fast" href="/deal/i-m-sorry-succulent-gift-box-fedex-m231679-p4250ms">
         <div class="shot"><img src="https://flowersfast.com/fp4250msl.jpg" alt="I&#x27;m Sorry Succulent Gift Box - FedEx" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -509,7 +555,7 @@
           <div class="price">$54.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/life-beautifully-lived-wind-chime-fedex-m231679-yafd2">
+      <a class="card" data-off="-1" data-price="54.90" data-store="Flowers Fast" href="/deal/life-beautifully-lived-wind-chime-fedex-m231679-yafd2">
         <div class="shot"><img src="https://flowersfast.com/fyafd2l.jpg" alt="Life Beautifully Lived Wind Chime - FedEx" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -518,7 +564,7 @@
           <div class="price">$54.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/light-and-lovely-bouquet-m231679-c6-5035">
+      <a class="card" data-off="-1" data-price="54.90" data-store="Flowers Fast" href="/deal/light-and-lovely-bouquet-m231679-c6-5035">
         <div class="shot"><img src="https://flowersfast.com/f5035l.jpg" alt="Light and Lovely Bouquet" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -527,7 +573,7 @@
           <div class="price">$54.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/lula-s-garden-new-year-s-joy-garden-fedex-m231679-p4638">
+      <a class="card" data-off="-1" data-price="54.90" data-store="Flowers Fast" href="/deal/lula-s-garden-new-year-s-joy-garden-fedex-m231679-p4638">
         <div class="shot"><img src="https://flowersfast.com/fp4638l.jpg" alt="Lula&#x27;s Garden - New Year&#x27;s Joy Garden - FedEx" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -536,7 +582,7 @@
           <div class="price">$54.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/lula-s-garden-zodiac-gardens-capricorn-fedex-m231679-p4540">
+      <a class="card" data-off="-1" data-price="54.90" data-store="Flowers Fast" href="/deal/lula-s-garden-zodiac-gardens-capricorn-fedex-m231679-p4540">
         <div class="shot"><img src="https://flowersfast.com/fp4540l.jpg" alt="Lula&#x27;s Garden - Zodiac Gardens - Capricorn - FedEx" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -545,7 +591,7 @@
           <div class="price">$54.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/lula-s-garden-zodiac-gardens-libra-fedex-m231679-p4543">
+      <a class="card" data-off="-1" data-price="54.90" data-store="Flowers Fast" href="/deal/lula-s-garden-zodiac-gardens-libra-fedex-m231679-p4543">
         <div class="shot"><img src="https://flowersfast.com/fp4543l.jpg" alt="Lula&#x27;s Garden - Zodiac Gardens - Libra - FedEx" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -554,7 +600,7 @@
           <div class="price">$54.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/main-squeeze-bouquet-m231679-c5373">
+      <a class="card" data-off="-1" data-price="54.90" data-store="Flowers Fast" href="/deal/main-squeeze-bouquet-m231679-c5373">
         <div class="shot"><img src="https://flowersfast.com/fc5373l.jpg" alt="Main Squeeze Bouquet" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -563,7 +609,7 @@
           <div class="price">$54.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/scarlet-skies-bouquet-m231679-f17">
+      <a class="card" data-off="-1" data-price="54.90" data-store="Flowers Fast" href="/deal/scarlet-skies-bouquet-m231679-f17">
         <div class="shot"><img src="https://flowersfast.com/ff17l.jpg" alt="Scarlet Skies Bouquet" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -572,7 +618,7 @@
           <div class="price">$54.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/sweet-perfection-bouquet-m231679-c15-5182">
+      <a class="card" data-off="-1" data-price="54.90" data-store="Flowers Fast" href="/deal/sweet-perfection-bouquet-m231679-c15-5182">
         <div class="shot"><img src="https://flowersfast.com/f5182l.jpg" alt="Sweet Perfection Bouquet" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -581,7 +627,7 @@
           <div class="price">$54.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/bright-days-ahead-bouquet-m231679-d5-5202">
+      <a class="card" data-off="-1" data-price="59.90" data-store="Flowers Fast" href="/deal/bright-days-ahead-bouquet-m231679-d5-5202">
         <div class="shot"><img src="https://flowersfast.com/f5202l.jpg" alt="Bright Days Ahead Bouquet" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -590,7 +636,7 @@
           <div class="price">$59.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/darling-bouquet-m231679-v5681">
+      <a class="card" data-off="-1" data-price="59.90" data-store="Flowers Fast" href="/deal/darling-bouquet-m231679-v5681">
         <div class="shot"><img src="https://flowersfast.com/fv5681l.jpg" alt="Darling Bouquet" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -599,7 +645,7 @@
           <div class="price">$59.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/grateful-centerpiece-m231679-v5572">
+      <a class="card" data-off="-1" data-price="59.90" data-store="Flowers Fast" href="/deal/grateful-centerpiece-m231679-v5572">
         <div class="shot"><img src="https://flowersfast.com/fv5572l.jpg" alt="Grateful Centerpiece" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -608,7 +654,7 @@
           <div class="price">$59.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/joyful-greetings-bouquet-m231679-v5527">
+      <a class="card" data-off="-1" data-price="59.90" data-store="Flowers Fast" href="/deal/joyful-greetings-bouquet-m231679-v5527">
         <div class="shot"><img src="https://flowersfast.com/fv5527l.jpg" alt="Joyful Greetings Bouquet" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -617,7 +663,7 @@
           <div class="price">$59.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/leafy-trails-bouquet-m231679-v5851">
+      <a class="card" data-off="-1" data-price="59.90" data-store="Flowers Fast" href="/deal/leafy-trails-bouquet-m231679-v5851">
         <div class="shot"><img src="https://flowersfast.com/fv5851l.jpg" alt="Leafy Trails Bouquet" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -626,7 +672,7 @@
           <div class="price">$59.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/lula-s-garden-bamboo-bliss-red-bow-fedex-m231679-p4401">
+      <a class="card" data-off="-1" data-price="59.90" data-store="Flowers Fast" href="/deal/lula-s-garden-bamboo-bliss-red-bow-fedex-m231679-p4401">
         <div class="shot"><img src="https://flowersfast.com/fp4401l.jpg" alt="Lula&#x27;s Garden Bamboo Bliss - Red Bow - FedEx" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -635,7 +681,7 @@
           <div class="price">$59.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/lula-s-garden-bamboo-bliss-thank-you-fedex-m231679-p4404">
+      <a class="card" data-off="-1" data-price="59.90" data-store="Flowers Fast" href="/deal/lula-s-garden-bamboo-bliss-thank-you-fedex-m231679-p4404">
         <div class="shot"><img src="https://flowersfast.com/fp4404l.jpg" alt="Lula&#x27;s Garden Bamboo Bliss - Thank You - FedEx" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -644,7 +690,7 @@
           <div class="price">$59.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/lula-s-garden-bamboo-bliss-with-sympathy-fedex-m231679-p4405">
+      <a class="card" data-off="-1" data-price="59.90" data-store="Flowers Fast" href="/deal/lula-s-garden-bamboo-bliss-with-sympathy-fedex-m231679-p4405">
         <div class="shot"><img src="https://flowersfast.com/fp4405l.jpg" alt="Lula&#x27;s Garden Bamboo Bliss - With Sympathy - FedEx" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -653,7 +699,7 @@
           <div class="price">$59.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/lula-s-garden-bamboo-bliss-you-did-it-fedex-m231679-p4406">
+      <a class="card" data-off="-1" data-price="59.90" data-store="Flowers Fast" href="/deal/lula-s-garden-bamboo-bliss-you-did-it-fedex-m231679-p4406">
         <div class="shot"><img src="https://flowersfast.com/fp4406l.jpg" alt="Lula&#x27;s Garden Bamboo Bliss - You Did It - FedEx" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -662,7 +708,7 @@
           <div class="price">$59.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/lula-s-garden-bamboo-glow-get-well-soon-fedex-m231679-p4414">
+      <a class="card" data-off="-1" data-price="59.90" data-store="Flowers Fast" href="/deal/lula-s-garden-bamboo-glow-get-well-soon-fedex-m231679-p4414">
         <div class="shot"><img src="https://flowersfast.com/fp4414l.jpg" alt="Lula&#x27;s Garden Bamboo Glow - Get Well Soon - FedEx" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -671,7 +717,7 @@
           <div class="price">$59.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/mauvelous-bouquet-m231679-ccn">
+      <a class="card" data-off="-1" data-price="59.90" data-store="Flowers Fast" href="/deal/mauvelous-bouquet-m231679-ccn">
         <div class="shot"><img src="https://flowersfast.com/fccnl.jpg" alt="Mauvelous Bouquet" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -680,7 +726,7 @@
           <div class="price">$59.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/pink-princess-philodendron-fedex-m231679-p4239">
+      <a class="card" data-off="-1" data-price="59.90" data-store="Flowers Fast" href="/deal/pink-princess-philodendron-fedex-m231679-p4239">
         <div class="shot"><img src="https://flowersfast.com/fp4239l.jpg" alt="Pink Princess Philodendron - FedEx" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -689,7 +735,7 @@
           <div class="price">$59.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/red-rose-bouquet-12-roses-with-glass-vase-fedex-m231679-fe82">
+      <a class="card" data-off="-1" data-price="59.90" data-store="Flowers Fast" href="/deal/red-rose-bouquet-12-roses-with-glass-vase-fedex-m231679-fe82">
         <div class="shot"><img src="https://flowersfast.com/ffe82l.jpg" alt="Red Rose Bouquet - 12 Roses with Glass Vase - FedEx" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -698,7 +744,7 @@
           <div class="price">$59.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/snow-buddy-winter-roses-fedex-m231679-yafc8">
+      <a class="card" data-off="-1" data-price="59.90" data-store="Flowers Fast" href="/deal/snow-buddy-winter-roses-fedex-m231679-yafc8">
         <div class="shot"><img src="https://flowersfast.com/fyafc8l.jpg" alt="Snow Buddy Winter Roses - FedEx" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -707,7 +753,7 @@
           <div class="price">$59.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/sweet-nothings-bouquet-m231679-b34">
+      <a class="card" data-off="-1" data-price="59.90" data-store="Flowers Fast" href="/deal/sweet-nothings-bouquet-m231679-b34">
         <div class="shot"><img src="https://flowersfast.com/fb34l.jpg" alt="Sweet Nothings Bouquet" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -716,7 +762,7 @@
           <div class="price">$59.90</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/bright-moments-red-rose-fedex-m231679-yafc5">
+      <a class="card" data-off="-1" data-price="64.90" data-store="Flowers Fast" href="/deal/bright-moments-red-rose-fedex-m231679-yafc5">
         <div class="shot"><img src="https://flowersfast.com/fyafc5l.jpg" alt="Bright Moments Red Rose - FedEx" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -729,6 +775,8 @@
 
   <p class="nohits" hidden>No deals at that level in this department right now.
      Tap <strong>All Deals</strong> to see everything again.</p>
+  </div>
+  </div>
 
 
 
@@ -870,10 +918,16 @@ between two near-identical listings normally lives.</p>
 
   function apply(min, max){
     var shown = 0;
+    // The side Filters rail narrows the same cards on another axis (price,
+    // store). Both verdicts are combined here on purpose: if the rail set
+    // `hidden` itself the two would fight, each undoing the other on every
+    // tap -- the same class of bug as the user-agent `hidden` rule above.
+    var extra = window.EBF_RAIL_OK || null;
     cards.forEach(function(c){
       var off = parseInt(c.getAttribute('data-off'), 10);
-      var ok  = (min < 0) ||
-                (off >= min && (max === null || off <= max));
+      var ok  = ((min < 0) ||
+                 (off >= min && (max === null || off <= max)))
+                && (!extra || extra(c));
       c.hidden = !ok;
       if (ok) shown++;
     });
@@ -935,6 +989,15 @@ between two near-identical listings normally lives.</p>
     });
   }
 
+  // The rail calls this after a tick box changes: it re-runs the current
+  // pin with the rail's new verdict folded in.
+  window.EBF_REAPPLY = function(){
+    var on = bar.querySelector('.pinb.on');
+    apply(on ? parseInt(on.getAttribute('data-min'), 10) : -1,
+          on && on.hasAttribute('data-max')
+            ? parseInt(on.getAttribute('data-max'), 10) : null);
+  };
+
   bar.addEventListener('click', function(e){
     var b = e.target.closest('.pinb');
     if (!b) return;
@@ -984,6 +1047,162 @@ between two near-identical listings normally lives.</p>
   } else {
     apply(-1, null);
   }
+})();
+
+/* MJ, 20 Dec call, item 4: the Filters rail down the side.
+
+   It narrows the same grid the pins narrow, on a different axis: price and
+   store. The pins own the discount axis already, so this does not repeat
+   them. Every option is built from the cards actually on the page -- a
+   department selling from one store shows no store group, and a price band
+   nothing falls into is never offered. If this script never runs the page is
+   complete and the rail simply stays hidden, same contract as the pins. */
+(function(){
+  var railEl = document.getElementById('frail');
+  var grid   = document.getElementById('deals');
+  var clear  = document.getElementById('fclear');
+  if (!railEl || !grid) return;
+
+  var BANDS = [
+    ['u25',   'Under $25',     0,    25],
+    ['25-50', '$25 to $50',    25,   50],
+    ['50-100','$50 to $100',   50,  100],
+    ['100-250','$100 to $250', 100, 250],
+    ['250',   '$250 and up',   250, null]
+  ];
+
+  var cards = [];
+  var picked = { price: {}, store: {} };
+
+  function priceOf(c){
+    var v = c.getAttribute('data-price');
+    if (v === null || v === '') return null;
+    var n = parseFloat(v);
+    return isNaN(n) ? null : n;
+  }
+  function bandOf(c){
+    var n = priceOf(c);
+    if (n === null) return null;
+    for (var i = 0; i < BANDS.length; i++){
+      var lo = BANDS[i][2], hi = BANDS[i][3];
+      if (n >= lo && (hi === null || n < hi)) return BANDS[i][0];
+    }
+    return null;
+  }
+  function storeOf(c){
+    return (c.getAttribute('data-store') || '').trim();
+  }
+
+  function anyPicked(){
+    return Object.keys(picked.price).length > 0 ||
+           Object.keys(picked.store).length > 0;
+  }
+
+  // The verdict the pin engine folds in beside its own.
+  window.EBF_RAIL_OK = function(c){
+    var pk = Object.keys(picked.price);
+    if (pk.length){
+      var b = bandOf(c);
+      if (!b || pk.indexOf(b) < 0) return false;
+    }
+    var sk = Object.keys(picked.store);
+    if (sk.length){
+      if (sk.indexOf(storeOf(c)) < 0) return false;
+    }
+    return true;
+  };
+
+  function redraw(){
+    if (window.EBF_REAPPLY) { window.EBF_REAPPLY(); return; }
+    // No pin bar on this page, so the rail is the only filter here.
+    var none = document.querySelector('.nohits'), shown = 0;
+    cards.forEach(function(c){
+      var ok = window.EBF_RAIL_OK(c);
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (none) none.hidden = shown !== 0;
+  }
+
+  function esc(t){
+    return String(t).replace(/[&<>"]/g, function(ch){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]; });
+  }
+
+  // Counts are of the whole page, not of what the other groups leave
+  // standing. Recomputing them against the current selection makes an
+  // option you just ticked read "0", which looks broken.
+  function group(host, title, kind, opts){
+    if (opts.length < 2) { host.innerHTML = ''; return 0; }
+    var h = '<h3>' + esc(title) + '</h3>';
+    opts.forEach(function(o){
+      var on = picked[kind][o.key] ? ' checked' : '';
+      h += '<label class="fopt"><input type="checkbox" data-kind="' + kind +
+           '" value="' + esc(o.key) + '"' + on + '>' +
+           '<span>' + esc(o.label) + '</span>' +
+           '<span class="fn">' + o.n + '</span></label>';
+    });
+    host.innerHTML = h;
+    return opts.length;
+  }
+
+  function build(){
+    cards = [].slice.call(grid.querySelectorAll('.card'));
+
+    var pc = {};
+    cards.forEach(function(c){
+      var b = bandOf(c); if (b) pc[b] = (pc[b] || 0) + 1; });
+    var popts = [];
+    BANDS.forEach(function(b){
+      if (pc[b[0]]) popts.push({ key: b[0], label: b[1], n: pc[b[0]] }); });
+
+    var sc = {};
+    cards.forEach(function(c){
+      var st = storeOf(c); if (st) sc[st] = (sc[st] || 0) + 1; });
+    var sopts = Object.keys(sc).sort(function(a, b){
+      return sc[b] - sc[a] || a.localeCompare(b); })
+      .slice(0, 8)
+      .map(function(k){ return { key: k, label: k, n: sc[k] }; });
+
+    // Drop a tick for an option that no longer exists, or the rail would
+    // filter the grid down to nothing with no visible reason why.
+    Object.keys(picked.price).forEach(function(k){ if (!pc[k]) delete picked.price[k]; });
+    Object.keys(picked.store).forEach(function(k){ if (!sc[k]) delete picked.store[k]; });
+
+    var n = group(document.getElementById('fprice'), 'Price', 'price', popts)
+          + group(document.getElementById('fstore'), 'Store', 'store', sopts);
+    railEl.hidden = n === 0;
+    if (clear) clear.hidden = !anyPicked();
+  }
+
+  railEl.addEventListener('change', function(e){
+    var box = e.target;
+    if (!box || box.type !== 'checkbox') return;
+    var kind = box.getAttribute('data-kind');
+    if (!kind || !picked[kind]) return;
+    if (box.checked) picked[kind][box.value] = 1;
+    else delete picked[kind][box.value];
+    if (clear) clear.hidden = !anyPicked();
+    redraw();
+  });
+
+  if (clear) clear.addEventListener('click', function(){
+    picked = { price: {}, store: {} };
+    [].forEach.call(railEl.querySelectorAll('input[type=checkbox]'),
+      function(b){ b.checked = false; });
+    clear.hidden = true;
+    redraw();
+  });
+
+  // Amazon's cards are fetched after the page loads, so the bands and the
+  // store list are rebuilt when they land -- otherwise a department whose
+  // Amazon deals are its cheapest would offer no "Under $25".
+  document.addEventListener('ebf:cards-added', function(){
+    build();
+    if (anyPicked()) redraw();
+  });
+
+  build();
 })();
 
 /* The strip arrows and the tier filter.

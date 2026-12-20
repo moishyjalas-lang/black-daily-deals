@@ -124,6 +124,44 @@
   }
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
         gap:16px;margin:22px 0 10px;}
+
+  /* MJ, 20 Dec call, item 4: "filters down the side of every shelf." The
+     rail sits beside the grid on a desktop and folds above it on a phone,
+     where a fixed side column would squeeze the cards to one per row.
+     It is built from the cards actually on the page, so a department with
+     one store shows no store group at all rather than a list of one. */
+  .shoprow{display:flex;gap:20px;align-items:flex-start;}
+  .gridwrap{flex:1 1 auto;min-width:0;}
+  .frail{flex:0 0 206px;position:sticky;top:84px;margin:22px 0 10px;
+         background:var(--glass);backdrop-filter:blur(13px);
+         border:1px solid var(--glass-edge);border-radius:16px;
+         padding:16px 15px 15px;}
+  .frail[hidden]{display:none !important;}
+  .frail h2{margin:0 0 11px;font-size:15px;letter-spacing:.06em;
+            text-transform:uppercase;color:#e9cf9b;}
+  .fgroup{margin:0 0 14px;}
+  .fgroup:last-of-type{margin-bottom:10px;}
+  .fgroup h3{margin:0 0 7px;font-size:12.5px;letter-spacing:.05em;
+             text-transform:uppercase;color:#bfae8e;font-weight:600;}
+  .fopt{display:flex;align-items:center;gap:8px;padding:3px 0;
+        font-size:14px;color:var(--text);cursor:pointer;}
+  .fopt input{accent-color:#d5a047;width:15px;height:15px;cursor:pointer;
+              flex:0 0 auto;}
+  .fopt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .fopt .fn{margin-left:auto;color:#9b8e75;font-size:12.5px;flex:0 0 auto;}
+  .fclear{width:100%;margin-top:4px;padding:8px 10px;cursor:pointer;
+          background:rgba(213,160,71,.14);color:#f0d9a7;font-family:inherit;
+          border:1px solid rgba(213,160,71,.42);border-radius:9px;
+          font-size:13.5px;}
+  .fclear:hover{background:rgba(213,160,71,.22);}
+  .fclear[hidden]{display:none !important;}
+  @media(max-width:900px){
+    .shoprow{display:block;}
+    .frail{position:static;margin:16px 0 0;flex:none;}
+    .frail h2{margin-bottom:9px;}
+    .fgroup{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;}
+    .fgroup h3{width:100%;margin-bottom:4px;}
+  }
   .card{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
         border-radius:16px;overflow:hidden;text-decoration:none;
         color:var(--text);display:flex;flex-direction:column;}
@@ -292,8 +330,16 @@
     <p class="pincount" role="status"></p>
   </nav>
 
+  <div class="shoprow">
+  <aside class="frail" id="frail" hidden>
+    <h2>Filters</h2>
+    <div class="fgroup" id="fprice"></div>
+    <div class="fgroup" id="fstore"></div>
+    <button class="fclear" id="fclear" type="button" hidden>Clear filters</button>
+  </aside>
+  <div class="gridwrap">
   <div class="grid" id="deals">
-      <a class="card" data-off="6" href="/deal/crigge-mini-c-smart-cat-litter-box-open-top-self-cleaning-sy-gb531686">
+      <a class="card" data-off="6" data-price="281.12" data-store="Geekbuying" href="/deal/crigge-mini-c-smart-cat-litter-box-open-top-self-cleaning-sy-gb531686">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-07-06/Crigge-MINI-C-Smart-Cat-Litter-Box-White-531686-0._w800_.jpg" alt="Crigge MINI-C Smart Cat Litter Box, Open-Top Self-Cleaning System, WiFi App Control,  Health Tracking, 35dB Ultra-Quiet Operation, Dual Infrared Safety Sensors, Automatic Waste Separation, Detachable Drum Design, Built-in Deodorizing Cartridge" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">7% off</span></div>
         <div class="info">
           
@@ -302,7 +348,7 @@
           <div class="price">$281.12<span class="was">$302.02</span></div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/pet-dent-toothbrush-for-dogs-cats-1-piece-m4247934-pet-dent-toothbrush-947">
+      <a class="card" data-off="-1" data-price="11.77" data-store="Best Vet Care" href="/deal/pet-dent-toothbrush-for-dogs-cats-1-piece-m4247934-pet-dent-toothbrush-947">
         <div class="shot"><img src="https://www.bestvetcare.com/images_new/NEW_PROD/pet-dent-toothbrush--1600.jpg" alt="Pet Dent Toothbrush For Dogs &amp; Cats 1 Piece" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -311,7 +357,7 @@
           <div class="price">$11.77</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/cestem-for-small-medium-dogs-1-tablet-m4247934-cestem-887">
+      <a class="card" data-off="-1" data-price="12.76" data-store="Best Vet Care" href="/deal/cestem-for-small-medium-dogs-1-tablet-m4247934-cestem-887">
         <div class="shot"><img src="https://www.bestvetcare.com/images_new/NEW_PROD/cestem-flavor-tablets-for-small-and-medium-dogs-1600.jpg" alt="Cestem For Small/Medium Dogs 1 Tablet" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -320,7 +366,7 @@
           <div class="price">$12.76</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/mediworm-for-small-medium-dogs-10-22-lbs-4-tablets-m4247934-mediworm-1096">
+      <a class="card" data-off="-1" data-price="12.76" data-store="Best Vet Care" href="/deal/mediworm-for-small-medium-dogs-10-22-lbs-4-tablets-m4247934-mediworm-1096">
         <div class="shot"><img src="https://www.bestvetcare.com/images_new/NEW_PROD/mediworm-for-small-dogs-10-22-lbs-1600.jpg" alt="Mediworm For Small &amp; Medium Dogs (10-22 Lbs) 4 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -329,7 +375,7 @@
           <div class="price">$12.76</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/milbemax-chewable-for-small-dogs-under-11-lbs-5-kgs-2-chews-m4247934-milbemax-1067">
+      <a class="card" data-off="-1" data-price="12.76" data-store="Best Vet Care" href="/deal/milbemax-chewable-for-small-dogs-under-11-lbs-5-kgs-2-chews-m4247934-milbemax-1067">
         <div class="shot"><img src="https://www.bestvetcare.com/images_new/NEW_PROD/milbemax-chewable-for-small-dogs-up-to-11-lbs-1600.jpg" alt="Milbemax Chewable For Small Dogs Under 11 Lbs (5 Kgs) 2 Chews" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -338,7 +384,7 @@
           <div class="price">$12.76</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/cleanear-for-dogs-30-ml-m4250177-cleanear-172">
+      <a class="card" data-off="-1" data-price="12.89" data-store="Budget Pet Care" href="/deal/cleanear-for-dogs-30-ml-m4250177-cleanear-172">
         <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/Cleaner30mlNew.jpg" alt="Cleanear For Dogs 30 Ml" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -347,7 +393,7 @@
           <div class="price">$12.89</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/milprazon-worming-chewable-for-small-dogs-puppies-upto-11lbs-m4247933-milprazon-worming-chewable-2635">
+      <a class="card" data-off="-1" data-price="15.63" data-store="Canada Pet Care" href="/deal/milprazon-worming-chewable-for-small-dogs-puppies-upto-11lbs-m4247933-milprazon-worming-chewable-2635">
         <div class="shot"><img src="https://www.canadapetcare.com/images/ProductImagesNew/milprazon-worming-chewable-for-small-dogspuppies-upto-11lbs-1600.jpg" alt="Milprazon Worming Chewable For Small Dogs/Puppies Upto 11lbs 4 Chews" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -356,7 +402,7 @@
           <div class="price">$15.63</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/ultrum-line-up-spot-on-for-large-dogs-44-88-lbs-yellow-2-pac-m4247933-ultrum-line-up-1130">
+      <a class="card" data-off="-1" data-price="15.63" data-store="Canada Pet Care" href="/deal/ultrum-line-up-spot-on-for-large-dogs-44-88-lbs-yellow-2-pac-m4247933-ultrum-line-up-1130">
         <div class="shot"><img src="https://www.canadapetcare.com/images/ProductImagesNew/ultrum-line-up-spot-on-for-large-dogs-44-88-lbs-yellow-1600.jpg" alt="Ultrum Line-Up Spot-On For Large Dogs 44-88 Lbs (Yellow) 2 Pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -365,7 +411,7 @@
           <div class="price">$15.63</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/bob-martin-natural-citronella-oil-conditioning-shampoo-for-d-m4247934-bob-martin-natural-citronella-oil-condit">
+      <a class="card" data-off="-1" data-price="15.73" data-store="Best Vet Care" href="/deal/bob-martin-natural-citronella-oil-conditioning-shampoo-for-d-m4247934-bob-martin-natural-citronella-oil-condit">
         <div class="shot"><img src="https://www.bestvetcare.com/images_new/NEW_PROD/Bob-Martin-Dog-Condition-Shampoo-Citronela-200ml_05012023_223930.jpg" alt="Bob Martin Natural Citronella Oil Conditioning Shampoo For Dogs 200 Ml" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -374,7 +420,7 @@
           <div class="price">$15.73</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/fiprotec-spot-on-for-small-dogs-up-to-22lbs-blue-1-pack-m4247934-fiprotec-spot-on-2626">
+      <a class="card" data-off="-1" data-price="15.73" data-store="Best Vet Care" href="/deal/fiprotec-spot-on-for-small-dogs-up-to-22lbs-blue-1-pack-m4247934-fiprotec-spot-on-2626">
         <div class="shot"><img src="https://www.bestvetcare.com/images_new/NEW_PROD/FIPROTEC-DOG-0-10KG-SML-BLUE_10032023_223739.jpg" alt="Fiprotec Spot-On For Small Dogs Up To 22lbs (Blue) 1 Pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -383,7 +429,7 @@
           <div class="price">$15.73</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/milprazon-worming-chewable-for-small-dogs-puppies-upto-11lbs-m4250177-milprazon-worming-chewable-2989">
+      <a class="card" data-off="-1" data-price="15.89" data-store="Budget Pet Care" href="/deal/milprazon-worming-chewable-for-small-dogs-puppies-upto-11lbs-m4250177-milprazon-worming-chewable-2989">
         <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/Milprazon-2.5mg-or-25mg-Chewable-Tablets-for-Small-Dogs-and-Puppies_08302022_045619.jpg" alt="Milprazon Worming Chewable For Small Dogs/Puppies Upto 11lbs 8 Chews" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -392,7 +438,7 @@
           <div class="price">$15.89</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/bob-martin-clear-3-in-1-dewormer-for-small-to-medium-dogs-1x-m4250177-bob-martin-clear-3-in-1-dewormer-3124">
+      <a class="card" data-off="-1" data-price="16.89" data-store="Budget Pet Care" href="/deal/bob-martin-clear-3-in-1-dewormer-for-small-to-medium-dogs-1x-m4250177-bob-martin-clear-3-in-1-dewormer-3124">
         <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/Bob-Martin-Vetcare-3-in-1-Small-Medium-Dog-Dewormer-15gm_04242023_233418.jpg" alt="Bob Martin Clear 3 In 1 Dewormer For Small To Medium Dogs 1x15g 1 Pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -401,7 +447,7 @@
           <div class="price">$16.89</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/bob-martin-vetcare-dewormer-for-small-to-medium-dogs-2-table-m4250177-bob-martin-vetcare-dewormer-3138">
+      <a class="card" data-off="-1" data-price="16.89" data-store="Budget Pet Care" href="/deal/bob-martin-vetcare-dewormer-for-small-to-medium-dogs-2-table-m4250177-bob-martin-vetcare-dewormer-3138">
         <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/Bob-Martin-Vetcare-Small-Medium-Dogs-Dewormer-2-Tablets_04252023_014107.jpg" alt="Bob Martin Vetcare Dewormer For Small To Medium Dogs 2 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -410,7 +456,7 @@
           <div class="price">$16.89</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/bob-martin-clear-tick-flea-collar-for-all-dogs-60cm-1-pack-m4247934-bob-martin-clear-tick-flea-collar-2486">
+      <a class="card" data-off="-1" data-price="17.71" data-store="Best Vet Care" href="/deal/bob-martin-clear-tick-flea-collar-for-all-dogs-60cm-1-pack-m4247934-bob-martin-clear-tick-flea-collar-2486">
         <div class="shot"><img src="https://www.bestvetcare.com/images_new/NEW_PROD/BOB-martin-Tick-Flea-collar-dogs_04092026_002226.jpg" alt="Bob Martin Clear Tick &amp; Flea Collar For All Dogs 60cm 1 Pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -419,7 +465,7 @@
           <div class="price">$17.71</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/bob-martin-clear-ticks-fleas-spot-on-for-large-dogs-2x1ml-1-m4247934-bob-martin-clear-ticks-fleas-spot-on-249">
+      <a class="card" data-off="-1" data-price="17.71" data-store="Best Vet Care" href="/deal/bob-martin-clear-ticks-fleas-spot-on-for-large-dogs-2x1ml-1-m4247934-bob-martin-clear-ticks-fleas-spot-on-249">
         <div class="shot"><img src="https://www.bestvetcare.com/images_new/NEW_PROD/Bob-Martin-Vetcare-Spot-On-Large-Dogs-2ml_05052023_050423.jpg" alt="Bob Martin Clear Ticks &amp; Fleas Spot On For Large Dogs 2x1ml 1 Pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -428,7 +474,7 @@
           <div class="price">$17.71</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/panacur-worming-paste-for-dogs-1-pack-m4247934-panacur-worming-paste-885">
+      <a class="card" data-off="-1" data-price="17.71" data-store="Best Vet Care" href="/deal/panacur-worming-paste-for-dogs-1-pack-m4247934-panacur-worming-paste-885">
         <div class="shot"><img src="https://www.bestvetcare.com/images_new/NEW_PROD/panacur-wormer-paste-for-catsdogs-1600.jpg" alt="Panacur Worming Paste For Dogs 1 Pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -437,7 +483,7 @@
           <div class="price">$17.71</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/triworm-d-dewormer-for-large-dogs-2-tablets-m4247934-triworm-d-dewormer-2225">
+      <a class="card" data-off="-1" data-price="17.71" data-store="Best Vet Care" href="/deal/triworm-d-dewormer-for-large-dogs-2-tablets-m4247934-triworm-d-dewormer-2225">
         <div class="shot"><img src="https://www.bestvetcare.com/images_new/NEW_PROD/triworm-d-dewormer-for-large-dogs-35kg-1600.jpg" alt="Triworm-D Dewormer For Large Dogs 2 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -446,7 +492,7 @@
           <div class="price">$17.71</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/veggiedent-dental-chews-for-extra-small-dogs-15-chews-m4247934-veggiedent-dental-chews-2500">
+      <a class="card" data-off="-1" data-price="17.71" data-store="Best Vet Care" href="/deal/veggiedent-dental-chews-for-extra-small-dogs-15-chews-m4247934-veggiedent-dental-chews-2500">
         <div class="shot"><img src="https://www.bestvetcare.com/images_new/NEW_PROD/Virbac-Veggiedent-very-small-dog-up-to-5kg_05282023_213029.jpg" alt="Veggiedent Dental Chews For Extra Small Dogs 15 Chews" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -455,7 +501,7 @@
           <div class="price">$17.71</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/bob-martin-clear-tick-flea-collar-for-all-dogs-60cm-1-pack-m4250177-bob-martin-clear-tick-flea-collar-3141">
+      <a class="card" data-off="-1" data-price="17.89" data-store="Budget Pet Care" href="/deal/bob-martin-clear-tick-flea-collar-for-all-dogs-60cm-1-pack-m4250177-bob-martin-clear-tick-flea-collar-3141">
         <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/BOB-martin-Tick-Flea-collar-dogs_04092026_002511.jpg" alt="Bob Martin Clear Tick &amp; Flea Collar For All Dogs 60cm 1 Pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -464,7 +510,7 @@
           <div class="price">$17.89</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/veggiedent-dental-chews-for-extra-small-dogs-15-chews-m4250177-veggiedent-dental-chews-3156">
+      <a class="card" data-off="-1" data-price="17.89" data-store="Budget Pet Care" href="/deal/veggiedent-dental-chews-for-extra-small-dogs-15-chews-m4250177-veggiedent-dental-chews-3156">
         <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/Virbac-Veggiedent-very-small-dog-up-to-5kg_05142023_212312.jpg" alt="Veggiedent Dental Chews For Extra Small Dogs 15 Chews" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -473,7 +519,7 @@
           <div class="price">$17.89</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/bob-martin-multicare-condition-tablets-for-medium-dogs-100-t-m4247933-bob-martin-multicare-condition-tablets-2">
+      <a class="card" data-off="-1" data-price="18.78" data-store="Canada Pet Care" href="/deal/bob-martin-multicare-condition-tablets-for-medium-dogs-100-t-m4247933-bob-martin-multicare-condition-tablets-2">
         <div class="shot"><img src="https://www.canadapetcare.com/images/ProductImagesNew/Bob-Martin-Medium-Dog-Multicare-Condition-50-Tablets_04272023_014831.jpg" alt="Bob Martin Multicare Condition Tablets For Medium Dogs 100 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -482,7 +528,7 @@
           <div class="price">$18.78</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/kyron-cani-vit-supplement-powder-for-dogs-and-cats-250-gm-m4250177-kyron-cani-vit-supplement-powder-3276">
+      <a class="card" data-off="-1" data-price="18.89" data-store="Budget Pet Care" href="/deal/kyron-cani-vit-supplement-powder-for-dogs-and-cats-250-gm-m4250177-kyron-cani-vit-supplement-powder-3276">
         <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/CANI-VIT_10092023_211107.jpg" alt="Kyron Cani-Vit Supplement Powder For Dogs And Cats 250 Gm" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -491,7 +537,7 @@
           <div class="price">$18.89</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/optixcare-dog-cat-eye-cleaner-100-ml-m4250177-optixcare-dog-cat-eye-cleaner-2790">
+      <a class="card" data-off="-1" data-price="18.89" data-store="Budget Pet Care" href="/deal/optixcare-dog-cat-eye-cleaner-100-ml-m4250177-optixcare-dog-cat-eye-cleaner-2790">
         <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/optixcare-dog-and-cat-eye-cleaner.jpg" alt="Optixcare Dog &amp; Cat Eye Cleaner 100 Ml" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -500,7 +546,7 @@
           <div class="price">$18.89</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/bob-martin-arthripet-extra-strong-for-dogs-cats-30-tablets-m4247934-bob-martin-arthripet-extra-strong-2492">
+      <a class="card" data-off="-1" data-price="19.69" data-store="Best Vet Care" href="/deal/bob-martin-arthripet-extra-strong-for-dogs-cats-30-tablets-m4247934-bob-martin-arthripet-extra-strong-2492">
         <div class="shot"><img src="https://www.bestvetcare.com/images_new/NEW_PROD/Bob-Martin-Dog-and-Cat-Arthipet-Extra-Strong-30-Tablets_05052023_050819.jpg" alt="Bob Martin Arthripet Extra Strong For Dogs &amp; Cats 30 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -509,7 +555,7 @@
           <div class="price">$19.69</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/cestem-for-small-medium-dogs-2-tablets-m4247934-cestem-888">
+      <a class="card" data-off="-1" data-price="19.69" data-store="Best Vet Care" href="/deal/cestem-for-small-medium-dogs-2-tablets-m4247934-cestem-888">
         <div class="shot"><img src="https://www.bestvetcare.com/images_new/NEW_PROD/cestem-flavor-tablets-for-small-and-medium-dogs-1600.jpg" alt="Cestem For Small/Medium Dogs 2 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -518,7 +564,7 @@
           <div class="price">$19.69</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/dorwest-wheatgerm-oil-liquid-for-dogs-and-cats-100-ml-m4247934-dorwest-wheatgerm-oil-liquid-2590">
+      <a class="card" data-off="-1" data-price="19.69" data-store="Best Vet Care" href="/deal/dorwest-wheatgerm-oil-liquid-for-dogs-and-cats-100-ml-m4247934-dorwest-wheatgerm-oil-liquid-2590">
         <div class="shot"><img src="https://www.bestvetcare.com/images_new/NEW_PROD/Dorwest-Wheatgerm-Oil-Liquid-for-Dogs-and-Cats-100ml_08072023_011236.jpg" alt="Dorwest Wheatgerm Oil Liquid For Dogs And Cats 100 Ml" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -527,7 +573,7 @@
           <div class="price">$19.69</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/ultrum-line-up-spot-on-for-large-dogs-44-88-lbs-yellow-4-pac-m4247934-ultrum-line-up-spot-on-1123">
+      <a class="card" data-off="-1" data-price="19.69" data-store="Best Vet Care" href="/deal/ultrum-line-up-spot-on-for-large-dogs-44-88-lbs-yellow-4-pac-m4247934-ultrum-line-up-spot-on-1123">
         <div class="shot"><img src="https://www.bestvetcare.com/images_new/NEW_PROD/ultrum-line-up-spot-on-for-large-dogs-44-88-lbs-yellow-1600.jpg" alt="Ultrum Line-Up Spot-On For Large Dogs (44-88 Lbs) Yellow 4 Pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -536,7 +582,7 @@
           <div class="price">$19.69</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/endogard-for-large-dogs-20kg-44lbs-2-tablets-m4247933-endogard-1060">
+      <a class="card" data-off="-1" data-price="19.83" data-store="Canada Pet Care" href="/deal/endogard-for-large-dogs-20kg-44lbs-2-tablets-m4247933-endogard-1060">
         <div class="shot"><img src="https://www.canadapetcare.com/images/ProductImagesNew/endogard-for-large-dogs-44lbs-1600.jpg" alt="Endogard For Large Dogs 20kg (44lbs) 2 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -545,7 +591,7 @@
           <div class="price">$19.83</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/avert-bitter-solution-for-dogs-cats-100-ml-m4250177-avert-bitter-solution-1327">
+      <a class="card" data-off="-1" data-price="19.89" data-store="Budget Pet Care" href="/deal/avert-bitter-solution-for-dogs-cats-100-ml-m4250177-avert-bitter-solution-1327">
         <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/Avert-Bitter-Solution-100-ml.jpg" alt="Avert Bitter Solution For Dogs &amp; Cats 100 Ml" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -554,7 +600,7 @@
           <div class="price">$19.89</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/bob-martin-arthripet-extra-strong-for-dogs-cats-30-tablets-m4250177-bob-martin-arthripet-extra-strong-3147">
+      <a class="card" data-off="-1" data-price="19.89" data-store="Budget Pet Care" href="/deal/bob-martin-arthripet-extra-strong-for-dogs-cats-30-tablets-m4250177-bob-martin-arthripet-extra-strong-3147">
         <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/Bob-Martin-Dog-and-Cat-Arthipet-Extra-Strong-30-Tablets_04252023_033640.jpg" alt="Bob Martin Arthripet Extra Strong For Dogs &amp; Cats 30 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -563,7 +609,7 @@
           <div class="price">$19.89</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/dorwest-wheatgerm-oil-liquid-for-dogs-and-cats-100-ml-m4250177-dorwest-wheatgerm-oil-liquid-3245">
+      <a class="card" data-off="-1" data-price="19.89" data-store="Budget Pet Care" href="/deal/dorwest-wheatgerm-oil-liquid-for-dogs-and-cats-100-ml-m4250177-dorwest-wheatgerm-oil-liquid-3245">
         <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/Dorwest-Wheatgerm-Oil-Liquid-for-Dogs-and-Cats-100ml_08032023_002733.jpg" alt="Dorwest Wheatgerm Oil Liquid For Dogs And Cats 100 Ml" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -572,7 +618,7 @@
           <div class="price">$19.89</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/drontal-plus-for-small-medium-dogs-10kg-22lbs-4-tablets-m4250177-drontal-1181">
+      <a class="card" data-off="-1" data-price="19.89" data-store="Budget Pet Care" href="/deal/drontal-plus-for-small-medium-dogs-10kg-22lbs-4-tablets-m4250177-drontal-1181">
         <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/drontal-plus-for-medium-dogs-31-10-kg.jpg" alt="Drontal Plus For Small &amp; Medium Dogs 10kg (22lbs) 4 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -581,7 +627,7 @@
           <div class="price">$19.89</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/fido-s-tear-stain-remover-for-cats-dogs-125-ml-m4250177-fido-s-tear-stain-remover-for-cats-dogs-">
+      <a class="card" data-off="-1" data-price="19.89" data-store="Budget Pet Care" href="/deal/fido-s-tear-stain-remover-for-cats-dogs-125-ml-m4250177-fido-s-tear-stain-remover-for-cats-dogs-">
         <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/Fidos-Tear-Stain-Remover-for-Cats-and-Dogs.jpg" alt="Fido&#x27;s Tear Stain Remover For Cats &amp; Dogs 125 Ml" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -590,7 +636,7 @@
           <div class="price">$19.89</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/lamberts-multi-vitamin-and-mineral-for-dogs-90-tablets-m4250177-lamberts-multi-vitamin-and-mineral-for-d">
+      <a class="card" data-off="-1" data-price="19.89" data-store="Budget Pet Care" href="/deal/lamberts-multi-vitamin-and-mineral-for-dogs-90-tablets-m4250177-lamberts-multi-vitamin-and-mineral-for-d">
         <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/Lamberts-pet-nutrition-Multi-Vitamin-and-Mineral-for-Dogs.jpg" alt="Lamberts Multi Vitamin And Mineral For Dogs 90 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -599,7 +645,7 @@
           <div class="price">$19.89</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/ultrum-line-up-spot-on-for-large-dogs-44-88-lbs-yellow-4-pac-m4250177-ultrum-line-up-spot-on-1399">
+      <a class="card" data-off="-1" data-price="19.89" data-store="Budget Pet Care" href="/deal/ultrum-line-up-spot-on-for-large-dogs-44-88-lbs-yellow-4-pac-m4250177-ultrum-line-up-spot-on-1399">
         <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/Ultrum-Line-Up-Spot-On-for-Dogs.jpg" alt="Ultrum Line-Up Spot On For Large Dogs 44-88 Lbs (Yellow) 4 Pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -608,7 +654,7 @@
           <div class="price">$19.89</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/ultrum-line-up-spot-on-for-small-dogs-up-to-22-lbs-blue-6-pa-m4250177-ultrum-line-up-spot-on-1893">
+      <a class="card" data-off="-1" data-price="19.89" data-store="Budget Pet Care" href="/deal/ultrum-line-up-spot-on-for-small-dogs-up-to-22-lbs-blue-6-pa-m4250177-ultrum-line-up-spot-on-1893">
         <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/Ultrum-Line-Up-Spot-On-for-Dogs.jpg" alt="Ultrum Line-Up Spot On For Small Dogs Up To 22 Lbs (Blue) 6 Pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -617,7 +663,7 @@
           <div class="price">$19.89</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/dorwest-neutradog-tablets-for-dogs-and-cats-100-tablets-m4247934-dorwest-neutradog-tablets-2584">
+      <a class="card" data-off="-1" data-price="20.68" data-store="Best Vet Care" href="/deal/dorwest-neutradog-tablets-for-dogs-and-cats-100-tablets-m4247934-dorwest-neutradog-tablets-2584">
         <div class="shot"><img src="https://www.bestvetcare.com/images_new/NEW_PROD/Dorwest-Neutradog-Tablets-for-Dogs-and-Cats-100tabs_08072023_000724.jpg" alt="Dorwest Neutradog Tablets For Dogs And Cats 100 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -626,7 +672,7 @@
           <div class="price">$20.68</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/kyron-gerivet-nutritional-supplement-powder-for-dogs-and-cat-m4247934-kyron-gerivet-nutritional-supplement-pow">
+      <a class="card" data-off="-1" data-price="20.68" data-store="Best Vet Care" href="/deal/kyron-gerivet-nutritional-supplement-powder-for-dogs-and-cat-m4247934-kyron-gerivet-nutritional-supplement-pow">
         <div class="shot"><img src="https://www.bestvetcare.com/images_new/NEW_PROD/Kyron-Gerivet-Nutritional-Supplement-Powder-for-Dogs-250gm_08072023_011545.jpg" alt="Kyron Gerivet Nutritional Supplement Powder For Dogs And Cats 250 Gm" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -635,7 +681,7 @@
           <div class="price">$20.68</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/bob-martin-arthripet-extra-strong-for-dogs-cats-30-tablets-m4247933-bob-martin-arthripet-extra-strong-2786">
+      <a class="card" data-off="-1" data-price="20.88" data-store="Canada Pet Care" href="/deal/bob-martin-arthripet-extra-strong-for-dogs-cats-30-tablets-m4247933-bob-martin-arthripet-extra-strong-2786">
         <div class="shot"><img src="https://www.canadapetcare.com/images/ProductImagesNew/Bob-Martin-Dog-and-Cat-Arthipet-Extra-Strong-30-Tablets_04272023_023255.jpg" alt="Bob Martin Arthripet Extra Strong For Dogs &amp; Cats 30 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -644,7 +690,7 @@
           <div class="price">$20.88</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/drontal-plus-for-medium-dogs-3-1-10-kg-4-tablets-m4247933-drontal-962">
+      <a class="card" data-off="-1" data-price="20.88" data-store="Canada Pet Care" href="/deal/drontal-plus-for-medium-dogs-3-1-10-kg-4-tablets-m4247933-drontal-962">
         <div class="shot"><img src="https://www.canadapetcare.com/images/ProductImagesNew/drontal-plus-for-medium-dogs-31-10-kg.jpg" alt="Drontal Plus For Medium Dogs 3.1 - 10 Kg 4 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -653,7 +699,7 @@
           <div class="price">$20.88</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/triworm-d-dewormer-for-dogs-8-tablets-m4247933-triworm-d-dewormer-1127">
+      <a class="card" data-off="-1" data-price="20.88" data-store="Canada Pet Care" href="/deal/triworm-d-dewormer-for-dogs-8-tablets-m4247933-triworm-d-dewormer-1127">
         <div class="shot"><img src="https://www.canadapetcare.com/images/ProductImagesNew/triworm-d-dewormer-for-large-dogs-35kg-1600.jpg" alt="Triworm-D Dewormer For Dogs 8 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -662,7 +708,7 @@
           <div class="price">$20.88</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/ultrum-line-up-spot-on-for-large-dogs-44-88-lbs-yellow-4-pac-m4247933-ultrum-line-up-1131">
+      <a class="card" data-off="-1" data-price="20.88" data-store="Canada Pet Care" href="/deal/ultrum-line-up-spot-on-for-large-dogs-44-88-lbs-yellow-4-pac-m4247933-ultrum-line-up-1131">
         <div class="shot"><img src="https://www.canadapetcare.com/images/ProductImagesNew/ultrum-line-up-spot-on-for-large-dogs-44-88-lbs-yellow-1600.jpg" alt="Ultrum Line-Up Spot-On For Large Dogs 44-88 Lbs (Yellow) 4 Pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -671,7 +717,7 @@
           <div class="price">$20.88</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/ultrum-line-up-spot-on-for-small-dogs-up-to-22-lbs-blue-6-pa-m4247933-ultrum-line-up-1223">
+      <a class="card" data-off="-1" data-price="20.88" data-store="Canada Pet Care" href="/deal/ultrum-line-up-spot-on-for-small-dogs-up-to-22-lbs-blue-6-pa-m4247933-ultrum-line-up-1223">
         <div class="shot"><img src="https://www.canadapetcare.com/images/ProductImagesNew/ultrum-line-up-spot-on-for-small-dogs-up-to-22-lbs-blue-1600.jpg" alt="Ultrum Line-Up Spot-On For Small Dogs Up To 22 Lbs (Blue) 6 Pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -680,7 +726,7 @@
           <div class="price">$20.88</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/dorwest-neutradog-tablets-for-dogs-and-cats-100-tablets-m4250177-dorwest-neutradog-tablets-3239">
+      <a class="card" data-off="-1" data-price="20.89" data-store="Budget Pet Care" href="/deal/dorwest-neutradog-tablets-for-dogs-and-cats-100-tablets-m4250177-dorwest-neutradog-tablets-3239">
         <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/Dorwest-Neutradog-Tablets-for-Dogs-and-Cats-100tabs_08032023_000907.jpg" alt="Dorwest Neutradog Tablets For Dogs And Cats 100 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -689,7 +735,7 @@
           <div class="price">$20.89</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/aristopet-allwormers-for-large-dogs-20-kgs-44lbs-4-tablet-m4247934-aristopet-allwormers-2855">
+      <a class="card" data-off="-1" data-price="21.67" data-store="Best Vet Care" href="/deal/aristopet-allwormers-for-large-dogs-20-kgs-44lbs-4-tablet-m4247934-aristopet-allwormers-2855">
         <div class="shot"><img src="https://www.bestvetcare.com/images_new/NEW_PROD/VS-Aristopet-All-Wormer-For-Large-Dogs-20kg-4-Tablets_05102023_044050.jpg" alt="Aristopet Allwormers For Large Dogs 20 Kgs (44lbs) 4 Tablet" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -698,7 +744,7 @@
           <div class="price">$21.67</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/cazitel-flavoured-allwormer-for-dogs-10kg-purple-22lbs-4-tab-m4247934-cazitel-flavoured-allwormer-2516">
+      <a class="card" data-off="-1" data-price="21.67" data-store="Best Vet Care" href="/deal/cazitel-flavoured-allwormer-for-dogs-10kg-purple-22lbs-4-tab-m4247934-cazitel-flavoured-allwormer-2516">
         <div class="shot"><img src="https://www.bestvetcare.com/images_new/NEW_PROD/cazitel-flavoured-allwormer-for-small-dogs-22-lbs-1600.jpg" alt="Cazitel Flavoured Allwormer For Dogs 10kg (Purple) - 22lbs 4 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -707,7 +753,7 @@
           <div class="price">$21.67</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/kleo-ear-cleaner-for-dogs-100-ml-m4247934-kleo-ear-cleaner-2766">
+      <a class="card" data-off="-1" data-price="21.67" data-store="Best Vet Care" href="/deal/kleo-ear-cleaner-for-dogs-100-ml-m4247934-kleo-ear-cleaner-2766">
         <div class="shot"><img src="https://www.bestvetcare.com/images_new/NEW_PROD/kleoearcleanerfordogs.jpg" alt="Kleo Ear Cleaner For Dogs 100 Ml" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -716,7 +762,7 @@
           <div class="price">$21.67</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/aristopet-allwormers-for-dogs-puppies-6-tablets-m4250177-aristopet-allwormers-3484">
+      <a class="card" data-off="-1" data-price="21.89" data-store="Budget Pet Care" href="/deal/aristopet-allwormers-for-dogs-puppies-6-tablets-m4250177-aristopet-allwormers-3484">
         <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/Aristopet-Allwormers-For-Dogs-and-Puppies-White_11232022_213049.jpg" alt="Aristopet Allwormers For Dogs/Puppies 6 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -729,6 +775,8 @@
 
   <p class="nohits" hidden>No deals at that level in this department right now.
      Tap <strong>All Deals</strong> to see everything again.</p>
+  </div>
+  </div>
 
 
 
@@ -874,10 +922,16 @@ veterinary source.</p></div>
 
   function apply(min, max){
     var shown = 0;
+    // The side Filters rail narrows the same cards on another axis (price,
+    // store). Both verdicts are combined here on purpose: if the rail set
+    // `hidden` itself the two would fight, each undoing the other on every
+    // tap -- the same class of bug as the user-agent `hidden` rule above.
+    var extra = window.EBF_RAIL_OK || null;
     cards.forEach(function(c){
       var off = parseInt(c.getAttribute('data-off'), 10);
-      var ok  = (min < 0) ||
-                (off >= min && (max === null || off <= max));
+      var ok  = ((min < 0) ||
+                 (off >= min && (max === null || off <= max)))
+                && (!extra || extra(c));
       c.hidden = !ok;
       if (ok) shown++;
     });
@@ -939,6 +993,15 @@ veterinary source.</p></div>
     });
   }
 
+  // The rail calls this after a tick box changes: it re-runs the current
+  // pin with the rail's new verdict folded in.
+  window.EBF_REAPPLY = function(){
+    var on = bar.querySelector('.pinb.on');
+    apply(on ? parseInt(on.getAttribute('data-min'), 10) : -1,
+          on && on.hasAttribute('data-max')
+            ? parseInt(on.getAttribute('data-max'), 10) : null);
+  };
+
   bar.addEventListener('click', function(e){
     var b = e.target.closest('.pinb');
     if (!b) return;
@@ -988,6 +1051,162 @@ veterinary source.</p></div>
   } else {
     apply(-1, null);
   }
+})();
+
+/* MJ, 20 Dec call, item 4: the Filters rail down the side.
+
+   It narrows the same grid the pins narrow, on a different axis: price and
+   store. The pins own the discount axis already, so this does not repeat
+   them. Every option is built from the cards actually on the page -- a
+   department selling from one store shows no store group, and a price band
+   nothing falls into is never offered. If this script never runs the page is
+   complete and the rail simply stays hidden, same contract as the pins. */
+(function(){
+  var railEl = document.getElementById('frail');
+  var grid   = document.getElementById('deals');
+  var clear  = document.getElementById('fclear');
+  if (!railEl || !grid) return;
+
+  var BANDS = [
+    ['u25',   'Under $25',     0,    25],
+    ['25-50', '$25 to $50',    25,   50],
+    ['50-100','$50 to $100',   50,  100],
+    ['100-250','$100 to $250', 100, 250],
+    ['250',   '$250 and up',   250, null]
+  ];
+
+  var cards = [];
+  var picked = { price: {}, store: {} };
+
+  function priceOf(c){
+    var v = c.getAttribute('data-price');
+    if (v === null || v === '') return null;
+    var n = parseFloat(v);
+    return isNaN(n) ? null : n;
+  }
+  function bandOf(c){
+    var n = priceOf(c);
+    if (n === null) return null;
+    for (var i = 0; i < BANDS.length; i++){
+      var lo = BANDS[i][2], hi = BANDS[i][3];
+      if (n >= lo && (hi === null || n < hi)) return BANDS[i][0];
+    }
+    return null;
+  }
+  function storeOf(c){
+    return (c.getAttribute('data-store') || '').trim();
+  }
+
+  function anyPicked(){
+    return Object.keys(picked.price).length > 0 ||
+           Object.keys(picked.store).length > 0;
+  }
+
+  // The verdict the pin engine folds in beside its own.
+  window.EBF_RAIL_OK = function(c){
+    var pk = Object.keys(picked.price);
+    if (pk.length){
+      var b = bandOf(c);
+      if (!b || pk.indexOf(b) < 0) return false;
+    }
+    var sk = Object.keys(picked.store);
+    if (sk.length){
+      if (sk.indexOf(storeOf(c)) < 0) return false;
+    }
+    return true;
+  };
+
+  function redraw(){
+    if (window.EBF_REAPPLY) { window.EBF_REAPPLY(); return; }
+    // No pin bar on this page, so the rail is the only filter here.
+    var none = document.querySelector('.nohits'), shown = 0;
+    cards.forEach(function(c){
+      var ok = window.EBF_RAIL_OK(c);
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (none) none.hidden = shown !== 0;
+  }
+
+  function esc(t){
+    return String(t).replace(/[&<>"]/g, function(ch){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]; });
+  }
+
+  // Counts are of the whole page, not of what the other groups leave
+  // standing. Recomputing them against the current selection makes an
+  // option you just ticked read "0", which looks broken.
+  function group(host, title, kind, opts){
+    if (opts.length < 2) { host.innerHTML = ''; return 0; }
+    var h = '<h3>' + esc(title) + '</h3>';
+    opts.forEach(function(o){
+      var on = picked[kind][o.key] ? ' checked' : '';
+      h += '<label class="fopt"><input type="checkbox" data-kind="' + kind +
+           '" value="' + esc(o.key) + '"' + on + '>' +
+           '<span>' + esc(o.label) + '</span>' +
+           '<span class="fn">' + o.n + '</span></label>';
+    });
+    host.innerHTML = h;
+    return opts.length;
+  }
+
+  function build(){
+    cards = [].slice.call(grid.querySelectorAll('.card'));
+
+    var pc = {};
+    cards.forEach(function(c){
+      var b = bandOf(c); if (b) pc[b] = (pc[b] || 0) + 1; });
+    var popts = [];
+    BANDS.forEach(function(b){
+      if (pc[b[0]]) popts.push({ key: b[0], label: b[1], n: pc[b[0]] }); });
+
+    var sc = {};
+    cards.forEach(function(c){
+      var st = storeOf(c); if (st) sc[st] = (sc[st] || 0) + 1; });
+    var sopts = Object.keys(sc).sort(function(a, b){
+      return sc[b] - sc[a] || a.localeCompare(b); })
+      .slice(0, 8)
+      .map(function(k){ return { key: k, label: k, n: sc[k] }; });
+
+    // Drop a tick for an option that no longer exists, or the rail would
+    // filter the grid down to nothing with no visible reason why.
+    Object.keys(picked.price).forEach(function(k){ if (!pc[k]) delete picked.price[k]; });
+    Object.keys(picked.store).forEach(function(k){ if (!sc[k]) delete picked.store[k]; });
+
+    var n = group(document.getElementById('fprice'), 'Price', 'price', popts)
+          + group(document.getElementById('fstore'), 'Store', 'store', sopts);
+    railEl.hidden = n === 0;
+    if (clear) clear.hidden = !anyPicked();
+  }
+
+  railEl.addEventListener('change', function(e){
+    var box = e.target;
+    if (!box || box.type !== 'checkbox') return;
+    var kind = box.getAttribute('data-kind');
+    if (!kind || !picked[kind]) return;
+    if (box.checked) picked[kind][box.value] = 1;
+    else delete picked[kind][box.value];
+    if (clear) clear.hidden = !anyPicked();
+    redraw();
+  });
+
+  if (clear) clear.addEventListener('click', function(){
+    picked = { price: {}, store: {} };
+    [].forEach.call(railEl.querySelectorAll('input[type=checkbox]'),
+      function(b){ b.checked = false; });
+    clear.hidden = true;
+    redraw();
+  });
+
+  // Amazon's cards are fetched after the page loads, so the bands and the
+  // store list are rebuilt when they land -- otherwise a department whose
+  // Amazon deals are its cheapest would offer no "Under $25".
+  document.addEventListener('ebf:cards-added', function(){
+    build();
+    if (anyPicked()) redraw();
+  });
+
+  build();
 })();
 
 /* The strip arrows and the tier filter.

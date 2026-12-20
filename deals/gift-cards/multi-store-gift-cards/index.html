@@ -124,6 +124,44 @@
   }
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
         gap:16px;margin:22px 0 10px;}
+
+  /* MJ, 20 Dec call, item 4: "filters down the side of every shelf." The
+     rail sits beside the grid on a desktop and folds above it on a phone,
+     where a fixed side column would squeeze the cards to one per row.
+     It is built from the cards actually on the page, so a department with
+     one store shows no store group at all rather than a list of one. */
+  .shoprow{display:flex;gap:20px;align-items:flex-start;}
+  .gridwrap{flex:1 1 auto;min-width:0;}
+  .frail{flex:0 0 206px;position:sticky;top:84px;margin:22px 0 10px;
+         background:var(--glass);backdrop-filter:blur(13px);
+         border:1px solid var(--glass-edge);border-radius:16px;
+         padding:16px 15px 15px;}
+  .frail[hidden]{display:none !important;}
+  .frail h2{margin:0 0 11px;font-size:15px;letter-spacing:.06em;
+            text-transform:uppercase;color:#e9cf9b;}
+  .fgroup{margin:0 0 14px;}
+  .fgroup:last-of-type{margin-bottom:10px;}
+  .fgroup h3{margin:0 0 7px;font-size:12.5px;letter-spacing:.05em;
+             text-transform:uppercase;color:#bfae8e;font-weight:600;}
+  .fopt{display:flex;align-items:center;gap:8px;padding:3px 0;
+        font-size:14px;color:var(--text);cursor:pointer;}
+  .fopt input{accent-color:#d5a047;width:15px;height:15px;cursor:pointer;
+              flex:0 0 auto;}
+  .fopt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .fopt .fn{margin-left:auto;color:#9b8e75;font-size:12.5px;flex:0 0 auto;}
+  .fclear{width:100%;margin-top:4px;padding:8px 10px;cursor:pointer;
+          background:rgba(213,160,71,.14);color:#f0d9a7;font-family:inherit;
+          border:1px solid rgba(213,160,71,.42);border-radius:9px;
+          font-size:13.5px;}
+  .fclear:hover{background:rgba(213,160,71,.22);}
+  .fclear[hidden]{display:none !important;}
+  @media(max-width:900px){
+    .shoprow{display:block;}
+    .frail{position:static;margin:16px 0 0;flex:none;}
+    .frail h2{margin-bottom:9px;}
+    .fgroup{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;}
+    .fgroup h3{width:100%;margin-bottom:4px;}
+  }
   .card{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
         border-radius:16px;overflow:hidden;text-decoration:none;
         color:var(--text);display:flex;flex-direction:column;}
@@ -292,8 +330,16 @@
     <p class="pincount" role="status"></p>
   </nav>
 
+  <div class="shoprow">
+  <aside class="frail" id="frail" hidden>
+    <h2>Filters</h2>
+    <div class="fgroup" id="fprice"></div>
+    <div class="fgroup" id="fstore"></div>
+    <button class="fclear" id="fclear" type="button" hidden>Clear filters</button>
+  </aside>
+  <div class="gridwrap">
   <div class="grid" id="deals">
-      <a class="card" data-off="-1" href="/deal/visa-gift-card-10-r444324328783124370028498">
+      <a class="card" data-off="-1" data-price="10.00" data-store="Giftcards.com" href="/deal/visa-gift-card-10-r444324328783124370028498">
         <div class="shot"><img src="https://mediacdn.giftcards.com/giftcards/bhn-catalog-product-images/07675022697.png2a724e855d21e51fd158c2ad4bca71aafa498c6b.png" alt="Visa Gift Card $10" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -302,7 +348,7 @@
           <div class="price">$10.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/shop-chili-s-choice-gift-card-r4443216992318175610411578">
+      <a class="card" data-off="-1" data-price="20.00" data-store="Giftcards.com" href="/deal/shop-chili-s-choice-gift-card-r4443216992318175610411578">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675068095/07675068095_1051436_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop Chili&#x27;s Choice Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -311,7 +357,7 @@
           <div class="price">$20.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/shop-chili-s-choice-egift-r444325099904926526561202">
+      <a class="card" data-off="-1" data-price="20.00" data-store="Giftcards.com" href="/deal/shop-chili-s-choice-egift-r444325099904926526561202">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675068800/07675068800_1052977_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop Chili&#x27;s Choice eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -320,7 +366,7 @@
           <div class="price">$20.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/visa-egift-card-r4443288264601753600435">
+      <a class="card" data-off="-1" data-price="25.00" data-store="Giftcards.com" href="/deal/visa-egift-card-r4443288264601753600435">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675039784/07675039784_108343_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Visa eGift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -329,7 +375,7 @@
           <div class="price">$25.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/cheers-to-you-choice-egift-card-r444323347722475692165701">
+      <a class="card" data-off="-1" data-price="50.00" data-store="Giftcards.com" href="/deal/cheers-to-you-choice-egift-card-r444323347722475692165701">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675044187/07675044187_1009002_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Cheers To You Choice eGift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -338,7 +384,7 @@
           <div class="price">$50.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/fun-fabulous-choice-egift-card-r444321226842976262416359">
+      <a class="card" data-off="-1" data-price="50.00" data-store="Giftcards.com" href="/deal/fun-fabulous-choice-egift-card-r444321226842976262416359">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675054775/07675054775_1023994_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Fun Fabulous Choice eGift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -347,7 +393,7 @@
           <div class="price">$50.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/game-grub-choice-egift-card-r444325619465141483922604">
+      <a class="card" data-off="-1" data-price="50.00" data-store="Giftcards.com" href="/deal/game-grub-choice-egift-card-r444325619465141483922604">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675045749/07675045749_1010304_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Game Grub Choice eGift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -356,7 +402,7 @@
           <div class="price">$50.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/happy-bday-choice-egift-card-r4443212331864448743152218">
+      <a class="card" data-off="-1" data-price="50.00" data-store="Giftcards.com" href="/deal/happy-bday-choice-egift-card-r4443212331864448743152218">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675052085/07675052085_1018588_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Happy Bday Choice eGift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -365,7 +411,7 @@
           <div class="price">$50.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/happy-birthday-choice-egift-card-r444323643356903198924141">
+      <a class="card" data-off="-1" data-price="50.00" data-store="Giftcards.com" href="/deal/happy-birthday-choice-egift-card-r444323643356903198924141">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675044197/07675044197_1009005_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Happy Birthday Choice eGift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -374,7 +420,7 @@
           <div class="price">$50.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/happy-holidays-dining-choice-egift-card-r4443212724553209494199679">
+      <a class="card" data-off="-1" data-price="50.00" data-store="Giftcards.com" href="/deal/happy-holidays-dining-choice-egift-card-r4443212724553209494199679">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675044150/07675044150_1008990_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Happy Holidays Dining Choice eGift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -383,7 +429,7 @@
           <div class="price">$50.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/home-sweet-home-choice-egift-card-r444321167364288398797117">
+      <a class="card" data-off="-1" data-price="50.00" data-store="Giftcards.com" href="/deal/home-sweet-home-choice-egift-card-r444321167364288398797117">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675054787/07675054787_1024011_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Home Sweet Home Choice eGift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -392,7 +438,7 @@
           <div class="price">$50.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/mastercard-gift-card-r4443213581445464946332592">
+      <a class="card" data-off="-1" data-price="50.00" data-store="Giftcards.com" href="/deal/mastercard-gift-card-r4443213581445464946332592">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675021478/07675021478_85171_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Mastercard Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -401,7 +447,7 @@
           <div class="price">$50.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/mastercard-egift-card-r444329442136754986639631">
+      <a class="card" data-off="-1" data-price="50.00" data-store="Giftcards.com" href="/deal/mastercard-egift-card-r444329442136754986639631">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675021479/07675021479_85175_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Mastercard eGift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -410,7 +456,7 @@
           <div class="price">$50.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/on-the-run-choice-egift-card-r4443212898867886125992121">
+      <a class="card" data-off="-1" data-price="50.00" data-store="Giftcards.com" href="/deal/on-the-run-choice-egift-card-r4443212898867886125992121">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675054771/07675054771_1023990_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="On The Run Choice eGift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -419,7 +465,7 @@
           <div class="price">$50.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/one4all-ultimate-holiday-egift-card-r444322586645379241354079">
+      <a class="card" data-off="-1" data-price="50.00" data-store="Giftcards.com" href="/deal/one4all-ultimate-holiday-egift-card-r444322586645379241354079">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675055722/07675055722_1025846_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="One4All Ultimate Holiday eGift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -428,7 +474,7 @@
           <div class="price">$50.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/one4all-egift-card-r4443210053341693471424099">
+      <a class="card" data-off="-1" data-price="50.00" data-store="Giftcards.com" href="/deal/one4all-egift-card-r4443210053341693471424099">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675051539/07675051539_1016887_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="One4All eGift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -437,7 +483,7 @@
           <div class="price">$50.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/personalize-your-mastercard-with-best-dad-by-par-r4443210020326415287648914">
+      <a class="card" data-off="-1" data-price="50.00" data-store="Giftcards.com" href="/deal/personalize-your-mastercard-with-best-dad-by-par-r4443210020326415287648914">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/marketing-assets/predesigns/64de2d483b14.jpg/jcr:content/renditions/cq5dam.thumbnail.319.319.png" alt="Personalize your mastercard with Best Dad By Par" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -446,7 +492,7 @@
           <div class="price">$50.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/personalize-your-visa-with-best-mom-ever-r4443210000070087901008930">
+      <a class="card" data-off="-1" data-price="50.00" data-store="Giftcards.com" href="/deal/personalize-your-visa-with-best-mom-ever-r4443210000070087901008930">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/marketing-assets/predesigns/5c8fd30ecbc0.jpg/jcr:content/renditions/cq5dam.thumbnail.319.319.png" alt="Personalize your visa with Best Mom Ever" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -455,7 +501,7 @@
           <div class="price">$50.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/retail-therapy-choice-egift-card-r4443216874518704685474031">
+      <a class="card" data-off="-1" data-price="50.00" data-store="Giftcards.com" href="/deal/retail-therapy-choice-egift-card-r4443216874518704685474031">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675054797/07675054797_1024021_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Retail Therapy Choice eGift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -464,7 +510,7 @@
           <div class="price">$50.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/shop-one4all-cheers-to-you-egift-r444323503099755360644396">
+      <a class="card" data-off="-1" data-price="50.00" data-store="Giftcards.com" href="/deal/shop-one4all-cheers-to-you-egift-r444323503099755360644396">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675067898/07675067898_1051034_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop One4all Cheers to You eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -473,7 +519,7 @@
           <div class="price">$50.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/shop-one4all-dyme-egift-r44432178526659663153839">
+      <a class="card" data-off="-1" data-price="50.00" data-store="Giftcards.com" href="/deal/shop-one4all-dyme-egift-r44432178526659663153839">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675063640/07675063640_1042099_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop One4all Dyme eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -482,7 +528,7 @@
           <div class="price">$50.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/shop-one4all-escape-explore-egift-egift-r4443211028132361065902230">
+      <a class="card" data-off="-1" data-price="50.00" data-store="Giftcards.com" href="/deal/shop-one4all-escape-explore-egift-egift-r4443211028132361065902230">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675069785/07675069785_1054748_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop One4all Escape &amp; Explore eGift eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -491,7 +537,7 @@
           <div class="price">$50.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/shop-one4all-game-grub-egift-r444326984341209329384697">
+      <a class="card" data-off="-1" data-price="50.00" data-store="Giftcards.com" href="/deal/shop-one4all-game-grub-egift-r444326984341209329384697">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675057849/07675057849_1030142_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop One4all Game &amp; Grub eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -500,7 +546,7 @@
           <div class="price">$50.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/shop-one4all-giving-good-gratitude-egift-r4443215694190373708585763">
+      <a class="card" data-off="-1" data-price="50.00" data-store="Giftcards.com" href="/deal/shop-one4all-giving-good-gratitude-egift-r4443215694190373708585763">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675067794/07675067794_1050908_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop One4all Giving Good Gratitude eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -509,7 +555,7 @@
           <div class="price">$50.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/shop-one4all-giving-good-hope-egift-r4443212213991461413269816">
+      <a class="card" data-off="-1" data-price="50.00" data-store="Giftcards.com" href="/deal/shop-one4all-giving-good-hope-egift-r4443212213991461413269816">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675057282/07675057282_1029090_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop One4all Giving Good Hope eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -518,7 +564,7 @@
           <div class="price">$50.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/shop-one4all-giving-good-joy-egift-r444323614252157878059647">
+      <a class="card" data-off="-1" data-price="50.00" data-store="Giftcards.com" href="/deal/shop-one4all-giving-good-joy-egift-r444323614252157878059647">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675057288/07675057288_1029096_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop One4all Giving Good Joy eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -527,7 +573,7 @@
           <div class="price">$50.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/shop-one4all-happy-holidays-egift-r4443214472310976725547935">
+      <a class="card" data-off="-1" data-price="50.00" data-store="Giftcards.com" href="/deal/shop-one4all-happy-holidays-egift-r4443214472310976725547935">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675067785/07675067785_1050899_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop One4all Happy Holidays eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -536,7 +582,7 @@
           <div class="price">$50.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/shop-one4all-let-s-eat-gift-card-r444322179650574664296665">
+      <a class="card" data-off="-1" data-price="50.00" data-store="Giftcards.com" href="/deal/shop-one4all-let-s-eat-gift-card-r444322179650574664296665">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675067816/07675067816_1058155_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop One4all Let&#x27;s Eat Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -545,7 +591,7 @@
           <div class="price">$50.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/shop-one4all-season-s-greetings-gift-card-r444325769292217839460395">
+      <a class="card" data-off="-1" data-price="50.00" data-store="Giftcards.com" href="/deal/shop-one4all-season-s-greetings-gift-card-r444325769292217839460395">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675067825/07675067825_1058156_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop One4all Season&#x27;s Greetings Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -554,7 +600,7 @@
           <div class="price">$50.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/shop-one4all-thank-you-egift-r4443213000829493071525824">
+      <a class="card" data-off="-1" data-price="50.00" data-store="Giftcards.com" href="/deal/shop-one4all-thank-you-egift-r4443213000829493071525824">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675059265/07675059265_1032815_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop One4all Thank You eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -563,7 +609,7 @@
           <div class="price">$50.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/shop-one4all-ultimate-celebrate-egift-r444321599901276395424310">
+      <a class="card" data-off="-1" data-price="50.00" data-store="Giftcards.com" href="/deal/shop-one4all-ultimate-celebrate-egift-r444321599901276395424310">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675069770/07675069770_1054733_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop One4all Ultimate Celebrate eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -572,7 +618,7 @@
           <div class="price">$50.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/shop-opentable-visa-gift-card-r4443217294687629529264352">
+      <a class="card" data-off="-1" data-price="50.00" data-store="Giftcards.com" href="/deal/shop-opentable-visa-gift-card-r4443217294687629529264352">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675068583/07675068583_1052472_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop OpenTable Visa Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -581,7 +627,7 @@
           <div class="price">$50.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/treat-yourself-choice-egift-card-r444321544780567214031360">
+      <a class="card" data-off="-1" data-price="50.00" data-store="Giftcards.com" href="/deal/treat-yourself-choice-egift-card-r444321544780567214031360">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675054792/07675054792_1024016_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Treat Yourself Choice eGift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -590,7 +636,7 @@
           <div class="price">$50.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/visa-bow-gift-card-r44432874084716703511034">
+      <a class="card" data-off="-1" data-price="50.00" data-store="Giftcards.com" href="/deal/visa-bow-gift-card-r44432874084716703511034">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675055888/07675055888_1026220_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Visa Bow Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -599,7 +645,7 @@
           <div class="price">$50.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/your-time-choice-egift-card-r4443212028358703309425101">
+      <a class="card" data-off="-1" data-price="50.00" data-store="Giftcards.com" href="/deal/your-time-choice-egift-card-r4443212028358703309425101">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675050490/07675050490_1014573_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Your Time Choice eGift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -608,7 +654,7 @@
           <div class="price">$50.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/mastercard-egift-egift-card-r4443212815926445300491255">
+      <a class="card" data-off="-1" data-price="100.00" data-store="Giftcards.com" href="/deal/mastercard-egift-egift-card-r4443212815926445300491255">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675021479/07675021479_85175_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Mastercard Egift eGift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -617,7 +663,7 @@
           <div class="price">$100.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/visa-egift-egift-card-r444326858887008295967693">
+      <a class="card" data-off="-1" data-price="100.00" data-store="Giftcards.com" href="/deal/visa-egift-egift-card-r444326858887008295967693">
         <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675022697/07675022697_81054_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Visa Egift eGift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -630,6 +676,8 @@
 
   <p class="nohits" hidden>No deals at that level in this department right now.
      Tap <strong>All Deals</strong> to see everything again.</p>
+  </div>
+  </div>
 
 
 
@@ -771,10 +819,16 @@ can usually be recovered if it is lost, and almost never if you have neither.</p
 
   function apply(min, max){
     var shown = 0;
+    // The side Filters rail narrows the same cards on another axis (price,
+    // store). Both verdicts are combined here on purpose: if the rail set
+    // `hidden` itself the two would fight, each undoing the other on every
+    // tap -- the same class of bug as the user-agent `hidden` rule above.
+    var extra = window.EBF_RAIL_OK || null;
     cards.forEach(function(c){
       var off = parseInt(c.getAttribute('data-off'), 10);
-      var ok  = (min < 0) ||
-                (off >= min && (max === null || off <= max));
+      var ok  = ((min < 0) ||
+                 (off >= min && (max === null || off <= max)))
+                && (!extra || extra(c));
       c.hidden = !ok;
       if (ok) shown++;
     });
@@ -836,6 +890,15 @@ can usually be recovered if it is lost, and almost never if you have neither.</p
     });
   }
 
+  // The rail calls this after a tick box changes: it re-runs the current
+  // pin with the rail's new verdict folded in.
+  window.EBF_REAPPLY = function(){
+    var on = bar.querySelector('.pinb.on');
+    apply(on ? parseInt(on.getAttribute('data-min'), 10) : -1,
+          on && on.hasAttribute('data-max')
+            ? parseInt(on.getAttribute('data-max'), 10) : null);
+  };
+
   bar.addEventListener('click', function(e){
     var b = e.target.closest('.pinb');
     if (!b) return;
@@ -885,6 +948,162 @@ can usually be recovered if it is lost, and almost never if you have neither.</p
   } else {
     apply(-1, null);
   }
+})();
+
+/* MJ, 20 Dec call, item 4: the Filters rail down the side.
+
+   It narrows the same grid the pins narrow, on a different axis: price and
+   store. The pins own the discount axis already, so this does not repeat
+   them. Every option is built from the cards actually on the page -- a
+   department selling from one store shows no store group, and a price band
+   nothing falls into is never offered. If this script never runs the page is
+   complete and the rail simply stays hidden, same contract as the pins. */
+(function(){
+  var railEl = document.getElementById('frail');
+  var grid   = document.getElementById('deals');
+  var clear  = document.getElementById('fclear');
+  if (!railEl || !grid) return;
+
+  var BANDS = [
+    ['u25',   'Under $25',     0,    25],
+    ['25-50', '$25 to $50',    25,   50],
+    ['50-100','$50 to $100',   50,  100],
+    ['100-250','$100 to $250', 100, 250],
+    ['250',   '$250 and up',   250, null]
+  ];
+
+  var cards = [];
+  var picked = { price: {}, store: {} };
+
+  function priceOf(c){
+    var v = c.getAttribute('data-price');
+    if (v === null || v === '') return null;
+    var n = parseFloat(v);
+    return isNaN(n) ? null : n;
+  }
+  function bandOf(c){
+    var n = priceOf(c);
+    if (n === null) return null;
+    for (var i = 0; i < BANDS.length; i++){
+      var lo = BANDS[i][2], hi = BANDS[i][3];
+      if (n >= lo && (hi === null || n < hi)) return BANDS[i][0];
+    }
+    return null;
+  }
+  function storeOf(c){
+    return (c.getAttribute('data-store') || '').trim();
+  }
+
+  function anyPicked(){
+    return Object.keys(picked.price).length > 0 ||
+           Object.keys(picked.store).length > 0;
+  }
+
+  // The verdict the pin engine folds in beside its own.
+  window.EBF_RAIL_OK = function(c){
+    var pk = Object.keys(picked.price);
+    if (pk.length){
+      var b = bandOf(c);
+      if (!b || pk.indexOf(b) < 0) return false;
+    }
+    var sk = Object.keys(picked.store);
+    if (sk.length){
+      if (sk.indexOf(storeOf(c)) < 0) return false;
+    }
+    return true;
+  };
+
+  function redraw(){
+    if (window.EBF_REAPPLY) { window.EBF_REAPPLY(); return; }
+    // No pin bar on this page, so the rail is the only filter here.
+    var none = document.querySelector('.nohits'), shown = 0;
+    cards.forEach(function(c){
+      var ok = window.EBF_RAIL_OK(c);
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (none) none.hidden = shown !== 0;
+  }
+
+  function esc(t){
+    return String(t).replace(/[&<>"]/g, function(ch){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]; });
+  }
+
+  // Counts are of the whole page, not of what the other groups leave
+  // standing. Recomputing them against the current selection makes an
+  // option you just ticked read "0", which looks broken.
+  function group(host, title, kind, opts){
+    if (opts.length < 2) { host.innerHTML = ''; return 0; }
+    var h = '<h3>' + esc(title) + '</h3>';
+    opts.forEach(function(o){
+      var on = picked[kind][o.key] ? ' checked' : '';
+      h += '<label class="fopt"><input type="checkbox" data-kind="' + kind +
+           '" value="' + esc(o.key) + '"' + on + '>' +
+           '<span>' + esc(o.label) + '</span>' +
+           '<span class="fn">' + o.n + '</span></label>';
+    });
+    host.innerHTML = h;
+    return opts.length;
+  }
+
+  function build(){
+    cards = [].slice.call(grid.querySelectorAll('.card'));
+
+    var pc = {};
+    cards.forEach(function(c){
+      var b = bandOf(c); if (b) pc[b] = (pc[b] || 0) + 1; });
+    var popts = [];
+    BANDS.forEach(function(b){
+      if (pc[b[0]]) popts.push({ key: b[0], label: b[1], n: pc[b[0]] }); });
+
+    var sc = {};
+    cards.forEach(function(c){
+      var st = storeOf(c); if (st) sc[st] = (sc[st] || 0) + 1; });
+    var sopts = Object.keys(sc).sort(function(a, b){
+      return sc[b] - sc[a] || a.localeCompare(b); })
+      .slice(0, 8)
+      .map(function(k){ return { key: k, label: k, n: sc[k] }; });
+
+    // Drop a tick for an option that no longer exists, or the rail would
+    // filter the grid down to nothing with no visible reason why.
+    Object.keys(picked.price).forEach(function(k){ if (!pc[k]) delete picked.price[k]; });
+    Object.keys(picked.store).forEach(function(k){ if (!sc[k]) delete picked.store[k]; });
+
+    var n = group(document.getElementById('fprice'), 'Price', 'price', popts)
+          + group(document.getElementById('fstore'), 'Store', 'store', sopts);
+    railEl.hidden = n === 0;
+    if (clear) clear.hidden = !anyPicked();
+  }
+
+  railEl.addEventListener('change', function(e){
+    var box = e.target;
+    if (!box || box.type !== 'checkbox') return;
+    var kind = box.getAttribute('data-kind');
+    if (!kind || !picked[kind]) return;
+    if (box.checked) picked[kind][box.value] = 1;
+    else delete picked[kind][box.value];
+    if (clear) clear.hidden = !anyPicked();
+    redraw();
+  });
+
+  if (clear) clear.addEventListener('click', function(){
+    picked = { price: {}, store: {} };
+    [].forEach.call(railEl.querySelectorAll('input[type=checkbox]'),
+      function(b){ b.checked = false; });
+    clear.hidden = true;
+    redraw();
+  });
+
+  // Amazon's cards are fetched after the page loads, so the bands and the
+  // store list are rebuilt when they land -- otherwise a department whose
+  // Amazon deals are its cheapest would offer no "Under $25".
+  document.addEventListener('ebf:cards-added', function(){
+    build();
+    if (anyPicked()) redraw();
+  });
+
+  build();
 })();
 
 /* The strip arrows and the tier filter.

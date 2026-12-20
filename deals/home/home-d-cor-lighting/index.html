@@ -124,6 +124,44 @@
   }
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
         gap:16px;margin:22px 0 10px;}
+
+  /* MJ, 20 Dec call, item 4: "filters down the side of every shelf." The
+     rail sits beside the grid on a desktop and folds above it on a phone,
+     where a fixed side column would squeeze the cards to one per row.
+     It is built from the cards actually on the page, so a department with
+     one store shows no store group at all rather than a list of one. */
+  .shoprow{display:flex;gap:20px;align-items:flex-start;}
+  .gridwrap{flex:1 1 auto;min-width:0;}
+  .frail{flex:0 0 206px;position:sticky;top:84px;margin:22px 0 10px;
+         background:var(--glass);backdrop-filter:blur(13px);
+         border:1px solid var(--glass-edge);border-radius:16px;
+         padding:16px 15px 15px;}
+  .frail[hidden]{display:none !important;}
+  .frail h2{margin:0 0 11px;font-size:15px;letter-spacing:.06em;
+            text-transform:uppercase;color:#e9cf9b;}
+  .fgroup{margin:0 0 14px;}
+  .fgroup:last-of-type{margin-bottom:10px;}
+  .fgroup h3{margin:0 0 7px;font-size:12.5px;letter-spacing:.05em;
+             text-transform:uppercase;color:#bfae8e;font-weight:600;}
+  .fopt{display:flex;align-items:center;gap:8px;padding:3px 0;
+        font-size:14px;color:var(--text);cursor:pointer;}
+  .fopt input{accent-color:#d5a047;width:15px;height:15px;cursor:pointer;
+              flex:0 0 auto;}
+  .fopt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .fopt .fn{margin-left:auto;color:#9b8e75;font-size:12.5px;flex:0 0 auto;}
+  .fclear{width:100%;margin-top:4px;padding:8px 10px;cursor:pointer;
+          background:rgba(213,160,71,.14);color:#f0d9a7;font-family:inherit;
+          border:1px solid rgba(213,160,71,.42);border-radius:9px;
+          font-size:13.5px;}
+  .fclear:hover{background:rgba(213,160,71,.22);}
+  .fclear[hidden]{display:none !important;}
+  @media(max-width:900px){
+    .shoprow{display:block;}
+    .frail{position:static;margin:16px 0 0;flex:none;}
+    .frail h2{margin-bottom:9px;}
+    .fgroup{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;}
+    .fgroup h3{width:100%;margin-bottom:4px;}
+  }
   .card{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
         border-radius:16px;overflow:hidden;text-decoration:none;
         color:var(--text);display:flex;flex-direction:column;}
@@ -292,8 +330,16 @@
     <p class="pincount" role="status"></p>
   </nav>
 
+  <div class="shoprow">
+  <aside class="frail" id="frail" hidden>
+    <h2>Filters</h2>
+    <div class="fgroup" id="fprice"></div>
+    <div class="fgroup" id="fstore"></div>
+    <button class="fclear" id="fclear" type="button" hidden>Clear filters</button>
+  </aside>
+  <div class="gridwrap">
   <div class="grid" id="deals">
-      <a class="card" data-off="-1" href="/deal/simple-light-blue-tablecloth-waterproof-and-oil-proof-fabric-l3992613-b6d3ce97d9c5">
+      <a class="card" data-off="-1" data-price="20.04" data-store="DHGate" href="/deal/simple-light-blue-tablecloth-waterproof-and-oil-proof-fabric-l3992613-b6d3ce97d9c5">
         <div class="shot"><img src="https://www.dhresource.com/f3/albu/bw/g/10/3537ee85-6b55-4f59-9edd-d81f2c28c528.jpg" alt="Simple light blue tablecloth waterproof and oil-proof fabric suitable for bedroom desks.D87M01" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -302,7 +348,7 @@
           <div class="price">$20.04</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/white-rgbcw-smart-led-downlight-0-10v-dimmable-compatible-wi-l3992613-369fe08a32a4">
+      <a class="card" data-off="-1" data-price="25.89" data-store="DHGate" href="/deal/white-rgbcw-smart-led-downlight-0-10v-dimmable-compatible-wi-l3992613-369fe08a32a4">
         <div class="shot"><img src="https://www.dhresource.com/f3/albu/bw/j/03/16e729fd-f289-43b1-b910-b46a83ed766b.jpg" alt="White RGBCW smart LED downlight, 0-10V dimmable, compatible with Matter and Zigbee, supports voice" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -311,7 +357,7 @@
           <div class="price">$25.89</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/de-centro-dinning-table-decoration-accessories-manteles-anti-l3992613-ff0218790104">
+      <a class="card" data-off="-1" data-price="27.72" data-store="DHGate" href="/deal/de-centro-dinning-table-decoration-accessories-manteles-anti-l3992613-ff0218790104">
         <div class="shot"><img src="https://www.dhresource.com/f3/albu/jc/m/17/4a5b40cf-c208-4d09-a39c-9828e3d7791c.jpg" alt="De Centro Dinning Table Decoration Accessories Manteles Antimanchas Lavables Onmyoji MLNZ01" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -320,7 +366,7 @@
           <div class="price">$27.72</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/usb-led-neck-book-light-for-reading-in-bed-dorm-room-lamp-fo-l3992613-1a34f05a508a">
+      <a class="card" data-off="-1" data-price="35.38" data-store="DHGate" href="/deal/usb-led-neck-book-light-for-reading-in-bed-dorm-room-lamp-fo-l3992613-1a34f05a508a">
         <div class="shot"><img src="https://www.dhresource.com/f3/albu/ys/s/20/cc828a1c-98a4-4411-b736-0de26e906daf.jpg" alt="USB LED Neck Book Light for Reading in Bed Dorm Room Lamp for Students Studying at Night M251120" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -329,7 +375,7 @@
           <div class="price">$35.38</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/table-cushion-pvc-dining-table-desk-cloth-coffee-taloth-deco-l3992613-35ebd2f24767">
+      <a class="card" data-off="-1" data-price="51.02" data-store="DHGate" href="/deal/table-cushion-pvc-dining-table-desk-cloth-coffee-taloth-deco-l3992613-35ebd2f24767">
         <div class="shot"><img src="https://www.dhresource.com/f3/albu/jc/y/07/c7303326-bb53-403d-98bd-c303add1a16c.jpg" alt="Table Cushion PVC Dining Table Desk Cloth Coffee Taloth Decoration Table Mariage Mantel SPNK01" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -338,7 +384,7 @@
           <div class="price">$51.02</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/vintage-lily-of-the-valley-aromatherapy-light-bedroom-ambien-l3992613-8e17c7e00a07">
+      <a class="card" data-off="-1" data-price="54.74" data-store="DHGate" href="/deal/vintage-lily-of-the-valley-aromatherapy-light-bedroom-ambien-l3992613-8e17c7e00a07">
         <div class="shot"><img src="https://www.dhresource.com/f3/albu/ys/n/05/d9e2c39c-5094-4e10-a725-35c48d9901d9.jpg" alt="Vintage Lily of The Valley Aromatherapy Light Bedroom Ambient Lamp Table Lamp High-end Gift M251205" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -347,7 +393,7 @@
           <div class="price">$54.74</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/joyinled-industrial-retro-wall-light-iron-metal-sconce-for-c-l3992613-e57cbcae8c55">
+      <a class="card" data-off="-1" data-price="68.04" data-store="DHGate" href="/deal/joyinled-industrial-retro-wall-light-iron-metal-sconce-for-c-l3992613-e57cbcae8c55">
         <div class="shot"><img src="https://www.dhresource.com/f3/albu/ys/n/09/98021dbf-c09b-4077-9f50-fa411a03a41b.jpg" alt="JOYINLED Industrial Retro Wall Light Iron Metal Sconce for Corridor Staircase Loft Restaurant Lighting M251209" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -356,7 +402,7 @@
           <div class="price">$68.04</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/nordic-christmas-tree-gifts-round-mat-lightweight-non-slip-m-l3992613-78b354bbfa00">
+      <a class="card" data-off="-1" data-price="96.91" data-store="DHGate" href="/deal/nordic-christmas-tree-gifts-round-mat-lightweight-non-slip-m-l3992613-78b354bbfa00">
         <div class="shot"><img src="https://www.dhresource.com/f3/albu/ys/s/26/344bdc38-df4a-403d-98fb-eabbbe2e46b8.jpg" alt="Nordic Christmas Tree Gifts Round Mat Lightweight Non-Slip Machine Washable Holiday RugM251126" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -365,7 +411,7 @@
           <div class="price">$96.91</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/contemporary-16-table-lamp-with-cream-ceramic-base-and-shade-l3992613-18a25297dda7">
+      <a class="card" data-off="-1" data-price="284.89" data-store="DHGate" href="/deal/contemporary-16-table-lamp-with-cream-ceramic-base-and-shade-l3992613-18a25297dda7">
         <div class="shot"><img src="https://www.dhresource.com/f3/albu/ys/s/14/43364430-e0e6-43b7-9373-6045997fb36b.jpg" alt="Contemporary 16 Table Lamp with Cream Ceramic Base and Shade M251114" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -374,7 +420,7 @@
           <div class="price">$284.89</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/4-pieces-american-dj-par-64-24x10-w-led-par-lights-rgbw-10w-l3992613-2b8e343a5c58">
+      <a class="card" data-off="-1" data-price="461.46" data-store="DHGate" href="/deal/4-pieces-american-dj-par-64-24x10-w-led-par-lights-rgbw-10w-l3992613-2b8e343a5c58">
         <div class="shot"><img src="https://www.dhresource.com/f2/albu/g6/M01/09/55/rBVaR1q3S62APQewAAfZnbaAHUA604.jpg" alt="4 pieces american dj par 64 24x10 w led par lights rgbw 10w long par can" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -383,7 +429,7 @@
           <div class="price">$461.46</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/8-pieces-christmas-lights-outdoor-projector-par-led-24x12w-i-l3992613-5a00a1742188">
+      <a class="card" data-off="-1" data-price="1238.20" data-store="DHGate" href="/deal/8-pieces-christmas-lights-outdoor-projector-par-led-24x12w-i-l3992613-5a00a1742188">
         <div class="shot"><img src="https://www.dhresource.com/f2/albu/g6/M00/DD/C0/rBVaR1phjdqAUW0-AAHzMU89YwE133.jpg" alt="8 pieces christmas lights outdoor projector par led 24x12w iluminacion dj par 64 led waterproof 4in1 rgbw par" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -396,6 +442,8 @@
 
   <p class="nohits" hidden>No deals at that level in this department right now.
      Tap <strong>All Deals</strong> to see everything again.</p>
+  </div>
+  </div>
 
 
 
@@ -535,10 +583,16 @@ centimetres against the actual space before buying.</p>
 
   function apply(min, max){
     var shown = 0;
+    // The side Filters rail narrows the same cards on another axis (price,
+    // store). Both verdicts are combined here on purpose: if the rail set
+    // `hidden` itself the two would fight, each undoing the other on every
+    // tap -- the same class of bug as the user-agent `hidden` rule above.
+    var extra = window.EBF_RAIL_OK || null;
     cards.forEach(function(c){
       var off = parseInt(c.getAttribute('data-off'), 10);
-      var ok  = (min < 0) ||
-                (off >= min && (max === null || off <= max));
+      var ok  = ((min < 0) ||
+                 (off >= min && (max === null || off <= max)))
+                && (!extra || extra(c));
       c.hidden = !ok;
       if (ok) shown++;
     });
@@ -600,6 +654,15 @@ centimetres against the actual space before buying.</p>
     });
   }
 
+  // The rail calls this after a tick box changes: it re-runs the current
+  // pin with the rail's new verdict folded in.
+  window.EBF_REAPPLY = function(){
+    var on = bar.querySelector('.pinb.on');
+    apply(on ? parseInt(on.getAttribute('data-min'), 10) : -1,
+          on && on.hasAttribute('data-max')
+            ? parseInt(on.getAttribute('data-max'), 10) : null);
+  };
+
   bar.addEventListener('click', function(e){
     var b = e.target.closest('.pinb');
     if (!b) return;
@@ -649,6 +712,162 @@ centimetres against the actual space before buying.</p>
   } else {
     apply(-1, null);
   }
+})();
+
+/* MJ, 20 Dec call, item 4: the Filters rail down the side.
+
+   It narrows the same grid the pins narrow, on a different axis: price and
+   store. The pins own the discount axis already, so this does not repeat
+   them. Every option is built from the cards actually on the page -- a
+   department selling from one store shows no store group, and a price band
+   nothing falls into is never offered. If this script never runs the page is
+   complete and the rail simply stays hidden, same contract as the pins. */
+(function(){
+  var railEl = document.getElementById('frail');
+  var grid   = document.getElementById('deals');
+  var clear  = document.getElementById('fclear');
+  if (!railEl || !grid) return;
+
+  var BANDS = [
+    ['u25',   'Under $25',     0,    25],
+    ['25-50', '$25 to $50',    25,   50],
+    ['50-100','$50 to $100',   50,  100],
+    ['100-250','$100 to $250', 100, 250],
+    ['250',   '$250 and up',   250, null]
+  ];
+
+  var cards = [];
+  var picked = { price: {}, store: {} };
+
+  function priceOf(c){
+    var v = c.getAttribute('data-price');
+    if (v === null || v === '') return null;
+    var n = parseFloat(v);
+    return isNaN(n) ? null : n;
+  }
+  function bandOf(c){
+    var n = priceOf(c);
+    if (n === null) return null;
+    for (var i = 0; i < BANDS.length; i++){
+      var lo = BANDS[i][2], hi = BANDS[i][3];
+      if (n >= lo && (hi === null || n < hi)) return BANDS[i][0];
+    }
+    return null;
+  }
+  function storeOf(c){
+    return (c.getAttribute('data-store') || '').trim();
+  }
+
+  function anyPicked(){
+    return Object.keys(picked.price).length > 0 ||
+           Object.keys(picked.store).length > 0;
+  }
+
+  // The verdict the pin engine folds in beside its own.
+  window.EBF_RAIL_OK = function(c){
+    var pk = Object.keys(picked.price);
+    if (pk.length){
+      var b = bandOf(c);
+      if (!b || pk.indexOf(b) < 0) return false;
+    }
+    var sk = Object.keys(picked.store);
+    if (sk.length){
+      if (sk.indexOf(storeOf(c)) < 0) return false;
+    }
+    return true;
+  };
+
+  function redraw(){
+    if (window.EBF_REAPPLY) { window.EBF_REAPPLY(); return; }
+    // No pin bar on this page, so the rail is the only filter here.
+    var none = document.querySelector('.nohits'), shown = 0;
+    cards.forEach(function(c){
+      var ok = window.EBF_RAIL_OK(c);
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (none) none.hidden = shown !== 0;
+  }
+
+  function esc(t){
+    return String(t).replace(/[&<>"]/g, function(ch){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]; });
+  }
+
+  // Counts are of the whole page, not of what the other groups leave
+  // standing. Recomputing them against the current selection makes an
+  // option you just ticked read "0", which looks broken.
+  function group(host, title, kind, opts){
+    if (opts.length < 2) { host.innerHTML = ''; return 0; }
+    var h = '<h3>' + esc(title) + '</h3>';
+    opts.forEach(function(o){
+      var on = picked[kind][o.key] ? ' checked' : '';
+      h += '<label class="fopt"><input type="checkbox" data-kind="' + kind +
+           '" value="' + esc(o.key) + '"' + on + '>' +
+           '<span>' + esc(o.label) + '</span>' +
+           '<span class="fn">' + o.n + '</span></label>';
+    });
+    host.innerHTML = h;
+    return opts.length;
+  }
+
+  function build(){
+    cards = [].slice.call(grid.querySelectorAll('.card'));
+
+    var pc = {};
+    cards.forEach(function(c){
+      var b = bandOf(c); if (b) pc[b] = (pc[b] || 0) + 1; });
+    var popts = [];
+    BANDS.forEach(function(b){
+      if (pc[b[0]]) popts.push({ key: b[0], label: b[1], n: pc[b[0]] }); });
+
+    var sc = {};
+    cards.forEach(function(c){
+      var st = storeOf(c); if (st) sc[st] = (sc[st] || 0) + 1; });
+    var sopts = Object.keys(sc).sort(function(a, b){
+      return sc[b] - sc[a] || a.localeCompare(b); })
+      .slice(0, 8)
+      .map(function(k){ return { key: k, label: k, n: sc[k] }; });
+
+    // Drop a tick for an option that no longer exists, or the rail would
+    // filter the grid down to nothing with no visible reason why.
+    Object.keys(picked.price).forEach(function(k){ if (!pc[k]) delete picked.price[k]; });
+    Object.keys(picked.store).forEach(function(k){ if (!sc[k]) delete picked.store[k]; });
+
+    var n = group(document.getElementById('fprice'), 'Price', 'price', popts)
+          + group(document.getElementById('fstore'), 'Store', 'store', sopts);
+    railEl.hidden = n === 0;
+    if (clear) clear.hidden = !anyPicked();
+  }
+
+  railEl.addEventListener('change', function(e){
+    var box = e.target;
+    if (!box || box.type !== 'checkbox') return;
+    var kind = box.getAttribute('data-kind');
+    if (!kind || !picked[kind]) return;
+    if (box.checked) picked[kind][box.value] = 1;
+    else delete picked[kind][box.value];
+    if (clear) clear.hidden = !anyPicked();
+    redraw();
+  });
+
+  if (clear) clear.addEventListener('click', function(){
+    picked = { price: {}, store: {} };
+    [].forEach.call(railEl.querySelectorAll('input[type=checkbox]'),
+      function(b){ b.checked = false; });
+    clear.hidden = true;
+    redraw();
+  });
+
+  // Amazon's cards are fetched after the page loads, so the bands and the
+  // store list are rebuilt when they land -- otherwise a department whose
+  // Amazon deals are its cheapest would offer no "Under $25".
+  document.addEventListener('ebf:cards-added', function(){
+    build();
+    if (anyPicked()) redraw();
+  });
+
+  build();
 })();
 
 /* The strip arrows and the tier filter.

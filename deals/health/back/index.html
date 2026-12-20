@@ -124,6 +124,44 @@
   }
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
         gap:16px;margin:22px 0 10px;}
+
+  /* MJ, 20 Dec call, item 4: "filters down the side of every shelf." The
+     rail sits beside the grid on a desktop and folds above it on a phone,
+     where a fixed side column would squeeze the cards to one per row.
+     It is built from the cards actually on the page, so a department with
+     one store shows no store group at all rather than a list of one. */
+  .shoprow{display:flex;gap:20px;align-items:flex-start;}
+  .gridwrap{flex:1 1 auto;min-width:0;}
+  .frail{flex:0 0 206px;position:sticky;top:84px;margin:22px 0 10px;
+         background:var(--glass);backdrop-filter:blur(13px);
+         border:1px solid var(--glass-edge);border-radius:16px;
+         padding:16px 15px 15px;}
+  .frail[hidden]{display:none !important;}
+  .frail h2{margin:0 0 11px;font-size:15px;letter-spacing:.06em;
+            text-transform:uppercase;color:#e9cf9b;}
+  .fgroup{margin:0 0 14px;}
+  .fgroup:last-of-type{margin-bottom:10px;}
+  .fgroup h3{margin:0 0 7px;font-size:12.5px;letter-spacing:.05em;
+             text-transform:uppercase;color:#bfae8e;font-weight:600;}
+  .fopt{display:flex;align-items:center;gap:8px;padding:3px 0;
+        font-size:14px;color:var(--text);cursor:pointer;}
+  .fopt input{accent-color:#d5a047;width:15px;height:15px;cursor:pointer;
+              flex:0 0 auto;}
+  .fopt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .fopt .fn{margin-left:auto;color:#9b8e75;font-size:12.5px;flex:0 0 auto;}
+  .fclear{width:100%;margin-top:4px;padding:8px 10px;cursor:pointer;
+          background:rgba(213,160,71,.14);color:#f0d9a7;font-family:inherit;
+          border:1px solid rgba(213,160,71,.42);border-radius:9px;
+          font-size:13.5px;}
+  .fclear:hover{background:rgba(213,160,71,.22);}
+  .fclear[hidden]{display:none !important;}
+  @media(max-width:900px){
+    .shoprow{display:block;}
+    .frail{position:static;margin:16px 0 0;flex:none;}
+    .frail h2{margin-bottom:9px;}
+    .fgroup{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;}
+    .fgroup h3{width:100%;margin-bottom:4px;}
+  }
   .card{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
         border-radius:16px;overflow:hidden;text-decoration:none;
         color:var(--text);display:flex;flex-direction:column;}
@@ -292,8 +330,16 @@
     <p class="pincount" role="status"></p>
   </nav>
 
+  <div class="shoprow">
+  <aside class="frail" id="frail" hidden>
+    <h2>Filters</h2>
+    <div class="fgroup" id="fprice"></div>
+    <div class="fgroup" id="fstore"></div>
+    <button class="fclear" id="fclear" type="button" hidden>Clear filters</button>
+  </aside>
+  <div class="gridwrap">
   <div class="grid" id="deals">
-      <a class="card" data-off="15" href="/deal/acada-far-infrared-heating-pad-60-40cm-jade-tourmaline-infra-gb527983">
+      <a class="card" data-off="15" data-price="114.94" data-store="Geekbuying" href="/deal/acada-far-infrared-heating-pad-60-40cm-jade-tourmaline-infra-gb527983">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-03-13/ACADA-Far-Infrared-Heating-Pad-60x40cm-527983-0._w800_.jpg" alt="ACADA Far Infrared Heating Pad 60×40cm – Jade &amp; Tourmaline Infrared Heat Therapy Mat, Adjustable Temperature &amp; Timer, Deep Muscle Pain Relief and Winter Warmth" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">15% off</span></div>
         <div class="info">
           
@@ -302,7 +348,7 @@
           <div class="price">$114.94<span class="was">$135.85</span></div>
         </div>
       </a>
-      <a class="card" data-off="13" href="/deal/acada-far-infrared-heating-pad-80-55cm-jade-tourmaline-infra-gb527984">
+      <a class="card" data-off="13" data-price="135.84" data-store="Geekbuying" href="/deal/acada-far-infrared-heating-pad-80-55cm-jade-tourmaline-infra-gb527984">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-03-13/ACADA-Far-Infrared-Heating-Pad-80x55cm-527984-0._w800_.jpg" alt="ACADA Far Infrared Heating Pad 80×55cm – Jade &amp; Tourmaline Infrared Heat Therapy Mat, Adjustable Temperature, Deep Muscle Pain Relief and Winter Warmth" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">13% off</span></div>
         <div class="info">
           
@@ -311,7 +357,7 @@
           <div class="price">$135.84<span class="was">$156.75</span></div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/men-s-rib-injury-belt-chest-wrap-for-sore-or-bruised-rib-cag-g641061978015">
+      <a class="card" data-off="-1" data-price="17.99" data-store="BraceAbility" href="/deal/men-s-rib-injury-belt-chest-wrap-for-sore-or-bruised-rib-cag-g641061978015">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/files/10w0301-bruised-and-broken-rib-treatment_800x.jpg?v=1690912038" alt="Men&#x27;s Rib Injury Belt &amp; Chest Wrap for Sore or Bruised Rib Cage - Male" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -320,7 +366,7 @@
           <div class="price">$17.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/neck-posture-corrector-cervical-chiropractic-pillow-for-stif-g810069361741">
+      <a class="card" data-off="-1" data-price="19.99" data-store="BraceAbility" href="/deal/neck-posture-corrector-cervical-chiropractic-pillow-for-stif-g810069361741">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/products/11n03-braceability-neck-posture-corrector.png?v=1662663361" alt="Neck Posture Corrector | Cervical Chiropractic Pillow for Stiff, Sore, and Tight Muscle Relaxer Treatment - FINAL SALE" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -329,7 +375,7 @@
           <div class="price">$19.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/bariatric-surgery-abdominal-binder-after-tummy-tuck-gastric-g641427944302">
+      <a class="card" data-off="-1" data-price="34.99" data-store="BraceAbility" href="/deal/bariatric-surgery-abdominal-binder-after-tummy-tuck-gastric-g641427944302">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/products/10w0102-nine-inch-tummy-tuck-binder-wrap_800x.jpg?v=1755885250" alt="Bariatric Surgery Abdominal Binder after Tummy Tuck, Gastric Bypass &amp; Liposuction - 3XL 9&quot;" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -338,7 +384,7 @@
           <div class="price">$34.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/plus-size-abdominal-binder-bariatric-surgery-support-extra-l-g641061974512">
+      <a class="card" data-off="-1" data-price="34.99" data-store="BraceAbility" href="/deal/plus-size-abdominal-binder-bariatric-surgery-support-extra-l-g641061974512">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/files/10w0101-plus-size-belly-band-abdominal-binder.png?v=1755882508" alt="Plus Size Abdominal Binder Bariatric Surgery Support | Extra-Large Belly Band for Hernia Relief - XL 12&quot;" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -347,7 +393,7 @@
           <div class="price">$34.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/plus-size-bariatric-abdominal-binder-belly-band-stomach-hern-g641061974512-2">
+      <a class="card" data-off="-1" data-price="34.99" data-store="BraceAbility" href="/deal/plus-size-bariatric-abdominal-binder-belly-band-stomach-hern-g641061974512-2">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/files/10w0101-short-plus-size-belly-band-abdominal-binder.png?v=1755885172" alt="Plus Size Bariatric Abdominal Binder | Belly Band, Stomach Hernia Brace &amp; Back Support Belt (up to 4XL) - 3XL 9&quot;" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -356,7 +402,7 @@
           <div class="price">$34.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/plus-size-bariatric-abdominal-binder-xxl-belly-band-stomach-g641061974529">
+      <a class="card" data-off="-1" data-price="34.99" data-store="BraceAbility" href="/deal/plus-size-bariatric-abdominal-binder-xxl-belly-band-stomach-g641061974529">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/files/10w0101-plus-size-belly-band-abdominal-binder.png?v=1755882508" alt="Plus Size Bariatric Abdominal Binder | XXL Belly Band, Stomach Hernia Brace &amp; Back Support Belt - 2XL 12&quot;" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -365,7 +411,7 @@
           <div class="price">$34.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/lower-back-pain-brace-lumbar-support-belt-for-muscle-strains-g810069360096">
+      <a class="card" data-off="-1" data-price="39.99" data-store="BraceAbility" href="/deal/lower-back-pain-brace-lumbar-support-belt-for-muscle-strains-g810069360096">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/products/03b01-braceability-lower-back-pain-brace_800x.jpg?v=1645733129" alt="Lower Back Pain Brace | Lumbar Support Belt for Muscle Strains, Herniated or Bulging Discs &amp; Hip Pain - M" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -374,7 +420,7 @@
           <div class="price">$39.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/men-s-umbilical-abdominal-hernia-support-belt-with-pad-l-xl-g850000471078">
+      <a class="card" data-off="-1" data-price="39.99" data-store="BraceAbility" href="/deal/men-s-umbilical-abdominal-hernia-support-belt-with-pad-l-xl-g850000471078">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/files/11w03-umbilical-hernia-surgery-belt-in-abdominal_800x.jpg?v=1759352791" alt="Men&#x27;s Umbilical &amp; Abdominal Hernia Support Belt with Pad - L/XL 5&quot;" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -383,7 +429,7 @@
           <div class="price">$39.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/plus-size-back-brace-6xl-bariatric-big-and-tall-support-belt-g641061974604">
+      <a class="card" data-off="-1" data-price="39.99" data-store="BraceAbility" href="/deal/plus-size-back-brace-6xl-bariatric-big-and-tall-support-belt-g641061974604">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/products/03b0101-plus-size-bariatric-back-brace-up-to-6xl-main_800x.jpg?v=1680726070" alt="Plus Size Back Brace | 6XL Bariatric Big and Tall Support Belt for Morbidly Obese Men and Women - 6XL" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -392,7 +438,7 @@
           <div class="price">$39.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/plus-size-back-brace-7xl-bariatric-big-and-tall-support-belt-g810069364544">
+      <a class="card" data-off="-1" data-price="39.99" data-store="BraceAbility" href="/deal/plus-size-back-brace-7xl-bariatric-big-and-tall-support-belt-g810069364544">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/products/03b0101-plus-size-bariatric-back-brace-up-to-6xl-main_800x.jpg?v=1680726070" alt="Plus Size Back Brace | 7XL Bariatric Big and Tall Support Belt for Morbidly Obese Men and Women - 7XL" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -401,7 +447,7 @@
           <div class="price">$39.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/stomach-hernia-brace-navel-belly-button-hiatal-epigastric-ve-g641427943794">
+      <a class="card" data-off="-1" data-price="39.99" data-store="BraceAbility" href="/deal/stomach-hernia-brace-navel-belly-button-hiatal-epigastric-ve-g641427943794">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/products/11w0302-plus-size-hernia-treatment-belt_800x.jpg?v=1742311556" alt="Stomach Hernia Brace | Navel, Belly Button, Hiatal, Epigastric, Ventral, Incisional &amp; Spigelian Truss for Men or Women - L/XL 5&quot;" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -410,7 +456,7 @@
           <div class="price">$39.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/umbilical-abdominal-hernia-support-belt-with-pad-s-m-5-g810069366050">
+      <a class="card" data-off="-1" data-price="39.99" data-store="BraceAbility" href="/deal/umbilical-abdominal-hernia-support-belt-with-pad-s-m-5-g810069366050">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/files/11w03-black-hernia-pain-relief-belt_800x.jpg?v=1759352891" alt="Umbilical &amp; Abdominal Hernia Support Belt with Pad - S/M 5&quot;" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -419,7 +465,7 @@
           <div class="price">$39.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/women-s-back-brace-for-female-lower-back-pain-ladies-soft-el-g641061975366">
+      <a class="card" data-off="-1" data-price="39.99" data-store="BraceAbility" href="/deal/women-s-back-brace-for-female-lower-back-pain-ladies-soft-el-g641061975366">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/products/03b0202-womens-back-brace-for-female-lower-back-pain_800x.jpg?v=1598643853" alt="Women&#x27;s Back Brace for Female Lower Back Pain | Ladies Soft Elastic Lumbar Compression Support Belt - M" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -428,7 +474,7 @@
           <div class="price">$39.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/umbilical-abdominal-hernia-support-belt-with-pad-s-m-8-g810069364711">
+      <a class="card" data-off="-1" data-price="44.99" data-store="BraceAbility" href="/deal/umbilical-abdominal-hernia-support-belt-with-pad-s-m-8-g810069364711">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/files/11w03-tall-hernia-support-belt_800x.jpg?v=1759352891" alt="Umbilical &amp; Abdominal Hernia Support Belt with Pad - S/M 8&quot;" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -437,7 +483,7 @@
           <div class="price">$44.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/inguinal-hernia-belt-groin-support-truss-for-bilateral-scrot-g850000471498">
+      <a class="card" data-off="-1" data-price="49.99" data-store="BraceAbility" href="/deal/inguinal-hernia-belt-groin-support-truss-for-bilateral-scrot-g850000471498">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/products/11w07-inguinal-hernia-belt-groin-support-truss_800x.jpg?v=1629901835" alt="Inguinal Hernia Belt | Groin Support Truss for Bilateral Scrotal &amp; Femoral Hernias in Men or Women - L" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -446,7 +492,7 @@
           <div class="price">$49.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/inguinal-hernia-belt-groin-support-truss-for-bilateral-scrot-g850000471504">
+      <a class="card" data-off="-1" data-price="49.99" data-store="BraceAbility" href="/deal/inguinal-hernia-belt-groin-support-truss-for-bilateral-scrot-g850000471504">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/products/11w07-inguinal-hernia-belt-groin-support-truss_800x.jpg?v=1629901835" alt="Inguinal Hernia Belt | Groin Support Truss for Bilateral Scrotal &amp; Femoral Hernias in Men or Women - XL" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -455,7 +501,7 @@
           <div class="price">$49.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/back-brace-for-work-heavy-lifting-support-belt-with-shoulder-g641061978916">
+      <a class="card" data-off="-1" data-price="59.99" data-store="BraceAbility" href="/deal/back-brace-for-work-heavy-lifting-support-belt-with-shoulder-g641061978916">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/products/03b0401-industrial-work-back-brace-with-straps-main_800x.jpg?v=1629124050" alt="Back Brace for Work | Heavy Lifting Support Belt with Shoulder Straps for Industrial Construction and Warehouse Workers - 3XL" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -464,7 +510,7 @@
           <div class="price">$59.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/back-brace-for-work-heavy-lifting-support-belt-with-shoulder-g641061978923">
+      <a class="card" data-off="-1" data-price="59.99" data-store="BraceAbility" href="/deal/back-brace-for-work-heavy-lifting-support-belt-with-shoulder-g641061978923">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/products/03b0401-industrial-work-back-brace-with-straps-main_800x.jpg?v=1629124050" alt="Back Brace for Work | Heavy Lifting Support Belt with Shoulder Straps for Industrial Construction and Warehouse Workers - 4XL" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -473,7 +519,7 @@
           <div class="price">$59.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/golf-back-brace-for-tennis-golfing-low-back-pain-3xl-g641061981855">
+      <a class="card" data-off="-1" data-price="59.99" data-store="BraceAbility" href="/deal/golf-back-brace-for-tennis-golfing-low-back-pain-3xl-g641061981855">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/products/05b0101-golf-back-brace-for-low-back-pain_800x.jpg?v=1621373294" alt="Golf Back Brace for Tennis &amp; Golfing Low Back Pain - 3XL" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -482,7 +528,7 @@
           <div class="price">$59.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/si-joint-belt-sacroiliac-dysfunction-treatment-tailbone-or-c-g641427944531">
+      <a class="card" data-off="-1" data-price="59.99" data-store="BraceAbility" href="/deal/si-joint-belt-sacroiliac-dysfunction-treatment-tailbone-or-c-g641427944531">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/products/05b0301-sacroiliac-si-joint-compression-brace-for-coccyx-tailbone-pain-relief-main_800x.jpg?v=1626192910" alt="SI Joint Belt | Sacroiliac Dysfunction Treatment &amp; Tailbone or Coccyx Pain Relief Compression Brace" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -491,7 +537,7 @@
           <div class="price">$59.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/back-decompression-brace-adjustable-spinal-belt-for-lumbar-l-g641427944128">
+      <a class="card" data-off="-1" data-price="119.99" data-store="BraceAbility" href="/deal/back-decompression-brace-adjustable-spinal-belt-for-lumbar-l-g641427944128">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/products/12b03-lumbar-decompression-back-brace_800x.jpg?v=1621007566" alt="Back Decompression Brace | Adjustable Spinal Belt for Lumbar Laminectomy, Spasms, Disc Pain &amp; Surgery - M" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -500,7 +546,7 @@
           <div class="price">$119.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/lumbar-decompression-belt-extra-large-spinal-disc-pain-lamin-g641427943183">
+      <a class="card" data-off="-1" data-price="119.99" data-store="BraceAbility" href="/deal/lumbar-decompression-belt-extra-large-spinal-disc-pain-lamin-g641427943183">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/products/12b03-plus-size-lumbar-decompression-support-belt_800x.jpg?v=1621007566" alt="Lumbar Decompression Belt | Extra-Large Spinal Disc Pain &amp; Laminectomy or Discectomy Surgery Back Brace - XL" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -509,7 +555,7 @@
           <div class="price">$119.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/herniated-disc-back-brace-support-belt-for-slipped-bulging-d-g641061981749">
+      <a class="card" data-off="-1" data-price="129.99" data-store="BraceAbility" href="/deal/herniated-disc-back-brace-support-belt-for-slipped-bulging-d-g641061981749">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/products/03b0902-lso-spine-support_800x.jpg?v=1614268550" alt="Herniated Disc Back Brace | Support Belt for Slipped &amp; Bulging Disc Herniation - L" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -518,7 +564,7 @@
           <div class="price">$129.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/lso-spinal-stenosis-back-brace-spinal-brace-for-scoliosis-sc-g641061981466">
+      <a class="card" data-off="-1" data-price="129.99" data-store="BraceAbility" href="/deal/lso-spinal-stenosis-back-brace-spinal-brace-for-scoliosis-sc-g641061981466">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/products/03b0901-lso-sciatica-back-brace_800x.jpg?v=1629989884" alt="LSO Spinal Stenosis Back Brace – Spinal Brace for Scoliosis, Sciatica, Lumbar Support for Lower Back Pain Relief - M" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -527,7 +573,7 @@
           <div class="price">$129.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/spondylolysis-spondylolisthesis-back-brace-stabilizer-pars-d-g641427943992">
+      <a class="card" data-off="-1" data-price="139.99" data-store="BraceAbility" href="/deal/spondylolysis-spondylolisthesis-back-brace-stabilizer-pars-d-g641427943992">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/products/12b04-spondylolisthesis-back-brace-for-pain-relief_800x.jpg?v=1620945142" alt="Spondylolysis &amp; Spondylolisthesis Back Brace Stabilizer | Pars Defect &amp; Anterolisthesis Treatment Corset Belt - L" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -536,7 +582,7 @@
           <div class="price">$139.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/spondylolysis-spondylolisthesis-back-brace-stabilizer-pars-d-g641427943978">
+      <a class="card" data-off="-1" data-price="139.99" data-store="BraceAbility" href="/deal/spondylolysis-spondylolisthesis-back-brace-stabilizer-pars-d-g641427943978">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/products/12b04-spondylolisthesis-treatment-without-surgery_800x.jpg?v=1620945142" alt="Spondylolysis &amp; Spondylolisthesis Back Brace Stabilizer | Pars Defect &amp; Anterolisthesis Treatment Corset Belt - S" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -545,7 +591,7 @@
           <div class="price">$139.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/tlso-full-back-brace-hard-clamshell-postural-turtle-shell-su-g641427942414">
+      <a class="card" data-off="-1" data-price="219.99" data-store="BraceAbility" href="/deal/tlso-full-back-brace-hard-clamshell-postural-turtle-shell-su-g641427942414">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/products/cyb-cstl-nb-tlso-thoracic-full-back-brace_800x.jpg?v=1626213625" alt="TLSO Full Back Brace | Hard Clamshell / Postural Turtle Shell Support for Thoracic Kyphosis Correction - XL" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -554,7 +600,7 @@
           <div class="price">$219.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/tlso-full-back-thoracic-clamshell-brace-support-vest-for-kyp-g641427942384">
+      <a class="card" data-off="-1" data-price="219.99" data-store="BraceAbility" href="/deal/tlso-full-back-thoracic-clamshell-brace-support-vest-for-kyp-g641427942384">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0011/7958/2517/products/12b05-tlso-thoracic-full-back-brace_800x.jpg?v=1626213625" alt="TLSO Full Back Thoracic Clamshell Brace | Support Vest for Kyphosis, Scoliosis &amp; Scheuermann&#x27;s Disease - S" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -567,6 +613,8 @@
 
   <p class="nohits" hidden>No deals at that level in this department right now.
      Tap <strong>All Deals</strong> to see everything again.</p>
+  </div>
+  </div>
 
 
 
@@ -720,10 +768,16 @@ knows your history &mdash; not for a deals site.</p></div>
 
   function apply(min, max){
     var shown = 0;
+    // The side Filters rail narrows the same cards on another axis (price,
+    // store). Both verdicts are combined here on purpose: if the rail set
+    // `hidden` itself the two would fight, each undoing the other on every
+    // tap -- the same class of bug as the user-agent `hidden` rule above.
+    var extra = window.EBF_RAIL_OK || null;
     cards.forEach(function(c){
       var off = parseInt(c.getAttribute('data-off'), 10);
-      var ok  = (min < 0) ||
-                (off >= min && (max === null || off <= max));
+      var ok  = ((min < 0) ||
+                 (off >= min && (max === null || off <= max)))
+                && (!extra || extra(c));
       c.hidden = !ok;
       if (ok) shown++;
     });
@@ -785,6 +839,15 @@ knows your history &mdash; not for a deals site.</p></div>
     });
   }
 
+  // The rail calls this after a tick box changes: it re-runs the current
+  // pin with the rail's new verdict folded in.
+  window.EBF_REAPPLY = function(){
+    var on = bar.querySelector('.pinb.on');
+    apply(on ? parseInt(on.getAttribute('data-min'), 10) : -1,
+          on && on.hasAttribute('data-max')
+            ? parseInt(on.getAttribute('data-max'), 10) : null);
+  };
+
   bar.addEventListener('click', function(e){
     var b = e.target.closest('.pinb');
     if (!b) return;
@@ -834,6 +897,162 @@ knows your history &mdash; not for a deals site.</p></div>
   } else {
     apply(-1, null);
   }
+})();
+
+/* MJ, 20 Dec call, item 4: the Filters rail down the side.
+
+   It narrows the same grid the pins narrow, on a different axis: price and
+   store. The pins own the discount axis already, so this does not repeat
+   them. Every option is built from the cards actually on the page -- a
+   department selling from one store shows no store group, and a price band
+   nothing falls into is never offered. If this script never runs the page is
+   complete and the rail simply stays hidden, same contract as the pins. */
+(function(){
+  var railEl = document.getElementById('frail');
+  var grid   = document.getElementById('deals');
+  var clear  = document.getElementById('fclear');
+  if (!railEl || !grid) return;
+
+  var BANDS = [
+    ['u25',   'Under $25',     0,    25],
+    ['25-50', '$25 to $50',    25,   50],
+    ['50-100','$50 to $100',   50,  100],
+    ['100-250','$100 to $250', 100, 250],
+    ['250',   '$250 and up',   250, null]
+  ];
+
+  var cards = [];
+  var picked = { price: {}, store: {} };
+
+  function priceOf(c){
+    var v = c.getAttribute('data-price');
+    if (v === null || v === '') return null;
+    var n = parseFloat(v);
+    return isNaN(n) ? null : n;
+  }
+  function bandOf(c){
+    var n = priceOf(c);
+    if (n === null) return null;
+    for (var i = 0; i < BANDS.length; i++){
+      var lo = BANDS[i][2], hi = BANDS[i][3];
+      if (n >= lo && (hi === null || n < hi)) return BANDS[i][0];
+    }
+    return null;
+  }
+  function storeOf(c){
+    return (c.getAttribute('data-store') || '').trim();
+  }
+
+  function anyPicked(){
+    return Object.keys(picked.price).length > 0 ||
+           Object.keys(picked.store).length > 0;
+  }
+
+  // The verdict the pin engine folds in beside its own.
+  window.EBF_RAIL_OK = function(c){
+    var pk = Object.keys(picked.price);
+    if (pk.length){
+      var b = bandOf(c);
+      if (!b || pk.indexOf(b) < 0) return false;
+    }
+    var sk = Object.keys(picked.store);
+    if (sk.length){
+      if (sk.indexOf(storeOf(c)) < 0) return false;
+    }
+    return true;
+  };
+
+  function redraw(){
+    if (window.EBF_REAPPLY) { window.EBF_REAPPLY(); return; }
+    // No pin bar on this page, so the rail is the only filter here.
+    var none = document.querySelector('.nohits'), shown = 0;
+    cards.forEach(function(c){
+      var ok = window.EBF_RAIL_OK(c);
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (none) none.hidden = shown !== 0;
+  }
+
+  function esc(t){
+    return String(t).replace(/[&<>"]/g, function(ch){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]; });
+  }
+
+  // Counts are of the whole page, not of what the other groups leave
+  // standing. Recomputing them against the current selection makes an
+  // option you just ticked read "0", which looks broken.
+  function group(host, title, kind, opts){
+    if (opts.length < 2) { host.innerHTML = ''; return 0; }
+    var h = '<h3>' + esc(title) + '</h3>';
+    opts.forEach(function(o){
+      var on = picked[kind][o.key] ? ' checked' : '';
+      h += '<label class="fopt"><input type="checkbox" data-kind="' + kind +
+           '" value="' + esc(o.key) + '"' + on + '>' +
+           '<span>' + esc(o.label) + '</span>' +
+           '<span class="fn">' + o.n + '</span></label>';
+    });
+    host.innerHTML = h;
+    return opts.length;
+  }
+
+  function build(){
+    cards = [].slice.call(grid.querySelectorAll('.card'));
+
+    var pc = {};
+    cards.forEach(function(c){
+      var b = bandOf(c); if (b) pc[b] = (pc[b] || 0) + 1; });
+    var popts = [];
+    BANDS.forEach(function(b){
+      if (pc[b[0]]) popts.push({ key: b[0], label: b[1], n: pc[b[0]] }); });
+
+    var sc = {};
+    cards.forEach(function(c){
+      var st = storeOf(c); if (st) sc[st] = (sc[st] || 0) + 1; });
+    var sopts = Object.keys(sc).sort(function(a, b){
+      return sc[b] - sc[a] || a.localeCompare(b); })
+      .slice(0, 8)
+      .map(function(k){ return { key: k, label: k, n: sc[k] }; });
+
+    // Drop a tick for an option that no longer exists, or the rail would
+    // filter the grid down to nothing with no visible reason why.
+    Object.keys(picked.price).forEach(function(k){ if (!pc[k]) delete picked.price[k]; });
+    Object.keys(picked.store).forEach(function(k){ if (!sc[k]) delete picked.store[k]; });
+
+    var n = group(document.getElementById('fprice'), 'Price', 'price', popts)
+          + group(document.getElementById('fstore'), 'Store', 'store', sopts);
+    railEl.hidden = n === 0;
+    if (clear) clear.hidden = !anyPicked();
+  }
+
+  railEl.addEventListener('change', function(e){
+    var box = e.target;
+    if (!box || box.type !== 'checkbox') return;
+    var kind = box.getAttribute('data-kind');
+    if (!kind || !picked[kind]) return;
+    if (box.checked) picked[kind][box.value] = 1;
+    else delete picked[kind][box.value];
+    if (clear) clear.hidden = !anyPicked();
+    redraw();
+  });
+
+  if (clear) clear.addEventListener('click', function(){
+    picked = { price: {}, store: {} };
+    [].forEach.call(railEl.querySelectorAll('input[type=checkbox]'),
+      function(b){ b.checked = false; });
+    clear.hidden = true;
+    redraw();
+  });
+
+  // Amazon's cards are fetched after the page loads, so the bands and the
+  // store list are rebuilt when they land -- otherwise a department whose
+  // Amazon deals are its cheapest would offer no "Under $25".
+  document.addEventListener('ebf:cards-added', function(){
+    build();
+    if (anyPicked()) redraw();
+  });
+
+  build();
 })();
 
 /* The strip arrows and the tier filter.

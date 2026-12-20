@@ -124,6 +124,44 @@
   }
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
         gap:16px;margin:22px 0 10px;}
+
+  /* MJ, 20 Dec call, item 4: "filters down the side of every shelf." The
+     rail sits beside the grid on a desktop and folds above it on a phone,
+     where a fixed side column would squeeze the cards to one per row.
+     It is built from the cards actually on the page, so a department with
+     one store shows no store group at all rather than a list of one. */
+  .shoprow{display:flex;gap:20px;align-items:flex-start;}
+  .gridwrap{flex:1 1 auto;min-width:0;}
+  .frail{flex:0 0 206px;position:sticky;top:84px;margin:22px 0 10px;
+         background:var(--glass);backdrop-filter:blur(13px);
+         border:1px solid var(--glass-edge);border-radius:16px;
+         padding:16px 15px 15px;}
+  .frail[hidden]{display:none !important;}
+  .frail h2{margin:0 0 11px;font-size:15px;letter-spacing:.06em;
+            text-transform:uppercase;color:#e9cf9b;}
+  .fgroup{margin:0 0 14px;}
+  .fgroup:last-of-type{margin-bottom:10px;}
+  .fgroup h3{margin:0 0 7px;font-size:12.5px;letter-spacing:.05em;
+             text-transform:uppercase;color:#bfae8e;font-weight:600;}
+  .fopt{display:flex;align-items:center;gap:8px;padding:3px 0;
+        font-size:14px;color:var(--text);cursor:pointer;}
+  .fopt input{accent-color:#d5a047;width:15px;height:15px;cursor:pointer;
+              flex:0 0 auto;}
+  .fopt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .fopt .fn{margin-left:auto;color:#9b8e75;font-size:12.5px;flex:0 0 auto;}
+  .fclear{width:100%;margin-top:4px;padding:8px 10px;cursor:pointer;
+          background:rgba(213,160,71,.14);color:#f0d9a7;font-family:inherit;
+          border:1px solid rgba(213,160,71,.42);border-radius:9px;
+          font-size:13.5px;}
+  .fclear:hover{background:rgba(213,160,71,.22);}
+  .fclear[hidden]{display:none !important;}
+  @media(max-width:900px){
+    .shoprow{display:block;}
+    .frail{position:static;margin:16px 0 0;flex:none;}
+    .frail h2{margin-bottom:9px;}
+    .fgroup{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;}
+    .fgroup h3{width:100%;margin-bottom:4px;}
+  }
   .card{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
         border-radius:16px;overflow:hidden;text-decoration:none;
         color:var(--text);display:flex;flex-direction:column;}
@@ -292,8 +330,16 @@
     <p class="pincount" role="status"></p>
   </nav>
 
+  <div class="shoprow">
+  <aside class="frail" id="frail" hidden>
+    <h2>Filters</h2>
+    <div class="fgroup" id="fprice"></div>
+    <div class="fgroup" id="fstore"></div>
+    <button class="fclear" id="fclear" type="button" hidden>Clear filters</button>
+  </aside>
+  <div class="gridwrap">
   <div class="grid" id="deals">
-      <a class="card" data-off="-1" href="/deal/win10privacyfix-2025-prevents-data-from-being-sent-to-ms-l6260179-a7ca425f74ae">
+      <a class="card" data-off="-1" data-price="9.95" data-store="Abelssoft Int" href="/deal/win10privacyfix-2025-prevents-data-from-being-sent-to-ms-l6260179-a7ca425f74ae">
         <div class="shot"><img src="https://static.abelssoft.de/resize/storage/uploads/2025/07/17/win10privacyfix_en_uid_6878d05eaf713.png?h=490" alt="Win10PrivacyFix 2025 | Prevents data from being sent to MS" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -302,7 +348,7 @@
           <div class="price">$9.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/win11-privacyfix-2025-prevents-data-from-being-sent-to-ms-l6260179-bf0834dc7dae">
+      <a class="card" data-off="-1" data-price="9.95" data-store="Abelssoft Int" href="/deal/win11-privacyfix-2025-prevents-data-from-being-sent-to-ms-l6260179-bf0834dc7dae">
         <div class="shot"><img src="https://static.abelssoft.de/resize/storage/uploads/2025/07/17/win11privacyfix_en_uid_6878d59638974.png?h=490" alt="Win11 PrivacyFix 2025 | Prevents data from being sent to MS" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -311,7 +357,7 @@
           <div class="price">$9.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/abelssoft-antilogger-2025-makes-nasty-spy-programs-harmless-l6260179-c5916ce12111">
+      <a class="card" data-off="-1" data-price="19.95" data-store="Abelssoft Int" href="/deal/abelssoft-antilogger-2025-makes-nasty-spy-programs-harmless-l6260179-c5916ce12111">
         <div class="shot"><img src="https://static.abelssoft.de/resize/storage/uploads/2026/03/12/abelssoft_antilogger_en_uid_69b3216e5b954.png?h=490" alt="Abelssoft AntiLogger 2025 | Makes nasty spy programs harmless | Try it" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -320,7 +366,7 @@
           <div class="price">$19.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/gclean-2025-stops-data-espionage-from-programs-test-winner-l6260179-708e938792cd">
+      <a class="card" data-off="-1" data-price="19.95" data-store="Abelssoft Int" href="/deal/gclean-2025-stops-data-espionage-from-programs-test-winner-l6260179-708e938792cd">
         <div class="shot"><img src="https://static.abelssoft.de/resize/storage/uploads/2022/10/20/gclean_en_uid_63512658ee10a.png?h=490" alt="GClean 2025 | Stops data espionage from programs | Test winner" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -329,7 +375,7 @@
           <div class="price">$19.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/malware-terminator-2025-eliminates-annoying-malware-1-click-l6260179-825e5182a99a">
+      <a class="card" data-off="-1" data-price="19.95" data-store="Abelssoft Int" href="/deal/malware-terminator-2025-eliminates-annoying-malware-1-click-l6260179-825e5182a99a">
         <div class="shot"><img src="https://static.abelssoft.de/resize/storage/uploads/2022/09/21/malwareterminator_en_uid_632ad5c9792b5.png?h=490" alt="Malware Terminator 2025 | Eliminates annoying malware | 1-click usage" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -338,7 +384,7 @@
           <div class="price">$19.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/routerguard-2025-berwacht-deine-fritzbox-auf-hackerangriffe-l6260179-1d28cd0dd3ad">
+      <a class="card" data-off="-1" data-price="19.95" data-store="Abelssoft Int" href="/deal/routerguard-2025-berwacht-deine-fritzbox-auf-hackerangriffe-l6260179-1d28cd0dd3ad">
         <div class="shot"><img src="https://static.abelssoft.de/resize/storage/uploads/2023/03/13/routerguard_en_uid_640f0915d742d.png?h=490" alt="RouterGuard 2025 | Überwacht deine Fritzbox auf Hackerangriffe" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -347,7 +393,7 @@
           <div class="price">$19.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/abelssoft-filecryptor-2025-encrypt-data-without-prior-knowle-l6260179-a360a5232c61">
+      <a class="card" data-off="-1" data-price="29.95" data-store="Abelssoft Int" href="/deal/abelssoft-filecryptor-2025-encrypt-data-without-prior-knowle-l6260179-a360a5232c61">
         <div class="shot"><img src="https://static.abelssoft.de/resize/storage/uploads/2024/10/25/leftside_uid_671b7c50c2ae2.png?h=490" alt="Abelssoft FileCryptor 2025 | Encrypt data without prior knowledge" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -356,7 +402,7 @@
           <div class="price">$29.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/antibrowserspy-2025-protection-from-spying-with-ad-blocker-l6260179-b2af9fc12942">
+      <a class="card" data-off="-1" data-price="29.95" data-store="Abelssoft Int" href="/deal/antibrowserspy-2025-protection-from-spying-with-ad-blocker-l6260179-b2af9fc12942">
         <div class="shot"><img src="https://static.abelssoft.de/resize/storage/uploads/2026/03/23/abs_leftside_en2_uid_69c1450772acc.png?h=490" alt="AntiBrowserSpy 2025 | Protection from spying | with ad blocker" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -365,7 +411,7 @@
           <div class="price">$29.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/antiransomware-2025-ransomware-protection-with-background-gu-l6260179-7922f371e658">
+      <a class="card" data-off="-1" data-price="29.95" data-store="Abelssoft Int" href="/deal/antiransomware-2025-ransomware-protection-with-background-gu-l6260179-7922f371e658">
         <div class="shot"><img src="https://static.abelssoft.de/resize/storage/uploads/2022/09/12/antiransomware_en_uid_631f1df0be157.png?h=490" alt="AntiRansomware 2025 | Ransomware Protection | with Background Guard" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -374,7 +420,7 @@
           <div class="price">$29.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/cryptbox-2025-encrypts-data-nasa-secure-maximum-security-256-l6260179-0b80da91a917">
+      <a class="card" data-off="-1" data-price="29.95" data-store="Abelssoft Int" href="/deal/cryptbox-2025-encrypts-data-nasa-secure-maximum-security-256-l6260179-0b80da91a917">
         <div class="shot"><img src="https://static.abelssoft.de/resize/storage/uploads/2022/08/02/cryptbox_en_uid_62e8f1234555e.png?h=490" alt="CryptBox 2025 | encrypts data NASA secure | maximum security | 256 bit" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -383,7 +429,7 @@
           <div class="price">$29.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/easyfirewall-2025-boost-for-the-windows-firewall-users-choic-l6260179-19f217bf9e0b">
+      <a class="card" data-off="-1" data-price="29.95" data-store="Abelssoft Int" href="/deal/easyfirewall-2025-boost-for-the-windows-firewall-users-choic-l6260179-19f217bf9e0b">
         <div class="shot"><img src="https://static.abelssoft.de/resize/storage/uploads/2022/09/22/easyfirewall_en_uid_632c465214695.png?h=490" alt="EasyFirewall 2025 | Boost for the Windows Firewall | Users Choice" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -392,7 +438,7 @@
           <div class="price">$29.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/filewing-shredder-5-deletes-files-safely-and-irretrievably-l6260179-001bd3059984">
+      <a class="card" data-off="-1" data-price="29.95" data-store="Abelssoft Int" href="/deal/filewing-shredder-5-deletes-files-safely-and-irretrievably-l6260179-001bd3059984">
         <div class="shot"><img src="https://static.abelssoft.de/resize/storage/uploads/2022/12/19/filewing_en_uid_639ff7ae9d07b.png?h=490" alt="FileWing Shredder 5 | Deletes files safely and irretrievably" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -401,7 +447,7 @@
           <div class="price">$29.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/hackcheck-2024-alerts-in-case-of-hacking-attack-incl-help-in-l6260179-8264f65563fc">
+      <a class="card" data-off="-1" data-price="29.95" data-store="Abelssoft Int" href="/deal/hackcheck-2024-alerts-in-case-of-hacking-attack-incl-help-in-l6260179-8264f65563fc">
         <div class="shot"><img src="https://static.abelssoft.de/resize/storage/uploads/2022/09/14/hackcheck_en_uid_632198168f0d3.png?h=490" alt="HackCheck 2024 | Alerts in case of hacking attack | Incl. help + info" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -410,7 +456,7 @@
           <div class="price">$29.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/keydepot-2025-password-manager-of-the-latest-generation-only-l6260179-2f8744f67eb2">
+      <a class="card" data-off="-1" data-price="29.95" data-store="Abelssoft Int" href="/deal/keydepot-2025-password-manager-of-the-latest-generation-only-l6260179-2f8744f67eb2">
         <div class="shot"><img src="https://static.abelssoft.de/resize/storage/uploads/2023/11/16/keydepot_en_uid_655597ab209d2.png?h=490" alt="KeyDepot 2025 | Password manager of the latest generation| Only remember one master password" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -419,7 +465,7 @@
           <div class="price">$29.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/keydepot-mac-2025-password-manager-of-the-latest-generation-l6260179-a821f86f2657">
+      <a class="card" data-off="-1" data-price="29.95" data-store="Abelssoft Int" href="/deal/keydepot-mac-2025-password-manager-of-the-latest-generation-l6260179-a821f86f2657">
         <div class="shot"><img src="https://static.abelssoft.de/resize/storage/uploads/2023/11/17/keydepot_mac_en_uid_6556bf3505634.png?h=490" alt="KeyDepot Mac 2025 | Password manager of the latest generation| Only remember one master password" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -428,7 +474,7 @@
           <div class="price">$29.95</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/mykeyfinder-2025-finds-your-license-keys-and-wifi-passwords-l6260179-d68e2701951d">
+      <a class="card" data-off="-1" data-price="29.95" data-store="Abelssoft Int" href="/deal/mykeyfinder-2025-finds-your-license-keys-and-wifi-passwords-l6260179-d68e2701951d">
         <div class="shot"><img src="https://static.abelssoft.de/resize/storage/uploads/2026/03/23/mykeyfinder_leftside_en_uid_69c179adc2e85.png?h=490" alt="MyKeyFinder 2025 | Finds your license keys and Wifi Passwords" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -441,6 +487,8 @@
 
   <p class="nohits" hidden>No deals at that level in this department right now.
      Tap <strong>All Deals</strong> to see everything again.</p>
+  </div>
+  </div>
 
 
 
@@ -586,10 +634,16 @@ buying rather than after.</p>
 
   function apply(min, max){
     var shown = 0;
+    // The side Filters rail narrows the same cards on another axis (price,
+    // store). Both verdicts are combined here on purpose: if the rail set
+    // `hidden` itself the two would fight, each undoing the other on every
+    // tap -- the same class of bug as the user-agent `hidden` rule above.
+    var extra = window.EBF_RAIL_OK || null;
     cards.forEach(function(c){
       var off = parseInt(c.getAttribute('data-off'), 10);
-      var ok  = (min < 0) ||
-                (off >= min && (max === null || off <= max));
+      var ok  = ((min < 0) ||
+                 (off >= min && (max === null || off <= max)))
+                && (!extra || extra(c));
       c.hidden = !ok;
       if (ok) shown++;
     });
@@ -651,6 +705,15 @@ buying rather than after.</p>
     });
   }
 
+  // The rail calls this after a tick box changes: it re-runs the current
+  // pin with the rail's new verdict folded in.
+  window.EBF_REAPPLY = function(){
+    var on = bar.querySelector('.pinb.on');
+    apply(on ? parseInt(on.getAttribute('data-min'), 10) : -1,
+          on && on.hasAttribute('data-max')
+            ? parseInt(on.getAttribute('data-max'), 10) : null);
+  };
+
   bar.addEventListener('click', function(e){
     var b = e.target.closest('.pinb');
     if (!b) return;
@@ -700,6 +763,162 @@ buying rather than after.</p>
   } else {
     apply(-1, null);
   }
+})();
+
+/* MJ, 20 Dec call, item 4: the Filters rail down the side.
+
+   It narrows the same grid the pins narrow, on a different axis: price and
+   store. The pins own the discount axis already, so this does not repeat
+   them. Every option is built from the cards actually on the page -- a
+   department selling from one store shows no store group, and a price band
+   nothing falls into is never offered. If this script never runs the page is
+   complete and the rail simply stays hidden, same contract as the pins. */
+(function(){
+  var railEl = document.getElementById('frail');
+  var grid   = document.getElementById('deals');
+  var clear  = document.getElementById('fclear');
+  if (!railEl || !grid) return;
+
+  var BANDS = [
+    ['u25',   'Under $25',     0,    25],
+    ['25-50', '$25 to $50',    25,   50],
+    ['50-100','$50 to $100',   50,  100],
+    ['100-250','$100 to $250', 100, 250],
+    ['250',   '$250 and up',   250, null]
+  ];
+
+  var cards = [];
+  var picked = { price: {}, store: {} };
+
+  function priceOf(c){
+    var v = c.getAttribute('data-price');
+    if (v === null || v === '') return null;
+    var n = parseFloat(v);
+    return isNaN(n) ? null : n;
+  }
+  function bandOf(c){
+    var n = priceOf(c);
+    if (n === null) return null;
+    for (var i = 0; i < BANDS.length; i++){
+      var lo = BANDS[i][2], hi = BANDS[i][3];
+      if (n >= lo && (hi === null || n < hi)) return BANDS[i][0];
+    }
+    return null;
+  }
+  function storeOf(c){
+    return (c.getAttribute('data-store') || '').trim();
+  }
+
+  function anyPicked(){
+    return Object.keys(picked.price).length > 0 ||
+           Object.keys(picked.store).length > 0;
+  }
+
+  // The verdict the pin engine folds in beside its own.
+  window.EBF_RAIL_OK = function(c){
+    var pk = Object.keys(picked.price);
+    if (pk.length){
+      var b = bandOf(c);
+      if (!b || pk.indexOf(b) < 0) return false;
+    }
+    var sk = Object.keys(picked.store);
+    if (sk.length){
+      if (sk.indexOf(storeOf(c)) < 0) return false;
+    }
+    return true;
+  };
+
+  function redraw(){
+    if (window.EBF_REAPPLY) { window.EBF_REAPPLY(); return; }
+    // No pin bar on this page, so the rail is the only filter here.
+    var none = document.querySelector('.nohits'), shown = 0;
+    cards.forEach(function(c){
+      var ok = window.EBF_RAIL_OK(c);
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (none) none.hidden = shown !== 0;
+  }
+
+  function esc(t){
+    return String(t).replace(/[&<>"]/g, function(ch){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]; });
+  }
+
+  // Counts are of the whole page, not of what the other groups leave
+  // standing. Recomputing them against the current selection makes an
+  // option you just ticked read "0", which looks broken.
+  function group(host, title, kind, opts){
+    if (opts.length < 2) { host.innerHTML = ''; return 0; }
+    var h = '<h3>' + esc(title) + '</h3>';
+    opts.forEach(function(o){
+      var on = picked[kind][o.key] ? ' checked' : '';
+      h += '<label class="fopt"><input type="checkbox" data-kind="' + kind +
+           '" value="' + esc(o.key) + '"' + on + '>' +
+           '<span>' + esc(o.label) + '</span>' +
+           '<span class="fn">' + o.n + '</span></label>';
+    });
+    host.innerHTML = h;
+    return opts.length;
+  }
+
+  function build(){
+    cards = [].slice.call(grid.querySelectorAll('.card'));
+
+    var pc = {};
+    cards.forEach(function(c){
+      var b = bandOf(c); if (b) pc[b] = (pc[b] || 0) + 1; });
+    var popts = [];
+    BANDS.forEach(function(b){
+      if (pc[b[0]]) popts.push({ key: b[0], label: b[1], n: pc[b[0]] }); });
+
+    var sc = {};
+    cards.forEach(function(c){
+      var st = storeOf(c); if (st) sc[st] = (sc[st] || 0) + 1; });
+    var sopts = Object.keys(sc).sort(function(a, b){
+      return sc[b] - sc[a] || a.localeCompare(b); })
+      .slice(0, 8)
+      .map(function(k){ return { key: k, label: k, n: sc[k] }; });
+
+    // Drop a tick for an option that no longer exists, or the rail would
+    // filter the grid down to nothing with no visible reason why.
+    Object.keys(picked.price).forEach(function(k){ if (!pc[k]) delete picked.price[k]; });
+    Object.keys(picked.store).forEach(function(k){ if (!sc[k]) delete picked.store[k]; });
+
+    var n = group(document.getElementById('fprice'), 'Price', 'price', popts)
+          + group(document.getElementById('fstore'), 'Store', 'store', sopts);
+    railEl.hidden = n === 0;
+    if (clear) clear.hidden = !anyPicked();
+  }
+
+  railEl.addEventListener('change', function(e){
+    var box = e.target;
+    if (!box || box.type !== 'checkbox') return;
+    var kind = box.getAttribute('data-kind');
+    if (!kind || !picked[kind]) return;
+    if (box.checked) picked[kind][box.value] = 1;
+    else delete picked[kind][box.value];
+    if (clear) clear.hidden = !anyPicked();
+    redraw();
+  });
+
+  if (clear) clear.addEventListener('click', function(){
+    picked = { price: {}, store: {} };
+    [].forEach.call(railEl.querySelectorAll('input[type=checkbox]'),
+      function(b){ b.checked = false; });
+    clear.hidden = true;
+    redraw();
+  });
+
+  // Amazon's cards are fetched after the page loads, so the bands and the
+  // store list are rebuilt when they land -- otherwise a department whose
+  // Amazon deals are its cheapest would offer no "Under $25".
+  document.addEventListener('ebf:cards-added', function(){
+    build();
+    if (anyPicked()) redraw();
+  });
+
+  build();
 })();
 
 /* The strip arrows and the tier filter.

@@ -133,6 +133,13 @@ TREE = [
                        "laptop accessories"]),
         ("Phones", ["phone cases", "magsafe cases", "phone stands",
                     "screen protectors", "unlocked phones"]),
+        # Arrived from a feed refresh on 20 Dec: one Torras product, a GlassGo
+        # screen protector for the iPad Mini 6/7, filed under the live spelling
+        # "Tablets & Readers". Added with that exact spelling for the same
+        # reason as "Phones" and "Computers" above -- renaming it to something
+        # tidier would move the product off the page it is on today.
+        ("Tablets & Readers", ["tablet screen protectors", "tablet cases",
+                               "e-readers", "tablet stands"]),
     ]),
     D("computers", "Computers", [
         ("Laptops & Desktops", ["laptops", "chromebooks", "desktops", "all-in-ones"]),     # live

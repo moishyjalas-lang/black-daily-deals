@@ -124,6 +124,44 @@
   }
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
         gap:16px;margin:22px 0 10px;}
+
+  /* MJ, 20 Dec call, item 4: "filters down the side of every shelf." The
+     rail sits beside the grid on a desktop and folds above it on a phone,
+     where a fixed side column would squeeze the cards to one per row.
+     It is built from the cards actually on the page, so a department with
+     one store shows no store group at all rather than a list of one. */
+  .shoprow{display:flex;gap:20px;align-items:flex-start;}
+  .gridwrap{flex:1 1 auto;min-width:0;}
+  .frail{flex:0 0 206px;position:sticky;top:84px;margin:22px 0 10px;
+         background:var(--glass);backdrop-filter:blur(13px);
+         border:1px solid var(--glass-edge);border-radius:16px;
+         padding:16px 15px 15px;}
+  .frail[hidden]{display:none !important;}
+  .frail h2{margin:0 0 11px;font-size:15px;letter-spacing:.06em;
+            text-transform:uppercase;color:#e9cf9b;}
+  .fgroup{margin:0 0 14px;}
+  .fgroup:last-of-type{margin-bottom:10px;}
+  .fgroup h3{margin:0 0 7px;font-size:12.5px;letter-spacing:.05em;
+             text-transform:uppercase;color:#bfae8e;font-weight:600;}
+  .fopt{display:flex;align-items:center;gap:8px;padding:3px 0;
+        font-size:14px;color:var(--text);cursor:pointer;}
+  .fopt input{accent-color:#d5a047;width:15px;height:15px;cursor:pointer;
+              flex:0 0 auto;}
+  .fopt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .fopt .fn{margin-left:auto;color:#9b8e75;font-size:12.5px;flex:0 0 auto;}
+  .fclear{width:100%;margin-top:4px;padding:8px 10px;cursor:pointer;
+          background:rgba(213,160,71,.14);color:#f0d9a7;font-family:inherit;
+          border:1px solid rgba(213,160,71,.42);border-radius:9px;
+          font-size:13.5px;}
+  .fclear:hover{background:rgba(213,160,71,.22);}
+  .fclear[hidden]{display:none !important;}
+  @media(max-width:900px){
+    .shoprow{display:block;}
+    .frail{position:static;margin:16px 0 0;flex:none;}
+    .frail h2{margin-bottom:9px;}
+    .fgroup{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;}
+    .fgroup h3{width:100%;margin-bottom:4px;}
+  }
   .card{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
         border-radius:16px;overflow:hidden;text-decoration:none;
         color:var(--text);display:flex;flex-direction:column;}
@@ -292,8 +330,16 @@
     <p class="pincount" role="status"></p>
   </nav>
 
+  <div class="shoprow">
+  <aside class="frail" id="frail" hidden>
+    <h2>Filters</h2>
+    <div class="fgroup" id="fprice"></div>
+    <div class="fgroup" id="fstore"></div>
+    <button class="fclear" id="fclear" type="button" hidden>Clear filters</button>
+  </aside>
+  <div class="gridwrap">
   <div class="grid" id="deals">
-      <a class="card" data-off="14" href="/deal/ck-one-deodorant-2-6-oz-g088300108978">
+      <a class="card" data-off="14" data-price="17.95" data-store="Perfumania.com" href="/deal/ck-one-deodorant-2-6-oz-g088300108978">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/Calvin-Klein-Ck-One-Unisex-Deodorant-2.6-oz._UBX-Best-Price-Fragrance-Perfume-FragranceOutlet.com-Main.jpg?v=1579124091" alt="Ck One Deodorant - 2.6 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">15% off</span></div>
         <div class="info">
           
@@ -302,7 +348,7 @@
           <div class="price">$17.95<span class="was">$21.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="6" href="/deal/acqua-di-gio-deodorant-stick-2-6-oz-g3360372060734">
+      <a class="card" data-off="6" data-price="29.95" data-store="Perfumania.com" href="/deal/acqua-di-gio-deodorant-stick-2-6-oz-g3360372060734">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/Giorgio-Armani-Acqua-Di-Gio-Deodorant-Best-Price-Fragrance-Perfume-FragranceOutlet.jpg?v=1580826561" alt="Acqua Di Gio Deodorant Stick - 2.6 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">6% off</span></div>
         <div class="info">
           
@@ -311,7 +357,7 @@
           <div class="price">$29.95<span class="was">$32.00</span></div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/spa-accessories-by-spa-accessories-terry-soaping-sponge-pock-r216202469">
+      <a class="card" data-off="-1" data-price="4.89" data-store="FragranceNet.com" href="/deal/spa-accessories-by-spa-accessories-terry-soaping-sponge-pock-r216202469">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/202469.jpg" alt="Spa Accessories by Spa Accessories TERRY SOAPING SPONGE POCKET (WHITE) for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -320,7 +366,7 @@
           <div class="price">$4.89</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/clean-fresh-laundry-by-clean-fragranced-tea-lights-set-of-3-r216218457">
+      <a class="card" data-off="-1" data-price="5.59" data-store="FragranceNet.com" href="/deal/clean-fresh-laundry-by-clean-fragranced-tea-lights-set-of-3-r216218457">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/218457.jpg" alt="Clean Fresh Laundry by Clean FRAGRANCED TEA LIGHTS SET OF 3 for WOMEN" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -329,7 +375,7 @@
           <div class="price">$5.59</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/northern-lights-by-northern-lights-unscented-6-hr-tealights-r216139603">
+      <a class="card" data-off="-1" data-price="6.29" data-store="FragranceNet.com" href="/deal/northern-lights-by-northern-lights-unscented-6-hr-tealights-r216139603">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/139603.jpg" alt="Northern Lights by Northern Lights UNSCENTED 6 HR TEALIGHTS (12 PACK) for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -338,7 +384,7 @@
           <div class="price">$6.29</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/spa-accessories-by-spa-accessories-spa-sister-overnight-soft-r216193938">
+      <a class="card" data-off="-1" data-price="6.29" data-store="FragranceNet.com" href="/deal/spa-accessories-by-spa-accessories-spa-sister-overnight-soft-r216193938">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/193938.jpg" alt="Spa Accessories by Spa Accessories SPA SISTER OVERNIGHT SOFTENING SOCKS - WHITE for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -347,7 +393,7 @@
           <div class="price">$6.29</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/essential-oils-now-by-now-essential-oils-camphor-oil-1-oz-fo-r216231796">
+      <a class="card" data-off="-1" data-price="7.69" data-store="FragranceNet.com" href="/deal/essential-oils-now-by-now-essential-oils-camphor-oil-1-oz-fo-r216231796">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/231796.jpg" alt="Essential Oils Now by NOW Essential Oils CAMPHOR OIL 1 OZ for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -356,7 +402,7 @@
           <div class="price">$7.69</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/essential-oils-now-by-now-essential-oils-citronella-oil-1-oz-r216231800">
+      <a class="card" data-off="-1" data-price="7.69" data-store="FragranceNet.com" href="/deal/essential-oils-now-by-now-essential-oils-citronella-oil-1-oz-r216231800">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/231800.jpg" alt="Essential Oils Now by NOW Essential Oils CITRONELLA OIL 1 OZ for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -365,7 +411,7 @@
           <div class="price">$7.69</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/essential-oils-now-by-now-essential-oils-eucalyptus-oil-1-oz-r216231804">
+      <a class="card" data-off="-1" data-price="7.69" data-store="FragranceNet.com" href="/deal/essential-oils-now-by-now-essential-oils-eucalyptus-oil-1-oz-r216231804">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/231804.jpg" alt="Essential Oils Now by NOW Essential Oils EUCALYPTUS OIL 1 OZ for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -374,7 +420,7 @@
           <div class="price">$7.69</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/spa-accessories-by-spa-accessories-silk-sleep-mask-celery-fo-r216195439">
+      <a class="card" data-off="-1" data-price="7.69" data-store="FragranceNet.com" href="/deal/spa-accessories-by-spa-accessories-silk-sleep-mask-celery-fo-r216195439">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/195439.jpg" alt="Spa Accessories by Spa Accessories SILK SLEEP MASK (CELERY) for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -383,7 +429,7 @@
           <div class="price">$7.69</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/spa-accessories-by-spa-accessories-spa-sister-silk-sleep-mas-r216196374">
+      <a class="card" data-off="-1" data-price="7.69" data-store="FragranceNet.com" href="/deal/spa-accessories-by-spa-accessories-spa-sister-silk-sleep-mas-r216196374">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/196374.jpg" alt="Spa Accessories by Spa Accessories SPA SISTER SILK SLEEP MASK - BLACK for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -392,7 +438,7 @@
           <div class="price">$7.69</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/sweet-almond-aromatherapy-and-body-oil-1-oz-g703308110012">
+      <a class="card" data-off="-1" data-price="8.00" data-store="Botanic Choice" href="/deal/sweet-almond-aromatherapy-and-body-oil-1-oz-g703308110012">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308110012/703308110012-1.jpg" alt="Sweet Almond Aromatherapy and Body Oil - 1 Oz" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -401,7 +447,7 @@
           <div class="price">$8.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/essential-oils-now-by-now-essential-oils-lemon-oil-1-oz-for-r216231812">
+      <a class="card" data-off="-1" data-price="8.39" data-store="FragranceNet.com" href="/deal/essential-oils-now-by-now-essential-oils-lemon-oil-1-oz-for-r216231812">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/231812.jpg" alt="Essential Oils Now by NOW Essential Oils LEMON OIL 1 OZ for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -410,7 +456,7 @@
           <div class="price">$8.39</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/spa-accessories-by-spa-accessories-8-pieces-pedicure-set-wit-r216198577">
+      <a class="card" data-off="-1" data-price="8.39" data-store="FragranceNet.com" href="/deal/spa-accessories-by-spa-accessories-8-pieces-pedicure-set-wit-r216198577">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/198577.jpg" alt="Spa Accessories by Spa Accessories 8 PIECES PEDICURE SET WITH FOOT FILE &amp; NAIL BRUSH &amp; CUTICLE STICKS(2) &amp; EMERY BOARDS( 2) &amp; TOE SEPARATORS(2) - WHITE for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -419,7 +465,7 @@
           <div class="price">$8.39</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/spa-accessories-by-spa-accessories-spa-sister-microfiber-hai-r216195438">
+      <a class="card" data-off="-1" data-price="8.39" data-store="FragranceNet.com" href="/deal/spa-accessories-by-spa-accessories-spa-sister-microfiber-hai-r216195438">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/195438.jpg" alt="Spa Accessories by Spa Accessories SPA SISTER MICROFIBER HAIR TURBAN - WHITE for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -428,7 +474,7 @@
           <div class="price">$8.39</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/essential-oils-now-by-now-essential-oils-clove-oil-1-oz-for-r216231802">
+      <a class="card" data-off="-1" data-price="9.09" data-store="FragranceNet.com" href="/deal/essential-oils-now-by-now-essential-oils-clove-oil-1-oz-for-r216231802">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/231802.jpg" alt="Essential Oils Now by NOW Essential Oils CLOVE OIL 1 OZ for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -437,7 +483,7 @@
           <div class="price">$9.09</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/essential-oils-now-by-now-essential-oils-orange-oil-100-orga-r216231787">
+      <a class="card" data-off="-1" data-price="9.09" data-store="FragranceNet.com" href="/deal/essential-oils-now-by-now-essential-oils-orange-oil-100-orga-r216231787">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/231787.jpg" alt="Essential Oils Now by NOW Essential Oils ORANGE OIL 100% ORGANIC 1 OZ for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -446,7 +492,7 @@
           <div class="price">$9.09</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/essential-oils-now-by-now-essential-oils-lemongrass-oil-1-oz-r216231811">
+      <a class="card" data-off="-1" data-price="9.79" data-store="FragranceNet.com" href="/deal/essential-oils-now-by-now-essential-oils-lemongrass-oil-1-oz-r216231811">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/231811.jpg" alt="Essential Oils Now by NOW Essential Oils LEMONGRASS OIL 1 OZ for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -455,7 +501,7 @@
           <div class="price">$9.79</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/spa-accessories-by-spa-accessories-spa-sister-mediterranean-r216193931">
+      <a class="card" data-off="-1" data-price="9.79" data-store="FragranceNet.com" href="/deal/spa-accessories-by-spa-accessories-spa-sister-mediterranean-r216193931">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/193931.jpg" alt="Spa Accessories by Spa Accessories SPA SISTER MEDITERRANEAN WOOL SPONGE - MEDIUM for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -464,7 +510,7 @@
           <div class="price">$9.79</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/spa-accessories-by-spa-accessories-wooden-wheel-massager-for-r216230693">
+      <a class="card" data-off="-1" data-price="9.79" data-store="FragranceNet.com" href="/deal/spa-accessories-by-spa-accessories-wooden-wheel-massager-for-r216230693">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/230693.jpg" alt="Spa Accessories by Spa Accessories WOODEN WHEEL MASSAGER for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -473,7 +519,7 @@
           <div class="price">$9.79</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/essential-oils-now-by-now-essential-oils-lime-oil-1-oz-for-u-r216231813">
+      <a class="card" data-off="-1" data-price="10.49" data-store="FragranceNet.com" href="/deal/essential-oils-now-by-now-essential-oils-lime-oil-1-oz-for-u-r216231813">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/231813.jpg" alt="Essential Oils Now by NOW Essential Oils LIME OIL 1 OZ for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -482,7 +528,7 @@
           <div class="price">$10.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/essential-oils-now-by-now-essential-oils-cypress-oil-1-oz-fo-r216231803">
+      <a class="card" data-off="-1" data-price="11.89" data-store="FragranceNet.com" href="/deal/essential-oils-now-by-now-essential-oils-cypress-oil-1-oz-fo-r216231803">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/231803.jpg" alt="Essential Oils Now by NOW Essential Oils CYPRESS OIL 1 OZ for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -491,7 +537,7 @@
           <div class="price">$11.89</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/essential-oils-now-by-now-essential-oils-eucalyptus-oil-100-r216231784">
+      <a class="card" data-off="-1" data-price="11.89" data-store="FragranceNet.com" href="/deal/essential-oils-now-by-now-essential-oils-eucalyptus-oil-100-r216231784">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/231784.jpg" alt="Essential Oils Now by NOW Essential Oils EUCALYPTUS OIL 100% ORGANIC 1 OZ for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -500,7 +546,7 @@
           <div class="price">$11.89</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/gardenia-aromatherapy-relaxation-floral-oil-1-oz-g703308110340">
+      <a class="card" data-off="-1" data-price="12.00" data-store="Botanic Choice" href="/deal/gardenia-aromatherapy-relaxation-floral-oil-1-oz-g703308110340">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308110340/703308110340-1.jpg" alt="Gardenia Aromatherapy Relaxation Floral Oil - 1 Oz" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -509,7 +555,7 @@
           <div class="price">$12.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/honeysuckle-aromatherapy-awakening-floral-oil-1-oz-g703308110418">
+      <a class="card" data-off="-1" data-price="12.00" data-store="Botanic Choice" href="/deal/honeysuckle-aromatherapy-awakening-floral-oil-1-oz-g703308110418">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308110418/703308110418-1.jpg" alt="Honeysuckle Aromatherapy Awakening Floral Oil - 1 Oz" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -518,7 +564,7 @@
           <div class="price">$12.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/lilac-aromatherapy-floral-oil-1-oz-g703308110395">
+      <a class="card" data-off="-1" data-price="12.00" data-store="Botanic Choice" href="/deal/lilac-aromatherapy-floral-oil-1-oz-g703308110395">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308110395/703308110395-1.jpg" alt="Lilac Aromatherapy Floral Oil - 1 Oz" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -527,7 +573,7 @@
           <div class="price">$12.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/shea-butter-4-oz-g703308340419">
+      <a class="card" data-off="-1" data-price="12.00" data-store="Botanic Choice" href="/deal/shea-butter-4-oz-g703308340419">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308340419/703308340419-1.jpg" alt="Shea Butter - 4 Oz" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -536,7 +582,7 @@
           <div class="price">$12.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/soothing-foot-lotion-2-oz-g703308320695">
+      <a class="card" data-off="-1" data-price="12.00" data-store="Botanic Choice" href="/deal/soothing-foot-lotion-2-oz-g703308320695">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308320695/703308320695-1.jpg" alt="Soothing Foot Lotion - 2 Oz" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -545,7 +591,7 @@
           <div class="price">$12.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/spa-accessories-by-spa-accessories-natural-yellow-sea-sponge-r216195437">
+      <a class="card" data-off="-1" data-price="12.59" data-store="FragranceNet.com" href="/deal/spa-accessories-by-spa-accessories-natural-yellow-sea-sponge-r216195437">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/195437.jpg" alt="Spa Accessories by Spa Accessories NATURAL YELLOW SEA SPONGE - LARGE for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -554,7 +600,7 @@
           <div class="price">$12.59</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/spa-accessories-by-spa-accessories-spa-sister-bouffant-showe-r216196364">
+      <a class="card" data-off="-1" data-price="12.59" data-store="FragranceNet.com" href="/deal/spa-accessories-by-spa-accessories-spa-sister-bouffant-showe-r216196364">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/196364.jpg" alt="Spa Accessories by Spa Accessories SPA SISTER BOUFFANT SHOWER CAP - BELLEZZA for WOMEN" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -563,7 +609,7 @@
           <div class="price">$12.59</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/essential-oils-now-by-now-essential-oils-basil-oil-1-oz-for-r216231793">
+      <a class="card" data-off="-1" data-price="13.29" data-store="FragranceNet.com" href="/deal/essential-oils-now-by-now-essential-oils-basil-oil-1-oz-for-r216231793">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/231793.jpg" alt="Essential Oils Now by NOW Essential Oils BASIL OIL 1 OZ for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -572,7 +618,7 @@
           <div class="price">$13.29</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/essential-oils-now-by-now-essential-oils-ginger-oil-1-oz-for-r216231807">
+      <a class="card" data-off="-1" data-price="13.29" data-store="FragranceNet.com" href="/deal/essential-oils-now-by-now-essential-oils-ginger-oil-1-oz-for-r216231807">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/231807.jpg" alt="Essential Oils Now by NOW Essential Oils GINGER OIL 1 OZ for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -581,7 +627,7 @@
           <div class="price">$13.29</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/essential-oils-now-by-now-essential-oils-lemon-oil-100-organ-r216231786">
+      <a class="card" data-off="-1" data-price="13.29" data-store="FragranceNet.com" href="/deal/essential-oils-now-by-now-essential-oils-lemon-oil-100-organ-r216231786">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/231786.jpg" alt="Essential Oils Now by NOW Essential Oils LEMON OIL 100% ORGANIC 1 OZ for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -590,7 +636,7 @@
           <div class="price">$13.29</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/essential-oils-now-by-now-essential-oils-marjoram-oil-1-oz-f-r216231814">
+      <a class="card" data-off="-1" data-price="13.99" data-store="FragranceNet.com" href="/deal/essential-oils-now-by-now-essential-oils-marjoram-oil-1-oz-f-r216231814">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/231814.jpg" alt="Essential Oils Now by NOW Essential Oils MARJORAM OIL 1 OZ for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -599,7 +645,7 @@
           <div class="price">$13.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/spa-accessories-by-spa-accessories-spa-sister-beechwood-spa-r216193932">
+      <a class="card" data-off="-1" data-price="13.99" data-store="FragranceNet.com" href="/deal/spa-accessories-by-spa-accessories-spa-sister-beechwood-spa-r216193932">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/193932.jpg" alt="Spa Accessories by Spa Accessories SPA SISTER BEECHWOOD SPA BATH BRUSH for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -608,7 +654,7 @@
           <div class="price">$13.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/sleep-ez-diffuser-aromatherapy-and-body-oil-1-oz-g703308110678">
+      <a class="card" data-off="-1" data-price="14.00" data-store="Botanic Choice" href="/deal/sleep-ez-diffuser-aromatherapy-and-body-oil-1-oz-g703308110678">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308110678/703308110678-1.jpg" alt="Sleep-EZ Diffuser Aromatherapy and Body Oil® - 1 Oz" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -617,7 +663,7 @@
           <div class="price">$14.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/grapefruit-pink-essential-aromatherapy-and-body-oil-1-oz-g703308110463">
+      <a class="card" data-off="-1" data-price="15.00" data-store="Botanic Choice" href="/deal/grapefruit-pink-essential-aromatherapy-and-body-oil-1-oz-g703308110463">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308110463/703308110463-1.jpg" alt="Grapefruit pink Essential Aromatherapy and Body Oil - 1 Oz" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -626,7 +672,7 @@
           <div class="price">$15.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/rosemary-moroccan-essential-aromatherapy-and-body-oil-1-oz-g703308110449">
+      <a class="card" data-off="-1" data-price="15.00" data-store="Botanic Choice" href="/deal/rosemary-moroccan-essential-aromatherapy-and-body-oil-1-oz-g703308110449">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308110449/703308110449-1.jpg" alt="Rosemary Moroccan Essential Aromatherapy and Body Oil - 1 Oz" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -635,7 +681,7 @@
           <div class="price">$15.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/essential-oils-now-by-now-essential-oils-rosemary-oil-100-or-r216231789">
+      <a class="card" data-off="-1" data-price="15.39" data-store="FragranceNet.com" href="/deal/essential-oils-now-by-now-essential-oils-rosemary-oil-100-or-r216231789">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/231789.jpg" alt="Essential Oils Now by NOW Essential Oils ROSEMARY OIL 100% ORGANIC 1 OZ for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -644,7 +690,7 @@
           <div class="price">$15.39</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/essential-oils-now-by-now-essential-oils-tea-tree-oil-100-or-r216231790">
+      <a class="card" data-off="-1" data-price="16.09" data-store="FragranceNet.com" href="/deal/essential-oils-now-by-now-essential-oils-tea-tree-oil-100-or-r216231790">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/231790.jpg" alt="Essential Oils Now by NOW Essential Oils TEA TREE OIL 100% ORGANIC 1 OZ for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -653,7 +699,7 @@
           <div class="price">$16.09</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/essential-oils-now-by-now-essential-oils-peppermint-oil-100-r216231788">
+      <a class="card" data-off="-1" data-price="17.49" data-store="FragranceNet.com" href="/deal/essential-oils-now-by-now-essential-oils-peppermint-oil-100-r216231788">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/231788.jpg" alt="Essential Oils Now by NOW Essential Oils PEPPERMINT OIL 100% ORGANIC 1 OZ for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -662,7 +708,7 @@
           <div class="price">$17.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/eucalyptus-essential-aromatherapy-and-body-oil-1-oz-g703308110081">
+      <a class="card" data-off="-1" data-price="18.00" data-store="Botanic Choice" href="/deal/eucalyptus-essential-aromatherapy-and-body-oil-1-oz-g703308110081">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308110081/703308110081-1.jpg" alt="Eucalyptus Essential Aromatherapy and Body Oil - 1 Oz" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -671,7 +717,7 @@
           <div class="price">$18.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/lavender-essential-aromatherapy-and-body-oil-1-oz-g703308110265">
+      <a class="card" data-off="-1" data-price="18.00" data-store="Botanic Choice" href="/deal/lavender-essential-aromatherapy-and-body-oil-1-oz-g703308110265">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308110265/703308110265-1.jpg" alt="Lavender Essential Aromatherapy and Body Oil - 1 Oz" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -680,7 +726,7 @@
           <div class="price">$18.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/lemon-essential-aromatherapy-and-body-oil-1-oz-g703308110104">
+      <a class="card" data-off="-1" data-price="18.00" data-store="Botanic Choice" href="/deal/lemon-essential-aromatherapy-and-body-oil-1-oz-g703308110104">
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308110104/703308110104-1.jpg" alt="Lemon Essential Aromatherapy and Body Oil - 1 Oz" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -689,7 +735,7 @@
           <div class="price">$18.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/essential-oils-now-by-now-essential-oils-lavender-oil-1-oz-f-r216231810">
+      <a class="card" data-off="-1" data-price="18.19" data-store="FragranceNet.com" href="/deal/essential-oils-now-by-now-essential-oils-lavender-oil-1-oz-f-r216231810">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/231810.jpg" alt="Essential Oils Now by NOW Essential Oils LAVENDER OIL 1 OZ for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -698,7 +744,7 @@
           <div class="price">$18.19</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/essential-oils-now-by-now-essential-oils-clary-sage-oil-1-oz-r216231801">
+      <a class="card" data-off="-1" data-price="18.89" data-store="FragranceNet.com" href="/deal/essential-oils-now-by-now-essential-oils-clary-sage-oil-1-oz-r216231801">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/231801.jpg" alt="Essential Oils Now by NOW Essential Oils CLARY SAGE OIL 1 OZ for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -707,7 +753,7 @@
           <div class="price">$18.89</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/essential-oils-now-by-now-essential-oils-bergamot-oil-1-oz-f-r216231795">
+      <a class="card" data-off="-1" data-price="20.29" data-store="FragranceNet.com" href="/deal/essential-oils-now-by-now-essential-oils-bergamot-oil-1-oz-f-r216231795">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/231795.jpg" alt="Essential Oils Now by NOW Essential Oils BERGAMOT OIL 1 OZ for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -716,7 +762,7 @@
           <div class="price">$20.29</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/essential-oils-now-by-now-essential-oils-geranium-oil-1-oz-f-r216231806">
+      <a class="card" data-off="-1" data-price="20.29" data-store="FragranceNet.com" href="/deal/essential-oils-now-by-now-essential-oils-geranium-oil-1-oz-f-r216231806">
         <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/231806.jpg" alt="Essential Oils Now by NOW Essential Oils GERANIUM OIL 1 OZ for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -729,6 +775,8 @@
 
   <p class="nohits" hidden>No deals at that level in this department right now.
      Tap <strong>All Deals</strong> to see everything again.</p>
+  </div>
+  </div>
 
 
 
@@ -877,10 +925,16 @@ getting burned</a>.</p>
 
   function apply(min, max){
     var shown = 0;
+    // The side Filters rail narrows the same cards on another axis (price,
+    // store). Both verdicts are combined here on purpose: if the rail set
+    // `hidden` itself the two would fight, each undoing the other on every
+    // tap -- the same class of bug as the user-agent `hidden` rule above.
+    var extra = window.EBF_RAIL_OK || null;
     cards.forEach(function(c){
       var off = parseInt(c.getAttribute('data-off'), 10);
-      var ok  = (min < 0) ||
-                (off >= min && (max === null || off <= max));
+      var ok  = ((min < 0) ||
+                 (off >= min && (max === null || off <= max)))
+                && (!extra || extra(c));
       c.hidden = !ok;
       if (ok) shown++;
     });
@@ -942,6 +996,15 @@ getting burned</a>.</p>
     });
   }
 
+  // The rail calls this after a tick box changes: it re-runs the current
+  // pin with the rail's new verdict folded in.
+  window.EBF_REAPPLY = function(){
+    var on = bar.querySelector('.pinb.on');
+    apply(on ? parseInt(on.getAttribute('data-min'), 10) : -1,
+          on && on.hasAttribute('data-max')
+            ? parseInt(on.getAttribute('data-max'), 10) : null);
+  };
+
   bar.addEventListener('click', function(e){
     var b = e.target.closest('.pinb');
     if (!b) return;
@@ -991,6 +1054,162 @@ getting burned</a>.</p>
   } else {
     apply(-1, null);
   }
+})();
+
+/* MJ, 20 Dec call, item 4: the Filters rail down the side.
+
+   It narrows the same grid the pins narrow, on a different axis: price and
+   store. The pins own the discount axis already, so this does not repeat
+   them. Every option is built from the cards actually on the page -- a
+   department selling from one store shows no store group, and a price band
+   nothing falls into is never offered. If this script never runs the page is
+   complete and the rail simply stays hidden, same contract as the pins. */
+(function(){
+  var railEl = document.getElementById('frail');
+  var grid   = document.getElementById('deals');
+  var clear  = document.getElementById('fclear');
+  if (!railEl || !grid) return;
+
+  var BANDS = [
+    ['u25',   'Under $25',     0,    25],
+    ['25-50', '$25 to $50',    25,   50],
+    ['50-100','$50 to $100',   50,  100],
+    ['100-250','$100 to $250', 100, 250],
+    ['250',   '$250 and up',   250, null]
+  ];
+
+  var cards = [];
+  var picked = { price: {}, store: {} };
+
+  function priceOf(c){
+    var v = c.getAttribute('data-price');
+    if (v === null || v === '') return null;
+    var n = parseFloat(v);
+    return isNaN(n) ? null : n;
+  }
+  function bandOf(c){
+    var n = priceOf(c);
+    if (n === null) return null;
+    for (var i = 0; i < BANDS.length; i++){
+      var lo = BANDS[i][2], hi = BANDS[i][3];
+      if (n >= lo && (hi === null || n < hi)) return BANDS[i][0];
+    }
+    return null;
+  }
+  function storeOf(c){
+    return (c.getAttribute('data-store') || '').trim();
+  }
+
+  function anyPicked(){
+    return Object.keys(picked.price).length > 0 ||
+           Object.keys(picked.store).length > 0;
+  }
+
+  // The verdict the pin engine folds in beside its own.
+  window.EBF_RAIL_OK = function(c){
+    var pk = Object.keys(picked.price);
+    if (pk.length){
+      var b = bandOf(c);
+      if (!b || pk.indexOf(b) < 0) return false;
+    }
+    var sk = Object.keys(picked.store);
+    if (sk.length){
+      if (sk.indexOf(storeOf(c)) < 0) return false;
+    }
+    return true;
+  };
+
+  function redraw(){
+    if (window.EBF_REAPPLY) { window.EBF_REAPPLY(); return; }
+    // No pin bar on this page, so the rail is the only filter here.
+    var none = document.querySelector('.nohits'), shown = 0;
+    cards.forEach(function(c){
+      var ok = window.EBF_RAIL_OK(c);
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (none) none.hidden = shown !== 0;
+  }
+
+  function esc(t){
+    return String(t).replace(/[&<>"]/g, function(ch){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]; });
+  }
+
+  // Counts are of the whole page, not of what the other groups leave
+  // standing. Recomputing them against the current selection makes an
+  // option you just ticked read "0", which looks broken.
+  function group(host, title, kind, opts){
+    if (opts.length < 2) { host.innerHTML = ''; return 0; }
+    var h = '<h3>' + esc(title) + '</h3>';
+    opts.forEach(function(o){
+      var on = picked[kind][o.key] ? ' checked' : '';
+      h += '<label class="fopt"><input type="checkbox" data-kind="' + kind +
+           '" value="' + esc(o.key) + '"' + on + '>' +
+           '<span>' + esc(o.label) + '</span>' +
+           '<span class="fn">' + o.n + '</span></label>';
+    });
+    host.innerHTML = h;
+    return opts.length;
+  }
+
+  function build(){
+    cards = [].slice.call(grid.querySelectorAll('.card'));
+
+    var pc = {};
+    cards.forEach(function(c){
+      var b = bandOf(c); if (b) pc[b] = (pc[b] || 0) + 1; });
+    var popts = [];
+    BANDS.forEach(function(b){
+      if (pc[b[0]]) popts.push({ key: b[0], label: b[1], n: pc[b[0]] }); });
+
+    var sc = {};
+    cards.forEach(function(c){
+      var st = storeOf(c); if (st) sc[st] = (sc[st] || 0) + 1; });
+    var sopts = Object.keys(sc).sort(function(a, b){
+      return sc[b] - sc[a] || a.localeCompare(b); })
+      .slice(0, 8)
+      .map(function(k){ return { key: k, label: k, n: sc[k] }; });
+
+    // Drop a tick for an option that no longer exists, or the rail would
+    // filter the grid down to nothing with no visible reason why.
+    Object.keys(picked.price).forEach(function(k){ if (!pc[k]) delete picked.price[k]; });
+    Object.keys(picked.store).forEach(function(k){ if (!sc[k]) delete picked.store[k]; });
+
+    var n = group(document.getElementById('fprice'), 'Price', 'price', popts)
+          + group(document.getElementById('fstore'), 'Store', 'store', sopts);
+    railEl.hidden = n === 0;
+    if (clear) clear.hidden = !anyPicked();
+  }
+
+  railEl.addEventListener('change', function(e){
+    var box = e.target;
+    if (!box || box.type !== 'checkbox') return;
+    var kind = box.getAttribute('data-kind');
+    if (!kind || !picked[kind]) return;
+    if (box.checked) picked[kind][box.value] = 1;
+    else delete picked[kind][box.value];
+    if (clear) clear.hidden = !anyPicked();
+    redraw();
+  });
+
+  if (clear) clear.addEventListener('click', function(){
+    picked = { price: {}, store: {} };
+    [].forEach.call(railEl.querySelectorAll('input[type=checkbox]'),
+      function(b){ b.checked = false; });
+    clear.hidden = true;
+    redraw();
+  });
+
+  // Amazon's cards are fetched after the page loads, so the bands and the
+  // store list are rebuilt when they land -- otherwise a department whose
+  // Amazon deals are its cheapest would offer no "Under $25".
+  document.addEventListener('ebf:cards-added', function(){
+    build();
+    if (anyPicked()) redraw();
+  });
+
+  build();
 })();
 
 /* The strip arrows and the tier filter.

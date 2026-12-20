@@ -124,6 +124,44 @@
   }
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
         gap:16px;margin:22px 0 10px;}
+
+  /* MJ, 20 Dec call, item 4: "filters down the side of every shelf." The
+     rail sits beside the grid on a desktop and folds above it on a phone,
+     where a fixed side column would squeeze the cards to one per row.
+     It is built from the cards actually on the page, so a department with
+     one store shows no store group at all rather than a list of one. */
+  .shoprow{display:flex;gap:20px;align-items:flex-start;}
+  .gridwrap{flex:1 1 auto;min-width:0;}
+  .frail{flex:0 0 206px;position:sticky;top:84px;margin:22px 0 10px;
+         background:var(--glass);backdrop-filter:blur(13px);
+         border:1px solid var(--glass-edge);border-radius:16px;
+         padding:16px 15px 15px;}
+  .frail[hidden]{display:none !important;}
+  .frail h2{margin:0 0 11px;font-size:15px;letter-spacing:.06em;
+            text-transform:uppercase;color:#e9cf9b;}
+  .fgroup{margin:0 0 14px;}
+  .fgroup:last-of-type{margin-bottom:10px;}
+  .fgroup h3{margin:0 0 7px;font-size:12.5px;letter-spacing:.05em;
+             text-transform:uppercase;color:#bfae8e;font-weight:600;}
+  .fopt{display:flex;align-items:center;gap:8px;padding:3px 0;
+        font-size:14px;color:var(--text);cursor:pointer;}
+  .fopt input{accent-color:#d5a047;width:15px;height:15px;cursor:pointer;
+              flex:0 0 auto;}
+  .fopt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .fopt .fn{margin-left:auto;color:#9b8e75;font-size:12.5px;flex:0 0 auto;}
+  .fclear{width:100%;margin-top:4px;padding:8px 10px;cursor:pointer;
+          background:rgba(213,160,71,.14);color:#f0d9a7;font-family:inherit;
+          border:1px solid rgba(213,160,71,.42);border-radius:9px;
+          font-size:13.5px;}
+  .fclear:hover{background:rgba(213,160,71,.22);}
+  .fclear[hidden]{display:none !important;}
+  @media(max-width:900px){
+    .shoprow{display:block;}
+    .frail{position:static;margin:16px 0 0;flex:none;}
+    .frail h2{margin-bottom:9px;}
+    .fgroup{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;}
+    .fgroup h3{width:100%;margin-bottom:4px;}
+  }
   .card{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
         border-radius:16px;overflow:hidden;text-decoration:none;
         color:var(--text);display:flex;flex-direction:column;}
@@ -292,8 +330,16 @@
     <p class="pincount" role="status"></p>
   </nav>
 
+  <div class="shoprow">
+  <aside class="frail" id="frail" hidden>
+    <h2>Filters</h2>
+    <div class="fgroup" id="fprice"></div>
+    <div class="fgroup" id="fstore"></div>
+    <button class="fclear" id="fclear" type="button" hidden>Clear filters</button>
+  </aside>
+  <div class="gridwrap">
   <div class="grid" id="deals">
-      <a class="card" data-off="46" href="/deal/neocable-60w-fast-charging-cable-2-pack-2m-6-56ft-white-m7951347-dlz-neocable-white">
+      <a class="card" data-off="46" data-price="15.99" data-store="Torras" href="/deal/neocable-60w-fast-charging-cable-2-pack-2m-6-56ft-white-m7951347-dlz-neocable-white">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/20260707-164630.jpg?v=1783414670" alt="NeoCable 60W Fast Charging Cable 2-Pack (2m / 6.56ft) - White" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">47% off</span></div>
         <div class="info">
           
@@ -302,7 +348,7 @@
           <div class="price">$15.99<span class="was">$29.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="36" href="/deal/us-plug-flasheye-dot-smart-interactive-display-charger-45w-w-m7951347-x005bbwgh9">
+      <a class="card" data-off="36" data-price="69.99" data-store="Torras" href="/deal/us-plug-flasheye-dot-smart-interactive-display-charger-45w-w-m7951347-x005bbwgh9">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/1-2_47a504c0-0fa7-4970-906c-1a50aa5dce51.png?v=1796307227" alt="[US Plug] FlashEye-Dot Smart Interactive Display Charger 45W - White / Charger+Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">36% off</span></div>
         <div class="info">
           
@@ -311,7 +357,7 @@
           <div class="price">$69.99<span class="was">$109.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="36" href="/deal/us-plug-flasheye-dot-smart-interactive-display-charger-45w-y-m7951347-x005bc19ad">
+      <a class="card" data-off="36" data-price="69.99" data-store="Torras" href="/deal/us-plug-flasheye-dot-smart-interactive-display-charger-45w-y-m7951347-x005bc19ad">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/1_01dc86a8-2a7b-498f-91c5-2c6260032681.png?v=1796307138" alt="[US Plug] FlashEye-Dot Smart Interactive Display Charger 45W - Yellow / Charger+Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">36% off</span></div>
         <div class="info">
           
@@ -320,7 +366,7 @@
           <div class="price">$69.99<span class="was">$109.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="31" href="/deal/us-plug-flasheye-dot-smart-interactive-display-charger-45w-b-m7951347-x005bbm2i7">
+      <a class="card" data-off="31" data-price="74.99" data-store="Torras" href="/deal/us-plug-flasheye-dot-smart-interactive-display-charger-45w-b-m7951347-x005bbm2i7">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/1_20df163e-fafa-4b9d-aae4-0cf50a5bfd9e.png?v=1796307257" alt="[US Plug] FlashEye-Dot Smart Interactive Display Charger 45W - Burgundy / Charger+Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">32% off</span></div>
         <div class="info">
           
@@ -329,7 +375,7 @@
           <div class="price">$74.99<span class="was">$109.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="12" href="/deal/unboxed-titan-army-c24a1h-gaming-monitor-23-6-inch-1500r-cur-gb530089">
+      <a class="card" data-off="12" data-price="73.14" data-store="Geekbuying" href="/deal/unboxed-titan-army-c24a1h-gaming-monitor-23-6-inch-1500r-cur-gb530089">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-09-05/TITAN-ARMY-C24A1H-Gaming-Monitor-R1500-16-9-VA-FHD-240Hz--EU--530089-0._w800_.jpg" alt="Unboxed TITAN ARMY C24A1H Gaming Monitor, 23.6 inch 1500R Curved VA Screen, 1920*1080, 240Hz Refresh Rate, Dynamic OD, FreeSync, HDR10, 10 Scenario Modes, 96% sRGB, Game+, 1*HDMI 2.0, 1*DP1.2, 1*Audio, Low Blue Light" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">13% off</span></div>
         <div class="info">
           
@@ -338,7 +384,7 @@
           <div class="price">$73.14<span class="was">$83.59</span></div>
         </div>
       </a>
-      <a class="card" data-off="7" href="/deal/titan-army-c27a1h-gaming-monitor-27-inch-1500r-curved-va-scr-gb530090">
+      <a class="card" data-off="7" data-price="125.39" data-store="Geekbuying" href="/deal/titan-army-c27a1h-gaming-monitor-27-inch-1500r-curved-va-scr-gb530090">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-09-05/titan-army-c27a1h-27-inch-curved-gaming-monitor-32bb1b-1757058486169._w800_.jpg" alt="TITAN ARMY C27A1H Gaming Monitor, 27 inch 1500R Curved VA Screen, 1920*1080, 300Hz Refresh Rate,1ms GTG Response Time, FreeSync, HDR10, 4000:1 Contrast Ratio, Game+, Dynamic OD, 10 Scenario Modes, PBP &amp; PIP Display, 2*HDMI2.0, 2*DP1.4, 1*Audio" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">8% off</span></div>
         <div class="info">
           
@@ -347,7 +393,7 @@
           <div class="price">$125.39<span class="was">$135.85</span></div>
         </div>
       </a>
-      <a class="card" data-off="6" href="/deal/unboxed-ktc-h27e8-gaming-monitor-27-inch-2560-1440-fast-ips-gb531480">
+      <a class="card" data-off="6" data-price="146.30" data-store="Geekbuying" href="/deal/unboxed-ktc-h27e8-gaming-monitor-27-inch-2560-1440-fast-ips-gb531480">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-05-08/ktc-h27e8-27-inch-gaming-monitor-c09191-1778228361582._w800_.jpg" alt="Unboxed KTC H27E8 Gaming Monitor, 27-inch 2560×1440 Fast IPS Screen, 240Hz Refresh Rate &amp; 275Hz OC, 1ms MPRT Response Time, HDR400, FreeSync &amp; G-Sync Compatible, Low Blue Light &amp; Flicker-Free, Adjustable Stand &amp; 100x100mm VESA Mount Supported" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">7% off</span></div>
         <div class="info">
           
@@ -356,7 +402,7 @@
           <div class="price">$146.30<span class="was">$156.75</span></div>
         </div>
       </a>
-      <a class="card" data-off="5" href="/deal/titan-army-p2710s-gaming-monitor-27-inch-2560-1440-16-9-fast-gb525334">
+      <a class="card" data-off="5" data-price="167.20" data-store="Geekbuying" href="/deal/titan-army-p2710s-gaming-monitor-27-inch-2560-1440-16-9-fast-gb525334">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-05-27/titan-army-p2710s-16-9-fast-ips-qhd-240hz-gaming-monitor-c45ac9-1748341745938._w800_.jpg" alt="TITAN ARMY P2710S Gaming Monitor, 27-inch 2560*1440 16:9 Fast IPS LCD Screen, 240Hz Refresh Rate, 1ms GTG, HDR 400, Adaptive-Sync, Dynamic OD, Game Mode &amp; 10 scenario Modes, PBP &amp; PIP Split-screen Mode, Rotating Stand, Wall Mounting" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">6% off</span></div>
         <div class="info">
           
@@ -365,7 +411,7 @@
           <div class="price">$167.20<span class="was">$177.65</span></div>
         </div>
       </a>
-      <a class="card" data-off="1" href="/deal/ostand-aircircle-qi2-25w-fast-fan-cooling-wireless-charger-w-m7951347-dlz-aircircle-black">
+      <a class="card" data-off="1" data-price="68.99" data-store="Torras" href="/deal/ostand-aircircle-qi2-25w-fast-fan-cooling-wireless-charger-w-m7951347-dlz-aircircle-black">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/4e6fd06d3f5553200a93cb3488e70ea2.png?v=1791540279" alt="Ostand AirCircle Qi2 25W Fast &amp; Fan Cooling Wireless Charger with Adapter - Black" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">1% off</span></div>
         <div class="info">
           
@@ -374,7 +420,7 @@
           <div class="price">$68.99<span class="was">$69.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="1" href="/deal/ostand-aircircle-qi2-25w-fast-fan-cooling-wireless-charger-w-m7951347-dlz-aircircle-white">
+      <a class="card" data-off="1" data-price="68.99" data-store="Torras" href="/deal/ostand-aircircle-qi2-25w-fast-fan-cooling-wireless-charger-w-m7951347-dlz-aircircle-white">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/814fe45314ea11227a926532512016d6.png?v=1791540279" alt="Ostand AirCircle Qi2 25W Fast &amp; Fan Cooling Wireless Charger with Adapter - White" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">1% off</span></div>
         <div class="info">
           
@@ -383,7 +429,7 @@
           <div class="price">$68.99<span class="was">$69.99</span></div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/specialty-rolls-1213-r-thermal-printer-paper-m3297514-1213-r">
+      <a class="card" data-off="-1" data-price="5.49" data-store="Tech For Less" href="/deal/specialty-rolls-1213-r-thermal-printer-paper-m3297514-1213-r">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/df9c39c3-1133-466b-be82-a13538e3823a.jpeg?v=639161240023221166" alt="Specialty Rolls 1213-R Thermal Printer Paper" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -392,7 +438,7 @@
           <div class="price">$5.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/accell-b143b-003b-3-28-feet-ultraav-mini-displayport-to-disp-g826388110601">
+      <a class="card" data-off="-1" data-price="6.49" data-store="Tech For Less" href="/deal/accell-b143b-003b-3-28-feet-ultraav-mini-displayport-to-disp-g826388110601">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/a89e06ae-c8d1-4cf0-b535-a3eb226d5a80.jpeg?v=639161264346246767" alt="Accell B143B-003B 3.28 Feet UltraAV Mini DisplayPort to DisplayPort" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -401,7 +447,7 @@
           <div class="price">$6.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/verifone-08398-02-r-data-transfer-cable-g731916915118">
+      <a class="card" data-off="-1" data-price="6.97" data-store="Tech For Less" href="/deal/verifone-08398-02-r-data-transfer-cable-g731916915118">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/1192c90b-2292-4e9f-b109-7cf80d460d12.jpeg?v=639161237639215922" alt="VeriFone 08398-02-R Data Transfer Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -410,7 +456,7 @@
           <div class="price">$6.97</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/noble-ng12t-cable-lock-g852668710322">
+      <a class="card" data-off="-1" data-price="7.97" data-store="Tech For Less" href="/deal/noble-ng12t-cable-lock-g852668710322">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/b3c93d3d-985a-4c7c-b04f-25c0441e373e.jpeg?v=639156958698512269" alt="Noble NG12T Cable Lock" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -419,7 +465,7 @@
           <div class="price">$7.97</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/startech-com-mdp2dvimm6bs-video-cable-g132018493854">
+      <a class="card" data-off="-1" data-price="8.49" data-store="Tech For Less" href="/deal/startech-com-mdp2dvimm6bs-video-cable-g132018493854">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/dabd0dc6-c72f-4c04-a140-d718347246e6.jpeg?v=639161288071696132" alt="StarTech.com MDP2DVIMM6BS Video Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -428,7 +474,7 @@
           <div class="price">$8.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/startech-com-dp2hd4kadap-a-v-adapter-g065030861908">
+      <a class="card" data-off="-1" data-price="9.49" data-store="Tech For Less" href="/deal/startech-com-dp2hd4kadap-a-v-adapter-g065030861908">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/4464707b-44d9-41fc-a379-1e2bc2b51f40.jpeg?v=639161331359476612" alt="StarTech.com DP2HD4KADAP A/V Adapter" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -437,7 +483,7 @@
           <div class="price">$9.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/gumdrop-slimtech-bt-dl3180cs-blk-case-clamshell-g818090021559">
+      <a class="card" data-off="-1" data-price="16.10" data-store="Tech For Less" href="/deal/gumdrop-slimtech-bt-dl3180cs-blk-case-clamshell-g818090021559">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/dfb282fc-044b-4fd0-9d61-30b006d203e1.jpeg?v=639161266462727567" alt="Gumdrop SlimTech BT-DL3180CS-BLK Case (Clamshell)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -446,7 +492,7 @@
           <div class="price">$16.10</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/c2g-54330-10-feet-displayport-to-dvi-d-adapter-cable-g757120543305">
+      <a class="card" data-off="-1" data-price="16.49" data-store="Tech For Less" href="/deal/c2g-54330-10-feet-displayport-to-dvi-d-adapter-cable-g757120543305">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/9bc51580-aca6-4615-9794-12479220b317.jpeg?v=639161247569862900" alt="C2G 54330 10 Feet DisplayPort to DVI-D Adapter Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -455,7 +501,7 @@
           <div class="price">$16.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/dell-997fy-latitude-precision-web-camera-replacement-with-du-m3297514-997fy">
+      <a class="card" data-off="-1" data-price="16.97" data-store="Tech For Less" href="/deal/dell-997fy-latitude-precision-web-camera-replacement-with-du-m3297514-997fy">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/beb94325-5767-4577-95d2-ae4350ea404d.jpeg?v=639324150315136250" alt="Dell 997FY Latitude / Precision Web Camera Replacement with Dual Mic" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -464,7 +510,7 @@
           <div class="price">$16.97</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/ergotron-98-060-003-mounting-adapter-for-mounting-arm-g698833066180">
+      <a class="card" data-off="-1" data-price="17.49" data-store="Tech For Less" href="/deal/ergotron-98-060-003-mounting-adapter-for-mounting-arm-g698833066180">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/e75deba1-7318-4b12-93de-8862c3cd2b24.jpeg?v=639159344115782800" alt="Ergotron 98-060-003 Mounting Adapter for Mounting Arm" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -473,7 +519,7 @@
           <div class="price">$17.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/lenovo-00mj163-data-transfer-cable-g883436605922">
+      <a class="card" data-off="-1" data-price="19.97" data-store="Tech For Less" href="/deal/lenovo-00mj163-data-transfer-cable-g883436605922">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/48ec9a98-afc6-4ce3-846f-987e993a816d.jpeg?v=639161237601162806" alt="Lenovo 00MJ163 Data Transfer Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -482,7 +528,7 @@
           <div class="price">$19.97</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/dell-1rrjp-poweredge-r740-assembly-cable-m3297514-1rrjp">
+      <a class="card" data-off="-1" data-price="21.97" data-store="Tech For Less" href="/deal/dell-1rrjp-poweredge-r740-assembly-cable-m3297514-1rrjp">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/5b790c29-0b67-436c-b62d-4a616b008d95.jpeg?v=639299310189537962" alt="Dell 1RRJP Poweredge R740 Assembly Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -491,7 +537,7 @@
           <div class="price">$21.97</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/kensington-slim-k68009ww-cable-lock-g085896680093">
+      <a class="card" data-off="-1" data-price="26.49" data-store="Tech For Less" href="/deal/kensington-slim-k68009ww-cable-lock-g085896680093">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/7ebe77c5-4398-4a19-9e4a-a320c27064fa.jpeg?v=639161283295376043" alt="Kensington Slim K68009WW Cable Lock" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -500,7 +546,7 @@
           <div class="price">$26.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/startech-com-pex2s1050-serial-adapter-g065030868297">
+      <a class="card" data-off="-1" data-price="27.97" data-store="Tech For Less" href="/deal/startech-com-pex2s1050-serial-adapter-g065030868297">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/95cad85d-52fa-49a9-9737-13d5509aaaf4.jpeg?v=639161348163542213" alt="StarTech.com PEX2S1050 Serial Adapter" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -509,7 +555,7 @@
           <div class="price">$27.97</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/commscope-cpcssx2-02f012-12-feet-gigaspeed-x10d-360gs10e-cab-m3297514-cpcssx2-02f012">
+      <a class="card" data-off="-1" data-price="28.49" data-store="Tech For Less" href="/deal/commscope-cpcssx2-02f012-12-feet-gigaspeed-x10d-360gs10e-cab-m3297514-cpcssx2-02f012">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/54088265-eaac-48f7-b184-0455fb492709.jpeg?v=639161271245599198" alt="CommScope CPCSSX2-02F012 12-Feet GigaSPEED X10D 360GS10E Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -518,7 +564,7 @@
           <div class="price">$28.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/panduit-psf2pzc3-5mbu-3-5-meters-sfp28-direct-attach-cable-g613056777743">
+      <a class="card" data-off="-1" data-price="28.49" data-store="Tech For Less" href="/deal/panduit-psf2pzc3-5mbu-3-5-meters-sfp28-direct-attach-cable-g613056777743">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/b7dc95e7-9bd7-4778-be80-40fb220e25ad.jpeg?v=639161293179885161" alt="Panduit PSF2PZC3.5MBU 3.5 Meters SFP28 Direct Attach Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -527,7 +573,7 @@
           <div class="price">$28.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/targus-ast110glz-4vu-privacy-screen-g092636351588">
+      <a class="card" data-off="-1" data-price="28.70" data-store="Tech For Less" href="/deal/targus-ast110glz-4vu-privacy-screen-g092636351588">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/dac9bbb5-cd9d-4a59-b5e5-e427cf99f9bb.jpeg?v=639161264075856109" alt="Targus AST110GLZ 4Vu Privacy Screen" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -536,7 +582,7 @@
           <div class="price">$28.70</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/hp-c9702a-toner-cartridge-g088698453278">
+      <a class="card" data-off="-1" data-price="28.97" data-store="Tech For Less" href="/deal/hp-c9702a-toner-cartridge-g088698453278">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/3d223e12-153f-443c-a140-2fe51effcee7.jpeg?v=639156951268287605" alt="HP C9702A Toner Cartridge" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -545,7 +591,7 @@
           <div class="price">$28.97</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/bull-creek-hdmi2115f-15-feet-ultra-high-speed-hdmi-2-1-cable-g810189121669">
+      <a class="card" data-off="-1" data-price="31.97" data-store="Tech For Less" href="/deal/bull-creek-hdmi2115f-15-feet-ultra-high-speed-hdmi-2-1-cable-g810189121669">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/4129430b-c54e-4e9e-9c35-10cf37a5d191.jpeg?v=639304433195867746" alt="Bull Creek HDMI2115F 15 Feet Ultra High Speed HDMI 2.1 Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -554,7 +600,7 @@
           <div class="price">$31.97</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/acco-fp-fp201-privacy-screen-filter-g085896521204">
+      <a class="card" data-off="-1" data-price="33.97" data-store="Tech For Less" href="/deal/acco-fp-fp201-privacy-screen-filter-g085896521204">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/8b3544f4-17e2-4baa-ad20-14b9b8727982.jpeg?v=639161281176918307" alt="Acco FP FP201 Privacy Screen Filter" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -563,7 +609,7 @@
           <div class="price">$33.97</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/79-key-french-canadian-qwerty-layout-replacement-keyboard-fo-m3297514-52v1n">
+      <a class="card" data-off="-1" data-price="34.97" data-store="Tech For Less" href="/deal/79-key-french-canadian-qwerty-layout-replacement-keyboard-fo-m3297514-52v1n">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/c2d16119-3b21-465e-9434-cec7f1306590.jpeg?v=639219989492235131" alt="79-key French Canadian Qwerty Layout Replacement Keyboard For Pro 14" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -572,7 +618,7 @@
           <div class="price">$34.97</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/glassgo-privacy-screen-protector-for-iphone-17-series-black-l7951347-32a3ed30ee97">
+      <a class="card" data-off="-1" data-price="34.99" data-store="Torras" href="/deal/glassgo-privacy-screen-protector-for-iphone-17-series-black-l7951347-32a3ed30ee97">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/sp_privacy_ip17_product_01.png?v=1760335637" alt="GlassGo Privacy Screen Protector for iPhone 17 Series - black-1" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -581,7 +627,7 @@
           <div class="price">$34.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/dell-fn73c-mini-sas-cable-m3297514-fn73c">
+      <a class="card" data-off="-1" data-price="41.49" data-store="Tech For Less" href="/deal/dell-fn73c-mini-sas-cable-m3297514-fn73c">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/1a28ad39-4d1d-4aca-bc2a-638a30b656af.jpeg?v=639222159531834947" alt="Dell FN73C Mini-SAS Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -590,7 +636,7 @@
           <div class="price">$41.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/dell-yk838-perc-6-ir-sas-raid-controller-g102646273234">
+      <a class="card" data-off="-1" data-price="50.97" data-store="Tech For Less" href="/deal/dell-yk838-perc-6-ir-sas-raid-controller-g102646273234">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/c35e8fdc-7afc-4b25-b359-1ab0d5b7c76e.jpeg?v=639238772127164983" alt="Dell YK838 Perc 6/IR SAS Raid Controller" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -599,7 +645,7 @@
           <div class="price">$50.97</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/xerox-106r01596-high-yield-toner-cartridge-yellow-g095205849752">
+      <a class="card" data-off="-1" data-price="55.97" data-store="Tech For Less" href="/deal/xerox-106r01596-high-yield-toner-cartridge-yellow-g095205849752">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/dba15003-87ad-44a6-a791-b5ba50453d7c.jpeg?v=639156966284795924" alt="Xerox 106R01596 High Yield Toner Cartridge - Yellow" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -608,7 +654,7 @@
           <div class="price">$55.97</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/dell-492-bfdj-180w-7-4mm-ac-adapter-m3297514-492-bfdj">
+      <a class="card" data-off="-1" data-price="57.49" data-store="Tech For Less" href="/deal/dell-492-bfdj-180w-7-4mm-ac-adapter-m3297514-492-bfdj">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/2f95dce0-bbf6-4cb9-9fe6-5abad282c8bc.jpeg?v=639286204421577949" alt="Dell 492-BFDJ 180W 7.4mm AC Adapter" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -617,7 +663,7 @@
           <div class="price">$57.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/us-plug-icenano-x-fast-charger-block-60w-burgundy-charger-ca-m7951347-x005delz9t">
+      <a class="card" data-off="-1" data-price="59.99" data-store="Torras" href="/deal/us-plug-icenano-x-fast-charger-block-60w-burgundy-charger-ca-m7951347-x005delz9t">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/torras-inc-torras-icenano-x-fast-charger-chargers-1928748.jpg?v=1795162649" alt="[US Plug] Icenano X Fast Charger Block 60W - Burgundy / Charger+Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -626,7 +672,7 @@
           <div class="price">$59.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/us-plug-icenano-x-fast-charger-block-60w-clear-blue-charger-m7951347-x005delza3">
+      <a class="card" data-off="-1" data-price="59.99" data-store="Torras" href="/deal/us-plug-icenano-x-fast-charger-block-60w-clear-blue-charger-m7951347-x005delza3">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/torras-inc-torras-icenano-x-fast-charger-chargers-8790439.png?v=1795162649" alt="[US Plug] Icenano X Fast Charger Block 60W - Clear Blue / Charger+Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -635,7 +681,7 @@
           <div class="price">$59.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/kensington-magpro-k55256ww-reversible-magnetic-privacy-scree-g085896552567">
+      <a class="card" data-off="-1" data-price="73.97" data-store="Tech For Less" href="/deal/kensington-magpro-k55256ww-reversible-magnetic-privacy-scree-g085896552567">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/fff6ae5d-c57b-4774-b31a-e2d89d3cce57.jpeg?v=639159231233922334" alt="Kensington Magpro K55256WW Reversible Magnetic Privacy Screen With" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -644,7 +690,7 @@
           <div class="price">$73.97</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/startech-com-usb2001extv-usb-extender-g065030866132">
+      <a class="card" data-off="-1" data-price="74.97" data-store="Tech For Less" href="/deal/startech-com-usb2001extv-usb-extender-g065030866132">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/70eb9c80-38a4-4106-afa4-574f887b12e6.jpeg?v=639160291885434648" alt="StarTech.com USB2001EXTV USB Extender" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -653,7 +699,7 @@
           <div class="price">$74.97</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/asus-tf300t-dock-bl-keyboard-docking-station-g886227148851">
+      <a class="card" data-off="-1" data-price="81.97" data-store="Tech For Less" href="/deal/asus-tf300t-dock-bl-keyboard-docking-station-g886227148851">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/dace43ce-7ab7-4017-a477-fa12b297dc89.jpeg?v=639156961471496642" alt="Asus TF300T-DOCK-BL Keyboard Docking Station" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -662,7 +708,7 @@
           <div class="price">$81.97</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/visiontek-vt5400-901504-usb-c-dual-display-docking-station-g810078050773">
+      <a class="card" data-off="-1" data-price="136.49" data-store="Tech For Less" href="/deal/visiontek-vt5400-901504-usb-c-dual-display-docking-station-g810078050773">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/c6cb2c42-9df4-4e61-9d8f-746f8be477d3.jpeg?v=639161259280978624" alt="VisionTek VT5400 901504 USB-C Dual Display Docking Station" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -671,7 +717,7 @@
           <div class="price">$136.49</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/ambir-imagescan-pro-490i-sheetfed-scanner-g835345002996">
+      <a class="card" data-off="-1" data-price="139.97" data-store="Tech For Less" href="/deal/ambir-imagescan-pro-490i-sheetfed-scanner-g835345002996">
         <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/4a96ae78-25f7-454f-b553-cfff7ff49b7d.jpeg?v=639161336144900615" alt="Ambir ImageScan Pro 490i Sheetfed Scanner" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -680,7 +726,7 @@
           <div class="price">$139.97</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/us-only-flasheye-dot-smart-interactive-display-charger-45w-2-m7951347-x005bbwgh9-x005bbqcpl">
+      <a class="card" data-off="-1" data-price="139.98" data-store="Torras" href="/deal/us-only-flasheye-dot-smart-interactive-display-charger-45w-2-m7951347-x005bbwgh9-x005bbqcpl">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/07_white_black_1500_54361bf2-9036-46f5-be6a-976026e4a60f.png?v=1796305948" alt="[US Only] FlashEye-Dot Smart Interactive Display Charger 45W (2-Pack) - White + Black / charger+Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -689,7 +735,7 @@
           <div class="price">$139.98</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/us-only-flasheye-dot-smart-interactive-display-charger-45w-2-m7951347-x005bc19ad-x005bbm4vh">
+      <a class="card" data-off="-1" data-price="144.98" data-store="Torras" href="/deal/us-only-flasheye-dot-smart-interactive-display-charger-45w-2-m7951347-x005bc19ad-x005bbm4vh">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/08_blue_yellow_1500_d63c0cda-929d-4334-95ae-2955bb6b41da.png?v=1796305934" alt="[US Only] FlashEye-Dot Smart Interactive Display Charger 45W (2-Pack) - Yellow + Glacier Blue / charger+Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -698,7 +744,7 @@
           <div class="price">$144.98</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/us-plug-flasheye-dot-smart-interactive-display-charger-45w-3-m7951347-3x005bbwgh9">
+      <a class="card" data-off="-1" data-price="209.97" data-store="Torras" href="/deal/us-plug-flasheye-dot-smart-interactive-display-charger-45w-3-m7951347-3x005bbwgh9">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/Frame_33.png?v=1796304666" alt="[US Plug] FlashEye-Dot Smart Interactive Display Charger 45W (3-Pack) - White / Charger+Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -707,7 +753,7 @@
           <div class="price">$209.97</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/us-plug-flasheye-dot-smart-interactive-display-charger-45w-3-m7951347-x005bbm4vh-x005bbm2i7-x005bbqcpl">
+      <a class="card" data-off="-1" data-price="219.97" data-store="Torras" href="/deal/us-plug-flasheye-dot-smart-interactive-display-charger-45w-3-m7951347-x005bbm4vh-x005bbm2i7-x005bbqcpl">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/Frame_29.png?v=1796304814" alt="[US Plug] FlashEye-Dot Smart Interactive Display Charger 45W (3-Pack) - Glacier-Burgundy-Black / Charger+Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -716,7 +762,7 @@
           <div class="price">$219.97</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/us-plug-flasheye-dot-smart-interactive-display-charger-45w-3-m7951347-x005bbm4vh-x005bbm2i7-x005bc19ad">
+      <a class="card" data-off="-1" data-price="219.97" data-store="Torras" href="/deal/us-plug-flasheye-dot-smart-interactive-display-charger-45w-3-m7951347-x005bbm4vh-x005bbm2i7-x005bc19ad">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/Frame_27.png?v=1796304772" alt="[US Plug] FlashEye-Dot Smart Interactive Display Charger 45W (3-Pack) - Glacier-Burgundy-Yellow / Charger+Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -729,6 +775,8 @@
 
   <p class="nohits" hidden>No deals at that level in this department right now.
      Tap <strong>All Deals</strong> to see everything again.</p>
+  </div>
+  </div>
 
 
 
@@ -877,10 +925,16 @@ buying rather than after.</p>
 
   function apply(min, max){
     var shown = 0;
+    // The side Filters rail narrows the same cards on another axis (price,
+    // store). Both verdicts are combined here on purpose: if the rail set
+    // `hidden` itself the two would fight, each undoing the other on every
+    // tap -- the same class of bug as the user-agent `hidden` rule above.
+    var extra = window.EBF_RAIL_OK || null;
     cards.forEach(function(c){
       var off = parseInt(c.getAttribute('data-off'), 10);
-      var ok  = (min < 0) ||
-                (off >= min && (max === null || off <= max));
+      var ok  = ((min < 0) ||
+                 (off >= min && (max === null || off <= max)))
+                && (!extra || extra(c));
       c.hidden = !ok;
       if (ok) shown++;
     });
@@ -942,6 +996,15 @@ buying rather than after.</p>
     });
   }
 
+  // The rail calls this after a tick box changes: it re-runs the current
+  // pin with the rail's new verdict folded in.
+  window.EBF_REAPPLY = function(){
+    var on = bar.querySelector('.pinb.on');
+    apply(on ? parseInt(on.getAttribute('data-min'), 10) : -1,
+          on && on.hasAttribute('data-max')
+            ? parseInt(on.getAttribute('data-max'), 10) : null);
+  };
+
   bar.addEventListener('click', function(e){
     var b = e.target.closest('.pinb');
     if (!b) return;
@@ -991,6 +1054,162 @@ buying rather than after.</p>
   } else {
     apply(-1, null);
   }
+})();
+
+/* MJ, 20 Dec call, item 4: the Filters rail down the side.
+
+   It narrows the same grid the pins narrow, on a different axis: price and
+   store. The pins own the discount axis already, so this does not repeat
+   them. Every option is built from the cards actually on the page -- a
+   department selling from one store shows no store group, and a price band
+   nothing falls into is never offered. If this script never runs the page is
+   complete and the rail simply stays hidden, same contract as the pins. */
+(function(){
+  var railEl = document.getElementById('frail');
+  var grid   = document.getElementById('deals');
+  var clear  = document.getElementById('fclear');
+  if (!railEl || !grid) return;
+
+  var BANDS = [
+    ['u25',   'Under $25',     0,    25],
+    ['25-50', '$25 to $50',    25,   50],
+    ['50-100','$50 to $100',   50,  100],
+    ['100-250','$100 to $250', 100, 250],
+    ['250',   '$250 and up',   250, null]
+  ];
+
+  var cards = [];
+  var picked = { price: {}, store: {} };
+
+  function priceOf(c){
+    var v = c.getAttribute('data-price');
+    if (v === null || v === '') return null;
+    var n = parseFloat(v);
+    return isNaN(n) ? null : n;
+  }
+  function bandOf(c){
+    var n = priceOf(c);
+    if (n === null) return null;
+    for (var i = 0; i < BANDS.length; i++){
+      var lo = BANDS[i][2], hi = BANDS[i][3];
+      if (n >= lo && (hi === null || n < hi)) return BANDS[i][0];
+    }
+    return null;
+  }
+  function storeOf(c){
+    return (c.getAttribute('data-store') || '').trim();
+  }
+
+  function anyPicked(){
+    return Object.keys(picked.price).length > 0 ||
+           Object.keys(picked.store).length > 0;
+  }
+
+  // The verdict the pin engine folds in beside its own.
+  window.EBF_RAIL_OK = function(c){
+    var pk = Object.keys(picked.price);
+    if (pk.length){
+      var b = bandOf(c);
+      if (!b || pk.indexOf(b) < 0) return false;
+    }
+    var sk = Object.keys(picked.store);
+    if (sk.length){
+      if (sk.indexOf(storeOf(c)) < 0) return false;
+    }
+    return true;
+  };
+
+  function redraw(){
+    if (window.EBF_REAPPLY) { window.EBF_REAPPLY(); return; }
+    // No pin bar on this page, so the rail is the only filter here.
+    var none = document.querySelector('.nohits'), shown = 0;
+    cards.forEach(function(c){
+      var ok = window.EBF_RAIL_OK(c);
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (none) none.hidden = shown !== 0;
+  }
+
+  function esc(t){
+    return String(t).replace(/[&<>"]/g, function(ch){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]; });
+  }
+
+  // Counts are of the whole page, not of what the other groups leave
+  // standing. Recomputing them against the current selection makes an
+  // option you just ticked read "0", which looks broken.
+  function group(host, title, kind, opts){
+    if (opts.length < 2) { host.innerHTML = ''; return 0; }
+    var h = '<h3>' + esc(title) + '</h3>';
+    opts.forEach(function(o){
+      var on = picked[kind][o.key] ? ' checked' : '';
+      h += '<label class="fopt"><input type="checkbox" data-kind="' + kind +
+           '" value="' + esc(o.key) + '"' + on + '>' +
+           '<span>' + esc(o.label) + '</span>' +
+           '<span class="fn">' + o.n + '</span></label>';
+    });
+    host.innerHTML = h;
+    return opts.length;
+  }
+
+  function build(){
+    cards = [].slice.call(grid.querySelectorAll('.card'));
+
+    var pc = {};
+    cards.forEach(function(c){
+      var b = bandOf(c); if (b) pc[b] = (pc[b] || 0) + 1; });
+    var popts = [];
+    BANDS.forEach(function(b){
+      if (pc[b[0]]) popts.push({ key: b[0], label: b[1], n: pc[b[0]] }); });
+
+    var sc = {};
+    cards.forEach(function(c){
+      var st = storeOf(c); if (st) sc[st] = (sc[st] || 0) + 1; });
+    var sopts = Object.keys(sc).sort(function(a, b){
+      return sc[b] - sc[a] || a.localeCompare(b); })
+      .slice(0, 8)
+      .map(function(k){ return { key: k, label: k, n: sc[k] }; });
+
+    // Drop a tick for an option that no longer exists, or the rail would
+    // filter the grid down to nothing with no visible reason why.
+    Object.keys(picked.price).forEach(function(k){ if (!pc[k]) delete picked.price[k]; });
+    Object.keys(picked.store).forEach(function(k){ if (!sc[k]) delete picked.store[k]; });
+
+    var n = group(document.getElementById('fprice'), 'Price', 'price', popts)
+          + group(document.getElementById('fstore'), 'Store', 'store', sopts);
+    railEl.hidden = n === 0;
+    if (clear) clear.hidden = !anyPicked();
+  }
+
+  railEl.addEventListener('change', function(e){
+    var box = e.target;
+    if (!box || box.type !== 'checkbox') return;
+    var kind = box.getAttribute('data-kind');
+    if (!kind || !picked[kind]) return;
+    if (box.checked) picked[kind][box.value] = 1;
+    else delete picked[kind][box.value];
+    if (clear) clear.hidden = !anyPicked();
+    redraw();
+  });
+
+  if (clear) clear.addEventListener('click', function(){
+    picked = { price: {}, store: {} };
+    [].forEach.call(railEl.querySelectorAll('input[type=checkbox]'),
+      function(b){ b.checked = false; });
+    clear.hidden = true;
+    redraw();
+  });
+
+  // Amazon's cards are fetched after the page loads, so the bands and the
+  // store list are rebuilt when they land -- otherwise a department whose
+  // Amazon deals are its cheapest would offer no "Under $25".
+  document.addEventListener('ebf:cards-added', function(){
+    build();
+    if (anyPicked()) redraw();
+  });
+
+  build();
 })();
 
 /* The strip arrows and the tier filter.

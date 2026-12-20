@@ -124,6 +124,44 @@
   }
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
         gap:16px;margin:22px 0 10px;}
+
+  /* MJ, 20 Dec call, item 4: "filters down the side of every shelf." The
+     rail sits beside the grid on a desktop and folds above it on a phone,
+     where a fixed side column would squeeze the cards to one per row.
+     It is built from the cards actually on the page, so a department with
+     one store shows no store group at all rather than a list of one. */
+  .shoprow{display:flex;gap:20px;align-items:flex-start;}
+  .gridwrap{flex:1 1 auto;min-width:0;}
+  .frail{flex:0 0 206px;position:sticky;top:84px;margin:22px 0 10px;
+         background:var(--glass);backdrop-filter:blur(13px);
+         border:1px solid var(--glass-edge);border-radius:16px;
+         padding:16px 15px 15px;}
+  .frail[hidden]{display:none !important;}
+  .frail h2{margin:0 0 11px;font-size:15px;letter-spacing:.06em;
+            text-transform:uppercase;color:#e9cf9b;}
+  .fgroup{margin:0 0 14px;}
+  .fgroup:last-of-type{margin-bottom:10px;}
+  .fgroup h3{margin:0 0 7px;font-size:12.5px;letter-spacing:.05em;
+             text-transform:uppercase;color:#bfae8e;font-weight:600;}
+  .fopt{display:flex;align-items:center;gap:8px;padding:3px 0;
+        font-size:14px;color:var(--text);cursor:pointer;}
+  .fopt input{accent-color:#d5a047;width:15px;height:15px;cursor:pointer;
+              flex:0 0 auto;}
+  .fopt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .fopt .fn{margin-left:auto;color:#9b8e75;font-size:12.5px;flex:0 0 auto;}
+  .fclear{width:100%;margin-top:4px;padding:8px 10px;cursor:pointer;
+          background:rgba(213,160,71,.14);color:#f0d9a7;font-family:inherit;
+          border:1px solid rgba(213,160,71,.42);border-radius:9px;
+          font-size:13.5px;}
+  .fclear:hover{background:rgba(213,160,71,.22);}
+  .fclear[hidden]{display:none !important;}
+  @media(max-width:900px){
+    .shoprow{display:block;}
+    .frail{position:static;margin:16px 0 0;flex:none;}
+    .frail h2{margin-bottom:9px;}
+    .fgroup{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;}
+    .fgroup h3{width:100%;margin-bottom:4px;}
+  }
   .card{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
         border-radius:16px;overflow:hidden;text-decoration:none;
         color:var(--text);display:flex;flex-direction:column;}
@@ -292,8 +330,16 @@
     <p class="pincount" role="status"></p>
   </nav>
 
+  <div class="shoprow">
+  <aside class="frail" id="frail" hidden>
+    <h2>Filters</h2>
+    <div class="fgroup" id="fprice"></div>
+    <div class="fgroup" id="fstore"></div>
+    <button class="fclear" id="fclear" type="button" hidden>Clear filters</button>
+  </aside>
+  <div class="gridwrap">
   <div class="grid" id="deals">
-      <a class="card" data-off="-1" href="/deal/originfit-mag-for-iphone-16-clear-l7951347-8a6c433ef200">
+      <a class="card" data-off="-1" data-price="22.99" data-store="Torras" href="/deal/originfit-mag-for-iphone-16-clear-l7951347-8a6c433ef200">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/29da8478804f24652fd51bf739da16e5.jpg?v=1734331598" alt="OriginFit-Mag for iPhone 16 - clear" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -302,7 +348,7 @@
           <div class="price">$22.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/ostand-r-fusion-for-iphone-15-pro-max-black-1-l7951347-af6508a86b9f">
+      <a class="card" data-off="-1" data-price="39.99" data-store="Torras" href="/deal/ostand-r-fusion-for-iphone-15-pro-max-black-1-l7951347-af6508a86b9f">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/r-fusion-iphone-16pro-case-black_590x_fd48453f-bffc-45a8-b9bf-80777fb816db.webp?v=1757300415" alt="Ostand R Fusion for iPhone 15 Pro Max - black-1" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -311,7 +357,7 @@
           <div class="price">$39.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/ostand-ofitness-for-iphone-14-15-16-16-series-iphone-16-pro-l7951347-7f86fb58869b">
+      <a class="card" data-off="-1" data-price="42.99" data-store="Torras" href="/deal/ostand-ofitness-for-iphone-14-15-16-16-series-iphone-16-pro-l7951347-7f86fb58869b">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/15_-_3_430x_3792edb3-190b-4540-a214-1da8461f304e.webp?v=1745898900" alt="Ostand OFitness for iPhone 14/15/16/16 Series - iPhone 16 Pro Max / white" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -320,7 +366,7 @@
           <div class="price">$42.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/ostand-q3-fusion-for-iphone-15-black-l7951347-a8bb313c403e">
+      <a class="card" data-off="-1" data-price="45.99" data-store="Torras" href="/deal/ostand-q3-fusion-for-iphone-15-black-l7951347-a8bb313c403e">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/e88304f860320e86a5bc8b8dcf35a114.webp?v=1757300923" alt="Ostand Q3 Fusion for iPhone 15 - black" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -329,7 +375,7 @@
           <div class="price">$45.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/ostand-q3-silicone-for-iphone-17-series-obsidian-black-l7951347-591baf07e9e6">
+      <a class="card" data-off="-1" data-price="45.99" data-store="Torras" href="/deal/ostand-q3-silicone-for-iphone-17-series-obsidian-black-l7951347-591baf07e9e6">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/case_qpro_ip17-black_product-main_04.jpg?v=1758282626" alt="Ostand Q3 Silicone for iPhone 17 Series - obsidian-black" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -338,7 +384,7 @@
           <div class="price">$45.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/ostand-spin-fusion-for-iphone-13-pro-gray-l7951347-62b135c70992">
+      <a class="card" data-off="-1" data-price="45.99" data-store="Torras" href="/deal/ostand-spin-fusion-for-iphone-13-pro-gray-l7951347-62b135c70992">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/8a731031204b89ae77c6481103c7cb34.webp?v=1757300911" alt="Ostand Spin Fusion for iPhone 13 Pro - gray" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -347,7 +393,7 @@
           <div class="price">$45.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/ostand-spin-fusion-for-iphone-14-pro-gray-l7951347-feca17348398">
+      <a class="card" data-off="-1" data-price="45.99" data-store="Torras" href="/deal/ostand-spin-fusion-for-iphone-14-pro-gray-l7951347-feca17348398">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/8a731031204b89ae77c6481103c7cb34.webp?v=1757300911" alt="Ostand Spin Fusion for iPhone 14 Pro - gray" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -356,7 +402,7 @@
           <div class="price">$45.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/ostand-spin-fusion-for-iphone-15-series-beige-l7951347-48eeff75bfa3">
+      <a class="card" data-off="-1" data-price="45.99" data-store="Torras" href="/deal/ostand-spin-fusion-for-iphone-15-series-beige-l7951347-48eeff75bfa3">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/5da3f499fdab4d46b4c71249b19c4d9d.webp?v=1757300909" alt="Ostand Spin Fusion for iPhone 15 Series - beige" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -365,7 +411,7 @@
           <div class="price">$45.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/ostand-q3-rugg-for-iphone-17-pro-max-sunrise-white-l7951347-ec96d95da02e">
+      <a class="card" data-off="-1" data-price="49.99" data-store="Torras" href="/deal/ostand-q3-rugg-for-iphone-17-pro-max-sunrise-white-l7951347-ec96d95da02e">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/1_4e576091-2ee6-44a8-bfe8-a15f9c85686c.webp?v=1777311701" alt="Ostand Q3 Rugg for iPhone 17 Pro Max - sunrise-white" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -374,7 +420,7 @@
           <div class="price">$49.99</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/ostand-r-fusion-for-iphone-15-purple-l7951347-9196bfbd37f8">
+      <a class="card" data-off="-1" data-price="54.00" data-store="Torras" href="/deal/ostand-r-fusion-for-iphone-15-purple-l7951347-9196bfbd37f8">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/5f71b0b554b914da28914660a4edc333_3cfe4f4e-7eab-4935-b162-7ae4211d9e22.jpg?v=1762199706" alt="Ostand R Fusion for iPhone 15 - purple" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -383,7 +429,7 @@
           <div class="price">$54.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/ostand-r-fusion-for-iphone-16-series-black-1-l7951347-33f337937e39">
+      <a class="card" data-off="-1" data-price="54.00" data-store="Torras" href="/deal/ostand-r-fusion-for-iphone-16-series-black-1-l7951347-33f337937e39">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/r-fusion-iphone-16pro-case-black_590x_76d28d3a-2b4a-4037-94ee-60b14a8fb017.webp?v=1741578425" alt="Ostand R Fusion for iPhone 16 Series - black-1" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -392,7 +438,7 @@
           <div class="price">$54.00</div>
         </div>
       </a>
-      <a class="card" data-off="-1" href="/deal/cosmic-orange-special-set-for-iphone-17-series-iphone-17-pro-l7951347-1495a55b5d88">
+      <a class="card" data-off="-1" data-price="164.99" data-store="Torras" href="/deal/cosmic-orange-special-set-for-iphone-17-series-iphone-17-pro-l7951347-1495a55b5d88">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/QAir.jpg?v=1762154686" alt="Cosmic Orange Special Set for iPhone 17 Series - iPhone 17 Pro Max / Ostand Q3 Air / OrigArmor" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -405,6 +451,8 @@
 
   <p class="nohits" hidden>No deals at that level in this department right now.
      Tap <strong>All Deals</strong> to see everything again.</p>
+  </div>
+  </div>
 
 
 
@@ -549,10 +597,16 @@ actually means</a>.</p>
 
   function apply(min, max){
     var shown = 0;
+    // The side Filters rail narrows the same cards on another axis (price,
+    // store). Both verdicts are combined here on purpose: if the rail set
+    // `hidden` itself the two would fight, each undoing the other on every
+    // tap -- the same class of bug as the user-agent `hidden` rule above.
+    var extra = window.EBF_RAIL_OK || null;
     cards.forEach(function(c){
       var off = parseInt(c.getAttribute('data-off'), 10);
-      var ok  = (min < 0) ||
-                (off >= min && (max === null || off <= max));
+      var ok  = ((min < 0) ||
+                 (off >= min && (max === null || off <= max)))
+                && (!extra || extra(c));
       c.hidden = !ok;
       if (ok) shown++;
     });
@@ -614,6 +668,15 @@ actually means</a>.</p>
     });
   }
 
+  // The rail calls this after a tick box changes: it re-runs the current
+  // pin with the rail's new verdict folded in.
+  window.EBF_REAPPLY = function(){
+    var on = bar.querySelector('.pinb.on');
+    apply(on ? parseInt(on.getAttribute('data-min'), 10) : -1,
+          on && on.hasAttribute('data-max')
+            ? parseInt(on.getAttribute('data-max'), 10) : null);
+  };
+
   bar.addEventListener('click', function(e){
     var b = e.target.closest('.pinb');
     if (!b) return;
@@ -663,6 +726,162 @@ actually means</a>.</p>
   } else {
     apply(-1, null);
   }
+})();
+
+/* MJ, 20 Dec call, item 4: the Filters rail down the side.
+
+   It narrows the same grid the pins narrow, on a different axis: price and
+   store. The pins own the discount axis already, so this does not repeat
+   them. Every option is built from the cards actually on the page -- a
+   department selling from one store shows no store group, and a price band
+   nothing falls into is never offered. If this script never runs the page is
+   complete and the rail simply stays hidden, same contract as the pins. */
+(function(){
+  var railEl = document.getElementById('frail');
+  var grid   = document.getElementById('deals');
+  var clear  = document.getElementById('fclear');
+  if (!railEl || !grid) return;
+
+  var BANDS = [
+    ['u25',   'Under $25',     0,    25],
+    ['25-50', '$25 to $50',    25,   50],
+    ['50-100','$50 to $100',   50,  100],
+    ['100-250','$100 to $250', 100, 250],
+    ['250',   '$250 and up',   250, null]
+  ];
+
+  var cards = [];
+  var picked = { price: {}, store: {} };
+
+  function priceOf(c){
+    var v = c.getAttribute('data-price');
+    if (v === null || v === '') return null;
+    var n = parseFloat(v);
+    return isNaN(n) ? null : n;
+  }
+  function bandOf(c){
+    var n = priceOf(c);
+    if (n === null) return null;
+    for (var i = 0; i < BANDS.length; i++){
+      var lo = BANDS[i][2], hi = BANDS[i][3];
+      if (n >= lo && (hi === null || n < hi)) return BANDS[i][0];
+    }
+    return null;
+  }
+  function storeOf(c){
+    return (c.getAttribute('data-store') || '').trim();
+  }
+
+  function anyPicked(){
+    return Object.keys(picked.price).length > 0 ||
+           Object.keys(picked.store).length > 0;
+  }
+
+  // The verdict the pin engine folds in beside its own.
+  window.EBF_RAIL_OK = function(c){
+    var pk = Object.keys(picked.price);
+    if (pk.length){
+      var b = bandOf(c);
+      if (!b || pk.indexOf(b) < 0) return false;
+    }
+    var sk = Object.keys(picked.store);
+    if (sk.length){
+      if (sk.indexOf(storeOf(c)) < 0) return false;
+    }
+    return true;
+  };
+
+  function redraw(){
+    if (window.EBF_REAPPLY) { window.EBF_REAPPLY(); return; }
+    // No pin bar on this page, so the rail is the only filter here.
+    var none = document.querySelector('.nohits'), shown = 0;
+    cards.forEach(function(c){
+      var ok = window.EBF_RAIL_OK(c);
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (none) none.hidden = shown !== 0;
+  }
+
+  function esc(t){
+    return String(t).replace(/[&<>"]/g, function(ch){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]; });
+  }
+
+  // Counts are of the whole page, not of what the other groups leave
+  // standing. Recomputing them against the current selection makes an
+  // option you just ticked read "0", which looks broken.
+  function group(host, title, kind, opts){
+    if (opts.length < 2) { host.innerHTML = ''; return 0; }
+    var h = '<h3>' + esc(title) + '</h3>';
+    opts.forEach(function(o){
+      var on = picked[kind][o.key] ? ' checked' : '';
+      h += '<label class="fopt"><input type="checkbox" data-kind="' + kind +
+           '" value="' + esc(o.key) + '"' + on + '>' +
+           '<span>' + esc(o.label) + '</span>' +
+           '<span class="fn">' + o.n + '</span></label>';
+    });
+    host.innerHTML = h;
+    return opts.length;
+  }
+
+  function build(){
+    cards = [].slice.call(grid.querySelectorAll('.card'));
+
+    var pc = {};
+    cards.forEach(function(c){
+      var b = bandOf(c); if (b) pc[b] = (pc[b] || 0) + 1; });
+    var popts = [];
+    BANDS.forEach(function(b){
+      if (pc[b[0]]) popts.push({ key: b[0], label: b[1], n: pc[b[0]] }); });
+
+    var sc = {};
+    cards.forEach(function(c){
+      var st = storeOf(c); if (st) sc[st] = (sc[st] || 0) + 1; });
+    var sopts = Object.keys(sc).sort(function(a, b){
+      return sc[b] - sc[a] || a.localeCompare(b); })
+      .slice(0, 8)
+      .map(function(k){ return { key: k, label: k, n: sc[k] }; });
+
+    // Drop a tick for an option that no longer exists, or the rail would
+    // filter the grid down to nothing with no visible reason why.
+    Object.keys(picked.price).forEach(function(k){ if (!pc[k]) delete picked.price[k]; });
+    Object.keys(picked.store).forEach(function(k){ if (!sc[k]) delete picked.store[k]; });
+
+    var n = group(document.getElementById('fprice'), 'Price', 'price', popts)
+          + group(document.getElementById('fstore'), 'Store', 'store', sopts);
+    railEl.hidden = n === 0;
+    if (clear) clear.hidden = !anyPicked();
+  }
+
+  railEl.addEventListener('change', function(e){
+    var box = e.target;
+    if (!box || box.type !== 'checkbox') return;
+    var kind = box.getAttribute('data-kind');
+    if (!kind || !picked[kind]) return;
+    if (box.checked) picked[kind][box.value] = 1;
+    else delete picked[kind][box.value];
+    if (clear) clear.hidden = !anyPicked();
+    redraw();
+  });
+
+  if (clear) clear.addEventListener('click', function(){
+    picked = { price: {}, store: {} };
+    [].forEach.call(railEl.querySelectorAll('input[type=checkbox]'),
+      function(b){ b.checked = false; });
+    clear.hidden = true;
+    redraw();
+  });
+
+  // Amazon's cards are fetched after the page loads, so the bands and the
+  // store list are rebuilt when they land -- otherwise a department whose
+  // Amazon deals are its cheapest would offer no "Under $25".
+  document.addEventListener('ebf:cards-added', function(){
+    build();
+    if (anyPicked()) redraw();
+  });
+
+  build();
 })();
 
 /* The strip arrows and the tier filter.
