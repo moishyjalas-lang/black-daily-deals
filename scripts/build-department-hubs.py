@@ -1399,6 +1399,10 @@ PINBAR_CSS = """
            filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))
                   drop-shadow(0 0 30px rgba(255,214,126,.95));}
   .pinb img{display:block;width:246px;height:auto;}
+  .amz-note{display:block;margin-top:10px;font-size:11.5px;letter-spacing:.2px;
+            color:#8d8273;line-height:1.5;}
+  .amz-stamp{text-align:center;color:var(--muted);font-size:13px;
+             margin:16px 0 4px;}
   .pincount{flex:1 0 100%;text-align:center;margin:14px 0 0;
             color:#e0cda9;font-size:15px;letter-spacing:.3px;
             text-shadow:0 1px 6px rgba(0,0,0,.8);}
@@ -1434,6 +1438,15 @@ PAGE_JS = r'''<script>
       ? shown + (shown === 1 ? ' deal' : ' deals')
       : '';
   }
+
+  // Amazon's cards arrive after this ran, fetched live rather than built
+  // into the page. Without this the first tap of a pin would hide every one
+  // of them, because they were not in the list when it was taken.
+  document.addEventListener('ebf:cards-added', function(){
+    cards = [].slice.call(grid.querySelectorAll('.card'));
+    var on = bar.querySelector('.pinb.on');
+    apply(on ? parseInt(on.getAttribute('data-min'), 10) : -1);
+  });
 
   bar.addEventListener('click', function(e){
     var b = e.target.closest('.pinb');
@@ -1975,7 +1988,7 @@ def build(key, meta, items, all_depts, stamp):
 <script type="application/ld+json">{json.dumps(crumb, ensure_ascii=False)}</script>
 <script type="application/ld+json">{json.dumps(itemlist, ensure_ascii=False)}</script>
 </head>
-<body>
+<body data-dept="{key}">
 <div class="wrap">
   <header class="top">
     <a href="/" aria-label="Everyday Black Friday &mdash; Home"><img src="/assets/logo-ebf-128.png" alt="Everyday Black Friday"></a>
@@ -2043,9 +2056,17 @@ def build(key, meta, items, all_depts, stamp):
     As an Amazon Associate and affiliate partner we earn a commission when you
     buy through our links, at no extra cost to you. That never changes which
     deals appear here or what the numbers above say.
+    <!-- Required verbatim by the Amazon Associates Program Operating
+         Agreement, clause 2(k), on every page where Product Advertising
+         Content appears. Fifteen pages carried Amazon links on 20 Dec and
+         not one carried this. -->
+    <span class="amz-note">CERTAIN CONTENT THAT APPEARS ON THIS SITE COMES
+    FROM AMAZON. THIS CONTENT IS PROVIDED &lsquo;AS IS&rsquo; AND IS SUBJECT
+    TO CHANGE OR REMOVAL AT ANY TIME.</span>
   </footer>
 </div>
 {subscribe_block.script_tag(ASSET_V)}
+<script src="/js/amazon-live.js?v={ASSET_V}" defer></script>
 {PAGE_JS}</body>
 </html>
 """

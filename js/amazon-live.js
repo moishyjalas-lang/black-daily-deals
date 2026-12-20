@@ -1,0 +1,138 @@
+/* Amazon deals, fetched live, never stored.
+ *
+ * The Associates Program Operating Agreement, clause 2(h), is the whole
+ * reason this file exists instead of a build step:
+ *
+ *   "You will not store or cache Product Advertising Content consisting of
+ *    an image, but you may store a link to [one] for up to 24 hours. You
+ *    may store other Product Advertising Content ... for caching purposes
+ *    for up to 24 hours ... you may store individual Amazon Standard
+ *    Identification Numbers (ASINs) for an indefinite period."
+ *
+ * So the repository holds ASINs and our own shelf decisions, and nothing
+ * else. Titles, prices and image links live in Supabase, refreshed by the
+ * price engine inside the 24-hour window, and the page reads them at the
+ * moment a shopper looks. Baking them into the HTML would put Amazon's
+ * content in a public git repository permanently, which is the breach that
+ * had to be undone on 20 Dec.
+ *
+ * The page reads live_prices_fresh and never live_prices. The view carries
+ * `expires_at > now()`, so a row that has aged past its window simply
+ * stops being served rather than quietly going stale on the page. The anon
+ * role's access to the underlying table was revoked so that this cannot be
+ * got around by accident.
+ */
+(function () {
+  'use strict';
+
+  var API = 'https://ncdmhmgkurfphdrjvhin.supabase.co/rest/v1/live_prices_fresh';
+  var KEY = 'sb_publishable_JlZwPcWeKy6vgN8LH8jSFw_zXZUx_2j';  // read-only, public by design
+  var BATCH = 120;    // keeps each request URL well inside any gateway limit
+  var MAX = 36;       // how many Amazon cards one department page adds
+
+  var grid = document.getElementById('deals');
+  if (!grid) return;
+  var dept = document.body.getAttribute('data-dept');
+  if (!dept) return;
+
+  function money(n) {
+    return '$' + Number(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
+  function card(row) {
+    var p = Number(row.price), o = Number(row.original_price);
+    var off = (p && o && o > p) ? Math.round((o - p) / o * 100) : -1;
+    var a = document.createElement('a');
+    a.className = 'card';
+    a.setAttribute('data-off', String(off));
+    a.setAttribute('data-amazon', '1');
+    a.href = row.affiliate_url || ('https://www.amazon.com/dp/' + row.external_id);
+    a.target = '_blank';
+    a.rel = 'sponsored nofollow noopener';
+
+    var shot = '';
+    if (row.image_url) {
+      shot = '<div class="shot"><img src="' + row.image_url + '" alt="" loading="lazy"' +
+             ' onerror="this.closest(\'.card\').style.display=\'none\'">' +
+             (off >= 0 ? '<span class="off">' + off + '% off</span>' : '') +
+             '</div>';
+    }
+    a.innerHTML = shot +
+      '<div class="info">' +
+        (shot || off < 0 ? '' : '<span class="off">' + off + '% off</span>') +
+        '<div class="name"></div>' +
+        '<div class="store">Amazon</div>' +
+        '<div class="price">' + (p ? money(p) : '') +
+          (off >= 0 ? '<span class="was">' + money(o) + '</span>' : '') +
+        '</div>' +
+      '</div>';
+    // the title is set as text, never as markup: it is somebody else's string
+    a.querySelector('.name').textContent = row.title || row.external_id;
+    if (!shot) a.classList.add('noshot');
+    return a;
+  }
+
+  function stamp(when) {
+    /* Clause 2(i) asks for the time the price was read whenever content is
+       refreshed less often than hourly. Ours has a 23-hour window, so the
+       shopper is always told when we last looked. */
+    var p = document.createElement('p');
+    p.className = 'amz-stamp';
+    var d = new Date(when);
+    p.textContent = 'Amazon prices checked ' +
+      d.toLocaleString(undefined, { hour: 'numeric', minute: '2-digit',
+                                    day: 'numeric', month: 'long' }) +
+      '. Prices and availability are accurate as of that time and may change.';
+    return p;
+  }
+
+  function get(url) {
+    return fetch(url, { headers: { apikey: KEY, accept: 'application/json' } })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .catch(function () { return []; });
+  }
+
+  fetch('/data/amazon-asins.json')
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (doc) {
+      if (!doc || !doc.asins) return;
+      var mine = doc.asins.filter(function (x) { return x.category === dept; });
+      if (!mine.length) return;
+      var ids = mine.slice(0, 400).map(function (x) { return x.asin; });
+
+      var jobs = [];
+      for (var i = 0; i < ids.length; i += BATCH) {
+        jobs.push(get(API +
+          '?select=external_id,title,price,original_price,image_url,affiliate_url,fetched_at' +
+          '&store=eq.Amazon&in_stock=is.true' +
+          '&external_id=in.(' + ids.slice(i, i + BATCH).join(',') + ')'));
+      }
+      return Promise.all(jobs).then(function (chunks) {
+        var rows = [].concat.apply([], chunks).filter(function (r) { return r.price; });
+        if (!rows.length) return;
+
+        rows.sort(function (a, b) {
+          var da = (a.original_price > a.price)
+            ? (a.original_price - a.price) / a.original_price : 0;
+          var db = (b.original_price > b.price)
+            ? (b.original_price - b.price) / b.original_price : 0;
+          return db - da;
+        });
+
+        var newest = rows.reduce(function (t, r) {
+          var v = Date.parse(r.fetched_at || '') || 0;
+          return v > t ? v : t;
+        }, 0);
+
+        var frag = document.createDocumentFragment();
+        rows.slice(0, MAX).forEach(function (r) { frag.appendChild(card(r)); });
+        grid.appendChild(frag);
+        if (newest) grid.parentNode.insertBefore(stamp(newest), grid.nextSibling);
+
+        // The pin bar filtered the cards that were on the page when it ran.
+        // Tell it to look again now that Amazon's have arrived, or the first
+        // tap would hide every new card as if it had no discount.
+        document.dispatchEvent(new CustomEvent('ebf:cards-added'));
+      });
+    });
+})();
