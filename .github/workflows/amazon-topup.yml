@@ -1,0 +1,126 @@
+# Keeps every shelf stocked with Amazon deals, without anybody running it.
+#
+# MJ, 20 Dec: "I thought you're gonna fill every one with Amazon. We said
+# like 30 products each, with the best deals." The first pass was run by
+# hand and left 152 of 226 shelves under thirty. This is the job that
+# closes that gap and keeps it closed as deals expire.
+#
+# IT ONLY WORKS ON SHELVES THAT NEED IT
+#
+# --topup reads what each shelf already holds and skips anything at thirty
+# or more, so the request budget is spent on the thin ones. A shelf that is
+# still thin gets the expensive treatment: every product type asked for on
+# its own rather than run together in one phrase, up to Amazon's ten-page
+# cap, stopping the moment it reaches thirty.
+#
+# QUOTA
+#
+# Amazon allows 8,640 requests a day at the starting rate. A full top-up of
+# every thin shelf measured about 3,600; the price engine takes roughly
+# 2,300 across the day. That leaves headroom, which is why this runs once a
+# night and not hourly.
+#
+# WHAT IT COMMITS
+#
+# data/amazon-asins.json, which holds ASINs and our own shelf decisions and
+# nothing else. Titles, prices and image links are Amazon's Product
+# Advertising Content: clause 2(h) allows holding them for 24 hours and a
+# git repository is permanent, so they live in Supabase and reach the page
+# live. The job seeds the price engine afterwards so the new ASINs start
+# getting prices straight away rather than waiting for one to expire.
+name: Top up Amazon deals
+
+on:
+  schedule:
+    # 07:43 UTC, a little after midnight Pacific, when Amazon's own daily
+    # quota window has rolled over and the site is quiet. The odd minute is
+    # deliberate: everything on the hour queues behind everything else.
+    - cron: "43 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Shared with every other workflow that commits to main. Two of them
+# writing data/ at once means the second one's commit hits conflicts and
+# the run dies holding work it already did.
+concurrency:
+  group: commits-to-main
+  cancel-in-progress: false
+
+jobs:
+  topup:
+    runs-on: ubuntu-latest
+    # A top-up that cannot finish in 90 minutes has gone wrong. Without a
+    # limit a hung request is capped only by GitHub's six-hour kill, and
+    # every later run queues behind it.
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Search Amazon for every shelf that is under thirty
+        timeout-minutes: 75
+        env:
+          AMAZON_CREATORS_CLIENT_ID: ${{ secrets.AMAZON_CREATORS_CLIENT_ID }}
+          AMAZON_CREATORS_CLIENT_SECRET: ${{ secrets.AMAZON_CREATORS_CLIENT_SECRET }}
+        run: |
+          if [ -z "$AMAZON_CREATORS_CLIENT_ID" ]; then
+            echo "::error::AMAZON_CREATORS_CLIENT_ID is not set."
+            exit 1
+          fi
+          python3 scripts/fetch-amazon-all.py --topup
+
+      - name: Refuse to publish a file that lost products
+        run: |
+          python3 - <<'CHECK'
+          import json, subprocess, sys
+
+          now = json.load(open("data/amazon-asins.json"))["asins"]
+          old = subprocess.run(
+              ["git", "show", "HEAD:data/amazon-asins.json"],
+              capture_output=True, text=True)
+          before = len(json.loads(old.stdout)["asins"]) if old.returncode == 0 else 0
+
+          # The writer merges, so a run can only add. If the count has FALLEN
+          # something has gone wrong -- a bad price path once made every
+          # product look undiscounted and wiped all 979 of them, and only git
+          # got them back. Never commit a shrink.
+          print(f"{before} before, {len(now)} after")
+          if len(now) < before:
+              sys.exit(f"REFUSING: lost {before - len(now)} ASINs.")
+          if not now:
+              sys.exit("REFUSING: the file is empty.")
+          bad = [a for a in now
+                 if not (a.get("asin") and a.get("category") and a.get("subcategory"))]
+          if bad:
+              sys.exit(f"REFUSING: {len(bad)} entries are missing a field.")
+          print("OK")
+          CHECK
+
+      - name: Commit the new ASINs
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet data/amazon-asins.json; then
+            echo "nothing new tonight"
+            exit 0
+          fi
+          n=$(python3 -c "import json;print(len(json.load(open('data/amazon-asins.json'))['asins']))")
+          git add data/amazon-asins.json
+          git commit -m "Top up Amazon deals: $n ASINs across the shelves"
+          git pull --rebase origin main
+          git push
+
+      - name: Start pricing the new ASINs
+        run: |
+          # Seeding adds any ASIN the engine has not seen with an expiry in
+          # the past, so the next five-minute run picks it up instead of
+          # waiting a day for an existing row to age out.
+          curl -s --max-time 120 -X POST \
+            "https://ncdmhmgkurfphdrjvhin.supabase.co/functions/v1/price-engine?store=Amazon&seed=1" \
+            | head -c 400
+          echo

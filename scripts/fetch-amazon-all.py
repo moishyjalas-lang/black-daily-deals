@@ -166,6 +166,41 @@ def has_real_was_price(item: dict) -> bool:
         return False
 
 
+TARGET = 30          # MJ: "at least 30 items of each thing from Amazon"
+
+
+def current_counts() -> dict:
+    """How many ASINs each shelf already holds."""
+    out: dict = {}
+    if not OUT.exists():
+        return out
+    try:
+        doc = json.loads(OUT.read_text(encoding="utf-8"))
+    except ValueError:
+        return out
+    for row in doc.get("asins", []):
+        k = (row.get("category"), row.get("subcategory"))
+        out[k] = out.get(k, 0) + 1
+    return out
+
+
+def topup_keywords(shelf: dict) -> list[str]:
+    """More ways to ask, for a shelf the first pass left thin.
+
+    The full pass gives every shelf two searches: its name, and its product
+    types run together. That is deliberately cheap -- 226 shelves at six
+    requests each is a sixth of the daily allowance. A shelf that comes back
+    thin gets the expensive treatment instead: each product type asked for
+    on its own, which finds stock the combined phrase misses because Amazon
+    scores a three-word query against all three words.
+    """
+    out = [shelf["name"].replace(" & ", " ")]
+    for t in (shelf.get("types") or []):
+        if t and t not in out:
+            out.append(t)
+    return out[:8]
+
+
 def keywords_for(dept_slug: str, shelf: dict) -> list[str]:
     """Two searches per shelf: its own name, and its product types.
 
@@ -187,7 +222,13 @@ def main() -> None:
     if not (cid and secret):
         sys.exit("set AMAZON_CREATORS_CLIENT_ID and AMAZON_CREATORS_CLIENT_SECRET")
 
-    only = set(sys.argv[1:])
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    topup = "--topup" in sys.argv
+    only = set(args)
+    held = current_counts() if topup else {}
+    if topup:
+        thin = sum(1 for k, v in held.items() if v < TARGET)
+        log(f"top-up: {thin} shelves under {TARGET}; the rest are skipped")
     token = get_token(cid, secret)
     log("token ok")
 
@@ -203,9 +244,16 @@ def main() -> None:
         if not index:
             continue
         for shelf in dept["subcategories"]:
+            have = held.get((slug, shelf["name"]), 0)
+            if topup and have >= TARGET:
+                continue
+            words = topup_keywords(shelf) if topup else keywords_for(slug, shelf)
+            pages = 10 if topup else PAGES     # Amazon caps a search at ten pages
             got_here = 0
-            for kw in keywords_for(slug, shelf):
-                for page in range(1, PAGES + 1):
+            for kw in words:
+                if topup and have + got_here >= TARGET:
+                    break          # stop spending requests the moment it is full
+                for page in range(1, pages + 1):
                     items, throttled = search(token, index, kw, page)
                     requests += 1
                     time.sleep(PAUSE)
