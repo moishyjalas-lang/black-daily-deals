@@ -36,6 +36,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 CATALOG = ROOT / "data" / "catalog.json"
 PAGE = ROOT / "index.html"
 
+HOME_NOTE = ("<!-- The gift-planner promo band was removed from the home page\n"
+             "     on 20 Dec 2026. The planner itself is at /plans/ and is\n"
+             "     linked from the nav, categories, search, alerts, profile\n"
+             "     and membership. -->")
+
 BEGIN = "<!-- BEGIN Gift plans - scripts/build-gift-plans-section.py -->"
 END = "<!-- END Gift plans -->"
 
@@ -330,20 +335,25 @@ def main() -> int:
         print("no department cleared the stock bar - index.html left alone")
         return 0
 
-    page = PAGE.read_text(encoding="utf-8")
-    if BEGIN in page and END in page:
-        page = re.sub(re.escape(BEGIN) + r".*?" + re.escape(END), lambda _: block,
-                      page, flags=re.S)
-    elif ANCHOR in page:
-        page = page.replace(ANCHOR, block + "\n\n" + ANCHOR, 1)
-    else:
-        print("::warning::could not find the Daily Bests anchor in index.html")
+    # MJ, 20 Dec: "the gift plan is also on the home page put it only by the
+    # gift line." The planner has had its own page at /plans/ since it was
+    # built; this was only a promo band advertising it from the home page,
+    # which already carries the hero, the Daily Bests and Shop by category.
+    # So the band comes off and nothing replaces it. /plans/ is still linked
+    # from the home-page nav, categories, search, alerts, profile and
+    # membership, so removing the band orphans nothing -- checked before
+    # deleting, because check-reachable.py is the test that catches exactly
+    # this and a live page nobody can click is worse than a cluttered home.
+    if not PAGE.exists():
         return 0
-
+    page = PAGE.read_text(encoding="utf-8")
+    if BEGIN not in page or END not in page:
+        print("no gift band on the home page - nothing to do")
+        return 0
+    page = re.sub(re.escape(BEGIN) + r".*?" + re.escape(END),
+                  lambda _: HOME_NOTE, page, flags=re.S)
     PAGE.write_text(page, encoding="utf-8")
-    tiles = block.count('class="gp-tile"')
-    print(f"Gift plans section: {tiles} departments with real photos "
-          f"written into index.html")
+    print("gift band removed from index.html; the planner lives at /plans/")
     return 0
 
 
