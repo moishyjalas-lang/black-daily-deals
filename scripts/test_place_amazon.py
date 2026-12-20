@@ -93,7 +93,7 @@ def item(asin, title, browse, price=None, image=True, brand="Acme", upc=None):
 
 # --------------------------------------------------------------- the fixture
 
-RESPONSE = {"itemResults": {"items": [
+RESPONSE = {"itemsResult": {"items": [
     # 1. nodes agree -> electronics / Audio
     item("B0TESTAUD1", "Soundcore Q30 Over-Ear Headphones",
          [node("12097479011", "Over-Ear Headphones"),
@@ -143,7 +143,7 @@ RESPONSE = {"itemResults": {"items": [
 def live_payload():
     """Run the fixture through the fetcher's own extract()."""
     items = {}
-    for it in RESPONSE["itemResults"]["items"]:
+    for it in RESPONSE["itemsResult"]["items"]:
         rec = fetch.extract(it)
         items[rec["asin"]] = rec
     return {"note": "test fixture", "fetchedAt": "2026-12-18T12:00:00+00:00",

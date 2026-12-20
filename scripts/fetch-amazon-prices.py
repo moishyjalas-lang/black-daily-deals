@@ -327,7 +327,20 @@ def run() -> int:
             # API. It is not a failure of the run.
             errors.append(f"{err.get('code')}: {err.get('message')}")
 
-        got = ((resp.get("itemResults") or {}).get("items")) or []
+        # The key is "itemsResult", confirmed against a live response on
+        # 19 Dec. This script shipped reading "itemResults", which never
+        # exists, so every run reported "no items returned" with zero errors
+        # while Amazon was answering perfectly -- and it looked exactly like
+        # the eligibility review still being open.
+        #
+        # Both spellings are accepted because one of them was wrong once
+        # already, and an unrecognised envelope now says so loudly instead of
+        # looking like an empty catalogue. Silence was the whole problem.
+        block = resp.get("itemsResult") or resp.get("itemResults") or {}
+        got = block.get("items") or []
+        if not got and not resp.get("errors") and resp:
+            log("UNRECOGNISED RESPONSE -- top-level keys: "
+                + ", ".join(sorted(resp.keys())))
         if got and not shape_shown:
             # Printed once so the real OffersV2 nesting can be read off a live
             # run instead of guessed at. See first_price().

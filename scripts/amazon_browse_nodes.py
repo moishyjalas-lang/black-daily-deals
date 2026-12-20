@@ -77,6 +77,36 @@ def key(name):
 # Amazon browse node name -> (our department slug, our subcategory name).
 
 SHELVES = {
+
+    # -- added 19 Dec from the FIRST LIVE RESPONSE, not from Amazon's public
+    # -- category names. Every one of these was checked against the actual
+    # -- product titles that carried the node before it was written down.
+    #
+    # Deliberately NOT mapped, though they are the highest-count nodes in the
+    # whole response, because the node disagrees with its own products:
+    #   "Cleansers" (234)  holds Bumble and bumble HAIR STYLING cream and a
+    #                      body exfoliant as well as face cleansers
+    #   "Face" (20)        holds Body Smoother Lotion and Body Butter
+    #   "Skin Care" (12)   holds Ultra Rich BODY WASH
+    #   "Creams" (13)      holds Happy BODY Cream and Body Butter
+    #   "Sun Protection"   holds sunscreen body cream and facial SPF together
+    # Mapping those by name would file body wash on the Skincare shelf. They
+    # need the title to decide, which is a different pass; a wrong shelf is
+    # worse than no shelf, so they stay held and reported.
+    "Serums": ("beauty", "Skincare"),
+    "Toners & Astringents": ("beauty", "Skincare"),
+    "Washes": ("beauty", "Skincare"),
+    "Face Treatments": ("beauty", "Skincare"),
+    "Masks": ("beauty", "Skincare"),
+    "Eyes": ("beauty", "Makeup"),
+    "Concealers & Neutralizers": ("beauty", "Makeup"),
+    "Foundation & Concealer": ("beauty", "Makeup"),
+    "Foundation & Concealers": ("beauty", "Makeup"),
+    "Foundation": ("beauty", "Makeup"),
+    "Lip Glosses": ("beauty", "Makeup"),
+    # DREAM PAIRS women's boots and heels, every title checked.
+    "Knee-High": ("shoes", "Women's Shoes"),
+    "Pumps": ("shoes", "Women's Shoes"),
     # -- electronics ---------------------------------------------------------
     "Headphones": ("electronics", "Audio"),
     "Over-Ear Headphones": ("electronics", "Audio"),
@@ -862,6 +892,9 @@ SHELVES = {
 # front of its department page. Ambiguous roots are deliberately absent -- see
 # the module docstring.
 ROOTS = {
+    # Live data: Clinique For Men shave cream AND face moisturiser under the
+    # same node, so it names the department and not a shelf.
+    "Men's Grooming": "mens-grooming",
     "Electronics": "electronics",
     "Computers & Accessories": "computers",
     "Video Games": "videogames",
@@ -884,6 +917,27 @@ ROOTS = {
 # Not stock for us. category_tree.py: "Amazon pays 0% on gift cards too, flat,
 # so Amazon gift cards are a service to the reader and never income -- do not
 # count them as stock."
+
+# Nodes that are real in Amazon's tree but say nothing about what the product
+# IS: merchandising shelves, seasonal deal pages, brand stores, and outright
+# junk. They must never go in DROP, because a product whose only recognised
+# node is "Premium Beauty" would then be deleted instead of held. lookup()
+# reports them as noise so the placer skips them and the unmapped report stops
+# calling them missing shelves. Taken from the 19 Dec live response.
+NOISE = {
+    # merchandising and seasonal
+    "Premium Beauty", "Customers' Most-Loved: Beauty",
+    "Customers' Most-Loved Beauty", "Most-loved beauty deals",
+    "Deals on premium beauty", "Premium Cyber Monday Beauty deals",
+    "Amazon.com: 15% off Professional Skin Care", "New Year Beauty",
+    "Beauty New Arrivals", "Top sellers Women's", "Top sellers Women's Test",
+    # brand stores
+    "Clinique", "NASSIF MD", "It Cosmetics", "Bioderma",
+    "Bumble and bumble.", "Lab Series",
+    # junk that leaked into the live feed
+    "Test Color", "935e7a06-ca2b-4ddf-a94d-320834cbcb3b_9701",
+}
+
 DROP = {
     "Gift Cards",
     "Gift Cards by Occasion",
@@ -895,6 +949,7 @@ DROP = {
 _SHELF_BY_KEY = {}
 _ROOT_BY_KEY = {}
 _DROP_BY_KEY = {}
+_NOISE_BY_KEY = {}
 
 
 def _build():
@@ -908,6 +963,14 @@ def _build():
             dest[k] = value
     for name in DROP:
         _DROP_BY_KEY[key(name)] = name
+    for name in NOISE:
+        _NOISE_BY_KEY[key(name)] = name
+    # A name cannot be both a shelf and noise: that would silently stop
+    # placing something we do have a home for.
+    clash = (set(_NOISE_BY_KEY) & set(_SHELF_BY_KEY)) | (set(_NOISE_BY_KEY) & set(_ROOT_BY_KEY))
+    if clash:
+        raise SystemExit("amazon_browse_nodes: in NOISE and a real mapping at "
+                         "once: " + ", ".join(sorted(clash)))
     both = set(_SHELF_BY_KEY) & set(_ROOT_BY_KEY)
     if both:
         raise SystemExit("amazon_browse_nodes: in SHELVES and ROOTS at once: "
@@ -924,6 +987,8 @@ def lookup(name):
         ("shelf", (department slug, subcategory name))
         ("department", department slug)
         ("drop", the canonical name)
+        ("noise", the canonical name)  -- real node, says nothing about the
+                                          product; skip it, do not drop it
         None  -- we have no home for it; the caller must hold and report it.
     """
     k = key(name)
@@ -933,6 +998,8 @@ def lookup(name):
         return ("department", _ROOT_BY_KEY[k])
     if k in _DROP_BY_KEY:
         return ("drop", _DROP_BY_KEY[k])
+    if k in _NOISE_BY_KEY:
+        return ("noise", _NOISE_BY_KEY[k])
     return None
 
 

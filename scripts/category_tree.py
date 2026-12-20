@@ -123,6 +123,14 @@ TREE = [
         # "Phones", and the live spelling is the one that must be listed --
         # renaming it here would move those 15 products off the page they are
         # on today. Same rule as "Computer Accessories" above.
+        # Arrived from a feed refresh on 19 Dec: one Tech For Less product, a
+        # Targus 140W USB-C laptop power bank, filed under the live spelling
+        # "Computers". The tree already has "Computer Accessories" and a whole
+        # `computers` department, but the live spelling is the one that must be
+        # listed -- renaming it here would move that product off the page it is
+        # on today. Same rule as "Phones" below.
+        ("Computers", ["laptop power banks", "laptop chargers", "docking stations",
+                       "laptop accessories"]),
         ("Phones", ["phone cases", "magsafe cases", "phone stands",
                     "screen protectors", "unlocked phones"]),
     ]),

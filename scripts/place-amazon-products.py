@@ -106,7 +106,7 @@ def decide(browse_nodes):
     if not browse_nodes:
         return None, None, "no browse nodes on the record"
 
-    shelves, roots, drops, unknown = {}, {}, [], []
+    shelves, roots, drops, unknown, noise = {}, {}, [], [], []
     for n in browse_nodes:
         name = (n or {}).get("name")
         if not name:
@@ -119,6 +119,14 @@ def decide(browse_nodes):
             shelves.setdefault(got[1], []).append(name)
         elif got[0] == "department":
             roots.setdefault(got[1], []).append(name)
+        elif got[0] == "noise":
+            # A real Amazon node that says nothing about what the product is:
+            # "Premium Beauty", a brand store, a seasonal deal page. It must
+            # not count as a drop -- a product whose only recognised node is
+            # one of these would be deleted instead of held -- and it must not
+            # count as unknown either, or the report calls it a missing shelf
+            # forever. It is simply skipped.
+            noise.append(name)
         else:
             drops.append(name)
 
@@ -144,8 +152,13 @@ def decide(browse_nodes):
     if drops:
         return None, None, "DROP: %s is not stock for us" % drops[0]
 
-    return None, None, ("HELD: no row for %s"
-                        % ", ".join("%r" % u for u in unknown[:4]))
+    if unknown:
+        return None, None, ("HELD: no row for %s"
+                            % ", ".join("%r" % u for u in unknown[:4]))
+    if noise:
+        return None, None, ("HELD: only merchandising or brand nodes (%s)"
+                            % ", ".join("%r" % n for n in noise[:3]))
+    return None, None, "HELD: nothing recognised on the record"
 
 
 def read_input(path):
