@@ -460,6 +460,9 @@ jobs:
           git add sitemap-main.xml sitemap-guides.xml sitemap-deals.xml || true
           git add black-friday || true
           git add deals categories.html about || true
+          # search.html carries the catalog.js cache-buster that
+          # sync-catalog-js.py stamps; unstaged it fails the commit guard.
+          git add search.html index.html || true
           # Stage the WHOLE data folder, not a hand-kept list.
           # 7 Dec 2026: this run failed five times overnight on
           # data/needs-sorting.json, which import-cj.py, import-rakuten.py

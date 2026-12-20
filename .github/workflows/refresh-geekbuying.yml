@@ -91,6 +91,8 @@ jobs:
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/geekbuying-products.json data/catalog.json js/catalog.js
+          # The three pages sync-catalog-js.py stamps the cache-buster into.
+          git add search.html index.html categories.html || true
           if git diff --cached --quiet; then
             echo "nothing changed - no commit"
             exit 0
