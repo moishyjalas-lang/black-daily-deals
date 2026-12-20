@@ -28,7 +28,10 @@
   var API = 'https://ncdmhmgkurfphdrjvhin.supabase.co/rest/v1/live_prices_fresh';
   var KEY = 'sb_publishable_JlZwPcWeKy6vgN8LH8jSFw_zXZUx_2j';  // read-only, public by design
   var BATCH = 120;    // keeps each request URL well inside any gateway limit
-  var MAX = 36;       // how many Amazon cards one department page adds
+  // MJ, 20 Dec: "why on the whole Amazon there's only 36 deals?" That was my
+  // cap, set when there were 979 ASINs in one department. There are 6,263
+  // across all 33 now, so the page shows what the department actually has.
+  var MAX = 240;
 
   var grid = document.getElementById('deals');
   if (!grid) return;
@@ -98,7 +101,7 @@
       if (!doc || !doc.asins) return;
       var mine = doc.asins.filter(function (x) { return x.category === dept; });
       if (!mine.length) return;
-      var ids = mine.slice(0, 400).map(function (x) { return x.asin; });
+      var ids = mine.slice(0, 600).map(function (x) { return x.asin; });
 
       var jobs = [];
       for (var i = 0; i < ids.length; i += BATCH) {

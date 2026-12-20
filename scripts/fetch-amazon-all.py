@@ -1,0 +1,280 @@
+#!/usr/bin/env python3
+"""Fill every shelf on the site with real Amazon deals, not just Electronics.
+
+MJ, 20 Dec: "we want every category, not only one thing. You made
+electronics very nice, but we want everything."
+
+WHAT THE RESEARCH CHANGED
+
+The plan was to add the departments Amazon has and we lack. Mapping Amazon's
+51 US search indexes against our 34 departments says we lack none: every one
+of its 42 product indexes already has a home here. What we lacked was the
+asking -- fetch-amazon-search.py had "Electronics" hardcoded in its request
+body, so 234 shelves were being filled from one department's worth of search.
+
+So this does not add a single category. It asks Amazon about all of them.
+
+Eight of our departments have no index of their own and are covered by
+keywords inside a neighbouring one: Household Essentials and Mattresses from
+HomeAndKitchen, Home Improvement from ToolsAndHomeImprovement, Men's Grooming
+from Beauty, Outdoors and Patio from SportsAndOutdoors and GardenAndOutdoor,
+Power & Solar from Electronics. Services sells nothing and is skipped.
+
+THE QUOTA IS THE REAL CEILING, AND IT IS NOT CLOSE
+
+Amazon allows 8,640 requests a day at the starting rate. A full pass over 234
+shelves at two keywords and three pages each is about 1,400 -- a sixth of the
+allowance, leaving the price engine its share. Ten items come back per page.
+
+WHAT IS KEPT
+
+minSavingPercent=15 is sent, so Amazon itself filters to real discounts, and a
+row is still dropped unless it carries a was-price we did not invent. On the
+Electronics run roughly four in ten had no real previous price; expect a
+similar share to fall here.
+
+WHAT IS WRITTEN
+
+data/amazon-asins.json: ASINs and OUR shelf decision, nothing else. Titles,
+prices and image links are Amazon's Product Advertising Content, which clause
+2(h) allows us to hold for 24 hours and never to commit. Those live in
+Supabase and reach the page through the price engine.
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from category_tree import TREE                      # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "data" / "amazon-asins.json"
+
+TOKEN_URL = "https://api.amazon.com/auth/o2/token"
+API_URL = "https://creatorsapi.amazon/catalog/v1/searchItems"
+MARKETPLACE = "www.amazon.com"
+PARTNER_TAG = "everydaybl079-20"
+MIN_SAVING = 15
+TIMEOUT = 30
+PAUSE = 1.1                       # under 1 TPS, the starting allowance
+PAGES = 3                         # 10 items a page; 3 pages x 2 keywords = up to 60
+RESOURCES = ["itemInfo.title", "offersV2.listings.price", "images.primary.large"]
+
+# Our department -> the Amazon search index to ask. Eight of ours have no
+# index of their own and borrow the nearest one; their shelf keywords do the
+# narrowing. Departments that sell nothing searchable are left out entirely.
+INDEX = {
+    "appliances": "Appliances",            "auto": "Automotive",
+    "baby": "Baby",                        "beauty": "Beauty",
+    "books": "Books",                      "business-industrial": "Industrial",
+    "collectibles-art": "Collectibles",    "computers": "Computers",
+    "crafts": "ArtsAndCrafts",             "electronics": "Electronics",
+    "everyday": "HomeAndKitchen",          "fashion": "Fashion",
+    "food": "GroceryAndGourmetFood",       "garden": "GardenAndOutdoor",
+    "gift-cards": "GiftCards",             "health": "HealthPersonalCare",
+    "home": "HomeAndKitchen",              "home-improvement": "ToolsAndHomeImprovement",
+    "jewelry-watches": "Jewelry",          "mattresses": "HomeAndKitchen",
+    "mens-grooming": "Beauty",             "music": "MusicalInstruments",
+    "office-school": "OfficeProducts",     "outdoors": "SportsAndOutdoors",
+    "pets": "PetSupplies",                 "power": "Electronics",
+    "seasonal": "GardenAndOutdoor",        "shoes": "Shoes",
+    "sports": "SportsAndOutdoors",         "tools": "ToolsAndHomeImprovement",
+    "toys": "ToysAndGames",                "travel": "Luggage",
+    "videogames": "VideoGames",
+    # "services" sells no physical product, so it is not searched.
+}
+
+
+def log(msg: str) -> None:
+    print(msg, flush=True)
+
+
+def get_token(cid: str, secret: str) -> str:
+    body = json.dumps({
+        "grant_type": "client_credentials",
+        "client_id": cid,
+        "client_secret": secret,
+        "scope": "creatorsapi::default",
+    }).encode()
+    req = urllib.request.Request(
+        TOKEN_URL, data=body, headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+        return json.loads(r.read())["access_token"]
+
+
+def search(token: str, index: str, keywords: str, page: int):
+    """One page of one search. Returns (items, throttled)."""
+    body = json.dumps({
+        "keywords": keywords,
+        "searchIndex": index,
+        "marketplace": MARKETPLACE,
+        "partnerTag": PARTNER_TAG,
+        "languagesOfPreference": ["en_US"],
+        "minSavingPercent": MIN_SAVING,
+        "itemPage": page,
+        "resources": RESOURCES,
+    }).encode()
+    req = urllib.request.Request(API_URL, data=body, headers={
+        "Authorization": "Bearer " + token,
+        "Content-Type": "application/json",
+        "x-marketplace": MARKETPLACE,
+    })
+    try:
+        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+            resp = json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        if e.code == 429:
+            return [], True
+        return [], False
+    except Exception:
+        return [], False
+
+    # "searchResult", confirmed live. getItems answers under "itemsResult",
+    # and reading the wrong key there cost a day of believing our eligibility
+    # was still under review -- so an envelope we do not recognise is said out
+    # loud rather than read as "no items".
+    block = resp.get("searchResult") or resp.get("searchItemsResult")
+    if block is None:
+        if not resp.get("errors"):
+            log("    UNRECOGNISED RESPONSE keys: " + ", ".join(sorted(resp)))
+        return [], False
+    return block.get("items") or [], False
+
+
+def has_real_was_price(item: dict) -> bool:
+    """Only Amazon's own saving basis counts as a previous price.
+
+    A deals site that invents a was-price is making a false advertisement,
+    so nothing here is computed: either Amazon sent a savingBasis or the
+    product is dropped.
+    """
+    listing = ((item.get("offersV2") or {}).get("listings") or [{}])[0]
+    price = (listing.get("price") or {})
+    # savingBasis.money.amount, not savingBasis.amount. One level too shallow
+    # read as "no was-price" on every single product: 415 results, 0 kept.
+    now = (price.get("money") or {}).get("amount")
+    was = ((price.get("savingBasis") or {}).get("money") or {}).get("amount")
+    try:
+        return float(was or 0) > float(now or 0) > 0
+    except (TypeError, ValueError):
+        return False
+
+
+def keywords_for(dept_slug: str, shelf: dict) -> list[str]:
+    """Two searches per shelf: its own name, and its product types.
+
+    The tree already lists what each shelf sells -- "headphones", "earbuds",
+    "soundbars" -- which is a better search than the shelf's label, and it is
+    MJ's own wording rather than mine.
+    """
+    name = shelf["name"].replace(" & ", " ")
+    types = [t for t in (shelf.get("types") or []) if t][:4]
+    out = [name]
+    if types:
+        out.append(" ".join(types[:3]))
+    return out
+
+
+def main() -> None:
+    cid = os.environ.get("AMAZON_CREATORS_CLIENT_ID")
+    secret = os.environ.get("AMAZON_CREATORS_CLIENT_SECRET")
+    if not (cid and secret):
+        sys.exit("set AMAZON_CREATORS_CLIENT_ID and AMAZON_CREATORS_CLIENT_SECRET")
+
+    only = set(sys.argv[1:])
+    token = get_token(cid, secret)
+    log("token ok")
+
+    found: dict[str, dict] = {}        # asin -> our shelf decision
+    requests = kept = seen = 0
+    t0 = time.time()
+
+    for dept in TREE:
+        slug = dept["slug"]
+        if only and slug not in only:
+            continue
+        index = INDEX.get(slug)
+        if not index:
+            continue
+        for shelf in dept["subcategories"]:
+            got_here = 0
+            for kw in keywords_for(slug, shelf):
+                for page in range(1, PAGES + 1):
+                    items, throttled = search(token, index, kw, page)
+                    requests += 1
+                    time.sleep(PAUSE)
+                    if throttled:
+                        log("  THROTTLED by Amazon -- stopping this run early")
+                        write(found, requests, kept, seen, t0)
+                        return
+                    if not items:
+                        break
+                    for it in items:
+                        seen += 1
+                        asin = it.get("asin")
+                        if not asin or asin in found:
+                            continue
+                        if not has_real_was_price(it):
+                            continue
+                        found[asin] = {
+                            "asin": asin,
+                            "category": slug,
+                            "subcategory": shelf["name"],
+                        }
+                        kept += 1
+                        got_here += 1
+            log(f"  {slug:20s} {shelf['name'][:28]:30s} +{got_here}")
+
+    write(found, requests, kept, seen, t0)
+
+
+def write(found: dict, requests: int, kept: int, seen: int, t0: float) -> None:
+    """Merge into what is already there. Never replace it.
+
+    The first trial run of this script wrote 0 ASINs over the 979 that were
+    live, because a price-path bug made every product look like it had no
+    was-price. Only git got them back. A run that finds nothing must leave
+    the file exactly as it was, and a run that covers one department must not
+    delete the other thirty-two.
+    """
+    before = {}
+    if OUT.exists():
+        try:
+            for row in json.loads(OUT.read_text(encoding="utf-8")).get("asins", []):
+                before[row["asin"]] = row
+        except (ValueError, KeyError):
+            before = {}
+    merged = dict(before)
+    merged.update(found)          # a fresh decision wins for the same ASIN
+    log(f"merging: {len(before)} already held + {len(found)} from this run "
+        f"= {len(merged)}")
+    found = merged
+
+    doc = {
+        "note": (
+            "ASINs and OUR OWN shelf decisions only. No title, no price, no "
+            "image URL: Amazon's Associates IP License clause 2(h) permits "
+            "storing an ASIN indefinitely and the rest for 24 hours at most, "
+            "and a public git repository is permanent storage. Everything "
+            "else is fetched live through the price engine."
+        ),
+        "builtAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "counts": {"asins": len(found)},
+        "asins": sorted(found.values(), key=lambda x: (x["category"], x["subcategory"], x["asin"])),
+    }
+    OUT.write_text(json.dumps(doc, indent=1), encoding="utf-8")
+    mins = (time.time() - t0) / 60
+    log(f"\n{requests} requests in {mins:.1f} min "
+        f"(Amazon allows 8,640 a day)")
+    log(f"{seen} results seen, {kept} kept with a real was-price")
+    log(f"wrote {OUT.relative_to(ROOT)} with {len(found)} ASINs")
+
+
+if __name__ == "__main__":
+    main()
