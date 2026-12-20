@@ -198,6 +198,22 @@
           border:1px solid rgba(201,154,78,.16);}
   footer a{color:var(--muted);}
   @media(max-width:600px){ h1{font-size:30px;} .standfirst{font-size:17px;} }
+
+  /* The pin bar: MJ's five badges under the subcategory strip. You land on
+     All Deals, so the page is never empty before you touch anything. */
+  .pinbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+          justify-content:center;margin:4px 0 20px;}
+  .pinb{background:none;border:none;padding:0;cursor:pointer;opacity:.66;
+        transition:opacity .16s,transform .16s;border-radius:10px;}
+  .pinb:hover{opacity:.95;}
+  .pinb:focus-visible{outline:2px solid #f4d18b;outline-offset:3px;}
+  .pinb.on{opacity:1;transform:translateY(-1px);
+           filter:drop-shadow(0 3px 11px rgba(240,190,90,.5));}
+  .pinb img{display:block;height:44px;width:auto;}
+  .pincount{flex:1 0 100%;text-align:center;margin:2px 0 0;
+            color:var(--muted);font-size:14px;}
+  .nohits{text-align:center;color:var(--muted);padding:26px 10px;}
+  @media(max-width:600px){ .pinb img{height:36px;} }
 </style>
 <link rel="stylesheet" href="/css/stage.css?v=20261207a">
 <!-- The showroom hallway. It belongs behind these pages exactly as it
@@ -230,8 +246,16 @@
        first thing. The sentence that used to sit here is below the grid. -->
 
 
-  <div class="grid">
-      <a class="card" href="https://www.ebay.com/itm/227393814876?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+  <nav class="pinbar" aria-label="How good the deal is">
+    <button class="pinb on" type="button" data-min="-1" aria-pressed="true" aria-label="All deals"><img src="/assets/badges/all-deals.png" alt="All Deals"></button>
+    <button class="pinb" type="button" data-min="50" aria-pressed="false" aria-label="Black Friday Steals, 50% off or more"><img src="/assets/badges/black-friday-steals.png" alt="Black Friday Steals, 50% off or more"></button>
+    <button class="pinb" type="button" data-min="30" aria-pressed="false" aria-label="Gold Deals, 30 to 49% off"><img src="/assets/badges/gold-deals.png" alt="Gold Deals, 30 to 49% off"></button>
+    <button class="pinb" type="button" data-min="15" aria-pressed="false" aria-label="Black Friday Prices, 15 to 29% off"><img src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off"></button>
+    <p class="pincount" role="status"></p>
+  </nav>
+
+  <div class="grid" id="deals">
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/227393814876?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/zwAAAeSwHQBp3JhG/s-l500.jpg" alt="Total of Exquisite Delicate Minimalist Snowflake Shaped Alloy Dangle Earrings" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -240,7 +264,7 @@
           <div class="price">$2.43</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/403650905210?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/403650905210?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/MOgAAOSwiC9ieriW/s-l500.jpg" alt="Men&#x27;s Digital Army Military Sport Quartz Analog Chronograph Waterproof Watch" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -249,7 +273,7 @@
           <div class="price">$13.29</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/187402183754?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/187402183754?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/e3sAAeSwgAhob3S5/s-l500.jpg" alt="IDJEOABL 3mm Thick Gold Hoop Earrings 14k Plated Chunky Large 50mm," loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -258,7 +282,7 @@
           <div class="price">$14.39</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/376324956786?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/376324956786?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/UxMAAOSwK7RoR5a9/s-l500.jpg" alt="Minimalist Droplet White Fire Opal Pendant Sterling Silver Dainty Necklace Gift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -267,7 +291,7 @@
           <div class="price">$18.39</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/375593920155?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/375593920155?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/Q5AAAOSwUaNmvlWe/s-l500.jpg" alt="Golden Fashion Quartz Watch Cool Large Dial Waterproof Steel Strap Men Gift New" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -276,7 +300,7 @@
           <div class="price">$28.11</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/398374643356?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/398374643356?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/L8sAAeSwkWZq-2cI/s-l500.jpg" alt="Swirl Filigree Half Hoop Earrings" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -285,7 +309,7 @@
           <div class="price">$28.49</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/198821221059?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/198821221059?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/e-AAAeSwgIRrBX96/s-l500.jpg" alt="14K Plated Earrings Women&#x27;s" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -294,7 +318,7 @@
           <div class="price">$29.99</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/800859635807?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/800859635807?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/bh8AAeSwpghq~ol6/s-l500.jpg" alt="Invicta Cuadro Quartz Men&#x27;s Watch 50357" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -303,7 +327,7 @@
           <div class="price">$31.79</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/227636837241?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/227636837241?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/oagAAeSwNARrCu~m/s-l500.jpg" alt="8 Pcs Butterfly Jewelry Set - Necklace, Bracelet, and Watch" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -312,7 +336,7 @@
           <div class="price">$31.92</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/157587656759?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/157587656759?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/uX8AAeSwUwNq~TNg/s-l500.jpg" alt="Invicta Specialty Quartz Rose Gold Dial Men&#x27;s Watch 47407" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -321,7 +345,7 @@
           <div class="price">$36.03</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/336527904347?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/336527904347?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/8RMAAeSwiY5p2RVG/s-l500.jpg" alt="Kenneth Cole Men&#x27;s 48mm Quartz Watch KC51085004" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -330,7 +354,7 @@
           <div class="price">$36.99</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/398374490139?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/398374490139?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/J3sAAeSwy4NqqAwL/s-l500.jpg" alt="Gold Teardrop Filigree Drop Earrings – 18k Gold over Bronze" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -339,9 +363,334 @@
           <div class="price">$37.49</div>
         </div>
       </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/920036314813?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/VwIAAeSwfgJq45qE/s-l500.jpg" alt="18K Gold Over Bronze Graduated Scrollwork Hoop Earrings Teardrop Filigree" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">18K Gold Over Bronze Graduated Scrollwork Hoop Earrings Teardrop Filigree</div>
+          <div class="store">eBay</div>
+          <div class="price">$37.49</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/920076913355?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/XxEAAeSwi4Zq43-L/s-l500.jpg" alt="18K Gold-Plated Bronze Vintage Filigree Hoop Earrings 30mm" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">18K Gold-Plated Bronze Vintage Filigree Hoop Earrings 30mm</div>
+          <div class="store">eBay</div>
+          <div class="price">$37.49</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/398227547383?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/egYAAeSwNKlqWH2k/s-l500.jpg" alt="Filigree Hoop Earrings Intricate Gold Statement Hoops Handcrafted Jewelry" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Filigree Hoop Earrings Intricate Gold Statement Hoops Handcrafted Jewelry</div>
+          <div class="store">eBay</div>
+          <div class="price">$42.74</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/267807092672?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/-4cAAeSwdcdqxoAU/s-l500.jpg" alt="Swarovski Lunar drop earrings Pink, 18K rose gold finish" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Swarovski Lunar drop earrings Pink, 18K rose gold finish</div>
+          <div class="store">eBay</div>
+          <div class="price">$44.09</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/351650444574?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/RWQAAOSwf~9ZaCcW/s-l500.jpg" alt="Saint Christopher Medal Charm Pendant Necklace 19mm 18&quot; Long Sterling Silver 925" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Saint Christopher Medal Charm Pendant Necklace 19mm 18&quot; Long Sterling Silver 925</div>
+          <div class="store">eBay</div>
+          <div class="price">$45.74</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/398120715950?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/XQYAAeSwEv9q-xcz/s-l500.jpg" alt="Large Graduated Hoop Earrings with Scrollwork Detailing 35mm Handmade Jewelry" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Large Graduated Hoop Earrings with Scrollwork Detailing 35mm Handmade Jewelry</div>
+          <div class="store">eBay</div>
+          <div class="price">$47.24</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/298720946342?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/Qm8AAeSw28NqvTC6/s-l500.jpg" alt="Vintage Style Jewelry Gift Bundle Women’s Watch Earrings Bracelets Christmas NEW" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Vintage Style Jewelry Gift Bundle Women’s Watch Earrings Bracelets Christmas NEW</div>
+          <div class="store">eBay</div>
+          <div class="price">$54.59</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/960133916232?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/y4MAAeSwDtRq~Jtc/s-l500.jpg" alt="Timex Allied Chronograph Quartz Black Dial Men&#x27;s Watch TW2R47700" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Timex Allied Chronograph Quartz Black Dial Men&#x27;s Watch TW2R47700</div>
+          <div class="store">eBay</div>
+          <div class="price">$57.24</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/840164993689?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/47kAAeSwjCprBujI/s-l500.jpg" alt="Invicta Bolt Chronograph Gold Dial Men&#x27;s Watch 25526" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Invicta Bolt Chronograph Gold Dial Men&#x27;s Watch 25526</div>
+          <div class="store">eBay</div>
+          <div class="price">$63.59</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/236024420737?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/nhYAAOSwl1lcUzCs/s-l500.jpg" alt="2.0 CT GRA Moissanite Stud Earrings – 14K Solid Yellow Gold – Cali Vibes Gift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">2.0 CT GRA Moissanite Stud Earrings – 14K Solid Yellow Gold – Cali Vibes Gift</div>
+          <div class="store">eBay</div>
+          <div class="price">$64.95</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/334586767236?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/nhYAAOSwl1lcUzCs/s-l500.jpg" alt="2.0 CT GRA MOISSANITE EARRINGS 14K SOLID YELLOW GOLD STUDS SCREW-BACK GREAT GIFT" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">2.0 CT GRA MOISSANITE EARRINGS 14K SOLID YELLOW GOLD STUDS SCREW-BACK GREAT GIFT</div>
+          <div class="store">eBay</div>
+          <div class="price">$64.95</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/285003646383?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/neMAAOSwk9FcWJMW/s-l500.jpg" alt="2.00 CT ROUND GRA MOISSANITE EARRINGS 14K YELLOW GOLD STUDS SCREW-BACK GIFT NEW" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">2.00 CT ROUND GRA MOISSANITE EARRINGS 14K YELLOW GOLD STUDS SCREW-BACK GIFT NEW</div>
+          <div class="store">eBay</div>
+          <div class="price">$66.25</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/406960556658?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/pg8AAOSwgTZlLdbi/s-l500.jpg" alt=".50 ct. Emerald Bezel Pendant Slider Necklace in Sterling Silver" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">.50 ct. Emerald Bezel Pendant Slider Necklace in Sterling Silver</div>
+          <div class="store">eBay</div>
+          <div class="price">$69.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/365718073329?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/Af4AAOSwndhmMRaU/s-l500.jpg" alt=".60 ct. Genuine Emerald Bezel Heart Pendant Necklace in Solid Sterling Silver" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">.60 ct. Genuine Emerald Bezel Heart Pendant Necklace in Solid Sterling Silver</div>
+          <div class="store">eBay</div>
+          <div class="price">$74.70</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/236088475808?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/DbcAAOSw0-ZoGhH7/s-l500.jpg" alt="Citizen Men&#x27;s Quartz Black Dial Stainless Steel Watch - BI1030-53E NEW" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Citizen Men&#x27;s Quartz Black Dial Stainless Steel Watch - BI1030-53E NEW</div>
+          <div class="store">eBay</div>
+          <div class="price">$77.89</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/285479412827?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/Q10AAOSw31JlnS-U/s-l500.jpg" alt="Citizen Men&#x27;s Date Quartz Stainless Steel Watch BI1030-53A NEW" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Citizen Men&#x27;s Date Quartz Stainless Steel Watch BI1030-53A NEW</div>
+          <div class="store">eBay</div>
+          <div class="price">$80.74</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/407058602343?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/peAAAOSw4WlnJmp7/s-l500.jpg" alt="Genuine Natural Diamond Stud Screw Back Earrings in Solid 14k Yellow gold - 2mm" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Genuine Natural Diamond Stud Screw Back Earrings in Solid 14k Yellow gold - 2mm</div>
+          <div class="store">eBay</div>
+          <div class="price">$82.71</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/366218581939?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/OJgAAOSwmABm7bj9/s-l500.jpg" alt=".60 ct. Created Champagne Diamond Bezel Heart Necklace in Solid Sterling Silver" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">.60 ct. Created Champagne Diamond Bezel Heart Necklace in Solid Sterling Silver</div>
+          <div class="store">eBay</div>
+          <div class="price">$82.80</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/406621093193?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/FFcAAOSwJfFdmWLj/s-l500.jpg" alt="2 mm Round Genuine Diamond Stud Earrings in 14k White gold ~ Gift box" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">2 mm Round Genuine Diamond Stud Earrings in 14k White gold ~ Gift box</div>
+          <div class="store">eBay</div>
+          <div class="price">$83.66</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/377564609560?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/VJYAAeSw4kFqsAwu/s-l500.jpg" alt="Jay King Sterling Silver Heavenly Well Lake Turquoise Statement Necklace, 18&quot;" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Jay King Sterling Silver Heavenly Well Lake Turquoise Statement Necklace, 18&quot;</div>
+          <div class="store">eBay</div>
+          <div class="price">$85.50</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/366725770757?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/ZQAAAOSwVhplLvbJ/s-l500.jpg" alt="3 ct. Genuine Sapphire Halo Pendant Necklace in Sterling Silver" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">3 ct. Genuine Sapphire Halo Pendant Necklace in Sterling Silver</div>
+          <div class="store">eBay</div>
+          <div class="price">$87.20</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/286906895173?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/yqwAAeSwURdpCg6~/s-l500.jpg" alt="Citizen Men&#x27;s Quartz Blue Dial Stainless Steel Watch - BI5058-52L NEW" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Citizen Men&#x27;s Quartz Blue Dial Stainless Steel Watch - BI5058-52L NEW</div>
+          <div class="store">eBay</div>
+          <div class="price">$94.99</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/284897862766?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/F3cAAOSwT0piqOTc/s-l500.jpg" alt="14K SOLID YELLOW GOLD STUD EARRINGS W/ 2 CARATS LAB SIMULATED DIAMONDS/ 6MM" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">14K SOLID YELLOW GOLD STUD EARRINGS W/ 2 CARATS LAB SIMULATED DIAMONDS/ 6MM</div>
+          <div class="store">eBay</div>
+          <div class="price">$95.39</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/127868608643?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/VDgAAeSwGTpqCOVf/s-l500.jpg" alt="Versace Bordeaux Enamel Gold Color Metal Medusa Round Earrings" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Versace Bordeaux Enamel Gold Color Metal Medusa Round Earrings</div>
+          <div class="store">eBay</div>
+          <div class="price">$99.99</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/168814320722?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/ePsAAeSwJOVqtCCL/s-l500.jpg" alt="Casio G-Shock GA-700 Series Gold Dial Bold Camouflage Men&#x27;s Watch GA700CMG-3A" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Casio G-Shock GA-700 Series Gold Dial Bold Camouflage Men&#x27;s Watch GA700CMG-3A</div>
+          <div class="store">eBay</div>
+          <div class="price">$100.65</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/900086450389?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/3hsAAeSwMBdq9iZN/s-l500.jpg" alt="Nautica Men&#x27;s NST Chronograph Quartz Black Dial Watch N19508G" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Nautica Men&#x27;s NST Chronograph Quartz Black Dial Watch N19508G</div>
+          <div class="store">eBay</div>
+          <div class="price">$122.55</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/336601763232?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/BxgAAOxyMxpRp83~/s-l500.jpg" alt="36&quot; 3mm Polished Round Rolo Chain Necklace Sterling Silver Real 925 Italy" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">36&quot; 3mm Polished Round Rolo Chain Necklace Sterling Silver Real 925 Italy</div>
+          <div class="store">eBay</div>
+          <div class="price">$130.41</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/236758407087?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/DzoAAeSwGTpp38S5/s-l500.jpg" alt="Citizen Men&#x27;s Chronograph Quartz Black Stainless Steel Watch - AN8175-55E NEW" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Citizen Men&#x27;s Chronograph Quartz Black Stainless Steel Watch - AN8175-55E NEW</div>
+          <div class="store">eBay</div>
+          <div class="price">$132.05</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/227039517771?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/aP4AAeSwPL1q2eLG/s-l500.jpg" alt="14K Solid Yellow Gold CZ Small Half Hoop Dangle Drop Earrings 11mm 0.4 inch" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">14K Solid Yellow Gold CZ Small Half Hoop Dangle Drop Earrings 11mm 0.4 inch</div>
+          <div class="store">eBay</div>
+          <div class="price">$134.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/286906966438?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/SxcAAeSw0wJpA1ia/s-l500.jpg" alt="Citizen Men&#x27;s Sports Chronograph Quartz Watch - AN8194-51L NEW" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Citizen Men&#x27;s Sports Chronograph Quartz Watch - AN8194-51L NEW</div>
+          <div class="store">eBay</div>
+          <div class="price">$137.75</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/152923630712?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/YvoAAOSwH~palHaP/s-l500.jpg" alt=".50 CARAT 14K SOLID YELLOW GOLD STUD EARRINGS W/ PRINCESS SIMULATED DIAMONDS" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">.50 CARAT 14K SOLID YELLOW GOLD STUD EARRINGS W/ PRINCESS SIMULATED DIAMONDS</div>
+          <div class="store">eBay</div>
+          <div class="price">$143.70</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/236424779071?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/DHYAAeSw8Udpd30R/s-l500.jpg" alt="Citizen Men&#x27;s Chronograph Quartz Stainless Steel Watch - AN8201-57L NEW" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Citizen Men&#x27;s Chronograph Quartz Stainless Steel Watch - AN8201-57L NEW</div>
+          <div class="store">eBay</div>
+          <div class="price">$147.25</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/365793730554?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/iusAAeSwXJhomzqN/s-l500.jpg" alt="Bulova Men&#x27;s Classic Two Tone Diamond Blue Dial 98D130 Quartz Watch 40mm" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Bulova Men&#x27;s Classic Two Tone Diamond Blue Dial 98D130 Quartz Watch 40mm</div>
+          <div class="store">eBay</div>
+          <div class="price">$156.64</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/366192398628?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/~2gAAeSwVrFpjCBr/s-l500.jpg" alt="Bulova Men&#x27;s Marine Star 98B406 Quartz Watch Black Dial Gold Stainless Steel" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Bulova Men&#x27;s Marine Star 98B406 Quartz Watch Black Dial Gold Stainless Steel</div>
+          <div class="store">eBay</div>
+          <div class="price">$172.20</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/235841203250?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/r6oAAOSw5XBnQH75/s-l500.jpg" alt="Seiko Men&#x27;s Core Chronograph Quartz Green Dial Watch - SSB385P1 NEW" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Seiko Men&#x27;s Core Chronograph Quartz Green Dial Watch - SSB385P1 NEW</div>
+          <div class="store">eBay</div>
+          <div class="price">$175.75</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/236696813418?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/mjoAAeSwDF1qUU~S/s-l500.jpg" alt="Seiko Men&#x27;s Solar Blue Dial Stainless Steel Watch - SNE525P1 NEW" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Seiko Men&#x27;s Solar Blue Dial Stainless Steel Watch - SNE525P1 NEW</div>
+          <div class="store">eBay</div>
+          <div class="price">$175.75</div>
+        </div>
+      </a>
   </div>
 
-
+  <p class="nohits" hidden>No deals at that level in this department right now.
+     Tap <strong>All Deals</strong> to see everything again.</p>
 
 
 
@@ -434,6 +783,49 @@ starts. The number is far more conservative than it sounds.</p>
 </div>
 <script src="/js/subscribe.js?v=20261207a" defer></script>
 <script>
+/* The pin bar filters the grid already on the page. MJ, 20 Dec: you land
+   on All Deals, and a pin narrows what is there -- it does not take you to
+   another page. Pressing the pin you are on returns you to All Deals. */
+(function(){
+  var bar = document.querySelector('.pinbar');
+  if (!bar) return;
+  var grid  = document.getElementById('deals');
+  var none  = document.querySelector('.nohits');
+  var count = bar.querySelector('.pincount');
+  if (!grid) return;
+  var cards = [].slice.call(grid.querySelectorAll('.card'));
+
+  function apply(min){
+    var shown = 0;
+    cards.forEach(function(c){
+      var off = parseInt(c.getAttribute('data-off'), 10);
+      var ok  = (min < 0) || (off >= min);
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (none) none.hidden = shown !== 0;
+    if (count) count.textContent = shown
+      ? shown + (shown === 1 ? ' deal' : ' deals')
+      : '';
+  }
+
+  bar.addEventListener('click', function(e){
+    var b = e.target.closest('.pinb');
+    if (!b) return;
+    var wasOn = b.classList.contains('on');
+    var all   = bar.querySelector('.pinb[data-min="-1"]');
+    var pick  = (wasOn && b !== all) ? all : b;
+    [].forEach.call(bar.querySelectorAll('.pinb'), function(x){
+      var on = x === pick;
+      x.classList.toggle('on', on);
+      x.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    apply(parseInt(pick.getAttribute('data-min'), 10));
+  });
+
+  apply(-1);
+})();
+
 /* The strip arrows and the tier filter.
 
    Everything this touches is ALREADY in the HTML: every product, every shelf

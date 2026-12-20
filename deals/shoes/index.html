@@ -198,6 +198,22 @@
           border:1px solid rgba(201,154,78,.16);}
   footer a{color:var(--muted);}
   @media(max-width:600px){ h1{font-size:30px;} .standfirst{font-size:17px;} }
+
+  /* The pin bar: MJ's five badges under the subcategory strip. You land on
+     All Deals, so the page is never empty before you touch anything. */
+  .pinbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+          justify-content:center;margin:4px 0 20px;}
+  .pinb{background:none;border:none;padding:0;cursor:pointer;opacity:.66;
+        transition:opacity .16s,transform .16s;border-radius:10px;}
+  .pinb:hover{opacity:.95;}
+  .pinb:focus-visible{outline:2px solid #f4d18b;outline-offset:3px;}
+  .pinb.on{opacity:1;transform:translateY(-1px);
+           filter:drop-shadow(0 3px 11px rgba(240,190,90,.5));}
+  .pinb img{display:block;height:44px;width:auto;}
+  .pincount{flex:1 0 100%;text-align:center;margin:2px 0 0;
+            color:var(--muted);font-size:14px;}
+  .nohits{text-align:center;color:var(--muted);padding:26px 10px;}
+  @media(max-width:600px){ .pinb img{height:36px;} }
 </style>
 <link rel="stylesheet" href="/css/stage.css?v=20261207a">
 <!-- The showroom hallway. It belongs behind these pages exactly as it
@@ -230,8 +246,16 @@
        first thing. The sentence that used to sit here is below the grid. -->
 
 
-  <div class="grid">
-      <a class="card" href="https://www.ebay.com/itm/306961864990?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+  <nav class="pinbar" aria-label="How good the deal is">
+    <button class="pinb on" type="button" data-min="-1" aria-pressed="true" aria-label="All deals"><img src="/assets/badges/all-deals.png" alt="All Deals"></button>
+    <button class="pinb" type="button" data-min="50" aria-pressed="false" aria-label="Black Friday Steals, 50% off or more"><img src="/assets/badges/black-friday-steals.png" alt="Black Friday Steals, 50% off or more"></button>
+    <button class="pinb" type="button" data-min="30" aria-pressed="false" aria-label="Gold Deals, 30 to 49% off"><img src="/assets/badges/gold-deals.png" alt="Gold Deals, 30 to 49% off"></button>
+    <button class="pinb" type="button" data-min="15" aria-pressed="false" aria-label="Black Friday Prices, 15 to 29% off"><img src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off"></button>
+    <p class="pincount" role="status"></p>
+  </nav>
+
+  <div class="grid" id="deals">
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/306961864990?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/p-MAAeSwhPFqFJ1l/s-l500.jpg" alt="Clarks Women&#x27;s Laurieann Cara Leather Slide Sandals Size 8M" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -240,7 +264,7 @@
           <div class="price">$17.70</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/285234491549?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/285234491549?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/Gd8AAOSwNAZl7~1t/s-l500.jpg" alt="Womens Athletic Sandals Outdoor Hiking Lightweight Sports Sandals US Size 5-11" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -249,7 +273,7 @@
           <div class="price">$24.99</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/303512401013?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/303512401013?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/BSEAAOSwHqtki9OQ/s-l500.jpg" alt="Womens Sports Sandals Adventurous Athletic Sandals Hiking Summer Outdoor Sandals" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -258,7 +282,7 @@
           <div class="price">$29.99</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/133644540625?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/133644540625?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/Am4AAOSw~9Ji3ge7/s-l500.jpg" alt="Men&#x27;s Steel Toe Work Boots Safety Military Combat Work Shoes US Size 6.5-15" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -267,7 +291,7 @@
           <div class="price">$49.67</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/135245290384?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/135245290384?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/QCsAAOSwY-ZmzsxX/s-l500.jpg" alt="Men&#x27;s Steel Toe Boots Waterproof Western Cowboy Pull On Work Wellington Boots" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -276,7 +300,7 @@
           <div class="price">$60.71</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/358612037826?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/358612037826?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/YJIAAeSwMzVqGPQJ/s-l500.jpg" alt="Birkenstock Arizona Soft Footbed Suede Leather Unisex Sandals Taupe Black Mocha" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -285,7 +309,7 @@
           <div class="price">$63.26</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/407291988915?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/407291988915?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/MG4AAeSwGRZq0Jry/s-l500.jpg" alt="Birkenstock Arizona Birkibuc Synthetic Mocha Cork Footbed Sandals Unisex Shoes" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -294,7 +318,7 @@
           <div class="price">$67.99</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/305779944290?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/305779944290?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/DzcAAOSwMmlm2YBc/s-l500.jpg" alt="Men&#x27;s Steel Toe Boots Western Boots Cowboy Boots Square Toe Leather Work Boots" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -303,7 +327,7 @@
           <div class="price">$68.99</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/305828080743?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/305828080743?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/X34AAOSwlwdm2YBd/s-l500.jpg" alt="Men&#x27;s Steel Toe Western Cowboy Boots Square Toe Leather Work Boots-Light Brown" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -312,7 +336,7 @@
           <div class="price">$68.99</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/147221147442?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/147221147442?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/HMoAAeSw4ptqrj92/s-l500.jpg" alt="Birkenstock Arizona Birko-Flor Footbed Unisex Sandals Select Size-Mocha" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -321,7 +345,7 @@
           <div class="price">$69.99</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/188256093959?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/188256093959?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/7tkAAeSwoP1p1gpe/s-l500.jpg" alt="Birkenstock Mayari Mocha Classic Birkibuc Cork Two-Strap Sandals Women’s Shoes" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -330,7 +354,7 @@
           <div class="price">$71.00</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/168498865475?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/168498865475?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/nHsAAeSwHJ5qMog0/s-l500.jpg" alt="New Birkenstock Mayari Mocha Birko-Flor Sandals Women&#x27;s-Regular/Wide EU 37-41" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -339,9 +363,334 @@
           <div class="price">$72.76</div>
         </div>
       </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/147442229150?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/Zh0AAeSwrhNqWd64/s-l500.jpg" alt="Birkenstock Arizona Mocha Birkibuc Sandals Unisex Men&#x27;s Women&#x27;s Select Size" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Birkenstock Arizona Mocha Birkibuc Sandals Unisex Men&#x27;s Women&#x27;s Select Size</div>
+          <div class="store">eBay</div>
+          <div class="price">$72.99</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/168827946470?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/914AAeSwiAVq5XBF/s-l500.jpg" alt="Birkenstock Arizona Birkibuc Mocha Footbed Sandals Women’s Shoes Medium/Narrow" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Birkenstock Arizona Birkibuc Mocha Footbed Sandals Women’s Shoes Medium/Narrow</div>
+          <div class="store">eBay</div>
+          <div class="price">$78.10</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/336464139978?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/ct4AAeSwCxZpqPQr/s-l500.jpg" alt="Birkenstock Arizona Mocha Birkibuc Leather Soft Footbed Sandals Select Size" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Birkenstock Arizona Mocha Birkibuc Leather Soft Footbed Sandals Select Size</div>
+          <div class="store">eBay</div>
+          <div class="price">$78.20</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/336464139975?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/mtYAAeSwUztpqPY5/s-l500.jpg" alt="Birkenstock Arizona Black Birko-Flor Leather Soft Footbed Unisex Sandals" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Birkenstock Arizona Black Birko-Flor Leather Soft Footbed Unisex Sandals</div>
+          <div class="store">eBay</div>
+          <div class="price">$78.20</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/800200425013?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/OAMAAeSwyxBqM5NZ/s-l500.jpg" alt="Birkenstock Arizona Birko-Flor Birkibuc Women Sandals Mocha Double Breasted37-45" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Birkenstock Arizona Birko-Flor Birkibuc Women Sandals Mocha Double Breasted37-45</div>
+          <div class="store">eBay</div>
+          <div class="price">$78.53</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/398426004035?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/ivEAAeSwB4FqtIrO/s-l500.jpg" alt="Birkenstock Arizona Oiled Leather Habana Soft Footbed Sandals Women&#x27;s Shoes" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Birkenstock Arizona Oiled Leather Habana Soft Footbed Sandals Women&#x27;s Shoes</div>
+          <div class="store">eBay</div>
+          <div class="price">$84.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/153796939483?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/wUQAAeSwcHNq0VL9/s-l500.jpg" alt="Men&#x27;s Steel Toe Genuine Leather Work Boots Lightweight Oil Water Resistant 415" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Men&#x27;s Steel Toe Genuine Leather Work Boots Lightweight Oil Water Resistant 415</div>
+          <div class="store">eBay</div>
+          <div class="price">$84.79</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/168080280936?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/gXkAAeSw-hppZsF5/s-l500.jpg" alt="SIZE 9 - NEW Nike Killshot 2 Sail Gum FZ5630-101 White Leather WOMENS SNEAKERS" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">SIZE 9 - NEW Nike Killshot 2 Sail Gum FZ5630-101 White Leather WOMENS SNEAKERS</div>
+          <div class="store">eBay</div>
+          <div class="price">$92.99</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/287448700109?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/AKsAAeSwnT1qTwmU/s-l500.jpg" alt="Size 12 Nike Air Force 1 &#x27;07 White Sail Photon IH4461-100 Patent Leather Shoes" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Size 12 Nike Air Force 1 &#x27;07 White Sail Photon IH4461-100 Patent Leather Shoes</div>
+          <div class="store">eBay</div>
+          <div class="price">$94.99</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/137936088417?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/z98AAeSw~cNq~Jtm/s-l500.jpg" alt="Merrell Men Windoc 6&quot; Steel Toe Waterproof Work Boot Shoes" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Merrell Men Windoc 6&quot; Steel Toe Waterproof Work Boot Shoes</div>
+          <div class="store">eBay</div>
+          <div class="price">$97.99</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/286736180728?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/UWYAAeSw-4poiDXk/s-l500.jpg" alt="Men Size 11.5 Nike Air Pegasus 89 Golf Shoes Black White Shoes FJ2245-001" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Men Size 11.5 Nike Air Pegasus 89 Golf Shoes Black White Shoes FJ2245-001</div>
+          <div class="store">eBay</div>
+          <div class="price">$98.99</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/286746130216?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/UWYAAeSw-4poiDXk/s-l500.jpg" alt="Men Size 11 Nike Air Pegasus 89 Golf Shoes Black White Shoes FJ2245-001" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Men Size 11 Nike Air Pegasus 89 Golf Shoes Black White Shoes FJ2245-001</div>
+          <div class="store">eBay</div>
+          <div class="price">$98.99</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/286746184724?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/UWYAAeSw-4poiDXk/s-l500.jpg" alt="Men Size 12 Nike Air Pegasus 89 Golf Shoes Black White Shoes FJ2245-001" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Men Size 12 Nike Air Pegasus 89 Golf Shoes Black White Shoes FJ2245-001</div>
+          <div class="store">eBay</div>
+          <div class="price">$98.99</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/318150440749?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/iwYAAeSwcnFp3p50/s-l500.jpg" alt="Nike Air Max 1 &#x27;Ironstone&#x27; White DZ4494-100 Women&#x27;s Size 7 / Men&#x27;s 5.5 Shoes" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Nike Air Max 1 &#x27;Ironstone&#x27; White DZ4494-100 Women&#x27;s Size 7 / Men&#x27;s 5.5 Shoes</div>
+          <div class="store">eBay</div>
+          <div class="price">$99.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/117455768760?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/sXQAAeSwA~Jq~0ku/s-l500.jpg" alt="ASICS GEL-Trabuco Terra Trail Running Shoes in Black/Soft Sky | Women" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">ASICS GEL-Trabuco Terra Trail Running Shoes in Black/Soft Sky | Women</div>
+          <div class="store">eBay</div>
+          <div class="price">$102.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/267420164146?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/jv8AAeSweqBo2pOT/s-l500.jpg" alt="Nike Zoom Pole Vault Elite 3 Track Shoes White Orange Mens Size 12 AA1204-101" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Nike Zoom Pole Vault Elite 3 Track Shoes White Orange Mens Size 12 AA1204-101</div>
+          <div class="store">eBay</div>
+          <div class="price">$103.98</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/187234378968?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/OGwAAeSwKmNoKpOh/s-l500.jpg" alt="Nike Shox TL CN0151-002 Black Dynamic Yellow Metallic Silver Shoes Men Size 11" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Nike Shox TL CN0151-002 Black Dynamic Yellow Metallic Silver Shoes Men Size 11</div>
+          <div class="store">eBay</div>
+          <div class="price">$107.05</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/227455132739?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/xYQAAeSwlslqamqn/s-l500.jpg" alt="*NEW* Women NIKE Vapor Pro 3 Hard Court Tennis Shoes PALE IVORY (FZ2158 109) 👍" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">*NEW* Women NIKE Vapor Pro 3 Hard Court Tennis Shoes PALE IVORY (FZ2158 109) 👍</div>
+          <div class="store">eBay</div>
+          <div class="price">$107.55</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/318758716868?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/yf8AAeSwhVlqhuFC/s-l500.jpg" alt="New Tory Burch Miller Leather Sandals Women&#x27;s Flat Sandals Thin Bottom All Color" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">New Tory Burch Miller Leather Sandals Women&#x27;s Flat Sandals Thin Bottom All Color</div>
+          <div class="store">eBay</div>
+          <div class="price">$107.66</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/117526561099?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/CCAAAeSwogdq-3Jd/s-l500.jpg" alt="Hoka One One Clifton 10 1162031-WWH Sneakers Women&#x27;s White Running Shoes DDK2448" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Hoka One One Clifton 10 1162031-WWH Sneakers Women&#x27;s White Running Shoes DDK2448</div>
+          <div class="store">eBay</div>
+          <div class="price">$108.50</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/158163764037?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/4SwAAeSwnu5qdeIr/s-l500.jpg" alt="Nike Wmns TC 7900 &#x27;Sail&#x27; Shoes Sneakers DD9682-100" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Nike Wmns TC 7900 &#x27;Sail&#x27; Shoes Sneakers DD9682-100</div>
+          <div class="store">eBay</div>
+          <div class="price">$109.24</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/237136369564?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/iwoAAeSwrGVq2Rpq/s-l500.jpg" alt="Nike Air Max 90 Shoes &#x27;White Pink Glow Wolf Grey&#x27; IM4613-100 Women&#x27;s Sizes New" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Nike Air Max 90 Shoes &#x27;White Pink Glow Wolf Grey&#x27; IM4613-100 Women&#x27;s Sizes New</div>
+          <div class="store">eBay</div>
+          <div class="price">$109.42</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/407385046022?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/qhMAAeSwUdlrBTba/s-l500.jpg" alt="Nike Air Max Pulse London Music Scene Sneakers Teal White HF4890-094 Men Size 12" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Nike Air Max Pulse London Music Scene Sneakers Teal White HF4890-094 Men Size 12</div>
+          <div class="store">eBay</div>
+          <div class="price">$110.49</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/960247159420?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/OE8AAeSwxzFq~Ks8/s-l500.jpg" alt="adidas women SUPERNOVA RISE 3 WIDE RUNNING SHOES" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">adidas women SUPERNOVA RISE 3 WIDE RUNNING SHOES</div>
+          <div class="store">eBay</div>
+          <div class="price">$112.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/307193805212?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/3TAAAeSwXUhpbrWh/s-l500.jpg" alt="Hoka One One Arahi 8 Running Shoes Women’s Size 9 D Wide Triple Black 1168711" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Hoka One One Arahi 8 Running Shoes Women’s Size 9 D Wide Triple Black 1168711</div>
+          <div class="store">eBay</div>
+          <div class="price">$113.95</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/317901588621?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/XVEAAeSwGI5ofoOK/s-l500.jpg" alt="Nike Sabrina 2 &#x27;Slurpee&#x27; Blue Crimson Red FQ2174-400 Men&#x27;s Size 10.5 Shoes" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Nike Sabrina 2 &#x27;Slurpee&#x27; Blue Crimson Red FQ2174-400 Men&#x27;s Size 10.5 Shoes</div>
+          <div class="store">eBay</div>
+          <div class="price">$114.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/187873769493?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/mVAAAeSwPWlpSyyq/s-l500.jpg" alt="Nike Sabrina 2 Pink Foam Black Basketball Shoes Women 15 / Men 13.5 FQ2174-601" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Nike Sabrina 2 Pink Foam Black Basketball Shoes Women 15 / Men 13.5 FQ2174-601</div>
+          <div class="store">eBay</div>
+          <div class="price">$116.18</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/147677867612?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/-9cAAeSwo3Rq9gvF/s-l500.jpg" alt="Nike Diamond Turf 93 TD Football Cleats HF5298-100 Sz 9 49ers" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Nike Diamond Turf 93 TD Football Cleats HF5298-100 Sz 9 49ers</div>
+          <div class="store">eBay</div>
+          <div class="price">$118.15</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/226892885199?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/IeAAAOSwbYZicW6X/s-l500.jpg" alt="NEW Nike Dunk Low SE Heirloom Shoes Gold White Silver DH4403-700 Women’s Size 9" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">NEW Nike Dunk Low SE Heirloom Shoes Gold White Silver DH4403-700 Women’s Size 9</div>
+          <div class="store">eBay</div>
+          <div class="price">$118.75</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/960163386896?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/LkUAAeSwPrRrBGoa/s-l500.jpg" alt="adidas women Ultraboost 5X Shoes" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">adidas women Ultraboost 5X Shoes</div>
+          <div class="store">eBay</div>
+          <div class="price">$120.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/366847420588?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/KQ4AAeSwctlrDCU0/s-l500.jpg" alt="Women&#x27;s Size 7 Nike Vomero Plus Sail Light Khaki Gold Running Shoes HV8154-109" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Women&#x27;s Size 7 Nike Vomero Plus Sail Light Khaki Gold Running Shoes HV8154-109</div>
+          <div class="store">eBay</div>
+          <div class="price">$121.55</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/960176458145?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/yAYAAeSwdmZrBeRf/s-l500.jpg" alt="adidas women Terrex Agravic Speed 2 Trail Running Shoes" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">adidas women Terrex Agravic Speed 2 Trail Running Shoes</div>
+          <div class="store">eBay</div>
+          <div class="price">$125.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/227250596733?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/g3UAAOSw5-ljAlyO/s-l500.jpg" alt="Adidas Originals Forum 84 Hi AEC White Blue White GZ6467 Sneaker Men Sz 9.5 New" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Adidas Originals Forum 84 Hi AEC White Blue White GZ6467 Sneaker Men Sz 9.5 New</div>
+          <div class="store">eBay</div>
+          <div class="price">$132.05</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/227177682854?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/unoAAeSwIURpayy2/s-l500.jpg" alt="Nike Air Jordan 5 Retro Low Indigo Haze Fire Red FJ4563-500 Women Size 7.5 Shoes" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Nike Air Jordan 5 Retro Low Indigo Haze Fire Red FJ4563-500 Women Size 7.5 Shoes</div>
+          <div class="store">eBay</div>
+          <div class="price">$132.97</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/227485889303?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/BOUAAeSwqlBqiF9e/s-l500.jpg" alt="Nike Book 2 Haven &amp; Hector Black Amber Brown IX1832-001 Men 14 Basketball Shoes" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Nike Book 2 Haven &amp; Hector Black Amber Brown IX1832-001 Men 14 Basketball Shoes</div>
+          <div class="store">eBay</div>
+          <div class="price">$132.97</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/227509337039?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/UHAAAeSwMxVpuk~g/s-l500.jpg" alt="Nike Kobe IX 9 Elite Low EM Protro University Red Men Size 9 Shoes IH1401-600" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Nike Kobe IX 9 Elite Low EM Protro University Red Men Size 9 Shoes IH1401-600</div>
+          <div class="store">eBay</div>
+          <div class="price">$132.97</div>
+        </div>
+      </a>
   </div>
 
-
+  <p class="nohits" hidden>No deals at that level in this department right now.
+     Tap <strong>All Deals</strong> to see everything again.</p>
 
 
 
@@ -431,6 +780,49 @@ identical. You are being paid to not mind the colour.</p>
 </div>
 <script src="/js/subscribe.js?v=20261207a" defer></script>
 <script>
+/* The pin bar filters the grid already on the page. MJ, 20 Dec: you land
+   on All Deals, and a pin narrows what is there -- it does not take you to
+   another page. Pressing the pin you are on returns you to All Deals. */
+(function(){
+  var bar = document.querySelector('.pinbar');
+  if (!bar) return;
+  var grid  = document.getElementById('deals');
+  var none  = document.querySelector('.nohits');
+  var count = bar.querySelector('.pincount');
+  if (!grid) return;
+  var cards = [].slice.call(grid.querySelectorAll('.card'));
+
+  function apply(min){
+    var shown = 0;
+    cards.forEach(function(c){
+      var off = parseInt(c.getAttribute('data-off'), 10);
+      var ok  = (min < 0) || (off >= min);
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (none) none.hidden = shown !== 0;
+    if (count) count.textContent = shown
+      ? shown + (shown === 1 ? ' deal' : ' deals')
+      : '';
+  }
+
+  bar.addEventListener('click', function(e){
+    var b = e.target.closest('.pinb');
+    if (!b) return;
+    var wasOn = b.classList.contains('on');
+    var all   = bar.querySelector('.pinb[data-min="-1"]');
+    var pick  = (wasOn && b !== all) ? all : b;
+    [].forEach.call(bar.querySelectorAll('.pinb'), function(x){
+      var on = x === pick;
+      x.classList.toggle('on', on);
+      x.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    apply(parseInt(pick.getAttribute('data-min'), 10));
+  });
+
+  apply(-1);
+})();
+
 /* The strip arrows and the tier filter.
 
    Everything this touches is ALREADY in the HTML: every product, every shelf

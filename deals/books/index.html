@@ -198,6 +198,22 @@
           border:1px solid rgba(201,154,78,.16);}
   footer a{color:var(--muted);}
   @media(max-width:600px){ h1{font-size:30px;} .standfirst{font-size:17px;} }
+
+  /* The pin bar: MJ's five badges under the subcategory strip. You land on
+     All Deals, so the page is never empty before you touch anything. */
+  .pinbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+          justify-content:center;margin:4px 0 20px;}
+  .pinb{background:none;border:none;padding:0;cursor:pointer;opacity:.66;
+        transition:opacity .16s,transform .16s;border-radius:10px;}
+  .pinb:hover{opacity:.95;}
+  .pinb:focus-visible{outline:2px solid #f4d18b;outline-offset:3px;}
+  .pinb.on{opacity:1;transform:translateY(-1px);
+           filter:drop-shadow(0 3px 11px rgba(240,190,90,.5));}
+  .pinb img{display:block;height:44px;width:auto;}
+  .pincount{flex:1 0 100%;text-align:center;margin:2px 0 0;
+            color:var(--muted);font-size:14px;}
+  .nohits{text-align:center;color:var(--muted);padding:26px 10px;}
+  @media(max-width:600px){ .pinb img{height:36px;} }
 </style>
 <link rel="stylesheet" href="/css/stage.css?v=20261207a">
 <!-- The showroom hallway. It belongs behind these pages exactly as it
@@ -230,8 +246,16 @@
        first thing. The sentence that used to sit here is below the grid. -->
 
 
-  <div class="grid">
-      <a class="card noshot" href="https://www.amazon.com/dp/B0CFPJYX7P?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener">
+  <nav class="pinbar" aria-label="How good the deal is">
+    <button class="pinb on" type="button" data-min="-1" aria-pressed="true" aria-label="All deals"><img src="/assets/badges/all-deals.png" alt="All Deals"></button>
+    <button class="pinb" type="button" data-min="50" aria-pressed="false" aria-label="Black Friday Steals, 50% off or more"><img src="/assets/badges/black-friday-steals.png" alt="Black Friday Steals, 50% off or more"></button>
+    <button class="pinb" type="button" data-min="30" aria-pressed="false" aria-label="Gold Deals, 30 to 49% off"><img src="/assets/badges/gold-deals.png" alt="Gold Deals, 30 to 49% off"></button>
+    <button class="pinb" type="button" data-min="15" aria-pressed="false" aria-label="Black Friday Prices, 15 to 29% off"><img src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off"></button>
+    <p class="pincount" role="status"></p>
+  </nav>
+
+  <div class="grid" id="deals">
+      <a class="card noshot" data-off="-1" href="https://www.amazon.com/dp/B0CFPJYX7P?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener">
         
         <div class="info">
           
@@ -240,7 +264,7 @@
           <div class="price"></div>
         </div>
       </a>
-      <a class="card noshot" href="https://www.amazon.com/dp/B0CGVSKR1G?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card noshot" data-off="-1" href="https://www.amazon.com/dp/B0CGVSKR1G?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener">
         
         <div class="info">
           
@@ -249,7 +273,7 @@
           <div class="price"></div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/306212962008?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/306212962008?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/GX0AAeSwJjhn6wjW/s-l500.jpg" alt="Reminders of Him: A Novel - Paperback By Hoover, Colleen/New" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -258,7 +282,7 @@
           <div class="price">$3.49</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/145286148732?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/145286148732?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/nfoAAeSwcPVq5ER4/s-l500.jpg" alt="NEW Applewood Books Constitution of the United States, 9781557091055 Books of A" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -267,7 +291,7 @@
           <div class="price">$6.47</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/287233695407?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/287233695407?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/Ke4AAeSwt4xpuOuP/s-l500.jpg" alt="The Correspondent by Virginia Evans Paperback | Contemporary Fiction Novel" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -276,7 +300,7 @@
           <div class="price">$8.65</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/317296266846?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/317296266846?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/s-YAAeSwUeFoyT2q/s-l500.jpg" alt="Sick Fux by Tillie Cole | Dark Romance Novel | Paperback usa stock" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -285,7 +309,7 @@
           <div class="price">$8.69</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/126314892084?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/126314892084?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/PcEAAOSw3zVlvpES/s-l500.jpg" alt="Elf Movie Based Hardcover Children&#x27;s Classic Illustrated Christmas Story Book" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -294,7 +318,7 @@
           <div class="price">$9.74</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/315809347971?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/315809347971?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/snUAAOSwz1dm~l~L/s-l500.jpg" alt="The Women (New): A Novel by Kristin Hannah Paperback Fast shipping" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -303,7 +327,7 @@
           <div class="price">$10.15</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/145286148760?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/145286148760?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/os8AAeSwYVZq459J/s-l500.jpg" alt="NEW Applewood Books Flower Fables, 9781557099549 Applewood Books Hardback" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -312,7 +336,7 @@
           <div class="price">$10.37</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/298448613794?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/298448613794?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/GysAAeSw4xNq~aUN/s-l500.jpg" alt="William R Forstchen Five Years After (Paperback) John Matherson Novel" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -321,7 +345,7 @@
           <div class="price">$12.01</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/920097078728?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/920097078728?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/kB0AAeSw~oZq6Jxp/s-l500.jpg" alt="The Long-Lived King: An Original The Owl House Graphic Novel (English,Paperback)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -330,7 +354,7 @@
           <div class="price">$12.60</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/316163545363?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/316163545363?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/3aoAAeSwzxhoeHXf/s-l500.jpg" alt="Onyx Storm Paperback By Rebecca Yarros free shipping New book" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -339,9 +363,334 @@
           <div class="price">$12.88</div>
         </div>
       </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/158095630489?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/CMUAAeSw4sdo0TI9/s-l500.jpg" alt="Leigh Rivers 2-Book Set Little Stranger &amp; Little Liar English Paperback" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Leigh Rivers 2-Book Set Little Stranger &amp; Little Liar English Paperback</div>
+          <div class="store">eBay</div>
+          <div class="price">$17.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/387417938063?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/r4QAAeSw2I5rA6nA/s-l500.jpg" alt="Los Hermanos Karamazov / The Brothers Karamazov (Paperback or Softback)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Los Hermanos Karamazov / The Brothers Karamazov (Paperback or Softback)</div>
+          <div class="store">eBay</div>
+          <div class="price">$17.05</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/145222765660?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/khcAAeSwobhq459h/s-l500.jpg" alt="NEW Pelican Publishing The Dooky Chase Cookbook, LA 9781455627660 Hardback" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">NEW Pelican Publishing The Dooky Chase Cookbook, LA 9781455627660 Hardback</div>
+          <div class="store">eBay</div>
+          <div class="price">$18.17</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/patriot-games-g191329219980">
+        <div class="shot"><img src="https://cms.gameflycdn.com/proxy/gf/boxart/640w/5025167.jpg" alt="Patriot Games" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Patriot Games</div>
+          <div class="store">GameFly</div>
+          <div class="price">$19.95</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/pretty-in-pink-g191329273852">
+        <div class="shot"><img src="https://cms.gameflycdn.com/proxy/gf/boxart/640w/5044147.jpg" alt="Pretty in Pink" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Pretty in Pink</div>
+          <div class="store">GameFly</div>
+          <div class="price">$19.95</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/scream-2022-g191329217825">
+        <div class="shot"><img src="https://cms.gameflycdn.com/proxy/gf/boxart/640w/5035008.jpg" alt="Scream (2022)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Scream (2022)</div>
+          <div class="store">GameFly</div>
+          <div class="price">$19.95</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/star-trek-vi-the-undiscovered-country-g191329227428">
+        <div class="shot"><img src="https://cms.gameflycdn.com/proxy/gf/boxart/640w/5036778.jpg" alt="Star Trek VI: The Undiscovered Country" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Star Trek VI: The Undiscovered Country</div>
+          <div class="store">GameFly</div>
+          <div class="price">$19.95</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/star-trek-the-motion-picture-1979-g191329222775">
+        <div class="shot"><img src="https://cms.gameflycdn.com/proxy/gf/boxart/640w/5036773.jpg" alt="Star Trek: The Motion Picture (1979)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Star Trek: The Motion Picture (1979)</div>
+          <div class="store">GameFly</div>
+          <div class="price">$19.95</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/257769210899?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/tW4AAeSwq7tquUvB/s-l500.jpg" alt="Lonesome Dove: A Novel Simon &amp; Schuster" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Lonesome Dove: A Novel Simon &amp; Schuster</div>
+          <div class="store">eBay</div>
+          <div class="price">$21.19</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/287437243282?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/dVsAAeSwJY1qSL8y/s-l500.jpg" alt="Off-Campus Series The Deal, Mistake, Score, Goal, Legacy, 5 book By Elle Kennedy" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Off-Campus Series The Deal, Mistake, Score, Goal, Legacy, 5 book By Elle Kennedy</div>
+          <div class="store">eBay</div>
+          <div class="price">$21.86</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/146369282153?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/sAcAAeSwoNhq46Kj/s-l500.jpg" alt="NEW Pelican Publishing Tujague&#x27;s Cookbook, LA 9781455620388 Restaurant Cookbooks" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">NEW Pelican Publishing Tujague&#x27;s Cookbook, LA 9781455620388 Restaurant Cookbooks</div>
+          <div class="store">eBay</div>
+          <div class="price">$22.72</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/atomic-blonde-g191329034521">
+        <div class="shot"><img src="https://cms.gameflycdn.com/proxy/gf/boxart/640w/5024669.jpg" alt="Atomic Blonde" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Atomic Blonde</div>
+          <div class="store">GameFly</div>
+          <div class="price">$22.98</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/darkest-hour-g191329062869">
+        <div class="shot"><img src="https://cms.gameflycdn.com/proxy/gf/boxart/640w/5024697.jpg" alt="Darkest Hour" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Darkest Hour</div>
+          <div class="store">GameFly</div>
+          <div class="price">$22.98</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/van-wilder-g031398290568">
+        <div class="shot"><img src="https://cms.gameflycdn.com/proxy/gf/boxart/640w/5025045.jpg" alt="Van Wilder" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Van Wilder</div>
+          <div class="store">GameFly</div>
+          <div class="price">$22.99</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/357637419675?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/OQYAAOSwObFjVVKF/s-l500.jpg" alt="Tasting History : Explore the Past Through 4,000 Years of Recipes (A Cookbook..." loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Tasting History : Explore the Past Through 4,000 Years of Recipes (A Cookbook...</div>
+          <div class="store">eBay</div>
+          <div class="price">$24.44</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/267687529150?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/phQAAeSwurdpgION/s-l500.jpg" alt="The Ruinous Love Trilogy Series By Brynne Weaver: 3 Books Set - Fiction - PB" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">The Ruinous Love Trilogy Series By Brynne Weaver: 3 Books Set - Fiction - PB</div>
+          <div class="store">eBay</div>
+          <div class="price">$28.79</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/2-guns-g191329245958">
+        <div class="shot"><img src="https://cms.gameflycdn.com/proxy/gf/boxart/640w/5040328.jpg" alt="2 Guns" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">2 Guns</div>
+          <div class="store">GameFly</div>
+          <div class="price">$29.98</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/blues-brothers-1980-g191329134498">
+        <div class="shot"><img src="https://cms.gameflycdn.com/proxy/gf/boxart/640w/5024900.jpg" alt="Blues Brothers (1980)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Blues Brothers (1980)</div>
+          <div class="store">GameFly</div>
+          <div class="price">$29.98</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/cinderella-man-g191329281413">
+        <div class="shot"><img src="https://cms.gameflycdn.com/proxy/gf/boxart/640w/5045512.jpg" alt="Cinderella Man" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Cinderella Man</div>
+          <div class="store">GameFly</div>
+          <div class="price">$29.98</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/hot-fuzz-g191329109243">
+        <div class="shot"><img src="https://cms.gameflycdn.com/proxy/gf/boxart/640w/5023408.jpg" alt="Hot Fuzz" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Hot Fuzz</div>
+          <div class="store">GameFly</div>
+          <div class="price">$29.98</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/cliffhanger-g043396529052">
+        <div class="shot"><img src="https://cms.gameflycdn.com/proxy/gf/boxart/640w/5024918.jpg" alt="Cliffhanger" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Cliffhanger</div>
+          <div class="store">GameFly</div>
+          <div class="price">$30.99</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/groundhog-day-g043396512085">
+        <div class="shot"><img src="https://cms.gameflycdn.com/proxy/gf/boxart/640w/5025145.jpg" alt="Groundhog Day" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Groundhog Day</div>
+          <div class="store">GameFly</div>
+          <div class="price">$30.99</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/257818542181?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/O5AAAeSwHhZq30Vy/s-l500.jpg" alt="Sprawl Series by William Gibson 4 Books Collection Set - Fiction - Paperback" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Sprawl Series by William Gibson 4 Books Collection Set - Fiction - Paperback</div>
+          <div class="store">eBay</div>
+          <div class="price">$31.49</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/enter-the-dragon-1973-g883929793723">
+        <div class="shot"><img src="https://cms.gameflycdn.com/proxy/gf/boxart/640w/5040324.jpg" alt="Enter The Dragon (1973)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Enter The Dragon (1973)</div>
+          <div class="store">GameFly</div>
+          <div class="price">$33.99</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/pacific-rim-g883929535255">
+        <div class="shot"><img src="https://cms.gameflycdn.com/proxy/gf/boxart/640w/5025051.jpg" alt="Pacific Rim" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Pacific Rim</div>
+          <div class="store">GameFly</div>
+          <div class="price">$33.99</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/jungle-cruise-g786936871180">
+        <div class="shot"><img src="https://cms.gameflycdn.com/proxy/gf/boxart/640w/5031200.jpg" alt="Jungle Cruise" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Jungle Cruise</div>
+          <div class="store">GameFly</div>
+          <div class="price">$34.99</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/ron-s-gone-wrong-g786936882186">
+        <div class="shot"><img src="https://cms.gameflycdn.com/proxy/gf/boxart/640w/5032747.jpg" alt="Ron&#x27;s Gone Wrong" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Ron&#x27;s Gone Wrong</div>
+          <div class="store">GameFly</div>
+          <div class="price">$34.99</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/the-lion-king-1994-g786936860399">
+        <div class="shot"><img src="https://cms.gameflycdn.com/proxy/gf/boxart/640w/5025025.jpg" alt="The Lion King (1994)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">The Lion King (1994)</div>
+          <div class="store">GameFly</div>
+          <div class="price">$34.99</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/389300105439?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/fGoAAOSwSlBYr4tu/s-l500.jpg" alt="Appetites, Hardcover by Bourdain, Anthony; Woolever, Laurie (CON); Fisher, Bo..." loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Appetites, Hardcover by Bourdain, Anthony; Woolever, Laurie (CON); Fisher, Bo...</div>
+          <div class="store">eBay</div>
+          <div class="price">$36.56</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/267781494864?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/EFwAAeSw1hdqosFM/s-l500.jpg" alt="The Bargainer Series By Laura Thalassa 4 Books Collection Set - Fiction - PB" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">The Bargainer Series By Laura Thalassa 4 Books Collection Set - Fiction - PB</div>
+          <div class="store">eBay</div>
+          <div class="price">$36.89</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/257341408546?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/gAwAAeSw-MtqjBSV/s-l500.jpg" alt="The Kingkiller Chronicle by Patrick Rothfuss 4 Books Collection Set -Fiction- PB" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">The Kingkiller Chronicle by Patrick Rothfuss 4 Books Collection Set -Fiction- PB</div>
+          <div class="store">eBay</div>
+          <div class="price">$37.79</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/257734928389?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/EfwAAeSwsvpqzzQ3/s-l500.jpg" alt="Humorous Children&#x27;s Picture Books Collection Illustrated 10 Books Set-Ages3+-PB" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Humorous Children&#x27;s Picture Books Collection Illustrated 10 Books Set-Ages3+-PB</div>
+          <div class="store">eBay</div>
+          <div class="price">$37.79</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/don-t-worry-darling-g883929803354">
+        <div class="shot"><img src="https://cms.gameflycdn.com/proxy/gf/boxart/640w/5038929.jpg" alt="Don&#x27;t Worry Darling" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Don&#x27;t Worry Darling</div>
+          <div class="store">GameFly</div>
+          <div class="price">$37.99</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/257869848825?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/ln0AAeSwxrBrBabD/s-l500.jpg" alt="Brandon Sanderson Collection 3 Books Set - Fiction - Paperback" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Brandon Sanderson Collection 3 Books Set - Fiction - Paperback</div>
+          <div class="store">eBay</div>
+          <div class="price">$38.69</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/267716472090?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/mMAAAeSwTt1qR4zT/s-l500.jpg" alt="Kristin Hannah 5 Books Collection Set - Fiction - Paperback" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Kristin Hannah 5 Books Collection Set - Fiction - Paperback</div>
+          <div class="store">eBay</div>
+          <div class="price">$38.69</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/267786180540?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/OzoAAeSweGhqqW0H/s-l500.jpg" alt="The Green Bone Saga Series By Fonda Lee: 3 Books Collection Set - Fiction - PB" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">The Green Bone Saga Series By Fonda Lee: 3 Books Collection Set - Fiction - PB</div>
+          <div class="store">eBay</div>
+          <div class="price">$38.69</div>
+        </div>
+      </a>
   </div>
 
-
+  <p class="nohits" hidden>No deals at that level in this department right now.
+     Tap <strong>All Deals</strong> to see everything again.</p>
 
 
 
@@ -427,6 +776,49 @@ copies are the same book.</p>
 </div>
 <script src="/js/subscribe.js?v=20261207a" defer></script>
 <script>
+/* The pin bar filters the grid already on the page. MJ, 20 Dec: you land
+   on All Deals, and a pin narrows what is there -- it does not take you to
+   another page. Pressing the pin you are on returns you to All Deals. */
+(function(){
+  var bar = document.querySelector('.pinbar');
+  if (!bar) return;
+  var grid  = document.getElementById('deals');
+  var none  = document.querySelector('.nohits');
+  var count = bar.querySelector('.pincount');
+  if (!grid) return;
+  var cards = [].slice.call(grid.querySelectorAll('.card'));
+
+  function apply(min){
+    var shown = 0;
+    cards.forEach(function(c){
+      var off = parseInt(c.getAttribute('data-off'), 10);
+      var ok  = (min < 0) || (off >= min);
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (none) none.hidden = shown !== 0;
+    if (count) count.textContent = shown
+      ? shown + (shown === 1 ? ' deal' : ' deals')
+      : '';
+  }
+
+  bar.addEventListener('click', function(e){
+    var b = e.target.closest('.pinb');
+    if (!b) return;
+    var wasOn = b.classList.contains('on');
+    var all   = bar.querySelector('.pinb[data-min="-1"]');
+    var pick  = (wasOn && b !== all) ? all : b;
+    [].forEach.call(bar.querySelectorAll('.pinb'), function(x){
+      var on = x === pick;
+      x.classList.toggle('on', on);
+      x.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    apply(parseInt(pick.getAttribute('data-min'), 10));
+  });
+
+  apply(-1);
+})();
+
 /* The strip arrows and the tier filter.
 
    Everything this touches is ALREADY in the HTML: every product, every shelf

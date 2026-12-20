@@ -416,7 +416,14 @@ def main():
     # It did until 8 Dec, and the moment the hub changed, that slicing
     # duplicated the whole editorial -- two "Three things worth knowing" on
     # a live page. Replace the flat product grid and nothing else.
-    start = html.index('<div class="grid">')
+    # The grid carries id="deals" since 20 Dec, when the pin bar began
+    # filtering it in place. Match either spelling rather than the exact
+    # string -- an exact match here broke the whole showroom build the
+    # moment one attribute was added to that tag.
+    m = re.search(r'<div class="grid"(?: id="deals")?>', html)
+    if not m:
+        raise SystemExit("build-showroom: no product grid found in " + str(path))
+    start = m.start()
     for marker in ('<section class="shelves">', '<p class="standfirst">',
                    '<div class="readmore">'):
         if marker in html:

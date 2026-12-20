@@ -198,6 +198,22 @@
           border:1px solid rgba(201,154,78,.16);}
   footer a{color:var(--muted);}
   @media(max-width:600px){ h1{font-size:30px;} .standfirst{font-size:17px;} }
+
+  /* The pin bar: MJ's five badges under the subcategory strip. You land on
+     All Deals, so the page is never empty before you touch anything. */
+  .pinbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+          justify-content:center;margin:4px 0 20px;}
+  .pinb{background:none;border:none;padding:0;cursor:pointer;opacity:.66;
+        transition:opacity .16s,transform .16s;border-radius:10px;}
+  .pinb:hover{opacity:.95;}
+  .pinb:focus-visible{outline:2px solid #f4d18b;outline-offset:3px;}
+  .pinb.on{opacity:1;transform:translateY(-1px);
+           filter:drop-shadow(0 3px 11px rgba(240,190,90,.5));}
+  .pinb img{display:block;height:44px;width:auto;}
+  .pincount{flex:1 0 100%;text-align:center;margin:2px 0 0;
+            color:var(--muted);font-size:14px;}
+  .nohits{text-align:center;color:var(--muted);padding:26px 10px;}
+  @media(max-width:600px){ .pinb img{height:36px;} }
 </style>
 <link rel="stylesheet" href="/css/stage.css?v=20261207a">
 <!-- The showroom hallway. It belongs behind these pages exactly as it
@@ -230,8 +246,16 @@
        first thing. The sentence that used to sit here is below the grid. -->
 
 
-  <div class="grid">
-      <a class="card noshot" href="https://www.amazon.com/dp/B09NCGQSY9?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener">
+  <nav class="pinbar" aria-label="How good the deal is">
+    <button class="pinb on" type="button" data-min="-1" aria-pressed="true" aria-label="All deals"><img src="/assets/badges/all-deals.png" alt="All Deals"></button>
+    <button class="pinb" type="button" data-min="50" aria-pressed="false" aria-label="Black Friday Steals, 50% off or more"><img src="/assets/badges/black-friday-steals.png" alt="Black Friday Steals, 50% off or more"></button>
+    <button class="pinb" type="button" data-min="30" aria-pressed="false" aria-label="Gold Deals, 30 to 49% off"><img src="/assets/badges/gold-deals.png" alt="Gold Deals, 30 to 49% off"></button>
+    <button class="pinb" type="button" data-min="15" aria-pressed="false" aria-label="Black Friday Prices, 15 to 29% off"><img src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off"></button>
+    <p class="pincount" role="status"></p>
+  </nav>
+
+  <div class="grid" id="deals">
+      <a class="card noshot" data-off="-1" href="https://www.amazon.com/dp/B09NCGQSY9?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener">
         
         <div class="info">
           
@@ -240,7 +264,7 @@
           <div class="price"></div>
         </div>
       </a>
-      <a class="card noshot" href="https://www.amazon.com/dp/B0DGL879NT?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card noshot" data-off="-1" href="https://www.amazon.com/dp/B0DGL879NT?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener">
         
         <div class="info">
           
@@ -249,7 +273,7 @@
           <div class="price"></div>
         </div>
       </a>
-      <a class="card noshot" href="https://www.amazon.com/dp/B0DT6ZPT5X?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card noshot" data-off="-1" href="https://www.amazon.com/dp/B0DT6ZPT5X?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener">
         
         <div class="info">
           
@@ -258,7 +282,7 @@
           <div class="price"></div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/256901667874?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/256901667874?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/mLgAAOSwr~JoBkk4/s-l500.jpg" alt="3in1 Baby Diaper Bag - Travel Backpack with Changing Station Pad &amp; USB Port Gift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -267,7 +291,7 @@
           <div class="price">$9.99</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/227593055493?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/227593055493?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/TGsAAeSwp6Vq5331/s-l500.jpg" alt="GRACO (New) Infant Accessory Boot/Blanket Fits All Graco Snug Ride" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -276,7 +300,7 @@
           <div class="price">$18.53</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/188594099534?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/188594099534?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/a3AAAeSw5J9q281L/s-l500.jpg" alt="Flap Top Diaper Backpack Cloud Island" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -285,7 +309,7 @@
           <div class="price">$27.99</div>
         </div>
       </a>
-      <a class="card" href="/deal/rexing-bc500-pro-in-car-baby-monitor-car-cam-1080p-ir-night-m5357356-bc500-pro">
+      <a class="card" data-off="-1" href="/deal/rexing-bc500-pro-in-car-baby-monitor-car-cam-1080p-ir-night-m5357356-bc500-pro">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0556/5536/6846/files/BC500Pro-Main.jpg?v=1792163810" alt="Rexing BC500 Pro In-Car Baby Monitor/Car Cam – 1080p IR Night Vision, Magnetic Mount" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -294,7 +318,7 @@
           <div class="price">$59.99</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/267647011867?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/267647011867?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/-mAAAOSwyt9e5Cx0/s-l500.jpg" alt="5 pc Graco Garden Girl Nursery Crib Bedding Set NIP" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -303,7 +327,7 @@
           <div class="price">$67.15</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/298251336339?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/298251336339?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/72EAAOSwqA9e6Eiv/s-l500.jpg" alt="5 pc Graco Secret Garden Nursery Crib Bedding Set NIP" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -312,7 +336,7 @@
           <div class="price">$67.15</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/840029226337?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/840029226337?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/B7IAAeSw9cJqzaIu/s-l500.jpg" alt="Graco Made2Grow 5-In-1 High Chair" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -321,7 +345,7 @@
           <div class="price">$70.39</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/278230483920?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/278230483920?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/ogQAAeSwIDhqfnX4/s-l500.jpg" alt="Foldable Lightweight Baby Stroller Kids Travel Pushchair 5-Point Safety System" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -330,7 +354,7 @@
           <div class="price">$89.99</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/820397325105?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/820397325105?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
         <div class="shot"><img src="https://i.ebayimg.com/images/g/~hAAAeSw1-NrBcdx/s-l500.jpg" alt="Graco TurboBooster 2.0 LX Highback Booster Car Seat with Safety Surround" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -339,9 +363,334 @@
           <div class="price">$94.99</div>
         </div>
       </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/188901944557?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/nu8AAeSwehJqn5Ik/s-l500.jpg" alt="7&quot; Dual Baby Car Camera Monitor for 2 Kids - Backseat Safety &amp; Viewing System" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">7&quot; Dual Baby Car Camera Monitor for 2 Kids - Backseat Safety &amp; Viewing System</div>
+          <div class="store">eBay</div>
+          <div class="price">$94.99</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/318654180504?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/ptMAAeSw8hNq9rFM/s-l500.jpg" alt="Babyjoy Lightweight Baby Stroller Aluminium Frame w/ Net for Travel Blue" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Babyjoy Lightweight Baby Stroller Aluminium Frame w/ Net for Travel Blue</div>
+          <div class="store">eBay</div>
+          <div class="price">$95.99</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/407162470621?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/HTUAAeSw8fdqeyCL/s-l500.jpg" alt="Baby Car Backseat Monitor | Easy Install &amp; Night Vision" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Baby Car Backseat Monitor | Easy Install &amp; Night Vision</div>
+          <div class="store">eBay</div>
+          <div class="price">$96.35</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/117377151104?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/5XsAAeSwtWRrCzs8/s-l500.jpg" alt="Safety 1st Grow and Go All-In-One Rotating High Chair" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Safety 1st Grow and Go All-In-One Rotating High Chair</div>
+          <div class="store">eBay</div>
+          <div class="price">$99.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/327321927982?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/HAUAAeSwPXdqibdE/s-l500.jpg" alt="Graco SnugRide SnugFit 35 DLX Infant Car Seats" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Graco SnugRide SnugFit 35 DLX Infant Car Seats</div>
+          <div class="store">eBay</div>
+          <div class="price">$100.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/318286159668?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/h-kAAeSwWz1qAfSP/s-l500.jpg" alt="7 in 1 Folding Baby Tricycle Stroller Toddler Trike Push Handle Canopy 10M-5Y" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">7 in 1 Folding Baby Tricycle Stroller Toddler Trike Push Handle Canopy 10M-5Y</div>
+          <div class="store">eBay</div>
+          <div class="price">$101.25</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/358752537272?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/1ksAAeSwsyhqSB0f/s-l500.jpg" alt="Dual Backseat Baby Car Monitor - 7&quot; HD 1080P Split Screen, Night Vision, Easy In" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Dual Backseat Baby Car Monitor - 7&quot; HD 1080P Split Screen, Night Vision, Easy In</div>
+          <div class="store">eBay</div>
+          <div class="price">$101.99</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/117182788272?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/YdIAAeSwE49q9gAu/s-l500.jpg" alt="Disney Baby Mickey Mouse Teeny Ultra Compact Lightweight Stroller" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Disney Baby Mickey Mouse Teeny Ultra Compact Lightweight Stroller</div>
+          <div class="store">eBay</div>
+          <div class="price">$104.99</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/178444267239?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/6lgAAeSwXxJrAKlA/s-l500.jpg" alt="Ingenuity Beanstalk Baby to Big Kid 6-in-1 High Chair - Newborn to 5 Years - Ray" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Ingenuity Beanstalk Baby to Big Kid 6-in-1 High Chair - Newborn to 5 Years - Ray</div>
+          <div class="store">eBay</div>
+          <div class="price">$106.99</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/237186053690?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/FBIAAeSwKAVqRsip/s-l500.jpg" alt="Delta Children LX Side by Side Tandem Umbrella Stroller Recline, Fold &amp; Compact" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Delta Children LX Side by Side Tandem Umbrella Stroller Recline, Fold &amp; Compact</div>
+          <div class="store">eBay</div>
+          <div class="price">$107.99</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/326319552625?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/PoMAAOSwfM5nIP7R/s-l500.jpg" alt="Haute Baby Pink Floral Florance Vintage Lace Five-Piece Crib Nursery Bedding Set" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Haute Baby Pink Floral Florance Vintage Lace Five-Piece Crib Nursery Bedding Set</div>
+          <div class="store">eBay</div>
+          <div class="price">$111.99</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/404090445740?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/epoAAOSwBjJiYrRH/s-l500.jpg" alt="NEW Graco 2080277 SnugRide SnugLock 35 LX Baby Car Seat" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">NEW Graco 2080277 SnugRide SnugLock 35 LX Baby Car Seat</div>
+          <div class="store">eBay</div>
+          <div class="price">$113.95</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/137720157912?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/KF8AAeSw-Rxqoikl/s-l500.jpg" alt="2-In-1 Foldable Baby Stroller Kids Travel Newborn Infant Buggy Pushchair, Pink" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">2-In-1 Foldable Baby Stroller Kids Travel Newborn Infant Buggy Pushchair, Pink</div>
+          <div class="store">eBay</div>
+          <div class="price">$113.99</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/117145502913?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/GIgAAeSwrwNq~2ZH/s-l500.jpg" alt="Safety 1st Easy-Fold Compact Stroller" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Safety 1st Easy-Fold Compact Stroller</div>
+          <div class="store">eBay</div>
+          <div class="price">$118.99</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/168866997185?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/mwUAAeSwPd5qgiZS/s-l500.jpg" alt="Maxi-Cosi Minla 6-in-1 Adjustable High Chair EcoCare Baby Toddler NEW" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Maxi-Cosi Minla 6-in-1 Adjustable High Chair EcoCare Baby Toddler NEW</div>
+          <div class="store">eBay</div>
+          <div class="price">$122.82</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/187707981199?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/rLoAAeSw9FFq~7Xo/s-l500.jpg" alt="Hauck Arketa High Chair and Cushion - Beech" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Hauck Arketa High Chair and Cushion - Beech</div>
+          <div class="store">eBay</div>
+          <div class="price">$127.99</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/336740039283?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/6aQAAeSws3NqfYQ3/s-l500.jpg" alt="2 Seater Wagon Stroller for Kids, All-Terrain Foldable Cart, Removable Canopy" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">2 Seater Wagon Stroller for Kids, All-Terrain Foldable Cart, Removable Canopy</div>
+          <div class="store">eBay</div>
+          <div class="price">$128.99</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/318654177217?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/~GQAAeSwP~VqfnmD/s-l500.jpg" alt="Babyjoy Foldable Baby Stroller Kids Travel Newborn Infant Buggy Pushchair Coffee" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Babyjoy Foldable Baby Stroller Kids Travel Newborn Infant Buggy Pushchair Coffee</div>
+          <div class="store">eBay</div>
+          <div class="price">$129.99</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/188622998860?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/aVsAAeSw7fFq~5Vm/s-l500.jpg" alt="Stokke High Chair - Clover" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Stokke High Chair - Clover</div>
+          <div class="store">eBay</div>
+          <div class="price">$134.99</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/278230398150?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/1d4AAeSwE8hrCIYK/s-l500.jpg" alt="3-in-1 Convertible Baby Stroller with Detachable Bassinet, Adjustable Canopy" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">3-in-1 Convertible Baby Stroller with Detachable Bassinet, Adjustable Canopy</div>
+          <div class="store">eBay</div>
+          <div class="price">$135.99</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/880085233698?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/ZTsAAeSwAHxq7FPG/s-l500.jpg" alt="Graco Ready2Jet Compact Stroller" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Graco Ready2Jet Compact Stroller</div>
+          <div class="store">eBay</div>
+          <div class="price">$142.99</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/206733090786?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/cMcAAeSwusFrCyUK/s-l500.jpg" alt="Goodbaby Pockit Air All-Terrain Compact Lightweight Stroller - Velvet Black:" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Goodbaby Pockit Air All-Terrain Compact Lightweight Stroller - Velvet Black:</div>
+          <div class="store">eBay</div>
+          <div class="price">$142.99</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/800871170131?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/HFEAAeSwPHtq6c5T/s-l500.jpg" alt="Baby Stroller, Convertible Infant Stroller with Bassinet Mode" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Baby Stroller, Convertible Infant Stroller with Bassinet Mode</div>
+          <div class="store">eBay</div>
+          <div class="price">$143.51</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/137720162982?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/juIAAeSwQn9qoilc/s-l500.jpg" alt="Foldable Double Baby Stroller Lightweight Front &amp; Back Seats Pushchair, Gray" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Foldable Double Baby Stroller Lightweight Front &amp; Back Seats Pushchair, Gray</div>
+          <div class="store">eBay</div>
+          <div class="price">$143.99</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/820407017828?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/KM8AAeSwcKdrChLK/s-l500.jpg" alt="Lightweight Stroller for Toddlers Baby Foldable Stroller Grey" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Lightweight Stroller for Toddlers Baby Foldable Stroller Grey</div>
+          <div class="store">eBay</div>
+          <div class="price">$145.33</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/318572532398?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/2QAAAeSw87xqU4oV/s-l500.jpg" alt="Convertible Travel Stroller Toddler Play Toy Car Seat Two in One Foldable Baby" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Convertible Travel Stroller Toddler Play Toy Car Seat Two in One Foldable Baby</div>
+          <div class="store">eBay</div>
+          <div class="price">$147.22</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/147388975777?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/XKAAAeSwmGpqN5We/s-l500.jpg" alt="Wagon Stroller for 2 Kids, Double Seater Push Stroller with Canopy" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Wagon Stroller for 2 Kids, Double Seater Push Stroller with Canopy</div>
+          <div class="store">eBay</div>
+          <div class="price">$150.41</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/278118562558?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/kIAAAeSwfPlq1s6C/s-l500.jpg" alt="Rubbermaid Stackable Plastic High Chair FG780508PLAT sturdy" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Rubbermaid Stackable Plastic High Chair FG780508PLAT sturdy</div>
+          <div class="store">eBay</div>
+          <div class="price">$150.50</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/388858889820?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/LHcAAeSwQ3Boo~eq/s-l500.jpg" alt="Reversibale Stroller Bassinet Baby Stroller Adjust Lying &amp; Seat Luxury Pushchair" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Reversibale Stroller Bassinet Baby Stroller Adjust Lying &amp; Seat Luxury Pushchair</div>
+          <div class="store">eBay</div>
+          <div class="price">$153.30</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/840030994125?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/u9oAAeSwEAZqzaI2/s-l500.jpg" alt="Mamazing Ultra Air Lightweight Baby Travel Stroller with Carbon Fiber Frame" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Mamazing Ultra Air Lightweight Baby Travel Stroller with Carbon Fiber Frame</div>
+          <div class="store">eBay</div>
+          <div class="price">$158.39</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/188656418763?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/GysAAeSw-Khq3a4e/s-l500.jpg" alt="Lalo High Chair - Coconut" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Lalo High Chair - Coconut</div>
+          <div class="store">eBay</div>
+          <div class="price">$159.99</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/275454840298?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/3ecAAOSwnwBjHJ9x/s-l500.jpg" alt="gb Pockit Lightweight Stroller with Travel Bag, Monument Black (NEW)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">gb Pockit Lightweight Stroller with Travel Bag, Monument Black (NEW)</div>
+          <div class="store">eBay</div>
+          <div class="price">$161.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/278230330126?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/dTsAAeSw~wRqf~aF/s-l500.jpg" alt="Foldable Twin Baby Double Stroller Lightweight Travel Stroller Infant Pushchair" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Foldable Twin Baby Double Stroller Lightweight Travel Stroller Infant Pushchair</div>
+          <div class="store">eBay</div>
+          <div class="price">$165.99</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/407375629001?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/VzAAAeSwM4Nq~4Ab/s-l500.jpg" alt="Baby Doll Car Seat Stroller Combo Convertible 2 in 1 for Kids - Fits Up to Black" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Baby Doll Car Seat Stroller Combo Convertible 2 in 1 for Kids - Fits Up to Black</div>
+          <div class="store">eBay</div>
+          <div class="price">$170.98</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/206430285691?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/I94AAeSwZDVrAKjq/s-l500.jpg" alt="Ingenuity 3D Suite Full-Size Stroller Reversible Seat One-Hand Fold Car" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Ingenuity 3D Suite Full-Size Stroller Reversible Seat One-Hand Fold Car</div>
+          <div class="store">eBay</div>
+          <div class="price">$172.99</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/278230426153?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/3NsAAeSwxthqgC~0/s-l500.jpg" alt="Wagon Stroller for 2 Kids Push Pull Double Stroller with Adjustable Handle" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Wagon Stroller for 2 Kids Push Pull Double Stroller with Adjustable Handle</div>
+          <div class="store">eBay</div>
+          <div class="price">$175.99</div>
+        </div>
+      </a>
   </div>
 
-
+  <p class="nohits" hidden>No deals at that level in this department right now.
+     Tap <strong>All Deals</strong> to see everything again.</p>
 
 
 
@@ -429,6 +778,49 @@ locally and some simply stop.</p>
 </div>
 <script src="/js/subscribe.js?v=20261207a" defer></script>
 <script>
+/* The pin bar filters the grid already on the page. MJ, 20 Dec: you land
+   on All Deals, and a pin narrows what is there -- it does not take you to
+   another page. Pressing the pin you are on returns you to All Deals. */
+(function(){
+  var bar = document.querySelector('.pinbar');
+  if (!bar) return;
+  var grid  = document.getElementById('deals');
+  var none  = document.querySelector('.nohits');
+  var count = bar.querySelector('.pincount');
+  if (!grid) return;
+  var cards = [].slice.call(grid.querySelectorAll('.card'));
+
+  function apply(min){
+    var shown = 0;
+    cards.forEach(function(c){
+      var off = parseInt(c.getAttribute('data-off'), 10);
+      var ok  = (min < 0) || (off >= min);
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (none) none.hidden = shown !== 0;
+    if (count) count.textContent = shown
+      ? shown + (shown === 1 ? ' deal' : ' deals')
+      : '';
+  }
+
+  bar.addEventListener('click', function(e){
+    var b = e.target.closest('.pinb');
+    if (!b) return;
+    var wasOn = b.classList.contains('on');
+    var all   = bar.querySelector('.pinb[data-min="-1"]');
+    var pick  = (wasOn && b !== all) ? all : b;
+    [].forEach.call(bar.querySelectorAll('.pinb'), function(x){
+      var on = x === pick;
+      x.classList.toggle('on', on);
+      x.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    apply(parseInt(pick.getAttribute('data-min'), 10));
+  });
+
+  apply(-1);
+})();
+
 /* The strip arrows and the tier filter.
 
    Everything this touches is ALREADY in the HTML: every product, every shelf

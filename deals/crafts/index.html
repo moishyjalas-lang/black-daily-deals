@@ -198,6 +198,22 @@
           border:1px solid rgba(201,154,78,.16);}
   footer a{color:var(--muted);}
   @media(max-width:600px){ h1{font-size:30px;} .standfirst{font-size:17px;} }
+
+  /* The pin bar: MJ's five badges under the subcategory strip. You land on
+     All Deals, so the page is never empty before you touch anything. */
+  .pinbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+          justify-content:center;margin:4px 0 20px;}
+  .pinb{background:none;border:none;padding:0;cursor:pointer;opacity:.66;
+        transition:opacity .16s,transform .16s;border-radius:10px;}
+  .pinb:hover{opacity:.95;}
+  .pinb:focus-visible{outline:2px solid #f4d18b;outline-offset:3px;}
+  .pinb.on{opacity:1;transform:translateY(-1px);
+           filter:drop-shadow(0 3px 11px rgba(240,190,90,.5));}
+  .pinb img{display:block;height:44px;width:auto;}
+  .pincount{flex:1 0 100%;text-align:center;margin:2px 0 0;
+            color:var(--muted);font-size:14px;}
+  .nohits{text-align:center;color:var(--muted);padding:26px 10px;}
+  @media(max-width:600px){ .pinb img{height:36px;} }
 </style>
 <link rel="stylesheet" href="/css/stage.css?v=20261207a">
 <!-- The showroom hallway. It belongs behind these pages exactly as it
@@ -231,14 +247,22 @@
   <nav class="strip" aria-label="Shelves in this department">
     <button class="strip-arrow left" type="button" aria-label="Scroll left">&lsaquo;</button>
     <div class="strip-rail">
-      <a class="shelf-tile noimg" href="/search?cat=crafts&sub=Cutting Machines"><span class="shelf-tile-cap"><b>Cutting Machines</b><i>80</i></span></a>
-      <a class="shelf-tile noimg" href="/search?cat=crafts&sub=Sewing &amp; Fabric"><span class="shelf-tile-cap"><b>Sewing &amp; Fabric</b><i>3</i></span></a>
+      <a class="shelf-tile" href="/search?cat=crafts&sub=Cutting Machines"><img src="https://img.gkbcdn.com/p/2026-10-06/mecpow-x3s-7w-laser-engraver-dbaaeb-1791269416478._w800_.jpg" alt="Cutting Machines" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Cutting Machines</b><i>80</i></span></a>
+      <a class="shelf-tile" href="/search?cat=crafts&sub=Sewing &amp; Fabric"><img src="https://img.gkbcdn.com/p/2024-09-05/SHUOHAO-8-In-1-Heat-Press-Machine-525663-0._w800_.jpg" alt="Sewing &amp; Fabric" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Sewing &amp; Fabric</b><i>3</i></span></a>
     </div>
     <button class="strip-arrow right" type="button" aria-label="Scroll right">&rsaquo;</button>
   </nav>
 
-  <div class="grid">
-      <a class="card" href="/deal/mecpow-x3s-7w-laser-engraver-h33-laser-bed-360-360mm-gb532251">
+  <nav class="pinbar" aria-label="How good the deal is">
+    <button class="pinb on" type="button" data-min="-1" aria-pressed="true" aria-label="All deals"><img src="/assets/badges/all-deals.png" alt="All Deals"></button>
+    <button class="pinb" type="button" data-min="50" aria-pressed="false" aria-label="Black Friday Steals, 50% off or more"><img src="/assets/badges/black-friday-steals.png" alt="Black Friday Steals, 50% off or more"></button>
+    <button class="pinb" type="button" data-min="30" aria-pressed="false" aria-label="Gold Deals, 30 to 49% off"><img src="/assets/badges/gold-deals.png" alt="Gold Deals, 30 to 49% off"></button>
+    <button class="pinb" type="button" data-min="15" aria-pressed="false" aria-label="Black Friday Prices, 15 to 29% off"><img src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off"></button>
+    <p class="pincount" role="status"></p>
+  </nav>
+
+  <div class="grid" id="deals">
+      <a class="card" data-off="38" href="/deal/mecpow-x3s-7w-laser-engraver-h33-laser-bed-360-360mm-gb532251">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-10-06/mecpow-x3s-7w-laser-engraver-dbaaeb-1791269416478._w800_.jpg" alt="Mecpow X3S 7W Laser Engraver + H33 Laser Bed 360×360mm" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">39% off</span></div>
         <div class="info">
           
@@ -247,7 +271,7 @@
           <div class="price">$134.81<span class="was">$219.45</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/mecpow-x3s-12w-laser-engraver-mc5-5mp-lightburn-camera-gb532254">
+      <a class="card" data-off="37" href="/deal/mecpow-x3s-12w-laser-engraver-mc5-5mp-lightburn-camera-gb532254">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-10-06/mecpow-x3s-12w-laser-engraver-and-cutter-ede556-1791270305890._w800_.jpg" alt="Mecpow X3S 12W Laser Engraver + MC5 5MP Lightburn Camera" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">38% off</span></div>
         <div class="info">
           
@@ -256,7 +280,7 @@
           <div class="price">$188.10<span class="was">$303.05</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/mecpow-x3s-7w-laser-engraver-mc5-5mp-lightburn-camera-gb532253">
+      <a class="card" data-off="37" href="/deal/mecpow-x3s-7w-laser-engraver-mc5-5mp-lightburn-camera-gb532253">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-10-06/mecpow-x3s-7w-laser-engraver-2deff2-1791269771233._w800_.jpg" alt="Mecpow X3S 7W Laser Engraver + MC5 5MP Lightburn Camera" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">38% off</span></div>
         <div class="info">
           
@@ -265,7 +289,7 @@
           <div class="price">$155.71<span class="was">$250.80</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/mecpow-x3s-12w-laser-engraver-and-cutter-wifi-control-0-06-0-gb531494">
+      <a class="card" data-off="36" href="/deal/mecpow-x3s-12w-laser-engraver-and-cutter-wifi-control-0-06-0-gb531494">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-05-11/Mecpow-X3S-12W-Laser-Engraver-531494-1._w800_.jpg" alt="Mecpow X3S 12W Laser Engraver and Cutter, WiFi Control, 0.06×0.08mm Precision, 10000mm/min Speed, 360×360mm Work Area" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">36% off</span></div>
         <div class="info">
           
@@ -274,7 +298,7 @@
           <div class="price">$146.30<span class="was">$229.90</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/mecpow-x3s-7w-laser-engraver-0-05x0-07mm-laser-spot-10000mm-gb531588">
+      <a class="card" data-off="35" href="/deal/mecpow-x3s-7w-laser-engraver-0-05x0-07mm-laser-spot-10000mm-gb531588">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-06-02/Mecpow-X3S-7W-Laser-Engraver-531588-0._w800_.jpg" alt="Mecpow X3S 7W Laser Engraver, 0.05x0.07mm Laser Spot, 10000mm/min High Speed, 360×360mm Workspace" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">35% off</span></div>
         <div class="info">
           
@@ -283,7 +307,7 @@
           <div class="price">$114.94<span class="was">$177.65</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/4kg-creality-hyper-abs-filament-white-gb524425">
+      <a class="card" data-off="29" href="/deal/4kg-creality-hyper-abs-filament-white-gb524425">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2024-05-08/creality-hyper-abs-3d-printing-filament-4kg-white-54f8b2-1715135507694._w800_.jpg" alt="4kg Creality Hyper-ABS Filament - White" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">29% off</span></div>
         <div class="info">
           
@@ -292,7 +316,7 @@
           <div class="price">$40.76<span class="was">$57.48</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/refurbished-proscenic-m7-pro-lds-robot-vacuum-cleaner-with-l-gb521868">
+      <a class="card" data-off="26" href="/deal/refurbished-proscenic-m7-pro-lds-robot-vacuum-cleaner-with-l-gb521868">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2023-08-25/Proscenic-M7-Pro-Robot-Vacuum-Cleaner-Black-521868-0._w800_.jpg" alt="Refurbished Proscenic M7 Pro LDS Robot Vacuum Cleaner with Laser navigation, 2700Pa Powerful Suction, App Support, Alexa Control, Multi Mapping, Ideal for Pet&#x27;s Hair, Hard Floors, Carpet" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">26% off</span></div>
         <div class="info">
           
@@ -301,7 +325,7 @@
           <div class="price">$114.94<span class="was">$155.71</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/longer-ray5-minis-2-5w-enclosed-laser-engraver-0-04mm-precis-gb531205">
+      <a class="card" data-off="21" href="/deal/longer-ray5-minis-2-5w-enclosed-laser-engraver-0-04mm-precis-gb531205">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-03-18/LONGER-RAY5-MiniS-2-5W-Enclosed-Laser-Engraver-EU-Plug-531205-0._w800_.jpg" alt="LONGER Ray5 MiniS 2.5W Enclosed Laser Engraver, 0.04mm Precision, 12000mm/min Speed, 130×140mm Work Area, Class 1 Safety Protection, WiFi/USB/App Control, Compatible with Wood/Acrylic/Leather/Metal/Ceramic" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">22% off</span></div>
         <div class="info">
           
@@ -310,7 +334,7 @@
           <div class="price">$89.87<span class="was">$114.94</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/liectroux-yw910-window-cleaning-robot-double-water-spray-300-gb526821">
+      <a class="card" data-off="21" href="/deal/liectroux-yw910-window-cleaning-robot-double-water-spray-300-gb526821">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2024-11-27/Liectroux-YW910-Window-Cleaning-Robot-526821-1._w800_.jpg" alt="Liectroux YW910 Window Cleaning Robot, Double Water Spray, 3000Pa Vacuum Suction, Laser Sensor, App &amp; Remote Control, Memory Function" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">22% off</span></div>
         <div class="info">
           
@@ -319,7 +343,7 @@
           <div class="price">$106.59<span class="was">$135.85</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/longer-ray5-mini-3-5w-laser-engraver-0-04mm-precision-12-000-gb528628">
+      <a class="card" data-off="20" href="/deal/longer-ray5-mini-3-5w-laser-engraver-0-04mm-precision-12-000-gb528628">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-05-27/longer-ray5-mini-3-5w-laser-engraver-2cde9b-1748338455485._w800_.jpg" alt="LONGER RAY5 Mini 3.5W Laser Engraver, 0.04mm Precision, 12,000mm/min Speed, for Wood/ Acrylic/ Leather/ Metal, 130*140mm" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">21% off</span></div>
         <div class="info">
           
@@ -328,7 +352,7 @@
           <div class="price">$82.56<span class="was">$104.49</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/creality-falcon-a1-pro-20w-laser-engraver-rotary-kit-gb531802">
+      <a class="card" data-off="20" href="/deal/creality-falcon-a1-pro-20w-laser-engraver-rotary-kit-gb531802">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-08-12/creality-falcon-a1-pro-20w-laser-engraver-with-rotary-kit-011672-1786515010206._w800_.jpg" alt="Creality Falcon A1 Pro 20W Laser Engraver + Rotary Kit" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">20% off</span></div>
         <div class="info">
           
@@ -337,7 +361,7 @@
           <div class="price">$772.29<span class="was">$970.84</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/mecpow-m1-fda-class-1-5w-laser-engraver-0-01-mm-accuracy-100-gb530064">
+      <a class="card" data-off="20" href="/deal/mecpow-m1-fda-class-1-5w-laser-engraver-0-01-mm-accuracy-100-gb530064">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-09-03/Mecpow-M1-Laser-Engraver-5W--EU--530064-6._w800_.jpg" alt="Mecpow M1 FDA Class 1 5W Laser Engraver, 0.01 mm Accuracy, 10000 mm/min, 100 x 100 mm Engraving Area, WIFI &amp; USB &amp; TF Card Connections - White and Green" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">20% off</span></div>
         <div class="info">
           
@@ -346,21 +370,7 @@
           <div class="price">$124.36<span class="was">$155.71</span></div>
         </div>
       </a>
-  </div>
-
-  <section class="tier">
-    <img class="tier-pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
-    <div class="grid">
-      <a class="card" href="/deal/mecpow-m1-fda-class-1-5w-laser-engraver-0-01-mm-accuracy-100-gb530064">
-        <div class="shot"><img src="https://img.gkbcdn.com/p/2025-09-03/Mecpow-M1-Laser-Engraver-5W--EU--530064-6._w800_.jpg" alt="Mecpow M1 FDA Class 1 5W Laser Engraver, 0.01 mm Accuracy, 10000 mm/min, 100 x 100 mm Engraving Area, WIFI &amp; USB &amp; TF Card Connections - White and Green" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">20% off</span></div>
-        <div class="info">
-          
-          <div class="name">Mecpow M1 FDA Class 1 5W Laser Engraver, 0.01 mm Accuracy, 10000 mm/min, 100 x 100 mm Engraving Area, WIFI &amp; USB &amp; TF Card Connections - White and Green</div>
-          <div class="store">Geekbuying</div>
-          <div class="price">$124.36<span class="was">$155.71</span></div>
-        </div>
-      </a>
-      <a class="card" href="/deal/sculpfun-e1-pro-21w-enclosed-laser-engraver-400-320mm-workin-gb531646">
+      <a class="card" data-off="20" href="/deal/sculpfun-e1-pro-21w-enclosed-laser-engraver-400-320mm-workin-gb531646">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-06-18/SCULPFUN-E1-Pro-21W-Enclosed-Laser-Engraver-531646-0._w800_.jpg" alt="SCULPFUN E1 Pro 21W Enclosed Laser Engraver, 400×320mm Working Area, 600mm/s CoreXY, HD Camera, Class 1 Safety, Air Assist" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">20% off</span></div>
         <div class="info">
           
@@ -369,7 +379,16 @@
           <div class="price">$584.18<span class="was">$730.48</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/longer-ray5-minis-10w-enclosed-laser-engraver-class-1-safety-gb531211">
+      <a class="card" data-off="19" href="/deal/longer-ray5-mini-2-5w-laser-engraver-0-04mm-precision-12-000-gb528627">
+        <div class="shot"><img src="https://img.gkbcdn.com/p/2025-05-27/longer-ray5-mini-2-5w-laser-engraver-09a78f-1748338469416._w800_.jpg" alt="LONGER RAY5 Mini 2.5W Laser Engraver, 0.04mm Precision, 12,000mm/min Speed, for Wood/ Acrylic/ Leather, 130*140mm" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">20% off</span></div>
+        <div class="info">
+          
+          <div class="name">LONGER RAY5 Mini 2.5W Laser Engraver, 0.04mm Precision, 12,000mm/min Speed, for Wood/ Acrylic/ Leather, 130*140mm</div>
+          <div class="store">Geekbuying</div>
+          <div class="price">$75.24<span class="was">$94.04</span></div>
+        </div>
+      </a>
+      <a class="card" data-off="17" href="/deal/longer-ray5-minis-10w-enclosed-laser-engraver-class-1-safety-gb531211">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-03-18/LONGER-RAY5-MiniS-10W-Enclosed-Laser-Engraver-EU-Plug-531211-0._w800_.jpg" alt="LONGER Ray5 MiniS 10W Enclosed Laser Engraver, Class 1 Safety Protection, 0.1mm Precision, 12000mm/min Speed, 130×120mm Work Area, 20mm Cutting Depth, WiFi/USB/App Control, Compatible with Wood/Acrylic/Leather/Metal/Ceramic" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">18% off</span></div>
         <div class="info">
           
@@ -378,7 +397,7 @@
           <div class="price">$197.51<span class="was">$240.35</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/creality-falcon-a1-pro-20w-laser-engraver-cutter-600mm-s-spe-gb529795">
+      <a class="card" data-off="17" href="/deal/creality-falcon-a1-pro-20w-laser-engraver-cutter-600mm-s-spe-gb529795">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-07-30/Creality-Falcon-A1-Pro-20W-Laser-Engraver-Cutter-Gray-529795-0._w800_.jpg" alt="Creality Falcon A1 Pro 20W Laser Engraver &amp; Cutter – 600mm/s Speed, AI Camera, 4.3&quot; Touchscreen, 358x268mm" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">18% off</span></div>
         <div class="info">
           
@@ -387,7 +406,7 @@
           <div class="price">$730.48<span class="was">$887.24</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/mecpow-x4-pro-22w-fda-class-1-laser-engraving-machine-weldin-gb532590">
+      <a class="card" data-off="17" href="/deal/mecpow-x4-pro-22w-fda-class-1-laser-engraving-machine-weldin-gb532590">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-11-12/mecpow-x4-pro-22w-laser-engraver-cutter-head-shield-gloves-12-pet-tags-07265d-1794472993185._w800_.jpg" alt="Mecpow X4 Pro 22W FDA Class 1 Laser Engraving Machine + Welding Head &amp; Neck Protection Shield + Heat-Resistant Welding Gloves + 12pcs Pet Tags (20mm+25mm)" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">18% off</span></div>
         <div class="info">
           
@@ -396,7 +415,7 @@
           <div class="price">$490.12<span class="was">$594.63</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/longer-ray5-mini-5-5w-laser-engraver-0-08-0-08mm-laser-spot-gb531213">
+      <a class="card" data-off="17" href="/deal/longer-ray5-mini-5-5w-laser-engraver-0-08-0-08mm-laser-spot-gb531213">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-03-18/LONGER-RAY5-Mini-5-5W-Laser-Engraver-EU-Plug-531213-0._w800_.jpg" alt="LONGER Ray5 Mini 5.5W Laser Engraver, 0.08×0.08mm Laser Spot, 12000mm/min Speed, 130×130mm Work Area, 8mm Cutting Depth, WiFi/USB/App Control, Compatible with Wood/Acrylic/Leather/Metal/Ceramic" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">17% off</span></div>
         <div class="info">
           
@@ -405,7 +424,7 @@
           <div class="price">$103.46<span class="was">$125.40</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/longer-lk10-3d-printer-500mm-s-print-speed-0-1mm-accuracy-22-gb531670">
+      <a class="card" data-off="16" href="/deal/longer-lk10-3d-printer-500mm-s-print-speed-0-1mm-accuracy-22-gb531670">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-06-26/LONGER-LK10-FDM-3D-Printer-531670-0._w800_.jpg" alt="LONGER LK10 3D Printer, 500mm/s Print Speed, 0.1mm Accuracy, 225×225×265mm Build Volume, Full Auto Leveling, 4.3-inch Touchscreen, Dual Z-Axis, 300°C Hotend, WiFi/LAN/USB Connectivity, Compatible with PLA/PETG/ABS/ASA/TPU" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">16% off</span></div>
         <div class="info">
           
@@ -414,7 +433,7 @@
           <div class="price">$235.13<span class="was">$281.12</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/creality-falcon-a1-10w-fda-class-1-laser-600mm-s-fast-engrav-gb527682">
+      <a class="card" data-off="16" href="/deal/creality-falcon-a1-10w-fda-class-1-laser-600mm-s-fast-engrav-gb527682">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-02-21/creality-falcon-a1-10w-laser--a2d561-1740135281609._w800_.jpg" alt="Creality Falcon A1 10W FDA Class 1 Laser, 600mm/s Fast Engraving, Built-in Camera, Smart Material Detection Eye-Protection Cover,  0.06 - 0.08mm Compressed Spot, Extraction Fan, 305*381mm" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">16% off</span></div>
         <div class="info">
           
@@ -423,7 +442,7 @@
           <div class="price">$437.87<span class="was">$521.48</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/creality-falcon-a1-pro-20w-laser-engraver-cutter-12pcs-wood-gb532587">
+      <a class="card" data-off="15" href="/deal/creality-falcon-a1-pro-20w-laser-engraver-cutter-12pcs-wood-gb532587">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-11-12/creality-falcon-a1-pro-20w-laser-engraver-cutter-gray-49d028-1794467715042._w800_.jpg" alt="Creality Falcon A1 Pro 20W Laser Engraver &amp; Cutter + 12pcs Wood Sheets + 12pcs 25mm Pet Tags" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">15% off</span></div>
         <div class="info">
           
@@ -432,7 +451,7 @@
           <div class="price">$751.38<span class="was">$887.24</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/gweike-g2-pro-20w-fiber-laser-150x150mm-1-5mm-depth-30-color-gb525619">
+      <a class="card" data-off="15" href="/deal/gweike-g2-pro-20w-fiber-laser-150x150mm-1-5mm-depth-30-color-gb525619">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2024-09-02/Gweike-Cloud-G2-Pro-20W-Fiber-Laser-Marking-Machine-Electric-Lift-525619-0._w800_.jpg" alt="Gweike G2 Pro 20W Fiber Laser, 150x150mm, 1.5mm Depth, 30+ Colors, Auto  Lift" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">15% off</span></div>
         <div class="info">
           
@@ -441,8 +460,244 @@
           <div class="price">$1,462.01<span class="was">$1,723.27</span></div>
         </div>
       </a>
-    </div>
-  </section>
+      <a class="card" data-off="14" href="/deal/shuohao-8-in-1-heat-press-machine-15-15in-for-cap-bag-mouse-gb525663">
+        <div class="shot"><img src="https://img.gkbcdn.com/p/2024-09-05/SHUOHAO-8-In-1-Heat-Press-Machine-525663-0._w800_.jpg" alt="SHUOHAO 8 In 1 Heat Press Machine, 15*15in, For Cap/Bag/Mouse/Pad/Phone Case/Tape/Stickers/Mug/Plate/Puzzle/T-shirts" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">15% off</span></div>
+        <div class="info">
+          
+          <div class="name">SHUOHAO 8 In 1 Heat Press Machine, 15*15in, For Cap/Bag/Mouse/Pad/Phone Case/Tape/Stickers/Mug/Plate/Puzzle/T-shirts</div>
+          <div class="store">Geekbuying</div>
+          <div class="price">$239.31<span class="was">$281.12</span></div>
+        </div>
+      </a>
+      <a class="card" data-off="14" href="/deal/sculpfun-c1-6w-mini-laser-engraver-0-06mm-precision-laser-sp-gb531651">
+        <div class="shot"><img src="https://img.gkbcdn.com/p/2026-06-23/SCULPFUN-C1-6W-Mini-Laser-Engraver-531651-0._w800_.jpg" alt="SCULPFUN C1 6W Mini Laser Engraver, 0.06mm Precision Laser Spot, 150×130mm Working Area, 10000mm/min Speed, One-Step Installation, LightBurn &amp; LaserGRBL Compatible, 100+ Material Support" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">14% off</span></div>
+        <div class="info">
+          
+          <div class="name">SCULPFUN C1 6W Mini Laser Engraver, 0.06mm Precision Laser Spot, 150×130mm Working Area, 10000mm/min Speed, One-Step Installation, LightBurn &amp; LaserGRBL Compatible, 100+ Material Support</div>
+          <div class="store">Geekbuying</div>
+          <div class="price">$124.36<span class="was">$145.26</span></div>
+        </div>
+      </a>
+      <a class="card" data-off="14" href="/deal/gweike-g2-pro-30w-laser-150x150mm-3mm-depth-90-colors-dual-r-gb525414">
+        <div class="shot"><img src="https://img.gkbcdn.com/p/2024-08-09/Gweike-Cloud-G2-PRO-30W-Fiber-Laser-Marking-Machine-Electric-Lift-525414-0._w800_.jpg" alt="Gweike G2 PRO 30W Laser, 150x150mm, 3mm Depth,90+ Colors, Dual Red Light, Auto Lift" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">14% off</span></div>
+        <div class="info">
+          
+          <div class="name">Gweike G2 PRO 30W Laser, 150x150mm, 3mm Depth,90+ Colors, Dual Red Light, Auto Lift</div>
+          <div class="store">Geekbuying</div>
+          <div class="price">$1,702.37<span class="was">$1,984.53</span></div>
+        </div>
+      </a>
+      <a class="card" data-off="13" href="/deal/creality-falcon-t1-5-in-1-laser-engraver-20w-fiber-module-10-gb531573">
+        <div class="shot"><img src="https://img.gkbcdn.com/p/2026-05-28/Creality-Falcon-T1-20W-Fiber-Laser-Engraver-531573-0._w800_.jpg" alt="Creality Falcon T1 5-in-1 Laser Engraver, 20W Fiber Module, 10,000mm/s High Speed, 0.001mm Ultra Precision, Smart Camera, Class 1 Safety" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">13% off</span></div>
+        <div class="info">
+          
+          <div class="name">Creality Falcon T1 5-in-1 Laser Engraver, 20W Fiber Module, 10,000mm/s High Speed, 0.001mm Ultra Precision, Smart Camera, Class 1 Safety</div>
+          <div class="store">Geekbuying</div>
+          <div class="price">$1,848.68<span class="was">$2,135.02</span></div>
+        </div>
+      </a>
+      <a class="card" data-off="13" href="/deal/creality-falcon-t1-5-in-1-laser-engraver-20w-diode-module-10-gb531574">
+        <div class="shot"><img src="https://img.gkbcdn.com/p/2026-05-28/Creality-Falcon-T1-20W-Diode-Laser-Engraver-531574-0._w800_.jpg" alt="Creality Falcon T1 5-in-1 Laser Engraver, 20W Diode Module, 10,000mm/s High Speed, 0.001mm Ultra Precision, Smart Camera, Class 1 Safety" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">13% off</span></div>
+        <div class="info">
+          
+          <div class="name">Creality Falcon T1 5-in-1 Laser Engraver, 20W Diode Module, 10,000mm/s High Speed, 0.001mm Ultra Precision, Smart Camera, Class 1 Safety</div>
+          <div class="store">Geekbuying</div>
+          <div class="price">$1,712.82<span class="was">$1,974.08</span></div>
+        </div>
+      </a>
+      <a class="card" data-off="13" href="/deal/creality-falcon-t1-5-in-1-laser-engraver-40w-diode-module-10-gb531572">
+        <div class="shot"><img src="https://img.gkbcdn.com/p/2026-05-28/Creality-Falcon-T1-40W-Diode-Laser-Engraver-531572-0._w800_.jpg" alt="Creality Falcon T1 5-in-1 Laser Engraver, 40W Diode Module, 10,000mm/s High Speed, 0.001mm Ultra Precision, Smart Camera, Class 1 Safety" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">13% off</span></div>
+        <div class="info">
+          
+          <div class="name">Creality Falcon T1 5-in-1 Laser Engraver, 40W Diode Module, 10,000mm/s High Speed, 0.001mm Ultra Precision, Smart Camera, Class 1 Safety</div>
+          <div class="store">Geekbuying</div>
+          <div class="price">$2,057.69<span class="was">$2,369.11</span></div>
+        </div>
+      </a>
+      <a class="card" data-off="12" href="/deal/sculpfun-s9-5-5w-laser-engraver-0-06mm-ultra-fine-compressed-gb481991">
+        <div class="shot"><img src="https://img.gkbcdn.com/p/2024-10-10/sculpfun-s9-laser-engraver-8d9c81-1728539928964._w800_.jpg" alt="SCULPFUN S9 5.5W Laser Engraver, 0.06mm Ultra-Fine Compressed Spot, Diode Laser, 0.08mm High Precision, Cut 15mm Thick Wood 10mm Acrylic, Fixed Focus, Engraving Area 410*420mm" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">12% off</span></div>
+        <div class="info">
+          
+          <div class="name">SCULPFUN S9 5.5W Laser Engraver, 0.06mm Ultra-Fine Compressed Spot, Diode Laser, 0.08mm High Precision, Cut 15mm Thick Wood 10mm Acrylic, Fixed Focus, Engraving Area 410*420mm</div>
+          <div class="store">Geekbuying</div>
+          <div class="price">$146.30<span class="was">$167.20</span></div>
+        </div>
+      </a>
+      <a class="card" data-off="12" href="/deal/longer-ray5-minis-3-5w-enclosed-laser-engraver-class-1-safet-gb531206">
+        <div class="shot"><img src="https://img.gkbcdn.com/p/2026-03-18/LONGER-RAY5-MiniS-3-5W-Enclosed-Laser-Engraver-EU-Plug-531206-0._w800_.jpg" alt="LONGER Ray5 MiniS 3.5W Enclosed Laser Engraver, Class 1 Safety Protection, 0.04mm Precision, 12000mm/min Speed, 130×140mm Work Area, WiFi/USB/App Control, 12mm Cutting Depth, Compatible with Wood/Acrylic/Leather/Metal/Ceramic" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">12% off</span></div>
+        <div class="info">
+          
+          <div class="name">LONGER Ray5 MiniS 3.5W Enclosed Laser Engraver, Class 1 Safety Protection, 0.04mm Precision, 12000mm/min Speed, 130×140mm Work Area, WiFi/USB/App Control, 12mm Cutting Depth, Compatible with Wood/Acrylic/Leather/Metal/Ceramic</div>
+          <div class="store">Geekbuying</div>
+          <div class="price">$109.73<span class="was">$125.40</span></div>
+        </div>
+      </a>
+      <a class="card" data-off="12" href="/deal/mecpow-x4-pro-22w-fda-class-1-laser-engraving-machine-built-gb525182">
+        <div class="shot"><img src="https://img.gkbcdn.com/p/2025-11-13/mecpow-x4-pro-22w-laser-engraver-cutter-d0f7a8-1763031231182._w800_.jpg" alt="Mecpow X4 Pro 22W FDA Class 1 Laser Engraving Machine, Built-in Camera, 22000mm/min Speed, 0.08x0.1mm Laser Spot, Support LightBurn/ LaserGRBL/ MKSLaser, 410*400mm" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">12% off</span></div>
+        <div class="info">
+          
+          <div class="name">Mecpow X4 Pro 22W FDA Class 1 Laser Engraving Machine, Built-in Camera, 22000mm/min Speed, 0.08x0.1mm Laser Spot, Support LightBurn/ LaserGRBL/ MKSLaser, 410*400mm</div>
+          <div class="store">Geekbuying</div>
+          <div class="price">$521.48<span class="was">$594.63</span></div>
+        </div>
+      </a>
+      <a class="card" data-off="12" href="/deal/longer-lk10-plus-3d-printer-500mm-s-high-speed-0-1mm-accurac-gb531671">
+        <div class="shot"><img src="https://img.gkbcdn.com/p/2026-06-26/LONGER-LK10-Plus-FDM-3D-Printer-531671-0._w800_.jpg" alt="LONGER LK10 Plus 3D Printer, 500mm/s High Speed, 0.1mm Accuracy, 320×320×400mm Build Volume, Full Auto Leveling, 4.3-inch Touchscreen, Dual Z-Axis, 300°C Hotend, WiFi/LAN/USB Connectivity, High-Flow Direct Drive" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">12% off</span></div>
+        <div class="info">
+          
+          <div class="name">LONGER LK10 Plus 3D Printer, 500mm/s High Speed, 0.1mm Accuracy, 320×320×400mm Build Volume, Full Auto Leveling, 4.3-inch Touchscreen, Dual Z-Axis, 300°C Hotend, WiFi/LAN/USB Connectivity, High-Flow Direct Drive</div>
+          <div class="store">Geekbuying</div>
+          <div class="price">$329.19<span class="was">$375.17</span></div>
+        </div>
+      </a>
+      <a class="card" data-off="12" href="/deal/gweike-g2-pro-20w-fiber-laser-110x110mm-1-5mm-depth-30-color-gb525617">
+        <div class="shot"><img src="https://img.gkbcdn.com/p/2024-09-02/Gweike-Cloud-G2-Pro-20W-Fiber-Laser-Marking-Machine-Manual-Lift-525617-0._w800_.jpg" alt="Gweike G2 Pro 20W Fiber Laser, 110x110mm, 1.5mm Depth, 30+ Colors, Manual Lift" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">12% off</span></div>
+        <div class="info">
+          
+          <div class="name">Gweike G2 Pro 20W Fiber Laser, 110x110mm, 1.5mm Depth, 30+ Colors, Manual Lift</div>
+          <div class="store">Geekbuying</div>
+          <div class="price">$1,128.64<span class="was">$1,284.36</span></div>
+        </div>
+      </a>
+      <a class="card" data-off="11" href="/deal/atomstack-swift-12w-laser-engraver-for-wood-acrylic-leather-gb530374">
+        <div class="shot"><img src="https://img.gkbcdn.com/p/2025-11-06/atomstack-swift-12w-laser-engraver-eu-9c8c24-1762396145865._w800_.jpg" alt="ATOMSTACK Swift 12W Laser Engraver for Wood, Acrylic, Leather – AI Text to Image for Custom Designs, 300x300mm Working Area" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">11% off</span></div>
+        <div class="info">
+          
+          <div class="name">ATOMSTACK Swift 12W Laser Engraver for Wood, Acrylic, Leather – AI Text to Image for Custom Designs, 300x300mm Working Area</div>
+          <div class="store">Geekbuying</div>
+          <div class="price">$166.16<span class="was">$187.06</span></div>
+        </div>
+      </a>
+      <a class="card" data-off="11" href="/deal/atomstack-a20-pro-v2-20w-laser-engraver-400mm-s-high-speed-0-gb527769">
+        <div class="shot"><img src="https://img.gkbcdn.com/p/2025-02-24/AtomStack-A20-Pro-V2-20W-Laser-Engraver-527769-0._w800_.jpg" alt="ATOMSTACK A20 Pro V2 20W Laser Engraver, 400mm/s High Speed, 0.01mm Precision, 0.08 x 0.1mm Spot, 400*365mm" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">11% off</span></div>
+        <div class="info">
+          
+          <div class="name">ATOMSTACK A20 Pro V2 20W Laser Engraver, 400mm/s High Speed, 0.01mm Precision, 0.08 x 0.1mm Spot, 400*365mm</div>
+          <div class="store">Geekbuying</div>
+          <div class="price">$333.37<span class="was">$375.17</span></div>
+        </div>
+      </a>
+      <a class="card" data-off="11" href="/deal/longer-laser-b1-20w-laser-engraver-cutter-4-core-laser-head-gb520995">
+        <div class="shot"><img src="https://img.gkbcdn.com/p/2023-06-23/Longer-Laser-B1-20W-Laser-Engraver-Cutter-EU-520995-0._w800_.jpg" alt="LONGER Laser B1 20W Laser Engraver Cutter, 4-core Laser Head, 22-24W Output Power, 450 x 440mm Engraving Area" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">11% off</span></div>
+        <div class="info">
+          
+          <div class="name">LONGER Laser B1 20W Laser Engraver Cutter, 4-core Laser Head, 22-24W Output Power, 450 x 440mm Engraving Area</div>
+          <div class="store">Geekbuying</div>
+          <div class="price">$416.97<span class="was">$469.22</span></div>
+        </div>
+      </a>
+      <a class="card" data-off="10" href="/deal/flashforge-creator-5-pro-3d-printer-4-independent-toolheads-gb531551">
+        <div class="shot"><img src="https://img.gkbcdn.com/p/2026-05-25/Flashforge-Creator-5-Pro-3D-Printer-531551-0._w800_.jpg" alt="Flashforge Creator 5 Pro 3D Printer, 4 Independent Toolheads, 300mm/s High-Speed, Zero Purge Waste, 65°C Heated Chamber, Enclosed Multi-Color &amp; Multi-Material" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">11% off</span></div>
+        <div class="info">
+          
+          <div class="name">Flashforge Creator 5 Pro 3D Printer, 4 Independent Toolheads, 300mm/s High-Speed, Zero Purge Waste, 65°C Heated Chamber, Enclosed Multi-Color &amp; Multi-Material</div>
+          <div class="store">Geekbuying</div>
+          <div class="price">$772.29<span class="was">$866.34</span></div>
+        </div>
+      </a>
+      <a class="card" data-off="10" href="/deal/shuohao-sh06-6-in-1-heat-press-machine-11-4-15in-for-cap-bag-gb522422">
+        <div class="shot"><img src="https://img.gkbcdn.com/p/2023-10-16/SHUOHAO-SH06-6-in-1-Heat-Press-Machine-522422-0._w800_.jpg" alt="SHUOHAO SH06 6 in 1 Heat Press Machine, 11.4*15in, for Cap/Bag/Mouse Pad/Phone Case/Pillows/Mug/Plate/Coaster/T-shirts" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">10% off</span></div>
+        <div class="info">
+          
+          <div class="name">SHUOHAO SH06 6 in 1 Heat Press Machine, 11.4*15in, for Cap/Bag/Mouse Pad/Phone Case/Pillows/Mug/Plate/Coaster/T-shirts</div>
+          <div class="store">Geekbuying</div>
+          <div class="price">$173.48<span class="was">$193.33</span></div>
+        </div>
+      </a>
+      <a class="card" data-off="10" href="/deal/refurbished-mecpow-m1-fda-class-1-3-5w-laser-engraver-0-01mm-gb531963">
+        <div class="shot"><img src="https://img.gkbcdn.com/p/2026-09-18/Mecpow-M1-3-5W-Laser-Engraver-531963-0._w800_.jpg" alt="Refurbished Mecpow M1 FDA Class 1 3.5W Laser Engraver, 0.01mm Accuracy, 10000mm/min, 100x100mm Engraving Area, WIFI &amp; USB &amp; TF Card Connections" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">10% off</span></div>
+        <div class="info">
+          
+          <div class="name">Refurbished Mecpow M1 FDA Class 1 3.5W Laser Engraver, 0.01mm Accuracy, 10000mm/min, 100x100mm Engraving Area, WIFI &amp; USB &amp; TF Card Connections</div>
+          <div class="store">Geekbuying</div>
+          <div class="price">$93.01<span class="was">$103.46</span></div>
+        </div>
+      </a>
+      <a class="card" data-off="10" href="/deal/sculpfun-s30-pro-10w-laser-engraver-cutter-automatic-air-ass-gb517374">
+        <div class="shot"><img src="https://img.gkbcdn.com/p/2024-10-10/sculpfun-s30-pro-10w-laser-engraver-cutter-e36f30-1728546861735._w800_.jpg" alt="SCULPFUN S30 Pro 10W Laser Engraver Cutter, Automatic Air-assist, 0.06*0.08mm Laser Focus, 32-bit Motherboard, Replaceable Lens, Engraving Size 410*400mm, Expandable to 935*905mm" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">10% off</span></div>
+        <div class="info">
+          
+          <div class="name">SCULPFUN S30 Pro 10W Laser Engraver Cutter, Automatic Air-assist, 0.06*0.08mm Laser Focus, 32-bit Motherboard, Replaceable Lens, Engraving Size 410*400mm, Expandable to 935*905mm</div>
+          <div class="store">Geekbuying</div>
+          <div class="price">$281.12<span class="was">$312.47</span></div>
+        </div>
+      </a>
+      <a class="card" data-off="10" href="/deal/aliencell-x1-40w-desktop-diode-laser-engraver-air-assist-pro-gb530913">
+        <div class="shot"><img src="https://img.gkbcdn.com/p/2026-01-04/Aliencell-X1-40W-Desktop-Diode-Laser-Engraver-Air-Pump-530913-0._w800_.jpg" alt="Aliencell X1 40W Desktop Diode Laser Engraver + Air Assist Pro, 600mm/s Speed, 0.08×0.1mm Spot, 610×477mm Working Area, Dual 8MP Auto-Focus Camera, Standalone Touchscreen, 300+ Material &amp; File Support" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">10% off</span></div>
+        <div class="info">
+          
+          <div class="name">Aliencell X1 40W Desktop Diode Laser Engraver + Air Assist Pro, 600mm/s Speed, 0.08×0.1mm Spot, 610×477mm Working Area, Dual 8MP Auto-Focus Camera, Standalone Touchscreen, 300+ Material &amp; File Support</div>
+          <div class="store">Geekbuying</div>
+          <div class="price">$1,880.03<span class="was">$2,089.04</span></div>
+        </div>
+      </a>
+      <a class="card" data-off="9" href="/deal/liectroux-g7-robot-vacuum-cleaner-6500pa-suction-laser-navig-gb522325">
+        <div class="shot"><img src="https://img.gkbcdn.com/p/2023-09-28/Liectroux-G7-Robot-Vacuum-Cleaner-522325-0._w800_.jpg" alt="Liectroux G7 Robot Vacuum Cleaner, 6500Pa Suction, Laser Navigation, 5200mAh Battery, Run 180mins - Black" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">10% off</span></div>
+        <div class="info">
+          
+          <div class="name">Liectroux G7 Robot Vacuum Cleaner, 6500Pa Suction, Laser Navigation, 5200mAh Battery, Run 180mins - Black</div>
+          <div class="store">Geekbuying</div>
+          <div class="price">$235.13<span class="was">$260.22</span></div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/158123615564?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/waUAAeSwoPdpgbc3/s-l500.jpg" alt="Gutermann 103C-7410 Natural Cotton Thread 110 Yards-Light Slate Blue" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Gutermann 103C-7410 Natural Cotton Thread 110 Yards-Light Slate Blue</div>
+          <div class="store">eBay</div>
+          <div class="price">$7.37</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/158123614617?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/m6kAAeSwsFtpgZFr/s-l500.jpg" alt="Gutermann Sew-All Polyester Purpose Thread, 100m/110 yd, Petal Pink" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Gutermann Sew-All Polyester Purpose Thread, 100m/110 yd, Petal Pink</div>
+          <div class="store">eBay</div>
+          <div class="price">$7.37</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/157857210717?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/Og8AAeSwOtdpgZFs/s-l500.jpg" alt="Gutermann Sew-All Thread 110yd, Coral Red" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Gutermann Sew-All Thread 110yd, Coral Red</div>
+          <div class="store">eBay</div>
+          <div class="price">$7.42</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/157854393659?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/okkAAeSwnR9pe2p-/s-l500.jpg" alt="Gutermann 100P-203 Sew-All Thread 110 Yards-Light Blue" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Gutermann 100P-203 Sew-All Thread 110 Yards-Light Blue</div>
+          <div class="store">eBay</div>
+          <div class="price">$7.45</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/158127036584?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/b8EAAeSwxxRpfzVF/s-l500.jpg" alt="Gutermann Top Stitch Heavy Duty Thread 33 Yards-Scarlet" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Gutermann Top Stitch Heavy Duty Thread 33 Yards-Scarlet</div>
+          <div class="store">eBay</div>
+          <div class="price">$7.53</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="https://www.ebay.com/itm/157947961589?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+        <div class="shot"><img src="https://i.ebayimg.com/images/g/QaYAAeSwku5pfaag/s-l500.jpg" alt="Gutermann Natural Cotton Thread 110 Yds: Dark Yellow" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Gutermann Natural Cotton Thread 110 Yds: Dark Yellow</div>
+          <div class="store">eBay</div>
+          <div class="price">$7.75</div>
+        </div>
+      </a>
+  </div>
+
+  <p class="nohits" hidden>No deals at that level in this department right now.
+     Tap <strong>All Deals</strong> to see everything again.</p>
 
   <p class="note">Shelves here: <a href="/search?cat=crafts&sub=Cutting Machines">Cutting Machines</a> &middot; <a href="/search?cat=crafts&sub=Sewing &amp; Fabric">Sewing &amp; Fabric</a></p>
 
@@ -530,6 +785,49 @@ before deciding the bundle is good value.</p>
 </div>
 <script src="/js/subscribe.js?v=20261207a" defer></script>
 <script>
+/* The pin bar filters the grid already on the page. MJ, 20 Dec: you land
+   on All Deals, and a pin narrows what is there -- it does not take you to
+   another page. Pressing the pin you are on returns you to All Deals. */
+(function(){
+  var bar = document.querySelector('.pinbar');
+  if (!bar) return;
+  var grid  = document.getElementById('deals');
+  var none  = document.querySelector('.nohits');
+  var count = bar.querySelector('.pincount');
+  if (!grid) return;
+  var cards = [].slice.call(grid.querySelectorAll('.card'));
+
+  function apply(min){
+    var shown = 0;
+    cards.forEach(function(c){
+      var off = parseInt(c.getAttribute('data-off'), 10);
+      var ok  = (min < 0) || (off >= min);
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (none) none.hidden = shown !== 0;
+    if (count) count.textContent = shown
+      ? shown + (shown === 1 ? ' deal' : ' deals')
+      : '';
+  }
+
+  bar.addEventListener('click', function(e){
+    var b = e.target.closest('.pinb');
+    if (!b) return;
+    var wasOn = b.classList.contains('on');
+    var all   = bar.querySelector('.pinb[data-min="-1"]');
+    var pick  = (wasOn && b !== all) ? all : b;
+    [].forEach.call(bar.querySelectorAll('.pinb'), function(x){
+      var on = x === pick;
+      x.classList.toggle('on', on);
+      x.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    apply(parseInt(pick.getAttribute('data-min'), 10));
+  });
+
+  apply(-1);
+})();
+
 /* The strip arrows and the tier filter.
 
    Everything this touches is ALREADY in the HTML: every product, every shelf

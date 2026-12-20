@@ -1363,7 +1363,68 @@ CSS = """
 _OFFERS_CACHE = None
 
 
+PINBAR_CSS = """
+  /* The pin bar: MJ's five badges under the subcategory strip. You land on
+     All Deals, so the page is never empty before you touch anything. */
+  .pinbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+          justify-content:center;margin:4px 0 20px;}
+  .pinb{background:none;border:none;padding:0;cursor:pointer;opacity:.66;
+        transition:opacity .16s,transform .16s;border-radius:10px;}
+  .pinb:hover{opacity:.95;}
+  .pinb:focus-visible{outline:2px solid #f4d18b;outline-offset:3px;}
+  .pinb.on{opacity:1;transform:translateY(-1px);
+           filter:drop-shadow(0 3px 11px rgba(240,190,90,.5));}
+  .pinb img{display:block;height:44px;width:auto;}
+  .pincount{flex:1 0 100%;text-align:center;margin:2px 0 0;
+            color:var(--muted);font-size:14px;}
+  .nohits{text-align:center;color:var(--muted);padding:26px 10px;}
+  @media(max-width:600px){ .pinb img{height:36px;} }
+"""
+
 PAGE_JS = r'''<script>
+/* The pin bar filters the grid already on the page. MJ, 20 Dec: you land
+   on All Deals, and a pin narrows what is there -- it does not take you to
+   another page. Pressing the pin you are on returns you to All Deals. */
+(function(){
+  var bar = document.querySelector('.pinbar');
+  if (!bar) return;
+  var grid  = document.getElementById('deals');
+  var none  = document.querySelector('.nohits');
+  var count = bar.querySelector('.pincount');
+  if (!grid) return;
+  var cards = [].slice.call(grid.querySelectorAll('.card'));
+
+  function apply(min){
+    var shown = 0;
+    cards.forEach(function(c){
+      var off = parseInt(c.getAttribute('data-off'), 10);
+      var ok  = (min < 0) || (off >= min);
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (none) none.hidden = shown !== 0;
+    if (count) count.textContent = shown
+      ? shown + (shown === 1 ? ' deal' : ' deals')
+      : '';
+  }
+
+  bar.addEventListener('click', function(e){
+    var b = e.target.closest('.pinb');
+    if (!b) return;
+    var wasOn = b.classList.contains('on');
+    var all   = bar.querySelector('.pinb[data-min="-1"]');
+    var pick  = (wasOn && b !== all) ? all : b;
+    [].forEach.call(bar.querySelectorAll('.pinb'), function(x){
+      var on = x === pick;
+      x.classList.toggle('on', on);
+      x.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    apply(parseInt(pick.getAttribute('data-min'), 10));
+  });
+
+  apply(-1);
+})();
+
 /* The strip arrows and the tier filter.
 
    Everything this touches is ALREADY in the HTML: every product, every shelf
@@ -1422,24 +1483,57 @@ def shelf_strip(key, items):
     if len(shelves) < 2:
         return "", ""
 
-    def tile_for(name):
-        """The real-photograph tile build-sub-collage.py made for this shelf.
+    # The best real photograph each shelf already owns: the merchant's own
+    # picture of its biggest discount. Used when the shelf has no designed
+    # tile. These are the same feed images already on every product card, so
+    # nothing is shown that we are not licensed to show, and nothing is drawn.
+    best = {}
+    for i in items:
+        sub = (i.get("subcategory") or "").strip()
+        img = i.get("image") or ""
+        if not sub or not img:
+            continue
+        try:
+            pp, oo = float(i.get("price") or 0), float(i.get("original_price") or 0)
+            d = (oo - pp) / oo * 100 if oo and pp and oo > pp else 0
+        except (TypeError, ValueError):
+            d = 0
+        if sub not in best or d > best[sub][0]:
+            best[sub] = (d, img)
 
-        Three actual product photographs from the feed. That builder's own
-        header carries MJ's rule: nothing drawn, nothing generated. A shelf
-        with no tile shows its name on glass rather than an invented picture.
+    def tile_for(name):
+        """This shelf's picture: MJ's designed tile, else a real product photo.
+
+        It used to be the designed tile or nothing. When the collages came off
+        on 20 Dec every Electronics tile became an empty brown box -- the name
+        and a count floating on glass, which reads as a page that failed to
+        load rather than as a clean design.
+
+        So the fallback is the shelf's own best-discounted product photograph,
+        straight from the merchant feed. Still MJ's rule: nothing drawn,
+        nothing generated. A shelf with no photograph at all keeps the plain
+        name, because an invented picture is still worse than none.
         """
         f = name.lower().replace(" & ", "-and-").replace(" ", "-")
         rel = f"assets/categories/sub/{key}--{f}.jpg"
-        return rel if (ROOT / rel).exists() else None
+        if (ROOT / rel).exists():
+            return rel
+        hit = best.get(name)
+        return hit[1] if hit else None
 
     parts = []
     for name, n in shelves:
         tile = tile_for(name)
         cap = (f'<span class="shelf-tile-cap"><b>{esc(name)}</b>'
                f'<i>{n}</i></span>')
-        img = (f'<img src="/{tile}" alt="{esc(name)}" loading="lazy" '
-               f'decoding="async">' if tile else "")
+        # A repo tile is a relative path and needs the leading slash; a feed
+        # photograph is already an absolute URL and must not get one, or it
+        # becomes /https://... and every tile 404s.
+        src = tile if (tile or "").startswith("http") else f"/{tile}"
+        img = (f'<img src="{esc(src)}" alt="{esc(name)}" loading="lazy" '
+               f'decoding="async" '
+               f'onerror="this.closest(\'.shelf-tile\').classList.add(\'noimg\');'
+               f'this.remove()">' if tile else "")
         parts.append(
             f'      <a class="shelf-tile{"" if tile else " noimg"}" '
             f'href="/search?cat={esc(key)}&sub={esc(name)}">{img}{cap}</a>')
@@ -1461,6 +1555,33 @@ def shelf_strip(key, items):
             for name, _ in shelves)
         + "</p>")
     return strip, plain
+
+
+
+def pin_bar():
+    """MJ's five pins as a filter bar, sitting under the subcategory strip.
+
+    His layout, 20 Dec: subcategories on top, then "all deals Black Friday
+    and that's all the categories of how good the deal is", then the
+    products. You LAND on All Deals -- nothing to click to see everything --
+    and a pin narrows the grid already on the page rather than sending you
+    somewhere new. One page, one stream of products.
+
+    They were section headers before, each over its own band. That split the
+    page into four short rows and pushed the rest of the department down the
+    screen. Everything funnels into one grid now.
+    """
+    out = ['  <nav class="pinbar" aria-label="How good the deal is">',
+           '    <button class="pinb on" type="button" data-min="-1" '
+           'aria-pressed="true" aria-label="All deals">'
+           '<img src="/assets/badges/all-deals.png" alt="All Deals"></button>']
+    for floor, slug_, label in TIER_PINS:
+        out.append(f'    <button class="pinb" type="button" data-min="{floor}" '
+                   f'aria-pressed="false" aria-label="{esc(label)}">'
+                   f'<img src="/assets/badges/{slug_}.png" alt="{esc(label)}"></button>')
+    out.append('    <p class="pincount" role="status"></p>')
+    out.append('  </nav>')
+    return "\n".join(out)
 
 
 def tier_sections(items, card_of, already=()):
@@ -1622,7 +1743,8 @@ def build(key, meta, items, all_depts, stamp):
         shot_block = (f'<div class="shot">{shot}{badge}</div>' if shot
                       else '')
         name_badge = '' if shot else badge
-        _card = f"""      <a class="card{'' if shot else ' noshot'}" href="{esc(href)}"{rel}>
+        pct = int((o - p) / o * 100) if (p and o and o > p) else -1
+        _card = f"""      <a class="card{'' if shot else ' noshot'}" data-off="{pct}" href="{esc(href)}"{rel}>
         {shot_block}
         <div class="info">
           {name_badge}
@@ -1800,7 +1922,7 @@ def build(key, meta, items, all_depts, stamp):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-<style>{CSS}</style>
+<style>{CSS}{PINBAR_CSS}</style>
 <link rel="stylesheet" href="/css/stage.css?{ASSET_V}">
 <!-- The showroom hallway. It belongs behind these pages exactly as it
      does behind the rest of the site -- flat black here while every
@@ -1829,11 +1951,14 @@ def build(key, meta, items, all_depts, stamp):
        first thing. The sentence that used to sit here is below the grid. -->
 {strip_html}
 
-  <div class="grid">
-{chr(10).join(cards[:12])}
+{pin_bar()}
+
+  <div class="grid" id="deals">
+{chr(10).join(cards[:60])}
   </div>
 
-{tiers_html}
+  <p class="nohits" hidden>No deals at that level in this department right now.
+     Tap <strong>All Deals</strong> to see everything again.</p>
 
 {shelf_links}
 
