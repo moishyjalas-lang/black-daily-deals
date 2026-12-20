@@ -1425,6 +1425,27 @@ PAGE_JS = r'''<script>
   if (!grid) return;
   var cards = [].slice.call(grid.querySelectorAll('.card'));
 
+  function prune(){
+    // Hide a level nothing can reach. Runs again whenever cards arrive, so
+    // a department whose only deep discounts came from Amazon still gets its
+    // Steals pin.
+    var any = false;
+    [].forEach.call(bar.querySelectorAll('.pinb'), function(b){
+      var m = parseInt(b.getAttribute('data-min'), 10);
+      if (m < 0) return;
+      var n = cards.filter(function(c){
+        return parseInt(c.getAttribute('data-off'), 10) >= m; }).length;
+      b.hidden = n === 0;
+      if (!b.hidden) any = true;
+      b.setAttribute('aria-label',
+        (b.getAttribute('aria-label') || '').replace(/, \d+ deals$/, '') +
+        ', ' + n + ' deals');
+    });
+    // All Deals on its own is the state you are already in, so if no level
+    // survives the whole bar goes.
+    bar.hidden = !any;
+  }
+
   function apply(min){
     var shown = 0;
     cards.forEach(function(c){
@@ -1444,6 +1465,7 @@ PAGE_JS = r'''<script>
   // of them, because they were not in the list when it was taken.
   document.addEventListener('ebf:cards-added', function(){
     cards = [].slice.call(grid.querySelectorAll('.card'));
+    prune();
     var on = bar.querySelector('.pinb.on');
     apply(on ? parseInt(on.getAttribute('data-min'), 10) : -1);
   });
@@ -1462,6 +1484,7 @@ PAGE_JS = r'''<script>
     apply(parseInt(pick.getAttribute('data-min'), 10));
   });
 
+  prune();
   apply(-1);
 })();
 
@@ -1611,18 +1634,17 @@ def pin_bar(shown):
     page into four short rows and pushed the rest of the department down the
     screen. Everything funnels into one grid now.
     """
-    # A pin that leads to an empty grid does not ship. MJ's own rule, from
-    # the Electronics spec: nobody clicks a filter and lands on nothing. On
-    # 20 Dec /deals/home and /deals/toys both offered Black Friday Steals
-    # and both had zero deals at that level, so the pin was an invitation to
-    # an empty page. A level needs real deals in THIS department to appear.
-    levels = []
-    for floor, slug_, label in TIER_PINS:
-        n = sum(1 for d in shown if d >= floor)
-        if n:
-            levels.append((floor, slug_, label, n))
-    if not levels:
-        return ""
+    # A pin that leads to an empty grid does not ship -- MJ's own rule from
+    # the Electronics spec. But which pins can be filled is no longer known
+    # when this page is built: Amazon's deals arrive in the browser, live,
+    # and on 20 Dec that left /deals/toys and /deals/pets with no pins at all
+    # while holding 30 and 79 Amazon deals respectively.
+    #
+    # So every level is rendered and the browser hides the ones that nothing
+    # matches, once the live cards have landed. The server's count is kept as
+    # a starting hint so the bar is right before any script runs.
+    levels = [(floor, slug_, label, sum(1 for d in shown if d >= floor))
+              for floor, slug_, label in TIER_PINS]
 
     out = ['  <nav class="pinbar" aria-label="How good the deal is">',
            '    <button class="pinb on" type="button" data-min="-1" '

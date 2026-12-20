@@ -858,6 +858,27 @@ actually means</a>.</p>
   if (!grid) return;
   var cards = [].slice.call(grid.querySelectorAll('.card'));
 
+  function prune(){
+    // Hide a level nothing can reach. Runs again whenever cards arrive, so
+    // a department whose only deep discounts came from Amazon still gets its
+    // Steals pin.
+    var any = false;
+    [].forEach.call(bar.querySelectorAll('.pinb'), function(b){
+      var m = parseInt(b.getAttribute('data-min'), 10);
+      if (m < 0) return;
+      var n = cards.filter(function(c){
+        return parseInt(c.getAttribute('data-off'), 10) >= m; }).length;
+      b.hidden = n === 0;
+      if (!b.hidden) any = true;
+      b.setAttribute('aria-label',
+        (b.getAttribute('aria-label') || '').replace(/, \d+ deals$/, '') +
+        ', ' + n + ' deals');
+    });
+    // All Deals on its own is the state you are already in, so if no level
+    // survives the whole bar goes.
+    bar.hidden = !any;
+  }
+
   function apply(min){
     var shown = 0;
     cards.forEach(function(c){
@@ -877,6 +898,7 @@ actually means</a>.</p>
   // of them, because they were not in the list when it was taken.
   document.addEventListener('ebf:cards-added', function(){
     cards = [].slice.call(grid.querySelectorAll('.card'));
+    prune();
     var on = bar.querySelector('.pinb.on');
     apply(on ? parseInt(on.getAttribute('data-min'), 10) : -1);
   });
@@ -895,6 +917,7 @@ actually means</a>.</p>
     apply(parseInt(pick.getAttribute('data-min'), 10));
   });
 
+  prune();
   apply(-1);
 })();
 
