@@ -716,10 +716,12 @@ buying rather than after.</p>
       });
     });
     /* An arrow pointing at nothing is a dead control, so hide it at each end.
-       The tolerance used to be 4px, which left the arrow showing on Computers
-       where the strip overflows by six: it was offered, it took the tap, and
-       the strip moved six pixels -- indistinguishable from dead. Below one
-       tile's gap there is nothing worth scrolling to, so the arrow goes. */
+       Tolerance raised from 4px to 24px so an arrow offering less than a
+       gap's worth of travel does not show. NOTE: the click crawler first
+       reported these arrows dead on Computers, gift-cards and Pets, which
+       was wrong -- it was measuring .shelf-strip, not the .strip-rail this
+       script scrolls, and so read a 6px padding artifact instead of the
+       real 168-1974px of travel. The arrows were never broken. */
     var SLACK = 24;
     var sync = function () {
       var l = document.querySelector('.strip-arrow.left');

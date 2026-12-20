@@ -126,13 +126,16 @@ def check_buttons(page, url: str, faults: list) -> int:
             if not btn.is_visible() or btn.is_disabled():
                 continue
             # The strip scrolls, which changes scrollLeft rather than the
-            # markup, so compare that too.
-            snap = page.evaluate("""() => {const s=document.querySelector('.shelf-strip,.strip');
+            # markup, so compare that too -- on .strip-rail, which is what
+            # the page's own script scrolls. Reading .shelf-strip instead
+            # reported the arrow dead on three sound pages, and sent me to
+            # "fix" a 6px overflow that was never the real measurement.
+            snap = page.evaluate("""() => {const s=document.querySelector('.strip-rail');
                 return [document.body.innerHTML.length, s ? s.scrollLeft : -1];}""")
             btn.click(timeout=4000)
             page.wait_for_timeout(500)
             tested += 1
-            after = page.evaluate("""() => {const s=document.querySelector('.shelf-strip,.strip');
+            after = page.evaluate("""() => {const s=document.querySelector('.strip-rail');
                 return [document.body.innerHTML.length, s ? s.scrollLeft : -1];}""")
             if after == snap and page.url == before:
                 faults.append((url, f"'{name}' does nothing when tapped ({expect} expected)"))
