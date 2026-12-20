@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Store Gift Cards deals &mdash; Everyday Black Friday</title>
+<meta name="description" content="Store cards, restaurant cards and the open-loop Visa and Mastercard cards, where the fee and the fine print matter more than the face value. 589 tracked, 0 with a verifiable previous price. Checked 20 December 2026.">
+<link rel="canonical" href="https://www.blackfridaydealseveryday.com/deals/gift-cards/store-gift-cards/">
+<meta name="robots" content="noindex,follow">
+<link rel="icon" type="image/png" href="/assets/favicon-32.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Store Gift Cards deals">
+<meta property="og:description" content="Store cards, restaurant cards and the open-loop Visa and Mastercard cards, where the fee and the fine print matter more than the face value. 589 tracked, 0 with a verifiable previous price. Checked 20 December 2026.">
+<meta property="og:url" content="https://www.blackfridaydealseveryday.com/deals/gift-cards/store-gift-cards/">
+<meta property="og:site_name" content="Everyday Black Friday">
+<meta property="og:image" content="https://www.blackfridaydealseveryday.com/assets/hero-ebf.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  /* MJ, 8 Dec, looking at Health & Wellbeing: "Everywhere I go I see black
+     boxes on the top instead of the bottom. What's the point of having a
+     fancy background if you can't see anything?" He was right, and Beauty
+     was the only department I had fixed. Every dark slab on every department
+     is now warm translucent glass, so whatever sits behind the page shows
+     through it. */
+  :root{ --bg:#0f0c08; --card:#1a1613; --gold:#d5a047; --gold2:#f4d18b;
+         --ivory:#fff7e9; --text:#e3d9cb; --muted:#a89a8a;
+         --glass:linear-gradient(158deg,rgba(84,64,40,.56),rgba(50,38,27,.52));
+         --glass-edge:rgba(232,192,114,.42); }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font-family:'DM Sans',system-ui,-apple-system,sans-serif;line-height:1.7;}
+  a{color:var(--gold2);}
+  .wrap{max-width:900px;margin:0 auto;padding:28px 22px 80px;}
+  header.top{display:flex;align-items:center;justify-content:space-between;
+             padding:6px 0 26px;border-bottom:1px solid rgba(213,160,71,.14);
+             margin-bottom:30px;}
+  header.top img{height:38px;width:auto;
+                 filter:drop-shadow(0 0 10px rgba(237,170,64,.3));}
+  header.top a.home{color:var(--muted);text-decoration:none;font-size:14px;
+                    font-weight:600;}
+  .crumb{font-size:13px;color:var(--muted);margin:0 0 18px;}
+  .crumb a{color:var(--muted);text-decoration:none;}
+  .crumb a:hover{color:var(--gold2);}
+  h1{font-family:'Playfair Display',Georgia,serif;color:var(--gold2);
+     font-size:38px;font-weight:700;margin:0 0 8px;line-height:1.18;}
+  .updated{color:var(--muted);font-size:14px;margin-bottom:24px;}
+  /* The title block sits on the open showroom, above the first frosted
+     panel, and the sky behind it is the brightest part of the scene.
+     A shadow keeps it legible without putting a slab over the view. */
+  /* MJ's rule: never black out the background. The old shadow here was a
+     26px near-black glow at 85% and 60% behind every word, which reads as a
+     blackish tint sitting over the showroom -- exactly what he asked not to
+     see when opening a category. This is a tight 3px edge instead: enough
+     to keep the text crisp against a bright sky, too small to be visible as
+     a tint, so the showroom shows through. */
+  h1,.standfirst,.updated,.crumb{text-shadow:0 1px 3px rgba(8,6,4,.45);}
+  .standfirst{font-size:18.5px;color:var(--ivory);margin-bottom:30px;}
+  h2{font-family:'Playfair Display',Georgia,serif;color:var(--ivory);
+     font-size:24px;font-weight:700;margin:40px 0 12px;}
+  p,li{font-size:16px;}
+  .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+        gap:13px;margin:22px 0 6px;}
+  .fig{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
+       border-radius:16px;padding:16px 14px;text-align:center;}
+  .fig b{display:block;font-family:'Playfair Display',Georgia,serif;
+         color:var(--gold2);font-size:28px;line-height:1.1;margin-bottom:4px;}
+  .fig span{font-size:12.5px;color:var(--muted);}
+  /* ---- the shelf strip ------------------------------------------------
+     Scrolls right to left, with a visible arrow each side and a thin gold
+     bar underneath. Nielsen Norman's finding is that people miss sideways
+     content because they expect to scroll down -- their fix is exactly this:
+     arrows on screen at ALL times, never on hover, and something that shows
+     how much is left. The plain list of the same shelves sits further down
+     the page, because the research is equally clear that a sideways strip
+     must never be the only way in. */
+  .strip{position:relative;margin:4px 0 26px;}
+  .strip-rail{display:flex;gap:12px;overflow-x:auto;scroll-behavior:smooth;
+              padding:4px 2px 12px;scrollbar-width:thin;
+              scrollbar-color:var(--gold2) rgba(255,255,255,.08);}
+  .strip-rail::-webkit-scrollbar{height:6px;}
+  .strip-rail::-webkit-scrollbar-track{background:rgba(255,255,255,.08);border-radius:99px;}
+  .strip-rail::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#d5a047,#f0cd84);
+                                       border-radius:99px;}
+  /* A shelf tile is three REAL product photographs from the feed, built by
+     build-sub-collage.py. Nothing drawn, nothing generated. A shelf with no
+     tile shows its name on glass rather than an invented picture. */
+  .shelf-tile{flex:0 0 auto;width:246px;position:relative;display:block;
+              border-radius:16px;overflow:hidden;text-decoration:none;
+              border:1px solid var(--glass-edge);background:var(--glass);
+              backdrop-filter:blur(13px);}
+  .shelf-tile img{display:block;width:100%;height:152px;object-fit:cover;
+                  object-position:50% 78%;}
+  .shelf-tile:hover{border-color:rgba(213,160,71,.55);}
+  /* The caption sits over the foot of the photo as a gradient, not a slab,
+     so the photograph still reads through it. */
+  .shelf-tile-cap{position:absolute;left:0;right:0;bottom:0;padding:24px 12px 9px;
+                  display:flex;align-items:baseline;gap:7px;
+                  background:linear-gradient(to top,rgba(10,8,6,.85),rgba(10,8,6,0));}
+  .shelf-tile-cap b{color:var(--ivory);font-size:14px;font-weight:600;}
+  .shelf-tile-cap i{color:var(--gold2);font-size:12.5px;font-style:normal;}
+  .shelf-tile.noimg{height:152px;display:flex;align-items:flex-end;}
+  .shelf-tile.noimg .shelf-tile-cap{background:none;position:static;width:100%;}
+  /* ---- MJ's four pins, as section headers ----------------------------
+     Where the Doorbusters band used to be. The pin heads the row of deals
+     that earned it; it is never stuck on a product card. */
+  /* Always on screen, never hover-only -- NN/g's own fix for sideways
+     scrolling, which people otherwise miss entirely. */
+  .strip-arrow{position:absolute;top:76px;transform:translateY(-50%);
+               width:38px;height:38px;border-radius:50%;cursor:pointer;z-index:4;
+               background:var(--glass);backdrop-filter:blur(13px);
+               border:1px solid rgba(213,160,71,.45);color:var(--gold2);
+               font-size:17px;line-height:1;display:flex;align-items:center;
+               justify-content:center;}
+  .strip-arrow:hover{border-color:var(--gold2);}
+  .strip-arrow.left{left:-6px;} .strip-arrow.right{right:-6px;}
+  .tier{margin:36px 0 10px;}
+  .tier-pin{display:block;height:auto;width:min(340px,78vw);margin:0 0 14px;
+            filter:drop-shadow(0 4px 10px rgba(8,6,4,.55));}
+  @media(max-width:640px){
+    .strip-arrow{display:none;}   /* a thumb swipes; the bar still shows */
+  }
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
+        gap:16px;margin:22px 0 10px;}
+  .card{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
+        border-radius:16px;overflow:hidden;text-decoration:none;
+        color:var(--text);display:flex;flex-direction:column;}
+  .card:hover{border-color:rgba(213,160,71,.5);}
+  /* A text-only card shares a grid row with photo cards, so it stretches
+     to their height. Centring its content makes that read as a tile
+     rather than a card with a hole in it. */
+  .card.noshot .info{padding:18px 14px;height:100%;display:flex;
+                     flex-direction:column;justify-content:center;}
+  .card.noshot .off{position:static;display:inline-block;margin-bottom:7px;}
+  .shot{position:relative;background:#fff;height:166px;display:flex;
+        align-items:center;justify-content:center;}
+  .shot img{max-width:100%;max-height:166px;object-fit:contain;}
+  .off{position:absolute;top:9px;left:9px;background:var(--gold2);
+       color:#1a1208;font-size:12px;font-weight:800;border-radius:7px;
+       padding:3px 8px;}
+  .info{padding:13px 14px 15px;}
+  .name{font-size:14.5px;font-weight:600;color:var(--ivory);line-height:1.35;
+        margin-bottom:5px;display:-webkit-box;-webkit-line-clamp:2;
+        -webkit-box-orient:vertical;overflow:hidden;}
+  .store{font-size:12.5px;color:var(--muted);margin-bottom:8px;}
+  .price{font-size:18px;font-weight:700;color:var(--gold2);}
+  .was{font-size:13.5px;color:var(--muted);text-decoration:line-through;
+       margin-left:8px;font-weight:400;}
+  .callout{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
+           border-radius:16px;padding:18px 20px;margin:24px 0;}
+  .callout strong{color:var(--gold2);}
+  .note{font-size:13px;color:var(--muted);}
+  .others{margin:18px 0 0;font-size:14px;padding:16px 20px;
+          background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
+          backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+          border:1px solid rgba(201,154,78,.18);border-radius:16px;}
+  /* The reading block under the products. Small, muted, and set apart with a
+     rule, so the page leads with deals and this is there for whoever wants it. */
+  /* Frosted, like the About and Guides pages. Bare prose on the bright
+     part of the showroom floor was close to unreadable. */
+  /* THE DOORWAY THAT WAS NEVER BUILT. The research produced 33 departments
+     and 224 categories inside them, and the stock was sorted into them --
+     but no department page ever showed them, so a shopper could not click
+     into one. MJ: "I don't even see a category in a category." The tree
+     existed; the door did not. */
+  .shelves{margin:26px 0 8px;}
+  .shelves h2{font-size:16px;margin:0 0 12px;color:var(--gold2);font-weight:600;}
+  .shelf-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));}
+  .shelf{display:flex;flex-direction:column;gap:5px;padding:14px 16px;border-radius:14px;
+         background:var(--glass);backdrop-filter:blur(13px);
+         border:1px solid var(--glass-edge);text-decoration:none;color:var(--text);
+         box-shadow:0 10px 26px rgba(44,28,12,.28),inset 0 1px rgba(255,255,255,.10);}
+  .shelf:hover{border-color:var(--gold);}
+  .shelf b{font-size:14.5px;color:var(--ivory);font-weight:600;}
+  .shelf span{font-size:12.5px;color:var(--muted);}
+  .readmore{margin:40px 0 0;padding:22px 22px 24px;backdrop-filter:blur(13px);
+            background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
+            backdrop-filter:blur(16px) saturate(1.05);
+            -webkit-backdrop-filter:blur(16px) saturate(1.05);
+            border:1px solid rgba(201,154,78,.20);border-radius:18px;}
+  .readmore p,.readmore li{font-size:14px;color:var(--muted);}
+  .readmore h2{font-size:17px;margin:22px 0 7px;color:var(--gold2);}
+  .readmore h3{font-size:15px;margin:16px 0 5px;}
+  .readmore strong{color:var(--text);}
+  .readmore .figs{grid-template-columns:repeat(auto-fit,minmax(118px,1fr));
+                  gap:10px;margin:0 0 6px;}
+  .readmore .fig{padding:10px 10px;border-radius:12px;}
+  .readmore .fig b{font-size:19px;}
+  .readmore .fig span{font-size:11.5px;}
+  footer{margin-top:50px;padding-top:22px;
+         border-top:1px solid rgba(213,160,71,.14);color:var(--muted);
+         font-size:13px;
+          padding:18px 20px;border-radius:16px;
+          background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
+          backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+          border:1px solid rgba(201,154,78,.16);}
+  footer a{color:var(--muted);}
+  @media(max-width:600px){ h1{font-size:30px;} .standfirst{font-size:17px;} }
+
+  /* The pin bar: MJ's five badges under the subcategory strip. You land on
+     All Deals, so the page is never empty before you touch anything. */
+  /* MJ's pins, 20 Dec, third pass and his own words each time.
+
+     First they sat on the showroom and read "too light". I gave each a
+     dark plate: "they have no black blocking, it's just that itself
+     sticking out". I took the plates off and made them 62px: "it should
+     be literally as big as the Power and Solar underneath", and "I want
+     all of them to be a shiny golden deal over there" -- every pin gold,
+     not only the one you are on.
+
+     So a pin is now the width of a shelf tile, 246px, and every one of
+     them glows. The selected one is told apart by size and a ring rather
+     than by being the only lit object in the row. */
+  /* The page column is 900px and four tile-sized pins need about 1050, so
+     the bar breaks out of the column rather than wrapping three-and-one,
+     which left a single pin stranded on its own line. */
+  .pinbar{display:flex;flex-wrap:wrap;gap:22px;align-items:center;
+          justify-content:center;margin:18px 0 36px;padding:4px;
+          width:min(1140px,96vw);position:relative;
+          left:50%;transform:translateX(-50%);}
+  .pinb{background:none;border:none;padding:0;cursor:pointer;
+        border-radius:14px;line-height:0;
+        filter:drop-shadow(0 5px 16px rgba(0,0,0,.70))
+               drop-shadow(0 0 18px rgba(236,186,96,.42));
+        transition:transform .14s,filter .18s;}
+  .pinb:hover{transform:translateY(-2px);
+              filter:drop-shadow(0 6px 18px rgba(0,0,0,.7))
+                     drop-shadow(0 0 26px rgba(248,208,122,.72));}
+  .pinb:active{transform:translateY(1px);}
+  .pinb:focus-visible{outline:2px solid #f4d18b;outline-offset:7px;}
+  .pinb.on{transform:translateY(-3px) scale(1.05);
+           filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))
+                  drop-shadow(0 0 30px rgba(255,214,126,.95));}
+  .pinb img{display:block;width:246px;height:auto;}
+  .amz-note{display:block;margin-top:10px;font-size:11.5px;letter-spacing:.2px;
+            color:#8d8273;line-height:1.5;}
+  .amz-stamp{text-align:center;color:var(--muted);font-size:13px;
+             margin:16px 0 4px;}
+  .pincount{flex:1 0 100%;text-align:center;margin:14px 0 0;
+            color:#e0cda9;font-size:15px;letter-spacing:.3px;
+            text-shadow:0 1px 6px rgba(0,0,0,.8);}
+  .nohits{text-align:center;color:var(--muted);padding:26px 10px;}
+  @media(max-width:900px){ .pinb img{width:208px;} .pinbar{gap:16px;} }
+  @media(max-width:600px){ .pinb img{width:46vw;max-width:220px;}
+                           .pinbar{gap:12px;margin:12px 0 26px;} }
+</style>
+<link rel="stylesheet" href="/css/stage.css?v=20261207a">
+<!-- The showroom hallway. It belongs behind these pages exactly as it
+     does behind the rest of the site -- flat black here while every
+     other page has the room behind it is the thing that looks wrong. -->
+<script src="/js/hallway.js?v=20261207a" defer></script>
+<link rel="search" type="application/opensearchdescription+xml" title="EBF Daily Deals" href="/opensearch.xml">
+<link rel="manifest" href="/manifest.json">
+<script src="/js/cookie-consent.js?v=20261207a" defer></script>
+<script src="/js/tracemark-notice.js?v=20261207a" defer></script>
+<link rel="stylesheet" href="/css/subscribe.css?v=20261207a">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.blackfridaydealseveryday.com/"}, {"@type": "ListItem", "position": 2, "name": "Departments", "item": "https://www.blackfridaydealseveryday.com/categories"}, {"@type": "ListItem", "position": 3, "name": "Gift cards"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "name": "Gift card deals", "numberOfItems": 48, "itemListElement": [{"@type": "ListItem", "position": 1, "url": "https://www.blackfridaydealseveryday.com/deal/boss-revolution-egift-r4443213719317547648606915", "name": "Boss Revolution eGift"}, {"@type": "ListItem", "position": 2, "url": "https://www.blackfridaydealseveryday.com/deal/imvu-egift-r4443214812297101191243744", "name": "IMVU eGift"}, {"@type": "ListItem", "position": 3, "url": "https://www.blackfridaydealseveryday.com/deal/kentucky-fried-chicken-gift-card-r444328381012575623520512", "name": "Kentucky Fried Chicken Gift Card"}, {"@type": "ListItem", "position": 4, "url": "https://www.blackfridaydealseveryday.com/deal/kentucky-fried-chicken-egift-r4443216338807796387004145", "name": "Kentucky Fried Chicken eGift"}, {"@type": "ListItem", "position": 5, "url": "https://www.blackfridaydealseveryday.com/deal/kings-isle-10-egift-r44432936701682403149146", "name": "Kings Isle $10 eGift"}, {"@type": "ListItem", "position": 6, "url": "https://www.blackfridaydealseveryday.com/deal/kings-isle-wizard-10-egift-r444324394089246030684040", "name": "Kings Isle Wizard $10 eGift"}, {"@type": "ListItem", "position": 7, "url": "https://www.blackfridaydealseveryday.com/deal/league-of-legends-10-egift-r4443212538776646201805664", "name": "League of Legends $10 eGift"}, {"@type": "ListItem", "position": 8, "url": "https://www.blackfridaydealseveryday.com/deal/shop-unipin-voucher-egift-card-r4443212237497247306947485", "name": "Shop UniPin Voucher eGift Card"}, {"@type": "ListItem", "position": 9, "url": "https://www.blackfridaydealseveryday.com/deal/shop-zepeto-10-egift-r444329796479569782250601", "name": "Shop ZEPETO $10 eGift"}, {"@type": "ListItem", "position": 10, "url": "https://www.blackfridaydealseveryday.com/deal/valorant-10-egift-r444326571607760182918407", "name": "Valorant $10 eGift"}, {"@type": "ListItem", "position": 11, "url": "https://www.blackfridaydealseveryday.com/deal/shop-nfl-premium-monthly-14-99-egift-r444324713529840008533903", "name": "Shop NFL+ Premium Monthly $14.99 eGift"}, {"@type": "ListItem", "position": 12, "url": "https://www.blackfridaydealseveryday.com/deal/shop-ifit-train-1-month-membership-15-egift-card-r4443210512802591315985926", "name": "Shop iFIT - Train 1 Month Membership $15 eGift Card"}, {"@type": "ListItem", "position": 13, "url": "https://www.blackfridaydealseveryday.com/deal/doordash-egift-card-r4443211063889750440984105", "name": "Doordash eGift Card"}, {"@type": "ListItem", "position": 14, "url": "https://www.blackfridaydealseveryday.com/deal/kings-isle-pirate-20-egift-r444321441236866657145568", "name": "Kings Isle Pirate $20 eGift"}, {"@type": "ListItem", "position": 15, "url": "https://www.blackfridaydealseveryday.com/deal/kings-isle-wizard-20-egift-r4443213961574827605413023", "name": "Kings Isle Wizard $20 eGift"}, {"@type": "ListItem", "position": 16, "url": "https://www.blackfridaydealseveryday.com/deal/shop-andy-s-frozen-custard-gift-card-r444329453732417807237795", "name": "Shop Andy's Frozen Custard Gift Card"}, {"@type": "ListItem", "position": 17, "url": "https://www.blackfridaydealseveryday.com/deal/shop-andy-s-frozen-custard-egift-r444329554634065966962650", "name": "Shop Andy's Frozen Custard eGift"}, {"@type": "ListItem", "position": 18, "url": "https://www.blackfridaydealseveryday.com/deal/shop-boost-20-prepaid-phone-card-e-delivery-r4443211279622532637124471", "name": "Shop Boost $20 Prepaid Phone Card (e-delivery)"}, {"@type": "ListItem", "position": 19, "url": "https://www.blackfridaydealseveryday.com/deal/shop-maggiano-s-egift-r444328317315047423454325", "name": "Shop Maggiano's eGift"}, {"@type": "ListItem", "position": 20, "url": "https://www.blackfridaydealseveryday.com/deal/shop-melting-pot-egift-r4443217550522137038624754", "name": "Shop Melting Pot eGift"}, {"@type": "ListItem", "position": 21, "url": "https://www.blackfridaydealseveryday.com/deal/shop-smashburger-egift-r4443212964125604558174491", "name": "Shop Smashburger eGift"}, {"@type": "ListItem", "position": 22, "url": "https://www.blackfridaydealseveryday.com/deal/arbys-physical-gift-card-r444322637526807518633763", "name": "Arbys Physical Gift Card"}, {"@type": "ListItem", "position": 23, "url": "https://www.blackfridaydealseveryday.com/deal/baja-fresh-gift-card-r444328855554884565635931", "name": "Baja Fresh Gift Card"}, {"@type": "ListItem", "position": 24, "url": "https://www.blackfridaydealseveryday.com/deal/bubba-s-33-gift-card-r444327922934093699508982", "name": "Bubba's 33 Gift Card"}, {"@type": "ListItem", "position": 25, "url": "https://www.blackfridaydealseveryday.com/deal/bubba-s-33-egift-r44432136948697217060315", "name": "Bubba's 33 eGift"}, {"@type": "ListItem", "position": 26, "url": "https://www.blackfridaydealseveryday.com/deal/cabelas-25-egift-r4443211053359942279111522", "name": "Cabelas $25 eGift"}, {"@type": "ListItem", "position": 27, "url": "https://www.blackfridaydealseveryday.com/deal/cici-s-holiday-gift-card-r444323853421835215906261", "name": "CiCi's Holiday Gift Card"}, {"@type": "ListItem", "position": 28, "url": "https://www.blackfridaydealseveryday.com/deal/dsw-egift-card-r4443215293874196329836511", "name": "Dsw eGift Card"}, {"@type": "ListItem", "position": 29, "url": "https://www.blackfridaydealseveryday.com/deal/first-watch-restaurants-gift-card-r444327660700078186767278", "name": "First Watch Restaurants Gift Card"}, {"@type": "ListItem", "position": 30, "url": "https://www.blackfridaydealseveryday.com/deal/friendly-s-ice-cream-25-gift-card-r444325184007796202722737", "name": "Friendly's Ice Cream $25 Gift Card"}, {"@type": "ListItem", "position": 31, "url": "https://www.blackfridaydealseveryday.com/deal/friendly-s-ice-cream-25-egift-r4443213532366774138388725", "name": "Friendly's Ice Cream $25 eGift"}, {"@type": "ListItem", "position": 32, "url": "https://www.blackfridaydealseveryday.com/deal/giftofcollege-com-egift-r4443210743027257139360315", "name": "GiftofCollege.com eGift"}, {"@type": "ListItem", "position": 33, "url": "https://www.blackfridaydealseveryday.com/deal/gulf-oil-25-gift-card-r444323698742951704434744", "name": "Gulf Oil $25 Gift Card"}, {"@type": "ListItem", "position": 34, "url": "https://www.blackfridaydealseveryday.com/deal/hopcat-gift-card-r444325629679438260902641", "name": "HopCat Gift Card"}, {"@type": "ListItem", "position": 35, "url": "https://www.blackfridaydealseveryday.com/deal/hopcat-egift-r4443214915538066115125144", "name": "HopCat eGift"}, {"@type": "ListItem", "position": 36, "url": "https://www.blackfridaydealseveryday.com/deal/jack-in-the-box-physical-gift-card-r4443213951366899025907063", "name": "Jack In The Box Physical Gift Card"}, {"@type": "ListItem", "position": 37, "url": "https://www.blackfridaydealseveryday.com/deal/league-of-legends-25-egift-r4443211225129030209214763", "name": "League of Legends $25 eGift"}, {"@type": "ListItem", "position": 38, "url": "https://www.blackfridaydealseveryday.com/deal/meta-quest-egift-card-r4443211640872669028967718", "name": "Meta Quest eGift Card"}, {"@type": "ListItem", "position": 39, "url": "https://www.blackfridaydealseveryday.com/deal/on-the-border-multi-brand-egift-card-r444321143680915661124912", "name": "On the Border Multi Brand eGift Card"}, {"@type": "ListItem", "position": 40, "url": "https://www.blackfridaydealseveryday.com/deal/papa-johns-egift-card-r4443210011745648362057734", "name": "Papa Johns eGift Card"}, {"@type": "ListItem", "position": 41, "url": "https://www.blackfridaydealseveryday.com/deal/planet-smoothie-gift-card-r4443216388924350073959751", "name": "Planet Smoothie Gift Card"}, {"@type": "ListItem", "position": 42, "url": "https://www.blackfridaydealseveryday.com/deal/quaker-steak-lube-atomic-egift-r4443215982312757921257139", "name": "Quaker Steak & Lube Atomic eGift"}, {"@type": "ListItem", "position": 43, "url": "https://www.blackfridaydealseveryday.com/deal/rocky-mountain-chocolate-factory-25-egift-r4443212658288144138834219", "name": "Rocky Mountain Chocolate Factory $25 eGift"}, {"@type": "ListItem", "position": 44, "url": "https://www.blackfridaydealseveryday.com/deal/roosters-standard-25-gift-card-r444321330329346178060505", "name": "Roosters Standard $25 Gift Card"}, {"@type": "ListItem", "position": 45, "url": "https://www.blackfridaydealseveryday.com/deal/rubio-s-egift-r444328003675408889489058", "name": "Rubio's eGift"}, {"@type": "ListItem", "position": 46, "url": "https://www.blackfridaydealseveryday.com/deal/ruby-tuesday-traditional-25-gift-card-r4443213513476289516231155", "name": "Ruby Tuesday Traditional $25 Gift Card"}, {"@type": "ListItem", "position": 47, "url": "https://www.blackfridaydealseveryday.com/deal/rusty-pelican-gift-card-r444326431233075973691141", "name": "Rusty Pelican Gift Card"}, {"@type": "ListItem", "position": 48, "url": "https://www.blackfridaydealseveryday.com/deal/sonic-egift-card-r4443216652141808836643477", "name": "SONIC eGift Card"}]}</script>
+</head>
+<body data-dept="gift-cards" data-sub="Store Gift Cards">
+<div class="wrap">
+  <header class="top">
+    <a href="/" aria-label="Everyday Black Friday &mdash; Home"><img src="/assets/logo-ebf-128.png" alt="Everyday Black Friday"></a>
+    <a class="home" href="/">&larr; All deals</a>
+  </header>
+
+  <p class="crumb"><a href="/">Home</a> &rsaquo; <a href="/categories">Departments</a> &rsaquo; <a href="/deals/gift-cards/">Gift cards</a> &rsaquo; Store Gift Cards</p>
+
+  <h1>Store Gift Cards deals</h1>
+  <div class="updated">Prices checked 20 December 2026</div>
+
+  <!-- MJ, 7 Dec: "there shouldn't be like a message right by the
+       beginning... if there's a message, it's on the bottom." A shopper
+       opening a category came for the products, so the products are the
+       first thing. The sentence that used to sit here is below the grid. -->
+
+
+  <nav class="pinbar" aria-label="How good the deal is">
+    <button class="pinb on" type="button" data-min="-1" aria-pressed="true" aria-label="All deals"><img src="/assets/badges/all-deals.png" alt="All Deals"></button>
+    <button class="pinb" type="button" data-min="50" aria-pressed="false" aria-label="Black Friday Steals, 50% off or more, 0 deals"><img src="/assets/badges/black-friday-steals.png" alt="Black Friday Steals, 50% off or more"></button>
+    <button class="pinb" type="button" data-min="30" aria-pressed="false" aria-label="Gold Deals, 30 to 49% off, 0 deals"><img src="/assets/badges/gold-deals.png" alt="Gold Deals, 30 to 49% off"></button>
+    <button class="pinb" type="button" data-min="15" aria-pressed="false" aria-label="Black Friday Prices, 15 to 29% off, 0 deals"><img src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off"></button>
+    <p class="pincount" role="status"></p>
+  </nav>
+
+  <div class="grid" id="deals">
+      <a class="card" data-off="-1" href="/deal/boss-revolution-egift-r4443213719317547648606915">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675029215/07675029215_93439_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Boss Revolution eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Boss Revolution eGift</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$10.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/imvu-egift-r4443214812297101191243744">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675014004/07675014004_67909_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="IMVU eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">IMVU eGift</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$10.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/kentucky-fried-chicken-gift-card-r444328381012575623520512">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675059836/07675059836_1033871_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Kentucky Fried Chicken Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Kentucky Fried Chicken Gift Card</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$10.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/kentucky-fried-chicken-egift-r4443216338807796387004145">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675062132/07675062132_1038384_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Kentucky Fried Chicken eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Kentucky Fried Chicken eGift</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$10.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/kings-isle-10-egift-r44432936701682403149146">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675026721/07675026721_88412_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Kings Isle $10 eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Kings Isle $10 eGift</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$10.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/kings-isle-wizard-10-egift-r444324394089246030684040">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675024244/07675024244_87125_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Kings Isle Wizard $10 eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Kings Isle Wizard $10 eGift</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$10.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/league-of-legends-10-egift-r4443212538776646201805664">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675049662/07675049662_1013533_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="League of Legends $10 eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">League of Legends $10 eGift</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$10.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/shop-unipin-voucher-egift-card-r4443212237497247306947485">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675063275/07675063275_1040519_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop UniPin Voucher eGift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Shop UniPin Voucher eGift Card</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$10.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/shop-zepeto-10-egift-r444329796479569782250601">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675070904/07675070904_1057430_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop ZEPETO $10 eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Shop ZEPETO $10 eGift</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$10.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/valorant-10-egift-r444326571607760182918407">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675049677/07675049677_1013537_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Valorant $10 eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Valorant $10 eGift</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$10.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/shop-nfl-premium-monthly-14-99-egift-r444324713529840008533903">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675071201/07675071201_1057977_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop NFL+ Premium Monthly $14.99 eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Shop NFL+ Premium Monthly $14.99 eGift</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$14.99</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/shop-ifit-train-1-month-membership-15-egift-card-r4443210512802591315985926">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675066946/07675066946_1048856_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop iFIT - Train 1 Month Membership $15 eGift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Shop iFIT - Train 1 Month Membership $15 eGift Card</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$15.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/doordash-egift-card-r4443211063889750440984105">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675039017/07675039017_1038445_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Doordash eGift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Doordash eGift Card</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$20.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/kings-isle-pirate-20-egift-r444321441236866657145568">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675024246/07675024246_87127_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Kings Isle Pirate $20 eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Kings Isle Pirate $20 eGift</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$20.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/kings-isle-wizard-20-egift-r4443213961574827605413023">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675024245/07675024245_87126_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Kings Isle Wizard $20 eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Kings Isle Wizard $20 eGift</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$20.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/shop-andy-s-frozen-custard-gift-card-r444329453732417807237795">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675067840/07675067840_1050963_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop Andy&#x27;s Frozen Custard Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Shop Andy&#x27;s Frozen Custard Gift Card</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$20.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/shop-andy-s-frozen-custard-egift-r444329554634065966962650">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675067842/07675067842_1050965_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop Andy&#x27;s Frozen Custard eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Shop Andy&#x27;s Frozen Custard eGift</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$20.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/shop-boost-20-prepaid-phone-card-e-delivery-r4443211279622532637124471">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675023989/07675023989_86784_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop Boost $20 Prepaid Phone Card (e-delivery)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Shop Boost $20 Prepaid Phone Card (e-delivery)</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$20.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/shop-maggiano-s-egift-r444328317315047423454325">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675068802/07675068802_1052979_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop Maggiano&#x27;s eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Shop Maggiano&#x27;s eGift</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$20.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/shop-melting-pot-egift-r4443217550522137038624754">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675057499/07675057499_1029369_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop Melting Pot eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Shop Melting Pot eGift</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$20.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/shop-smashburger-egift-r4443212964125604558174491">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675051030/07675051030_1015783_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Shop Smashburger eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Shop Smashburger eGift</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$20.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/arbys-physical-gift-card-r444322637526807518633763">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675026138/07675026138_85405_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Arbys Physical Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Arbys Physical Gift Card</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$25.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/baja-fresh-gift-card-r444328855554884565635931">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675013687/07675013687_88782_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Baja Fresh Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Baja Fresh Gift Card</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$25.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/bubba-s-33-gift-card-r444327922934093699508982">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675044664/07675044664_1009519_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Bubba&#x27;s 33 Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Bubba&#x27;s 33 Gift Card</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$25.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/bubba-s-33-egift-r44432136948697217060315">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675047436/07675047436_1003804_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Bubba&#x27;s 33 eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Bubba&#x27;s 33 eGift</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$25.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/cabelas-25-egift-r4443211053359942279111522">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675051166/07675051166_1016182_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Cabelas $25 eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Cabelas $25 eGift</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$25.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/cici-s-holiday-gift-card-r444323853421835215906261">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675011427/07675011427_63498_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="CiCi&#x27;s Holiday Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">CiCi&#x27;s Holiday Gift Card</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$25.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/dsw-egift-card-r4443215293874196329836511">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675008840/07675008840_71302_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Dsw eGift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Dsw eGift Card</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$25.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/first-watch-restaurants-gift-card-r444327660700078186767278">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675013822/07675013822_67537_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="First Watch Restaurants Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">First Watch Restaurants Gift Card</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$25.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/friendly-s-ice-cream-25-gift-card-r444325184007796202722737">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675013972/07675013972_67849_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Friendly&#x27;s Ice Cream $25 Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Friendly&#x27;s Ice Cream $25 Gift Card</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$25.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/friendly-s-ice-cream-25-egift-r4443213532366774138388725">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675013973/07675013973_67850_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Friendly&#x27;s Ice Cream $25 eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Friendly&#x27;s Ice Cream $25 eGift</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$25.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/giftofcollege-com-egift-r4443210743027257139360315">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675049430/07675049430_1043654_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="GiftofCollege.com eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">GiftofCollege.com eGift</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$25.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/gulf-oil-25-gift-card-r444323698742951704434744">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675005187/07675005187_18849_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Gulf Oil $25 Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Gulf Oil $25 Gift Card</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$25.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/hopcat-gift-card-r444325629679438260902641">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675022269/07675022269_79214_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="HopCat Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">HopCat Gift Card</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$25.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/hopcat-egift-r4443214915538066115125144">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675022270/07675022270_79215_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="HopCat eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">HopCat eGift</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$25.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/jack-in-the-box-physical-gift-card-r4443213951366899025907063">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675005282/07675005282_94498_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Jack In The Box Physical Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Jack In The Box Physical Gift Card</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$25.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/league-of-legends-25-egift-r4443211225129030209214763">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675049664/07675049664_1013534_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="League of Legends $25 eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">League of Legends $25 eGift</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$25.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/meta-quest-egift-card-r4443211640872669028967718">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675056461/07675056461_1027444_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Meta Quest eGift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Meta Quest eGift Card</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$25.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/on-the-border-multi-brand-egift-card-r444321143680915661124912">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675008492/07675008492_82913_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="On the Border Multi Brand eGift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">On the Border Multi Brand eGift Card</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$25.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/papa-johns-egift-card-r4443210011745648362057734">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675012760/07675012760_76356_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Papa Johns eGift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Papa Johns eGift Card</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$25.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/planet-smoothie-gift-card-r4443216388924350073959751">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675030947/07675030947_101740_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Planet Smoothie Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Planet Smoothie Gift Card</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$25.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/quaker-steak-lube-atomic-egift-r4443215982312757921257139">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675012596/07675012596_65618_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Quaker Steak &amp; Lube Atomic eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Quaker Steak &amp; Lube Atomic eGift</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$25.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/rocky-mountain-chocolate-factory-25-egift-r4443212658288144138834219">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675012764/07675012764_65935_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Rocky Mountain Chocolate Factory $25 eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Rocky Mountain Chocolate Factory $25 eGift</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$25.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/roosters-standard-25-gift-card-r444321330329346178060505">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675010347/07675010347_60662_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Roosters Standard $25 Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Roosters Standard $25 Gift Card</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$25.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/rubio-s-egift-r444328003675408889489058">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675029865/07675029865_94676_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Rubio&#x27;s eGift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Rubio&#x27;s eGift</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$25.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/ruby-tuesday-traditional-25-gift-card-r4443213513476289516231155">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675005091/07675005091_9567_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Ruby Tuesday Traditional $25 Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Ruby Tuesday Traditional $25 Gift Card</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$25.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/rusty-pelican-gift-card-r444326431233075973691141">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675017430/07675017430_76122_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Rusty Pelican Gift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Rusty Pelican Gift Card</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$25.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/sonic-egift-card-r4443216652141808836643477">
+        <div class="shot"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675041489/07675041489_1006345_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="SONIC eGift Card" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">SONIC eGift Card</div>
+          <div class="store">Giftcards.com</div>
+          <div class="price">$25.00</div>
+        </div>
+      </a>
+  </div>
+
+  <p class="nohits" hidden>No deals at that level in this department right now.
+     Tap <strong>All Deals</strong> to see everything again.</p>
+
+
+
+
+
+  <p class="standfirst">Store cards, restaurant cards and the open-loop Visa and Mastercard cards, where the fee and the fine print matter more than the face value.</p>
+
+  <!-- Everything below is reading, and it sits under the products because
+       that is what a shopper came for. It is set small and quiet on purpose:
+       it used to open the page in full-size white text, which pushed the
+       products off the first screen entirely. -->
+  <div class="readmore">
+    <div class="figs">
+      <div class="fig"><b>589</b><span>deals tracked here</span></div>
+    </div>
+    <p class="note">Computed from our own catalogue when this page was built.</p>
+
+    <p>We are tracking 589 deals in this department. <strong>None of them arrived with a previous price</strong>, so there is nothing here we can honestly call a discount &mdash; only a price. That is worth knowing, and it is why we say so rather than printing a percentage.</p>
+
+
+<h2>Open-loop and closed-loop are not the same product</h2>
+<p>A <strong>closed-loop</strong> card is a store card: Home Depot, Barnes &amp;
+Noble, Domino's. It usually costs exactly its face value with no fee, and it is
+only spendable at that one chain.</p>
+<p>An <strong>open-loop</strong> card carries a Visa or Mastercard logo and is
+spendable almost anywhere, which is why it nearly always carries a purchase fee
+&mdash; commonly a few dollars on top of the amount loaded. You are paying that
+fee for flexibility. If you know where the person shops, the store card gives
+them more money to spend.</p>
+<h2>The five-year rule protects the money, not the plastic</h2>
+<p>Under the federal Credit CARD Act of 2009, the funds on a gift card cannot
+expire for at least five years from the date the card was issued, or five years
+from when money was last loaded onto it, whichever is later.</p>
+<p>Note what that covers. It is the <em>funds</em> that are protected, not the
+card itself. A card can carry a printed expiry date that passes while the money
+behind it is still perfectly valid &mdash; and in that case the issuer is not
+allowed to charge you for a replacement card or for refunding the balance.
+Several states give stronger protection than the federal floor, so a card bought
+in one state may outlast an identical card bought in another.</p>
+<h2>Inactivity fees are legal, but tightly limited</h2>
+<p>A dormancy or inactivity fee can only be charged once the card has gone
+unused for a full year, no more than one such fee per month, and only where the
+fee was clearly disclosed before you bought. A card quietly losing value in a
+drawer within the first twelve months is not something the law permits.</p>
+<h2>Check where it actually works before you buy</h2>
+<p>Plenty of cards are in-store only, or online only, and the restriction is
+rarely in the headline. The same is true of franchised chains, where one branch
+may not honour a card sold by another. A thirty-second look at the terms is the
+difference between a present and an argument.</p>
+<h2>Nobody legitimate is ever paid in gift cards</h2>
+<p>No tax authority, utility, court, police force, bank or employer takes
+payment in gift cards. Not one, ever, under any circumstances. If anyone asks
+you to buy cards and read them the numbers &mdash; however urgent, however
+official, whoever they say they are &mdash; it is a scam, without exception.
+Keep the receipt and the card number for anything you do buy: a card's balance
+can usually be recovered if it is lost, and almost never if you have neither.</p>
+
+  </div>
+
+  <!-- The partner message lives at the bottom. MJ, twice: if there is a
+       message, it goes on the bottom. It used to sit between the title and
+       the products on every department. -->
+
+
+  <p class="others"><strong>Shopping for one thing?</strong>
+     <a href="/type/">Browse by product type</a> &mdash; crib, blender, dog
+     bed &mdash; and see our cheapest one of exactly that.</p>
+
+  <p class="others"><strong>Other departments:</strong> <a href="/deals/appliances/">Appliances</a> &middot; <a href="/deals/auto/">Auto</a> &middot; <a href="/deals/baby/">Baby</a> &middot; <a href="/deals/beauty/">Beauty</a> &middot; <a href="/deals/books/">Books</a> &middot; <a href="/deals/business-industrial/">Business &amp; Industrial</a> &middot; <a href="/deals/collectibles-art/">Collectibles &amp; Art</a> &middot; <a href="/deals/computers/">Computers</a> &middot; <a href="/deals/crafts/">Crafts</a> &middot; <a href="/deals/electronics/">Electronics</a> &middot; <a href="/deals/everyday/">Everyday</a> &middot; <a href="/deals/fashion/">Fashion</a> &middot; <a href="/deals/food/">Food &amp; drink</a> &middot; <a href="/deals/garden/">Garden</a> &middot; <a href="/deals/health/">Health</a> &middot; <a href="/deals/home/">Home</a> &middot; <a href="/deals/jewelry-watches/">Jewelry &amp; watches</a> &middot; <a href="/deals/mattresses/">Mattresses &amp; bedding</a> &middot; <a href="/deals/music/">Music</a> &middot; <a href="/deals/office-school/">Office &amp; school</a> &middot; <a href="/deals/pets/">Pets</a> &middot; <a href="/deals/power/">Power</a> &middot; <a href="/deals/seasonal/">Seasonal</a> &middot; <a href="/deals/shoes/">Shoes</a> &middot; <a href="/deals/sports/">Sports</a> &middot; <a href="/deals/tools/">Tools</a> &middot; <a href="/deals/toys/">Toys</a> &middot; <a href="/deals/travel/">Travel</a> &middot; <a href="/deals/videogames/">Video games</a></p>
+
+<section class="ebf-sub" aria-labelledby="ebfSubTitle">
+  <div class="ebf-sub__icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+  <div class="ebf-sub__text">
+    <div class="ebf-sub__title" id="ebfSubTitle">The week&rsquo;s best deals, by email</div>
+    <div class="ebf-sub__desc">One email a week, free &mdash; the biggest genuine price drops we have found, with what each one actually used to cost. Everyday Plus members get them daily. Unsubscribe in one click.</div>
+    <div class="ebf-sub__say" role="status" aria-live="polite"></div>
+  </div>
+  <form class="ebf-sub__form" novalidate>
+    <label class="ebf-sub__label" for="ebfSubEmail" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Your email address</label>
+    <input class="ebf-sub__input" id="ebfSubEmail" name="email" type="email" placeholder="Enter your email address" autocomplete="email" required>
+    <button class="ebf-sub__btn" type="submit">Subscribe<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
+  </form>
+</section>
+
+  <footer>
+    &copy; 2026 Everyday Black Friday &middot;
+    <a href="/standards.html">Our standards</a> &middot;
+    <a href="/privacy.html">Privacy</a><br>
+    As an Amazon Associate and affiliate partner we earn a commission when you
+    buy through our links, at no extra cost to you. That never changes which
+    deals appear here or what the numbers above say.
+    <!-- Required verbatim by the Amazon Associates Program Operating
+         Agreement, clause 2(k), on every page where Product Advertising
+         Content appears. Fifteen pages carried Amazon links on 20 Dec and
+         not one carried this. -->
+    <span class="amz-note">CERTAIN CONTENT THAT APPEARS ON THIS SITE COMES
+    FROM AMAZON. THIS CONTENT IS PROVIDED &lsquo;AS IS&rsquo; AND IS SUBJECT
+    TO CHANGE OR REMOVAL AT ANY TIME.</span>
+  </footer>
+</div>
+<script src="/js/subscribe.js?v=20261207a" defer></script>
+<script src="/js/amazon-live.js?v=v=20261207a" defer></script>
+<script>
+/* The pin bar filters the grid already on the page. MJ, 20 Dec: you land
+   on All Deals, and a pin narrows what is there -- it does not take you to
+   another page. Pressing the pin you are on returns you to All Deals. */
+(function(){
+  var bar = document.querySelector('.pinbar');
+  if (!bar) return;
+  var grid  = document.getElementById('deals');
+  var none  = document.querySelector('.nohits');
+  var count = bar.querySelector('.pincount');
+  if (!grid) return;
+  var cards = [].slice.call(grid.querySelectorAll('.card'));
+
+  function prune(){
+    // Hide a level nothing can reach. Runs again whenever cards arrive, so
+    // a department whose only deep discounts came from Amazon still gets its
+    // Steals pin.
+    var any = false;
+    [].forEach.call(bar.querySelectorAll('.pinb'), function(b){
+      var m = parseInt(b.getAttribute('data-min'), 10);
+      if (m < 0) return;
+      var n = cards.filter(function(c){
+        return parseInt(c.getAttribute('data-off'), 10) >= m; }).length;
+      b.hidden = n === 0;
+      if (!b.hidden) any = true;
+      b.setAttribute('aria-label',
+        (b.getAttribute('aria-label') || '').replace(/, \d+ deals$/, '') +
+        ', ' + n + ' deals');
+    });
+    // All Deals on its own is the state you are already in, so if no level
+    // survives the whole bar goes.
+    bar.hidden = !any;
+  }
+
+  function apply(min){
+    var shown = 0;
+    cards.forEach(function(c){
+      var off = parseInt(c.getAttribute('data-off'), 10);
+      var ok  = (min < 0) || (off >= min);
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (none) none.hidden = shown !== 0;
+    if (count) count.textContent = shown
+      ? shown + (shown === 1 ? ' deal' : ' deals')
+      : '';
+  }
+
+  // Amazon's cards arrive after this ran, fetched live rather than built
+  // into the page. Without this the first tap of a pin would hide every one
+  // of them, because they were not in the list when it was taken.
+  document.addEventListener('ebf:cards-added', function(){
+    cards = [].slice.call(grid.querySelectorAll('.card'));
+    prune();
+    var on = bar.querySelector('.pinb.on');
+    apply(on ? parseInt(on.getAttribute('data-min'), 10) : -1);
+  });
+
+  bar.addEventListener('click', function(e){
+    var b = e.target.closest('.pinb');
+    if (!b) return;
+    var wasOn = b.classList.contains('on');
+    var all   = bar.querySelector('.pinb[data-min="-1"]');
+    var pick  = (wasOn && b !== all) ? all : b;
+    [].forEach.call(bar.querySelectorAll('.pinb'), function(x){
+      var on = x === pick;
+      x.classList.toggle('on', on);
+      x.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    apply(parseInt(pick.getAttribute('data-min'), 10));
+  });
+
+  prune();
+  apply(-1);
+})();
+
+/* The strip arrows and the tier filter.
+
+   Everything this touches is ALREADY in the HTML: every product, every shelf
+   link, every pin. If this script never runs -- old browser, blocked JS, a
+   crawler that does not execute it -- the page is complete and nothing is
+   missing. That is on purpose: the products are what the page is for, and
+   they must never depend on JavaScript to exist. */
+(function () {
+  var rail = document.querySelector('.strip-rail');
+  if (rail) {
+    document.querySelectorAll('.strip-arrow').forEach(function (b) {
+      b.addEventListener('click', function () {
+        /* Advance by most of a screenful, which is what NN/g recommends over
+           nudging: people want the next page of tiles, not a few pixels. */
+        var step = Math.max(220, rail.clientWidth * 0.8);
+        rail.scrollBy({ left: b.classList.contains('left') ? -step : step,
+                        behavior: 'smooth' });
+      });
+    });
+    /* An arrow pointing at nothing is a dead control, so hide it at each end. */
+    var sync = function () {
+      var l = document.querySelector('.strip-arrow.left');
+      var r = document.querySelector('.strip-arrow.right');
+      if (l) l.style.visibility = rail.scrollLeft > 4 ? 'visible' : 'hidden';
+      if (r) r.style.visibility =
+        (rail.scrollLeft + rail.clientWidth) < (rail.scrollWidth - 4) ? 'visible' : 'hidden';
+    };
+    rail.addEventListener('scroll', sync);
+    window.addEventListener('resize', sync);
+    sync();
+  }
+
+})();
+</script>
+</body>
+</html>

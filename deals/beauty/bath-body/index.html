@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bath &amp; Body deals &mdash; Everyday Black Friday</title>
+<meta name="description" content="Mostly fragrance, which is the category where the crossed-out price is least likely to mean anything. 55 tracked, 1 with a verifiable previous price. Checked 20 December 2026.">
+<link rel="canonical" href="https://www.blackfridaydealseveryday.com/deals/beauty/bath-body/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="icon" type="image/png" href="/assets/favicon-32.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Bath &amp; Body deals">
+<meta property="og:description" content="Mostly fragrance, which is the category where the crossed-out price is least likely to mean anything. 55 tracked, 1 with a verifiable previous price. Checked 20 December 2026.">
+<meta property="og:url" content="https://www.blackfridaydealseveryday.com/deals/beauty/bath-body/">
+<meta property="og:site_name" content="Everyday Black Friday">
+<meta property="og:image" content="https://www.blackfridaydealseveryday.com/assets/hero-ebf.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  /* MJ, 8 Dec, looking at Health & Wellbeing: "Everywhere I go I see black
+     boxes on the top instead of the bottom. What's the point of having a
+     fancy background if you can't see anything?" He was right, and Beauty
+     was the only department I had fixed. Every dark slab on every department
+     is now warm translucent glass, so whatever sits behind the page shows
+     through it. */
+  :root{ --bg:#0f0c08; --card:#1a1613; --gold:#d5a047; --gold2:#f4d18b;
+         --ivory:#fff7e9; --text:#e3d9cb; --muted:#a89a8a;
+         --glass:linear-gradient(158deg,rgba(84,64,40,.56),rgba(50,38,27,.52));
+         --glass-edge:rgba(232,192,114,.42); }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font-family:'DM Sans',system-ui,-apple-system,sans-serif;line-height:1.7;}
+  a{color:var(--gold2);}
+  .wrap{max-width:900px;margin:0 auto;padding:28px 22px 80px;}
+  header.top{display:flex;align-items:center;justify-content:space-between;
+             padding:6px 0 26px;border-bottom:1px solid rgba(213,160,71,.14);
+             margin-bottom:30px;}
+  header.top img{height:38px;width:auto;
+                 filter:drop-shadow(0 0 10px rgba(237,170,64,.3));}
+  header.top a.home{color:var(--muted);text-decoration:none;font-size:14px;
+                    font-weight:600;}
+  .crumb{font-size:13px;color:var(--muted);margin:0 0 18px;}
+  .crumb a{color:var(--muted);text-decoration:none;}
+  .crumb a:hover{color:var(--gold2);}
+  h1{font-family:'Playfair Display',Georgia,serif;color:var(--gold2);
+     font-size:38px;font-weight:700;margin:0 0 8px;line-height:1.18;}
+  .updated{color:var(--muted);font-size:14px;margin-bottom:24px;}
+  /* The title block sits on the open showroom, above the first frosted
+     panel, and the sky behind it is the brightest part of the scene.
+     A shadow keeps it legible without putting a slab over the view. */
+  /* MJ's rule: never black out the background. The old shadow here was a
+     26px near-black glow at 85% and 60% behind every word, which reads as a
+     blackish tint sitting over the showroom -- exactly what he asked not to
+     see when opening a category. This is a tight 3px edge instead: enough
+     to keep the text crisp against a bright sky, too small to be visible as
+     a tint, so the showroom shows through. */
+  h1,.standfirst,.updated,.crumb{text-shadow:0 1px 3px rgba(8,6,4,.45);}
+  .standfirst{font-size:18.5px;color:var(--ivory);margin-bottom:30px;}
+  h2{font-family:'Playfair Display',Georgia,serif;color:var(--ivory);
+     font-size:24px;font-weight:700;margin:40px 0 12px;}
+  p,li{font-size:16px;}
+  .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+        gap:13px;margin:22px 0 6px;}
+  .fig{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
+       border-radius:16px;padding:16px 14px;text-align:center;}
+  .fig b{display:block;font-family:'Playfair Display',Georgia,serif;
+         color:var(--gold2);font-size:28px;line-height:1.1;margin-bottom:4px;}
+  .fig span{font-size:12.5px;color:var(--muted);}
+  /* ---- the shelf strip ------------------------------------------------
+     Scrolls right to left, with a visible arrow each side and a thin gold
+     bar underneath. Nielsen Norman's finding is that people miss sideways
+     content because they expect to scroll down -- their fix is exactly this:
+     arrows on screen at ALL times, never on hover, and something that shows
+     how much is left. The plain list of the same shelves sits further down
+     the page, because the research is equally clear that a sideways strip
+     must never be the only way in. */
+  .strip{position:relative;margin:4px 0 26px;}
+  .strip-rail{display:flex;gap:12px;overflow-x:auto;scroll-behavior:smooth;
+              padding:4px 2px 12px;scrollbar-width:thin;
+              scrollbar-color:var(--gold2) rgba(255,255,255,.08);}
+  .strip-rail::-webkit-scrollbar{height:6px;}
+  .strip-rail::-webkit-scrollbar-track{background:rgba(255,255,255,.08);border-radius:99px;}
+  .strip-rail::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#d5a047,#f0cd84);
+                                       border-radius:99px;}
+  /* A shelf tile is three REAL product photographs from the feed, built by
+     build-sub-collage.py. Nothing drawn, nothing generated. A shelf with no
+     tile shows its name on glass rather than an invented picture. */
+  .shelf-tile{flex:0 0 auto;width:246px;position:relative;display:block;
+              border-radius:16px;overflow:hidden;text-decoration:none;
+              border:1px solid var(--glass-edge);background:var(--glass);
+              backdrop-filter:blur(13px);}
+  .shelf-tile img{display:block;width:100%;height:152px;object-fit:cover;
+                  object-position:50% 78%;}
+  .shelf-tile:hover{border-color:rgba(213,160,71,.55);}
+  /* The caption sits over the foot of the photo as a gradient, not a slab,
+     so the photograph still reads through it. */
+  .shelf-tile-cap{position:absolute;left:0;right:0;bottom:0;padding:24px 12px 9px;
+                  display:flex;align-items:baseline;gap:7px;
+                  background:linear-gradient(to top,rgba(10,8,6,.85),rgba(10,8,6,0));}
+  .shelf-tile-cap b{color:var(--ivory);font-size:14px;font-weight:600;}
+  .shelf-tile-cap i{color:var(--gold2);font-size:12.5px;font-style:normal;}
+  .shelf-tile.noimg{height:152px;display:flex;align-items:flex-end;}
+  .shelf-tile.noimg .shelf-tile-cap{background:none;position:static;width:100%;}
+  /* ---- MJ's four pins, as section headers ----------------------------
+     Where the Doorbusters band used to be. The pin heads the row of deals
+     that earned it; it is never stuck on a product card. */
+  /* Always on screen, never hover-only -- NN/g's own fix for sideways
+     scrolling, which people otherwise miss entirely. */
+  .strip-arrow{position:absolute;top:76px;transform:translateY(-50%);
+               width:38px;height:38px;border-radius:50%;cursor:pointer;z-index:4;
+               background:var(--glass);backdrop-filter:blur(13px);
+               border:1px solid rgba(213,160,71,.45);color:var(--gold2);
+               font-size:17px;line-height:1;display:flex;align-items:center;
+               justify-content:center;}
+  .strip-arrow:hover{border-color:var(--gold2);}
+  .strip-arrow.left{left:-6px;} .strip-arrow.right{right:-6px;}
+  .tier{margin:36px 0 10px;}
+  .tier-pin{display:block;height:auto;width:min(340px,78vw);margin:0 0 14px;
+            filter:drop-shadow(0 4px 10px rgba(8,6,4,.55));}
+  @media(max-width:640px){
+    .strip-arrow{display:none;}   /* a thumb swipes; the bar still shows */
+  }
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
+        gap:16px;margin:22px 0 10px;}
+  .card{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
+        border-radius:16px;overflow:hidden;text-decoration:none;
+        color:var(--text);display:flex;flex-direction:column;}
+  .card:hover{border-color:rgba(213,160,71,.5);}
+  /* A text-only card shares a grid row with photo cards, so it stretches
+     to their height. Centring its content makes that read as a tile
+     rather than a card with a hole in it. */
+  .card.noshot .info{padding:18px 14px;height:100%;display:flex;
+                     flex-direction:column;justify-content:center;}
+  .card.noshot .off{position:static;display:inline-block;margin-bottom:7px;}
+  .shot{position:relative;background:#fff;height:166px;display:flex;
+        align-items:center;justify-content:center;}
+  .shot img{max-width:100%;max-height:166px;object-fit:contain;}
+  .off{position:absolute;top:9px;left:9px;background:var(--gold2);
+       color:#1a1208;font-size:12px;font-weight:800;border-radius:7px;
+       padding:3px 8px;}
+  .info{padding:13px 14px 15px;}
+  .name{font-size:14.5px;font-weight:600;color:var(--ivory);line-height:1.35;
+        margin-bottom:5px;display:-webkit-box;-webkit-line-clamp:2;
+        -webkit-box-orient:vertical;overflow:hidden;}
+  .store{font-size:12.5px;color:var(--muted);margin-bottom:8px;}
+  .price{font-size:18px;font-weight:700;color:var(--gold2);}
+  .was{font-size:13.5px;color:var(--muted);text-decoration:line-through;
+       margin-left:8px;font-weight:400;}
+  .callout{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
+           border-radius:16px;padding:18px 20px;margin:24px 0;}
+  .callout strong{color:var(--gold2);}
+  .note{font-size:13px;color:var(--muted);}
+  .others{margin:18px 0 0;font-size:14px;padding:16px 20px;
+          background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
+          backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+          border:1px solid rgba(201,154,78,.18);border-radius:16px;}
+  /* The reading block under the products. Small, muted, and set apart with a
+     rule, so the page leads with deals and this is there for whoever wants it. */
+  /* Frosted, like the About and Guides pages. Bare prose on the bright
+     part of the showroom floor was close to unreadable. */
+  /* THE DOORWAY THAT WAS NEVER BUILT. The research produced 33 departments
+     and 224 categories inside them, and the stock was sorted into them --
+     but no department page ever showed them, so a shopper could not click
+     into one. MJ: "I don't even see a category in a category." The tree
+     existed; the door did not. */
+  .shelves{margin:26px 0 8px;}
+  .shelves h2{font-size:16px;margin:0 0 12px;color:var(--gold2);font-weight:600;}
+  .shelf-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));}
+  .shelf{display:flex;flex-direction:column;gap:5px;padding:14px 16px;border-radius:14px;
+         background:var(--glass);backdrop-filter:blur(13px);
+         border:1px solid var(--glass-edge);text-decoration:none;color:var(--text);
+         box-shadow:0 10px 26px rgba(44,28,12,.28),inset 0 1px rgba(255,255,255,.10);}
+  .shelf:hover{border-color:var(--gold);}
+  .shelf b{font-size:14.5px;color:var(--ivory);font-weight:600;}
+  .shelf span{font-size:12.5px;color:var(--muted);}
+  .readmore{margin:40px 0 0;padding:22px 22px 24px;backdrop-filter:blur(13px);
+            background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
+            backdrop-filter:blur(16px) saturate(1.05);
+            -webkit-backdrop-filter:blur(16px) saturate(1.05);
+            border:1px solid rgba(201,154,78,.20);border-radius:18px;}
+  .readmore p,.readmore li{font-size:14px;color:var(--muted);}
+  .readmore h2{font-size:17px;margin:22px 0 7px;color:var(--gold2);}
+  .readmore h3{font-size:15px;margin:16px 0 5px;}
+  .readmore strong{color:var(--text);}
+  .readmore .figs{grid-template-columns:repeat(auto-fit,minmax(118px,1fr));
+                  gap:10px;margin:0 0 6px;}
+  .readmore .fig{padding:10px 10px;border-radius:12px;}
+  .readmore .fig b{font-size:19px;}
+  .readmore .fig span{font-size:11.5px;}
+  footer{margin-top:50px;padding-top:22px;
+         border-top:1px solid rgba(213,160,71,.14);color:var(--muted);
+         font-size:13px;
+          padding:18px 20px;border-radius:16px;
+          background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
+          backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+          border:1px solid rgba(201,154,78,.16);}
+  footer a{color:var(--muted);}
+  @media(max-width:600px){ h1{font-size:30px;} .standfirst{font-size:17px;} }
+
+  /* The pin bar: MJ's five badges under the subcategory strip. You land on
+     All Deals, so the page is never empty before you touch anything. */
+  /* MJ's pins, 20 Dec, third pass and his own words each time.
+
+     First they sat on the showroom and read "too light". I gave each a
+     dark plate: "they have no black blocking, it's just that itself
+     sticking out". I took the plates off and made them 62px: "it should
+     be literally as big as the Power and Solar underneath", and "I want
+     all of them to be a shiny golden deal over there" -- every pin gold,
+     not only the one you are on.
+
+     So a pin is now the width of a shelf tile, 246px, and every one of
+     them glows. The selected one is told apart by size and a ring rather
+     than by being the only lit object in the row. */
+  /* The page column is 900px and four tile-sized pins need about 1050, so
+     the bar breaks out of the column rather than wrapping three-and-one,
+     which left a single pin stranded on its own line. */
+  .pinbar{display:flex;flex-wrap:wrap;gap:22px;align-items:center;
+          justify-content:center;margin:18px 0 36px;padding:4px;
+          width:min(1140px,96vw);position:relative;
+          left:50%;transform:translateX(-50%);}
+  .pinb{background:none;border:none;padding:0;cursor:pointer;
+        border-radius:14px;line-height:0;
+        filter:drop-shadow(0 5px 16px rgba(0,0,0,.70))
+               drop-shadow(0 0 18px rgba(236,186,96,.42));
+        transition:transform .14s,filter .18s;}
+  .pinb:hover{transform:translateY(-2px);
+              filter:drop-shadow(0 6px 18px rgba(0,0,0,.7))
+                     drop-shadow(0 0 26px rgba(248,208,122,.72));}
+  .pinb:active{transform:translateY(1px);}
+  .pinb:focus-visible{outline:2px solid #f4d18b;outline-offset:7px;}
+  .pinb.on{transform:translateY(-3px) scale(1.05);
+           filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))
+                  drop-shadow(0 0 30px rgba(255,214,126,.95));}
+  .pinb img{display:block;width:246px;height:auto;}
+  .amz-note{display:block;margin-top:10px;font-size:11.5px;letter-spacing:.2px;
+            color:#8d8273;line-height:1.5;}
+  .amz-stamp{text-align:center;color:var(--muted);font-size:13px;
+             margin:16px 0 4px;}
+  .pincount{flex:1 0 100%;text-align:center;margin:14px 0 0;
+            color:#e0cda9;font-size:15px;letter-spacing:.3px;
+            text-shadow:0 1px 6px rgba(0,0,0,.8);}
+  .nohits{text-align:center;color:var(--muted);padding:26px 10px;}
+  @media(max-width:900px){ .pinb img{width:208px;} .pinbar{gap:16px;} }
+  @media(max-width:600px){ .pinb img{width:46vw;max-width:220px;}
+                           .pinbar{gap:12px;margin:12px 0 26px;} }
+</style>
+<link rel="stylesheet" href="/css/stage.css?v=20261207a">
+<!-- The showroom hallway. It belongs behind these pages exactly as it
+     does behind the rest of the site -- flat black here while every
+     other page has the room behind it is the thing that looks wrong. -->
+<script src="/js/hallway.js?v=20261207a" defer></script>
+<link rel="search" type="application/opensearchdescription+xml" title="EBF Daily Deals" href="/opensearch.xml">
+<link rel="manifest" href="/manifest.json">
+<script src="/js/cookie-consent.js?v=20261207a" defer></script>
+<script src="/js/tracemark-notice.js?v=20261207a" defer></script>
+<link rel="stylesheet" href="/css/subscribe.css?v=20261207a">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.blackfridaydealseveryday.com/"}, {"@type": "ListItem", "position": 2, "name": "Departments", "item": "https://www.blackfridaydealseveryday.com/categories"}, {"@type": "ListItem", "position": 3, "name": "Beauty"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "name": "Beauty and fragrance deals", "numberOfItems": 48, "itemListElement": [{"@type": "ListItem", "position": 1, "url": "https://www.blackfridaydealseveryday.com/deal/ck-one-deodorant-2-6-oz-g088300108978", "name": "Ck One Deodorant - 2.6 oz."}, {"@type": "ListItem", "position": 2, "url": "https://www.blackfridaydealseveryday.com/deal/spa-accessories-by-spa-accessories-terry-soaping-sponge-pock-r216202469", "name": "Spa Accessories by Spa Accessories TERRY SOAPING SPONGE POCKET (WHITE) for UNISEX"}, {"@type": "ListItem", "position": 3, "url": "https://www.blackfridaydealseveryday.com/deal/clean-fresh-laundry-by-clean-fragranced-tea-lights-set-of-3-r216218457", "name": "Clean Fresh Laundry by Clean FRAGRANCED TEA LIGHTS SET OF 3 for WOMEN"}, {"@type": "ListItem", "position": 4, "url": "https://www.blackfridaydealseveryday.com/deal/northern-lights-by-northern-lights-unscented-6-hr-tealights-r216139603", "name": "Northern Lights by Northern Lights UNSCENTED 6 HR TEALIGHTS (12 PACK) for UNISEX"}, {"@type": "ListItem", "position": 5, "url": "https://www.blackfridaydealseveryday.com/deal/spa-accessories-by-spa-accessories-spa-sister-overnight-soft-r216193938", "name": "Spa Accessories by Spa Accessories SPA SISTER OVERNIGHT SOFTENING SOCKS - WHITE for UNISEX"}, {"@type": "ListItem", "position": 6, "url": "https://www.blackfridaydealseveryday.com/deal/essential-oils-now-by-now-essential-oils-camphor-oil-1-oz-fo-r216231796", "name": "Essential Oils Now by NOW Essential Oils CAMPHOR OIL 1 OZ for UNISEX"}, {"@type": "ListItem", "position": 7, "url": "https://www.blackfridaydealseveryday.com/deal/essential-oils-now-by-now-essential-oils-citronella-oil-1-oz-r216231800", "name": "Essential Oils Now by NOW Essential Oils CITRONELLA OIL 1 OZ for UNISEX"}, {"@type": "ListItem", "position": 8, "url": "https://www.blackfridaydealseveryday.com/deal/essential-oils-now-by-now-essential-oils-eucalyptus-oil-1-oz-r216231804", "name": "Essential Oils Now by NOW Essential Oils EUCALYPTUS OIL 1 OZ for UNISEX"}, {"@type": "ListItem", "position": 9, "url": "https://www.blackfridaydealseveryday.com/deal/spa-accessories-by-spa-accessories-silk-sleep-mask-celery-fo-r216195439", "name": "Spa Accessories by Spa Accessories SILK SLEEP MASK (CELERY) for UNISEX"}, {"@type": "ListItem", "position": 10, "url": "https://www.blackfridaydealseveryday.com/deal/spa-accessories-by-spa-accessories-spa-sister-silk-sleep-mas-r216196374", "name": "Spa Accessories by Spa Accessories SPA SISTER SILK SLEEP MASK - BLACK for UNISEX"}, {"@type": "ListItem", "position": 11, "url": "https://www.blackfridaydealseveryday.com/deal/essential-oils-now-by-now-essential-oils-lemon-oil-1-oz-for-r216231812", "name": "Essential Oils Now by NOW Essential Oils LEMON OIL 1 OZ for UNISEX"}, {"@type": "ListItem", "position": 12, "url": "https://www.blackfridaydealseveryday.com/deal/spa-accessories-by-spa-accessories-8-pieces-pedicure-set-wit-r216198577", "name": "Spa Accessories by Spa Accessories 8 PIECES PEDICURE SET WITH FOOT FILE & NAIL BRUSH & CUTICLE STICKS(2) & EME"}, {"@type": "ListItem", "position": 13, "url": "https://www.blackfridaydealseveryday.com/deal/spa-accessories-by-spa-accessories-spa-sister-microfiber-hai-r216195438", "name": "Spa Accessories by Spa Accessories SPA SISTER MICROFIBER HAIR TURBAN - WHITE for UNISEX"}, {"@type": "ListItem", "position": 14, "url": "https://www.blackfridaydealseveryday.com/deal/essential-oils-now-by-now-essential-oils-clove-oil-1-oz-for-r216231802", "name": "Essential Oils Now by NOW Essential Oils CLOVE OIL 1 OZ for UNISEX"}, {"@type": "ListItem", "position": 15, "url": "https://www.blackfridaydealseveryday.com/deal/essential-oils-now-by-now-essential-oils-orange-oil-100-orga-r216231787", "name": "Essential Oils Now by NOW Essential Oils ORANGE OIL 100% ORGANIC 1 OZ for UNISEX"}, {"@type": "ListItem", "position": 16, "url": "https://www.blackfridaydealseveryday.com/deal/essential-oils-now-by-now-essential-oils-lemongrass-oil-1-oz-r216231811", "name": "Essential Oils Now by NOW Essential Oils LEMONGRASS OIL 1 OZ for UNISEX"}, {"@type": "ListItem", "position": 17, "url": "https://www.blackfridaydealseveryday.com/deal/spa-accessories-by-spa-accessories-spa-sister-mediterranean-r216193931", "name": "Spa Accessories by Spa Accessories SPA SISTER MEDITERRANEAN WOOL SPONGE - MEDIUM for UNISEX"}, {"@type": "ListItem", "position": 18, "url": "https://www.blackfridaydealseveryday.com/deal/spa-accessories-by-spa-accessories-wooden-wheel-massager-for-r216230693", "name": "Spa Accessories by Spa Accessories WOODEN WHEEL MASSAGER for UNISEX"}, {"@type": "ListItem", "position": 19, "url": "https://www.blackfridaydealseveryday.com/deal/essential-oils-now-by-now-essential-oils-lime-oil-1-oz-for-u-r216231813", "name": "Essential Oils Now by NOW Essential Oils LIME OIL 1 OZ for UNISEX"}, {"@type": "ListItem", "position": 20, "url": "https://www.blackfridaydealseveryday.com/deal/essential-oils-now-by-now-essential-oils-cypress-oil-1-oz-fo-r216231803", "name": "Essential Oils Now by NOW Essential Oils CYPRESS OIL 1 OZ for UNISEX"}, {"@type": "ListItem", "position": 21, "url": "https://www.blackfridaydealseveryday.com/deal/essential-oils-now-by-now-essential-oils-eucalyptus-oil-100-r216231784", "name": "Essential Oils Now by NOW Essential Oils EUCALYPTUS OIL 100% ORGANIC 1 OZ for UNISEX"}, {"@type": "ListItem", "position": 22, "url": "https://www.blackfridaydealseveryday.com/deal/german-hair-tonic-protects-and-strengthens-hair-6-oz-g703308360042", "name": "German Hair Tonic™ - Protects And Strengthens Hair - 6 Oz"}, {"@type": "ListItem", "position": 23, "url": "https://www.blackfridaydealseveryday.com/deal/relaxation-essential-aromatherapy-and-body-oil-blend-1-oz-g703308110531", "name": "Relaxation Essential Aromatherapy and Body Oil Blend - 1 Oz"}, {"@type": "ListItem", "position": 24, "url": "https://www.blackfridaydealseveryday.com/deal/respiratory-essential-aromatherapy-and-body-oil-blend-1-oz-g703308110562", "name": "Respiratory Essential Aromatherapy and Body Oil Blend - 1 Oz"}, {"@type": "ListItem", "position": 25, "url": "https://www.blackfridaydealseveryday.com/deal/rose-aromatherapy-romantic-floral-oil-1-oz-g703308110371", "name": "Rose Aromatherapy Romantic Floral Oil - 1 Oz"}, {"@type": "ListItem", "position": 26, "url": "https://www.blackfridaydealseveryday.com/deal/shea-butter-4-oz-g703308340419", "name": "Shea Butter - 4 Oz"}, {"@type": "ListItem", "position": 27, "url": "https://www.blackfridaydealseveryday.com/deal/spa-accessories-by-spa-accessories-natural-yellow-sea-sponge-r216195437", "name": "Spa Accessories by Spa Accessories NATURAL YELLOW SEA SPONGE - LARGE for UNISEX"}, {"@type": "ListItem", "position": 28, "url": "https://www.blackfridaydealseveryday.com/deal/spa-accessories-by-spa-accessories-spa-sister-bouffant-showe-r216196364", "name": "Spa Accessories by Spa Accessories SPA SISTER BOUFFANT SHOWER CAP - BELLEZZA for WOMEN"}, {"@type": "ListItem", "position": 29, "url": "https://www.blackfridaydealseveryday.com/deal/essential-oils-now-by-now-essential-oils-basil-oil-1-oz-for-r216231793", "name": "Essential Oils Now by NOW Essential Oils BASIL OIL 1 OZ for UNISEX"}, {"@type": "ListItem", "position": 30, "url": "https://www.blackfridaydealseveryday.com/deal/essential-oils-now-by-now-essential-oils-ginger-oil-1-oz-for-r216231807", "name": "Essential Oils Now by NOW Essential Oils GINGER OIL 1 OZ for UNISEX"}, {"@type": "ListItem", "position": 31, "url": "https://www.blackfridaydealseveryday.com/deal/essential-oils-now-by-now-essential-oils-lemon-oil-100-organ-r216231786", "name": "Essential Oils Now by NOW Essential Oils LEMON OIL 100% ORGANIC 1 OZ for UNISEX"}, {"@type": "ListItem", "position": 32, "url": "https://www.blackfridaydealseveryday.com/deal/shea-butter-infused-with-african-black-soap-extract-by-nubia-g764302103349", "name": "Shea Butter Infused with African Black Soap Extract by Nubian Heritage for Unisex - 4 oz Lotion - 4 oz."}, {"@type": "ListItem", "position": 33, "url": "https://www.blackfridaydealseveryday.com/deal/essential-oils-now-by-now-essential-oils-marjoram-oil-1-oz-f-r216231814", "name": "Essential Oils Now by NOW Essential Oils MARJORAM OIL 1 OZ for UNISEX"}, {"@type": "ListItem", "position": 34, "url": "https://www.blackfridaydealseveryday.com/deal/spa-accessories-by-spa-accessories-spa-sister-beechwood-spa-r216193932", "name": "Spa Accessories by Spa Accessories SPA SISTER BEECHWOOD SPA BATH BRUSH for UNISEX"}, {"@type": "ListItem", "position": 35, "url": "https://www.blackfridaydealseveryday.com/deal/slim-eze-essential-aromatherapy-and-body-oil-blend-1-oz-g703308110524", "name": "Slim-Eze™ Essential Aromatherapy and Body Oil Blend - 1 Oz"}, {"@type": "ListItem", "position": 36, "url": "https://www.blackfridaydealseveryday.com/deal/citronella-essential-aromatherapy-and-body-oil-1-oz-g703308110050", "name": "Citronella Essential Aromatherapy and Body Oil - 1 Oz"}, {"@type": "ListItem", "position": 37, "url": "https://www.blackfridaydealseveryday.com/deal/essential-oils-now-by-now-essential-oils-rosemary-oil-100-or-r216231789", "name": "Essential Oils Now by NOW Essential Oils ROSEMARY OIL 100% ORGANIC 1 OZ for UNISEX"}, {"@type": "ListItem", "position": 38, "url": "https://www.blackfridaydealseveryday.com/deal/essential-oils-now-by-now-essential-oils-tea-tree-oil-100-or-r216231790", "name": "Essential Oils Now by NOW Essential Oils TEA TREE OIL 100% ORGANIC 1 OZ for UNISEX"}, {"@type": "ListItem", "position": 39, "url": "https://www.blackfridaydealseveryday.com/deal/essential-oils-now-by-now-essential-oils-peppermint-oil-100-r216231788", "name": "Essential Oils Now by NOW Essential Oils PEPPERMINT OIL 100% ORGANIC 1 OZ for UNISEX"}, {"@type": "ListItem", "position": 40, "url": "https://www.blackfridaydealseveryday.com/deal/eucalyptus-essential-aromatherapy-and-body-oil-1-oz-g703308110081", "name": "Eucalyptus Essential Aromatherapy and Body Oil - 1 Oz"}, {"@type": "ListItem", "position": 41, "url": "https://www.blackfridaydealseveryday.com/deal/essential-oils-now-by-now-essential-oils-lavender-oil-1-oz-f-r216231810", "name": "Essential Oils Now by NOW Essential Oils LAVENDER OIL 1 OZ for UNISEX"}, {"@type": "ListItem", "position": 42, "url": "https://www.blackfridaydealseveryday.com/deal/essential-oils-now-by-now-essential-oils-clary-sage-oil-1-oz-r216231801", "name": "Essential Oils Now by NOW Essential Oils CLARY SAGE OIL 1 OZ for UNISEX"}, {"@type": "ListItem", "position": 43, "url": "https://www.blackfridaydealseveryday.com/deal/sweet-almond-carrier-aromatherapy-and-body-oil-4-oz-g703308140019", "name": "Sweet Almond Carrier Aromatherapy and Body Oil - 4 Oz"}, {"@type": "ListItem", "position": 44, "url": "https://www.blackfridaydealseveryday.com/deal/essential-oils-now-by-now-essential-oils-bergamot-oil-1-oz-f-r216231795", "name": "Essential Oils Now by NOW Essential Oils BERGAMOT OIL 1 OZ for UNISEX"}, {"@type": "ListItem", "position": 45, "url": "https://www.blackfridaydealseveryday.com/deal/essential-oils-now-by-now-essential-oils-geranium-oil-1-oz-f-r216231806", "name": "Essential Oils Now by NOW Essential Oils GERANIUM OIL 1 OZ for UNISEX"}, {"@type": "ListItem", "position": 46, "url": "https://www.blackfridaydealseveryday.com/deal/essential-oils-now-by-now-essential-oils-lavender-oil-100-or-r216231785", "name": "Essential Oils Now by NOW Essential Oils LAVENDER OIL 100% ORGANIC 1 OZ for UNISEX"}, {"@type": "ListItem", "position": 47, "url": "https://www.blackfridaydealseveryday.com/deal/rosemary-relaxing-bath-oil-4-oz-g703308340068", "name": "Rosemary Relaxing Bath Oil - 4 Oz"}, {"@type": "ListItem", "position": 48, "url": "https://www.blackfridaydealseveryday.com/deal/stress-less-by-aromafloria-ocean-mineral-bath-salts-23-oz-bl-r216127702", "name": "Stress Less by Aromafloria OCEAN MINERAL BATH SALTS 23 OZ BLEND OF LAVENDER, CHAMOMILE, AND SAGE for UNISEX"}]}</script>
+</head>
+<body data-dept="beauty" data-sub="Bath &amp; Body">
+<div class="wrap">
+  <header class="top">
+    <a href="/" aria-label="Everyday Black Friday &mdash; Home"><img src="/assets/logo-ebf-128.png" alt="Everyday Black Friday"></a>
+    <a class="home" href="/">&larr; All deals</a>
+  </header>
+
+  <p class="crumb"><a href="/">Home</a> &rsaquo; <a href="/categories">Departments</a> &rsaquo; <a href="/deals/beauty/">Beauty</a> &rsaquo; Bath &amp; Body</p>
+
+  <h1>Bath &amp; Body deals</h1>
+  <div class="updated">Prices checked 20 December 2026</div>
+
+  <!-- MJ, 7 Dec: "there shouldn't be like a message right by the
+       beginning... if there's a message, it's on the bottom." A shopper
+       opening a category came for the products, so the products are the
+       first thing. The sentence that used to sit here is below the grid. -->
+
+
+  <nav class="pinbar" aria-label="How good the deal is">
+    <button class="pinb on" type="button" data-min="-1" aria-pressed="true" aria-label="All deals"><img src="/assets/badges/all-deals.png" alt="All Deals"></button>
+    <button class="pinb" type="button" data-min="50" aria-pressed="false" aria-label="Black Friday Steals, 50% off or more, 0 deals"><img src="/assets/badges/black-friday-steals.png" alt="Black Friday Steals, 50% off or more"></button>
+    <button class="pinb" type="button" data-min="30" aria-pressed="false" aria-label="Gold Deals, 30 to 49% off, 0 deals"><img src="/assets/badges/gold-deals.png" alt="Gold Deals, 30 to 49% off"></button>
+    <button class="pinb" type="button" data-min="15" aria-pressed="false" aria-label="Black Friday Prices, 15 to 29% off, 0 deals"><img src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off"></button>
+    <p class="pincount" role="status"></p>
+  </nav>
+
+  <div class="grid" id="deals">
+      <a class="card" data-off="14" href="/deal/ck-one-deodorant-2-6-oz-g088300108978">
+        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/Calvin-Klein-Ck-One-Unisex-Deodorant-2.6-oz._UBX-Best-Price-Fragrance-Perfume-FragranceOutlet.com-Main.jpg?v=1579124091" alt="Ck One Deodorant - 2.6 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">15% off</span></div>
+        <div class="info">
+          
+          <div class="name">Ck One Deodorant - 2.6 oz.</div>
+          <div class="store">Perfumania.com</div>
+          <div class="price">$17.95<span class="was">$21.00</span></div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/spa-accessories-by-spa-accessories-terry-soaping-sponge-pock-r216202469">
+        <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/202469.jpg" alt="Spa Accessories by Spa Accessories TERRY SOAPING SPONGE POCKET (WHITE) for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Spa Accessories by Spa Accessories TERRY SOAPING SPONGE POCKET (WHITE) for UNISEX</div>
+          <div class="store">FragranceNet.com</div>
+          <div class="price">$4.89</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/clean-fresh-laundry-by-clean-fragranced-tea-lights-set-of-3-r216218457">
+        <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/218457.jpg" alt="Clean Fresh Laundry by Clean FRAGRANCED TEA LIGHTS SET OF 3 for WOMEN" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Clean Fresh Laundry by Clean FRAGRANCED TEA LIGHTS SET OF 3 for WOMEN</div>
+          <div class="store">FragranceNet.com</div>
+          <div class="price">$5.59</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/northern-lights-by-northern-lights-unscented-6-hr-tealights-r216139603">
+        <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/139603.jpg" alt="Northern Lights by Northern Lights UNSCENTED 6 HR TEALIGHTS (12 PACK) for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Northern Lights by Northern Lights UNSCENTED 6 HR TEALIGHTS (12 PACK) for UNISEX</div>
+          <div class="store">FragranceNet.com</div>
+          <div class="price">$6.29</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/spa-accessories-by-spa-accessories-spa-sister-overnight-soft-r216193938">
+        <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/193938.jpg" alt="Spa Accessories by Spa Accessories SPA SISTER OVERNIGHT SOFTENING SOCKS - WHITE for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Spa Accessories by Spa Accessories SPA SISTER OVERNIGHT SOFTENING SOCKS - WHITE for UNISEX</div>
+          <div class="store">FragranceNet.com</div>
+          <div class="price">$6.29</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/essential-oils-now-by-now-essential-oils-camphor-oil-1-oz-fo-r216231796">
+        <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/231796.jpg" alt="Essential Oils Now by NOW Essential Oils CAMPHOR OIL 1 OZ for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Essential Oils Now by NOW Essential Oils CAMPHOR OIL 1 OZ for UNISEX</div>
+          <div class="store">FragranceNet.com</div>
+          <div class="price">$7.69</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/essential-oils-now-by-now-essential-oils-citronella-oil-1-oz-r216231800">
+        <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/231800.jpg" alt="Essential Oils Now by NOW Essential Oils CITRONELLA OIL 1 OZ for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Essential Oils Now by NOW Essential Oils CITRONELLA OIL 1 OZ for UNISEX</div>
+          <div class="store">FragranceNet.com</div>
+          <div class="price">$7.69</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/essential-oils-now-by-now-essential-oils-eucalyptus-oil-1-oz-r216231804">
+        <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/231804.jpg" alt="Essential Oils Now by NOW Essential Oils EUCALYPTUS OIL 1 OZ for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Essential Oils Now by NOW Essential Oils EUCALYPTUS OIL 1 OZ for UNISEX</div>
+          <div class="store">FragranceNet.com</div>
+          <div class="price">$7.69</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/spa-accessories-by-spa-accessories-silk-sleep-mask-celery-fo-r216195439">
+        <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/195439.jpg" alt="Spa Accessories by Spa Accessories SILK SLEEP MASK (CELERY) for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Spa Accessories by Spa Accessories SILK SLEEP MASK (CELERY) for UNISEX</div>
+          <div class="store">FragranceNet.com</div>
+          <div class="price">$7.69</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/spa-accessories-by-spa-accessories-spa-sister-silk-sleep-mas-r216196374">
+        <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/196374.jpg" alt="Spa Accessories by Spa Accessories SPA SISTER SILK SLEEP MASK - BLACK for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Spa Accessories by Spa Accessories SPA SISTER SILK SLEEP MASK - BLACK for UNISEX</div>
+          <div class="store">FragranceNet.com</div>
+          <div class="price">$7.69</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/essential-oils-now-by-now-essential-oils-lemon-oil-1-oz-for-r216231812">
+        <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/231812.jpg" alt="Essential Oils Now by NOW Essential Oils LEMON OIL 1 OZ for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Essential Oils Now by NOW Essential Oils LEMON OIL 1 OZ for UNISEX</div>
+          <div class="store">FragranceNet.com</div>
+          <div class="price">$8.39</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/spa-accessories-by-spa-accessories-8-pieces-pedicure-set-wit-r216198577">
+        <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/198577.jpg" alt="Spa Accessories by Spa Accessories 8 PIECES PEDICURE SET WITH FOOT FILE &amp; NAIL BRUSH &amp; CUTICLE STICKS(2) &amp; EMERY BOARDS( 2) &amp; TOE SEPARATORS(2) - WHITE for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Spa Accessories by Spa Accessories 8 PIECES PEDICURE SET WITH FOOT FILE &amp; NAIL BRUSH &amp; CUTICLE STICKS(2) &amp; EMERY BOARDS( 2) &amp; TOE SEPARATORS(2) - WHITE for UNISEX</div>
+          <div class="store">FragranceNet.com</div>
+          <div class="price">$8.39</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/spa-accessories-by-spa-accessories-spa-sister-microfiber-hai-r216195438">
+        <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/195438.jpg" alt="Spa Accessories by Spa Accessories SPA SISTER MICROFIBER HAIR TURBAN - WHITE for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Spa Accessories by Spa Accessories SPA SISTER MICROFIBER HAIR TURBAN - WHITE for UNISEX</div>
+          <div class="store">FragranceNet.com</div>
+          <div class="price">$8.39</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/essential-oils-now-by-now-essential-oils-clove-oil-1-oz-for-r216231802">
+        <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/231802.jpg" alt="Essential Oils Now by NOW Essential Oils CLOVE OIL 1 OZ for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Essential Oils Now by NOW Essential Oils CLOVE OIL 1 OZ for UNISEX</div>
+          <div class="store">FragranceNet.com</div>
+          <div class="price">$9.09</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/essential-oils-now-by-now-essential-oils-orange-oil-100-orga-r216231787">
+        <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/231787.jpg" alt="Essential Oils Now by NOW Essential Oils ORANGE OIL 100% ORGANIC 1 OZ for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Essential Oils Now by NOW Essential Oils ORANGE OIL 100% ORGANIC 1 OZ for UNISEX</div>
+          <div class="store">FragranceNet.com</div>
+          <div class="price">$9.09</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/essential-oils-now-by-now-essential-oils-lemongrass-oil-1-oz-r216231811">
+        <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/231811.jpg" alt="Essential Oils Now by NOW Essential Oils LEMONGRASS OIL 1 OZ for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Essential Oils Now by NOW Essential Oils LEMONGRASS OIL 1 OZ for UNISEX</div>
+          <div class="store">FragranceNet.com</div>
+          <div class="price">$9.79</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/spa-accessories-by-spa-accessories-spa-sister-mediterranean-r216193931">
+        <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/193931.jpg" alt="Spa Accessories by Spa Accessories SPA SISTER MEDITERRANEAN WOOL SPONGE - MEDIUM for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Spa Accessories by Spa Accessories SPA SISTER MEDITERRANEAN WOOL SPONGE - MEDIUM for UNISEX</div>
+          <div class="store">FragranceNet.com</div>
+          <div class="price">$9.79</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/spa-accessories-by-spa-accessories-wooden-wheel-massager-for-r216230693">
+        <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/230693.jpg" alt="Spa Accessories by Spa Accessories WOODEN WHEEL MASSAGER for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Spa Accessories by Spa Accessories WOODEN WHEEL MASSAGER for UNISEX</div>
+          <div class="store">FragranceNet.com</div>
+          <div class="price">$9.79</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/essential-oils-now-by-now-essential-oils-lime-oil-1-oz-for-u-r216231813">
+        <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/231813.jpg" alt="Essential Oils Now by NOW Essential Oils LIME OIL 1 OZ for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Essential Oils Now by NOW Essential Oils LIME OIL 1 OZ for UNISEX</div>
+          <div class="store">FragranceNet.com</div>
+          <div class="price">$10.49</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/essential-oils-now-by-now-essential-oils-cypress-oil-1-oz-fo-r216231803">
+        <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/231803.jpg" alt="Essential Oils Now by NOW Essential Oils CYPRESS OIL 1 OZ for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Essential Oils Now by NOW Essential Oils CYPRESS OIL 1 OZ for UNISEX</div>
+          <div class="store">FragranceNet.com</div>
+          <div class="price">$11.89</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/essential-oils-now-by-now-essential-oils-eucalyptus-oil-100-r216231784">
+        <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/231784.jpg" alt="Essential Oils Now by NOW Essential Oils EUCALYPTUS OIL 100% ORGANIC 1 OZ for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Essential Oils Now by NOW Essential Oils EUCALYPTUS OIL 100% ORGANIC 1 OZ for UNISEX</div>
+          <div class="store">FragranceNet.com</div>
+          <div class="price">$11.89</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/german-hair-tonic-protects-and-strengthens-hair-6-oz-g703308360042">
+        <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308360042/703308360042-1.jpg" alt="German Hair Tonic™ - Protects And Strengthens Hair - 6 Oz" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">German Hair Tonic™ - Protects And Strengthens Hair - 6 Oz</div>
+          <div class="store">Botanic Choice</div>
+          <div class="price">$12.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/relaxation-essential-aromatherapy-and-body-oil-blend-1-oz-g703308110531">
+        <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308110531/703308110531-1.jpg" alt="Relaxation Essential Aromatherapy and Body Oil Blend - 1 Oz" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Relaxation Essential Aromatherapy and Body Oil Blend - 1 Oz</div>
+          <div class="store">Botanic Choice</div>
+          <div class="price">$12.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/respiratory-essential-aromatherapy-and-body-oil-blend-1-oz-g703308110562">
+        <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308110562/703308110562-1.jpg" alt="Respiratory Essential Aromatherapy and Body Oil Blend - 1 Oz" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Respiratory Essential Aromatherapy and Body Oil Blend - 1 Oz</div>
+          <div class="store">Botanic Choice</div>
+          <div class="price">$12.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/rose-aromatherapy-romantic-floral-oil-1-oz-g703308110371">
+        <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308110371/703308110371-1.jpg" alt="Rose Aromatherapy Romantic Floral Oil - 1 Oz" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Rose Aromatherapy Romantic Floral Oil - 1 Oz</div>
+          <div class="store">Botanic Choice</div>
+          <div class="price">$12.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/shea-butter-4-oz-g703308340419">
+        <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308340419/703308340419-1.jpg" alt="Shea Butter - 4 Oz" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Shea Butter - 4 Oz</div>
+          <div class="store">Botanic Choice</div>
+          <div class="price">$12.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/spa-accessories-by-spa-accessories-natural-yellow-sea-sponge-r216195437">
+        <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/195437.jpg" alt="Spa Accessories by Spa Accessories NATURAL YELLOW SEA SPONGE - LARGE for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Spa Accessories by Spa Accessories NATURAL YELLOW SEA SPONGE - LARGE for UNISEX</div>
+          <div class="store">FragranceNet.com</div>
+          <div class="price">$12.59</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/spa-accessories-by-spa-accessories-spa-sister-bouffant-showe-r216196364">
+        <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/196364.jpg" alt="Spa Accessories by Spa Accessories SPA SISTER BOUFFANT SHOWER CAP - BELLEZZA for WOMEN" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Spa Accessories by Spa Accessories SPA SISTER BOUFFANT SHOWER CAP - BELLEZZA for WOMEN</div>
+          <div class="store">FragranceNet.com</div>
+          <div class="price">$12.59</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/essential-oils-now-by-now-essential-oils-basil-oil-1-oz-for-r216231793">
+        <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/231793.jpg" alt="Essential Oils Now by NOW Essential Oils BASIL OIL 1 OZ for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Essential Oils Now by NOW Essential Oils BASIL OIL 1 OZ for UNISEX</div>
+          <div class="store">FragranceNet.com</div>
+          <div class="price">$13.29</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/essential-oils-now-by-now-essential-oils-ginger-oil-1-oz-for-r216231807">
+        <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/231807.jpg" alt="Essential Oils Now by NOW Essential Oils GINGER OIL 1 OZ for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Essential Oils Now by NOW Essential Oils GINGER OIL 1 OZ for UNISEX</div>
+          <div class="store">FragranceNet.com</div>
+          <div class="price">$13.29</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/essential-oils-now-by-now-essential-oils-lemon-oil-100-organ-r216231786">
+        <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/231786.jpg" alt="Essential Oils Now by NOW Essential Oils LEMON OIL 100% ORGANIC 1 OZ for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Essential Oils Now by NOW Essential Oils LEMON OIL 100% ORGANIC 1 OZ for UNISEX</div>
+          <div class="store">FragranceNet.com</div>
+          <div class="price">$13.29</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/shea-butter-infused-with-african-black-soap-extract-by-nubia-g764302103349">
+        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0269/7763/2389/products/U-SC-4819larger.jpg?v=1602016581" alt="Shea Butter Infused with African Black Soap Extract by Nubian Heritage for Unisex - 4 oz Lotion - 4 oz." loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Shea Butter Infused with African Black Soap Extract by Nubian Heritage for Unisex - 4 oz Lotion - 4 oz.</div>
+          <div class="store">Perfumania.com</div>
+          <div class="price">$13.59</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/essential-oils-now-by-now-essential-oils-marjoram-oil-1-oz-f-r216231814">
+        <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/231814.jpg" alt="Essential Oils Now by NOW Essential Oils MARJORAM OIL 1 OZ for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Essential Oils Now by NOW Essential Oils MARJORAM OIL 1 OZ for UNISEX</div>
+          <div class="store">FragranceNet.com</div>
+          <div class="price">$13.99</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/spa-accessories-by-spa-accessories-spa-sister-beechwood-spa-r216193932">
+        <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/193932.jpg" alt="Spa Accessories by Spa Accessories SPA SISTER BEECHWOOD SPA BATH BRUSH for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Spa Accessories by Spa Accessories SPA SISTER BEECHWOOD SPA BATH BRUSH for UNISEX</div>
+          <div class="store">FragranceNet.com</div>
+          <div class="price">$13.99</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/slim-eze-essential-aromatherapy-and-body-oil-blend-1-oz-g703308110524">
+        <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308110524/703308110524-1.jpg" alt="Slim-Eze™ Essential Aromatherapy and Body Oil Blend - 1 Oz" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Slim-Eze™ Essential Aromatherapy and Body Oil Blend - 1 Oz</div>
+          <div class="store">Botanic Choice</div>
+          <div class="price">$14.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/citronella-essential-aromatherapy-and-body-oil-1-oz-g703308110050">
+        <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308110050/703308110050-1.jpg" alt="Citronella Essential Aromatherapy and Body Oil - 1 Oz" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Citronella Essential Aromatherapy and Body Oil - 1 Oz</div>
+          <div class="store">Botanic Choice</div>
+          <div class="price">$15.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/essential-oils-now-by-now-essential-oils-rosemary-oil-100-or-r216231789">
+        <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/231789.jpg" alt="Essential Oils Now by NOW Essential Oils ROSEMARY OIL 100% ORGANIC 1 OZ for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Essential Oils Now by NOW Essential Oils ROSEMARY OIL 100% ORGANIC 1 OZ for UNISEX</div>
+          <div class="store">FragranceNet.com</div>
+          <div class="price">$15.39</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/essential-oils-now-by-now-essential-oils-tea-tree-oil-100-or-r216231790">
+        <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/231790.jpg" alt="Essential Oils Now by NOW Essential Oils TEA TREE OIL 100% ORGANIC 1 OZ for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Essential Oils Now by NOW Essential Oils TEA TREE OIL 100% ORGANIC 1 OZ for UNISEX</div>
+          <div class="store">FragranceNet.com</div>
+          <div class="price">$16.09</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/essential-oils-now-by-now-essential-oils-peppermint-oil-100-r216231788">
+        <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/231788.jpg" alt="Essential Oils Now by NOW Essential Oils PEPPERMINT OIL 100% ORGANIC 1 OZ for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Essential Oils Now by NOW Essential Oils PEPPERMINT OIL 100% ORGANIC 1 OZ for UNISEX</div>
+          <div class="store">FragranceNet.com</div>
+          <div class="price">$17.49</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/eucalyptus-essential-aromatherapy-and-body-oil-1-oz-g703308110081">
+        <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308110081/703308110081-1.jpg" alt="Eucalyptus Essential Aromatherapy and Body Oil - 1 Oz" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Eucalyptus Essential Aromatherapy and Body Oil - 1 Oz</div>
+          <div class="store">Botanic Choice</div>
+          <div class="price">$18.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/essential-oils-now-by-now-essential-oils-lavender-oil-1-oz-f-r216231810">
+        <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/231810.jpg" alt="Essential Oils Now by NOW Essential Oils LAVENDER OIL 1 OZ for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Essential Oils Now by NOW Essential Oils LAVENDER OIL 1 OZ for UNISEX</div>
+          <div class="store">FragranceNet.com</div>
+          <div class="price">$18.19</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/essential-oils-now-by-now-essential-oils-clary-sage-oil-1-oz-r216231801">
+        <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/231801.jpg" alt="Essential Oils Now by NOW Essential Oils CLARY SAGE OIL 1 OZ for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Essential Oils Now by NOW Essential Oils CLARY SAGE OIL 1 OZ for UNISEX</div>
+          <div class="store">FragranceNet.com</div>
+          <div class="price">$18.89</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/sweet-almond-carrier-aromatherapy-and-body-oil-4-oz-g703308140019">
+        <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308140019/703308140019-1.jpg" alt="Sweet Almond Carrier Aromatherapy and Body Oil - 4 Oz" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Sweet Almond Carrier Aromatherapy and Body Oil - 4 Oz</div>
+          <div class="store">Botanic Choice</div>
+          <div class="price">$20.00</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/essential-oils-now-by-now-essential-oils-bergamot-oil-1-oz-f-r216231795">
+        <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/231795.jpg" alt="Essential Oils Now by NOW Essential Oils BERGAMOT OIL 1 OZ for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Essential Oils Now by NOW Essential Oils BERGAMOT OIL 1 OZ for UNISEX</div>
+          <div class="store">FragranceNet.com</div>
+          <div class="price">$20.29</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/essential-oils-now-by-now-essential-oils-geranium-oil-1-oz-f-r216231806">
+        <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/231806.jpg" alt="Essential Oils Now by NOW Essential Oils GERANIUM OIL 1 OZ for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Essential Oils Now by NOW Essential Oils GERANIUM OIL 1 OZ for UNISEX</div>
+          <div class="store">FragranceNet.com</div>
+          <div class="price">$20.29</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/essential-oils-now-by-now-essential-oils-lavender-oil-100-or-r216231785">
+        <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/231785.jpg" alt="Essential Oils Now by NOW Essential Oils LAVENDER OIL 100% ORGANIC 1 OZ for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Essential Oils Now by NOW Essential Oils LAVENDER OIL 100% ORGANIC 1 OZ for UNISEX</div>
+          <div class="store">FragranceNet.com</div>
+          <div class="price">$20.99</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/rosemary-relaxing-bath-oil-4-oz-g703308340068">
+        <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308340068/703308340068-1.jpg" alt="Rosemary Relaxing Bath Oil - 4 Oz" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Rosemary Relaxing Bath Oil - 4 Oz</div>
+          <div class="store">Botanic Choice</div>
+          <div class="price">$20.99</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/stress-less-by-aromafloria-ocean-mineral-bath-salts-23-oz-bl-r216127702">
+        <div class="shot"><img src="https://www.fragrancenet.com/images/photos/250x250/127702.jpg" alt="Stress Less by Aromafloria OCEAN MINERAL BATH SALTS 23 OZ BLEND OF LAVENDER, CHAMOMILE, AND SAGE for UNISEX" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Stress Less by Aromafloria OCEAN MINERAL BATH SALTS 23 OZ BLEND OF LAVENDER, CHAMOMILE, AND SAGE for UNISEX</div>
+          <div class="store">FragranceNet.com</div>
+          <div class="price">$23.79</div>
+        </div>
+      </a>
+  </div>
+
+  <p class="nohits" hidden>No deals at that level in this department right now.
+     Tap <strong>All Deals</strong> to see everything again.</p>
+
+
+
+  <section class="shelves">
+    <h2>Everything inside Beauty</h2>
+    <div class="shelf-grid">
+      <a class="shelf" href="/deals/beauty/fragrance/"><b>Fragrance</b><span>1482 deals</span></a>
+      <a class="shelf" href="/deals/beauty/hair-care/"><b>Hair Care</b><span>440 deals</span></a>
+      <a class="shelf" href="/deals/beauty/skincare/"><b>Skincare</b><span>342 deals</span></a>
+      <a class="shelf" href="/deals/beauty/bath-body/"><b>Bath &amp; Body</b><span>55 deals</span></a>
+      <a class="shelf" href="/deals/beauty/makeup/"><b>Makeup</b><span>10 on eBay</span></a>
+      <a class="shelf" href="/deals/beauty/hair-tools/"><b>Hair Tools</b><span>at our partners</span></a>
+      <a class="shelf" href="/deals/beauty/nails/"><b>Nails</b><span>at our partners</span></a>
+    </div>
+  </section>
+
+  <p class="standfirst">Mostly fragrance, which is the category where the crossed-out price is least likely to mean anything.</p>
+
+  <!-- Everything below is reading, and it sits under the products because
+       that is what a shopper came for. It is set small and quiet on purpose:
+       it used to open the page in full-size white text, which pushed the
+       products off the first screen entirely. -->
+  <div class="readmore">
+    <div class="figs">
+      <div class="fig"><b>55</b><span>deals tracked here</span></div>
+      <div class="fig"><b>1</b><span>with a previous price</span></div>
+      <div class="fig"><b>15%</b><span>typical real discount</span></div>
+      <div class="fig"><b>15%</b><span>biggest checked saving</span></div>
+    </div>
+    <p class="note">Computed from our own catalogue when this page was built.</p>
+
+    <p>Of the 55 deals we are tracking in this department, <strong>1</strong> arrived with a previous price we could check. Among those the middle of the pack is <strong>15% off</strong>. The rest may well be good prices, but nothing came with them to compare against, so we will not call them discounts.</p>
+
+
+<h2>Why the discounts here look so large</h2>
+<p>Fragrance has the widest gap between list price and street price of
+anything we track, and it is not an accident. A bottle carries a
+manufacturer's suggested price that very few shops have ever charged, so
+"70% off" is often a comparison against a number with no real customers
+behind it. That does not make the price bad. It makes the percentage
+meaningless on its own, so compare what you pay against what other shops
+charge today rather than against the figure with a line through it.</p>
+<h2>Three things worth knowing</h2>
+<p><strong>Concentration changes everything.</strong> The same name is sold as
+eau de cologne, eau de toilette, eau de parfum and parfum, in rising order of
+oil content, price and how long it lasts. A cheap bottle of the wrong
+concentration is not a bargain, it is a different product wearing the same
+name.</p>
+<p><strong>Size is where the real value hides.</strong> Work out the price per
+millilitre before comparing two bottles. The large bottle is usually but not
+always the better buy, and on discount it sometimes is not.</p>
+<p><strong>Tester bottles are genuine.</strong> They are the same juice in
+plainer packaging, often without a cap, sold cheaper because they were meant
+for a counter. If the listing says tester, that is a discount on the box and
+not on the contents.</p>
+<p>The longer version is in
+<a href="/guides/buying-fragrance-online">buying fragrance online without
+getting burned</a>.</p>
+
+  </div>
+
+  <!-- The partner message lives at the bottom. MJ, twice: if there is a
+       message, it goes on the bottom. It used to sit between the title and
+       the products on every department. -->
+  <section style="margin:22px 0 10px">
+    <h2 style="font-size:15px;margin:0 0 12px;color:#e3d9cb;font-weight:600">Offers from our partners</h2>
+    <div style="display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(265px,1fr))">
+      <a href="https://www.jdoqocy.com/click-101933046-17347842-1788488871000" target="_blank" rel="sponsored nofollow noopener" style="display:block;background:linear-gradient(158deg,rgba(84,64,40,.56),rgba(50,38,27,.52));backdrop-filter:blur(14px);border:1px solid rgba(232,192,114,.42);border-radius:14px;padding:16px 18px;text-decoration:none;color:#e3d9cb"><span style="display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#9b8f7d">Perfumania</span><strong style="display:block;margin:6px 0 6px;font-size:17px;color:#f4d18b;font-family:'Playfair Display',Georgia,serif">Clearance on designer fragrance</strong><span style="display:block;font-size:13.5px;line-height:1.5">Markdowns on designer perfumes and colognes in Perfumania&#x27;s clearance collection, where reductions run up to 75% off.</span><span style="display:block;margin-top:10px;font-size:13px;font-weight:600;color:#e9bf72">Browse the clearance deals &rarr;</span></a>
+    </div>
+  </section>
+
+  <p class="others"><strong>Shopping for one thing?</strong>
+     <a href="/type/">Browse by product type</a> &mdash; crib, blender, dog
+     bed &mdash; and see our cheapest one of exactly that.</p>
+
+  <p class="others"><strong>Other departments:</strong> <a href="/deals/appliances/">Appliances</a> &middot; <a href="/deals/auto/">Auto</a> &middot; <a href="/deals/baby/">Baby</a> &middot; <a href="/deals/books/">Books</a> &middot; <a href="/deals/business-industrial/">Business &amp; Industrial</a> &middot; <a href="/deals/collectibles-art/">Collectibles &amp; Art</a> &middot; <a href="/deals/computers/">Computers</a> &middot; <a href="/deals/crafts/">Crafts</a> &middot; <a href="/deals/electronics/">Electronics</a> &middot; <a href="/deals/everyday/">Everyday</a> &middot; <a href="/deals/fashion/">Fashion</a> &middot; <a href="/deals/food/">Food &amp; drink</a> &middot; <a href="/deals/garden/">Garden</a> &middot; <a href="/deals/gift-cards/">Gift cards</a> &middot; <a href="/deals/health/">Health</a> &middot; <a href="/deals/home/">Home</a> &middot; <a href="/deals/jewelry-watches/">Jewelry &amp; watches</a> &middot; <a href="/deals/mattresses/">Mattresses &amp; bedding</a> &middot; <a href="/deals/music/">Music</a> &middot; <a href="/deals/office-school/">Office &amp; school</a> &middot; <a href="/deals/pets/">Pets</a> &middot; <a href="/deals/power/">Power</a> &middot; <a href="/deals/seasonal/">Seasonal</a> &middot; <a href="/deals/shoes/">Shoes</a> &middot; <a href="/deals/sports/">Sports</a> &middot; <a href="/deals/tools/">Tools</a> &middot; <a href="/deals/toys/">Toys</a> &middot; <a href="/deals/travel/">Travel</a> &middot; <a href="/deals/videogames/">Video games</a></p>
+
+<section class="ebf-sub" aria-labelledby="ebfSubTitle">
+  <div class="ebf-sub__icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+  <div class="ebf-sub__text">
+    <div class="ebf-sub__title" id="ebfSubTitle">The week&rsquo;s best deals, by email</div>
+    <div class="ebf-sub__desc">One email a week, free &mdash; the biggest genuine price drops we have found, with what each one actually used to cost. Everyday Plus members get them daily. Unsubscribe in one click.</div>
+    <div class="ebf-sub__say" role="status" aria-live="polite"></div>
+  </div>
+  <form class="ebf-sub__form" novalidate>
+    <label class="ebf-sub__label" for="ebfSubEmail" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Your email address</label>
+    <input class="ebf-sub__input" id="ebfSubEmail" name="email" type="email" placeholder="Enter your email address" autocomplete="email" required>
+    <button class="ebf-sub__btn" type="submit">Subscribe<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
+  </form>
+</section>
+
+  <footer>
+    &copy; 2026 Everyday Black Friday &middot;
+    <a href="/standards.html">Our standards</a> &middot;
+    <a href="/privacy.html">Privacy</a><br>
+    As an Amazon Associate and affiliate partner we earn a commission when you
+    buy through our links, at no extra cost to you. That never changes which
+    deals appear here or what the numbers above say.
+    <!-- Required verbatim by the Amazon Associates Program Operating
+         Agreement, clause 2(k), on every page where Product Advertising
+         Content appears. Fifteen pages carried Amazon links on 20 Dec and
+         not one carried this. -->
+    <span class="amz-note">CERTAIN CONTENT THAT APPEARS ON THIS SITE COMES
+    FROM AMAZON. THIS CONTENT IS PROVIDED &lsquo;AS IS&rsquo; AND IS SUBJECT
+    TO CHANGE OR REMOVAL AT ANY TIME.</span>
+  </footer>
+</div>
+<script src="/js/subscribe.js?v=20261207a" defer></script>
+<script src="/js/amazon-live.js?v=v=20261207a" defer></script>
+<script>
+/* The pin bar filters the grid already on the page. MJ, 20 Dec: you land
+   on All Deals, and a pin narrows what is there -- it does not take you to
+   another page. Pressing the pin you are on returns you to All Deals. */
+(function(){
+  var bar = document.querySelector('.pinbar');
+  if (!bar) return;
+  var grid  = document.getElementById('deals');
+  var none  = document.querySelector('.nohits');
+  var count = bar.querySelector('.pincount');
+  if (!grid) return;
+  var cards = [].slice.call(grid.querySelectorAll('.card'));
+
+  function prune(){
+    // Hide a level nothing can reach. Runs again whenever cards arrive, so
+    // a department whose only deep discounts came from Amazon still gets its
+    // Steals pin.
+    var any = false;
+    [].forEach.call(bar.querySelectorAll('.pinb'), function(b){
+      var m = parseInt(b.getAttribute('data-min'), 10);
+      if (m < 0) return;
+      var n = cards.filter(function(c){
+        return parseInt(c.getAttribute('data-off'), 10) >= m; }).length;
+      b.hidden = n === 0;
+      if (!b.hidden) any = true;
+      b.setAttribute('aria-label',
+        (b.getAttribute('aria-label') || '').replace(/, \d+ deals$/, '') +
+        ', ' + n + ' deals');
+    });
+    // All Deals on its own is the state you are already in, so if no level
+    // survives the whole bar goes.
+    bar.hidden = !any;
+  }
+
+  function apply(min){
+    var shown = 0;
+    cards.forEach(function(c){
+      var off = parseInt(c.getAttribute('data-off'), 10);
+      var ok  = (min < 0) || (off >= min);
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (none) none.hidden = shown !== 0;
+    if (count) count.textContent = shown
+      ? shown + (shown === 1 ? ' deal' : ' deals')
+      : '';
+  }
+
+  // Amazon's cards arrive after this ran, fetched live rather than built
+  // into the page. Without this the first tap of a pin would hide every one
+  // of them, because they were not in the list when it was taken.
+  document.addEventListener('ebf:cards-added', function(){
+    cards = [].slice.call(grid.querySelectorAll('.card'));
+    prune();
+    var on = bar.querySelector('.pinb.on');
+    apply(on ? parseInt(on.getAttribute('data-min'), 10) : -1);
+  });
+
+  bar.addEventListener('click', function(e){
+    var b = e.target.closest('.pinb');
+    if (!b) return;
+    var wasOn = b.classList.contains('on');
+    var all   = bar.querySelector('.pinb[data-min="-1"]');
+    var pick  = (wasOn && b !== all) ? all : b;
+    [].forEach.call(bar.querySelectorAll('.pinb'), function(x){
+      var on = x === pick;
+      x.classList.toggle('on', on);
+      x.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    apply(parseInt(pick.getAttribute('data-min'), 10));
+  });
+
+  prune();
+  apply(-1);
+})();
+
+/* The strip arrows and the tier filter.
+
+   Everything this touches is ALREADY in the HTML: every product, every shelf
+   link, every pin. If this script never runs -- old browser, blocked JS, a
+   crawler that does not execute it -- the page is complete and nothing is
+   missing. That is on purpose: the products are what the page is for, and
+   they must never depend on JavaScript to exist. */
+(function () {
+  var rail = document.querySelector('.strip-rail');
+  if (rail) {
+    document.querySelectorAll('.strip-arrow').forEach(function (b) {
+      b.addEventListener('click', function () {
+        /* Advance by most of a screenful, which is what NN/g recommends over
+           nudging: people want the next page of tiles, not a few pixels. */
+        var step = Math.max(220, rail.clientWidth * 0.8);
+        rail.scrollBy({ left: b.classList.contains('left') ? -step : step,
+                        behavior: 'smooth' });
+      });
+    });
+    /* An arrow pointing at nothing is a dead control, so hide it at each end. */
+    var sync = function () {
+      var l = document.querySelector('.strip-arrow.left');
+      var r = document.querySelector('.strip-arrow.right');
+      if (l) l.style.visibility = rail.scrollLeft > 4 ? 'visible' : 'hidden';
+      if (r) r.style.visibility =
+        (rail.scrollLeft + rail.clientWidth) < (rail.scrollWidth - 4) ? 'visible' : 'hidden';
+    };
+    rail.addEventListener('scroll', sync);
+    window.addEventListener('resize', sync);
+    sync();
+  }
+
+})();
+</script>
+</body>
+</html>

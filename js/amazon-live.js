@@ -37,6 +37,9 @@
   if (!grid) return;
   var dept = document.body.getAttribute('data-dept');
   if (!dept) return;
+  // A shelf page carries data-sub as well, so it shows only its own shelf
+  // rather than the whole department's Amazon deals.
+  var sub = document.body.getAttribute('data-sub') || null;
 
   function money(n) {
     return '$' + Number(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
@@ -99,7 +102,9 @@
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (doc) {
       if (!doc || !doc.asins) return;
-      var mine = doc.asins.filter(function (x) { return x.category === dept; });
+      var mine = doc.asins.filter(function (x) {
+        return x.category === dept && (!sub || x.subcategory === sub);
+      });
       if (!mine.length) return;
       var ids = mine.slice(0, 600).map(function (x) { return x.asin; });
 
@@ -130,6 +135,23 @@
         var frag = document.createDocumentFragment();
         rows.slice(0, MAX).forEach(function (r) { frag.appendChild(card(r)); });
         grid.appendChild(frag);
+
+        /* MJ, 20 Dec: "I see Geekbuying, Geekbuying, Geekbuying. I don't see
+           nothing from Amazon." He was right -- these arrive after the page
+           is built, so they all landed in a block at the very bottom, under
+           every store deal. Appending is not mixing. The whole grid is
+           re-ordered by discount once they are in, so Amazon sits wherever
+           its deal earns, next to everyone else. */
+        var all = [].slice.call(grid.children).filter(function (el) {
+          return el.classList && el.classList.contains('card');
+        });
+        all.sort(function (x, y) {
+          return parseInt(y.getAttribute('data-off') || '-1', 10) -
+                 parseInt(x.getAttribute('data-off') || '-1', 10);
+        });
+        var order = document.createDocumentFragment();
+        all.forEach(function (el) { order.appendChild(el); });
+        grid.appendChild(order);
         if (newest) grid.parentNode.insertBefore(stamp(newest), grid.nextSibling);
 
         // The pin bar filtered the cards that were on the page when it ran.

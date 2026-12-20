@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Security &amp; Privacy deals &mdash; Everyday Black Friday</title>
+<meta name="description" content="Software licences and computing hardware, where the licence terms are the product. 18 tracked, 0 with a verifiable previous price. Checked 20 December 2026.">
+<link rel="canonical" href="https://www.blackfridaydealseveryday.com/deals/computers/security-privacy/">
+<meta name="robots" content="noindex,follow">
+<link rel="icon" type="image/png" href="/assets/favicon-32.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Security &amp; Privacy deals">
+<meta property="og:description" content="Software licences and computing hardware, where the licence terms are the product. 18 tracked, 0 with a verifiable previous price. Checked 20 December 2026.">
+<meta property="og:url" content="https://www.blackfridaydealseveryday.com/deals/computers/security-privacy/">
+<meta property="og:site_name" content="Everyday Black Friday">
+<meta property="og:image" content="https://www.blackfridaydealseveryday.com/assets/hero-ebf.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  /* MJ, 8 Dec, looking at Health & Wellbeing: "Everywhere I go I see black
+     boxes on the top instead of the bottom. What's the point of having a
+     fancy background if you can't see anything?" He was right, and Beauty
+     was the only department I had fixed. Every dark slab on every department
+     is now warm translucent glass, so whatever sits behind the page shows
+     through it. */
+  :root{ --bg:#0f0c08; --card:#1a1613; --gold:#d5a047; --gold2:#f4d18b;
+         --ivory:#fff7e9; --text:#e3d9cb; --muted:#a89a8a;
+         --glass:linear-gradient(158deg,rgba(84,64,40,.56),rgba(50,38,27,.52));
+         --glass-edge:rgba(232,192,114,.42); }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font-family:'DM Sans',system-ui,-apple-system,sans-serif;line-height:1.7;}
+  a{color:var(--gold2);}
+  .wrap{max-width:900px;margin:0 auto;padding:28px 22px 80px;}
+  header.top{display:flex;align-items:center;justify-content:space-between;
+             padding:6px 0 26px;border-bottom:1px solid rgba(213,160,71,.14);
+             margin-bottom:30px;}
+  header.top img{height:38px;width:auto;
+                 filter:drop-shadow(0 0 10px rgba(237,170,64,.3));}
+  header.top a.home{color:var(--muted);text-decoration:none;font-size:14px;
+                    font-weight:600;}
+  .crumb{font-size:13px;color:var(--muted);margin:0 0 18px;}
+  .crumb a{color:var(--muted);text-decoration:none;}
+  .crumb a:hover{color:var(--gold2);}
+  h1{font-family:'Playfair Display',Georgia,serif;color:var(--gold2);
+     font-size:38px;font-weight:700;margin:0 0 8px;line-height:1.18;}
+  .updated{color:var(--muted);font-size:14px;margin-bottom:24px;}
+  /* The title block sits on the open showroom, above the first frosted
+     panel, and the sky behind it is the brightest part of the scene.
+     A shadow keeps it legible without putting a slab over the view. */
+  /* MJ's rule: never black out the background. The old shadow here was a
+     26px near-black glow at 85% and 60% behind every word, which reads as a
+     blackish tint sitting over the showroom -- exactly what he asked not to
+     see when opening a category. This is a tight 3px edge instead: enough
+     to keep the text crisp against a bright sky, too small to be visible as
+     a tint, so the showroom shows through. */
+  h1,.standfirst,.updated,.crumb{text-shadow:0 1px 3px rgba(8,6,4,.45);}
+  .standfirst{font-size:18.5px;color:var(--ivory);margin-bottom:30px;}
+  h2{font-family:'Playfair Display',Georgia,serif;color:var(--ivory);
+     font-size:24px;font-weight:700;margin:40px 0 12px;}
+  p,li{font-size:16px;}
+  .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+        gap:13px;margin:22px 0 6px;}
+  .fig{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
+       border-radius:16px;padding:16px 14px;text-align:center;}
+  .fig b{display:block;font-family:'Playfair Display',Georgia,serif;
+         color:var(--gold2);font-size:28px;line-height:1.1;margin-bottom:4px;}
+  .fig span{font-size:12.5px;color:var(--muted);}
+  /* ---- the shelf strip ------------------------------------------------
+     Scrolls right to left, with a visible arrow each side and a thin gold
+     bar underneath. Nielsen Norman's finding is that people miss sideways
+     content because they expect to scroll down -- their fix is exactly this:
+     arrows on screen at ALL times, never on hover, and something that shows
+     how much is left. The plain list of the same shelves sits further down
+     the page, because the research is equally clear that a sideways strip
+     must never be the only way in. */
+  .strip{position:relative;margin:4px 0 26px;}
+  .strip-rail{display:flex;gap:12px;overflow-x:auto;scroll-behavior:smooth;
+              padding:4px 2px 12px;scrollbar-width:thin;
+              scrollbar-color:var(--gold2) rgba(255,255,255,.08);}
+  .strip-rail::-webkit-scrollbar{height:6px;}
+  .strip-rail::-webkit-scrollbar-track{background:rgba(255,255,255,.08);border-radius:99px;}
+  .strip-rail::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#d5a047,#f0cd84);
+                                       border-radius:99px;}
+  /* A shelf tile is three REAL product photographs from the feed, built by
+     build-sub-collage.py. Nothing drawn, nothing generated. A shelf with no
+     tile shows its name on glass rather than an invented picture. */
+  .shelf-tile{flex:0 0 auto;width:246px;position:relative;display:block;
+              border-radius:16px;overflow:hidden;text-decoration:none;
+              border:1px solid var(--glass-edge);background:var(--glass);
+              backdrop-filter:blur(13px);}
+  .shelf-tile img{display:block;width:100%;height:152px;object-fit:cover;
+                  object-position:50% 78%;}
+  .shelf-tile:hover{border-color:rgba(213,160,71,.55);}
+  /* The caption sits over the foot of the photo as a gradient, not a slab,
+     so the photograph still reads through it. */
+  .shelf-tile-cap{position:absolute;left:0;right:0;bottom:0;padding:24px 12px 9px;
+                  display:flex;align-items:baseline;gap:7px;
+                  background:linear-gradient(to top,rgba(10,8,6,.85),rgba(10,8,6,0));}
+  .shelf-tile-cap b{color:var(--ivory);font-size:14px;font-weight:600;}
+  .shelf-tile-cap i{color:var(--gold2);font-size:12.5px;font-style:normal;}
+  .shelf-tile.noimg{height:152px;display:flex;align-items:flex-end;}
+  .shelf-tile.noimg .shelf-tile-cap{background:none;position:static;width:100%;}
+  /* ---- MJ's four pins, as section headers ----------------------------
+     Where the Doorbusters band used to be. The pin heads the row of deals
+     that earned it; it is never stuck on a product card. */
+  /* Always on screen, never hover-only -- NN/g's own fix for sideways
+     scrolling, which people otherwise miss entirely. */
+  .strip-arrow{position:absolute;top:76px;transform:translateY(-50%);
+               width:38px;height:38px;border-radius:50%;cursor:pointer;z-index:4;
+               background:var(--glass);backdrop-filter:blur(13px);
+               border:1px solid rgba(213,160,71,.45);color:var(--gold2);
+               font-size:17px;line-height:1;display:flex;align-items:center;
+               justify-content:center;}
+  .strip-arrow:hover{border-color:var(--gold2);}
+  .strip-arrow.left{left:-6px;} .strip-arrow.right{right:-6px;}
+  .tier{margin:36px 0 10px;}
+  .tier-pin{display:block;height:auto;width:min(340px,78vw);margin:0 0 14px;
+            filter:drop-shadow(0 4px 10px rgba(8,6,4,.55));}
+  @media(max-width:640px){
+    .strip-arrow{display:none;}   /* a thumb swipes; the bar still shows */
+  }
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
+        gap:16px;margin:22px 0 10px;}
+  .card{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
+        border-radius:16px;overflow:hidden;text-decoration:none;
+        color:var(--text);display:flex;flex-direction:column;}
+  .card:hover{border-color:rgba(213,160,71,.5);}
+  /* A text-only card shares a grid row with photo cards, so it stretches
+     to their height. Centring its content makes that read as a tile
+     rather than a card with a hole in it. */
+  .card.noshot .info{padding:18px 14px;height:100%;display:flex;
+                     flex-direction:column;justify-content:center;}
+  .card.noshot .off{position:static;display:inline-block;margin-bottom:7px;}
+  .shot{position:relative;background:#fff;height:166px;display:flex;
+        align-items:center;justify-content:center;}
+  .shot img{max-width:100%;max-height:166px;object-fit:contain;}
+  .off{position:absolute;top:9px;left:9px;background:var(--gold2);
+       color:#1a1208;font-size:12px;font-weight:800;border-radius:7px;
+       padding:3px 8px;}
+  .info{padding:13px 14px 15px;}
+  .name{font-size:14.5px;font-weight:600;color:var(--ivory);line-height:1.35;
+        margin-bottom:5px;display:-webkit-box;-webkit-line-clamp:2;
+        -webkit-box-orient:vertical;overflow:hidden;}
+  .store{font-size:12.5px;color:var(--muted);margin-bottom:8px;}
+  .price{font-size:18px;font-weight:700;color:var(--gold2);}
+  .was{font-size:13.5px;color:var(--muted);text-decoration:line-through;
+       margin-left:8px;font-weight:400;}
+  .callout{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
+           border-radius:16px;padding:18px 20px;margin:24px 0;}
+  .callout strong{color:var(--gold2);}
+  .note{font-size:13px;color:var(--muted);}
+  .others{margin:18px 0 0;font-size:14px;padding:16px 20px;
+          background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
+          backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+          border:1px solid rgba(201,154,78,.18);border-radius:16px;}
+  /* The reading block under the products. Small, muted, and set apart with a
+     rule, so the page leads with deals and this is there for whoever wants it. */
+  /* Frosted, like the About and Guides pages. Bare prose on the bright
+     part of the showroom floor was close to unreadable. */
+  /* THE DOORWAY THAT WAS NEVER BUILT. The research produced 33 departments
+     and 224 categories inside them, and the stock was sorted into them --
+     but no department page ever showed them, so a shopper could not click
+     into one. MJ: "I don't even see a category in a category." The tree
+     existed; the door did not. */
+  .shelves{margin:26px 0 8px;}
+  .shelves h2{font-size:16px;margin:0 0 12px;color:var(--gold2);font-weight:600;}
+  .shelf-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));}
+  .shelf{display:flex;flex-direction:column;gap:5px;padding:14px 16px;border-radius:14px;
+         background:var(--glass);backdrop-filter:blur(13px);
+         border:1px solid var(--glass-edge);text-decoration:none;color:var(--text);
+         box-shadow:0 10px 26px rgba(44,28,12,.28),inset 0 1px rgba(255,255,255,.10);}
+  .shelf:hover{border-color:var(--gold);}
+  .shelf b{font-size:14.5px;color:var(--ivory);font-weight:600;}
+  .shelf span{font-size:12.5px;color:var(--muted);}
+  .readmore{margin:40px 0 0;padding:22px 22px 24px;backdrop-filter:blur(13px);
+            background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
+            backdrop-filter:blur(16px) saturate(1.05);
+            -webkit-backdrop-filter:blur(16px) saturate(1.05);
+            border:1px solid rgba(201,154,78,.20);border-radius:18px;}
+  .readmore p,.readmore li{font-size:14px;color:var(--muted);}
+  .readmore h2{font-size:17px;margin:22px 0 7px;color:var(--gold2);}
+  .readmore h3{font-size:15px;margin:16px 0 5px;}
+  .readmore strong{color:var(--text);}
+  .readmore .figs{grid-template-columns:repeat(auto-fit,minmax(118px,1fr));
+                  gap:10px;margin:0 0 6px;}
+  .readmore .fig{padding:10px 10px;border-radius:12px;}
+  .readmore .fig b{font-size:19px;}
+  .readmore .fig span{font-size:11.5px;}
+  footer{margin-top:50px;padding-top:22px;
+         border-top:1px solid rgba(213,160,71,.14);color:var(--muted);
+         font-size:13px;
+          padding:18px 20px;border-radius:16px;
+          background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
+          backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+          border:1px solid rgba(201,154,78,.16);}
+  footer a{color:var(--muted);}
+  @media(max-width:600px){ h1{font-size:30px;} .standfirst{font-size:17px;} }
+
+  /* The pin bar: MJ's five badges under the subcategory strip. You land on
+     All Deals, so the page is never empty before you touch anything. */
+  /* MJ's pins, 20 Dec, third pass and his own words each time.
+
+     First they sat on the showroom and read "too light". I gave each a
+     dark plate: "they have no black blocking, it's just that itself
+     sticking out". I took the plates off and made them 62px: "it should
+     be literally as big as the Power and Solar underneath", and "I want
+     all of them to be a shiny golden deal over there" -- every pin gold,
+     not only the one you are on.
+
+     So a pin is now the width of a shelf tile, 246px, and every one of
+     them glows. The selected one is told apart by size and a ring rather
+     than by being the only lit object in the row. */
+  /* The page column is 900px and four tile-sized pins need about 1050, so
+     the bar breaks out of the column rather than wrapping three-and-one,
+     which left a single pin stranded on its own line. */
+  .pinbar{display:flex;flex-wrap:wrap;gap:22px;align-items:center;
+          justify-content:center;margin:18px 0 36px;padding:4px;
+          width:min(1140px,96vw);position:relative;
+          left:50%;transform:translateX(-50%);}
+  .pinb{background:none;border:none;padding:0;cursor:pointer;
+        border-radius:14px;line-height:0;
+        filter:drop-shadow(0 5px 16px rgba(0,0,0,.70))
+               drop-shadow(0 0 18px rgba(236,186,96,.42));
+        transition:transform .14s,filter .18s;}
+  .pinb:hover{transform:translateY(-2px);
+              filter:drop-shadow(0 6px 18px rgba(0,0,0,.7))
+                     drop-shadow(0 0 26px rgba(248,208,122,.72));}
+  .pinb:active{transform:translateY(1px);}
+  .pinb:focus-visible{outline:2px solid #f4d18b;outline-offset:7px;}
+  .pinb.on{transform:translateY(-3px) scale(1.05);
+           filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))
+                  drop-shadow(0 0 30px rgba(255,214,126,.95));}
+  .pinb img{display:block;width:246px;height:auto;}
+  .amz-note{display:block;margin-top:10px;font-size:11.5px;letter-spacing:.2px;
+            color:#8d8273;line-height:1.5;}
+  .amz-stamp{text-align:center;color:var(--muted);font-size:13px;
+             margin:16px 0 4px;}
+  .pincount{flex:1 0 100%;text-align:center;margin:14px 0 0;
+            color:#e0cda9;font-size:15px;letter-spacing:.3px;
+            text-shadow:0 1px 6px rgba(0,0,0,.8);}
+  .nohits{text-align:center;color:var(--muted);padding:26px 10px;}
+  @media(max-width:900px){ .pinb img{width:208px;} .pinbar{gap:16px;} }
+  @media(max-width:600px){ .pinb img{width:46vw;max-width:220px;}
+                           .pinbar{gap:12px;margin:12px 0 26px;} }
+</style>
+<link rel="stylesheet" href="/css/stage.css?v=20261207a">
+<!-- The showroom hallway. It belongs behind these pages exactly as it
+     does behind the rest of the site -- flat black here while every
+     other page has the room behind it is the thing that looks wrong. -->
+<script src="/js/hallway.js?v=20261207a" defer></script>
+<link rel="search" type="application/opensearchdescription+xml" title="EBF Daily Deals" href="/opensearch.xml">
+<link rel="manifest" href="/manifest.json">
+<script src="/js/cookie-consent.js?v=20261207a" defer></script>
+<script src="/js/tracemark-notice.js?v=20261207a" defer></script>
+<link rel="stylesheet" href="/css/subscribe.css?v=20261207a">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.blackfridaydealseveryday.com/"}, {"@type": "ListItem", "position": 2, "name": "Departments", "item": "https://www.blackfridaydealseveryday.com/categories"}, {"@type": "ListItem", "position": 3, "name": "Computers"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "name": "Computer and software deals", "numberOfItems": 18, "itemListElement": [{"@type": "ListItem", "position": 1, "url": "https://www.blackfridaydealseveryday.com/deal/win10privacyfix-2025-prevents-data-from-being-sent-to-ms-l6260179-a7ca425f74ae", "name": "Win10PrivacyFix 2025 | Prevents data from being sent to MS"}, {"@type": "ListItem", "position": 2, "url": "https://www.blackfridaydealseveryday.com/deal/win11-privacyfix-2025-prevents-data-from-being-sent-to-ms-l6260179-bf0834dc7dae", "name": "Win11 PrivacyFix 2025 | Prevents data from being sent to MS"}, {"@type": "ListItem", "position": 3, "url": "https://www.blackfridaydealseveryday.com/deal/abelssoft-antilogger-2025-makes-nasty-spy-programs-harmless-l6260179-c5916ce12111", "name": "Abelssoft AntiLogger 2025 | Makes nasty spy programs harmless | Try it"}, {"@type": "ListItem", "position": 4, "url": "https://www.blackfridaydealseveryday.com/deal/gclean-2025-stops-data-espionage-from-programs-test-winner-l6260179-708e938792cd", "name": "GClean 2025 | Stops data espionage from programs | Test winner"}, {"@type": "ListItem", "position": 5, "url": "https://www.blackfridaydealseveryday.com/deal/malware-terminator-2025-eliminates-annoying-malware-1-click-l6260179-825e5182a99a", "name": "Malware Terminator 2025 | Eliminates annoying malware | 1-click usage"}, {"@type": "ListItem", "position": 6, "url": "https://www.blackfridaydealseveryday.com/deal/routerguard-2025-berwacht-deine-fritzbox-auf-hackerangriffe-l6260179-1d28cd0dd3ad", "name": "RouterGuard 2025 | Überwacht deine Fritzbox auf Hackerangriffe"}, {"@type": "ListItem", "position": 7, "url": "https://www.blackfridaydealseveryday.com/deal/abelssoft-filecryptor-2025-encrypt-data-without-prior-knowle-l6260179-a360a5232c61", "name": "Abelssoft FileCryptor 2025 | Encrypt data without prior knowledge"}, {"@type": "ListItem", "position": 8, "url": "https://www.blackfridaydealseveryday.com/deal/antibrowserspy-2025-protection-from-spying-with-ad-blocker-l6260179-b2af9fc12942", "name": "AntiBrowserSpy 2025 | Protection from spying | with ad blocker"}, {"@type": "ListItem", "position": 9, "url": "https://www.blackfridaydealseveryday.com/deal/antiransomware-2025-ransomware-protection-with-background-gu-l6260179-7922f371e658", "name": "AntiRansomware 2025 | Ransomware Protection | with Background Guard"}, {"@type": "ListItem", "position": 10, "url": "https://www.blackfridaydealseveryday.com/deal/cryptbox-2025-encrypts-data-nasa-secure-maximum-security-256-l6260179-0b80da91a917", "name": "CryptBox 2025 | encrypts data NASA secure | maximum security | 256 bit"}, {"@type": "ListItem", "position": 11, "url": "https://www.blackfridaydealseveryday.com/deal/easyfirewall-2025-boost-for-the-windows-firewall-users-choic-l6260179-19f217bf9e0b", "name": "EasyFirewall 2025 | Boost for the Windows Firewall | Users Choice"}, {"@type": "ListItem", "position": 12, "url": "https://www.blackfridaydealseveryday.com/deal/filewing-shredder-5-deletes-files-safely-and-irretrievably-l6260179-001bd3059984", "name": "FileWing Shredder 5 | Deletes files safely and irretrievably"}, {"@type": "ListItem", "position": 13, "url": "https://www.blackfridaydealseveryday.com/deal/hackcheck-2024-alerts-in-case-of-hacking-attack-incl-help-in-l6260179-8264f65563fc", "name": "HackCheck 2024 | Alerts in case of hacking attack | Incl. help + info"}, {"@type": "ListItem", "position": 14, "url": "https://www.blackfridaydealseveryday.com/deal/keydepot-2025-password-manager-of-the-latest-generation-only-l6260179-2f8744f67eb2", "name": "KeyDepot 2025 | Password manager of the latest generation| Only remember one master password"}, {"@type": "ListItem", "position": 15, "url": "https://www.blackfridaydealseveryday.com/deal/keydepot-mac-2025-password-manager-of-the-latest-generation-l6260179-a821f86f2657", "name": "KeyDepot Mac 2025 | Password manager of the latest generation| Only remember one master password"}, {"@type": "ListItem", "position": 16, "url": "https://www.blackfridaydealseveryday.com/deal/mykeyfinder-2025-finds-your-license-keys-and-wifi-passwords-l6260179-d68e2701951d", "name": "MyKeyFinder 2025 | Finds your license keys and Wifi Passwords"}, {"@type": "ListItem", "position": 17, "url": "https://www.blackfridaydealseveryday.com/deal/palo-alto-software-pa-400-series-next-generation-firewall-se-m3297514-pan-pa-440", "name": "Palo Alto Software PA-400 Series Next Generation Firewall Security"}, {"@type": "ListItem", "position": 18, "url": "https://www.blackfridaydealseveryday.com/deal/sonicwall-nsa-6600-network-security-firewall-appliance-g758479038207", "name": "SonicWALL NSA 6600 Network Security/Firewall Appliance"}]}</script>
+</head>
+<body data-dept="computers" data-sub="Security &amp; Privacy">
+<div class="wrap">
+  <header class="top">
+    <a href="/" aria-label="Everyday Black Friday &mdash; Home"><img src="/assets/logo-ebf-128.png" alt="Everyday Black Friday"></a>
+    <a class="home" href="/">&larr; All deals</a>
+  </header>
+
+  <p class="crumb"><a href="/">Home</a> &rsaquo; <a href="/categories">Departments</a> &rsaquo; <a href="/deals/computers/">Computers</a> &rsaquo; Security &amp; Privacy</p>
+
+  <h1>Security &amp; Privacy deals</h1>
+  <div class="updated">Prices checked 20 December 2026</div>
+
+  <!-- MJ, 7 Dec: "there shouldn't be like a message right by the
+       beginning... if there's a message, it's on the bottom." A shopper
+       opening a category came for the products, so the products are the
+       first thing. The sentence that used to sit here is below the grid. -->
+
+
+  <nav class="pinbar" aria-label="How good the deal is">
+    <button class="pinb on" type="button" data-min="-1" aria-pressed="true" aria-label="All deals"><img src="/assets/badges/all-deals.png" alt="All Deals"></button>
+    <button class="pinb" type="button" data-min="50" aria-pressed="false" aria-label="Black Friday Steals, 50% off or more, 0 deals"><img src="/assets/badges/black-friday-steals.png" alt="Black Friday Steals, 50% off or more"></button>
+    <button class="pinb" type="button" data-min="30" aria-pressed="false" aria-label="Gold Deals, 30 to 49% off, 0 deals"><img src="/assets/badges/gold-deals.png" alt="Gold Deals, 30 to 49% off"></button>
+    <button class="pinb" type="button" data-min="15" aria-pressed="false" aria-label="Black Friday Prices, 15 to 29% off, 0 deals"><img src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off"></button>
+    <p class="pincount" role="status"></p>
+  </nav>
+
+  <div class="grid" id="deals">
+      <a class="card" data-off="-1" href="/deal/win10privacyfix-2025-prevents-data-from-being-sent-to-ms-l6260179-a7ca425f74ae">
+        <div class="shot"><img src="https://static.abelssoft.de/resize/storage/uploads/2025/07/17/win10privacyfix_en_uid_6878d05eaf713.png?h=490" alt="Win10PrivacyFix 2025 | Prevents data from being sent to MS" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Win10PrivacyFix 2025 | Prevents data from being sent to MS</div>
+          <div class="store">Abelssoft Int</div>
+          <div class="price">$9.95</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/win11-privacyfix-2025-prevents-data-from-being-sent-to-ms-l6260179-bf0834dc7dae">
+        <div class="shot"><img src="https://static.abelssoft.de/resize/storage/uploads/2025/07/17/win11privacyfix_en_uid_6878d59638974.png?h=490" alt="Win11 PrivacyFix 2025 | Prevents data from being sent to MS" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Win11 PrivacyFix 2025 | Prevents data from being sent to MS</div>
+          <div class="store">Abelssoft Int</div>
+          <div class="price">$9.95</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/abelssoft-antilogger-2025-makes-nasty-spy-programs-harmless-l6260179-c5916ce12111">
+        <div class="shot"><img src="https://static.abelssoft.de/resize/storage/uploads/2026/03/12/abelssoft_antilogger_en_uid_69b3216e5b954.png?h=490" alt="Abelssoft AntiLogger 2025 | Makes nasty spy programs harmless | Try it" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Abelssoft AntiLogger 2025 | Makes nasty spy programs harmless | Try it</div>
+          <div class="store">Abelssoft Int</div>
+          <div class="price">$19.95</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/gclean-2025-stops-data-espionage-from-programs-test-winner-l6260179-708e938792cd">
+        <div class="shot"><img src="https://static.abelssoft.de/resize/storage/uploads/2022/10/20/gclean_en_uid_63512658ee10a.png?h=490" alt="GClean 2025 | Stops data espionage from programs | Test winner" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">GClean 2025 | Stops data espionage from programs | Test winner</div>
+          <div class="store">Abelssoft Int</div>
+          <div class="price">$19.95</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/malware-terminator-2025-eliminates-annoying-malware-1-click-l6260179-825e5182a99a">
+        <div class="shot"><img src="https://static.abelssoft.de/resize/storage/uploads/2022/09/21/malwareterminator_en_uid_632ad5c9792b5.png?h=490" alt="Malware Terminator 2025 | Eliminates annoying malware | 1-click usage" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Malware Terminator 2025 | Eliminates annoying malware | 1-click usage</div>
+          <div class="store">Abelssoft Int</div>
+          <div class="price">$19.95</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/routerguard-2025-berwacht-deine-fritzbox-auf-hackerangriffe-l6260179-1d28cd0dd3ad">
+        <div class="shot"><img src="https://static.abelssoft.de/resize/storage/uploads/2023/03/13/routerguard_en_uid_640f0915d742d.png?h=490" alt="RouterGuard 2025 | Überwacht deine Fritzbox auf Hackerangriffe" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">RouterGuard 2025 | Überwacht deine Fritzbox auf Hackerangriffe</div>
+          <div class="store">Abelssoft Int</div>
+          <div class="price">$19.95</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/abelssoft-filecryptor-2025-encrypt-data-without-prior-knowle-l6260179-a360a5232c61">
+        <div class="shot"><img src="https://static.abelssoft.de/resize/storage/uploads/2024/10/25/leftside_uid_671b7c50c2ae2.png?h=490" alt="Abelssoft FileCryptor 2025 | Encrypt data without prior knowledge" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Abelssoft FileCryptor 2025 | Encrypt data without prior knowledge</div>
+          <div class="store">Abelssoft Int</div>
+          <div class="price">$29.95</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/antibrowserspy-2025-protection-from-spying-with-ad-blocker-l6260179-b2af9fc12942">
+        <div class="shot"><img src="https://static.abelssoft.de/resize/storage/uploads/2026/03/23/abs_leftside_en2_uid_69c1450772acc.png?h=490" alt="AntiBrowserSpy 2025 | Protection from spying | with ad blocker" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">AntiBrowserSpy 2025 | Protection from spying | with ad blocker</div>
+          <div class="store">Abelssoft Int</div>
+          <div class="price">$29.95</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/antiransomware-2025-ransomware-protection-with-background-gu-l6260179-7922f371e658">
+        <div class="shot"><img src="https://static.abelssoft.de/resize/storage/uploads/2022/09/12/antiransomware_en_uid_631f1df0be157.png?h=490" alt="AntiRansomware 2025 | Ransomware Protection | with Background Guard" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">AntiRansomware 2025 | Ransomware Protection | with Background Guard</div>
+          <div class="store">Abelssoft Int</div>
+          <div class="price">$29.95</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/cryptbox-2025-encrypts-data-nasa-secure-maximum-security-256-l6260179-0b80da91a917">
+        <div class="shot"><img src="https://static.abelssoft.de/resize/storage/uploads/2022/08/02/cryptbox_en_uid_62e8f1234555e.png?h=490" alt="CryptBox 2025 | encrypts data NASA secure | maximum security | 256 bit" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">CryptBox 2025 | encrypts data NASA secure | maximum security | 256 bit</div>
+          <div class="store">Abelssoft Int</div>
+          <div class="price">$29.95</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/easyfirewall-2025-boost-for-the-windows-firewall-users-choic-l6260179-19f217bf9e0b">
+        <div class="shot"><img src="https://static.abelssoft.de/resize/storage/uploads/2022/09/22/easyfirewall_en_uid_632c465214695.png?h=490" alt="EasyFirewall 2025 | Boost for the Windows Firewall | Users Choice" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">EasyFirewall 2025 | Boost for the Windows Firewall | Users Choice</div>
+          <div class="store">Abelssoft Int</div>
+          <div class="price">$29.95</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/filewing-shredder-5-deletes-files-safely-and-irretrievably-l6260179-001bd3059984">
+        <div class="shot"><img src="https://static.abelssoft.de/resize/storage/uploads/2022/12/19/filewing_en_uid_639ff7ae9d07b.png?h=490" alt="FileWing Shredder 5 | Deletes files safely and irretrievably" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">FileWing Shredder 5 | Deletes files safely and irretrievably</div>
+          <div class="store">Abelssoft Int</div>
+          <div class="price">$29.95</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/hackcheck-2024-alerts-in-case-of-hacking-attack-incl-help-in-l6260179-8264f65563fc">
+        <div class="shot"><img src="https://static.abelssoft.de/resize/storage/uploads/2022/09/14/hackcheck_en_uid_632198168f0d3.png?h=490" alt="HackCheck 2024 | Alerts in case of hacking attack | Incl. help + info" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">HackCheck 2024 | Alerts in case of hacking attack | Incl. help + info</div>
+          <div class="store">Abelssoft Int</div>
+          <div class="price">$29.95</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/keydepot-2025-password-manager-of-the-latest-generation-only-l6260179-2f8744f67eb2">
+        <div class="shot"><img src="https://static.abelssoft.de/resize/storage/uploads/2023/11/16/keydepot_en_uid_655597ab209d2.png?h=490" alt="KeyDepot 2025 | Password manager of the latest generation| Only remember one master password" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">KeyDepot 2025 | Password manager of the latest generation| Only remember one master password</div>
+          <div class="store">Abelssoft Int</div>
+          <div class="price">$29.95</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/keydepot-mac-2025-password-manager-of-the-latest-generation-l6260179-a821f86f2657">
+        <div class="shot"><img src="https://static.abelssoft.de/resize/storage/uploads/2023/11/17/keydepot_mac_en_uid_6556bf3505634.png?h=490" alt="KeyDepot Mac 2025 | Password manager of the latest generation| Only remember one master password" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">KeyDepot Mac 2025 | Password manager of the latest generation| Only remember one master password</div>
+          <div class="store">Abelssoft Int</div>
+          <div class="price">$29.95</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/mykeyfinder-2025-finds-your-license-keys-and-wifi-passwords-l6260179-d68e2701951d">
+        <div class="shot"><img src="https://static.abelssoft.de/resize/storage/uploads/2026/03/23/mykeyfinder_leftside_en_uid_69c179adc2e85.png?h=490" alt="MyKeyFinder 2025 | Finds your license keys and Wifi Passwords" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">MyKeyFinder 2025 | Finds your license keys and Wifi Passwords</div>
+          <div class="store">Abelssoft Int</div>
+          <div class="price">$29.95</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/palo-alto-software-pa-400-series-next-generation-firewall-se-m3297514-pan-pa-440">
+        <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/fda677c9-6c65-4c00-8afb-628fc69a11a4.jpeg?v=639183639577662148" alt="Palo Alto Software PA-400 Series Next Generation Firewall Security" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Palo Alto Software PA-400 Series Next Generation Firewall Security</div>
+          <div class="store">Tech For Less</div>
+          <div class="price">$1,551.49</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/sonicwall-nsa-6600-network-security-firewall-appliance-g758479038207">
+        <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/300972c4-a140-4f18-b128-4e36242c76a9.jpeg?v=639161237607169689" alt="SonicWALL NSA 6600 Network Security/Firewall Appliance" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">SonicWALL NSA 6600 Network Security/Firewall Appliance</div>
+          <div class="store">Tech For Less</div>
+          <div class="price">$2,698.49</div>
+        </div>
+      </a>
+  </div>
+
+  <p class="nohits" hidden>No deals at that level in this department right now.
+     Tap <strong>All Deals</strong> to see everything again.</p>
+
+
+
+  <section class="shelves">
+    <h2>Everything inside Computers</h2>
+    <div class="shelf-grid">
+      <a class="shelf" href="/deals/computers/laptops-desktops/"><b>Laptops &amp; Desktops</b><span>20 deals</span></a>
+      <a class="shelf" href="/deals/computers/parts-upgrades/"><b>Parts &amp; Upgrades</b><span>36 deals</span></a>
+      <a class="shelf" href="/deals/computers/peripherals-accessories/"><b>Peripherals &amp; Accessories</b><span>56 deals</span></a>
+      <a class="shelf" href="/deals/computers/networking-server/"><b>Networking &amp; Server</b><span>24 deals</span></a>
+      <a class="shelf" href="/deals/computers/storage-memory/"><b>Storage &amp; Memory</b><span>17 deals</span></a>
+      <a class="shelf" href="/deals/computers/security-privacy/"><b>Security &amp; Privacy</b><span>18 deals</span></a>
+      <a class="shelf" href="/deals/computers/photo-video-audio/"><b>Photo, Video &amp; Audio</b><span>15 deals</span></a>
+      <a class="shelf" href="/deals/computers/pc-tune-up-repair/"><b>PC Tune-Up &amp; Repair</b><span>10 deals</span></a>
+      <a class="shelf" href="/deals/computers/backup-file-management/"><b>Backup &amp; File Management</b><span>8 deals</span></a>
+      <a class="shelf" href="/deals/computers/office-pdf/"><b>Office &amp; PDF</b><span>7 of ours, 2 on eBay</span></a>
+      <a class="shelf" href="/deals/computers/design-creative/"><b>Design &amp; Creative</b><span>2 deals</span></a>
+      <a class="shelf" href="/deals/computers/tablets-e-readers/"><b>Tablets &amp; E-readers</b><span>at our partners</span></a>
+    </div>
+  </section>
+
+  <p class="standfirst">Software licences and computing hardware, where the licence terms are the product.</p>
+
+  <!-- Everything below is reading, and it sits under the products because
+       that is what a shopper came for. It is set small and quiet on purpose:
+       it used to open the page in full-size white text, which pushed the
+       products off the first screen entirely. -->
+  <div class="readmore">
+    <div class="figs">
+      <div class="fig"><b>18</b><span>deals tracked here</span></div>
+    </div>
+    <p class="note">Computed from our own catalogue when this page was built.</p>
+
+    <p>We are tracking 18 deals in this department. <strong>None of them arrived with a previous price</strong>, so there is nothing here we can honestly call a discount &mdash; only a price. That is worth knowing, and it is why we say so rather than printing a percentage.</p>
+
+
+<h2>Perpetual or subscription, and which you are being sold</h2>
+<p>A perpetual licence is bought once and keeps working. A subscription stops
+when you stop paying. Both are sold on the same shelf at discounts quoted the
+same way, and a heavily discounted first year of a subscription is a different
+kind of purchase from a one-off licence at the same price. Check which one it
+is, and for a subscription check what the renewal costs rather than the
+introductory figure.</p>
+<h2>Which version, and how old</h2>
+<p>Software discounts are frequently discounts on the previous major version,
+which is entirely fine as long as you know. What is worth checking is whether
+the version on sale still receives security updates, and whether it can open
+files made by the current one. An old version you can use happily is a good
+buy; an old version that cannot read what colleagues send you is not.</p>
+<h2>One licence, how many machines</h2>
+<p>Per-user, per-device, per-seat and household licences all exist, and the
+difference does not show up in the headline price. If the plan is to install
+it on a desktop and a laptop, confirm that the licence allows it before
+buying rather than after.</p>
+
+  </div>
+
+  <!-- The partner message lives at the bottom. MJ, twice: if there is a
+       message, it goes on the bottom. It used to sit between the title and
+       the products on every department. -->
+  <section style="margin:22px 0 10px">
+    <h2 style="font-size:15px;margin:0 0 12px;color:#e3d9cb;font-weight:600">Offers from our partners</h2>
+    <div style="display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(265px,1fr))">
+      <a href="https://www.anrdoezrs.net/click-101933046-15402786-1684513856000" target="_blank" rel="sponsored nofollow noopener" style="display:block;background:linear-gradient(158deg,rgba(84,64,40,.56),rgba(50,38,27,.52));backdrop-filter:blur(14px);border:1px solid rgba(232,192,114,.42);border-radius:14px;padding:16px 18px;text-decoration:none;color:#e3d9cb"><span style="display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#9b8f7d">Abelssoft Int</span><strong style="display:block;margin:6px 0 6px;font-size:17px;color:#f4d18b;font-family:'Playfair Display',Georgia,serif">Unleash the full power of your PC</strong><span style="display:block;font-size:13.5px;line-height:1.5">Up to 137% more power with PC Fresh.</span><span style="display:block;margin-top:10px;font-size:13px;font-weight:600;color:#e9bf72">Shop Abelssoft Int &rarr;</span></a>
+      <a href="https://www.kqzyfj.com/click-101933046-10886624-1683930601000" target="_blank" rel="sponsored nofollow noopener" style="display:block;background:linear-gradient(158deg,rgba(84,64,40,.56),rgba(50,38,27,.52));backdrop-filter:blur(14px);border:1px solid rgba(232,192,114,.42);border-radius:14px;padding:16px 18px;text-decoration:none;color:#e3d9cb"><span style="display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#9b8f7d">Tech For Less</span><strong style="display:block;margin:6px 0 6px;font-size:17px;color:#f4d18b;font-family:'Playfair Display',Georgia,serif">Save 10-50% on desktop &amp; All-in-One computers</strong><span style="display:block;font-size:13.5px;line-height:1.5">Great deals on all major brands like Dell, HP and Lenovo.</span><span style="display:block;margin-top:10px;font-size:13px;font-weight:600;color:#e9bf72">Shop Tech For Less &rarr;</span></a>
+    </div>
+  </section>
+
+  <p class="others"><strong>Shopping for one thing?</strong>
+     <a href="/type/">Browse by product type</a> &mdash; crib, blender, dog
+     bed &mdash; and see our cheapest one of exactly that.</p>
+
+  <p class="others"><strong>Other departments:</strong> <a href="/deals/appliances/">Appliances</a> &middot; <a href="/deals/auto/">Auto</a> &middot; <a href="/deals/baby/">Baby</a> &middot; <a href="/deals/beauty/">Beauty</a> &middot; <a href="/deals/books/">Books</a> &middot; <a href="/deals/business-industrial/">Business &amp; Industrial</a> &middot; <a href="/deals/collectibles-art/">Collectibles &amp; Art</a> &middot; <a href="/deals/crafts/">Crafts</a> &middot; <a href="/deals/electronics/">Electronics</a> &middot; <a href="/deals/everyday/">Everyday</a> &middot; <a href="/deals/fashion/">Fashion</a> &middot; <a href="/deals/food/">Food &amp; drink</a> &middot; <a href="/deals/garden/">Garden</a> &middot; <a href="/deals/gift-cards/">Gift cards</a> &middot; <a href="/deals/health/">Health</a> &middot; <a href="/deals/home/">Home</a> &middot; <a href="/deals/jewelry-watches/">Jewelry &amp; watches</a> &middot; <a href="/deals/mattresses/">Mattresses &amp; bedding</a> &middot; <a href="/deals/music/">Music</a> &middot; <a href="/deals/office-school/">Office &amp; school</a> &middot; <a href="/deals/pets/">Pets</a> &middot; <a href="/deals/power/">Power</a> &middot; <a href="/deals/seasonal/">Seasonal</a> &middot; <a href="/deals/shoes/">Shoes</a> &middot; <a href="/deals/sports/">Sports</a> &middot; <a href="/deals/tools/">Tools</a> &middot; <a href="/deals/toys/">Toys</a> &middot; <a href="/deals/travel/">Travel</a> &middot; <a href="/deals/videogames/">Video games</a></p>
+
+<section class="ebf-sub" aria-labelledby="ebfSubTitle">
+  <div class="ebf-sub__icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+  <div class="ebf-sub__text">
+    <div class="ebf-sub__title" id="ebfSubTitle">The week&rsquo;s best deals, by email</div>
+    <div class="ebf-sub__desc">One email a week, free &mdash; the biggest genuine price drops we have found, with what each one actually used to cost. Everyday Plus members get them daily. Unsubscribe in one click.</div>
+    <div class="ebf-sub__say" role="status" aria-live="polite"></div>
+  </div>
+  <form class="ebf-sub__form" novalidate>
+    <label class="ebf-sub__label" for="ebfSubEmail" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Your email address</label>
+    <input class="ebf-sub__input" id="ebfSubEmail" name="email" type="email" placeholder="Enter your email address" autocomplete="email" required>
+    <button class="ebf-sub__btn" type="submit">Subscribe<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
+  </form>
+</section>
+
+  <footer>
+    &copy; 2026 Everyday Black Friday &middot;
+    <a href="/standards.html">Our standards</a> &middot;
+    <a href="/privacy.html">Privacy</a><br>
+    As an Amazon Associate and affiliate partner we earn a commission when you
+    buy through our links, at no extra cost to you. That never changes which
+    deals appear here or what the numbers above say.
+    <!-- Required verbatim by the Amazon Associates Program Operating
+         Agreement, clause 2(k), on every page where Product Advertising
+         Content appears. Fifteen pages carried Amazon links on 20 Dec and
+         not one carried this. -->
+    <span class="amz-note">CERTAIN CONTENT THAT APPEARS ON THIS SITE COMES
+    FROM AMAZON. THIS CONTENT IS PROVIDED &lsquo;AS IS&rsquo; AND IS SUBJECT
+    TO CHANGE OR REMOVAL AT ANY TIME.</span>
+  </footer>
+</div>
+<script src="/js/subscribe.js?v=20261207a" defer></script>
+<script src="/js/amazon-live.js?v=v=20261207a" defer></script>
+<script>
+/* The pin bar filters the grid already on the page. MJ, 20 Dec: you land
+   on All Deals, and a pin narrows what is there -- it does not take you to
+   another page. Pressing the pin you are on returns you to All Deals. */
+(function(){
+  var bar = document.querySelector('.pinbar');
+  if (!bar) return;
+  var grid  = document.getElementById('deals');
+  var none  = document.querySelector('.nohits');
+  var count = bar.querySelector('.pincount');
+  if (!grid) return;
+  var cards = [].slice.call(grid.querySelectorAll('.card'));
+
+  function prune(){
+    // Hide a level nothing can reach. Runs again whenever cards arrive, so
+    // a department whose only deep discounts came from Amazon still gets its
+    // Steals pin.
+    var any = false;
+    [].forEach.call(bar.querySelectorAll('.pinb'), function(b){
+      var m = parseInt(b.getAttribute('data-min'), 10);
+      if (m < 0) return;
+      var n = cards.filter(function(c){
+        return parseInt(c.getAttribute('data-off'), 10) >= m; }).length;
+      b.hidden = n === 0;
+      if (!b.hidden) any = true;
+      b.setAttribute('aria-label',
+        (b.getAttribute('aria-label') || '').replace(/, \d+ deals$/, '') +
+        ', ' + n + ' deals');
+    });
+    // All Deals on its own is the state you are already in, so if no level
+    // survives the whole bar goes.
+    bar.hidden = !any;
+  }
+
+  function apply(min){
+    var shown = 0;
+    cards.forEach(function(c){
+      var off = parseInt(c.getAttribute('data-off'), 10);
+      var ok  = (min < 0) || (off >= min);
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (none) none.hidden = shown !== 0;
+    if (count) count.textContent = shown
+      ? shown + (shown === 1 ? ' deal' : ' deals')
+      : '';
+  }
+
+  // Amazon's cards arrive after this ran, fetched live rather than built
+  // into the page. Without this the first tap of a pin would hide every one
+  // of them, because they were not in the list when it was taken.
+  document.addEventListener('ebf:cards-added', function(){
+    cards = [].slice.call(grid.querySelectorAll('.card'));
+    prune();
+    var on = bar.querySelector('.pinb.on');
+    apply(on ? parseInt(on.getAttribute('data-min'), 10) : -1);
+  });
+
+  bar.addEventListener('click', function(e){
+    var b = e.target.closest('.pinb');
+    if (!b) return;
+    var wasOn = b.classList.contains('on');
+    var all   = bar.querySelector('.pinb[data-min="-1"]');
+    var pick  = (wasOn && b !== all) ? all : b;
+    [].forEach.call(bar.querySelectorAll('.pinb'), function(x){
+      var on = x === pick;
+      x.classList.toggle('on', on);
+      x.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    apply(parseInt(pick.getAttribute('data-min'), 10));
+  });
+
+  prune();
+  apply(-1);
+})();
+
+/* The strip arrows and the tier filter.
+
+   Everything this touches is ALREADY in the HTML: every product, every shelf
+   link, every pin. If this script never runs -- old browser, blocked JS, a
+   crawler that does not execute it -- the page is complete and nothing is
+   missing. That is on purpose: the products are what the page is for, and
+   they must never depend on JavaScript to exist. */
+(function () {
+  var rail = document.querySelector('.strip-rail');
+  if (rail) {
+    document.querySelectorAll('.strip-arrow').forEach(function (b) {
+      b.addEventListener('click', function () {
+        /* Advance by most of a screenful, which is what NN/g recommends over
+           nudging: people want the next page of tiles, not a few pixels. */
+        var step = Math.max(220, rail.clientWidth * 0.8);
+        rail.scrollBy({ left: b.classList.contains('left') ? -step : step,
+                        behavior: 'smooth' });
+      });
+    });
+    /* An arrow pointing at nothing is a dead control, so hide it at each end. */
+    var sync = function () {
+      var l = document.querySelector('.strip-arrow.left');
+      var r = document.querySelector('.strip-arrow.right');
+      if (l) l.style.visibility = rail.scrollLeft > 4 ? 'visible' : 'hidden';
+      if (r) r.style.visibility =
+        (rail.scrollLeft + rail.clientWidth) < (rail.scrollWidth - 4) ? 'visible' : 'hidden';
+    };
+    rail.addEventListener('scroll', sync);
+    window.addEventListener('resize', sync);
+    sync();
+  }
+
+})();
+</script>
+</body>
+</html>

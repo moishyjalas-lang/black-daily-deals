@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dog deals &mdash; Everyday Black Friday</title>
+<meta name="description" content="Parasite treatments, supplements and the practical business of keeping an animal well. 246 tracked, 1 with a verifiable previous price. Checked 20 December 2026.">
+<link rel="canonical" href="https://www.blackfridaydealseveryday.com/deals/pets/dog/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="icon" type="image/png" href="/assets/favicon-32.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Dog deals">
+<meta property="og:description" content="Parasite treatments, supplements and the practical business of keeping an animal well. 246 tracked, 1 with a verifiable previous price. Checked 20 December 2026.">
+<meta property="og:url" content="https://www.blackfridaydealseveryday.com/deals/pets/dog/">
+<meta property="og:site_name" content="Everyday Black Friday">
+<meta property="og:image" content="https://www.blackfridaydealseveryday.com/assets/hero-ebf.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  /* MJ, 8 Dec, looking at Health & Wellbeing: "Everywhere I go I see black
+     boxes on the top instead of the bottom. What's the point of having a
+     fancy background if you can't see anything?" He was right, and Beauty
+     was the only department I had fixed. Every dark slab on every department
+     is now warm translucent glass, so whatever sits behind the page shows
+     through it. */
+  :root{ --bg:#0f0c08; --card:#1a1613; --gold:#d5a047; --gold2:#f4d18b;
+         --ivory:#fff7e9; --text:#e3d9cb; --muted:#a89a8a;
+         --glass:linear-gradient(158deg,rgba(84,64,40,.56),rgba(50,38,27,.52));
+         --glass-edge:rgba(232,192,114,.42); }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font-family:'DM Sans',system-ui,-apple-system,sans-serif;line-height:1.7;}
+  a{color:var(--gold2);}
+  .wrap{max-width:900px;margin:0 auto;padding:28px 22px 80px;}
+  header.top{display:flex;align-items:center;justify-content:space-between;
+             padding:6px 0 26px;border-bottom:1px solid rgba(213,160,71,.14);
+             margin-bottom:30px;}
+  header.top img{height:38px;width:auto;
+                 filter:drop-shadow(0 0 10px rgba(237,170,64,.3));}
+  header.top a.home{color:var(--muted);text-decoration:none;font-size:14px;
+                    font-weight:600;}
+  .crumb{font-size:13px;color:var(--muted);margin:0 0 18px;}
+  .crumb a{color:var(--muted);text-decoration:none;}
+  .crumb a:hover{color:var(--gold2);}
+  h1{font-family:'Playfair Display',Georgia,serif;color:var(--gold2);
+     font-size:38px;font-weight:700;margin:0 0 8px;line-height:1.18;}
+  .updated{color:var(--muted);font-size:14px;margin-bottom:24px;}
+  /* The title block sits on the open showroom, above the first frosted
+     panel, and the sky behind it is the brightest part of the scene.
+     A shadow keeps it legible without putting a slab over the view. */
+  /* MJ's rule: never black out the background. The old shadow here was a
+     26px near-black glow at 85% and 60% behind every word, which reads as a
+     blackish tint sitting over the showroom -- exactly what he asked not to
+     see when opening a category. This is a tight 3px edge instead: enough
+     to keep the text crisp against a bright sky, too small to be visible as
+     a tint, so the showroom shows through. */
+  h1,.standfirst,.updated,.crumb{text-shadow:0 1px 3px rgba(8,6,4,.45);}
+  .standfirst{font-size:18.5px;color:var(--ivory);margin-bottom:30px;}
+  h2{font-family:'Playfair Display',Georgia,serif;color:var(--ivory);
+     font-size:24px;font-weight:700;margin:40px 0 12px;}
+  p,li{font-size:16px;}
+  .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+        gap:13px;margin:22px 0 6px;}
+  .fig{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
+       border-radius:16px;padding:16px 14px;text-align:center;}
+  .fig b{display:block;font-family:'Playfair Display',Georgia,serif;
+         color:var(--gold2);font-size:28px;line-height:1.1;margin-bottom:4px;}
+  .fig span{font-size:12.5px;color:var(--muted);}
+  /* ---- the shelf strip ------------------------------------------------
+     Scrolls right to left, with a visible arrow each side and a thin gold
+     bar underneath. Nielsen Norman's finding is that people miss sideways
+     content because they expect to scroll down -- their fix is exactly this:
+     arrows on screen at ALL times, never on hover, and something that shows
+     how much is left. The plain list of the same shelves sits further down
+     the page, because the research is equally clear that a sideways strip
+     must never be the only way in. */
+  .strip{position:relative;margin:4px 0 26px;}
+  .strip-rail{display:flex;gap:12px;overflow-x:auto;scroll-behavior:smooth;
+              padding:4px 2px 12px;scrollbar-width:thin;
+              scrollbar-color:var(--gold2) rgba(255,255,255,.08);}
+  .strip-rail::-webkit-scrollbar{height:6px;}
+  .strip-rail::-webkit-scrollbar-track{background:rgba(255,255,255,.08);border-radius:99px;}
+  .strip-rail::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#d5a047,#f0cd84);
+                                       border-radius:99px;}
+  /* A shelf tile is three REAL product photographs from the feed, built by
+     build-sub-collage.py. Nothing drawn, nothing generated. A shelf with no
+     tile shows its name on glass rather than an invented picture. */
+  .shelf-tile{flex:0 0 auto;width:246px;position:relative;display:block;
+              border-radius:16px;overflow:hidden;text-decoration:none;
+              border:1px solid var(--glass-edge);background:var(--glass);
+              backdrop-filter:blur(13px);}
+  .shelf-tile img{display:block;width:100%;height:152px;object-fit:cover;
+                  object-position:50% 78%;}
+  .shelf-tile:hover{border-color:rgba(213,160,71,.55);}
+  /* The caption sits over the foot of the photo as a gradient, not a slab,
+     so the photograph still reads through it. */
+  .shelf-tile-cap{position:absolute;left:0;right:0;bottom:0;padding:24px 12px 9px;
+                  display:flex;align-items:baseline;gap:7px;
+                  background:linear-gradient(to top,rgba(10,8,6,.85),rgba(10,8,6,0));}
+  .shelf-tile-cap b{color:var(--ivory);font-size:14px;font-weight:600;}
+  .shelf-tile-cap i{color:var(--gold2);font-size:12.5px;font-style:normal;}
+  .shelf-tile.noimg{height:152px;display:flex;align-items:flex-end;}
+  .shelf-tile.noimg .shelf-tile-cap{background:none;position:static;width:100%;}
+  /* ---- MJ's four pins, as section headers ----------------------------
+     Where the Doorbusters band used to be. The pin heads the row of deals
+     that earned it; it is never stuck on a product card. */
+  /* Always on screen, never hover-only -- NN/g's own fix for sideways
+     scrolling, which people otherwise miss entirely. */
+  .strip-arrow{position:absolute;top:76px;transform:translateY(-50%);
+               width:38px;height:38px;border-radius:50%;cursor:pointer;z-index:4;
+               background:var(--glass);backdrop-filter:blur(13px);
+               border:1px solid rgba(213,160,71,.45);color:var(--gold2);
+               font-size:17px;line-height:1;display:flex;align-items:center;
+               justify-content:center;}
+  .strip-arrow:hover{border-color:var(--gold2);}
+  .strip-arrow.left{left:-6px;} .strip-arrow.right{right:-6px;}
+  .tier{margin:36px 0 10px;}
+  .tier-pin{display:block;height:auto;width:min(340px,78vw);margin:0 0 14px;
+            filter:drop-shadow(0 4px 10px rgba(8,6,4,.55));}
+  @media(max-width:640px){
+    .strip-arrow{display:none;}   /* a thumb swipes; the bar still shows */
+  }
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
+        gap:16px;margin:22px 0 10px;}
+  .card{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
+        border-radius:16px;overflow:hidden;text-decoration:none;
+        color:var(--text);display:flex;flex-direction:column;}
+  .card:hover{border-color:rgba(213,160,71,.5);}
+  /* A text-only card shares a grid row with photo cards, so it stretches
+     to their height. Centring its content makes that read as a tile
+     rather than a card with a hole in it. */
+  .card.noshot .info{padding:18px 14px;height:100%;display:flex;
+                     flex-direction:column;justify-content:center;}
+  .card.noshot .off{position:static;display:inline-block;margin-bottom:7px;}
+  .shot{position:relative;background:#fff;height:166px;display:flex;
+        align-items:center;justify-content:center;}
+  .shot img{max-width:100%;max-height:166px;object-fit:contain;}
+  .off{position:absolute;top:9px;left:9px;background:var(--gold2);
+       color:#1a1208;font-size:12px;font-weight:800;border-radius:7px;
+       padding:3px 8px;}
+  .info{padding:13px 14px 15px;}
+  .name{font-size:14.5px;font-weight:600;color:var(--ivory);line-height:1.35;
+        margin-bottom:5px;display:-webkit-box;-webkit-line-clamp:2;
+        -webkit-box-orient:vertical;overflow:hidden;}
+  .store{font-size:12.5px;color:var(--muted);margin-bottom:8px;}
+  .price{font-size:18px;font-weight:700;color:var(--gold2);}
+  .was{font-size:13.5px;color:var(--muted);text-decoration:line-through;
+       margin-left:8px;font-weight:400;}
+  .callout{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
+           border-radius:16px;padding:18px 20px;margin:24px 0;}
+  .callout strong{color:var(--gold2);}
+  .note{font-size:13px;color:var(--muted);}
+  .others{margin:18px 0 0;font-size:14px;padding:16px 20px;
+          background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
+          backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+          border:1px solid rgba(201,154,78,.18);border-radius:16px;}
+  /* The reading block under the products. Small, muted, and set apart with a
+     rule, so the page leads with deals and this is there for whoever wants it. */
+  /* Frosted, like the About and Guides pages. Bare prose on the bright
+     part of the showroom floor was close to unreadable. */
+  /* THE DOORWAY THAT WAS NEVER BUILT. The research produced 33 departments
+     and 224 categories inside them, and the stock was sorted into them --
+     but no department page ever showed them, so a shopper could not click
+     into one. MJ: "I don't even see a category in a category." The tree
+     existed; the door did not. */
+  .shelves{margin:26px 0 8px;}
+  .shelves h2{font-size:16px;margin:0 0 12px;color:var(--gold2);font-weight:600;}
+  .shelf-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));}
+  .shelf{display:flex;flex-direction:column;gap:5px;padding:14px 16px;border-radius:14px;
+         background:var(--glass);backdrop-filter:blur(13px);
+         border:1px solid var(--glass-edge);text-decoration:none;color:var(--text);
+         box-shadow:0 10px 26px rgba(44,28,12,.28),inset 0 1px rgba(255,255,255,.10);}
+  .shelf:hover{border-color:var(--gold);}
+  .shelf b{font-size:14.5px;color:var(--ivory);font-weight:600;}
+  .shelf span{font-size:12.5px;color:var(--muted);}
+  .readmore{margin:40px 0 0;padding:22px 22px 24px;backdrop-filter:blur(13px);
+            background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
+            backdrop-filter:blur(16px) saturate(1.05);
+            -webkit-backdrop-filter:blur(16px) saturate(1.05);
+            border:1px solid rgba(201,154,78,.20);border-radius:18px;}
+  .readmore p,.readmore li{font-size:14px;color:var(--muted);}
+  .readmore h2{font-size:17px;margin:22px 0 7px;color:var(--gold2);}
+  .readmore h3{font-size:15px;margin:16px 0 5px;}
+  .readmore strong{color:var(--text);}
+  .readmore .figs{grid-template-columns:repeat(auto-fit,minmax(118px,1fr));
+                  gap:10px;margin:0 0 6px;}
+  .readmore .fig{padding:10px 10px;border-radius:12px;}
+  .readmore .fig b{font-size:19px;}
+  .readmore .fig span{font-size:11.5px;}
+  footer{margin-top:50px;padding-top:22px;
+         border-top:1px solid rgba(213,160,71,.14);color:var(--muted);
+         font-size:13px;
+          padding:18px 20px;border-radius:16px;
+          background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
+          backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+          border:1px solid rgba(201,154,78,.16);}
+  footer a{color:var(--muted);}
+  @media(max-width:600px){ h1{font-size:30px;} .standfirst{font-size:17px;} }
+
+  /* The pin bar: MJ's five badges under the subcategory strip. You land on
+     All Deals, so the page is never empty before you touch anything. */
+  /* MJ's pins, 20 Dec, third pass and his own words each time.
+
+     First they sat on the showroom and read "too light". I gave each a
+     dark plate: "they have no black blocking, it's just that itself
+     sticking out". I took the plates off and made them 62px: "it should
+     be literally as big as the Power and Solar underneath", and "I want
+     all of them to be a shiny golden deal over there" -- every pin gold,
+     not only the one you are on.
+
+     So a pin is now the width of a shelf tile, 246px, and every one of
+     them glows. The selected one is told apart by size and a ring rather
+     than by being the only lit object in the row. */
+  /* The page column is 900px and four tile-sized pins need about 1050, so
+     the bar breaks out of the column rather than wrapping three-and-one,
+     which left a single pin stranded on its own line. */
+  .pinbar{display:flex;flex-wrap:wrap;gap:22px;align-items:center;
+          justify-content:center;margin:18px 0 36px;padding:4px;
+          width:min(1140px,96vw);position:relative;
+          left:50%;transform:translateX(-50%);}
+  .pinb{background:none;border:none;padding:0;cursor:pointer;
+        border-radius:14px;line-height:0;
+        filter:drop-shadow(0 5px 16px rgba(0,0,0,.70))
+               drop-shadow(0 0 18px rgba(236,186,96,.42));
+        transition:transform .14s,filter .18s;}
+  .pinb:hover{transform:translateY(-2px);
+              filter:drop-shadow(0 6px 18px rgba(0,0,0,.7))
+                     drop-shadow(0 0 26px rgba(248,208,122,.72));}
+  .pinb:active{transform:translateY(1px);}
+  .pinb:focus-visible{outline:2px solid #f4d18b;outline-offset:7px;}
+  .pinb.on{transform:translateY(-3px) scale(1.05);
+           filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))
+                  drop-shadow(0 0 30px rgba(255,214,126,.95));}
+  .pinb img{display:block;width:246px;height:auto;}
+  .amz-note{display:block;margin-top:10px;font-size:11.5px;letter-spacing:.2px;
+            color:#8d8273;line-height:1.5;}
+  .amz-stamp{text-align:center;color:var(--muted);font-size:13px;
+             margin:16px 0 4px;}
+  .pincount{flex:1 0 100%;text-align:center;margin:14px 0 0;
+            color:#e0cda9;font-size:15px;letter-spacing:.3px;
+            text-shadow:0 1px 6px rgba(0,0,0,.8);}
+  .nohits{text-align:center;color:var(--muted);padding:26px 10px;}
+  @media(max-width:900px){ .pinb img{width:208px;} .pinbar{gap:16px;} }
+  @media(max-width:600px){ .pinb img{width:46vw;max-width:220px;}
+                           .pinbar{gap:12px;margin:12px 0 26px;} }
+</style>
+<link rel="stylesheet" href="/css/stage.css?v=20261207a">
+<!-- The showroom hallway. It belongs behind these pages exactly as it
+     does behind the rest of the site -- flat black here while every
+     other page has the room behind it is the thing that looks wrong. -->
+<script src="/js/hallway.js?v=20261207a" defer></script>
+<link rel="search" type="application/opensearchdescription+xml" title="EBF Daily Deals" href="/opensearch.xml">
+<link rel="manifest" href="/manifest.json">
+<script src="/js/cookie-consent.js?v=20261207a" defer></script>
+<script src="/js/tracemark-notice.js?v=20261207a" defer></script>
+<link rel="stylesheet" href="/css/subscribe.css?v=20261207a">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.blackfridaydealseveryday.com/"}, {"@type": "ListItem", "position": 2, "name": "Departments", "item": "https://www.blackfridaydealseveryday.com/categories"}, {"@type": "ListItem", "position": 3, "name": "Pets"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "name": "Pet supply deals", "numberOfItems": 48, "itemListElement": [{"@type": "ListItem", "position": 1, "url": "https://www.blackfridaydealseveryday.com/deal/crigge-mini-c-smart-cat-litter-box-open-top-self-cleaning-sy-gb531686", "name": "Crigge MINI-C Smart Cat Litter Box, Open-Top Self-Cleaning System, WiFi App Control,  Health Tracking, 35dB Ul"}, {"@type": "ListItem", "position": 2, "url": "https://www.blackfridaydealseveryday.com/deal/pet-dent-toothbrush-for-dogs-cats-1-piece-m4247934-pet-dent-toothbrush-947", "name": "Pet Dent Toothbrush For Dogs & Cats 1 Piece"}, {"@type": "ListItem", "position": 3, "url": "https://www.blackfridaydealseveryday.com/deal/endogard-plus-for-dogs-10-kg-1-tablet-m4250177-endogard-plus-for-dogs-2804", "name": "Endogard Plus For Dogs 10 Kg 1 Tablet"}, {"@type": "ListItem", "position": 4, "url": "https://www.blackfridaydealseveryday.com/deal/pet-dent-finger-brush-for-dogs-cats-1-piece-m4247933-pet-dent-finger-brush-954", "name": "Pet Dent Finger Brush For Dogs/Cats 1 Piece"}, {"@type": "ListItem", "position": 5, "url": "https://www.blackfridaydealseveryday.com/deal/mediworm-for-small-medium-dogs-10-22-lbs-4-tablets-m4247934-mediworm-1096", "name": "Mediworm For Small & Medium Dogs (10-22 Lbs) 4 Tablets"}, {"@type": "ListItem", "position": 6, "url": "https://www.blackfridaydealseveryday.com/deal/ultrum-flea-tick-powder-for-dogs-cats-100-gm-m4247934-ultrum-flea-tick-powder-1125", "name": "Ultrum Flea & Tick Powder For Dogs & Cats 100 Gm"}, {"@type": "ListItem", "position": 7, "url": "https://www.blackfridaydealseveryday.com/deal/cestem-flavor-tablets-for-small-and-medium-dogs-1-tablets-m4250177-cestem-flavor-tablets-1089", "name": "Cestem Flavor Tablets For Small And Medium Dogs 1 Tablets"}, {"@type": "ListItem", "position": 8, "url": "https://www.blackfridaydealseveryday.com/deal/droncit-tapewormer-for-dogs-1-tablets-m4250177-droncit-tapewormer-848", "name": "Droncit Tapewormer For Dogs 1 Tablets"}, {"@type": "ListItem", "position": 9, "url": "https://www.blackfridaydealseveryday.com/deal/laxapet-laxative-gel-for-dogs-cats-50-gm-g689790141768", "name": "Laxapet Laxative Gel For Dogs & Cats 50 Gm"}, {"@type": "ListItem", "position": 10, "url": "https://www.blackfridaydealseveryday.com/deal/mediworm-plus-for-dogs-22-lbs-10-kg-2-tablets-m4250177-mediworm-plus-1293", "name": "Mediworm Plus For Dogs 22 Lbs (10 Kg) 2 Tablets"}, {"@type": "ListItem", "position": 11, "url": "https://www.blackfridaydealseveryday.com/deal/triworm-d-dewormer-for-dogs-2-tablets-m4250177-triworm-d-dewormer-1278", "name": "Triworm-D Dewormer For Dogs 2 Tablets"}, {"@type": "ListItem", "position": 12, "url": "https://www.blackfridaydealseveryday.com/deal/ultrum-line-up-spot-on-for-small-dogs-up-to-22-lbs-blue-2-pa-m4250177-ultrum-line-up-spot-on-1302", "name": "Ultrum Line-Up Spot On For Small Dogs Up To 22 Lbs (Blue) 2 Pack"}, {"@type": "ListItem", "position": 13, "url": "https://www.blackfridaydealseveryday.com/deal/kyron-eye-wash-for-dogs-cats-30-ml-m4247933-kyron-eye-wash-1128", "name": "Kyron Eye Wash For Dogs & Cats 30 Ml"}, {"@type": "ListItem", "position": 14, "url": "https://www.blackfridaydealseveryday.com/deal/endogard-for-medium-dogs-10kg-yellow-22lbs-1-tablet-m4250177-endogard-509", "name": "Endogard For Medium Dogs 10kg (Yellow) - 22lbs 1 Tablet"}, {"@type": "ListItem", "position": 15, "url": "https://www.blackfridaydealseveryday.com/deal/mediworm-for-dogs-22-88-lbs-2-tablets-m4250177-mediworm-1290", "name": "Mediworm For Dogs 22-88 Lbs 2 Tablets"}, {"@type": "ListItem", "position": 16, "url": "https://www.blackfridaydealseveryday.com/deal/ultrum-line-up-spot-on-for-medium-dogs-22-44-lbs-green-2-pac-m4250177-ultrum-line-up-spot-on-1303", "name": "Ultrum Line-Up Spot On For Medium Dogs 22-44 Lbs (Green) 2 Pack"}, {"@type": "ListItem", "position": 17, "url": "https://www.blackfridaydealseveryday.com/deal/endogard-for-medium-dogs-10kg-yellow-22lbs-1-tablet-m4247933-endogard-422", "name": "Endogard For Medium Dogs 10kg (Yellow) - 22lbs 1 Tablet"}, {"@type": "ListItem", "position": 18, "url": "https://www.blackfridaydealseveryday.com/deal/milprazon-worming-chewable-for-small-dogs-puppies-upto-11lbs-m4250177-milprazon-worming-chewable-3263", "name": "Milprazon Worming Chewable For Small Dogs/Puppies Upto 11lbs 1 Chew"}, {"@type": "ListItem", "position": 19, "url": "https://www.blackfridaydealseveryday.com/deal/triworm-d-dewormer-for-large-dogs-35kg-1-tablet-m4250177-triworm-d-dewormer-2816", "name": "Triworm-D Dewormer For Large Dogs (35kg) 1 Tablet"}, {"@type": "ListItem", "position": 20, "url": "https://www.blackfridaydealseveryday.com/deal/mediworm-for-small-medium-dogs-10-22-lbs-8-tablets-m4247934-mediworm-1097", "name": "Mediworm For Small & Medium Dogs (10-22 Lbs) 8 Tablets"}, {"@type": "ListItem", "position": 21, "url": "https://www.blackfridaydealseveryday.com/deal/milpro-allwormer-for-dogs-0-5-5-kg-up-to-11lbs-2-tablet-m4247934-milpro-allwormer-2817", "name": "Milpro Allwormer For Dogs 0.5 - 5 Kg (Up To 11lbs) 2 Tablet"}, {"@type": "ListItem", "position": 22, "url": "https://www.blackfridaydealseveryday.com/deal/bob-martin-natural-citronella-oil-conditioning-shampoo-for-d-m4250177-bob-martin-natural-citronella-oil-condit", "name": "Bob Martin Natural Citronella Oil Conditioning Shampoo For Dogs 200 Ml"}, {"@type": "ListItem", "position": 23, "url": "https://www.blackfridaydealseveryday.com/deal/fiprotec-spot-on-for-small-dogs-up-to-22lbs-blue-1-pack-m4250177-fiprotec-spot-on-3278", "name": "Fiprotec Spot-On For Small Dogs Up To 22lbs (Blue) 1 Pack"}, {"@type": "ListItem", "position": 24, "url": "https://www.blackfridaydealseveryday.com/deal/mediworm-plus-for-dogs-22-lbs-10-kg-4-tablets-m4250177-mediworm-plus-1294", "name": "Mediworm Plus For Dogs 22 Lbs (10 Kg) 4 Tablets"}, {"@type": "ListItem", "position": 25, "url": "https://www.blackfridaydealseveryday.com/deal/probivet-pre-probiotic-sachets-for-dogs-and-cats-5-gms-5-sac-m4250177-probivet-pre-probiotic-sachets-3660", "name": "Probivet Pre & Probiotic Sachets For Dogs And Cats - 5 Gms 5 Sachets"}, {"@type": "ListItem", "position": 26, "url": "https://www.blackfridaydealseveryday.com/deal/ultrum-line-up-spot-on-for-small-dogs-up-to-22-lbs-blue-4-pa-m4250177-ultrum-line-up-spot-on-1397", "name": "Ultrum Line-Up Spot On For Small Dogs Up To 22 Lbs (Blue) 4 Pack"}, {"@type": "ListItem", "position": 27, "url": "https://www.blackfridaydealseveryday.com/deal/veloxa-chewable-tablets-for-small-medium-dogs-up-to-10-kg-2-m4250177-veloxa-1096", "name": "Veloxa Chewable Tablets For Small/Medium Dogs Up To 10 Kg 2 Pack"}, {"@type": "ListItem", "position": 28, "url": "https://www.blackfridaydealseveryday.com/deal/mediworm-for-small-medium-dogs-up-to-22-lbs-8-tablets-m4247933-mediworm-1105", "name": "Mediworm For Small & Medium Dogs (Up To 22 Lbs) 8 Tablets"}, {"@type": "ListItem", "position": 29, "url": "https://www.blackfridaydealseveryday.com/deal/mediworm-plus-for-dogs-22-lbs-10-kg-4-tablets-m4247933-mediworm-plus-1110", "name": "Mediworm Plus For Dogs 22 Lbs (10 Kg) 4 Tablets"}, {"@type": "ListItem", "position": 30, "url": "https://www.blackfridaydealseveryday.com/deal/milprazon-worming-chewable-for-small-dogs-puppies-upto-11lbs-m4247933-milprazon-worming-chewable-2636", "name": "Milprazon Worming Chewable For Small Dogs/Puppies Upto 11lbs 8 Chews"}, {"@type": "ListItem", "position": 31, "url": "https://www.blackfridaydealseveryday.com/deal/bob-martin-multicare-condition-tablets-for-large-dogs-50-tab-m4247934-bob-martin-multicare-condition-tablets-2", "name": "Bob Martin Multicare Condition Tablets For Large Dogs 50 Tablets"}, {"@type": "ListItem", "position": 32, "url": "https://www.blackfridaydealseveryday.com/deal/bob-martin-multicare-condition-tablets-for-small-dogs-and-pu-m4247934-bob-martin-multicare-condition-tablets-2-3", "name": "Bob Martin Multicare Condition Tablets For Small Dogs And Puppies 50 Tablets"}, {"@type": "ListItem", "position": 33, "url": "https://www.blackfridaydealseveryday.com/deal/bob-martin-vetcare-dewormer-for-small-to-medium-dogs-2-table-m4247934-bob-martin-vetcare-dewormer-2483", "name": "Bob Martin Vetcare Dewormer For Small To Medium Dogs 2 Tablets"}, {"@type": "ListItem", "position": 34, "url": "https://www.blackfridaydealseveryday.com/deal/endogard-plus-for-dogs-22lbs-10-kg-2-tablets-m4247934-endogard-plus-2219", "name": "Endogard Plus For Dogs 22lbs (10 Kg) 2 Tablets"}, {"@type": "ListItem", "position": 35, "url": "https://www.blackfridaydealseveryday.com/deal/bob-martin-multicare-condition-tablets-for-medium-dogs-50-ta-m4250177-bob-martin-multicare-condition-tablets-3-2", "name": "Bob Martin Multicare Condition Tablets For Medium Dogs 50 Tablets"}, {"@type": "ListItem", "position": 36, "url": "https://www.blackfridaydealseveryday.com/deal/fiprotec-spot-on-for-extra-large-dogs-88-132lbs-yellow-1-pac-m4250177-fiprotec-spot-on-3109", "name": "Fiprotec Spot-On For Extra Large Dogs 88-132lbs (Yellow) 1 Pack"}, {"@type": "ListItem", "position": 37, "url": "https://www.blackfridaydealseveryday.com/deal/bob-martin-multicare-condition-tablets-for-medium-dogs-100-t-m4247934-bob-martin-multicare-condition-tablets-2-2", "name": "Bob Martin Multicare Condition Tablets For Medium Dogs 100 Tablets"}, {"@type": "ListItem", "position": 38, "url": "https://www.blackfridaydealseveryday.com/deal/drontal-plus-for-large-dogs-35-kg-2-tablets-m4247934-drontal-plus-2617", "name": "Drontal Plus For Large Dogs 35 Kg 2 Tablets"}, {"@type": "ListItem", "position": 39, "url": "https://www.blackfridaydealseveryday.com/deal/fiprotec-spot-on-for-large-dogs-44-88lbs-green-1-pack-m4247934-fiprotec-spot-on-2637", "name": "Fiprotec Spot-On For Large Dogs 44-88lbs (Green) 1 Pack"}, {"@type": "ListItem", "position": 40, "url": "https://www.blackfridaydealseveryday.com/deal/triworm-d-dewormer-for-large-dogs-2-tablets-m4247934-triworm-d-dewormer-2225", "name": "Triworm-D Dewormer For Large Dogs 2 Tablets"}, {"@type": "ListItem", "position": 41, "url": "https://www.blackfridaydealseveryday.com/deal/bob-martin-clear-ticks-fleas-spot-on-for-puppies-dogs-1x1ml-m4247933-bob-martin-clear-ticks-fleas-spot-on-278", "name": "Bob Martin Clear Ticks & Fleas Spot On For Puppies Dogs 1x1ml 1 Pack"}, {"@type": "ListItem", "position": 42, "url": "https://www.blackfridaydealseveryday.com/deal/bob-martin-vetcare-dewormer-for-small-to-medium-dogs-2-table-m4247933-bob-martin-vetcare-dewormer-2777", "name": "Bob Martin Vetcare Dewormer For Small To Medium Dogs 2 Tablets"}, {"@type": "ListItem", "position": 43, "url": "https://www.blackfridaydealseveryday.com/deal/bob-martin-clear-tick-flea-collar-for-all-dogs-60cm-1-pack-m4250177-bob-martin-clear-tick-flea-collar-3141", "name": "Bob Martin Clear Tick & Flea Collar For All Dogs 60cm 1 Pack"}, {"@type": "ListItem", "position": 44, "url": "https://www.blackfridaydealseveryday.com/deal/bob-martin-multicare-condition-tablets-for-medium-dogs-100-t-m4250177-bob-martin-multicare-condition-tablets-3", "name": "Bob Martin Multicare Condition Tablets For Medium Dogs 100 Tablets"}, {"@type": "ListItem", "position": 45, "url": "https://www.blackfridaydealseveryday.com/deal/bob-martin-original-normal-hair-skin-shampoo-for-dogs-200-ml-m4250177-bob-martin-original-normal-hair-skin-sha", "name": "Bob Martin Original Normal Hair & Skin Shampoo For Dogs 200 Ml"}, {"@type": "ListItem", "position": 46, "url": "https://www.blackfridaydealseveryday.com/deal/kyron-cani-vit-supplement-powder-for-dogs-and-cats-250-gm-m4247934-kyron-cani-vit-supplement-powder-2624", "name": "Kyron Cani-Vit Supplement Powder For Dogs And Cats 250 Gm"}, {"@type": "ListItem", "position": 47, "url": "https://www.blackfridaydealseveryday.com/deal/veloxa-chewable-tablets-for-small-medium-dogs-up-to-22lbs-10-m4247934-veloxa-894", "name": "Veloxa Chewable Tablets For Small/Medium Dogs Up To 22lbs (10 Kg) 4 Tablets"}, {"@type": "ListItem", "position": 48, "url": "https://www.blackfridaydealseveryday.com/deal/droncit-tapewormer-for-dogs-2-tablets-m4247933-droncit-tapewormer-1001", "name": "Droncit Tapewormer For Dogs 2 Tablets"}]}</script>
+</head>
+<body data-dept="pets" data-sub="Dog">
+<div class="wrap">
+  <header class="top">
+    <a href="/" aria-label="Everyday Black Friday &mdash; Home"><img src="/assets/logo-ebf-128.png" alt="Everyday Black Friday"></a>
+    <a class="home" href="/">&larr; All deals</a>
+  </header>
+
+  <p class="crumb"><a href="/">Home</a> &rsaquo; <a href="/categories">Departments</a> &rsaquo; <a href="/deals/pets/">Pets</a> &rsaquo; Dog</p>
+
+  <h1>Dog deals</h1>
+  <div class="updated">Prices checked 20 December 2026</div>
+
+  <!-- MJ, 7 Dec: "there shouldn't be like a message right by the
+       beginning... if there's a message, it's on the bottom." A shopper
+       opening a category came for the products, so the products are the
+       first thing. The sentence that used to sit here is below the grid. -->
+
+
+  <nav class="pinbar" aria-label="How good the deal is">
+    <button class="pinb on" type="button" data-min="-1" aria-pressed="true" aria-label="All deals"><img src="/assets/badges/all-deals.png" alt="All Deals"></button>
+    <button class="pinb" type="button" data-min="50" aria-pressed="false" aria-label="Black Friday Steals, 50% off or more, 0 deals"><img src="/assets/badges/black-friday-steals.png" alt="Black Friday Steals, 50% off or more"></button>
+    <button class="pinb" type="button" data-min="30" aria-pressed="false" aria-label="Gold Deals, 30 to 49% off, 0 deals"><img src="/assets/badges/gold-deals.png" alt="Gold Deals, 30 to 49% off"></button>
+    <button class="pinb" type="button" data-min="15" aria-pressed="false" aria-label="Black Friday Prices, 15 to 29% off, 0 deals"><img src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off"></button>
+    <p class="pincount" role="status"></p>
+  </nav>
+
+  <div class="grid" id="deals">
+      <a class="card" data-off="6" href="/deal/crigge-mini-c-smart-cat-litter-box-open-top-self-cleaning-sy-gb531686">
+        <div class="shot"><img src="https://img.gkbcdn.com/p/2026-07-06/Crigge-MINI-C-Smart-Cat-Litter-Box-White-531686-0._w800_.jpg" alt="Crigge MINI-C Smart Cat Litter Box, Open-Top Self-Cleaning System, WiFi App Control,  Health Tracking, 35dB Ultra-Quiet Operation, Dual Infrared Safety Sensors, Automatic Waste Separation, Detachable Drum Design, Built-in Deodorizing Cartridge" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">7% off</span></div>
+        <div class="info">
+          
+          <div class="name">Crigge MINI-C Smart Cat Litter Box, Open-Top Self-Cleaning System, WiFi App Control,  Health Tracking, 35dB Ultra-Quiet Operation, Dual Infrared Safety Sensors, Automatic Waste Separation, Detachable Drum Design, Built-in Deodorizing Cartridge</div>
+          <div class="store">Geekbuying</div>
+          <div class="price">$281.12<span class="was">$302.02</span></div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/pet-dent-toothbrush-for-dogs-cats-1-piece-m4247934-pet-dent-toothbrush-947">
+        <div class="shot"><img src="https://www.bestvetcare.com/images_new/NEW_PROD/pet-dent-toothbrush--1600.jpg" alt="Pet Dent Toothbrush For Dogs &amp; Cats 1 Piece" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Pet Dent Toothbrush For Dogs &amp; Cats 1 Piece</div>
+          <div class="store">Best Vet Care</div>
+          <div class="price">$11.77</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/endogard-plus-for-dogs-10-kg-1-tablet-m4250177-endogard-plus-for-dogs-2804">
+        <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/Endogard-Plus-Flavoured-Worming-Tablets-1 (1)_05102021_035035.jpg" alt="Endogard Plus For Dogs 10 Kg 1 Tablet" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Endogard Plus For Dogs 10 Kg 1 Tablet</div>
+          <div class="store">Budget Pet Care</div>
+          <div class="price">$11.89</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/pet-dent-finger-brush-for-dogs-cats-1-piece-m4247933-pet-dent-finger-brush-954">
+        <div class="shot"><img src="https://www.canadapetcare.com/images/ProductImagesNew/pet-dent-finger-brush--1600.jpg" alt="Pet Dent Finger Brush For Dogs/Cats 1 Piece" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Pet Dent Finger Brush For Dogs/Cats 1 Piece</div>
+          <div class="store">Canada Pet Care</div>
+          <div class="price">$12.48</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/mediworm-for-small-medium-dogs-10-22-lbs-4-tablets-m4247934-mediworm-1096">
+        <div class="shot"><img src="https://www.bestvetcare.com/images_new/NEW_PROD/mediworm-for-small-dogs-10-22-lbs-1600.jpg" alt="Mediworm For Small &amp; Medium Dogs (10-22 Lbs) 4 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Mediworm For Small &amp; Medium Dogs (10-22 Lbs) 4 Tablets</div>
+          <div class="store">Best Vet Care</div>
+          <div class="price">$12.76</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/ultrum-flea-tick-powder-for-dogs-cats-100-gm-m4247934-ultrum-flea-tick-powder-1125">
+        <div class="shot"><img src="https://www.bestvetcare.com/images_new/NEW_PROD/ultrum-flea-and-tick-powder-for-birds-1600.jpg" alt="Ultrum Flea &amp; Tick Powder For Dogs &amp; Cats 100 Gm" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Ultrum Flea &amp; Tick Powder For Dogs &amp; Cats 100 Gm</div>
+          <div class="store">Best Vet Care</div>
+          <div class="price">$12.76</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/cestem-flavor-tablets-for-small-and-medium-dogs-1-tablets-m4250177-cestem-flavor-tablets-1089">
+        <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/cestem-flavour-tabs-small-and-medium-dog.jpg" alt="Cestem Flavor Tablets For Small And Medium Dogs 1 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Cestem Flavor Tablets For Small And Medium Dogs 1 Tablets</div>
+          <div class="store">Budget Pet Care</div>
+          <div class="price">$12.89</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/droncit-tapewormer-for-dogs-1-tablets-m4250177-droncit-tapewormer-848">
+        <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/droncit-tapewormer-for-dogs.jpg" alt="Droncit Tapewormer For Dogs 1 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Droncit Tapewormer For Dogs 1 Tablets</div>
+          <div class="store">Budget Pet Care</div>
+          <div class="price">$12.89</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/laxapet-laxative-gel-for-dogs-cats-50-gm-g689790141768">
+        <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/Laxapet-50g.jpg" alt="Laxapet Laxative Gel For Dogs &amp; Cats 50 Gm" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Laxapet Laxative Gel For Dogs &amp; Cats 50 Gm</div>
+          <div class="store">Budget Pet Care</div>
+          <div class="price">$12.89</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/mediworm-plus-for-dogs-22-lbs-10-kg-2-tablets-m4250177-mediworm-plus-1293">
+        <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/637138565038553632-mediworm-plus-tablets-for-dogs-pack.jpg" alt="Mediworm Plus For Dogs 22 Lbs (10 Kg) 2 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Mediworm Plus For Dogs 22 Lbs (10 Kg) 2 Tablets</div>
+          <div class="store">Budget Pet Care</div>
+          <div class="price">$12.89</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/triworm-d-dewormer-for-dogs-2-tablets-m4250177-triworm-d-dewormer-1278">
+        <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/Triworm-D-De-wormer-for-Dogs.jpg" alt="Triworm-D Dewormer For Dogs 2 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Triworm-D Dewormer For Dogs 2 Tablets</div>
+          <div class="store">Budget Pet Care</div>
+          <div class="price">$12.89</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/ultrum-line-up-spot-on-for-small-dogs-up-to-22-lbs-blue-2-pa-m4250177-ultrum-line-up-spot-on-1302">
+        <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/Ultrum-Line-Up-Spot-On-for-Dogs.jpg" alt="Ultrum Line-Up Spot On For Small Dogs Up To 22 Lbs (Blue) 2 Pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Ultrum Line-Up Spot On For Small Dogs Up To 22 Lbs (Blue) 2 Pack</div>
+          <div class="store">Budget Pet Care</div>
+          <div class="price">$12.89</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/kyron-eye-wash-for-dogs-cats-30-ml-m4247933-kyron-eye-wash-1128">
+        <div class="shot"><img src="https://www.canadapetcare.com/images/ProductImagesNew/kyron-eye-wash-for-dogs-and-cats-1600.jpg" alt="Kyron Eye Wash For Dogs &amp; Cats 30 Ml" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Kyron Eye Wash For Dogs &amp; Cats 30 Ml</div>
+          <div class="store">Canada Pet Care</div>
+          <div class="price">$13.53</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/endogard-for-medium-dogs-10kg-yellow-22lbs-1-tablet-m4250177-endogard-509">
+        <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/Endogard-10kg-4-pack.jpg" alt="Endogard For Medium Dogs 10kg (Yellow) - 22lbs 1 Tablet" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Endogard For Medium Dogs 10kg (Yellow) - 22lbs 1 Tablet</div>
+          <div class="store">Budget Pet Care</div>
+          <div class="price">$13.89</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/mediworm-for-dogs-22-88-lbs-2-tablets-m4250177-mediworm-1290">
+        <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/637135307025969499-Mediworm-For-Large-Dogs.jpg" alt="Mediworm For Dogs 22-88 Lbs 2 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Mediworm For Dogs 22-88 Lbs 2 Tablets</div>
+          <div class="store">Budget Pet Care</div>
+          <div class="price">$13.89</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/ultrum-line-up-spot-on-for-medium-dogs-22-44-lbs-green-2-pac-m4250177-ultrum-line-up-spot-on-1303">
+        <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/Ultrum-Line-Up-Spot-On-for-Dogs.jpg" alt="Ultrum Line-Up Spot On For Medium Dogs 22-44 Lbs (Green) 2 Pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Ultrum Line-Up Spot On For Medium Dogs 22-44 Lbs (Green) 2 Pack</div>
+          <div class="store">Budget Pet Care</div>
+          <div class="price">$13.89</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/endogard-for-medium-dogs-10kg-yellow-22lbs-1-tablet-m4247933-endogard-422">
+        <div class="shot"><img src="https://www.canadapetcare.com/images/ProductImagesNew/endogard-for-medium-dogs-22lbs-1600.jpg" alt="Endogard For Medium Dogs 10kg (Yellow) - 22lbs 1 Tablet" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Endogard For Medium Dogs 10kg (Yellow) - 22lbs 1 Tablet</div>
+          <div class="store">Canada Pet Care</div>
+          <div class="price">$14.58</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/milprazon-worming-chewable-for-small-dogs-puppies-upto-11lbs-m4250177-milprazon-worming-chewable-3263">
+        <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/Milprazon-2.5mg-or-25mg-Chewable-Tablets-for-Small-Dogs-and-Puppies_09142023_232346.jpg" alt="Milprazon Worming Chewable For Small Dogs/Puppies Upto 11lbs 1 Chew" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Milprazon Worming Chewable For Small Dogs/Puppies Upto 11lbs 1 Chew</div>
+          <div class="store">Budget Pet Care</div>
+          <div class="price">$14.89</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/triworm-d-dewormer-for-large-dogs-35kg-1-tablet-m4250177-triworm-d-dewormer-2816">
+        <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/TRIWORM-D-XL-TABS-15_05172021_225928.jpg" alt="Triworm-D Dewormer For Large Dogs (35kg) 1 Tablet" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Triworm-D Dewormer For Large Dogs (35kg) 1 Tablet</div>
+          <div class="store">Budget Pet Care</div>
+          <div class="price">$14.89</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/mediworm-for-small-medium-dogs-10-22-lbs-8-tablets-m4247934-mediworm-1097">
+        <div class="shot"><img src="https://www.bestvetcare.com/images_new/NEW_PROD/mediworm-for-small-dogs-10-22-lbs-1600.jpg" alt="Mediworm For Small &amp; Medium Dogs (10-22 Lbs) 8 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Mediworm For Small &amp; Medium Dogs (10-22 Lbs) 8 Tablets</div>
+          <div class="store">Best Vet Care</div>
+          <div class="price">$15.73</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/milpro-allwormer-for-dogs-0-5-5-kg-up-to-11lbs-2-tablet-m4247934-milpro-allwormer-2817">
+        <div class="shot"><img src="https://www.bestvetcare.com/images_new/NEW_PROD/636982170956494568Milpro-Broad-Spectrum-Wormer-For-Puppies-And-Dogs-0.5-10kg-2-Tablets_11262020_195903.jpg" alt="Milpro Allwormer For Dogs 0.5 - 5 Kg (Up To 11lbs) 2 Tablet" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Milpro Allwormer For Dogs 0.5 - 5 Kg (Up To 11lbs) 2 Tablet</div>
+          <div class="store">Best Vet Care</div>
+          <div class="price">$15.73</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/bob-martin-natural-citronella-oil-conditioning-shampoo-for-d-m4250177-bob-martin-natural-citronella-oil-condit">
+        <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/Bob-Martin-Dog-Condition-Shampoo-Citronela-200ml_04252023_001707.jpg" alt="Bob Martin Natural Citronella Oil Conditioning Shampoo For Dogs 200 Ml" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Bob Martin Natural Citronella Oil Conditioning Shampoo For Dogs 200 Ml</div>
+          <div class="store">Budget Pet Care</div>
+          <div class="price">$15.89</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/fiprotec-spot-on-for-small-dogs-up-to-22lbs-blue-1-pack-m4250177-fiprotec-spot-on-3278">
+        <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/FIPROTEC-DOG-0-10KG-SML-BLUE_10022023_213757.jpg" alt="Fiprotec Spot-On For Small Dogs Up To 22lbs (Blue) 1 Pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Fiprotec Spot-On For Small Dogs Up To 22lbs (Blue) 1 Pack</div>
+          <div class="store">Budget Pet Care</div>
+          <div class="price">$15.89</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/mediworm-plus-for-dogs-22-lbs-10-kg-4-tablets-m4250177-mediworm-plus-1294">
+        <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/637138565038553632-mediworm-plus-tablets-for-dogs-pack.jpg" alt="Mediworm Plus For Dogs 22 Lbs (10 Kg) 4 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Mediworm Plus For Dogs 22 Lbs (10 Kg) 4 Tablets</div>
+          <div class="store">Budget Pet Care</div>
+          <div class="price">$15.89</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/probivet-pre-probiotic-sachets-for-dogs-and-cats-5-gms-5-sac-m4250177-probivet-pre-probiotic-sachets-3660">
+        <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/probivet-pet_03102026_223358.jpg" alt="Probivet Pre &amp; Probiotic Sachets For Dogs And Cats - 5 Gms 5 Sachets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Probivet Pre &amp; Probiotic Sachets For Dogs And Cats - 5 Gms 5 Sachets</div>
+          <div class="store">Budget Pet Care</div>
+          <div class="price">$15.89</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/ultrum-line-up-spot-on-for-small-dogs-up-to-22-lbs-blue-4-pa-m4250177-ultrum-line-up-spot-on-1397">
+        <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/Ultrum-Line-Up-Spot-On-for-Dogs.jpg" alt="Ultrum Line-Up Spot On For Small Dogs Up To 22 Lbs (Blue) 4 Pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Ultrum Line-Up Spot On For Small Dogs Up To 22 Lbs (Blue) 4 Pack</div>
+          <div class="store">Budget Pet Care</div>
+          <div class="price">$15.89</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/veloxa-chewable-tablets-for-small-medium-dogs-up-to-10-kg-2-m4250177-veloxa-1096">
+        <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/131190199377000451veloxa-chew-tabs-dog.jpg" alt="Veloxa Chewable Tablets For Small/Medium Dogs Up To 10 Kg 2 Pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Veloxa Chewable Tablets For Small/Medium Dogs Up To 10 Kg 2 Pack</div>
+          <div class="store">Budget Pet Care</div>
+          <div class="price">$15.89</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/mediworm-for-small-medium-dogs-up-to-22-lbs-8-tablets-m4247933-mediworm-1105">
+        <div class="shot"><img src="https://www.canadapetcare.com/images/ProductImagesNew/mediworm-for-small-dogs-10-22-lbs-1600.jpg" alt="Mediworm For Small &amp; Medium Dogs (Up To 22 Lbs) 8 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Mediworm For Small &amp; Medium Dogs (Up To 22 Lbs) 8 Tablets</div>
+          <div class="store">Canada Pet Care</div>
+          <div class="price">$16.68</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/mediworm-plus-for-dogs-22-lbs-10-kg-4-tablets-m4247933-mediworm-plus-1110">
+        <div class="shot"><img src="https://www.canadapetcare.com/images/ProductImagesNew/mediworm-plus-for-dogs-22-lbs-10-kg-1600.jpg" alt="Mediworm Plus For Dogs 22 Lbs (10 Kg) 4 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Mediworm Plus For Dogs 22 Lbs (10 Kg) 4 Tablets</div>
+          <div class="store">Canada Pet Care</div>
+          <div class="price">$16.68</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/milprazon-worming-chewable-for-small-dogs-puppies-upto-11lbs-m4247933-milprazon-worming-chewable-2636">
+        <div class="shot"><img src="https://www.canadapetcare.com/images/ProductImagesNew/milprazon-worming-chewable-for-small-dogspuppies-upto-11lbs-1600.jpg" alt="Milprazon Worming Chewable For Small Dogs/Puppies Upto 11lbs 8 Chews" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Milprazon Worming Chewable For Small Dogs/Puppies Upto 11lbs 8 Chews</div>
+          <div class="store">Canada Pet Care</div>
+          <div class="price">$16.68</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/bob-martin-multicare-condition-tablets-for-large-dogs-50-tab-m4247934-bob-martin-multicare-condition-tablets-2">
+        <div class="shot"><img src="https://www.bestvetcare.com/images_new/NEW_PROD/Bob-Martin-Large-Dog-Multicare-Condition-50-Tablets_05012023_221949.jpg" alt="Bob Martin Multicare Condition Tablets For Large Dogs 50 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Bob Martin Multicare Condition Tablets For Large Dogs 50 Tablets</div>
+          <div class="store">Best Vet Care</div>
+          <div class="price">$16.72</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/bob-martin-multicare-condition-tablets-for-small-dogs-and-pu-m4247934-bob-martin-multicare-condition-tablets-2-3">
+        <div class="shot"><img src="https://www.bestvetcare.com/images_new/NEW_PROD/Bob-Martin-Puppy-Multicare-Condition-50-Tablets_05012023_215927.jpg" alt="Bob Martin Multicare Condition Tablets For Small Dogs And Puppies 50 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Bob Martin Multicare Condition Tablets For Small Dogs And Puppies 50 Tablets</div>
+          <div class="store">Best Vet Care</div>
+          <div class="price">$16.72</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/bob-martin-vetcare-dewormer-for-small-to-medium-dogs-2-table-m4247934-bob-martin-vetcare-dewormer-2483">
+        <div class="shot"><img src="https://www.bestvetcare.com/images_new/NEW_PROD/Bob-Martin-Vetcare-Small-Medium-Dogs-Dewormer-2-Tablets_05012023_230734.jpg" alt="Bob Martin Vetcare Dewormer For Small To Medium Dogs 2 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Bob Martin Vetcare Dewormer For Small To Medium Dogs 2 Tablets</div>
+          <div class="store">Best Vet Care</div>
+          <div class="price">$16.72</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/endogard-plus-for-dogs-22lbs-10-kg-2-tablets-m4247934-endogard-plus-2219">
+        <div class="shot"><img src="https://www.bestvetcare.com/images_new/NEW_PROD/endogard-plus-for-dogs-10-kg-1600.jpg" alt="Endogard Plus For Dogs 22lbs (10 Kg) 2 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Endogard Plus For Dogs 22lbs (10 Kg) 2 Tablets</div>
+          <div class="store">Best Vet Care</div>
+          <div class="price">$16.72</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/bob-martin-multicare-condition-tablets-for-medium-dogs-50-ta-m4250177-bob-martin-multicare-condition-tablets-3-2">
+        <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/Bob-Martin-Medium-Dog-Multicare-Condition-50-Tablets_04242023_235022.jpg" alt="Bob Martin Multicare Condition Tablets For Medium Dogs 50 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Bob Martin Multicare Condition Tablets For Medium Dogs 50 Tablets</div>
+          <div class="store">Budget Pet Care</div>
+          <div class="price">$16.89</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/fiprotec-spot-on-for-extra-large-dogs-88-132lbs-yellow-1-pac-m4250177-fiprotec-spot-on-3109">
+        <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/FIPROTEC-DOG-40-60KG-XL-YELLOW_10202023_015950.jpg" alt="Fiprotec Spot-On For Extra Large Dogs 88-132lbs (Yellow) 1 Pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Fiprotec Spot-On For Extra Large Dogs 88-132lbs (Yellow) 1 Pack</div>
+          <div class="store">Budget Pet Care</div>
+          <div class="price">$16.89</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/bob-martin-multicare-condition-tablets-for-medium-dogs-100-t-m4247934-bob-martin-multicare-condition-tablets-2-2">
+        <div class="shot"><img src="https://www.bestvetcare.com/images_new/NEW_PROD/Bob-Martin-Medium-Dog-Multicare-Condition-50-Tablets_05012023_221841.jpg" alt="Bob Martin Multicare Condition Tablets For Medium Dogs 100 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Bob Martin Multicare Condition Tablets For Medium Dogs 100 Tablets</div>
+          <div class="store">Best Vet Care</div>
+          <div class="price">$17.71</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/drontal-plus-for-large-dogs-35-kg-2-tablets-m4247934-drontal-plus-2617">
+        <div class="shot"><img src="https://www.bestvetcare.com/images_new/NEW_PROD/drontal-plus-for-large-dogs-10-35-kg.jpg" alt="Drontal Plus For Large Dogs 35 Kg 2 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Drontal Plus For Large Dogs 35 Kg 2 Tablets</div>
+          <div class="store">Best Vet Care</div>
+          <div class="price">$17.71</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/fiprotec-spot-on-for-large-dogs-44-88lbs-green-1-pack-m4247934-fiprotec-spot-on-2637">
+        <div class="shot"><img src="https://www.bestvetcare.com/images_new/NEW_PROD/FIPROTEC-DOG-20-40KG-LRG-GREEN_10032023_225422.jpg" alt="Fiprotec Spot-On For Large Dogs 44-88lbs (Green) 1 Pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Fiprotec Spot-On For Large Dogs 44-88lbs (Green) 1 Pack</div>
+          <div class="store">Best Vet Care</div>
+          <div class="price">$17.71</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/triworm-d-dewormer-for-large-dogs-2-tablets-m4247934-triworm-d-dewormer-2225">
+        <div class="shot"><img src="https://www.bestvetcare.com/images_new/NEW_PROD/triworm-d-dewormer-for-large-dogs-35kg-1600.jpg" alt="Triworm-D Dewormer For Large Dogs 2 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Triworm-D Dewormer For Large Dogs 2 Tablets</div>
+          <div class="store">Best Vet Care</div>
+          <div class="price">$17.71</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/bob-martin-clear-ticks-fleas-spot-on-for-puppies-dogs-1x1ml-m4247933-bob-martin-clear-ticks-fleas-spot-on-278">
+        <div class="shot"><img src="https://www.canadapetcare.com/images/ProductImagesNew/Bob-Martin-Vetcare-Spot-On-Puppy-1ml_04272023_022624.jpg" alt="Bob Martin Clear Ticks &amp; Fleas Spot On For Puppies Dogs 1x1ml 1 Pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Bob Martin Clear Ticks &amp; Fleas Spot On For Puppies Dogs 1x1ml 1 Pack</div>
+          <div class="store">Canada Pet Care</div>
+          <div class="price">$17.73</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/bob-martin-vetcare-dewormer-for-small-to-medium-dogs-2-table-m4247933-bob-martin-vetcare-dewormer-2777">
+        <div class="shot"><img src="https://www.canadapetcare.com/images/ProductImagesNew/Bob-Martin-Vetcare-Small-Medium-Dogs-Dewormer-2-Tablets_04272023_021444.jpg" alt="Bob Martin Vetcare Dewormer For Small To Medium Dogs 2 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Bob Martin Vetcare Dewormer For Small To Medium Dogs 2 Tablets</div>
+          <div class="store">Canada Pet Care</div>
+          <div class="price">$17.73</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/bob-martin-clear-tick-flea-collar-for-all-dogs-60cm-1-pack-m4250177-bob-martin-clear-tick-flea-collar-3141">
+        <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/BOB-martin-Tick-Flea-collar-dogs_04092026_002511.jpg" alt="Bob Martin Clear Tick &amp; Flea Collar For All Dogs 60cm 1 Pack" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Bob Martin Clear Tick &amp; Flea Collar For All Dogs 60cm 1 Pack</div>
+          <div class="store">Budget Pet Care</div>
+          <div class="price">$17.89</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/bob-martin-multicare-condition-tablets-for-medium-dogs-100-t-m4250177-bob-martin-multicare-condition-tablets-3">
+        <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/Bob-Martin-Medium-Dog-Multicare-Condition-50-Tablets_04242023_235311.jpg" alt="Bob Martin Multicare Condition Tablets For Medium Dogs 100 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Bob Martin Multicare Condition Tablets For Medium Dogs 100 Tablets</div>
+          <div class="store">Budget Pet Care</div>
+          <div class="price">$17.89</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/bob-martin-original-normal-hair-skin-shampoo-for-dogs-200-ml-m4250177-bob-martin-original-normal-hair-skin-sha">
+        <div class="shot"><img src="https://www.budgetpetcare.com/images/Productsize/Bob-Martin-2-in-1-Conditioning-Shampoo-200ml-Dogs_07192023_022551.jpg" alt="Bob Martin Original Normal Hair &amp; Skin Shampoo For Dogs 200 Ml" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Bob Martin Original Normal Hair &amp; Skin Shampoo For Dogs 200 Ml</div>
+          <div class="store">Budget Pet Care</div>
+          <div class="price">$17.89</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/kyron-cani-vit-supplement-powder-for-dogs-and-cats-250-gm-m4247934-kyron-cani-vit-supplement-powder-2624">
+        <div class="shot"><img src="https://www.bestvetcare.com/images_new/NEW_PROD/CANI-VIT_10032023_214614.jpg" alt="Kyron Cani-Vit Supplement Powder For Dogs And Cats 250 Gm" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Kyron Cani-Vit Supplement Powder For Dogs And Cats 250 Gm</div>
+          <div class="store">Best Vet Care</div>
+          <div class="price">$18.70</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/veloxa-chewable-tablets-for-small-medium-dogs-up-to-22lbs-10-m4247934-veloxa-894">
+        <div class="shot"><img src="https://www.bestvetcare.com/images_new/NEW_PROD/veloxa-chewable-tablets-for-smallmedium-dogs-up-to-10-kg-1600.jpg" alt="Veloxa Chewable Tablets For Small/Medium Dogs Up To 22lbs (10 Kg) 4 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Veloxa Chewable Tablets For Small/Medium Dogs Up To 22lbs (10 Kg) 4 Tablets</div>
+          <div class="store">Best Vet Care</div>
+          <div class="price">$18.70</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/droncit-tapewormer-for-dogs-2-tablets-m4247933-droncit-tapewormer-1001">
+        <div class="shot"><img src="https://www.canadapetcare.com/images/ProductImagesNew/droncit-tapewormer-for-dogs.jpg" alt="Droncit Tapewormer For Dogs 2 Tablets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Droncit Tapewormer For Dogs 2 Tablets</div>
+          <div class="store">Canada Pet Care</div>
+          <div class="price">$18.78</div>
+        </div>
+      </a>
+  </div>
+
+  <p class="nohits" hidden>No deals at that level in this department right now.
+     Tap <strong>All Deals</strong> to see everything again.</p>
+
+
+
+  <section class="shelves">
+    <h2>Everything inside Pets</h2>
+    <div class="shelf-grid">
+      <a class="shelf" href="/deals/pets/dog/"><b>Dog</b><span>246 deals</span></a>
+      <a class="shelf" href="/deals/pets/cat/"><b>Cat</b><span>11 deals</span></a>
+      <a class="shelf" href="/deals/pets/food-treats/"><b>Food &amp; Treats</b><span>3 deals</span></a>
+      <a class="shelf" href="/deals/pets/fish-aquatic/"><b>Fish &amp; Aquatic</b><span>at our partners</span></a>
+      <a class="shelf" href="/deals/pets/small-pets/"><b>Small Pets</b><span>at our partners</span></a>
+      <a class="shelf" href="/deals/pets/birds/"><b>Birds</b><span>at our partners</span></a>
+      <a class="shelf" href="/deals/pets/reptiles/"><b>Reptiles</b><span>at our partners</span></a>
+      <a class="shelf" href="/deals/pets/horse-farm/"><b>Horse &amp; Farm</b><span>at our partners</span></a>
+      <a class="shelf" href="/deals/pets/pet-health/"><b>Pet Health</b><span>72 deals</span></a>
+    </div>
+  </section>
+
+  <p class="standfirst">Parasite treatments, supplements and the practical business of keeping an animal well.</p>
+
+  <!-- Everything below is reading, and it sits under the products because
+       that is what a shopper came for. It is set small and quiet on purpose:
+       it used to open the page in full-size white text, which pushed the
+       products off the first screen entirely. -->
+  <div class="readmore">
+    <div class="figs">
+      <div class="fig"><b>246</b><span>deals tracked here</span></div>
+      <div class="fig"><b>1</b><span>with a previous price</span></div>
+      <div class="fig"><b>7%</b><span>typical real discount</span></div>
+      <div class="fig"><b>7%</b><span>biggest checked saving</span></div>
+    </div>
+    <p class="note">Computed from our own catalogue when this page was built.</p>
+
+    <p>Of the 246 deals we are tracking in this department, <strong>1</strong> arrived with a previous price we could check. Among those the middle of the pack is <strong>7% off</strong>. The rest may well be good prices, but nothing came with them to compare against, so we will not call them discounts.</p>
+
+
+<h2>Compare the active ingredient, not the brand</h2>
+<p>Most parasite treatments are sold under several names in several countries
+with the same active compound inside. Reading the ingredient and its
+concentration, rather than the brand on the box, is usually what turns up the
+real price difference &mdash; and it is also how you avoid buying the same
+thing twice under two names.</p>
+<h2>Dose is by weight, and it is not a suggestion</h2>
+<p>These products are dosed in bands by the animal's weight. A dog at the top
+of one band and the bottom of the next is the most common place people get it
+wrong, and splitting or combining doses to bridge a gap is how an animal gets
+the wrong amount. Weigh the animal rather than estimating, and buy the band it
+actually falls in.</p>
+<h2>Where it ships from changes what you get</h2>
+<p>Some of the better prices in this department come from pharmacies outside
+your own country. That is legitimate and often much cheaper, but it has real
+consequences worth knowing before you order: delivery is measured in weeks
+rather than days, the packaging and leaflet may be in another language, and
+whether a given product needs a prescription differs by country. None of that
+is a reason to avoid it. All of it is a reason not to order a treatment you
+need on Friday.</p>
+<div class="callout"><p style="margin:0"><strong>Ask your vet first.</strong>
+Anything medicated for an animal is a veterinary decision, especially for a
+young, pregnant or already-unwell animal. We list prices; we are not a
+veterinary source.</p></div>
+
+  </div>
+
+  <!-- The partner message lives at the bottom. MJ, twice: if there is a
+       message, it goes on the bottom. It used to sit between the title and
+       the products on every department. -->
+
+
+  <p class="others"><strong>Shopping for one thing?</strong>
+     <a href="/type/">Browse by product type</a> &mdash; crib, blender, dog
+     bed &mdash; and see our cheapest one of exactly that.</p>
+
+  <p class="others"><strong>Other departments:</strong> <a href="/deals/appliances/">Appliances</a> &middot; <a href="/deals/auto/">Auto</a> &middot; <a href="/deals/baby/">Baby</a> &middot; <a href="/deals/beauty/">Beauty</a> &middot; <a href="/deals/books/">Books</a> &middot; <a href="/deals/business-industrial/">Business &amp; Industrial</a> &middot; <a href="/deals/collectibles-art/">Collectibles &amp; Art</a> &middot; <a href="/deals/computers/">Computers</a> &middot; <a href="/deals/crafts/">Crafts</a> &middot; <a href="/deals/electronics/">Electronics</a> &middot; <a href="/deals/everyday/">Everyday</a> &middot; <a href="/deals/fashion/">Fashion</a> &middot; <a href="/deals/food/">Food &amp; drink</a> &middot; <a href="/deals/garden/">Garden</a> &middot; <a href="/deals/gift-cards/">Gift cards</a> &middot; <a href="/deals/health/">Health</a> &middot; <a href="/deals/home/">Home</a> &middot; <a href="/deals/jewelry-watches/">Jewelry &amp; watches</a> &middot; <a href="/deals/mattresses/">Mattresses &amp; bedding</a> &middot; <a href="/deals/music/">Music</a> &middot; <a href="/deals/office-school/">Office &amp; school</a> &middot; <a href="/deals/power/">Power</a> &middot; <a href="/deals/seasonal/">Seasonal</a> &middot; <a href="/deals/shoes/">Shoes</a> &middot; <a href="/deals/sports/">Sports</a> &middot; <a href="/deals/tools/">Tools</a> &middot; <a href="/deals/toys/">Toys</a> &middot; <a href="/deals/travel/">Travel</a> &middot; <a href="/deals/videogames/">Video games</a></p>
+
+<section class="ebf-sub" aria-labelledby="ebfSubTitle">
+  <div class="ebf-sub__icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+  <div class="ebf-sub__text">
+    <div class="ebf-sub__title" id="ebfSubTitle">The week&rsquo;s best deals, by email</div>
+    <div class="ebf-sub__desc">One email a week, free &mdash; the biggest genuine price drops we have found, with what each one actually used to cost. Everyday Plus members get them daily. Unsubscribe in one click.</div>
+    <div class="ebf-sub__say" role="status" aria-live="polite"></div>
+  </div>
+  <form class="ebf-sub__form" novalidate>
+    <label class="ebf-sub__label" for="ebfSubEmail" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Your email address</label>
+    <input class="ebf-sub__input" id="ebfSubEmail" name="email" type="email" placeholder="Enter your email address" autocomplete="email" required>
+    <button class="ebf-sub__btn" type="submit">Subscribe<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
+  </form>
+</section>
+
+  <footer>
+    &copy; 2026 Everyday Black Friday &middot;
+    <a href="/standards.html">Our standards</a> &middot;
+    <a href="/privacy.html">Privacy</a><br>
+    As an Amazon Associate and affiliate partner we earn a commission when you
+    buy through our links, at no extra cost to you. That never changes which
+    deals appear here or what the numbers above say.
+    <!-- Required verbatim by the Amazon Associates Program Operating
+         Agreement, clause 2(k), on every page where Product Advertising
+         Content appears. Fifteen pages carried Amazon links on 20 Dec and
+         not one carried this. -->
+    <span class="amz-note">CERTAIN CONTENT THAT APPEARS ON THIS SITE COMES
+    FROM AMAZON. THIS CONTENT IS PROVIDED &lsquo;AS IS&rsquo; AND IS SUBJECT
+    TO CHANGE OR REMOVAL AT ANY TIME.</span>
+  </footer>
+</div>
+<script src="/js/subscribe.js?v=20261207a" defer></script>
+<script src="/js/amazon-live.js?v=v=20261207a" defer></script>
+<script>
+/* The pin bar filters the grid already on the page. MJ, 20 Dec: you land
+   on All Deals, and a pin narrows what is there -- it does not take you to
+   another page. Pressing the pin you are on returns you to All Deals. */
+(function(){
+  var bar = document.querySelector('.pinbar');
+  if (!bar) return;
+  var grid  = document.getElementById('deals');
+  var none  = document.querySelector('.nohits');
+  var count = bar.querySelector('.pincount');
+  if (!grid) return;
+  var cards = [].slice.call(grid.querySelectorAll('.card'));
+
+  function prune(){
+    // Hide a level nothing can reach. Runs again whenever cards arrive, so
+    // a department whose only deep discounts came from Amazon still gets its
+    // Steals pin.
+    var any = false;
+    [].forEach.call(bar.querySelectorAll('.pinb'), function(b){
+      var m = parseInt(b.getAttribute('data-min'), 10);
+      if (m < 0) return;
+      var n = cards.filter(function(c){
+        return parseInt(c.getAttribute('data-off'), 10) >= m; }).length;
+      b.hidden = n === 0;
+      if (!b.hidden) any = true;
+      b.setAttribute('aria-label',
+        (b.getAttribute('aria-label') || '').replace(/, \d+ deals$/, '') +
+        ', ' + n + ' deals');
+    });
+    // All Deals on its own is the state you are already in, so if no level
+    // survives the whole bar goes.
+    bar.hidden = !any;
+  }
+
+  function apply(min){
+    var shown = 0;
+    cards.forEach(function(c){
+      var off = parseInt(c.getAttribute('data-off'), 10);
+      var ok  = (min < 0) || (off >= min);
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (none) none.hidden = shown !== 0;
+    if (count) count.textContent = shown
+      ? shown + (shown === 1 ? ' deal' : ' deals')
+      : '';
+  }
+
+  // Amazon's cards arrive after this ran, fetched live rather than built
+  // into the page. Without this the first tap of a pin would hide every one
+  // of them, because they were not in the list when it was taken.
+  document.addEventListener('ebf:cards-added', function(){
+    cards = [].slice.call(grid.querySelectorAll('.card'));
+    prune();
+    var on = bar.querySelector('.pinb.on');
+    apply(on ? parseInt(on.getAttribute('data-min'), 10) : -1);
+  });
+
+  bar.addEventListener('click', function(e){
+    var b = e.target.closest('.pinb');
+    if (!b) return;
+    var wasOn = b.classList.contains('on');
+    var all   = bar.querySelector('.pinb[data-min="-1"]');
+    var pick  = (wasOn && b !== all) ? all : b;
+    [].forEach.call(bar.querySelectorAll('.pinb'), function(x){
+      var on = x === pick;
+      x.classList.toggle('on', on);
+      x.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    apply(parseInt(pick.getAttribute('data-min'), 10));
+  });
+
+  prune();
+  apply(-1);
+})();
+
+/* The strip arrows and the tier filter.
+
+   Everything this touches is ALREADY in the HTML: every product, every shelf
+   link, every pin. If this script never runs -- old browser, blocked JS, a
+   crawler that does not execute it -- the page is complete and nothing is
+   missing. That is on purpose: the products are what the page is for, and
+   they must never depend on JavaScript to exist. */
+(function () {
+  var rail = document.querySelector('.strip-rail');
+  if (rail) {
+    document.querySelectorAll('.strip-arrow').forEach(function (b) {
+      b.addEventListener('click', function () {
+        /* Advance by most of a screenful, which is what NN/g recommends over
+           nudging: people want the next page of tiles, not a few pixels. */
+        var step = Math.max(220, rail.clientWidth * 0.8);
+        rail.scrollBy({ left: b.classList.contains('left') ? -step : step,
+                        behavior: 'smooth' });
+      });
+    });
+    /* An arrow pointing at nothing is a dead control, so hide it at each end. */
+    var sync = function () {
+      var l = document.querySelector('.strip-arrow.left');
+      var r = document.querySelector('.strip-arrow.right');
+      if (l) l.style.visibility = rail.scrollLeft > 4 ? 'visible' : 'hidden';
+      if (r) r.style.visibility =
+        (rail.scrollLeft + rail.clientWidth) < (rail.scrollWidth - 4) ? 'visible' : 'hidden';
+    };
+    rail.addEventListener('scroll', sync);
+    window.addEventListener('resize', sync);
+    sync();
+  }
+
+})();
+</script>
+</body>
+</html>

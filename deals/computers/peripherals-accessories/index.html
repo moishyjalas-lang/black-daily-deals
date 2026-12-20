@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Peripherals &amp; Accessories deals &mdash; Everyday Black Friday</title>
+<meta name="description" content="Software licences and computing hardware, where the licence terms are the product. 56 tracked, 10 with a verifiable previous price. Checked 20 December 2026.">
+<link rel="canonical" href="https://www.blackfridaydealseveryday.com/deals/computers/peripherals-accessories/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="icon" type="image/png" href="/assets/favicon-32.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Peripherals &amp; Accessories deals">
+<meta property="og:description" content="Software licences and computing hardware, where the licence terms are the product. 56 tracked, 10 with a verifiable previous price. Checked 20 December 2026.">
+<meta property="og:url" content="https://www.blackfridaydealseveryday.com/deals/computers/peripherals-accessories/">
+<meta property="og:site_name" content="Everyday Black Friday">
+<meta property="og:image" content="https://www.blackfridaydealseveryday.com/assets/hero-ebf.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  /* MJ, 8 Dec, looking at Health & Wellbeing: "Everywhere I go I see black
+     boxes on the top instead of the bottom. What's the point of having a
+     fancy background if you can't see anything?" He was right, and Beauty
+     was the only department I had fixed. Every dark slab on every department
+     is now warm translucent glass, so whatever sits behind the page shows
+     through it. */
+  :root{ --bg:#0f0c08; --card:#1a1613; --gold:#d5a047; --gold2:#f4d18b;
+         --ivory:#fff7e9; --text:#e3d9cb; --muted:#a89a8a;
+         --glass:linear-gradient(158deg,rgba(84,64,40,.56),rgba(50,38,27,.52));
+         --glass-edge:rgba(232,192,114,.42); }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font-family:'DM Sans',system-ui,-apple-system,sans-serif;line-height:1.7;}
+  a{color:var(--gold2);}
+  .wrap{max-width:900px;margin:0 auto;padding:28px 22px 80px;}
+  header.top{display:flex;align-items:center;justify-content:space-between;
+             padding:6px 0 26px;border-bottom:1px solid rgba(213,160,71,.14);
+             margin-bottom:30px;}
+  header.top img{height:38px;width:auto;
+                 filter:drop-shadow(0 0 10px rgba(237,170,64,.3));}
+  header.top a.home{color:var(--muted);text-decoration:none;font-size:14px;
+                    font-weight:600;}
+  .crumb{font-size:13px;color:var(--muted);margin:0 0 18px;}
+  .crumb a{color:var(--muted);text-decoration:none;}
+  .crumb a:hover{color:var(--gold2);}
+  h1{font-family:'Playfair Display',Georgia,serif;color:var(--gold2);
+     font-size:38px;font-weight:700;margin:0 0 8px;line-height:1.18;}
+  .updated{color:var(--muted);font-size:14px;margin-bottom:24px;}
+  /* The title block sits on the open showroom, above the first frosted
+     panel, and the sky behind it is the brightest part of the scene.
+     A shadow keeps it legible without putting a slab over the view. */
+  /* MJ's rule: never black out the background. The old shadow here was a
+     26px near-black glow at 85% and 60% behind every word, which reads as a
+     blackish tint sitting over the showroom -- exactly what he asked not to
+     see when opening a category. This is a tight 3px edge instead: enough
+     to keep the text crisp against a bright sky, too small to be visible as
+     a tint, so the showroom shows through. */
+  h1,.standfirst,.updated,.crumb{text-shadow:0 1px 3px rgba(8,6,4,.45);}
+  .standfirst{font-size:18.5px;color:var(--ivory);margin-bottom:30px;}
+  h2{font-family:'Playfair Display',Georgia,serif;color:var(--ivory);
+     font-size:24px;font-weight:700;margin:40px 0 12px;}
+  p,li{font-size:16px;}
+  .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+        gap:13px;margin:22px 0 6px;}
+  .fig{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
+       border-radius:16px;padding:16px 14px;text-align:center;}
+  .fig b{display:block;font-family:'Playfair Display',Georgia,serif;
+         color:var(--gold2);font-size:28px;line-height:1.1;margin-bottom:4px;}
+  .fig span{font-size:12.5px;color:var(--muted);}
+  /* ---- the shelf strip ------------------------------------------------
+     Scrolls right to left, with a visible arrow each side and a thin gold
+     bar underneath. Nielsen Norman's finding is that people miss sideways
+     content because they expect to scroll down -- their fix is exactly this:
+     arrows on screen at ALL times, never on hover, and something that shows
+     how much is left. The plain list of the same shelves sits further down
+     the page, because the research is equally clear that a sideways strip
+     must never be the only way in. */
+  .strip{position:relative;margin:4px 0 26px;}
+  .strip-rail{display:flex;gap:12px;overflow-x:auto;scroll-behavior:smooth;
+              padding:4px 2px 12px;scrollbar-width:thin;
+              scrollbar-color:var(--gold2) rgba(255,255,255,.08);}
+  .strip-rail::-webkit-scrollbar{height:6px;}
+  .strip-rail::-webkit-scrollbar-track{background:rgba(255,255,255,.08);border-radius:99px;}
+  .strip-rail::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#d5a047,#f0cd84);
+                                       border-radius:99px;}
+  /* A shelf tile is three REAL product photographs from the feed, built by
+     build-sub-collage.py. Nothing drawn, nothing generated. A shelf with no
+     tile shows its name on glass rather than an invented picture. */
+  .shelf-tile{flex:0 0 auto;width:246px;position:relative;display:block;
+              border-radius:16px;overflow:hidden;text-decoration:none;
+              border:1px solid var(--glass-edge);background:var(--glass);
+              backdrop-filter:blur(13px);}
+  .shelf-tile img{display:block;width:100%;height:152px;object-fit:cover;
+                  object-position:50% 78%;}
+  .shelf-tile:hover{border-color:rgba(213,160,71,.55);}
+  /* The caption sits over the foot of the photo as a gradient, not a slab,
+     so the photograph still reads through it. */
+  .shelf-tile-cap{position:absolute;left:0;right:0;bottom:0;padding:24px 12px 9px;
+                  display:flex;align-items:baseline;gap:7px;
+                  background:linear-gradient(to top,rgba(10,8,6,.85),rgba(10,8,6,0));}
+  .shelf-tile-cap b{color:var(--ivory);font-size:14px;font-weight:600;}
+  .shelf-tile-cap i{color:var(--gold2);font-size:12.5px;font-style:normal;}
+  .shelf-tile.noimg{height:152px;display:flex;align-items:flex-end;}
+  .shelf-tile.noimg .shelf-tile-cap{background:none;position:static;width:100%;}
+  /* ---- MJ's four pins, as section headers ----------------------------
+     Where the Doorbusters band used to be. The pin heads the row of deals
+     that earned it; it is never stuck on a product card. */
+  /* Always on screen, never hover-only -- NN/g's own fix for sideways
+     scrolling, which people otherwise miss entirely. */
+  .strip-arrow{position:absolute;top:76px;transform:translateY(-50%);
+               width:38px;height:38px;border-radius:50%;cursor:pointer;z-index:4;
+               background:var(--glass);backdrop-filter:blur(13px);
+               border:1px solid rgba(213,160,71,.45);color:var(--gold2);
+               font-size:17px;line-height:1;display:flex;align-items:center;
+               justify-content:center;}
+  .strip-arrow:hover{border-color:var(--gold2);}
+  .strip-arrow.left{left:-6px;} .strip-arrow.right{right:-6px;}
+  .tier{margin:36px 0 10px;}
+  .tier-pin{display:block;height:auto;width:min(340px,78vw);margin:0 0 14px;
+            filter:drop-shadow(0 4px 10px rgba(8,6,4,.55));}
+  @media(max-width:640px){
+    .strip-arrow{display:none;}   /* a thumb swipes; the bar still shows */
+  }
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
+        gap:16px;margin:22px 0 10px;}
+  .card{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
+        border-radius:16px;overflow:hidden;text-decoration:none;
+        color:var(--text);display:flex;flex-direction:column;}
+  .card:hover{border-color:rgba(213,160,71,.5);}
+  /* A text-only card shares a grid row with photo cards, so it stretches
+     to their height. Centring its content makes that read as a tile
+     rather than a card with a hole in it. */
+  .card.noshot .info{padding:18px 14px;height:100%;display:flex;
+                     flex-direction:column;justify-content:center;}
+  .card.noshot .off{position:static;display:inline-block;margin-bottom:7px;}
+  .shot{position:relative;background:#fff;height:166px;display:flex;
+        align-items:center;justify-content:center;}
+  .shot img{max-width:100%;max-height:166px;object-fit:contain;}
+  .off{position:absolute;top:9px;left:9px;background:var(--gold2);
+       color:#1a1208;font-size:12px;font-weight:800;border-radius:7px;
+       padding:3px 8px;}
+  .info{padding:13px 14px 15px;}
+  .name{font-size:14.5px;font-weight:600;color:var(--ivory);line-height:1.35;
+        margin-bottom:5px;display:-webkit-box;-webkit-line-clamp:2;
+        -webkit-box-orient:vertical;overflow:hidden;}
+  .store{font-size:12.5px;color:var(--muted);margin-bottom:8px;}
+  .price{font-size:18px;font-weight:700;color:var(--gold2);}
+  .was{font-size:13.5px;color:var(--muted);text-decoration:line-through;
+       margin-left:8px;font-weight:400;}
+  .callout{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
+           border-radius:16px;padding:18px 20px;margin:24px 0;}
+  .callout strong{color:var(--gold2);}
+  .note{font-size:13px;color:var(--muted);}
+  .others{margin:18px 0 0;font-size:14px;padding:16px 20px;
+          background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
+          backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+          border:1px solid rgba(201,154,78,.18);border-radius:16px;}
+  /* The reading block under the products. Small, muted, and set apart with a
+     rule, so the page leads with deals and this is there for whoever wants it. */
+  /* Frosted, like the About and Guides pages. Bare prose on the bright
+     part of the showroom floor was close to unreadable. */
+  /* THE DOORWAY THAT WAS NEVER BUILT. The research produced 33 departments
+     and 224 categories inside them, and the stock was sorted into them --
+     but no department page ever showed them, so a shopper could not click
+     into one. MJ: "I don't even see a category in a category." The tree
+     existed; the door did not. */
+  .shelves{margin:26px 0 8px;}
+  .shelves h2{font-size:16px;margin:0 0 12px;color:var(--gold2);font-weight:600;}
+  .shelf-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));}
+  .shelf{display:flex;flex-direction:column;gap:5px;padding:14px 16px;border-radius:14px;
+         background:var(--glass);backdrop-filter:blur(13px);
+         border:1px solid var(--glass-edge);text-decoration:none;color:var(--text);
+         box-shadow:0 10px 26px rgba(44,28,12,.28),inset 0 1px rgba(255,255,255,.10);}
+  .shelf:hover{border-color:var(--gold);}
+  .shelf b{font-size:14.5px;color:var(--ivory);font-weight:600;}
+  .shelf span{font-size:12.5px;color:var(--muted);}
+  .readmore{margin:40px 0 0;padding:22px 22px 24px;backdrop-filter:blur(13px);
+            background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
+            backdrop-filter:blur(16px) saturate(1.05);
+            -webkit-backdrop-filter:blur(16px) saturate(1.05);
+            border:1px solid rgba(201,154,78,.20);border-radius:18px;}
+  .readmore p,.readmore li{font-size:14px;color:var(--muted);}
+  .readmore h2{font-size:17px;margin:22px 0 7px;color:var(--gold2);}
+  .readmore h3{font-size:15px;margin:16px 0 5px;}
+  .readmore strong{color:var(--text);}
+  .readmore .figs{grid-template-columns:repeat(auto-fit,minmax(118px,1fr));
+                  gap:10px;margin:0 0 6px;}
+  .readmore .fig{padding:10px 10px;border-radius:12px;}
+  .readmore .fig b{font-size:19px;}
+  .readmore .fig span{font-size:11.5px;}
+  footer{margin-top:50px;padding-top:22px;
+         border-top:1px solid rgba(213,160,71,.14);color:var(--muted);
+         font-size:13px;
+          padding:18px 20px;border-radius:16px;
+          background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
+          backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+          border:1px solid rgba(201,154,78,.16);}
+  footer a{color:var(--muted);}
+  @media(max-width:600px){ h1{font-size:30px;} .standfirst{font-size:17px;} }
+
+  /* The pin bar: MJ's five badges under the subcategory strip. You land on
+     All Deals, so the page is never empty before you touch anything. */
+  /* MJ's pins, 20 Dec, third pass and his own words each time.
+
+     First they sat on the showroom and read "too light". I gave each a
+     dark plate: "they have no black blocking, it's just that itself
+     sticking out". I took the plates off and made them 62px: "it should
+     be literally as big as the Power and Solar underneath", and "I want
+     all of them to be a shiny golden deal over there" -- every pin gold,
+     not only the one you are on.
+
+     So a pin is now the width of a shelf tile, 246px, and every one of
+     them glows. The selected one is told apart by size and a ring rather
+     than by being the only lit object in the row. */
+  /* The page column is 900px and four tile-sized pins need about 1050, so
+     the bar breaks out of the column rather than wrapping three-and-one,
+     which left a single pin stranded on its own line. */
+  .pinbar{display:flex;flex-wrap:wrap;gap:22px;align-items:center;
+          justify-content:center;margin:18px 0 36px;padding:4px;
+          width:min(1140px,96vw);position:relative;
+          left:50%;transform:translateX(-50%);}
+  .pinb{background:none;border:none;padding:0;cursor:pointer;
+        border-radius:14px;line-height:0;
+        filter:drop-shadow(0 5px 16px rgba(0,0,0,.70))
+               drop-shadow(0 0 18px rgba(236,186,96,.42));
+        transition:transform .14s,filter .18s;}
+  .pinb:hover{transform:translateY(-2px);
+              filter:drop-shadow(0 6px 18px rgba(0,0,0,.7))
+                     drop-shadow(0 0 26px rgba(248,208,122,.72));}
+  .pinb:active{transform:translateY(1px);}
+  .pinb:focus-visible{outline:2px solid #f4d18b;outline-offset:7px;}
+  .pinb.on{transform:translateY(-3px) scale(1.05);
+           filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))
+                  drop-shadow(0 0 30px rgba(255,214,126,.95));}
+  .pinb img{display:block;width:246px;height:auto;}
+  .amz-note{display:block;margin-top:10px;font-size:11.5px;letter-spacing:.2px;
+            color:#8d8273;line-height:1.5;}
+  .amz-stamp{text-align:center;color:var(--muted);font-size:13px;
+             margin:16px 0 4px;}
+  .pincount{flex:1 0 100%;text-align:center;margin:14px 0 0;
+            color:#e0cda9;font-size:15px;letter-spacing:.3px;
+            text-shadow:0 1px 6px rgba(0,0,0,.8);}
+  .nohits{text-align:center;color:var(--muted);padding:26px 10px;}
+  @media(max-width:900px){ .pinb img{width:208px;} .pinbar{gap:16px;} }
+  @media(max-width:600px){ .pinb img{width:46vw;max-width:220px;}
+                           .pinbar{gap:12px;margin:12px 0 26px;} }
+</style>
+<link rel="stylesheet" href="/css/stage.css?v=20261207a">
+<!-- The showroom hallway. It belongs behind these pages exactly as it
+     does behind the rest of the site -- flat black here while every
+     other page has the room behind it is the thing that looks wrong. -->
+<script src="/js/hallway.js?v=20261207a" defer></script>
+<link rel="search" type="application/opensearchdescription+xml" title="EBF Daily Deals" href="/opensearch.xml">
+<link rel="manifest" href="/manifest.json">
+<script src="/js/cookie-consent.js?v=20261207a" defer></script>
+<script src="/js/tracemark-notice.js?v=20261207a" defer></script>
+<link rel="stylesheet" href="/css/subscribe.css?v=20261207a">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.blackfridaydealseveryday.com/"}, {"@type": "ListItem", "position": 2, "name": "Departments", "item": "https://www.blackfridaydealseveryday.com/categories"}, {"@type": "ListItem", "position": 3, "name": "Computers"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "name": "Computer and software deals", "numberOfItems": 48, "itemListElement": [{"@type": "ListItem", "position": 1, "url": "https://www.blackfridaydealseveryday.com/deal/us-plug-flasheye-dot-smart-interactive-display-charger-45w-o-m7951347-x005bbqcpl", "name": "[US Plug] FlashEye-Dot Smart Interactive Display Charger 45W - Obsidian Black / Charger+Cable"}, {"@type": "ListItem", "position": 2, "url": "https://www.blackfridaydealseveryday.com/deal/us-plug-flasheye-dot-smart-interactive-display-charger-45w-w-m7951347-x005bbwgh9", "name": "[US Plug] FlashEye-Dot Smart Interactive Display Charger 45W - White / Charger+Cable"}, {"@type": "ListItem", "position": 3, "url": "https://www.blackfridaydealseveryday.com/deal/us-plug-flasheye-dot-smart-interactive-display-charger-45w-g-m7951347-x005bbm4vh-1", "name": "[US Plug] FlashEye-Dot Smart Interactive Display Charger 45W - Glacier / Charger+Cable"}, {"@type": "ListItem", "position": 4, "url": "https://www.blackfridaydealseveryday.com/deal/unboxed-titan-army-c24a1h-gaming-monitor-23-6-inch-1500r-cur-gb530089", "name": "Unboxed TITAN ARMY C24A1H Gaming Monitor, 23.6 inch 1500R Curved VA Screen, 1920*1080, 240Hz Refresh Rate, Dyn"}, {"@type": "ListItem", "position": 5, "url": "https://www.blackfridaydealseveryday.com/deal/titan-army-c27a1h-gaming-monitor-27-inch-1500r-curved-va-scr-gb530090", "name": "TITAN ARMY C27A1H Gaming Monitor, 27 inch 1500R Curved VA Screen, 1920*1080, 300Hz Refresh Rate,1ms GTG Respon"}, {"@type": "ListItem", "position": 6, "url": "https://www.blackfridaydealseveryday.com/deal/unboxed-ktc-h27e8-gaming-monitor-27-inch-2560-1440-fast-ips-gb531480", "name": "Unboxed KTC H27E8 Gaming Monitor, 27-inch 2560×1440 Fast IPS Screen, 240Hz Refresh Rate & 275Hz OC, 1ms MPRT R"}, {"@type": "ListItem", "position": 7, "url": "https://www.blackfridaydealseveryday.com/deal/titan-army-p2710s-gaming-monitor-27-inch-2560-1440-16-9-fast-gb525334", "name": "TITAN ARMY P2710S Gaming Monitor, 27-inch 2560*1440 16:9 Fast IPS LCD Screen, 240Hz Refresh Rate, 1ms GTG, HDR"}, {"@type": "ListItem", "position": 8, "url": "https://www.blackfridaydealseveryday.com/deal/ostand-aircircle-qi2-25w-fast-fan-cooling-wireless-charger-w-m7951347-dlz-aircircle-black", "name": "Ostand AirCircle Qi2 25W Fast & Fan Cooling Wireless Charger with Adapter - Black"}, {"@type": "ListItem", "position": 9, "url": "https://www.blackfridaydealseveryday.com/deal/ostand-aircircle-qi2-25w-fast-fan-cooling-wireless-charger-w-m7951347-dlz-aircircle-orange", "name": "Ostand AirCircle Qi2 25W Fast & Fan Cooling Wireless Charger with Adapter - Orange"}, {"@type": "ListItem", "position": 10, "url": "https://www.blackfridaydealseveryday.com/deal/ostand-aircircle-qi2-25w-fast-fan-cooling-wireless-charger-w-m7951347-dlz-aircircle-white", "name": "Ostand AirCircle Qi2 25W Fast & Fan Cooling Wireless Charger with Adapter - White"}, {"@type": "ListItem", "position": 11, "url": "https://www.blackfridaydealseveryday.com/deal/v7-v7e2hdmidvid-02m-2n-hdmi-dvi-cable-m-m-hdmi-dvi-d-dual-li-g641676232366", "name": "V7 V7E2HDMIDVID-02M-2N HDMI DVI Cable (M/M) HDMI/DVI-D Dual Link Black"}, {"@type": "ListItem", "position": 12, "url": "https://www.blackfridaydealseveryday.com/deal/c2g-54328-3-feet-displayport-to-dvi-d-adapter-cable-g757120543282", "name": "C2G 54328 3 Feet DisplayPort to DVI-D Adapter Cable"}, {"@type": "ListItem", "position": 13, "url": "https://www.blackfridaydealseveryday.com/deal/aruba-jy706a-ap-220-mnt-w3-wall-mount-g190017107394", "name": "Aruba JY706A AP-220-MNT-W3 Wall Mount"}, {"@type": "ListItem", "position": 14, "url": "https://www.blackfridaydealseveryday.com/deal/noble-ng12t-cable-lock-g852668710322", "name": "Noble NG12T Cable Lock"}, {"@type": "ListItem", "position": 15, "url": "https://www.blackfridaydealseveryday.com/deal/dell-hf36w-dell-590-teup-t03hbcs-barcode-scanner-and-magneti-m3297514-t03hbcs", "name": "Dell HF36W (Dell 590-TEUP) T03HBCS Barcode Scanner and Magnetic Stripe"}, {"@type": "ListItem", "position": 16, "url": "https://www.blackfridaydealseveryday.com/deal/qvs-dphd-06-displayport-to-hdmi-digital-a-v-cable-g037229005516", "name": "QVS DPHD-06 DisplayPort to HDMI Digital A/V Cable"}, {"@type": "ListItem", "position": 17, "url": "https://www.blackfridaydealseveryday.com/deal/startech-com-dp2hd4kadap-a-v-adapter-g065030861908", "name": "StarTech.com DP2HD4KADAP A/V Adapter"}, {"@type": "ListItem", "position": 18, "url": "https://www.blackfridaydealseveryday.com/deal/visiontek-900824-vga-to-hdmi-1-5m-active-cable-m-m-g784090033963", "name": "Visiontek 900824 VGA to HDMI 1.5M Active Cable (M/M)"}, {"@type": "ListItem", "position": 19, "url": "https://www.blackfridaydealseveryday.com/deal/jlab-wpopcamrblk124-go-pop-full-hd-usb-webcam-g810119070937", "name": "JLab WPOPCAMRBLK124 Go Pop Full HD USB Webcam"}, {"@type": "ListItem", "position": 20, "url": "https://www.blackfridaydealseveryday.com/deal/brocade-58-1000024-01-dac-cable-m3297514-58-1000024-01", "name": "Brocade 58-1000024-01 DAC Cable"}, {"@type": "ListItem", "position": 21, "url": "https://www.blackfridaydealseveryday.com/deal/gumdrop-slimtech-bt-dl3180cs-blk-case-clamshell-g818090021559", "name": "Gumdrop SlimTech BT-DL3180CS-BLK Case (Clamshell)"}, {"@type": "ListItem", "position": 22, "url": "https://www.blackfridaydealseveryday.com/deal/c2g-54330-10-feet-displayport-to-dvi-d-adapter-cable-g757120543305", "name": "C2G 54330 10 Feet DisplayPort to DVI-D Adapter Cable"}, {"@type": "ListItem", "position": 23, "url": "https://www.blackfridaydealseveryday.com/deal/dell-997fy-latitude-precision-web-camera-replacement-with-du-m3297514-997fy", "name": "Dell 997FY Latitude / Precision Web Camera Replacement with Dual Mic"}, {"@type": "ListItem", "position": 24, "url": "https://www.blackfridaydealseveryday.com/deal/hp-da0y01tb4c0-multifunction-board-with-cable-m3297514-da0y01tb4c0", "name": "HP DA0Y01TB4C0 Multifunction Board with Cable"}, {"@type": "ListItem", "position": 25, "url": "https://www.blackfridaydealseveryday.com/deal/kensington-slim-k68009ww-cable-lock-g085896680093", "name": "Kensington Slim K68009WW Cable Lock"}, {"@type": "ListItem", "position": 26, "url": "https://www.blackfridaydealseveryday.com/deal/targus-ast110glz-4vu-privacy-screen-g092636351588", "name": "Targus AST110GLZ 4Vu Privacy Screen"}, {"@type": "ListItem", "position": 27, "url": "https://www.blackfridaydealseveryday.com/deal/hp-c9702a-toner-cartridge-g088698453278", "name": "HP C9702A Toner Cartridge"}, {"@type": "ListItem", "position": 28, "url": "https://www.blackfridaydealseveryday.com/deal/total-micro-450-aenv-tm-ac-adapter-g810766028893", "name": "Total Micro 450-AENV-TM AC Adapter"}, {"@type": "ListItem", "position": 29, "url": "https://www.blackfridaydealseveryday.com/deal/bull-creek-hdmi2115f-15-feet-ultra-high-speed-hdmi-2-1-cable-g810189121669", "name": "Bull Creek HDMI2115F 15 Feet Ultra High Speed HDMI 2.1 Cable"}, {"@type": "ListItem", "position": 30, "url": "https://www.blackfridaydealseveryday.com/deal/acco-fp-fp201-privacy-screen-filter-g085896521204", "name": "Acco FP FP201 Privacy Screen Filter"}, {"@type": "ListItem", "position": 31, "url": "https://www.blackfridaydealseveryday.com/deal/glassgo-privacy-screen-protector-for-iphone-16-series-iphone-l7951347-0e5b07ff3ac1", "name": "GlassGo Privacy Screen Protector for iPhone 16 Series - iPhone 16 Pro Max / black-1"}, {"@type": "ListItem", "position": 32, "url": "https://www.blackfridaydealseveryday.com/deal/dell-1x2p3-travel-keyboard-for-latitude-7210-7200-g884116325994", "name": "Dell 1X2P3 Travel Keyboard for Latitude 7210/7200"}, {"@type": "ListItem", "position": 33, "url": "https://www.blackfridaydealseveryday.com/deal/kensington-fp238w9-k60731ww-privacy-screen-g085896607311", "name": "Kensington FP238W9 K60731WW Privacy Screen"}, {"@type": "ListItem", "position": 34, "url": "https://www.blackfridaydealseveryday.com/deal/kensington-magpro-k55256ww-reversible-magnetic-privacy-scree-g085896552567", "name": "Kensington Magpro K55256WW Reversible Magnetic Privacy Screen With"}, {"@type": "ListItem", "position": 35, "url": "https://www.blackfridaydealseveryday.com/deal/belkin-inc003ttbk-triple-display-docking-station-g745883815722", "name": "Belkin INC003TTBK Triple Display Docking Station"}, {"@type": "ListItem", "position": 36, "url": "https://www.blackfridaydealseveryday.com/deal/lexmark-12a7468-toner-cartridge-g843964005502", "name": "Lexmark 12A7468 Toner Cartridge"}, {"@type": "ListItem", "position": 37, "url": "https://www.blackfridaydealseveryday.com/deal/polarcircle-qi2-25w-tec-cooling-wireless-charger-with-adapte-m7951347-dlz-wirelesscharger-white", "name": "PolarCircle Qi2 25W TEC Cooling Wireless Charger with Adapter - Pearl White"}, {"@type": "ListItem", "position": 38, "url": "https://www.blackfridaydealseveryday.com/deal/zebra-technologies-450053-fused-bare-wire-auto-adapter-m3297514-450053", "name": "Zebra Technologies 450053 Fused Bare Wire Auto Adapter"}, {"@type": "ListItem", "position": 39, "url": "https://www.blackfridaydealseveryday.com/deal/visiontek-vt5400-901504-usb-c-dual-display-docking-station-g810078050773", "name": "VisionTek VT5400 901504 USB-C Dual Display Docking Station"}, {"@type": "ListItem", "position": 40, "url": "https://www.blackfridaydealseveryday.com/deal/ambir-imagescan-pro-490i-sheetfed-scanner-g835345002996", "name": "Ambir ImageScan Pro 490i Sheetfed Scanner"}, {"@type": "ListItem", "position": 41, "url": "https://www.blackfridaydealseveryday.com/deal/us-only-flasheye-dot-smart-interactive-display-charger-45w-2-m7951347-2x005bbqcpl", "name": "[US Only] FlashEye-Dot Smart Interactive Display Charger 45W (2-Pack) - Obsidian Black / charger+Cable"}, {"@type": "ListItem", "position": 42, "url": "https://www.blackfridaydealseveryday.com/deal/dell-pro-210-brpx-wd25-dock-docking-station-g884116493662", "name": "Dell Pro ( 210-BRPX) WD25 Dock Docking Station"}, {"@type": "ListItem", "position": 43, "url": "https://www.blackfridaydealseveryday.com/deal/xerox-106r03503-toner-cartridge-g095205841916", "name": "Xerox 106R03503 Toner Cartridge"}, {"@type": "ListItem", "position": 44, "url": "https://www.blackfridaydealseveryday.com/deal/dell-xmhgr-toner-cartridges-g884116206347", "name": "Dell XMHGR Toner Cartridges"}, {"@type": "ListItem", "position": 45, "url": "https://www.blackfridaydealseveryday.com/deal/us-plug-flasheye-dot-smart-interactive-display-charger-45w-3-m7951347-3x005bbqcpl", "name": "[US Plug] FlashEye-Dot Smart Interactive Display Charger 45W (3-Pack) - Obsidian Black / Charger+Cable"}, {"@type": "ListItem", "position": 46, "url": "https://www.blackfridaydealseveryday.com/deal/us-plug-flasheye-dot-smart-interactive-display-charger-45w-3-m7951347-3x005bbm4vh", "name": "[US Plug] FlashEye-Dot Smart Interactive Display Charger 45W (3-Pack) - Glacier / Charger+Cable"}, {"@type": "ListItem", "position": 47, "url": "https://www.blackfridaydealseveryday.com/deal/us-plug-flasheye-dot-smart-interactive-display-charger-45w-4-m7951347-4x005bbwgh9", "name": "[US Plug] FlashEye-Dot Smart Interactive Display Charger 45W (4-Pack) - Star White / Charger+Cable"}, {"@type": "ListItem", "position": 48, "url": "https://www.blackfridaydealseveryday.com/deal/us-plug-flasheye-dot-smart-interactive-display-charger-45w-4-m7951347-4x005bc19ad", "name": "[US Plug] FlashEye-Dot Smart Interactive Display Charger 45W (4-Pack) - Yellow / Charger+Cable"}]}</script>
+</head>
+<body data-dept="computers" data-sub="Peripherals &amp; Accessories">
+<div class="wrap">
+  <header class="top">
+    <a href="/" aria-label="Everyday Black Friday &mdash; Home"><img src="/assets/logo-ebf-128.png" alt="Everyday Black Friday"></a>
+    <a class="home" href="/">&larr; All deals</a>
+  </header>
+
+  <p class="crumb"><a href="/">Home</a> &rsaquo; <a href="/categories">Departments</a> &rsaquo; <a href="/deals/computers/">Computers</a> &rsaquo; Peripherals &amp; Accessories</p>
+
+  <h1>Peripherals &amp; Accessories deals</h1>
+  <div class="updated">Prices checked 20 December 2026</div>
+
+  <!-- MJ, 7 Dec: "there shouldn't be like a message right by the
+       beginning... if there's a message, it's on the bottom." A shopper
+       opening a category came for the products, so the products are the
+       first thing. The sentence that used to sit here is below the grid. -->
+
+
+  <nav class="pinbar" aria-label="How good the deal is">
+    <button class="pinb on" type="button" data-min="-1" aria-pressed="true" aria-label="All deals"><img src="/assets/badges/all-deals.png" alt="All Deals"></button>
+    <button class="pinb" type="button" data-min="50" aria-pressed="false" aria-label="Black Friday Steals, 50% off or more, 0 deals"><img src="/assets/badges/black-friday-steals.png" alt="Black Friday Steals, 50% off or more"></button>
+    <button class="pinb" type="button" data-min="30" aria-pressed="false" aria-label="Gold Deals, 30 to 49% off, 3 deals"><img src="/assets/badges/gold-deals.png" alt="Gold Deals, 30 to 49% off"></button>
+    <button class="pinb" type="button" data-min="15" aria-pressed="false" aria-label="Black Friday Prices, 15 to 29% off, 3 deals"><img src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off"></button>
+    <p class="pincount" role="status"></p>
+  </nav>
+
+  <div class="grid" id="deals">
+      <a class="card" data-off="36" href="/deal/us-plug-flasheye-dot-smart-interactive-display-charger-45w-o-m7951347-x005bbqcpl">
+        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/1-1_2332cbec-71e0-4b43-8f06-48e52b8d2039.png?v=1796307186" alt="[US Plug] FlashEye-Dot Smart Interactive Display Charger 45W - Obsidian Black / Charger+Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">36% off</span></div>
+        <div class="info">
+          
+          <div class="name">[US Plug] FlashEye-Dot Smart Interactive Display Charger 45W - Obsidian Black / Charger+Cable</div>
+          <div class="store">Torras</div>
+          <div class="price">$69.99<span class="was">$109.99</span></div>
+        </div>
+      </a>
+      <a class="card" data-off="36" href="/deal/us-plug-flasheye-dot-smart-interactive-display-charger-45w-w-m7951347-x005bbwgh9">
+        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/1-2_47a504c0-0fa7-4970-906c-1a50aa5dce51.png?v=1796307227" alt="[US Plug] FlashEye-Dot Smart Interactive Display Charger 45W - White / Charger+Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">36% off</span></div>
+        <div class="info">
+          
+          <div class="name">[US Plug] FlashEye-Dot Smart Interactive Display Charger 45W - White / Charger+Cable</div>
+          <div class="store">Torras</div>
+          <div class="price">$69.99<span class="was">$109.99</span></div>
+        </div>
+      </a>
+      <a class="card" data-off="31" href="/deal/us-plug-flasheye-dot-smart-interactive-display-charger-45w-g-m7951347-x005bbm4vh-1">
+        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/Frame_1_8f2491a0-22ca-451a-9739-26b03237a49a.png?v=1796307307" alt="[US Plug] FlashEye-Dot Smart Interactive Display Charger 45W - Glacier / Charger+Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">32% off</span></div>
+        <div class="info">
+          
+          <div class="name">[US Plug] FlashEye-Dot Smart Interactive Display Charger 45W - Glacier / Charger+Cable</div>
+          <div class="store">Torras</div>
+          <div class="price">$74.99<span class="was">$109.99</span></div>
+        </div>
+      </a>
+      <a class="card" data-off="12" href="/deal/unboxed-titan-army-c24a1h-gaming-monitor-23-6-inch-1500r-cur-gb530089">
+        <div class="shot"><img src="https://img.gkbcdn.com/p/2025-09-05/TITAN-ARMY-C24A1H-Gaming-Monitor-R1500-16-9-VA-FHD-240Hz--EU--530089-0._w800_.jpg" alt="Unboxed TITAN ARMY C24A1H Gaming Monitor, 23.6 inch 1500R Curved VA Screen, 1920*1080, 240Hz Refresh Rate, Dynamic OD, FreeSync, HDR10, 10 Scenario Modes, 96% sRGB, Game+, 1*HDMI 2.0, 1*DP1.2, 1*Audio, Low Blue Light" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">13% off</span></div>
+        <div class="info">
+          
+          <div class="name">Unboxed TITAN ARMY C24A1H Gaming Monitor, 23.6 inch 1500R Curved VA Screen, 1920*1080, 240Hz Refresh Rate, Dynamic OD, FreeSync, HDR10, 10 Scenario Modes, 96% sRGB, Game+, 1*HDMI 2.0, 1*DP1.2, 1*Audio, Low Blue Light</div>
+          <div class="store">Geekbuying</div>
+          <div class="price">$73.14<span class="was">$83.59</span></div>
+        </div>
+      </a>
+      <a class="card" data-off="7" href="/deal/titan-army-c27a1h-gaming-monitor-27-inch-1500r-curved-va-scr-gb530090">
+        <div class="shot"><img src="https://img.gkbcdn.com/p/2025-09-05/titan-army-c27a1h-27-inch-curved-gaming-monitor-32bb1b-1757058486169._w800_.jpg" alt="TITAN ARMY C27A1H Gaming Monitor, 27 inch 1500R Curved VA Screen, 1920*1080, 300Hz Refresh Rate,1ms GTG Response Time, FreeSync, HDR10, 4000:1 Contrast Ratio, Game+, Dynamic OD, 10 Scenario Modes, PBP &amp; PIP Display, 2*HDMI2.0, 2*DP1.4, 1*Audio" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">8% off</span></div>
+        <div class="info">
+          
+          <div class="name">TITAN ARMY C27A1H Gaming Monitor, 27 inch 1500R Curved VA Screen, 1920*1080, 300Hz Refresh Rate,1ms GTG Response Time, FreeSync, HDR10, 4000:1 Contrast Ratio, Game+, Dynamic OD, 10 Scenario Modes, PBP &amp; PIP Display, 2*HDMI2.0, 2*DP1.4, 1*Audio</div>
+          <div class="store">Geekbuying</div>
+          <div class="price">$125.39<span class="was">$135.85</span></div>
+        </div>
+      </a>
+      <a class="card" data-off="6" href="/deal/unboxed-ktc-h27e8-gaming-monitor-27-inch-2560-1440-fast-ips-gb531480">
+        <div class="shot"><img src="https://img.gkbcdn.com/p/2026-05-08/ktc-h27e8-27-inch-gaming-monitor-c09191-1778228361582._w800_.jpg" alt="Unboxed KTC H27E8 Gaming Monitor, 27-inch 2560×1440 Fast IPS Screen, 240Hz Refresh Rate &amp; 275Hz OC, 1ms MPRT Response Time, HDR400, FreeSync &amp; G-Sync Compatible, Low Blue Light &amp; Flicker-Free, Adjustable Stand &amp; 100x100mm VESA Mount Supported" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">7% off</span></div>
+        <div class="info">
+          
+          <div class="name">Unboxed KTC H27E8 Gaming Monitor, 27-inch 2560×1440 Fast IPS Screen, 240Hz Refresh Rate &amp; 275Hz OC, 1ms MPRT Response Time, HDR400, FreeSync &amp; G-Sync Compatible, Low Blue Light &amp; Flicker-Free, Adjustable Stand &amp; 100x100mm VESA Mount Supported</div>
+          <div class="store">Geekbuying</div>
+          <div class="price">$146.30<span class="was">$156.75</span></div>
+        </div>
+      </a>
+      <a class="card" data-off="5" href="/deal/titan-army-p2710s-gaming-monitor-27-inch-2560-1440-16-9-fast-gb525334">
+        <div class="shot"><img src="https://img.gkbcdn.com/p/2025-05-27/titan-army-p2710s-16-9-fast-ips-qhd-240hz-gaming-monitor-c45ac9-1748341745938._w800_.jpg" alt="TITAN ARMY P2710S Gaming Monitor, 27-inch 2560*1440 16:9 Fast IPS LCD Screen, 240Hz Refresh Rate, 1ms GTG, HDR 400, Adaptive-Sync, Dynamic OD, Game Mode &amp; 10 scenario Modes, PBP &amp; PIP Split-screen Mode, Rotating Stand, Wall Mounting" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">6% off</span></div>
+        <div class="info">
+          
+          <div class="name">TITAN ARMY P2710S Gaming Monitor, 27-inch 2560*1440 16:9 Fast IPS LCD Screen, 240Hz Refresh Rate, 1ms GTG, HDR 400, Adaptive-Sync, Dynamic OD, Game Mode &amp; 10 scenario Modes, PBP &amp; PIP Split-screen Mode, Rotating Stand, Wall Mounting</div>
+          <div class="store">Geekbuying</div>
+          <div class="price">$167.20<span class="was">$177.65</span></div>
+        </div>
+      </a>
+      <a class="card" data-off="1" href="/deal/ostand-aircircle-qi2-25w-fast-fan-cooling-wireless-charger-w-m7951347-dlz-aircircle-black">
+        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/4e6fd06d3f5553200a93cb3488e70ea2.png?v=1791540279" alt="Ostand AirCircle Qi2 25W Fast &amp; Fan Cooling Wireless Charger with Adapter - Black" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">1% off</span></div>
+        <div class="info">
+          
+          <div class="name">Ostand AirCircle Qi2 25W Fast &amp; Fan Cooling Wireless Charger with Adapter - Black</div>
+          <div class="store">Torras</div>
+          <div class="price">$68.99<span class="was">$69.99</span></div>
+        </div>
+      </a>
+      <a class="card" data-off="1" href="/deal/ostand-aircircle-qi2-25w-fast-fan-cooling-wireless-charger-w-m7951347-dlz-aircircle-orange">
+        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/3cf66e9ebdcf69d849d5b4ec35402855.png?v=1791540280" alt="Ostand AirCircle Qi2 25W Fast &amp; Fan Cooling Wireless Charger with Adapter - Orange" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">1% off</span></div>
+        <div class="info">
+          
+          <div class="name">Ostand AirCircle Qi2 25W Fast &amp; Fan Cooling Wireless Charger with Adapter - Orange</div>
+          <div class="store">Torras</div>
+          <div class="price">$68.99<span class="was">$69.99</span></div>
+        </div>
+      </a>
+      <a class="card" data-off="1" href="/deal/ostand-aircircle-qi2-25w-fast-fan-cooling-wireless-charger-w-m7951347-dlz-aircircle-white">
+        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/814fe45314ea11227a926532512016d6.png?v=1791540279" alt="Ostand AirCircle Qi2 25W Fast &amp; Fan Cooling Wireless Charger with Adapter - White" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">1% off</span></div>
+        <div class="info">
+          
+          <div class="name">Ostand AirCircle Qi2 25W Fast &amp; Fan Cooling Wireless Charger with Adapter - White</div>
+          <div class="store">Torras</div>
+          <div class="price">$68.99<span class="was">$69.99</span></div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/v7-v7e2hdmidvid-02m-2n-hdmi-dvi-cable-m-m-hdmi-dvi-d-dual-li-g641676232366">
+        <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/2af50a66-da50-459d-b480-461470cdda3d.jpeg?v=639161302518405157" alt="V7 V7E2HDMIDVID-02M-2N HDMI DVI Cable (M/M) HDMI/DVI-D Dual Link Black" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">V7 V7E2HDMIDVID-02M-2N HDMI DVI Cable (M/M) HDMI/DVI-D Dual Link Black</div>
+          <div class="store">Tech For Less</div>
+          <div class="price">$5.97</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/c2g-54328-3-feet-displayport-to-dvi-d-adapter-cable-g757120543282">
+        <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/c3eaf35e-c7c5-408c-8148-c4d8977aaee2.jpeg?v=639161247565177495" alt="C2G 54328 3 Feet DisplayPort to DVI-D Adapter Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">C2G 54328 3 Feet DisplayPort to DVI-D Adapter Cable</div>
+          <div class="store">Tech For Less</div>
+          <div class="price">$7.49</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/aruba-jy706a-ap-220-mnt-w3-wall-mount-g190017107394">
+        <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/be3a0d6e-1463-46be-a356-bf99fd6b4506.jpeg?v=639156956063155251" alt="Aruba JY706A AP-220-MNT-W3 Wall Mount" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Aruba JY706A AP-220-MNT-W3 Wall Mount</div>
+          <div class="store">Tech For Less</div>
+          <div class="price">$7.97</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/noble-ng12t-cable-lock-g852668710322">
+        <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/b3c93d3d-985a-4c7c-b04f-25c0441e373e.jpeg?v=639156958698512269" alt="Noble NG12T Cable Lock" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Noble NG12T Cable Lock</div>
+          <div class="store">Tech For Less</div>
+          <div class="price">$7.97</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/dell-hf36w-dell-590-teup-t03hbcs-barcode-scanner-and-magneti-m3297514-t03hbcs">
+        <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/c10daa01-d38d-4b94-a81c-e38de8b63021.jpeg?v=639161278488767196" alt="Dell HF36W (Dell 590-TEUP) T03HBCS Barcode Scanner and Magnetic Stripe" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Dell HF36W (Dell 590-TEUP) T03HBCS Barcode Scanner and Magnetic Stripe</div>
+          <div class="store">Tech For Less</div>
+          <div class="price">$8.49</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/qvs-dphd-06-displayport-to-hdmi-digital-a-v-cable-g037229005516">
+        <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/5da44c83-9210-4aeb-bd18-c8537e8ed1b6.jpeg?v=639161362623336795" alt="QVS DPHD-06 DisplayPort to HDMI Digital A/V Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">QVS DPHD-06 DisplayPort to HDMI Digital A/V Cable</div>
+          <div class="store">Tech For Less</div>
+          <div class="price">$9.49</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/startech-com-dp2hd4kadap-a-v-adapter-g065030861908">
+        <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/4464707b-44d9-41fc-a379-1e2bc2b51f40.jpeg?v=639161331359476612" alt="StarTech.com DP2HD4KADAP A/V Adapter" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">StarTech.com DP2HD4KADAP A/V Adapter</div>
+          <div class="store">Tech For Less</div>
+          <div class="price">$9.49</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/visiontek-900824-vga-to-hdmi-1-5m-active-cable-m-m-g784090033963">
+        <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/64c65d1d-d661-4bcc-8f64-043e5a11d3a2.jpeg?v=639161259250932791" alt="Visiontek 900824 VGA to HDMI 1.5M Active Cable (M/M)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Visiontek 900824 VGA to HDMI 1.5M Active Cable (M/M)</div>
+          <div class="store">Tech For Less</div>
+          <div class="price">$13.49</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/jlab-wpopcamrblk124-go-pop-full-hd-usb-webcam-g810119070937">
+        <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/4dc83179-c909-457e-9b4d-69b15cce58d6.jpeg?v=639161355392700662" alt="JLab WPOPCAMRBLK124 Go Pop Full HD USB Webcam" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">JLab WPOPCAMRBLK124 Go Pop Full HD USB Webcam</div>
+          <div class="store">Tech For Less</div>
+          <div class="price">$14.49</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/brocade-58-1000024-01-dac-cable-m3297514-58-1000024-01">
+        <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/4d874534-ce09-455e-9cd9-d627f054aa8b.jpeg?v=639161240017447081" alt="Brocade 58-1000024-01 DAC Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Brocade 58-1000024-01 DAC Cable</div>
+          <div class="store">Tech For Less</div>
+          <div class="price">$15.97</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/gumdrop-slimtech-bt-dl3180cs-blk-case-clamshell-g818090021559">
+        <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/dfb282fc-044b-4fd0-9d61-30b006d203e1.jpeg?v=639161266462727567" alt="Gumdrop SlimTech BT-DL3180CS-BLK Case (Clamshell)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Gumdrop SlimTech BT-DL3180CS-BLK Case (Clamshell)</div>
+          <div class="store">Tech For Less</div>
+          <div class="price">$16.10</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/c2g-54330-10-feet-displayport-to-dvi-d-adapter-cable-g757120543305">
+        <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/9bc51580-aca6-4615-9794-12479220b317.jpeg?v=639161247569862900" alt="C2G 54330 10 Feet DisplayPort to DVI-D Adapter Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">C2G 54330 10 Feet DisplayPort to DVI-D Adapter Cable</div>
+          <div class="store">Tech For Less</div>
+          <div class="price">$16.49</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/dell-997fy-latitude-precision-web-camera-replacement-with-du-m3297514-997fy">
+        <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/beb94325-5767-4577-95d2-ae4350ea404d.jpeg?v=639324150315136250" alt="Dell 997FY Latitude / Precision Web Camera Replacement with Dual Mic" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Dell 997FY Latitude / Precision Web Camera Replacement with Dual Mic</div>
+          <div class="store">Tech For Less</div>
+          <div class="price">$16.97</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/hp-da0y01tb4c0-multifunction-board-with-cable-m3297514-da0y01tb4c0">
+        <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/00711b5a-a2a3-40b6-9ee3-031d0bf436b2.jpeg?v=639161374598610873" alt="HP DA0Y01TB4C0 Multifunction Board with Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">HP DA0Y01TB4C0 Multifunction Board with Cable</div>
+          <div class="store">Tech For Less</div>
+          <div class="price">$17.49</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/kensington-slim-k68009ww-cable-lock-g085896680093">
+        <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/7ebe77c5-4398-4a19-9e4a-a320c27064fa.jpeg?v=639161283295376043" alt="Kensington Slim K68009WW Cable Lock" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Kensington Slim K68009WW Cable Lock</div>
+          <div class="store">Tech For Less</div>
+          <div class="price">$26.49</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/targus-ast110glz-4vu-privacy-screen-g092636351588">
+        <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/dac9bbb5-cd9d-4a59-b5e5-e427cf99f9bb.jpeg?v=639161264075856109" alt="Targus AST110GLZ 4Vu Privacy Screen" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Targus AST110GLZ 4Vu Privacy Screen</div>
+          <div class="store">Tech For Less</div>
+          <div class="price">$28.70</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/hp-c9702a-toner-cartridge-g088698453278">
+        <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/3d223e12-153f-443c-a140-2fe51effcee7.jpeg?v=639156951268287605" alt="HP C9702A Toner Cartridge" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">HP C9702A Toner Cartridge</div>
+          <div class="store">Tech For Less</div>
+          <div class="price">$28.97</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/total-micro-450-aenv-tm-ac-adapter-g810766028893">
+        <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/62e13525-57d8-432b-8904-66b8ea210c83.jpeg?v=639161350558095897" alt="Total Micro 450-AENV-TM AC Adapter" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Total Micro 450-AENV-TM AC Adapter</div>
+          <div class="store">Tech For Less</div>
+          <div class="price">$29.49</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/bull-creek-hdmi2115f-15-feet-ultra-high-speed-hdmi-2-1-cable-g810189121669">
+        <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/4129430b-c54e-4e9e-9c35-10cf37a5d191.jpeg?v=639304433195867746" alt="Bull Creek HDMI2115F 15 Feet Ultra High Speed HDMI 2.1 Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Bull Creek HDMI2115F 15 Feet Ultra High Speed HDMI 2.1 Cable</div>
+          <div class="store">Tech For Less</div>
+          <div class="price">$31.97</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/acco-fp-fp201-privacy-screen-filter-g085896521204">
+        <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/8b3544f4-17e2-4baa-ad20-14b9b8727982.jpeg?v=639161281176918307" alt="Acco FP FP201 Privacy Screen Filter" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Acco FP FP201 Privacy Screen Filter</div>
+          <div class="store">Tech For Less</div>
+          <div class="price">$33.97</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/glassgo-privacy-screen-protector-for-iphone-16-series-iphone-l7951347-0e5b07ff3ac1">
+        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/16_5cf319d1-1610-4568-b914-7cb10721a5c1.png?v=1757301691" alt="GlassGo Privacy Screen Protector for iPhone 16 Series - iPhone 16 Pro Max / black-1" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">GlassGo Privacy Screen Protector for iPhone 16 Series - iPhone 16 Pro Max / black-1</div>
+          <div class="store">Torras</div>
+          <div class="price">$39.99</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/dell-1x2p3-travel-keyboard-for-latitude-7210-7200-g884116325994">
+        <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/a5db50cf-f4e1-4a38-b095-fd65241f5e08.jpeg?v=639161240325996712" alt="Dell 1X2P3 Travel Keyboard for Latitude 7210/7200" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Dell 1X2P3 Travel Keyboard for Latitude 7210/7200</div>
+          <div class="store">Tech For Less</div>
+          <div class="price">$53.49</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/kensington-fp238w9-k60731ww-privacy-screen-g085896607311">
+        <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/10ffdd61-42c8-4565-a891-2451d1c74931.jpeg?v=639161283283352149" alt="Kensington FP238W9 K60731WW Privacy Screen" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Kensington FP238W9 K60731WW Privacy Screen</div>
+          <div class="store">Tech For Less</div>
+          <div class="price">$67.49</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/kensington-magpro-k55256ww-reversible-magnetic-privacy-scree-g085896552567">
+        <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/fff6ae5d-c57b-4774-b31a-e2d89d3cce57.jpeg?v=639159231233922334" alt="Kensington Magpro K55256WW Reversible Magnetic Privacy Screen With" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Kensington Magpro K55256WW Reversible Magnetic Privacy Screen With</div>
+          <div class="store">Tech For Less</div>
+          <div class="price">$73.97</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/belkin-inc003ttbk-triple-display-docking-station-g745883815722">
+        <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/71f180fa-62e2-43c4-9a33-776a5521e137.jpeg?v=639156975753839851" alt="Belkin INC003TTBK Triple Display Docking Station" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Belkin INC003TTBK Triple Display Docking Station</div>
+          <div class="store">Tech For Less</div>
+          <div class="price">$75.97</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/lexmark-12a7468-toner-cartridge-g843964005502">
+        <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/fb0194a8-e029-4bd0-9548-070bd45dabc6.jpeg?v=639161240031291658" alt="Lexmark 12A7468 Toner Cartridge" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Lexmark 12A7468 Toner Cartridge</div>
+          <div class="store">Tech For Less</div>
+          <div class="price">$79.97</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/polarcircle-qi2-25w-tec-cooling-wireless-charger-with-adapte-m7951347-dlz-wirelesscharger-white">
+        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/0ea03f7fbccb87495791bf55d6b383a1.png?v=1791540279" alt="PolarCircle Qi2 25W TEC Cooling Wireless Charger with Adapter - Pearl White" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">PolarCircle Qi2 25W TEC Cooling Wireless Charger with Adapter - Pearl White</div>
+          <div class="store">Torras</div>
+          <div class="price">$91.99</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/zebra-technologies-450053-fused-bare-wire-auto-adapter-m3297514-450053">
+        <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/f4bab2d7-213f-4976-aebf-1ab28ac87ea8.jpeg?v=639195375194140517" alt="Zebra Technologies 450053 Fused Bare Wire Auto Adapter" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Zebra Technologies 450053 Fused Bare Wire Auto Adapter</div>
+          <div class="store">Tech For Less</div>
+          <div class="price">$109.97</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/visiontek-vt5400-901504-usb-c-dual-display-docking-station-g810078050773">
+        <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/c6cb2c42-9df4-4e61-9d8f-746f8be477d3.jpeg?v=639161259280978624" alt="VisionTek VT5400 901504 USB-C Dual Display Docking Station" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">VisionTek VT5400 901504 USB-C Dual Display Docking Station</div>
+          <div class="store">Tech For Less</div>
+          <div class="price">$136.49</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/ambir-imagescan-pro-490i-sheetfed-scanner-g835345002996">
+        <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/4a96ae78-25f7-454f-b553-cfff7ff49b7d.jpeg?v=639161336144900615" alt="Ambir ImageScan Pro 490i Sheetfed Scanner" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Ambir ImageScan Pro 490i Sheetfed Scanner</div>
+          <div class="store">Tech For Less</div>
+          <div class="price">$139.97</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/us-only-flasheye-dot-smart-interactive-display-charger-45w-2-m7951347-2x005bbqcpl">
+        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/04_all_black_1500_ff349a97-49c0-46bf-b652-54609329e3fd.png?v=1796305870" alt="[US Only] FlashEye-Dot Smart Interactive Display Charger 45W (2-Pack) - Obsidian Black / charger+Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">[US Only] FlashEye-Dot Smart Interactive Display Charger 45W (2-Pack) - Obsidian Black / charger+Cable</div>
+          <div class="store">Torras</div>
+          <div class="price">$139.98</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/dell-pro-210-brpx-wd25-dock-docking-station-g884116493662">
+        <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/2d6ce899-d335-4584-a401-6755f60aa7ac.jpeg?v=639189703973654222" alt="Dell Pro ( 210-BRPX) WD25 Dock Docking Station" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Dell Pro ( 210-BRPX) WD25 Dock Docking Station</div>
+          <div class="store">Tech For Less</div>
+          <div class="price">$145.97</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/xerox-106r03503-toner-cartridge-g095205841916">
+        <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/c2283bc3-ef9b-436e-85b0-da935769a686.jpeg?v=639161396221830921" alt="Xerox 106R03503 Toner Cartridge" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Xerox 106R03503 Toner Cartridge</div>
+          <div class="store">Tech For Less</div>
+          <div class="price">$173.97</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/dell-xmhgr-toner-cartridges-g884116206347">
+        <div class="shot"><img src="https://static.storeautomator.com/c/JP4BE3/media/8dbdc462-6d7e-46f9-9904-c288cbe55252.jpeg?v=639183583988250044" alt="Dell XMHGR Toner Cartridges" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">Dell XMHGR Toner Cartridges</div>
+          <div class="store">Tech For Less</div>
+          <div class="price">$180.49</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/us-plug-flasheye-dot-smart-interactive-display-charger-45w-3-m7951347-3x005bbqcpl">
+        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/Frame_35.png?v=1796304632" alt="[US Plug] FlashEye-Dot Smart Interactive Display Charger 45W (3-Pack) - Obsidian Black / Charger+Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">[US Plug] FlashEye-Dot Smart Interactive Display Charger 45W (3-Pack) - Obsidian Black / Charger+Cable</div>
+          <div class="store">Torras</div>
+          <div class="price">$209.97</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/us-plug-flasheye-dot-smart-interactive-display-charger-45w-3-m7951347-3x005bbm4vh">
+        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/Frame_32.png?v=1796304696" alt="[US Plug] FlashEye-Dot Smart Interactive Display Charger 45W (3-Pack) - Glacier / Charger+Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">[US Plug] FlashEye-Dot Smart Interactive Display Charger 45W (3-Pack) - Glacier / Charger+Cable</div>
+          <div class="store">Torras</div>
+          <div class="price">$224.97</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/us-plug-flasheye-dot-smart-interactive-display-charger-45w-4-m7951347-4x005bbwgh9">
+        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/download_15_c177f9d8-da2a-4e29-af38-d56df1433fe1.png?v=1796304192" alt="[US Plug] FlashEye-Dot Smart Interactive Display Charger 45W (4-Pack) - Star White / Charger+Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">[US Plug] FlashEye-Dot Smart Interactive Display Charger 45W (4-Pack) - Star White / Charger+Cable</div>
+          <div class="store">Torras</div>
+          <div class="price">$279.96</div>
+        </div>
+      </a>
+      <a class="card" data-off="-1" href="/deal/us-plug-flasheye-dot-smart-interactive-display-charger-45w-4-m7951347-4x005bc19ad">
+        <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/download_19_a50a2fe9-c9b4-4a3f-98cf-ad43ae2bbb29.png?v=1796304126" alt="[US Plug] FlashEye-Dot Smart Interactive Display Charger 45W (4-Pack) - Yellow / Charger+Cable" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
+        <div class="info">
+          
+          <div class="name">[US Plug] FlashEye-Dot Smart Interactive Display Charger 45W (4-Pack) - Yellow / Charger+Cable</div>
+          <div class="store">Torras</div>
+          <div class="price">$279.96</div>
+        </div>
+      </a>
+  </div>
+
+  <p class="nohits" hidden>No deals at that level in this department right now.
+     Tap <strong>All Deals</strong> to see everything again.</p>
+
+
+
+  <section class="shelves">
+    <h2>Everything inside Computers</h2>
+    <div class="shelf-grid">
+      <a class="shelf" href="/deals/computers/laptops-desktops/"><b>Laptops &amp; Desktops</b><span>20 deals</span></a>
+      <a class="shelf" href="/deals/computers/parts-upgrades/"><b>Parts &amp; Upgrades</b><span>36 deals</span></a>
+      <a class="shelf" href="/deals/computers/peripherals-accessories/"><b>Peripherals &amp; Accessories</b><span>56 deals</span></a>
+      <a class="shelf" href="/deals/computers/networking-server/"><b>Networking &amp; Server</b><span>24 deals</span></a>
+      <a class="shelf" href="/deals/computers/storage-memory/"><b>Storage &amp; Memory</b><span>17 deals</span></a>
+      <a class="shelf" href="/deals/computers/security-privacy/"><b>Security &amp; Privacy</b><span>18 deals</span></a>
+      <a class="shelf" href="/deals/computers/photo-video-audio/"><b>Photo, Video &amp; Audio</b><span>15 deals</span></a>
+      <a class="shelf" href="/deals/computers/pc-tune-up-repair/"><b>PC Tune-Up &amp; Repair</b><span>10 deals</span></a>
+      <a class="shelf" href="/deals/computers/backup-file-management/"><b>Backup &amp; File Management</b><span>8 deals</span></a>
+      <a class="shelf" href="/deals/computers/office-pdf/"><b>Office &amp; PDF</b><span>7 of ours, 2 on eBay</span></a>
+      <a class="shelf" href="/deals/computers/design-creative/"><b>Design &amp; Creative</b><span>2 deals</span></a>
+      <a class="shelf" href="/deals/computers/tablets-e-readers/"><b>Tablets &amp; E-readers</b><span>at our partners</span></a>
+    </div>
+  </section>
+
+  <p class="standfirst">Software licences and computing hardware, where the licence terms are the product.</p>
+
+  <!-- Everything below is reading, and it sits under the products because
+       that is what a shopper came for. It is set small and quiet on purpose:
+       it used to open the page in full-size white text, which pushed the
+       products off the first screen entirely. -->
+  <div class="readmore">
+    <div class="figs">
+      <div class="fig"><b>56</b><span>deals tracked here</span></div>
+      <div class="fig"><b>10</b><span>with a previous price</span></div>
+      <div class="fig"><b>7%</b><span>typical real discount</span></div>
+      <div class="fig"><b>36%</b><span>biggest checked saving</span></div>
+    </div>
+    <p class="note">Computed from our own catalogue when this page was built.</p>
+
+    <p>Of the 56 deals we are tracking in this department, <strong>10</strong> arrived with a previous price we could check. Among those the middle of the pack is <strong>7% off</strong>. The rest may well be good prices, but nothing came with them to compare against, so we will not call them discounts.</p>
+
+
+<h2>Perpetual or subscription, and which you are being sold</h2>
+<p>A perpetual licence is bought once and keeps working. A subscription stops
+when you stop paying. Both are sold on the same shelf at discounts quoted the
+same way, and a heavily discounted first year of a subscription is a different
+kind of purchase from a one-off licence at the same price. Check which one it
+is, and for a subscription check what the renewal costs rather than the
+introductory figure.</p>
+<h2>Which version, and how old</h2>
+<p>Software discounts are frequently discounts on the previous major version,
+which is entirely fine as long as you know. What is worth checking is whether
+the version on sale still receives security updates, and whether it can open
+files made by the current one. An old version you can use happily is a good
+buy; an old version that cannot read what colleagues send you is not.</p>
+<h2>One licence, how many machines</h2>
+<p>Per-user, per-device, per-seat and household licences all exist, and the
+difference does not show up in the headline price. If the plan is to install
+it on a desktop and a laptop, confirm that the licence allows it before
+buying rather than after.</p>
+
+  </div>
+
+  <!-- The partner message lives at the bottom. MJ, twice: if there is a
+       message, it goes on the bottom. It used to sit between the title and
+       the products on every department. -->
+  <section style="margin:22px 0 10px">
+    <h2 style="font-size:15px;margin:0 0 12px;color:#e3d9cb;font-weight:600">Offers from our partners</h2>
+    <div style="display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(265px,1fr))">
+      <a href="https://www.anrdoezrs.net/click-101933046-15402786-1684513856000" target="_blank" rel="sponsored nofollow noopener" style="display:block;background:linear-gradient(158deg,rgba(84,64,40,.56),rgba(50,38,27,.52));backdrop-filter:blur(14px);border:1px solid rgba(232,192,114,.42);border-radius:14px;padding:16px 18px;text-decoration:none;color:#e3d9cb"><span style="display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#9b8f7d">Abelssoft Int</span><strong style="display:block;margin:6px 0 6px;font-size:17px;color:#f4d18b;font-family:'Playfair Display',Georgia,serif">Unleash the full power of your PC</strong><span style="display:block;font-size:13.5px;line-height:1.5">Up to 137% more power with PC Fresh.</span><span style="display:block;margin-top:10px;font-size:13px;font-weight:600;color:#e9bf72">Shop Abelssoft Int &rarr;</span></a>
+      <a href="https://www.kqzyfj.com/click-101933046-10886624-1683930601000" target="_blank" rel="sponsored nofollow noopener" style="display:block;background:linear-gradient(158deg,rgba(84,64,40,.56),rgba(50,38,27,.52));backdrop-filter:blur(14px);border:1px solid rgba(232,192,114,.42);border-radius:14px;padding:16px 18px;text-decoration:none;color:#e3d9cb"><span style="display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#9b8f7d">Tech For Less</span><strong style="display:block;margin:6px 0 6px;font-size:17px;color:#f4d18b;font-family:'Playfair Display',Georgia,serif">Save 10-50% on desktop &amp; All-in-One computers</strong><span style="display:block;font-size:13.5px;line-height:1.5">Great deals on all major brands like Dell, HP and Lenovo.</span><span style="display:block;margin-top:10px;font-size:13px;font-weight:600;color:#e9bf72">Shop Tech For Less &rarr;</span></a>
+    </div>
+  </section>
+
+  <p class="others"><strong>Shopping for one thing?</strong>
+     <a href="/type/">Browse by product type</a> &mdash; crib, blender, dog
+     bed &mdash; and see our cheapest one of exactly that.</p>
+
+  <p class="others"><strong>Other departments:</strong> <a href="/deals/appliances/">Appliances</a> &middot; <a href="/deals/auto/">Auto</a> &middot; <a href="/deals/baby/">Baby</a> &middot; <a href="/deals/beauty/">Beauty</a> &middot; <a href="/deals/books/">Books</a> &middot; <a href="/deals/business-industrial/">Business &amp; Industrial</a> &middot; <a href="/deals/collectibles-art/">Collectibles &amp; Art</a> &middot; <a href="/deals/crafts/">Crafts</a> &middot; <a href="/deals/electronics/">Electronics</a> &middot; <a href="/deals/everyday/">Everyday</a> &middot; <a href="/deals/fashion/">Fashion</a> &middot; <a href="/deals/food/">Food &amp; drink</a> &middot; <a href="/deals/garden/">Garden</a> &middot; <a href="/deals/gift-cards/">Gift cards</a> &middot; <a href="/deals/health/">Health</a> &middot; <a href="/deals/home/">Home</a> &middot; <a href="/deals/jewelry-watches/">Jewelry &amp; watches</a> &middot; <a href="/deals/mattresses/">Mattresses &amp; bedding</a> &middot; <a href="/deals/music/">Music</a> &middot; <a href="/deals/office-school/">Office &amp; school</a> &middot; <a href="/deals/pets/">Pets</a> &middot; <a href="/deals/power/">Power</a> &middot; <a href="/deals/seasonal/">Seasonal</a> &middot; <a href="/deals/shoes/">Shoes</a> &middot; <a href="/deals/sports/">Sports</a> &middot; <a href="/deals/tools/">Tools</a> &middot; <a href="/deals/toys/">Toys</a> &middot; <a href="/deals/travel/">Travel</a> &middot; <a href="/deals/videogames/">Video games</a></p>
+
+<section class="ebf-sub" aria-labelledby="ebfSubTitle">
+  <div class="ebf-sub__icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+  <div class="ebf-sub__text">
+    <div class="ebf-sub__title" id="ebfSubTitle">The week&rsquo;s best deals, by email</div>
+    <div class="ebf-sub__desc">One email a week, free &mdash; the biggest genuine price drops we have found, with what each one actually used to cost. Everyday Plus members get them daily. Unsubscribe in one click.</div>
+    <div class="ebf-sub__say" role="status" aria-live="polite"></div>
+  </div>
+  <form class="ebf-sub__form" novalidate>
+    <label class="ebf-sub__label" for="ebfSubEmail" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Your email address</label>
+    <input class="ebf-sub__input" id="ebfSubEmail" name="email" type="email" placeholder="Enter your email address" autocomplete="email" required>
+    <button class="ebf-sub__btn" type="submit">Subscribe<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
+  </form>
+</section>
+
+  <footer>
+    &copy; 2026 Everyday Black Friday &middot;
+    <a href="/standards.html">Our standards</a> &middot;
+    <a href="/privacy.html">Privacy</a><br>
+    As an Amazon Associate and affiliate partner we earn a commission when you
+    buy through our links, at no extra cost to you. That never changes which
+    deals appear here or what the numbers above say.
+    <!-- Required verbatim by the Amazon Associates Program Operating
+         Agreement, clause 2(k), on every page where Product Advertising
+         Content appears. Fifteen pages carried Amazon links on 20 Dec and
+         not one carried this. -->
+    <span class="amz-note">CERTAIN CONTENT THAT APPEARS ON THIS SITE COMES
+    FROM AMAZON. THIS CONTENT IS PROVIDED &lsquo;AS IS&rsquo; AND IS SUBJECT
+    TO CHANGE OR REMOVAL AT ANY TIME.</span>
+  </footer>
+</div>
+<script src="/js/subscribe.js?v=20261207a" defer></script>
+<script src="/js/amazon-live.js?v=v=20261207a" defer></script>
+<script>
+/* The pin bar filters the grid already on the page. MJ, 20 Dec: you land
+   on All Deals, and a pin narrows what is there -- it does not take you to
+   another page. Pressing the pin you are on returns you to All Deals. */
+(function(){
+  var bar = document.querySelector('.pinbar');
+  if (!bar) return;
+  var grid  = document.getElementById('deals');
+  var none  = document.querySelector('.nohits');
+  var count = bar.querySelector('.pincount');
+  if (!grid) return;
+  var cards = [].slice.call(grid.querySelectorAll('.card'));
+
+  function prune(){
+    // Hide a level nothing can reach. Runs again whenever cards arrive, so
+    // a department whose only deep discounts came from Amazon still gets its
+    // Steals pin.
+    var any = false;
+    [].forEach.call(bar.querySelectorAll('.pinb'), function(b){
+      var m = parseInt(b.getAttribute('data-min'), 10);
+      if (m < 0) return;
+      var n = cards.filter(function(c){
+        return parseInt(c.getAttribute('data-off'), 10) >= m; }).length;
+      b.hidden = n === 0;
+      if (!b.hidden) any = true;
+      b.setAttribute('aria-label',
+        (b.getAttribute('aria-label') || '').replace(/, \d+ deals$/, '') +
+        ', ' + n + ' deals');
+    });
+    // All Deals on its own is the state you are already in, so if no level
+    // survives the whole bar goes.
+    bar.hidden = !any;
+  }
+
+  function apply(min){
+    var shown = 0;
+    cards.forEach(function(c){
+      var off = parseInt(c.getAttribute('data-off'), 10);
+      var ok  = (min < 0) || (off >= min);
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (none) none.hidden = shown !== 0;
+    if (count) count.textContent = shown
+      ? shown + (shown === 1 ? ' deal' : ' deals')
+      : '';
+  }
+
+  // Amazon's cards arrive after this ran, fetched live rather than built
+  // into the page. Without this the first tap of a pin would hide every one
+  // of them, because they were not in the list when it was taken.
+  document.addEventListener('ebf:cards-added', function(){
+    cards = [].slice.call(grid.querySelectorAll('.card'));
+    prune();
+    var on = bar.querySelector('.pinb.on');
+    apply(on ? parseInt(on.getAttribute('data-min'), 10) : -1);
+  });
+
+  bar.addEventListener('click', function(e){
+    var b = e.target.closest('.pinb');
+    if (!b) return;
+    var wasOn = b.classList.contains('on');
+    var all   = bar.querySelector('.pinb[data-min="-1"]');
+    var pick  = (wasOn && b !== all) ? all : b;
+    [].forEach.call(bar.querySelectorAll('.pinb'), function(x){
+      var on = x === pick;
+      x.classList.toggle('on', on);
+      x.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    apply(parseInt(pick.getAttribute('data-min'), 10));
+  });
+
+  prune();
+  apply(-1);
+})();
+
+/* The strip arrows and the tier filter.
+
+   Everything this touches is ALREADY in the HTML: every product, every shelf
+   link, every pin. If this script never runs -- old browser, blocked JS, a
+   crawler that does not execute it -- the page is complete and nothing is
+   missing. That is on purpose: the products are what the page is for, and
+   they must never depend on JavaScript to exist. */
+(function () {
+  var rail = document.querySelector('.strip-rail');
+  if (rail) {
+    document.querySelectorAll('.strip-arrow').forEach(function (b) {
+      b.addEventListener('click', function () {
+        /* Advance by most of a screenful, which is what NN/g recommends over
+           nudging: people want the next page of tiles, not a few pixels. */
+        var step = Math.max(220, rail.clientWidth * 0.8);
+        rail.scrollBy({ left: b.classList.contains('left') ? -step : step,
+                        behavior: 'smooth' });
+      });
+    });
+    /* An arrow pointing at nothing is a dead control, so hide it at each end. */
+    var sync = function () {
+      var l = document.querySelector('.strip-arrow.left');
+      var r = document.querySelector('.strip-arrow.right');
+      if (l) l.style.visibility = rail.scrollLeft > 4 ? 'visible' : 'hidden';
+      if (r) r.style.visibility =
+        (rail.scrollLeft + rail.clientWidth) < (rail.scrollWidth - 4) ? 'visible' : 'hidden';
+    };
+    rail.addEventListener('scroll', sync);
+    window.addEventListener('resize', sync);
+    sync();
+  }
+
+})();
+</script>
+</body>
+</html>

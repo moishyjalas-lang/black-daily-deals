@@ -1599,7 +1599,7 @@ def shelf_strip(key, items):
                f'this.remove()">' if tile else "")
         parts.append(
             f'      <a class="shelf-tile{"" if tile else " noimg"}" '
-            f'href="/search?cat={esc(key)}&sub={esc(name)}">{img}{cap}</a>')
+            f'href="/deals/{esc(key)}/{slug(name)}/">{img}{cap}</a>')
     chips = "\n".join(parts)
     strip = (
         '  <nav class="strip" aria-label="Shelves in this department">\n'
@@ -1614,7 +1614,7 @@ def shelf_strip(key, items):
     plain = (
         '  <p class="note">Shelves here: '
         + " &middot; ".join(
-            f'<a href="/search?cat={esc(key)}&sub={esc(name)}">{esc(name)}</a>'
+            f'<a href="/deals/{esc(key)}/{slug(name)}/">{esc(name)}</a>'
             for name, _ in shelves)
         + "</p>")
     return strip, plain
@@ -1724,8 +1724,31 @@ def live_offers(key):
     return _OFFERS_CACHE.get(key, [])
 
 
-def build(key, meta, items, all_depts, stamp):
+def build(key, meta, items, all_depts, stamp, only_sub=None):
+    """Write a department page, or one shelf of it when `sub` is given.
+
+    MJ, 20 Dec, having tapped a shelf tile: "I just found a massive glitch.
+    When I go into a shelf, I get back to the old version of the website."
+
+    He was right. Shelf tiles pointed at /search?cat=X&sub=Y, which is the
+    old search page: a different design, no deal pins, and no Amazon --
+    because the Amazon script only ran on these pages. Tapping a shelf threw
+    you out of the new site and back into the old one.
+
+    Rather than write a second builder that would drift from this one, a
+    shelf is this same page narrowed to one subcategory. Same glass, same
+    pins, same live Amazon, same everything.
+    """
+    # NOTE: this function already uses `sub` as a loop variable further down,
+    # when it lists the shelves at the foot of a department page. Naming the
+    # parameter `sub` meant that loop overwrote it before the output path was
+    # worked out, so every shelf of a department wrote to the same folder --
+    # all of Electronics landed in deals/electronics/electric-rides, the last
+    # shelf the loop touched. 237 pages written, 33 on disk.
     items = [i for i in items if fit(i)]
+    if only_sub:
+        items = [i for i in items
+                 if (i.get("subcategory") or "").strip() == only_sub]
     checkable = []
     for i in items:
         p, o = num(i.get("price")), num(i.get("original_price"))
@@ -1939,10 +1962,18 @@ def build(key, meta, items, all_depts, stamp):
                 note = "%d on eBay" % eb
             else:
                 note = "at our partners"
+            # A shelf we stock gets its own page in this design. A shelf
+            # that is only a door to a partner has no page of ours to open,
+            # so it keeps the search route -- linking it to a page that was
+            # never written is a dead end for a shopper and a 404 for
+            # Googlebot, which is how Sports Memorabilia broke this build.
+            stocked = ours or AMAZON_SHELVES.get(key, {}).get(sub, 0)
+            href = ("/deals/%s/%s/" % (key, slug(sub)) if stocked
+                    else "/search?cat=%s&amp;sub=%s" % (key, quote(sub)))
             tiles_s.append(
-                '      <a class="shelf" href="/search?cat=%s&amp;sub=%s">'
+                '      <a class="shelf" href="%s">'
                 '<b>%s</b><span>%s</span></a>'
-                % (key, quote(sub), esc(sub), note))
+                % (href, esc(sub), note))
         shelf_line = (
             '  <section class="shelves">\n'
             '    <h2>Everything inside %s</h2>\n'
@@ -1974,6 +2005,13 @@ def build(key, meta, items, all_depts, stamp):
         ],
     }
 
+    sub_attr = f' data-sub="{esc(only_sub)}"' if only_sub else ""
+    out_dir = (OUT / key / slug(only_sub)) if only_sub else (OUT / key)
+    page_url = f"{SITE}/deals/{key}/" + (f"{slug(only_sub)}/" if only_sub else "")
+    page_title = f"{only_sub} deals" if only_sub else meta["heading"]
+    crumb_tail = (f'<a href="/deals/{key}/">{esc(meta["name"])}</a> '
+                  f'&rsaquo; {esc(only_sub)}') if only_sub else esc(meta["name"])
+
     checked = stamp.strftime("%d %B %Y")
     desc = (f"{meta['lead']} {len(items):,} tracked, "
             f"{len(checkable)} with a verifiable previous price. "
@@ -1984,15 +2022,15 @@ def build(key, meta, items, all_depts, stamp):
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{esc(meta['heading'])} &mdash; Everyday Black Friday</title>
+<title>{esc(page_title)} &mdash; Everyday Black Friday</title>
 <meta name="description" content="{esc(desc)}">
-<link rel="canonical" href="{SITE}/deals/{key}/">
+<link rel="canonical" href="{page_url}">
 <meta name="robots" content="{robots}">
 <link rel="icon" type="image/png" href="/assets/favicon-32.png">
 <meta property="og:type" content="website">
-<meta property="og:title" content="{esc(meta['heading'])}">
+<meta property="og:title" content="{esc(page_title)}">
 <meta property="og:description" content="{esc(desc)}">
-<meta property="og:url" content="{SITE}/deals/{key}/">
+<meta property="og:url" content="{page_url}">
 <meta property="og:site_name" content="Everyday Black Friday">
 <meta property="og:image" content="{SITE}/assets/hero-ebf.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -2010,16 +2048,16 @@ def build(key, meta, items, all_depts, stamp):
 <script type="application/ld+json">{json.dumps(crumb, ensure_ascii=False)}</script>
 <script type="application/ld+json">{json.dumps(itemlist, ensure_ascii=False)}</script>
 </head>
-<body data-dept="{key}">
+<body data-dept="{key}"{sub_attr}>
 <div class="wrap">
   <header class="top">
     <a href="/" aria-label="Everyday Black Friday &mdash; Home"><img src="/assets/logo-ebf-128.png" alt="Everyday Black Friday"></a>
     <a class="home" href="/">&larr; All deals</a>
   </header>
 
-  <p class="crumb"><a href="/">Home</a> &rsaquo; <a href="/categories">Departments</a> &rsaquo; {esc(meta['name'])}</p>
+  <p class="crumb"><a href="/">Home</a> &rsaquo; <a href="/categories">Departments</a> &rsaquo; {crumb_tail}</p>
 
-  <h1>{esc(meta['heading'])}</h1>
+  <h1>{esc(page_title)}</h1>
   <div class="updated">Prices checked {checked}</div>
 
   <!-- MJ, 7 Dec: "there shouldn't be like a message right by the
@@ -2092,7 +2130,7 @@ def build(key, meta, items, all_depts, stamp):
 {PAGE_JS}</body>
 </html>
 """
-    d = OUT / key
+    d = out_dir
     d.mkdir(parents=True, exist_ok=True)
     io.open(d / "index.html", "w", encoding="utf-8", newline="").write(body)
     return len(items), len(checkable), len(shown)
@@ -2100,6 +2138,32 @@ def build(key, meta, items, all_depts, stamp):
 
 EBAY_PICKS = ROOT / "data" / "ebay-picks.json"
 AMAZON_PICKS = ROOT / "data" / "amazon-picks.json"
+
+
+def _amazon_shelves() -> dict:
+    """How many Amazon ASINs sit on each shelf, read from our own decisions.
+
+    Only ASINs and the shelf we chose live in the repo; the products
+    themselves are fetched live. That is enough to know a shelf deserves a
+    page.
+    """
+    out: dict = {}
+    f = ROOT / "data" / "amazon-asins.json"
+    if not f.exists():
+        return out
+    try:
+        doc = json.loads(f.read_text(encoding="utf-8"))
+    except ValueError:
+        return out
+    for row in doc.get("asins", []):
+        dept, sub = row.get("category"), (row.get("subcategory") or "").strip()
+        if dept and sub:
+            out.setdefault(dept, {})
+            out[dept][sub] = out[dept].get(sub, 0) + 1
+    return out
+
+
+AMAZON_SHELVES = _amazon_shelves()
 
 
 def extra_picks() -> list:
@@ -2204,10 +2268,38 @@ def main() -> int:
     print(f"Building department hubs (minimum {MIN_ITEMS} products)")
     print(f"  catalogue {len(items) - len(picks):,} + eBay {n_eb} + "
           f"Amazon {n_am} = {len(items):,} items\n")
+    shelf_pages = 0
     for key, meta in sorted(eligible.items()):
         n, c, shown = build(key, meta, grouped[key], eligible, stamp)
         print(f"  /deals/{key+'/':14} {n:>5} tracked  {c:>4} checkable  "
               f"{shown:>3} shown")
+
+        # ...and a real page for every shelf inside it, so tapping a tile
+        # stays in this design instead of falling back to /search.
+        # Count Amazon's shelves too. Its products are not in the catalogue
+        # by design -- clause 2(h) keeps them out of this repo -- so counting
+        # only catalogue rows gave 64 shelf pages when 230 shelves have
+        # stock, and every Amazon-only shelf was left pointing at /search.
+        subs = {}
+        for i in grouped[key]:
+            sb = (i.get("subcategory") or "").strip()
+            if sb:
+                subs[sb] = subs.get(sb, 0) + 1
+        for sb, cnt in AMAZON_SHELVES.get(key, {}).items():
+            subs[sb] = subs.get(sb, 0) + cnt
+        for sb, cnt in sorted(subs.items(), key=lambda kv: -kv[1]):
+            # Every shelf that gets a TILE must get a PAGE. The two rules
+            # disagreed on the first build: the strip shows a tile for any
+            # shelf with stock, while this skipped anything under three, so
+            # collectibles-art/sports-memorabilia had a tile pointing at a
+            # page that was never written -- a dead end for a shopper and a
+            # 404 for Googlebot. The gate caught it. One rule now: stock
+            # means a tile and a page, both.
+            if cnt < 1:
+                continue
+            build(key, meta, grouped[key], eligible, stamp, only_sub=sb)
+            shelf_pages += 1
+    print(f"\n  {shelf_pages} shelf pages written under deals/")
 
     if skipped:
         print("\n  no page (too few products, a thin page is worse than none):")
