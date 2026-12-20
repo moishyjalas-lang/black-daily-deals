@@ -1,0 +1,363 @@
+// EBF PRICE ENGINE -- one engine, one adapter per store.
+//
+// MJ, 20 Dec: "don't forget we need not only Amazon, all the big companies,
+// so we have to build it with a way that it could run."
+//
+// The first version was Amazon from top to bottom: its token call, its field
+// names, its batch size, its store name written in nine places. Adding
+// Walmart would have meant a second copy of the whole thing, and then a
+// third, each drifting from the others.
+//
+// So the engine below knows nothing about any shop. It claims the rows whose
+// prices have expired, hands the ids to an ADAPTER, writes back what comes
+// out, and logs the run. A new store is a new entry in ADAPTERS: where to get
+// its list of ids, how to fetch a batch, and how to read one product out of
+// its answer. Nothing else changes.
+//
+// WHAT EVERY ADAPTER MUST RESPECT
+//
+// Caching windows are set by each programme's own agreement, not by us:
+//   Amazon  -- 24h for non-image content, an image LINK only, ASINs forever
+//              (Associates IP License 2(h)). We use 23h to leave headroom.
+//   eBay    -- 6h for listing data, 24h for the rest, and eBay content must
+//              be kept visually apart from other stores' (API licence 3.3).
+//   CJ, Rakuten -- no stated time limit, but an accuracy duty: a price that
+//              is wrong is a misleading advertisement whatever the contract
+//              says.
+// So ttlHours belongs to the adapter. The engine never assumes 24.
+//
+// Nothing any shop sends is ever committed to git. It lives here, in
+// live_prices, with an expiry, and the site reads it through the
+// live_prices_fresh view -- which only serves rows inside their window.
+//
+//   POST /price-engine?store=Amazon          run one store
+//   POST /price-engine?store=Amazon&seed=1   and top up its id list first
+//
+// The store parameter defaults to Amazon so the existing cron entry, which
+// does not pass one, keeps working unchanged.
+
+import { createClient } from "jsr:@supabase/supabase-js@2";
+
+type Secrets = Record<string, string>;
+
+type Normalised = {
+  external_id: string;
+  price?: number | null;
+  original_price?: number | null;
+  discount?: number | null;
+  currency?: string;
+  in_stock?: boolean;
+  availability?: string | null;
+  image_url?: string | null;
+  title?: string | null;
+  affiliate_url?: string | null;
+};
+
+type Adapter = {
+  store: string;
+  ttlHours: number;      // that programme's own caching window, minus headroom
+  batch: number;         // ids per request
+  maxBatches: number;    // requests per run, to stay inside the daily quota
+  pauseMs: number;       // gap between requests, to stay inside the rate limit
+  needs: string[];       // secret names that must be present
+  seedUrl?: string;      // our own list of ids for this store
+  seedIds?: (doc: unknown) => string[];
+  // Returns what it could read, or throws. `throttled` asks the engine to
+  // stop this run early rather than burn the rest of the quota.
+  fetchBatch: (
+    ids: string[],
+    s: Secrets,
+  ) => Promise<{ rows: Normalised[]; throttled?: boolean; failed?: number }>;
+};
+
+// --------------------------------------------------------------------------
+// Amazon. Behaviour preserved exactly from the single-store engine, including
+// the two things that were expensive to learn.
+// --------------------------------------------------------------------------
+const AMZ = {
+  TOKEN: "https://api.amazon.com/auth/o2/token",
+  API: "https://creatorsapi.amazon/catalog/v1/getItems",
+  MARKET: "www.amazon.com",
+  TAG: "everydaybl079-20",
+  RESOURCES: [
+    "images.primary.large",
+    "itemInfo.title",
+    "offersV2.listings.price",
+    "offersV2.listings.availability",
+  ],
+};
+
+let amzToken: { value: string; until: number } | null = null;
+
+async function amazonToken(s: Secrets): Promise<string> {
+  if (amzToken && Date.now() < amzToken.until) return amzToken.value;
+  const r = await fetch(AMZ.TOKEN, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      grant_type: "client_credentials",
+      scope: "creatorsapi::default",
+      client_id: s.AMAZON_CREATORS_CLIENT_ID,
+      client_secret: s.AMAZON_CREATORS_CLIENT_SECRET,
+    }),
+  });
+  if (!r.ok) {
+    throw new Error(`token ${r.status}: ${(await r.text()).slice(0, 180)}`);
+  }
+  const body = await r.json();
+  // Reuse the token across batches in a run instead of asking per batch.
+  amzToken = {
+    value: body.access_token,
+    until: Date.now() + Math.max(60, (body.expires_in ?? 3600) - 120) * 1000,
+  };
+  return amzToken.value;
+}
+
+function firstMoney(obj: unknown): Record<string, unknown> | null {
+  const seen: unknown[] = [obj];
+  while (seen.length) {
+    const n = seen.shift();
+    if (n && typeof n === "object") {
+      const o = n as Record<string, unknown>;
+      if (typeof o.amount === "number" && typeof o.currency === "string") return o;
+      for (const v of Object.values(o)) seen.push(v);
+    }
+  }
+  return null;
+}
+
+const amazon: Adapter = {
+  store: "Amazon",
+  ttlHours: 23,          // clause 2(h) allows 24; one hour of headroom
+  batch: 10,             // Amazon counts 10 ASINs as ONE transaction
+  maxBatches: 8,         // 8 a run x 288 runs = 2,304 of the 8,640 daily
+  pauseMs: 1100,         // under 1 TPS, the starting allowance
+  needs: ["AMAZON_CREATORS_CLIENT_ID", "AMAZON_CREATORS_CLIENT_SECRET"],
+  seedUrl: "https://blackfridaydealseveryday.com/data/amazon-asins.json",
+  seedIds: (doc) =>
+    ((doc as { asins?: { asin: string }[] })?.asins ?? []).map((a) => a.asin),
+
+  async fetchBatch(ids, s) {
+    const token = await amazonToken(s);
+    const res = await fetch(AMZ.API, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+        "x-marketplace": AMZ.MARKET,
+      },
+      body: JSON.stringify({
+        itemIds: ids,
+        itemIdType: "ASIN",
+        marketplace: AMZ.MARKET,
+        partnerTag: AMZ.TAG,
+        languagesOfPreference: ["en_US"],
+        resources: AMZ.RESOURCES,
+      }),
+    });
+
+    if (res.status === 429) return { rows: [], throttled: true };
+    if (!res.ok) return { rows: [], failed: ids.length };
+
+    const body = await res.json();
+    // "itemsResult", not "itemResults". Reading the wrong key cost a day of
+    // believing eligibility was still under review: zero items, zero errors.
+    const items = body?.itemsResult?.items ?? body?.itemResults?.items ?? [];
+
+    const rows: Normalised[] = [];
+    for (const it of items) {
+      const asin = it?.asin;
+      if (!asin) continue;
+      const listing = it?.offersV2?.listings?.[0] ?? {};
+      const priceBlock = listing?.price ?? {};
+      const money = firstMoney(priceBlock);
+      const basis = firstMoney(priceBlock?.savingBasis);
+      const avail = listing?.availability?.type ?? null;
+      rows.push({
+        external_id: asin,
+        price: money?.amount as number ?? null,
+        original_price: basis?.amount as number ?? null,
+        discount: priceBlock?.savings?.percentage ?? null,
+        currency: (money?.currency as string) ?? "USD",
+        in_stock: avail === "IN_STOCK" || avail === "IN_STOCK_SCARCE",
+        availability: avail,
+        image_url: it?.images?.primary?.large?.url ?? null,
+        title: it?.itemInfo?.title?.displayValue ?? null,
+        affiliate_url: it?.detailPageURL ?? null,
+      });
+    }
+    return { rows };
+  },
+};
+
+// --------------------------------------------------------------------------
+// The register. Adding a shop happens here and nowhere else.
+//
+// Still to write, each needing only its own object:
+//   Walmart   -- Impact affiliate API, id = item id
+//   Target    -- Impact, id = TCIN
+//   eBay      -- Browse API, id = legacy item id. ttlHours MUST be 6 for
+//                listing data, and eBay content has to stay visually apart
+//                from other stores' on the page.
+//   Geekbuying, Banggood -- CJ product feed, id = CJ advertiser SKU
+// --------------------------------------------------------------------------
+const ADAPTERS: Record<string, Adapter> = { Amazon: amazon };
+
+function db() {
+  return createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    { auth: { persistSession: false } },
+  );
+}
+
+async function secrets(sb: ReturnType<typeof db>): Promise<Secrets> {
+  const out: Secrets = {};
+  const { data } = await sb.from("private_engine_secrets").select("name,value");
+  for (const row of data ?? []) out[row.name as string] = row.value as string;
+  // An environment variable wins, so a key can be rotated without a migration.
+  for (const a of Object.values(ADAPTERS)) {
+    for (const k of a.needs) {
+      const v = Deno.env.get(k);
+      if (v) out[k] = v;
+    }
+  }
+  return out;
+}
+
+async function seed(sb: ReturnType<typeof db>, a: Adapter): Promise<number> {
+  if (!a.seedUrl || !a.seedIds) return 0;
+  const r = await fetch(a.seedUrl);
+  if (!r.ok) return 0;
+  const ids = a.seedIds(await r.json());
+  if (!ids.length) return 0;
+  const rows = ids.map((id) => ({
+    store: a.store,
+    external_id: id,
+    expires_at: new Date(Date.now() - 60_000).toISOString(),
+    status: "pending",
+  }));
+  for (let i = 0; i < rows.length; i += 500) {
+    await sb.from("live_prices").upsert(rows.slice(i, i + 500), {
+      onConflict: "store,external_id",
+      ignoreDuplicates: true,
+    });
+  }
+  return rows.length;
+}
+
+Deno.serve(async (req: Request) => {
+  const sb = db();
+  const started = new Date().toISOString();
+  let checked = 0, updated = 0, failed = 0, throttled = 0;
+  let note = "";
+
+  const url = new URL(req.url);
+  // Defaults to Amazon so the cron entry that passes no store keeps working.
+  const wanted = url.searchParams.get("store") ?? "Amazon";
+  const a = ADAPTERS[wanted];
+
+  if (!a) {
+    return new Response(
+      JSON.stringify({
+        error: `no adapter for store '${wanted}'`,
+        have: Object.keys(ADAPTERS),
+      }),
+      { status: 400, headers: { "Content-Type": "application/json" } },
+    );
+  }
+
+  try {
+    if (url.searchParams.get("seed") === "1") {
+      note = `seeded ${await seed(sb, a)} ids; `;
+    }
+
+    const s = await secrets(sb);
+    const missing = a.needs.filter((k) => !s[k]);
+    if (missing.length) {
+      throw new Error(`${a.store}: missing ${missing.join(", ")}`);
+    }
+
+    const { data: due, error } = await sb
+      .from("live_prices")
+      .select("external_id")
+      .eq("store", a.store)
+      .lte("expires_at", new Date().toISOString())
+      .order("expires_at", { ascending: true })
+      .limit(a.batch * a.maxBatches);
+    if (error) throw error;
+
+    const ids: string[] = (due ?? []).map((r) => r.external_id as string);
+    const rows: Record<string, unknown>[] = [];
+    const expires = new Date(Date.now() + a.ttlHours * 3600_000).toISOString();
+    const now = new Date().toISOString();
+
+    for (let i = 0; i < ids.length; i += a.batch) {
+      const slice = ids.slice(i, i + a.batch);
+      const got = await a.fetchBatch(slice, s);
+
+      if (got.throttled) {
+        throttled++;
+        note += `${a.store} throttled: stopped early; `;
+        break;
+      }
+      failed += got.failed ?? 0;
+      if (got.failed) continue;
+
+      const seenNow = new Set<string>();
+      for (const n of got.rows) {
+        seenNow.add(n.external_id);
+        rows.push({
+          ...n,
+          store: a.store,
+          fetched_at: now,
+          expires_at: expires,
+          status: "ok",
+        });
+        updated++;
+      }
+
+      // An id the shop did not return is gone or no longer accessible. Mark
+      // it so it stops being shown, but keep the row: its page must not 404.
+      for (const id of slice) {
+        if (!seenNow.has(id)) {
+          rows.push({
+            store: a.store,
+            external_id: id,
+            status: "unavailable",
+            in_stock: false,
+            fetched_at: now,
+            expires_at: expires,
+          });
+        }
+      }
+      checked += slice.length;
+      await new Promise((r) => setTimeout(r, a.pauseMs));
+    }
+
+    // ONE write, however many products this run touched.
+    if (rows.length) {
+      const { error: upErr } = await sb.from("live_prices")
+        .upsert(rows, { onConflict: "store,external_id" });
+      if (upErr) throw upErr;
+    }
+  } catch (e) {
+    failed++;
+    note += `error: ${e instanceof Error ? e.message : String(e)}`.slice(0, 300);
+  }
+
+  await sb.from("price_engine_runs").insert({
+    store: a.store,
+    started_at: started,
+    checked,
+    updated,
+    failed,
+    throttled,
+    note: note.trim() || null,
+  });
+
+  return new Response(
+    JSON.stringify({ store: a.store, checked, updated, failed, throttled, note: note.trim() }),
+    { headers: { "Content-Type": "application/json" } },
+  );
+});
