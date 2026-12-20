@@ -287,8 +287,8 @@
   <nav class="pinbar" aria-label="How good the deal is">
     <button class="pinb on" type="button" data-min="-1" aria-pressed="true" aria-label="All deals"><img src="/assets/badges/all-deals.png" alt="All Deals"></button>
     <button class="pinb" type="button" data-min="50" aria-pressed="false" aria-label="Black Friday Steals, 50% off or more, 0 deals"><img src="/assets/badges/black-friday-steals.png" alt="Black Friday Steals, 50% off or more"></button>
-    <button class="pinb" type="button" data-min="30" aria-pressed="false" aria-label="Gold Deals, 30 to 49% off, 0 deals"><img src="/assets/badges/gold-deals.png" alt="Gold Deals, 30 to 49% off"></button>
-    <button class="pinb" type="button" data-min="15" aria-pressed="false" aria-label="Black Friday Prices, 15 to 29% off, 3 deals"><img src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off"></button>
+    <button class="pinb" type="button" data-min="30" data-max="49" aria-pressed="false" aria-label="Gold Deals, 30 to 49% off, 0 deals"><img src="/assets/badges/gold-deals.png" alt="Gold Deals, 30 to 49% off"></button>
+    <button class="pinb" type="button" data-min="15" data-max="29" aria-pressed="false" aria-label="Black Friday Prices, 15 to 29% off, 3 deals"><img src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off"></button>
     <p class="pincount" role="status"></p>
   </nav>
 
@@ -850,8 +850,11 @@ what a year of refills costs before deciding the machine is a bargain.</p>
     [].forEach.call(bar.querySelectorAll('.pinb'), function(b){
       var m = parseInt(b.getAttribute('data-min'), 10);
       if (m < 0) return;
+      var x = b.hasAttribute('data-max')
+        ? parseInt(b.getAttribute('data-max'), 10) : null;
       var n = cards.filter(function(c){
-        return parseInt(c.getAttribute('data-off'), 10) >= m; }).length;
+        var o = parseInt(c.getAttribute('data-off'), 10);
+        return o >= m && (x === null || o <= x); }).length;
       b.hidden = n === 0;
       if (!b.hidden) any = true;
       b.setAttribute('aria-label',
@@ -863,11 +866,12 @@ what a year of refills costs before deciding the machine is a bargain.</p>
     bar.hidden = !any;
   }
 
-  function apply(min){
+  function apply(min, max){
     var shown = 0;
     cards.forEach(function(c){
       var off = parseInt(c.getAttribute('data-off'), 10);
-      var ok  = (min < 0) || (off >= min);
+      var ok  = (min < 0) ||
+                (off >= min && (max === null || off <= max));
       c.hidden = !ok;
       if (ok) shown++;
     });
@@ -884,8 +888,38 @@ what a year of refills costs before deciding the machine is a bargain.</p>
     cards = [].slice.call(grid.querySelectorAll('.card'));
     prune();
     var on = bar.querySelector('.pinb.on');
-    apply(on ? parseInt(on.getAttribute('data-min'), 10) : -1);
+    apply(on ? parseInt(on.getAttribute('data-min'), 10) : -1,
+          on && on.hasAttribute('data-max')
+            ? parseInt(on.getAttribute('data-max'), 10) : null);
   });
+
+  /* MJ: "pick Black Friday Steals on a department, open a shelf, and it
+     should still show only 50% off and up." A chosen pin is written into
+     the address as ?deal=, every shelf link on the page carries it, and the
+     shelf reads it on arrival. The address is also what makes a filtered
+     view shareable and survive a reload. */
+  function slugOf(b){
+    var i = b.querySelector('img');
+    var m = i && i.getAttribute('src').match(/badges\/([a-z0-9-]+)\.png/);
+    return m ? m[1] : 'all';
+  }
+
+  function carry(pick){
+    var tag = pick.getAttribute('data-min') === '-1' ? null : slugOf(pick);
+    try {
+      var u = new URL(location.href);
+      if (tag) u.searchParams.set('deal', tag);
+      else u.searchParams.delete('deal');
+      history.replaceState(null, '', u);
+    } catch (e) { /* an old browser just loses the deep link */ }
+
+    // every shelf link on this page keeps the shopper's choice
+    [].forEach.call(document.querySelectorAll(
+        'a.shelf-tile[href^="/deals/"], a.shelf[href^="/deals/"]'), function(a){
+      var h = a.getAttribute('href').split('?')[0];
+      a.setAttribute('href', tag ? h + '?deal=' + tag : h);
+    });
+  }
 
   bar.addEventListener('click', function(e){
     var b = e.target.closest('.pinb');
@@ -898,11 +932,36 @@ what a year of refills costs before deciding the machine is a bargain.</p>
       x.classList.toggle('on', on);
       x.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
-    apply(parseInt(pick.getAttribute('data-min'), 10));
+    apply(parseInt(pick.getAttribute('data-min'), 10),
+          pick.hasAttribute('data-max')
+            ? parseInt(pick.getAttribute('data-max'), 10) : null);
+    carry(pick);
   });
 
   prune();
-  apply(-1);
+
+  // Arriving with a pin already chosen on the page before.
+  var want = null;
+  try { want = new URL(location.href).searchParams.get('deal'); } catch (e) {}
+  var start = null;
+  if (want) {
+    [].forEach.call(bar.querySelectorAll('.pinb'), function(b){
+      if (!b.hidden && slugOf(b) === want) start = b;
+    });
+  }
+  if (start) {
+    [].forEach.call(bar.querySelectorAll('.pinb'), function(x){
+      var on = x === start;
+      x.classList.toggle('on', on);
+      x.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    apply(parseInt(start.getAttribute('data-min'), 10),
+          start.hasAttribute('data-max')
+            ? parseInt(start.getAttribute('data-max'), 10) : null);
+    carry(start);
+  } else {
+    apply(-1, null);
+  }
 })();
 
 /* The strip arrows and the tier filter.

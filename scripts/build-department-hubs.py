@@ -1433,8 +1433,11 @@ PAGE_JS = r'''<script>
     [].forEach.call(bar.querySelectorAll('.pinb'), function(b){
       var m = parseInt(b.getAttribute('data-min'), 10);
       if (m < 0) return;
+      var x = b.hasAttribute('data-max')
+        ? parseInt(b.getAttribute('data-max'), 10) : null;
       var n = cards.filter(function(c){
-        return parseInt(c.getAttribute('data-off'), 10) >= m; }).length;
+        var o = parseInt(c.getAttribute('data-off'), 10);
+        return o >= m && (x === null || o <= x); }).length;
       b.hidden = n === 0;
       if (!b.hidden) any = true;
       b.setAttribute('aria-label',
@@ -1446,11 +1449,12 @@ PAGE_JS = r'''<script>
     bar.hidden = !any;
   }
 
-  function apply(min){
+  function apply(min, max){
     var shown = 0;
     cards.forEach(function(c){
       var off = parseInt(c.getAttribute('data-off'), 10);
-      var ok  = (min < 0) || (off >= min);
+      var ok  = (min < 0) ||
+                (off >= min && (max === null || off <= max));
       c.hidden = !ok;
       if (ok) shown++;
     });
@@ -1467,8 +1471,38 @@ PAGE_JS = r'''<script>
     cards = [].slice.call(grid.querySelectorAll('.card'));
     prune();
     var on = bar.querySelector('.pinb.on');
-    apply(on ? parseInt(on.getAttribute('data-min'), 10) : -1);
+    apply(on ? parseInt(on.getAttribute('data-min'), 10) : -1,
+          on && on.hasAttribute('data-max')
+            ? parseInt(on.getAttribute('data-max'), 10) : null);
   });
+
+  /* MJ: "pick Black Friday Steals on a department, open a shelf, and it
+     should still show only 50% off and up." A chosen pin is written into
+     the address as ?deal=, every shelf link on the page carries it, and the
+     shelf reads it on arrival. The address is also what makes a filtered
+     view shareable and survive a reload. */
+  function slugOf(b){
+    var i = b.querySelector('img');
+    var m = i && i.getAttribute('src').match(/badges\/([a-z0-9-]+)\.png/);
+    return m ? m[1] : 'all';
+  }
+
+  function carry(pick){
+    var tag = pick.getAttribute('data-min') === '-1' ? null : slugOf(pick);
+    try {
+      var u = new URL(location.href);
+      if (tag) u.searchParams.set('deal', tag);
+      else u.searchParams.delete('deal');
+      history.replaceState(null, '', u);
+    } catch (e) { /* an old browser just loses the deep link */ }
+
+    // every shelf link on this page keeps the shopper's choice
+    [].forEach.call(document.querySelectorAll(
+        'a.shelf-tile[href^="/deals/"], a.shelf[href^="/deals/"]'), function(a){
+      var h = a.getAttribute('href').split('?')[0];
+      a.setAttribute('href', tag ? h + '?deal=' + tag : h);
+    });
+  }
 
   bar.addEventListener('click', function(e){
     var b = e.target.closest('.pinb');
@@ -1481,11 +1515,36 @@ PAGE_JS = r'''<script>
       x.classList.toggle('on', on);
       x.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
-    apply(parseInt(pick.getAttribute('data-min'), 10));
+    apply(parseInt(pick.getAttribute('data-min'), 10),
+          pick.hasAttribute('data-max')
+            ? parseInt(pick.getAttribute('data-max'), 10) : null);
+    carry(pick);
   });
 
   prune();
-  apply(-1);
+
+  // Arriving with a pin already chosen on the page before.
+  var want = null;
+  try { want = new URL(location.href).searchParams.get('deal'); } catch (e) {}
+  var start = null;
+  if (want) {
+    [].forEach.call(bar.querySelectorAll('.pinb'), function(b){
+      if (!b.hidden && slugOf(b) === want) start = b;
+    });
+  }
+  if (start) {
+    [].forEach.call(bar.querySelectorAll('.pinb'), function(x){
+      var on = x === start;
+      x.classList.toggle('on', on);
+      x.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    apply(parseInt(start.getAttribute('data-min'), 10),
+          start.hasAttribute('data-max')
+            ? parseInt(start.getAttribute('data-max'), 10) : null);
+    carry(start);
+  } else {
+    apply(-1, null);
+  }
 })();
 
 /* The strip arrows and the tier filter.
@@ -1643,15 +1702,33 @@ def pin_bar(shown):
     # So every level is rendered and the browser hides the ones that nothing
     # matches, once the live cards have landed. The server's count is kept as
     # a starting hint so the bar is right before any script runs.
-    levels = [(floor, slug_, label, sum(1 for d in shown if d >= floor))
-              for floor, slug_, label in TIER_PINS]
+    # MJ, 20 Dec: "All deals has everything inside it. Black Friday Steals
+    # shows 50% off and up. Gold Deals shows 30 to 49. Black Friday Prices
+    # shows 15 to 29. Each pin does only its own job."
+    #
+    # They were cumulative before, so Gold said "30 to 49% off" on the pin
+    # and showed everything 30 and over -- the 50%-off Steals included. The
+    # label promised a band and the filter gave a floor. Each pin now carries
+    # the top of its band as well, and the top one has none.
+    ceilings = {}
+    floors = sorted((f for f, _s, _l in TIER_PINS), reverse=True)
+    for n, f in enumerate(floors):
+        ceilings[f] = None if n == 0 else floors[n - 1] - 1
+
+    levels = []
+    for floor, slug_, label in TIER_PINS:
+        top = ceilings[floor]
+        n = sum(1 for d in shown
+                if d >= floor and (top is None or d <= top))
+        levels.append((floor, top, slug_, label, n))
 
     out = ['  <nav class="pinbar" aria-label="How good the deal is">',
            '    <button class="pinb on" type="button" data-min="-1" '
            'aria-pressed="true" aria-label="All deals">'
            '<img src="/assets/badges/all-deals.png" alt="All Deals"></button>']
-    for floor, slug_, label, n in levels:
-        out.append(f'    <button class="pinb" type="button" data-min="{floor}" '
+    for floor, top, slug_, label, n in levels:
+        cap = "" if top is None else f' data-max="{top}"'
+        out.append(f'    <button class="pinb" type="button" data-min="{floor}"{cap} '
                    f'aria-pressed="false" aria-label="{esc(label)}, {n} deals">'
                    f'<img src="/assets/badges/{slug_}.png" alt="{esc(label)}"></button>')
     out.append('    <p class="pincount" role="status"></p>')
@@ -1967,7 +2044,7 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
             # so it keeps the search route -- linking it to a page that was
             # never written is a dead end for a shopper and a 404 for
             # Googlebot, which is how Sports Memorabilia broke this build.
-            stocked = ours or AMAZON_SHELVES.get(key, {}).get(sub, 0)
+            stocked = sub in SHELF_PAGES.get(key, set())
             href = ("/deals/%s/%s/" % (key, slug(sub)) if stocked
                     else "/search?cat=%s&amp;sub=%s" % (key, quote(sub)))
             tiles_s.append(
@@ -2140,6 +2217,29 @@ EBAY_PICKS = ROOT / "data" / "ebay-picks.json"
 AMAZON_PICKS = ROOT / "data" / "amazon-picks.json"
 
 
+SHELF_PAGES: dict = {}          # dept -> {shelf names that get a page}
+
+
+def shelves_with_pages(key, dept_items) -> set:
+    """Exactly the shelves this run writes a page for.
+
+    The link and the page were decided from two different sources before:
+    the link from the fillers file's own_products, the page from the
+    catalogue plus Amazon. They disagreed on collectibles-art's Sports
+    Memorabilia -- the fillers file counted stock the catalogue does not
+    have -- so the page linked to a shelf that was never built. Twice,
+    because the first fix changed only one of the two sources.
+    """
+    counts = {}
+    for i in dept_items:
+        sb = (i.get("subcategory") or "").strip()
+        if sb:
+            counts[sb] = counts.get(sb, 0) + 1
+    for sb, n in AMAZON_SHELVES.get(key, {}).items():
+        counts[sb] = counts.get(sb, 0) + n
+    return {sb for sb, n in counts.items() if n >= 1}
+
+
 def _amazon_shelves() -> dict:
     """How many Amazon ASINs sit on each shelf, read from our own decisions.
 
@@ -2268,6 +2368,9 @@ def main() -> int:
     print(f"Building department hubs (minimum {MIN_ITEMS} products)")
     print(f"  catalogue {len(items) - len(picks):,} + eBay {n_eb} + "
           f"Amazon {n_am} = {len(items):,} items\n")
+    for key in eligible:
+        SHELF_PAGES[key] = shelves_with_pages(key, grouped[key])
+
     shelf_pages = 0
     for key, meta in sorted(eligible.items()):
         n, c, shown = build(key, meta, grouped[key], eligible, stamp)
@@ -2280,13 +2383,7 @@ def main() -> int:
         # by design -- clause 2(h) keeps them out of this repo -- so counting
         # only catalogue rows gave 64 shelf pages when 230 shelves have
         # stock, and every Amazon-only shelf was left pointing at /search.
-        subs = {}
-        for i in grouped[key]:
-            sb = (i.get("subcategory") or "").strip()
-            if sb:
-                subs[sb] = subs.get(sb, 0) + 1
-        for sb, cnt in AMAZON_SHELVES.get(key, {}).items():
-            subs[sb] = subs.get(sb, 0) + cnt
+        subs = {sb: 1 for sb in SHELF_PAGES.get(key, set())}
         for sb, cnt in sorted(subs.items(), key=lambda kv: -kv[1]):
             # Every shelf that gets a TILE must get a PAGE. The two rules
             # disagreed on the first build: the strip shows a tile for any
@@ -2299,7 +2396,32 @@ def main() -> int:
                 continue
             build(key, meta, grouped[key], eligible, stamp, only_sub=sb)
             shelf_pages += 1
-    print(f"\n  {shelf_pages} shelf pages written under deals/")
+    # Remove shelf pages this run did not write.
+    #
+    # A shelf that loses its last product keeps its folder from the run
+    # before, and that stale page keeps linking to whatever its siblings
+    # were then. collectibles-art/wall-art-prints survived two threshold
+    # changes that way, and its old copy was still linking to Sports
+    # Memorabilia -- a page nothing builds any more. The gate caught the
+    # dead link; the cause was the orphan, not the link.
+    stale = 0
+    for dept_dir in OUT.iterdir():
+        if not dept_dir.is_dir():
+            continue
+        keep = {slug(sb) for sb in SHELF_PAGES.get(dept_dir.name, set())}
+        for child in dept_dir.iterdir():
+            if not child.is_dir() or child.name in keep:
+                continue
+            page = child / "index.html"
+            # Only ever a shelf page of ours: a folder holding one
+            # index.html and nothing else.
+            if page.exists() and len(list(child.iterdir())) == 1:
+                page.unlink()
+                child.rmdir()
+                stale += 1
+                print(f"    removed stale shelf page /deals/{dept_dir.name}/{child.name}/")
+    print(f"\n  {shelf_pages} shelf pages written under deals/"
+          + (f", {stale} stale removed" if stale else ""))
 
     if skipped:
         print("\n  no page (too few products, a thin page is worse than none):")
