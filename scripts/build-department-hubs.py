@@ -1558,7 +1558,7 @@ def shelf_strip(key, items):
 
 
 
-def pin_bar():
+def pin_bar(shown):
     """MJ's five pins as a filter bar, sitting under the subcategory strip.
 
     His layout, 20 Dec: subcategories on top, then "all deals Black Friday
@@ -1571,13 +1571,26 @@ def pin_bar():
     page into four short rows and pushed the rest of the department down the
     screen. Everything funnels into one grid now.
     """
+    # A pin that leads to an empty grid does not ship. MJ's own rule, from
+    # the Electronics spec: nobody clicks a filter and lands on nothing. On
+    # 20 Dec /deals/home and /deals/toys both offered Black Friday Steals
+    # and both had zero deals at that level, so the pin was an invitation to
+    # an empty page. A level needs real deals in THIS department to appear.
+    levels = []
+    for floor, slug_, label in TIER_PINS:
+        n = sum(1 for d in shown if d >= floor)
+        if n:
+            levels.append((floor, slug_, label, n))
+    if not levels:
+        return ""
+
     out = ['  <nav class="pinbar" aria-label="How good the deal is">',
            '    <button class="pinb on" type="button" data-min="-1" '
            'aria-pressed="true" aria-label="All deals">'
            '<img src="/assets/badges/all-deals.png" alt="All Deals"></button>']
-    for floor, slug_, label in TIER_PINS:
+    for floor, slug_, label, n in levels:
         out.append(f'    <button class="pinb" type="button" data-min="{floor}" '
-                   f'aria-pressed="false" aria-label="{esc(label)}">'
+                   f'aria-pressed="false" aria-label="{esc(label)}, {n} deals">'
                    f'<img src="/assets/badges/{slug_}.png" alt="{esc(label)}"></button>')
     out.append('    <p class="pincount" role="status"></p>')
     out.append('  </nav>')
@@ -1700,6 +1713,7 @@ def build(key, meta, items, all_depts, stamp):
             shown = shown[:MAX_CARDS - len(top_up)] + top_up
 
     cards = []
+    card_offs = []
 
     card_html = {}
     for i in shown:
@@ -1754,6 +1768,7 @@ def build(key, meta, items, all_depts, stamp):
         </div>
       </a>"""
         cards.append(_card)
+        card_offs.append(pct)
         card_html[id(i)] = _card
 
     strip_html, shelf_links = shelf_strip(key, items)
@@ -1951,7 +1966,7 @@ def build(key, meta, items, all_depts, stamp):
        first thing. The sentence that used to sit here is below the grid. -->
 {strip_html}
 
-{pin_bar()}
+{pin_bar(card_offs[:60])}
 
   <div class="grid" id="deals">
 {chr(10).join(cards[:60])}
