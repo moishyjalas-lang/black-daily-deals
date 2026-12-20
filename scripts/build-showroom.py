@@ -420,15 +420,37 @@ def main():
     # filtering it in place. Match either spelling rather than the exact
     # string -- an exact match here broke the whole showroom build the
     # moment one attribute was added to that tag.
-    m = re.search(r'<div class="grid"(?: id="deals")?>', html)
+    # Replace the whole shopping block, not just the grid. Since 20 Dec the
+    # grid is wrapped in <div class="shoprow"><aside Filters><div gridwrap>,
+    # so cutting from the grid alone left shoprow and gridwrap opened and
+    # never closed -- two unbalanced divs on the live Beauty page, plus an
+    # orphan Filters rail with no grid to filter. Falls back to the bare grid
+    # for a page built before that wrapper existed.
+    m = re.search(r'<div class="shoprow">', html)
+    if not m:
+        m = re.search(r'<div class="grid"(?: id="deals")?>', html)
     if not m:
         raise SystemExit("build-showroom: no product grid found in " + str(path))
     start = m.start()
-    for marker in ('<section class="shelves">', '<p class="standfirst">',
-                   '<div class="readmore">'):
-        if marker in html:
-            end = html.index(marker)
+    # Search for the end marker AFTER the grid, not from the top of the file.
+    # On 20 Dec the hub moved "Everything inside X" ABOVE the grid, so
+    # html.index() found that section before `start`, end came out lower than
+    # start, and the splice duplicated everything between them -- two product
+    # grids and two Filters rails on the live Beauty page, with duplicate
+    # element ids. Anchoring the search to `start` makes the slice correct
+    # wherever that section sits.
+    end = None
+    # "Everything inside X" now sits ABOVE the grid, so it is no longer the
+    # first thing after it; the prose below the products is.
+    for marker in ('<p class="standfirst">', '<div class="readmore">',
+                   '<section class="shelves">'):
+        at = html.find(marker, start)
+        if at != -1:
+            end = at
             break
+    if end is None:
+        raise SystemExit(
+            "build-showroom: no section found after the grid in " + str(path))
     html = html[:start] + SHOWROOM + "\n  " + html[end:]
 
     html = html.replace("</head>", CSS + "</head>", 1)
