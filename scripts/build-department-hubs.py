@@ -1105,6 +1105,42 @@ before deciding the bundle is good value.</p>
 }
 
 
+# ---------------------------------------------------------------------------
+# MJ'S FOUR DEAL PINS
+#
+# He designed these himself on 20 Dec and sent them as one sheet; they were cut
+# to transparent PNGs in assets/badges/ and nothing about them was redrawn or
+# recoloured. They go on the card exactly as he made them, scaled, sitting in
+# the corner like a wax seal on an envelope.
+#
+# A PIN IS A CLAIM, so it is only earned against a was-price the merchant
+# actually gave us. No was-price, no pin -- we never work a tier out from a
+# discount we invented. That is the same rule the Steals tier has always had,
+# applied to all four.
+# ---------------------------------------------------------------------------
+TIER_PINS = [
+    (50, "black-friday-steals",        "Black Friday Steals, 50% off or more"),
+    (30, "gold-deals",                 "Gold Deals, 30 to 49% off"),
+    (15, "black-friday-prices",        "Black Friday Prices, 15 to 29% off"),
+]
+
+
+def tier_pin(price, was):
+    """The pin this product has earned, or nothing."""
+    try:
+        p, o = float(price or 0), float(was or 0)
+    except (TypeError, ValueError):
+        return "", ""
+    if not (p > 0 and o > p):
+        return "", ""
+    off = (o - p) / o * 100
+    for floor, slug_, alt in TIER_PINS:
+        if off >= floor:
+            return (f'<img class="pin" src="/assets/badges/{slug_}.png" '
+                    f'alt="{alt}" loading="lazy" decoding="async">'), slug_
+    return "", ""
+
+
 def esc(t) -> str:
     return html.escape(str(t or ""), quote=True)
 
@@ -1185,12 +1221,78 @@ CSS = """
   .fig b{display:block;font-family:'Playfair Display',Georgia,serif;
          color:var(--gold2);font-size:28px;line-height:1.1;margin-bottom:4px;}
   .fig span{font-size:12.5px;color:var(--muted);}
+  /* ---- MJ's deal pins -------------------------------------------------
+     His artwork, placed, never redrawn. It sits half over the card's top
+     edge like a wax seal, at a third of the card's width, so it never covers
+     the photograph or the price. The card itself is untouched: same glass,
+     same gold edge. The pin simply sits on top of it. */
+  /* ---- the shelf strip ------------------------------------------------
+     Scrolls right to left, with a visible arrow each side and a thin gold
+     bar underneath. Nielsen Norman's finding is that people miss sideways
+     content because they expect to scroll down -- their fix is exactly this:
+     arrows on screen at ALL times, never on hover, and something that shows
+     how much is left. The plain list of the same shelves sits further down
+     the page, because the research is equally clear that a sideways strip
+     must never be the only way in. */
+  .strip{position:relative;margin:4px 0 26px;}
+  .strip-rail{display:flex;gap:12px;overflow-x:auto;scroll-behavior:smooth;
+              padding:4px 2px 12px;scrollbar-width:thin;
+              scrollbar-color:var(--gold2) rgba(255,255,255,.08);}
+  .strip-rail::-webkit-scrollbar{height:6px;}
+  .strip-rail::-webkit-scrollbar-track{background:rgba(255,255,255,.08);border-radius:99px;}
+  .strip-rail::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#d5a047,#f0cd84);
+                                       border-radius:99px;}
+  .shelf-chip{flex:0 0 auto;display:flex;align-items:center;gap:9px;
+              background:var(--glass);backdrop-filter:blur(13px);
+              border:1px solid var(--glass-edge);border-radius:14px;
+              padding:10px 15px;text-decoration:none;color:var(--ivory);
+              font-size:14.5px;white-space:nowrap;}
+  .shelf-chip:hover{border-color:rgba(213,160,71,.55);color:var(--gold2);}
+  .shelf-chip b{color:var(--gold2);font-weight:600;}
+  .shelf-chip span{color:var(--muted);font-size:12.5px;}
+  .strip-arrow{position:absolute;top:calc(50% - 26px);transform:translateY(-50%);
+               width:38px;height:38px;border-radius:50%;cursor:pointer;z-index:4;
+               background:var(--glass);backdrop-filter:blur(13px);
+               border:1px solid rgba(213,160,71,.45);color:var(--gold2);
+               font-size:17px;line-height:1;display:flex;align-items:center;
+               justify-content:center;}
+  .strip-arrow:hover{border-color:var(--gold2);}
+  .strip-arrow.left{left:-6px;} .strip-arrow.right{right:-6px;}
+  /* ---- the filter -----------------------------------------------------
+     Glass, never a slab: MJ's standing rule is that the showroom behind has
+     to stay visible. Chips rather than a sidebar, so it works the same on a
+     phone, where a left-hand panel would eat the screen. */
+  .filters{display:flex;flex-wrap:wrap;gap:9px;align-items:center;
+           background:var(--glass);backdrop-filter:blur(13px);
+           border:1px solid var(--glass-edge);border-radius:16px;
+           padding:13px 15px;margin:0 0 18px;}
+  .filters .flabel{color:var(--muted);font-size:12.5px;margin-right:2px;}
+  .fchip{background:transparent;border:1px solid var(--glass-edge);
+         color:var(--ivory);border-radius:99px;padding:7px 13px;font-size:13.5px;
+         cursor:pointer;font-family:inherit;}
+  .fchip:hover{border-color:rgba(213,160,71,.5);color:var(--gold2);}
+  .fchip[aria-pressed="true"]{border-color:var(--gold2);color:var(--gold2);
+                              background:rgba(213,160,71,.12);}
+  .fcount{color:var(--muted);font-size:12.5px;margin-left:auto;}
+  @media(max-width:640px){
+    .card .pin{width:70%;}
+    .strip-arrow{display:none;}   /* a thumb swipes; the bar still shows */
+  }
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
         gap:16px;margin:22px 0 10px;}
   .card{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
         border-radius:16px;overflow:hidden;text-decoration:none;
         color:var(--text);display:flex;flex-direction:column;}
   .card:hover{border-color:rgba(213,160,71,.5);}
+  /* The pin hangs over the card's top edge, so this card must not clip its
+     own children -- the base rule above sets overflow:hidden for the photo
+     corners, and these three lines have to come after it to win. */
+  .card{overflow:visible;position:relative;}
+  .card .shot{border-radius:15px 15px 0 0;overflow:hidden;}
+  .card .pin{position:absolute;top:-12px;left:50%;transform:translateX(-50%);
+             width:62%;max-width:150px;height:auto;z-index:3;pointer-events:none;
+             filter:drop-shadow(0 3px 7px rgba(8,6,4,.5));}
+  .card.haspin{padding-top:18px;}
   /* A text-only card shares a grid row with photo cards, so it stretches
      to their height. Centring its content makes that read as a tile
      rather than a card with a hole in it. */
@@ -1271,6 +1373,139 @@ CSS = """
 # but only when that category actually has a live offer, so the link never
 # points at an empty page.
 _OFFERS_CACHE = None
+
+
+PAGE_JS = r'''<script>
+/* The strip arrows and the tier filter.
+
+   Everything this touches is ALREADY in the HTML: every product, every shelf
+   link, every pin. If this script never runs -- old browser, blocked JS, a
+   crawler that does not execute it -- the page is complete and nothing is
+   missing. That is on purpose: the products are what the page is for, and
+   they must never depend on JavaScript to exist. */
+(function () {
+  var rail = document.querySelector('.strip-rail');
+  if (rail) {
+    document.querySelectorAll('.strip-arrow').forEach(function (b) {
+      b.addEventListener('click', function () {
+        /* Advance by most of a screenful, which is what NN/g recommends over
+           nudging: people want the next page of tiles, not a few pixels. */
+        var step = Math.max(220, rail.clientWidth * 0.8);
+        rail.scrollBy({ left: b.classList.contains('left') ? -step : step,
+                        behavior: 'smooth' });
+      });
+    });
+    /* An arrow pointing at nothing is a dead control, so hide it at each end. */
+    var sync = function () {
+      var l = document.querySelector('.strip-arrow.left');
+      var r = document.querySelector('.strip-arrow.right');
+      if (l) l.style.visibility = rail.scrollLeft > 4 ? 'visible' : 'hidden';
+      if (r) r.style.visibility =
+        (rail.scrollLeft + rail.clientWidth) < (rail.scrollWidth - 4) ? 'visible' : 'hidden';
+    };
+    rail.addEventListener('scroll', sync);
+    window.addEventListener('resize', sync);
+    sync();
+  }
+
+  var chips = document.querySelectorAll('.fchip');
+  var cards = document.querySelectorAll('.grid .card');
+  var count = document.querySelector('.fcount');
+  if (!chips.length || !cards.length) return;
+  chips.forEach(function (c) {
+    c.addEventListener('click', function () {
+      var want = c.getAttribute('data-filter') || '';
+      chips.forEach(function (o) {
+        o.setAttribute('aria-pressed', String(o === c));
+      });
+      var shown = 0;
+      cards.forEach(function (card) {
+        var ok = !want || card.getAttribute('data-tier') === want;
+        card.style.display = ok ? '' : 'none';
+        if (ok) shown++;
+      });
+      if (count) count.textContent = shown + ' of ' + cards.length + ' shown';
+    });
+  });
+})();
+</script>
+'''
+
+
+def shelf_strip(key, items):
+    """The scrolling shelf strip, and the tier filter above the grid.
+
+    Only shelves that actually hold stock get a tile. A tile that opens an
+    empty page is worse than no tile, and it is also the thing that made the
+    twenty-shelf plan unbuildable today: Electronics has 268 products of which
+    155 are power stations, so most shelves would have been empty tiles.
+
+    The arrows are always on screen, never hover-only, and the gold bar under
+    the rail shows how much is left -- that is NN/g's own fix list for sideways
+    scrolling, which people otherwise miss because they expect to scroll down.
+    """
+    counts = {}
+    for i in items:
+        sub = (i.get("subcategory") or "").strip()
+        if sub:
+            counts[sub] = counts.get(sub, 0) + 1
+    shelves = sorted(counts.items(), key=lambda kv: -kv[1])
+    if len(shelves) < 2:
+        return "", ""
+
+    chips = "\n".join(
+        f'      <a class="shelf-chip" href="/search?cat={esc(key)}&sub={esc(name)}">'
+        f'<b>{esc(name)}</b><span>{n}</span></a>'
+        for name, n in shelves)
+    strip = (
+        '  <nav class="strip" aria-label="Shelves in this department">\n'
+        '    <button class="strip-arrow left" type="button" aria-label="Scroll left">&lsaquo;</button>\n'
+        f'    <div class="strip-rail">\n{chips}\n    </div>\n'
+        '    <button class="strip-arrow right" type="button" aria-label="Scroll right">&rsaquo;</button>\n'
+        '  </nav>')
+
+    # The same shelves as ordinary links. The research is blunt about this:
+    # essential content behind a sideways scroll gets missed, and a strip must
+    # never be the only route in. It costs one line of HTML and Google reads it.
+    plain = (
+        '  <p class="note">Shelves here: '
+        + " &middot; ".join(
+            f'<a href="/search?cat={esc(key)}&sub={esc(name)}">{esc(name)}</a>'
+            for name, _ in shelves)
+        + "</p>")
+    return strip, plain
+
+
+def tier_filter(items):
+    """Chips that narrow the grid to one of MJ's four tiers, plus a store."""
+    tiers = {}
+    for i in items:
+        try:
+            pp, oo = float(i.get("price") or 0), float(i.get("original_price") or 0)
+        except (TypeError, ValueError):
+            continue
+        if not (pp > 0 and oo > pp):
+            continue
+        off = (oo - pp) / oo * 100
+        for floor, slug_, _alt in TIER_PINS:
+            if off >= floor:
+                tiers[slug_] = tiers.get(slug_, 0) + 1
+                break
+    if not tiers:
+        return ""
+    label = {"black-friday-steals": "Black Friday Steals",
+             "gold-deals": "Gold Deals",
+             "black-friday-prices": "Black Friday Prices"}
+    chips = "".join(
+        f'<button class="fchip" type="button" data-filter="{t}" aria-pressed="false">'
+        f'{label[t]} <span style="opacity:.6">{n}</span></button>'
+        for _f, t, _a in TIER_PINS if (n := tiers.get(t)))
+    return ('  <div class="filters">\n'
+            '    <span class="flabel">Show</span>\n'
+            '    <button class="fchip" type="button" data-filter="" aria-pressed="true">Everything</button>\n'
+            f'    {chips}\n'
+            '    <span class="fcount"></span>\n'
+            '  </div>')
 
 
 def live_offers(key):
@@ -1383,7 +1618,9 @@ def build(key, meta, items, all_depts, stamp):
         shot_block = (f'<div class="shot">{shot}{badge}</div>' if shot
                       else '')
         name_badge = '' if shot else badge
-        cards.append(f"""      <a class="card{'' if shot else ' noshot'}" href="{esc(href)}"{rel}>
+        pin_html, pin_slug = tier_pin(p, o)
+        cards.append(f"""      <a class="card{'' if shot else ' noshot'}{' haspin' if pin_html else ''}" href="{esc(href)}"{rel} data-tier="{pin_slug}" data-store="{esc(i.get('store') or '')}" data-off="{((o - p) / o * 100) if (p and o and o > p) else 0:.0f}" data-price="{p or 0}">
+        {pin_html}
         {shot_block}
         <div class="info">
           {name_badge}
@@ -1392,6 +1629,9 @@ def build(key, meta, items, all_depts, stamp):
           <div class="price">{money(p) if p else ''}{was}</div>
         </div>
       </a>""")
+
+    strip_html, shelf_links = shelf_strip(key, items)
+    filter_html = tier_filter(items)
 
     figs = [f'<div class="fig"><b>{len(items):,}</b><span>deals tracked here</span></div>']
     if checkable:
@@ -1579,9 +1819,15 @@ def build(key, meta, items, all_depts, stamp):
        beginning... if there's a message, it's on the bottom." A shopper
        opening a category came for the products, so the products are the
        first thing. The sentence that used to sit here is below the grid. -->
+{strip_html}
+
+{filter_html}
+
   <div class="grid">
 {chr(10).join(cards)}
   </div>
+
+{shelf_links}
 
 {shelf_line}
 
@@ -1625,7 +1871,7 @@ def build(key, meta, items, all_depts, stamp):
   </footer>
 </div>
 {subscribe_block.script_tag(ASSET_V)}
-</body>
+{PAGE_JS}</body>
 </html>
 """
     d = OUT / key

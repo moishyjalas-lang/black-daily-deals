@@ -68,12 +68,78 @@
   .fig b{display:block;font-family:'Playfair Display',Georgia,serif;
          color:var(--gold2);font-size:28px;line-height:1.1;margin-bottom:4px;}
   .fig span{font-size:12.5px;color:var(--muted);}
+  /* ---- MJ's deal pins -------------------------------------------------
+     His artwork, placed, never redrawn. It sits half over the card's top
+     edge like a wax seal, at a third of the card's width, so it never covers
+     the photograph or the price. The card itself is untouched: same glass,
+     same gold edge. The pin simply sits on top of it. */
+  /* ---- the shelf strip ------------------------------------------------
+     Scrolls right to left, with a visible arrow each side and a thin gold
+     bar underneath. Nielsen Norman's finding is that people miss sideways
+     content because they expect to scroll down -- their fix is exactly this:
+     arrows on screen at ALL times, never on hover, and something that shows
+     how much is left. The plain list of the same shelves sits further down
+     the page, because the research is equally clear that a sideways strip
+     must never be the only way in. */
+  .strip{position:relative;margin:4px 0 26px;}
+  .strip-rail{display:flex;gap:12px;overflow-x:auto;scroll-behavior:smooth;
+              padding:4px 2px 12px;scrollbar-width:thin;
+              scrollbar-color:var(--gold2) rgba(255,255,255,.08);}
+  .strip-rail::-webkit-scrollbar{height:6px;}
+  .strip-rail::-webkit-scrollbar-track{background:rgba(255,255,255,.08);border-radius:99px;}
+  .strip-rail::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#d5a047,#f0cd84);
+                                       border-radius:99px;}
+  .shelf-chip{flex:0 0 auto;display:flex;align-items:center;gap:9px;
+              background:var(--glass);backdrop-filter:blur(13px);
+              border:1px solid var(--glass-edge);border-radius:14px;
+              padding:10px 15px;text-decoration:none;color:var(--ivory);
+              font-size:14.5px;white-space:nowrap;}
+  .shelf-chip:hover{border-color:rgba(213,160,71,.55);color:var(--gold2);}
+  .shelf-chip b{color:var(--gold2);font-weight:600;}
+  .shelf-chip span{color:var(--muted);font-size:12.5px;}
+  .strip-arrow{position:absolute;top:calc(50% - 26px);transform:translateY(-50%);
+               width:38px;height:38px;border-radius:50%;cursor:pointer;z-index:4;
+               background:var(--glass);backdrop-filter:blur(13px);
+               border:1px solid rgba(213,160,71,.45);color:var(--gold2);
+               font-size:17px;line-height:1;display:flex;align-items:center;
+               justify-content:center;}
+  .strip-arrow:hover{border-color:var(--gold2);}
+  .strip-arrow.left{left:-6px;} .strip-arrow.right{right:-6px;}
+  /* ---- the filter -----------------------------------------------------
+     Glass, never a slab: MJ's standing rule is that the showroom behind has
+     to stay visible. Chips rather than a sidebar, so it works the same on a
+     phone, where a left-hand panel would eat the screen. */
+  .filters{display:flex;flex-wrap:wrap;gap:9px;align-items:center;
+           background:var(--glass);backdrop-filter:blur(13px);
+           border:1px solid var(--glass-edge);border-radius:16px;
+           padding:13px 15px;margin:0 0 18px;}
+  .filters .flabel{color:var(--muted);font-size:12.5px;margin-right:2px;}
+  .fchip{background:transparent;border:1px solid var(--glass-edge);
+         color:var(--ivory);border-radius:99px;padding:7px 13px;font-size:13.5px;
+         cursor:pointer;font-family:inherit;}
+  .fchip:hover{border-color:rgba(213,160,71,.5);color:var(--gold2);}
+  .fchip[aria-pressed="true"]{border-color:var(--gold2);color:var(--gold2);
+                              background:rgba(213,160,71,.12);}
+  .fcount{color:var(--muted);font-size:12.5px;margin-left:auto;}
+  @media(max-width:640px){
+    .card .pin{width:70%;}
+    .strip-arrow{display:none;}   /* a thumb swipes; the bar still shows */
+  }
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
         gap:16px;margin:22px 0 10px;}
   .card{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
         border-radius:16px;overflow:hidden;text-decoration:none;
         color:var(--text);display:flex;flex-direction:column;}
   .card:hover{border-color:rgba(213,160,71,.5);}
+  /* The pin hangs over the card's top edge, so this card must not clip its
+     own children -- the base rule above sets overflow:hidden for the photo
+     corners, and these three lines have to come after it to win. */
+  .card{overflow:visible;position:relative;}
+  .card .shot{border-radius:15px 15px 0 0;overflow:hidden;}
+  .card .pin{position:absolute;top:-12px;left:50%;transform:translateX(-50%);
+             width:62%;max-width:150px;height:auto;z-index:3;pointer-events:none;
+             filter:drop-shadow(0 3px 7px rgba(8,6,4,.5));}
+  .card.haspin{padding-top:18px;}
   /* A text-only card shares a grid row with photo cards, so it stretches
      to their height. Centring its content makes that read as a tile
      rather than a card with a hole in it. */
@@ -174,8 +240,25 @@
        beginning... if there's a message, it's on the bottom." A shopper
        opening a category came for the products, so the products are the
        first thing. The sentence that used to sit here is below the grid. -->
+  <nav class="strip" aria-label="Shelves in this department">
+    <button class="strip-arrow left" type="button" aria-label="Scroll left">&lsaquo;</button>
+    <div class="strip-rail">
+      <a class="shelf-chip" href="/search?cat=fashion&sub=Accessories"><b>Accessories</b><span>3</span></a>
+      <a class="shelf-chip" href="/search?cat=fashion&sub=Bags &amp; Luggage"><b>Bags &amp; Luggage</b><span>1</span></a>
+    </div>
+    <button class="strip-arrow right" type="button" aria-label="Scroll right">&rsaquo;</button>
+  </nav>
+
+  <div class="filters">
+    <span class="flabel">Show</span>
+    <button class="fchip" type="button" data-filter="" aria-pressed="true">Everything</button>
+    <button class="fchip" type="button" data-filter="gold-deals" aria-pressed="false">Gold Deals <span style="opacity:.6">2</span></button>
+    <span class="fcount"></span>
+  </div>
+
   <div class="grid">
-      <a class="card" href="/deal/verb-t-shirt-r4943443252843839577">
+      <a class="card haspin" href="/deal/verb-t-shirt-r4943443252843839577" data-tier="gold-deals" data-store="Verb Products" data-off="40" data-price="9.0">
+        <img class="pin" src="/assets/badges/gold-deals.png" alt="Gold Deals, 30 to 49% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/2019_Verb_T-Shirt.png?v=1776969256" alt="Verb T-Shirt" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">40% off</span></div>
         <div class="info">
           
@@ -184,7 +267,8 @@
           <div class="price">$9.00<span class="was">$15.00</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/verb-t-shirt-r4943443252843872345">
+      <a class="card haspin" href="/deal/verb-t-shirt-r4943443252843872345" data-tier="gold-deals" data-store="Verb Products" data-off="40" data-price="9.0">
+        <img class="pin" src="/assets/badges/gold-deals.png" alt="Gold Deals, 30 to 49% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/2019_Verb_T-Shirt.png?v=1776969256" alt="Verb T-Shirt" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">40% off</span></div>
         <div class="info">
           
@@ -193,7 +277,8 @@
           <div class="price">$9.00<span class="was">$15.00</span></div>
         </div>
       </a>
-      <a class="card noshot" href="https://www.amazon.com/dp/B08HLG7KML?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card noshot" href="https://www.amazon.com/dp/B08HLG7KML?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="Amazon" data-off="0" data-price="0">
+        
         
         <div class="info">
           
@@ -202,7 +287,8 @@
           <div class="price"></div>
         </div>
       </a>
-      <a class="card noshot" href="https://www.amazon.com/dp/B0GXW3HSTB?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card noshot" href="https://www.amazon.com/dp/B0GXW3HSTB?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="Amazon" data-off="0" data-price="0">
+        
         
         <div class="info">
           
@@ -211,7 +297,8 @@
           <div class="price"></div>
         </div>
       </a>
-      <a class="card noshot" href="https://www.amazon.com/dp/B08VHBSMMX?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card noshot" href="https://www.amazon.com/dp/B08VHBSMMX?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="Amazon" data-off="0" data-price="0">
+        
         
         <div class="info">
           
@@ -220,7 +307,8 @@
           <div class="price"></div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/198645914915?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/198645914915?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="4.0">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/L9cAAeSwJFFqmxKl/s-l500.jpg" alt="Women&#x27;s Sheer Chiffon Maxi Dress - A New Day Cream Medium *SEE DEAL!!!*" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -229,7 +317,8 @@
           <div class="price">$4.00</div>
         </div>
       </a>
-      <a class="card" href="/deal/bucket-hat-r4943440429012090969">
+      <a class="card" href="/deal/bucket-hat-r4943440429012090969" data-tier="" data-store="Verb Products" data-off="0" data-price="15.0">
+        
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/verb_purple_bucket_hat.png?v=1780498518" alt="Bucket Hat" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -238,7 +327,8 @@
           <div class="price">$15.00</div>
         </div>
       </a>
-      <a class="card" href="/deal/rainbow-tote-r4943440585008644185">
+      <a class="card" href="/deal/rainbow-tote-r4943440585008644185" data-tier="" data-store="Verb Products" data-off="0" data-price="15.0">
+        
         <div class="shot"><img src="https://cdn.shopify.com/s/files/1/0045/9790/7545/files/Verb_Canvas_Tote_Bag_2023_Front.png?v=1780498311" alt="Rainbow Tote" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -247,7 +337,8 @@
           <div class="price">$15.00</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/113392202868?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/113392202868?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="19.9">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/TpAAAOSw~Y5c7Wrq/s-l500.jpg" alt="New Women Large PU Leather Tote Bag Commute Handbag Shoulder Satchel Bag Elegant" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -256,7 +347,8 @@
           <div class="price">$19.90</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/188278001108?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/188278001108?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="19.99">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/CUUAAeSwHVtq-ADy/s-l500.jpg" alt="Women&#x27;s Sleeveless Velvet Midi Slip Dress - A New Day" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -265,7 +357,8 @@
           <div class="price">$19.99</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/206390350340?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/206390350340?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="19.99">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/NnwAAeSwQClq~nnX/s-l500.jpg" alt="Women&#x27;s Contrast Lace Trim Midi Dress - A New Day" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -274,7 +367,8 @@
           <div class="price">$19.99</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/236799500030?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/236799500030?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="19.99">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/zWAAAeSwmWxq90RM/s-l500.jpg" alt="DKNY Women&#x27;s Lightweight Breathable Side Slits Pullover Soft Linen Dress" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -283,7 +377,8 @@
           <div class="price">$19.99</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/358339011617?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/358339011617?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="19.99">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/~awAAeSwqGNpuFj9/s-l500.jpg" alt="NEW Vintage Luna Pier Unisex Denim Jean Blue Jacket Size 3XL" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -292,7 +387,8 @@
           <div class="price">$19.99</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/227436343406?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/227436343406?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="20.23">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/FrgAAeSw7dlqWzaP/s-l500.jpg" alt="Women Lady Leather Handbags Messenger Shoulder Bags Tote Satchel Purse Large" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -301,7 +397,8 @@
           <div class="price">$20.23</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/287380718429?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/287380718429?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="22.49">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/NUAAAeSwe5tp4VZp/s-l500.jpg" alt="TA2 Men&#x27;s Lined Windbreaker - Roll-Away Hood &amp; Zip Pockets Lined Sizes (SM-3XL)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -310,7 +407,8 @@
           <div class="price">$22.49</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/287505551634?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/287505551634?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="22.49">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/oosAAeSwUJJrCzx~/s-l500.jpg" alt="Ranch Clothing Lined Hooded Windbreaker Jacket with Zip Pockets Available S - 3X" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -319,7 +417,8 @@
           <div class="price">$22.49</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/188968076721?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/188968076721?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="22.5">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/~HgAAeSwh4FqstWr/s-l500.jpg" alt="Brooklyn Cloth Jean Jacket Medium Blessed No Cap Graffiti Denim Blue NWT" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -328,7 +427,8 @@
           <div class="price">$22.50</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/126939204689?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/126939204689?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="22.95">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/iP8AAOSwKUBnreMZ/s-l500.jpg" alt="BE BOUNDLESS Unisex Cozy Sherpa Fleece Reversible Oversized Zip Teddy Coat NWT" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -337,7 +437,8 @@
           <div class="price">$22.95</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/178524724976?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/178524724976?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="22.99">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/8MsAAeSwTyprBaLt/s-l500.jpg" alt="Wrangler Men&#x27;s Double Knee Carpenter Jeans Loose Fit Straight Leg 100% Cotton" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -346,7 +447,8 @@
           <div class="price">$22.99</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/206609996583?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/206609996583?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="22.99">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/jhMAAeSwqdFq9gwB/s-l500.jpg" alt="Wrangler Men&#x27;s Authentic Blue Cowboy Cut Jeans" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -355,7 +457,8 @@
           <div class="price">$22.99</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/206638807143?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/206638807143?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="22.99">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/BxQAAeSweR9q~yNf/s-l500.jpg" alt="Wrangler Men&#x27;s Faded Tint Cowboy Cut Jeans" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -364,7 +467,8 @@
           <div class="price">$22.99</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/880041025453?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/880041025453?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="22.99">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/VrkAAeSwqiNq~8EB/s-l500.jpg" alt="Wrangler Men&#x27;s Indigo Blue Cowboy Cut Jeans" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -373,7 +477,8 @@
           <div class="price">$22.99</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/316983408829?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/316983408829?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="23.16">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/zecAAeSw1odoTIXZ/s-l500.jpg" alt="CLC Rain Wear R102L Yellow Polyester 3-Piece Rain Suit - Size Large" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -382,7 +487,8 @@
           <div class="price">$23.16</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/403861955408?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/403861955408?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="23.79">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/Hl8AAOSwcPNjELTu/s-l500.jpg" alt="Mens Jeans Straight Regular Fit Denim Pants Original Straight Dark Blue Pant" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -391,7 +497,8 @@
           <div class="price">$23.79</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/147561748673?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/147561748673?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="24.65">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/xU0AAeSwPiNpNwDy/s-l500.jpg" alt="NWT Lands End Coat Jacket Womens Large Blake Shelton Blue Buffalo Sherpa Quilted" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -400,7 +507,8 @@
           <div class="price">$24.65</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/206663978354?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/206663978354?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="24.99">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/4IoAAeSw6ENq~J4f/s-l500.jpg" alt="Levi&#x27;s Men&#x27;s Extra Baggy Utility Denim Jeans - Light Wash" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -409,7 +517,8 @@
           <div class="price">$24.99</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/307244635783?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/307244635783?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="28.02">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/weEAAeSwbzZpe87X/s-l500.jpg" alt="Forever 21 Distressed Blue Jean Denim Trucker Jacket Men’s Size M NWT!" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -418,7 +527,8 @@
           <div class="price">$28.02</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/226687310158?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/226687310158?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="29.6">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/8Y8AAeSw-wpn80p~/s-l500.jpg" alt="Vintage RoughRider Jacket By Circle T Medium Women&#x27;s Shimmer/Glitter Fabric NWT" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -427,7 +537,8 @@
           <div class="price">$29.60</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/257056926380?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/257056926380?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="29.97">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/q8gAAeSwTPhollX5/s-l500.jpg" alt="Men’s 3-PACK Fashion Ripped Jeans Stretch Fit (Sizes- 30-42) Free Delivery" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -436,7 +547,8 @@
           <div class="price">$29.97</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/800691522524?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/800691522524?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="29.98">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/u-0AAeSwA9FqBjLu/s-l500.jpg" alt="LEVIS 513 Slim Straight Jeans Stretch Slim Thru Seat &amp; Thigh Midrise Grey Twill" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -445,7 +557,8 @@
           <div class="price">$29.98</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/800841444405?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/800841444405?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="29.98">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/HK8AAeSwyhVq34qs/s-l500.jpg" alt="LEVIS 505 Regular Straight Jeans Eco Ease Stretch Faded Black Fly on the Wall" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -454,7 +567,8 @@
           <div class="price">$29.98</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/177153075270?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/177153075270?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="30.99">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/YuYAAOSw5TFoP2rF/s-l500.jpg" alt="Men&#x27;s Straight Leg Stretch Cotton Denim Pants Casual Skinny Jeans Slim Fit" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -463,7 +577,8 @@
           <div class="price">$30.99</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/387959920181?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/387959920181?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="31.44">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/NokAAOSwaMtjmgUp/s-l500.jpg" alt="T.K. Axel Men&#x27;s Slim Boot Cut Medium Wash Stretch Denim Jeans - CHOOSE YOUR SIZE" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -472,7 +587,8 @@
           <div class="price">$31.44</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/168880529365?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/168880529365?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="32.23">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/eLoAAeSwKuVrA22X/s-l500.jpg" alt="Levi&#x27;s 541 Athletic Taper Men&#x27;s Jeans 30x32 32x32 34x32 Stretch Cotton Denim" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -481,7 +597,8 @@
           <div class="price">$32.23</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/277344426854?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/277344426854?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="39.71">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/V~EAAeSwAY1opmdS/s-l500.jpg" alt="Men&#x27;s And Women&#x27;s Outdoor Sports water-repellent Hooded Coat Windproof Jacket" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -490,7 +607,8 @@
           <div class="price">$39.71</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/126938380157?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/126938380157?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="40.16">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/MzcAAeSwFN5qgGQT/s-l500.jpg" alt="Be Boundless Unisex Sherpa Fleece Reversible Oversized Zip Teddy 1 Coat NOT 2" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -499,7 +617,8 @@
           <div class="price">$40.16</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/800902480563?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/800902480563?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="41.35">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/PwYAAeSwW8Bo~D9G/s-l500.jpg" alt="28 Areas Electric USB Heated Jacket Men Women Heating Thermal Coat Lightweight" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -508,7 +627,8 @@
           <div class="price">$41.35</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/304991492925?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/304991492925?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="46.49">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/dgIAAOSwa7RndxBg/s-l500.jpg" alt="Niepce Techwear Atom Bomb Cyberpunk Windbreaker Urban Hip Hop Hooded Coat Jacket" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -517,7 +637,8 @@
           <div class="price">$46.49</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/255928730294?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/255928730294?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="48.23">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/CRAAAOSwYhJjXiP~/s-l500.jpg" alt="Mens Jackets Coats Clothes Winter Warm Wadded Short Rider Zip Up Stylish Jackets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -526,7 +647,8 @@
           <div class="price">$48.23</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/377624787122?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/377624787122?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="48.28">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/LbYAAeSwbvBqSs5f/s-l500.jpg" alt="True Religion Tan Cargo Coat Jacket Womens XXL Sherpa Lining Grunge Retro" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -535,7 +657,8 @@
           <div class="price">$48.28</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/377466778000?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/377466778000?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="49.0">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/UGIAAeSwMcdqmOPX/s-l500.jpg" alt="Silver Jeans Co Mens Zac Relaxed Fit Straight Leg Jeans Indigo - Full Size / NEW" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -544,7 +667,8 @@
           <div class="price">$49.00</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/377466823659?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/377466823659?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="49.0">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/~UAAAeSwFh9qmOwI/s-l500.jpg" alt="Silver Jeans Co Mens Grayson Classic Fit Straight Leg Jeans Indigo - Full Size" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -553,7 +677,8 @@
           <div class="price">$49.00</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/287744918158?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/287744918158?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="49.3">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/T2EAAeSw5otrAANj/s-l500.jpg" alt="Men Women Hooded Puffer Jacket Winter Warm Quilted Coat Casual Thicken Outerwear" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -562,7 +687,8 @@
           <div class="price">$49.30</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/398433222877?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/398433222877?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="52.07">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/dsgAAeSw93hqt2ex/s-l500.jpg" alt="Women’s Retro Telephone Shaped PU Leather Shoulder Crossbody Handbag Purse" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -571,7 +697,8 @@
           <div class="price">$52.07</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/287564266716?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/287564266716?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="52.65">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/dXAAAeSw5N9qmlwb/s-l500.jpg" alt="ITALIAN LEATHER BLACK CROSSBODY BAG MULTI POCKET PHONE PURSE ORGANIZER NEW" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -580,7 +707,8 @@
           <div class="price">$52.65</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/365938480584?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/365938480584?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="55.99">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/fDgAAeSwH5ho-UZB/s-l500.jpg" alt="Jacket The Hideout Clothing Dawn of an Era Reversable Varsity White/Black Large" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -589,7 +717,8 @@
           <div class="price">$55.99</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/403753612003?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/403753612003?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="59.39">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/O1EAAOSwsSliwo7H/s-l500.jpg" alt="Waterproof Breathable Fly Fishing Clothes Wader Jacket Wading clothing apparel" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -598,7 +727,8 @@
           <div class="price">$59.39</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/127641588555?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/127641588555?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="71.99">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/urUAAeSwz6xpc~Ze/s-l500.jpg" alt="Uniqlo Brushed Jersey Jacket Tweed Patterned Dark Gray Size S" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -608,6 +738,8 @@
         </div>
       </a>
   </div>
+
+  <p class="note">Shelves here: <a href="/search?cat=fashion&sub=Accessories">Accessories</a> &middot; <a href="/search?cat=fashion&sub=Bags &amp; Luggage">Bags &amp; Luggage</a></p>
 
   <section class="shelves">
     <h2>Everything inside Fashion</h2>
@@ -695,5 +827,59 @@ letter.</p>
   </footer>
 </div>
 <script src="/js/subscribe.js?v=20261207a" defer></script>
+<script>
+/* The strip arrows and the tier filter.
+
+   Everything this touches is ALREADY in the HTML: every product, every shelf
+   link, every pin. If this script never runs -- old browser, blocked JS, a
+   crawler that does not execute it -- the page is complete and nothing is
+   missing. That is on purpose: the products are what the page is for, and
+   they must never depend on JavaScript to exist. */
+(function () {
+  var rail = document.querySelector('.strip-rail');
+  if (rail) {
+    document.querySelectorAll('.strip-arrow').forEach(function (b) {
+      b.addEventListener('click', function () {
+        /* Advance by most of a screenful, which is what NN/g recommends over
+           nudging: people want the next page of tiles, not a few pixels. */
+        var step = Math.max(220, rail.clientWidth * 0.8);
+        rail.scrollBy({ left: b.classList.contains('left') ? -step : step,
+                        behavior: 'smooth' });
+      });
+    });
+    /* An arrow pointing at nothing is a dead control, so hide it at each end. */
+    var sync = function () {
+      var l = document.querySelector('.strip-arrow.left');
+      var r = document.querySelector('.strip-arrow.right');
+      if (l) l.style.visibility = rail.scrollLeft > 4 ? 'visible' : 'hidden';
+      if (r) r.style.visibility =
+        (rail.scrollLeft + rail.clientWidth) < (rail.scrollWidth - 4) ? 'visible' : 'hidden';
+    };
+    rail.addEventListener('scroll', sync);
+    window.addEventListener('resize', sync);
+    sync();
+  }
+
+  var chips = document.querySelectorAll('.fchip');
+  var cards = document.querySelectorAll('.grid .card');
+  var count = document.querySelector('.fcount');
+  if (!chips.length || !cards.length) return;
+  chips.forEach(function (c) {
+    c.addEventListener('click', function () {
+      var want = c.getAttribute('data-filter') || '';
+      chips.forEach(function (o) {
+        o.setAttribute('aria-pressed', String(o === c));
+      });
+      var shown = 0;
+      cards.forEach(function (card) {
+        var ok = !want || card.getAttribute('data-tier') === want;
+        card.style.display = ok ? '' : 'none';
+        if (ok) shown++;
+      });
+      if (count) count.textContent = shown + ' of ' + cards.length + ' shown';
+    });
+  });
+})();
+</script>
 </body>
 </html>

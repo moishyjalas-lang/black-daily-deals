@@ -68,12 +68,78 @@
   .fig b{display:block;font-family:'Playfair Display',Georgia,serif;
          color:var(--gold2);font-size:28px;line-height:1.1;margin-bottom:4px;}
   .fig span{font-size:12.5px;color:var(--muted);}
+  /* ---- MJ's deal pins -------------------------------------------------
+     His artwork, placed, never redrawn. It sits half over the card's top
+     edge like a wax seal, at a third of the card's width, so it never covers
+     the photograph or the price. The card itself is untouched: same glass,
+     same gold edge. The pin simply sits on top of it. */
+  /* ---- the shelf strip ------------------------------------------------
+     Scrolls right to left, with a visible arrow each side and a thin gold
+     bar underneath. Nielsen Norman's finding is that people miss sideways
+     content because they expect to scroll down -- their fix is exactly this:
+     arrows on screen at ALL times, never on hover, and something that shows
+     how much is left. The plain list of the same shelves sits further down
+     the page, because the research is equally clear that a sideways strip
+     must never be the only way in. */
+  .strip{position:relative;margin:4px 0 26px;}
+  .strip-rail{display:flex;gap:12px;overflow-x:auto;scroll-behavior:smooth;
+              padding:4px 2px 12px;scrollbar-width:thin;
+              scrollbar-color:var(--gold2) rgba(255,255,255,.08);}
+  .strip-rail::-webkit-scrollbar{height:6px;}
+  .strip-rail::-webkit-scrollbar-track{background:rgba(255,255,255,.08);border-radius:99px;}
+  .strip-rail::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#d5a047,#f0cd84);
+                                       border-radius:99px;}
+  .shelf-chip{flex:0 0 auto;display:flex;align-items:center;gap:9px;
+              background:var(--glass);backdrop-filter:blur(13px);
+              border:1px solid var(--glass-edge);border-radius:14px;
+              padding:10px 15px;text-decoration:none;color:var(--ivory);
+              font-size:14.5px;white-space:nowrap;}
+  .shelf-chip:hover{border-color:rgba(213,160,71,.55);color:var(--gold2);}
+  .shelf-chip b{color:var(--gold2);font-weight:600;}
+  .shelf-chip span{color:var(--muted);font-size:12.5px;}
+  .strip-arrow{position:absolute;top:calc(50% - 26px);transform:translateY(-50%);
+               width:38px;height:38px;border-radius:50%;cursor:pointer;z-index:4;
+               background:var(--glass);backdrop-filter:blur(13px);
+               border:1px solid rgba(213,160,71,.45);color:var(--gold2);
+               font-size:17px;line-height:1;display:flex;align-items:center;
+               justify-content:center;}
+  .strip-arrow:hover{border-color:var(--gold2);}
+  .strip-arrow.left{left:-6px;} .strip-arrow.right{right:-6px;}
+  /* ---- the filter -----------------------------------------------------
+     Glass, never a slab: MJ's standing rule is that the showroom behind has
+     to stay visible. Chips rather than a sidebar, so it works the same on a
+     phone, where a left-hand panel would eat the screen. */
+  .filters{display:flex;flex-wrap:wrap;gap:9px;align-items:center;
+           background:var(--glass);backdrop-filter:blur(13px);
+           border:1px solid var(--glass-edge);border-radius:16px;
+           padding:13px 15px;margin:0 0 18px;}
+  .filters .flabel{color:var(--muted);font-size:12.5px;margin-right:2px;}
+  .fchip{background:transparent;border:1px solid var(--glass-edge);
+         color:var(--ivory);border-radius:99px;padding:7px 13px;font-size:13.5px;
+         cursor:pointer;font-family:inherit;}
+  .fchip:hover{border-color:rgba(213,160,71,.5);color:var(--gold2);}
+  .fchip[aria-pressed="true"]{border-color:var(--gold2);color:var(--gold2);
+                              background:rgba(213,160,71,.12);}
+  .fcount{color:var(--muted);font-size:12.5px;margin-left:auto;}
+  @media(max-width:640px){
+    .card .pin{width:70%;}
+    .strip-arrow{display:none;}   /* a thumb swipes; the bar still shows */
+  }
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
         gap:16px;margin:22px 0 10px;}
   .card{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
         border-radius:16px;overflow:hidden;text-decoration:none;
         color:var(--text);display:flex;flex-direction:column;}
   .card:hover{border-color:rgba(213,160,71,.5);}
+  /* The pin hangs over the card's top edge, so this card must not clip its
+     own children -- the base rule above sets overflow:hidden for the photo
+     corners, and these three lines have to come after it to win. */
+  .card{overflow:visible;position:relative;}
+  .card .shot{border-radius:15px 15px 0 0;overflow:hidden;}
+  .card .pin{position:absolute;top:-12px;left:50%;transform:translateX(-50%);
+             width:62%;max-width:150px;height:auto;z-index:3;pointer-events:none;
+             filter:drop-shadow(0 3px 7px rgba(8,6,4,.5));}
+  .card.haspin{padding-top:18px;}
   /* A text-only card shares a grid row with photo cards, so it stretches
      to their height. Centring its content makes that read as a tile
      rather than a card with a hole in it. */
@@ -174,8 +240,25 @@
        beginning... if there's a message, it's on the bottom." A shopper
        opening a category came for the products, so the products are the
        first thing. The sentence that used to sit here is below the grid. -->
+  <nav class="strip" aria-label="Shelves in this department">
+    <button class="strip-arrow left" type="button" aria-label="Scroll left">&lsaquo;</button>
+    <div class="strip-rail">
+      <a class="shelf-chip" href="/search?cat=collectibles-art&sub=Models &amp; Kits"><b>Models &amp; Kits</b><span>172</span></a>
+      <a class="shelf-chip" href="/search?cat=collectibles-art&sub=Comics &amp; Figures"><b>Comics &amp; Figures</b><span>6</span></a>
+    </div>
+    <button class="strip-arrow right" type="button" aria-label="Scroll right">&rsaquo;</button>
+  </nav>
+
+  <div class="filters">
+    <span class="flabel">Show</span>
+    <button class="fchip" type="button" data-filter="" aria-pressed="true">Everything</button>
+    <button class="fchip" type="button" data-filter="gold-deals" aria-pressed="false">Gold Deals <span style="opacity:.6">2</span></button><button class="fchip" type="button" data-filter="black-friday-prices" aria-pressed="false">Black Friday Prices <span style="opacity:.6">64</span></button>
+    <span class="fcount"></span>
+  </div>
+
   <div class="grid">
-      <a class="card" href="/deal/nissan-skyline-2000-gt-r-kpgc110-rhd-right-hand-drive-lb-wor-m2357926-in64-kpgc110lb-bla">
+      <a class="card haspin" href="/deal/nissan-skyline-2000-gt-r-kpgc110-rhd-right-hand-drive-lb-wor-m2357926-in64-kpgc110lb-bla" data-tier="gold-deals" data-store="Diecast" data-off="43" data-price="16.99">
+        <img class="pin" src="/assets/badges/gold-deals.png" alt="Gold Deals, 30 to 49% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://cdn11.bigcommerce.com/s-4df9uz5/products/40662/images/248703/IN64-KPGC110LB-BLA-L__27881.1742406760.1280.1280.jpg?c=2" alt="Nissan Skyline 2000 GT-R (KPGC110) RHD (Right Hand Drive) &quot;LB-Works&quot; Black 1/64 Diecast Model Car by Inno Models" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">43% off</span></div>
         <div class="info">
           
@@ -184,7 +267,8 @@
           <div class="price">$16.99<span class="was">$29.99</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/toyota-vertex-soarer-jzz30-rhd-right-hand-drive-white-metall-m2357926-t64g-080-wh">
+      <a class="card haspin" href="/deal/toyota-vertex-soarer-jzz30-rhd-right-hand-drive-white-metall-m2357926-t64g-080-wh" data-tier="gold-deals" data-store="Diecast" data-off="30" data-price="13.99">
+        <img class="pin" src="/assets/badges/gold-deals.png" alt="Gold Deals, 30 to 49% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://cdn11.bigcommerce.com/s-4df9uz5/products/44590/images/286791/T64G-080-WH-L__55251.1776360115.1280.1280.jpg?c=2" alt="Toyota VERTEX Soarer JZZ30 RHD (Right Hand Drive) White Metallic &quot;Global64&quot; Series 1/64 Diecast Model by Tarmac Works" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">30% off</span></div>
         <div class="info">
           
@@ -193,7 +277,8 @@
           <div class="price">$13.99<span class="was">$19.99</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/ford-gt-1964-prototype-heritage-edition-wimbledon-white-with-m2357926-mgt00622">
+      <a class="card haspin" href="/deal/ford-gt-1964-prototype-heritage-edition-wimbledon-white-with-m2357926-mgt00622" data-tier="black-friday-prices" data-store="Diecast" data-off="28" data-price="12.99">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://cdn11.bigcommerce.com/s-4df9uz5/products/38432/images/230117/MGT00622-L__83575.1725635248.1280.1280.jpg?c=2" alt="Ford GT &quot;1964 Prototype Heritage Edition&quot; Wimbledon White with Black Hood and Stripe Limited Edition to 2400 pieces Worldwide 1/64 Diecast Model Car b" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">28% off</span></div>
         <div class="info">
           
@@ -202,7 +287,8 @@
           <div class="price">$12.99<span class="was">$17.99</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/lamborghini-essenza-scv12-63-white-and-black-squadra-corse-r-m2357926-28023">
+      <a class="card haspin" href="/deal/lamborghini-essenza-scv12-63-white-and-black-squadra-corse-r-m2357926-28023" data-tier="black-friday-prices" data-store="Diecast" data-off="26" data-price="27.49">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://cdn11.bigcommerce.com/s-4df9uz5/products/34900/images/220679/28023_1__90510.1715106243.1280.1280.jpg?c=2" alt="Lamborghini Essenza SCV12 #63 White and Black &quot;Squadra Corse&quot; &quot;Race&quot; Series 1/24 Diecast Model Car by Bburago" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">26% off</span></div>
         <div class="info">
           
@@ -211,7 +297,8 @@
           <div class="price">$27.49<span class="was">$36.99</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/volvo-mcr-310-truck-crane-yellow-diecast-model-by-majorette-m2357926-mj8503723006">
+      <a class="card haspin" href="/deal/volvo-mcr-310-truck-crane-yellow-diecast-model-by-majorette-m2357926-mj8503723006" data-tier="black-friday-prices" data-store="Diecast" data-off="25" data-price="14.99">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://cdn11.bigcommerce.com/s-4df9uz5/products/47486/images/310036/8503723006-L__61667.1793898417.1280.1280.jpg?c=2" alt="Volvo MCR-310 Truck Crane Yellow Diecast Model by Majorette" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">25% off</span></div>
         <div class="info">
           
@@ -220,7 +307,8 @@
           <div class="price">$14.99<span class="was">$19.99</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/michelle-meg-and-gary-tire-brigade-3-piece-figurine-set-1-24-m2357926-mh775">
+      <a class="card haspin" href="/deal/michelle-meg-and-gary-tire-brigade-3-piece-figurine-set-1-24-m2357926-mh775" data-tier="black-friday-prices" data-store="Diecast" data-off="24" data-price="18.99">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://cdn11.bigcommerce.com/s-4df9uz5/products/18759/images/74827/775_-_wm__21163.1538004241.1280.1280.jpg?c=2" alt="Michelle, Meg and Gary Tire Brigade 3 piece Figurine Set 1/24 by Motorhead Miniatures" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">24% off</span></div>
         <div class="info">
           
@@ -229,7 +317,8 @@
           <div class="price">$18.99<span class="was">$24.99</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/v-a-m-p-olive-green-and-duke-diecast-figurine-g-i-joe-hollyw-m2357926-33083">
+      <a class="card haspin" href="/deal/v-a-m-p-olive-green-and-duke-diecast-figurine-g-i-joe-hollyw-m2357926-33083" data-tier="black-friday-prices" data-store="Diecast" data-off="24" data-price="14.49">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://cdn11.bigcommerce.com/s-4df9uz5/products/26523/images/138177/33083-WM__10433.1632348101.1280.1280.jpg?c=2" alt="V.A.M.P. Olive Green and Duke Diecast Figurine &quot;G.I. Joe&quot; &quot;Hollywood Rides&quot; Series 1/32 Diecast Model Car by Jada" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">24% off</span></div>
         <div class="info">
           
@@ -238,7 +327,8 @@
           <div class="price">$14.49<span class="was">$18.99</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/2014-chevrolet-corvette-stingray-c7-z51-white-1-18-diecast-m-m2357926-31677w">
+      <a class="card haspin" href="/deal/2014-chevrolet-corvette-stingray-c7-z51-white-1-18-diecast-m-m2357926-31677w" data-tier="black-friday-prices" data-store="Diecast" data-off="23" data-price="45.99">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://cdn11.bigcommerce.com/s-4df9uz5/products/11791/images/11978/31677w%252520%2525281%252529__79133.1405144411.1280.1280.jpg?c=2" alt="2014 Chevrolet Corvette Stingray C7 Z51 White 1/18 Diecast Model Car by Maisto" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">23% off</span></div>
         <div class="info">
           
@@ -247,7 +337,8 @@
           <div class="price">$45.99<span class="was">$59.99</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/2020-chevrolet-corvette-stingray-c8-coupe-with-high-wing-blu-m2357926-31455bl">
+      <a class="card haspin" href="/deal/2020-chevrolet-corvette-stingray-c8-coupe-with-high-wing-blu-m2357926-31455bl" data-tier="black-friday-prices" data-store="Diecast" data-off="23" data-price="45.99">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://cdn11.bigcommerce.com/s-4df9uz5/products/25599/images/130531/31455bl-WM__38740.1620609337.1280.1280.JPG?c=2" alt="2020 Chevrolet Corvette Stingray C8 Coupe with High Wing Blue with Black Stripes 1/18 Diecast Model Car by Maisto" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">23% off</span></div>
         <div class="info">
           
@@ -256,7 +347,8 @@
           <div class="price">$45.99<span class="was">$59.99</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/ducati-panigale-v4s-motorcycle-red-1-12-diecast-motorcycle-m-m2357926-58253">
+      <a class="card haspin" href="/deal/ducati-panigale-v4s-motorcycle-red-1-12-diecast-motorcycle-m-m2357926-58253" data-tier="black-friday-prices" data-store="Diecast" data-off="22" data-price="20.99">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://cdn11.bigcommerce.com/s-4df9uz5/products/42598/images/266782/58253-BOX__20606.1761070534.1280.1280.jpg?c=2" alt="Ducati Panigale V4S Motorcycle Red 1/12 Diecast Motorcycle Model by New Ray" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">22% off</span></div>
         <div class="info">
           
@@ -265,7 +357,8 @@
           <div class="price">$20.99<span class="was">$26.99</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/red-bull-racing-rb20-1-max-verstappen-oracle-winner-formula-m2357926-28060mv">
+      <a class="card haspin" href="/deal/red-bull-racing-rb20-1-max-verstappen-oracle-winner-formula-m2357926-28060mv" data-tier="black-friday-prices" data-store="Diecast" data-off="22" data-price="34.99">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://cdn11.bigcommerce.com/s-4df9uz5/products/45412/images/294304/28060MV-BOX__90226.1782939481.1280.1280.jpg?c=2" alt="Red Bull Racing RB20 #1 Max Verstappen &quot;Oracle&quot; Winner Formula One F1 Championship &quot;Drivers&#x27; Champion&quot; (2024) with Driver Figure 1/24 Diecast Model Ca" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">22% off</span></div>
         <div class="info">
           
@@ -274,7 +367,8 @@
           <div class="price">$34.99<span class="was">$44.99</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/1970-ford-mustang-boss-joker-livery-purple-metallic-and-whit-m2357926-33112">
+      <a class="card haspin" href="/deal/1970-ford-mustang-boss-joker-livery-purple-metallic-and-whit-m2357926-33112" data-tier="black-friday-prices" data-store="Diecast" data-off="22" data-price="12.49">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://cdn11.bigcommerce.com/s-4df9uz5/products/47023/images/306923/33112-L__04511.1791998372.1280.1280.jpg?c=2" alt="1970 Ford Mustang Boss &quot;Joker&quot; Livery Purple Metallic and White with Graphics &quot;Batman&quot; Franchise &quot;Hollywood Rides&quot; Series 1/32 Diecast Model Car by Ja" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">22% off</span></div>
         <div class="info">
           
@@ -283,7 +377,8 @@
           <div class="price">$12.49<span class="was">$15.99</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/2012-dodge-challenger-srt8-stormtrooper-livery-white-with-gr-m2357926-36915">
+      <a class="card haspin" href="/deal/2012-dodge-challenger-srt8-stormtrooper-livery-white-with-gr-m2357926-36915" data-tier="black-friday-prices" data-store="Diecast" data-off="22" data-price="12.49">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://cdn11.bigcommerce.com/s-4df9uz5/products/44045/images/281186/36915-L__94911.1772038440.1280.1280.jpg?c=2" alt="2012 Dodge Challenger SRT8 &quot;Stormtrooper&quot; Livery White with Graphics &quot;Star Wars&quot; Franchise &quot;Hollywood Rides&quot; Series 1/32 Diecast Model Car by Jada" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">22% off</span></div>
         <div class="info">
           
@@ -292,7 +387,8 @@
           <div class="price">$12.49<span class="was">$15.99</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/brian-s-toyota-supra-orange-with-graphics-the-fast-and-the-f-m2357926-97345-25th">
+      <a class="card haspin" href="/deal/brian-s-toyota-supra-orange-with-graphics-the-fast-and-the-f-m2357926-97345-25th" data-tier="black-friday-prices" data-store="Diecast" data-off="22" data-price="12.49">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://cdn11.bigcommerce.com/s-4df9uz5/products/45661/images/297311/97345-25TH-L__02514.1784838097.1280.1280.jpg?c=2" alt="Brian&#x27;s Toyota Supra Orange with Graphics &quot;The Fast and the Furious&quot; (2001) Movie &quot;Fast &amp; Furious 25th Anniversary&quot; Series 1/32 Diecast Model Car by J" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">22% off</span></div>
         <div class="info">
           
@@ -301,7 +397,8 @@
           <div class="price">$12.49<span class="was">$15.99</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/dom-s-buick-grand-national-black-fast-furious-movie-1-32-die-m2357926-99523">
+      <a class="card haspin" href="/deal/dom-s-buick-grand-national-black-fast-furious-movie-1-32-die-m2357926-99523" data-tier="black-friday-prices" data-store="Diecast" data-off="22" data-price="12.49">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://cdn11.bigcommerce.com/s-4df9uz5/products/29002/images/304563/99523-L__31379.1796168761.1280.1280.jpg?c=2" alt="Dom&#x27;s Buick Grand National Black &quot;Fast &amp; Furious&quot; Movie 1/32 Diecast Model Car by Jada" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">22% off</span></div>
         <div class="info">
           
@@ -310,7 +407,8 @@
           <div class="price">$12.49<span class="was">$15.99</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/1995-toyota-supra-rhd-right-hand-drive-white-collection-seri-m2357926-mj8505001017">
+      <a class="card haspin" href="/deal/1995-toyota-supra-rhd-right-hand-drive-white-collection-seri-m2357926-mj8505001017" data-tier="black-friday-prices" data-store="Diecast" data-off="21" data-price="9.49">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://cdn11.bigcommerce.com/s-4df9uz5/products/42937/images/269979/8505001017-L__24938.1763585935.1280.1280.jpg?c=2" alt="1995 Toyota Supra RHD (Right Hand Drive) White &quot;Collection&quot; Series 1/64 Diecast Model Car by Majorette" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">21% off</span></div>
         <div class="info">
           
@@ -319,7 +417,8 @@
           <div class="price">$9.49<span class="was">$11.99</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/pagani-zonda-r-carbon-fiber-with-gold-wheels-1-64-diecast-mo-m2357926-pr640125">
+      <a class="card haspin" href="/deal/pagani-zonda-r-carbon-fiber-with-gold-wheels-1-64-diecast-mo-m2357926-pr640125" data-tier="black-friday-prices" data-store="Diecast" data-off="20" data-price="21.49">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://cdn11.bigcommerce.com/s-4df9uz5/products/48361/images/316385/PR640125-L__67975.1797454201.1280.1280.jpg?c=2" alt="Pagani Zonda R Carbon Fiber with Gold Wheels 1/64 Diecast Model Car by Pop Race" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">20% off</span></div>
         <div class="info">
           
@@ -328,7 +427,8 @@
           <div class="price">$21.49<span class="was">$26.99</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/sikorsky-uh-60-black-hawk-helicopter-olive-drab-united-state-m2357926-rw060">
+      <a class="card haspin" href="/deal/sikorsky-uh-60-black-hawk-helicopter-olive-drab-united-state-m2357926-rw060" data-tier="black-friday-prices" data-store="Diecast" data-off="20" data-price="8.79">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://cdn11.bigcommerce.com/s-4df9uz5/products/35557/images/206586/RW060-L__60801.1701983896.1280.1280.jpg?c=2" alt="Sikorsky UH-60 Black Hawk Helicopter Olive Drab &quot;United States Army&quot; with Runway Section Diecast Model by Runway24" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">20% off</span></div>
         <div class="info">
           
@@ -337,7 +437,8 @@
           <div class="price">$8.79<span class="was">$10.99</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/747-commercial-aircraft-british-airways-g-xlea-white-with-bl-m2357926-rt6004">
+      <a class="card haspin" href="/deal/747-commercial-aircraft-british-airways-g-xlea-white-with-bl-m2357926-rt6004" data-tier="black-friday-prices" data-store="Diecast" data-off="20" data-price="11.99">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://cdn11.bigcommerce.com/s-4df9uz5/products/36957/images/218628/RT6004-L__40568.1713297623.1280.1280.jpg?c=2" alt="747 Commercial Aircraft &quot;British Airways&quot; (G-XLEA) White with Blue and Red Diecast Model Airplane by Daron" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">20% off</span></div>
         <div class="info">
           
@@ -346,7 +447,8 @@
           <div class="price">$11.99<span class="was">$14.99</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/2015-harley-davidson-street-glide-special-black-1-12-diecast-m2357926-32328">
+      <a class="card haspin" href="/deal/2015-harley-davidson-street-glide-special-black-1-12-diecast-m2357926-32328" data-tier="black-friday-prices" data-store="Diecast" data-off="20" data-price="19.99">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://cdn11.bigcommerce.com/s-4df9uz5/products/14110/images/261438/32328-BOX__15404.1755893930.1280.1280.jpg?c=2" alt="2015 Harley-Davidson Street Glide Special Black 1/12 Diecast Motorcycle Model by Maisto" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">20% off</span></div>
         <div class="info">
           
@@ -355,7 +457,8 @@
           <div class="price">$19.99<span class="was">$24.99</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/honda-civic-type-r-tcr-presentation-white-with-graphics-1-64-m2357926-pr640153">
+      <a class="card haspin" href="/deal/honda-civic-type-r-tcr-presentation-white-with-graphics-1-64-m2357926-pr640153" data-tier="black-friday-prices" data-store="Diecast" data-off="20" data-price="23.99">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://cdn11.bigcommerce.com/s-4df9uz5/products/42203/images/263082/PR640153-L__40905.1757698624.1280.1280.jpg?c=2" alt="Honda Civic Type R TCR &quot;Presentation&quot; White with Graphics 1/64 Diecast Model Car by Pop Race" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">20% off</span></div>
         <div class="info">
           
@@ -364,7 +467,8 @@
           <div class="price">$23.99<span class="was">$29.99</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/boeing-ah-64d-apache-longbow-helicopter-united-states-army-1-m2357926-ps5600">
+      <a class="card haspin" href="/deal/boeing-ah-64d-apache-longbow-helicopter-united-states-army-1-m2357926-ps5600" data-tier="black-friday-prices" data-store="Diecast" data-off="20" data-price="33.59">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://cdn11.bigcommerce.com/s-4df9uz5/products/34132/images/194402/PS5600-L__34144.1691701818.1280.1280.jpg?c=2" alt="Boeing AH-64D Apache Longbow Helicopter &quot;United States Army&quot; 1/100 Diecast Model by Postage Stamp" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">20% off</span></div>
         <div class="info">
           
@@ -373,7 +477,8 @@
           <div class="price">$33.59<span class="was">$41.99</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/batmobile-radio-control-car-black-batman-1989-movie-model-ca-m2357926-ja30331">
+      <a class="card haspin" href="/deal/batmobile-radio-control-car-black-batman-1989-movie-model-ca-m2357926-ja30331" data-tier="black-friday-prices" data-store="Diecast" data-off="20" data-price="39.99">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://cdn11.bigcommerce.com/s-4df9uz5/products/47873/images/313086/JA30331-L__25368.1795619590.1280.1280.jpg?c=2" alt="Batmobile Radio Control Car Black &quot;Batman&quot; (1989) Movie Model Car by Jada" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">20% off</span></div>
         <div class="info">
           
@@ -382,7 +487,8 @@
           <div class="price">$39.99<span class="was">$49.99</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/dallara-indycar-20-ed-carpenter-guy-care-ed-carpenter-racing-m2357926-11247">
+      <a class="card haspin" href="/deal/dallara-indycar-20-ed-carpenter-guy-care-ed-carpenter-racing-m2357926-11247" data-tier="black-friday-prices" data-store="Diecast" data-off="20" data-price="59.99">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://cdn11.bigcommerce.com/s-4df9uz5/products/37904/images/226506/11247-L__00298.1721248712.1280.1280.jpg?c=2" alt="Dallara IndyCar #20 Ed Carpenter &quot;Guy Care&quot; Ed Carpenter Racing &quot;NTT IndyCar Series&quot; (2024) 1/18 Diecast Model Car by Greenlight" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">20% off</span></div>
         <div class="info">
           
@@ -391,7 +497,8 @@
           <div class="price">$59.99<span class="was">$74.99</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/boeing-737-max-8-commercial-aircraft-southwest-airlines-imua-m2357926-skr1145">
+      <a class="card haspin" href="/deal/boeing-737-max-8-commercial-aircraft-southwest-airlines-imua-m2357926-skr1145" data-tier="black-friday-prices" data-store="Diecast" data-off="20" data-price="96.79">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://cdn11.bigcommerce.com/s-4df9uz5/products/38108/images/227984/SKR1145-L__39190.1723049481.1280.1280.jpg?c=2" alt="Boeing 737 MAX 8 Commercial Aircraft &quot;Southwest Airlines - Imua One&quot; (N8710M) Hawaiian Graphics (Snap-Fit) 1/130 Plastic Model by Skymarks" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">20% off</span></div>
         <div class="info">
           
@@ -400,7 +507,8 @@
           <div class="price">$96.79<span class="was">$120.99</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/boeing-747-400f-commercial-aircraft-with-landing-gear-ups-wo-m2357926-skr1113">
+      <a class="card haspin" href="/deal/boeing-747-400f-commercial-aircraft-with-landing-gear-ups-wo-m2357926-skr1113" data-tier="black-friday-prices" data-store="Diecast" data-off="20" data-price="116.79">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://cdn11.bigcommerce.com/s-4df9uz5/products/36790/images/217289/SKR1113-L__42047.1712607415.1280.1280.jpg?c=2" alt="Boeing 747-400F Commercial Aircraft with Landing Gear &quot;UPS Worldwide Services&quot; (N572UP) White and Brown (Snap-Fit) 1/200 Plastic Model by Skymarks" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">20% off</span></div>
         <div class="info">
           
@@ -409,7 +517,8 @@
           <div class="price">$116.79<span class="was">$145.99</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/bombardier-q400-commercial-aircraft-air-canada-c-foen-white-m2357926-skr1167">
+      <a class="card haspin" href="/deal/bombardier-q400-commercial-aircraft-air-canada-c-foen-white-m2357926-skr1167" data-tier="black-friday-prices" data-store="Diecast" data-off="20" data-price="59.96">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://cdn11.bigcommerce.com/s-4df9uz5/products/40898/images/250456/SKR1167-L__01836.1744043313.1280.1280.jpg?c=2" alt="Bombardier Q400 Commercial Aircraft &quot;Air Canada&quot; (C-FOEN) White with Tail Graphics (Snap-Fit) 1/100 plastic model by Skymarks" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">20% off</span></div>
         <div class="info">
           
@@ -418,7 +527,8 @@
           <div class="price">$59.96<span class="was">$74.95</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/atr-42-600-commercial-aircraft-jsx-n400jx-white-with-red-str-m2357926-g2jsx1506">
+      <a class="card haspin" href="/deal/atr-42-600-commercial-aircraft-jsx-n400jx-white-with-red-str-m2357926-g2jsx1506" data-tier="black-friday-prices" data-store="Diecast" data-off="20" data-price="76.95">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://cdn11.bigcommerce.com/s-4df9uz5/products/45387/images/294118/G2JSX1506-L__53391.1782738448.1280.1280.jpg?c=2" alt="ATR 42-600 Commercial Aircraft &quot;JSX&quot; (N400JX) White with Red Stripes &quot;Gemini 200&quot; Series 1/200 Diecast Model Airplane by GeminiJets" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">20% off</span></div>
         <div class="info">
           
@@ -427,7 +537,8 @@
           <div class="price">$76.95<span class="was">$95.99</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/2016-chevrolet-camaro-widebody-3-light-blue-with-orange-stri-m2357926-35209">
+      <a class="card haspin" href="/deal/2016-chevrolet-camaro-widebody-3-light-blue-with-orange-stri-m2357926-35209" data-tier="black-friday-prices" data-store="Diecast" data-off="20" data-price="26.49">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://cdn11.bigcommerce.com/s-4df9uz5/products/35781/images/215214/35209_1__00547.1710257624.1280.1280.jpg?c=2" alt="2016 Chevrolet Camaro Widebody #3 Light Blue with Orange Stripes &quot;Gulf Oil&quot; &quot;Wide Body&quot; Series 1/24 Diecast Model Car by Jada" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">20% off</span></div>
         <div class="info">
           
@@ -436,7 +547,8 @@
           <div class="price">$26.49<span class="was">$32.99</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/de-havilland-dhc-6-uv-18b-transport-aircraft-united-states-a-m2357926-g2afo1423">
+      <a class="card haspin" href="/deal/de-havilland-dhc-6-uv-18b-transport-aircraft-united-states-a-m2357926-g2afo1423" data-tier="black-friday-prices" data-store="Diecast" data-off="19" data-price="66.95">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://cdn11.bigcommerce.com/s-4df9uz5/products/47878/images/313104/G2AFO1423-L__90235.1795619796.1280.1280.jpg?c=2" alt="De Havilland DHC-6 (UV-18B) Transport Aircraft &quot;United States Air Force&quot; (82-0835) White and Blue with Yellow Stripes &quot;Gemini 200&quot; Series 1/200 Diecas" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">19% off</span></div>
         <div class="info">
           
@@ -445,7 +557,8 @@
           <div class="price">$66.95<span class="was">$82.99</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/1932-ford-3-window-coupe-burgundy-1-43-diecast-model-car-by-m2357926-94231bur">
+      <a class="card haspin" href="/deal/1932-ford-3-window-coupe-burgundy-1-43-diecast-model-car-by-m2357926-94231bur" data-tier="black-friday-prices" data-store="Diecast" data-off="19" data-price="10.49">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://cdn11.bigcommerce.com/s-4df9uz5/products/9222/images/41843/94231BUR__61896.1457383114.1280.1280.jpg?c=2" alt="1932 Ford 3-Window Coupe Burgundy 1/43 Diecast Model Car by Road Signature" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">19% off</span></div>
         <div class="info">
           
@@ -454,7 +567,8 @@
           <div class="price">$10.49<span class="was">$12.99</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/atr-72-600-commercial-aircraft-iberia-regional-9h-ncd-white-m2357926-he573313">
+      <a class="card haspin" href="/deal/atr-72-600-commercial-aircraft-iberia-regional-9h-ncd-white-m2357926-he573313" data-tier="black-friday-prices" data-store="Diecast" data-off="19" data-price="104.99">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://cdn11.bigcommerce.com/s-4df9uz5/products/39883/images/241987/HE573313-L__15361.1735337199.1280.1280.jpg?c=2" alt="ATR 72-600 Commercial Aircraft &quot;Iberia Regional&quot; (9H-NCD) White with Red Tail 1/200 Diecast Model Airplane by Herpa" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">19% off</span></div>
         <div class="info">
           
@@ -463,7 +577,8 @@
           <div class="price">$104.99<span class="was">$129.99</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/skyline-gt-r-v8-drift-hakosuka-rhd-right-hand-drive-6-silver-m2357926-pr640349">
+      <a class="card haspin" href="/deal/skyline-gt-r-v8-drift-hakosuka-rhd-right-hand-drive-6-silver-m2357926-pr640349" data-tier="black-friday-prices" data-store="Diecast" data-off="19" data-price="42.99">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://cdn11.bigcommerce.com/s-4df9uz5/products/42800/images/268860/PR640349-L__12556.1762535209.1280.1280.jpg?c=2" alt="Skyline GT-R V8 Drift &quot;Hakosuka&quot; RHD (Right Hand Drive) #6 Silver Metallic with Red Stripes &quot;APA XPO 2025 Exclusive&quot; 1/64 Diecast Model Car by Pop Rac" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">19% off</span></div>
         <div class="info">
           
@@ -472,7 +587,8 @@
           <div class="price">$42.99<span class="was">$52.99</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/skill-1-model-kit-messerschmitt-bf109-snap-together-painted-m2357926-j6001">
+      <a class="card haspin" href="/deal/skill-1-model-kit-messerschmitt-bf109-snap-together-painted-m2357926-j6001" data-tier="black-friday-prices" data-store="Diecast" data-off="19" data-price="19.49">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://cdn11.bigcommerce.com/s-4df9uz5/products/32155/images/177303/J6001-BOX__16061.1679428186.1280.1280.jpg?c=2" alt="Skill 1 Model Kit Messerschmitt BF109 Snap Together Painted Plastic Model Airplane Kit by Airfix Quickbuild" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">19% off</span></div>
         <div class="info">
           
@@ -481,7 +597,8 @@
           <div class="price">$19.49<span class="was">$23.99</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/aston-martin-amr23-14-fernando-alonso-formula-one-f1-world-c-m2357926-pr640198">
+      <a class="card haspin" href="/deal/aston-martin-amr23-14-fernando-alonso-formula-one-f1-world-c-m2357926-pr640198" data-tier="black-friday-prices" data-store="Diecast" data-off="19" data-price="21.99">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://cdn11.bigcommerce.com/s-4df9uz5/products/45341/images/293588/PR640198-L__11167.1782320622.1280.1280.jpg?c=2" alt="Aston Martin AMR23 #14 Fernando Alonso &quot;Formula One F1 World Championship&quot; (2023) 1/64 Diecast Model Car by Pop Race" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">19% off</span></div>
         <div class="info">
           
@@ -490,7 +607,8 @@
           <div class="price">$21.99<span class="was">$26.99</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/lamborghini-urus-white-nex-models-1-24-diecast-model-car-by-m2357926-24094w-wh">
+      <a class="card haspin" href="/deal/lamborghini-urus-white-nex-models-1-24-diecast-model-car-by-m2357926-24094w-wh" data-tier="black-friday-prices" data-store="Diecast" data-off="19" data-price="21.99">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://cdn11.bigcommerce.com/s-4df9uz5/products/29717/images/165604/24094W-WH_1__83928.1668551747.1280.1280.jpg?c=2" alt="Lamborghini Urus White &quot;NEX Models&quot; 1/24 Diecast Model Car by Welly" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">19% off</span></div>
         <div class="info">
           
@@ -499,7 +617,8 @@
           <div class="price">$21.99<span class="was">$26.99</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/2005-chevrolet-corvette-c6r-16-white-with-black-and-red-grap-m2357926-mj8505001012">
+      <a class="card haspin" href="/deal/2005-chevrolet-corvette-c6r-16-white-with-black-and-red-grap-m2357926-mj8505001012" data-tier="black-friday-prices" data-store="Diecast" data-off="18" data-price="8.99">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://cdn11.bigcommerce.com/s-4df9uz5/products/42201/images/263092/MJ8505001012-L__52879.1757698515.1280.1280.jpg?c=2" alt="2005 Chevrolet Corvette C6R #16 White with Black and Red Graphics &quot;Collection&quot; Series 1/64 Diecast Model Car by Majorette" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">18% off</span></div>
         <div class="info">
           
@@ -508,7 +627,8 @@
           <div class="price">$8.99<span class="was">$10.99</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/cat-caterpillar-950g-series-ii-wheel-loader-yellow-1-87-ho-d-m2357926-84402">
+      <a class="card haspin" href="/deal/cat-caterpillar-950g-series-ii-wheel-loader-yellow-1-87-ho-d-m2357926-84402" data-tier="black-friday-prices" data-store="Diecast" data-off="18" data-price="8.99">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://cdn11.bigcommerce.com/s-4df9uz5/products/36321/images/213437/84402-L__07265.1707936533.1280.1280.jpg?c=2" alt="CAT Caterpillar 950G Series II Wheel Loader Yellow 1/87 (HO) Diecast Model by Diecast Masters" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">18% off</span></div>
         <div class="info">
           
@@ -517,7 +637,8 @@
           <div class="price">$8.99<span class="was">$10.99</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/1970-chevrolet-corvette-harley-davidson-black-orange-1-24-di-m2357926-32193">
+      <a class="card haspin" href="/deal/1970-chevrolet-corvette-harley-davidson-black-orange-1-24-di-m2357926-32193" data-tier="black-friday-prices" data-store="Diecast" data-off="18" data-price="26.99">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://cdn11.bigcommerce.com/s-4df9uz5/products/14139/images/42169/32193_1__52421.1457721756.1280.1280.jpg?c=2" alt="1970 Chevrolet Corvette Harley Davidson Black/Orange 1/24 Diecast Model Car by Maisto" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">18% off</span></div>
         <div class="info">
           
@@ -526,7 +647,8 @@
           <div class="price">$26.99<span class="was">$32.99</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/new-holland-hauling-set-of-4-pieces-1-64-diecast-models-by-e-m2357926-13949">
+      <a class="card haspin" href="/deal/new-holland-hauling-set-of-4-pieces-1-64-diecast-models-by-e-m2357926-13949" data-tier="black-friday-prices" data-store="Diecast" data-off="18" data-price="58.99">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://cdn11.bigcommerce.com/s-4df9uz5/products/25892/images/132581/13949-L__35332.1623838704.1280.1280.jpg?c=2" alt="New Holland Hauling Set of 4 pieces 1/64 Diecast Models by ERTL TOMY" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">18% off</span></div>
         <div class="info">
           
@@ -535,7 +657,8 @@
           <div class="price">$58.99<span class="was">$71.99</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/boeing-737-800-next-generation-commercial-aircraft-united-ai-m2357926-ps5815-4">
+      <a class="card haspin" href="/deal/boeing-737-800-next-generation-commercial-aircraft-united-ai-m2357926-ps5815-4" data-tier="black-friday-prices" data-store="Diecast" data-off="18" data-price="31.99">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://cdn11.bigcommerce.com/s-4df9uz5/products/34031/images/193239/PS5815-4-L__40484.1691071423.1280.1280.jpg?c=2" alt="Boeing 737-800 Next Generation Commercial Aircraft &quot;United Airlines&quot; 1/300 Diecast Model Airplane by Postage Stamp" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">18% off</span></div>
         <div class="info">
           
@@ -544,7 +667,8 @@
           <div class="price">$31.99<span class="was">$38.99</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/curtiss-jn4-jenny-biplane-aircraft-united-states-army-air-se-m2357926-ps5810-2">
+      <a class="card haspin" href="/deal/curtiss-jn4-jenny-biplane-aircraft-united-states-army-air-se-m2357926-ps5810-2" data-tier="black-friday-prices" data-store="Diecast" data-off="18" data-price="31.99">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://cdn11.bigcommerce.com/s-4df9uz5/products/33899/images/192104/PS5810-2-L__10171.1689966035.1280.1280.jpg?c=2" alt="Curtiss JN4 &quot;Jenny&quot; Biplane Aircraft &quot;United States Army Air Service&quot; 1/100 Diecast Model Airplane by Postage Stamp" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">18% off</span></div>
         <div class="info">
           
@@ -553,7 +677,8 @@
           <div class="price">$31.99<span class="was">$38.99</span></div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/384353523493?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/384353523493?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="9.49">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/SSUAAOSwY~piFqkG/s-l500.jpg" alt="5PCS Unframed Modern Wall Art Painting Print Canvas Picture Home Room Decor Gift" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -562,7 +687,8 @@
           <div class="price">$9.49</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/287070818144?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/287070818144?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="10.95">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/tPsAAOSwqkNjFnf8/s-l500.jpg" alt="5 - Air-Tite Coin Capsules with Black Ring for Morgan Silver Dollar" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -571,7 +697,8 @@
           <div class="price">$10.95</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/287070818020?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/287070818020?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="11.99">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/tPsAAOSwqkNjFnf8/s-l500.jpg" alt="2 - Air-Tite Coin Capsule with Black Ring for Morgan Silver Dollar" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -580,7 +707,8 @@
           <div class="price">$11.99</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/197472402072?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/197472402072?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="13.51">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/LPMAAeSwD9tpHYty/s-l500.jpg" alt="Funko POP! Movie: Superman - Guy Gardner [New Toy] Vinyl Figure, Collectible" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -589,7 +717,8 @@
           <div class="price">$13.51</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/396163906683?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/396163906683?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="13.76">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/E~cAAeSwtcVpHXn7/s-l500.jpg" alt="FUNKO POP! Television: Abbott Elementary - Ava Coleman [New Toy] Vinyl Figure" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -598,7 +727,8 @@
           <div class="price">$13.76</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/195619929972?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/195619929972?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="13.79">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/JfgAAeSw2vxpHX-b/s-l500.jpg" alt="FUNKO POP! MOVIES: The Flash - Supergirl [New Toy] Vinyl Figure" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -608,6 +738,8 @@
         </div>
       </a>
   </div>
+
+  <p class="note">Shelves here: <a href="/search?cat=collectibles-art&sub=Models &amp; Kits">Models &amp; Kits</a> &middot; <a href="/search?cat=collectibles-art&sub=Comics &amp; Figures">Comics &amp; Figures</a></p>
 
   <section class="shelves">
     <h2>Everything inside Collectibles &amp; Art</h2>
@@ -723,5 +855,59 @@ that mentions none of them is selling you the cheaper one.</p>
   </footer>
 </div>
 <script src="/js/subscribe.js?v=20261207a" defer></script>
+<script>
+/* The strip arrows and the tier filter.
+
+   Everything this touches is ALREADY in the HTML: every product, every shelf
+   link, every pin. If this script never runs -- old browser, blocked JS, a
+   crawler that does not execute it -- the page is complete and nothing is
+   missing. That is on purpose: the products are what the page is for, and
+   they must never depend on JavaScript to exist. */
+(function () {
+  var rail = document.querySelector('.strip-rail');
+  if (rail) {
+    document.querySelectorAll('.strip-arrow').forEach(function (b) {
+      b.addEventListener('click', function () {
+        /* Advance by most of a screenful, which is what NN/g recommends over
+           nudging: people want the next page of tiles, not a few pixels. */
+        var step = Math.max(220, rail.clientWidth * 0.8);
+        rail.scrollBy({ left: b.classList.contains('left') ? -step : step,
+                        behavior: 'smooth' });
+      });
+    });
+    /* An arrow pointing at nothing is a dead control, so hide it at each end. */
+    var sync = function () {
+      var l = document.querySelector('.strip-arrow.left');
+      var r = document.querySelector('.strip-arrow.right');
+      if (l) l.style.visibility = rail.scrollLeft > 4 ? 'visible' : 'hidden';
+      if (r) r.style.visibility =
+        (rail.scrollLeft + rail.clientWidth) < (rail.scrollWidth - 4) ? 'visible' : 'hidden';
+    };
+    rail.addEventListener('scroll', sync);
+    window.addEventListener('resize', sync);
+    sync();
+  }
+
+  var chips = document.querySelectorAll('.fchip');
+  var cards = document.querySelectorAll('.grid .card');
+  var count = document.querySelector('.fcount');
+  if (!chips.length || !cards.length) return;
+  chips.forEach(function (c) {
+    c.addEventListener('click', function () {
+      var want = c.getAttribute('data-filter') || '';
+      chips.forEach(function (o) {
+        o.setAttribute('aria-pressed', String(o === c));
+      });
+      var shown = 0;
+      cards.forEach(function (card) {
+        var ok = !want || card.getAttribute('data-tier') === want;
+        card.style.display = ok ? '' : 'none';
+        if (ok) shown++;
+      });
+      if (count) count.textContent = shown + ' of ' + cards.length + ' shown';
+    });
+  });
+})();
+</script>
 </body>
 </html>

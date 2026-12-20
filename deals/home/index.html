@@ -68,12 +68,78 @@
   .fig b{display:block;font-family:'Playfair Display',Georgia,serif;
          color:var(--gold2);font-size:28px;line-height:1.1;margin-bottom:4px;}
   .fig span{font-size:12.5px;color:var(--muted);}
+  /* ---- MJ's deal pins -------------------------------------------------
+     His artwork, placed, never redrawn. It sits half over the card's top
+     edge like a wax seal, at a third of the card's width, so it never covers
+     the photograph or the price. The card itself is untouched: same glass,
+     same gold edge. The pin simply sits on top of it. */
+  /* ---- the shelf strip ------------------------------------------------
+     Scrolls right to left, with a visible arrow each side and a thin gold
+     bar underneath. Nielsen Norman's finding is that people miss sideways
+     content because they expect to scroll down -- their fix is exactly this:
+     arrows on screen at ALL times, never on hover, and something that shows
+     how much is left. The plain list of the same shelves sits further down
+     the page, because the research is equally clear that a sideways strip
+     must never be the only way in. */
+  .strip{position:relative;margin:4px 0 26px;}
+  .strip-rail{display:flex;gap:12px;overflow-x:auto;scroll-behavior:smooth;
+              padding:4px 2px 12px;scrollbar-width:thin;
+              scrollbar-color:var(--gold2) rgba(255,255,255,.08);}
+  .strip-rail::-webkit-scrollbar{height:6px;}
+  .strip-rail::-webkit-scrollbar-track{background:rgba(255,255,255,.08);border-radius:99px;}
+  .strip-rail::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#d5a047,#f0cd84);
+                                       border-radius:99px;}
+  .shelf-chip{flex:0 0 auto;display:flex;align-items:center;gap:9px;
+              background:var(--glass);backdrop-filter:blur(13px);
+              border:1px solid var(--glass-edge);border-radius:14px;
+              padding:10px 15px;text-decoration:none;color:var(--ivory);
+              font-size:14.5px;white-space:nowrap;}
+  .shelf-chip:hover{border-color:rgba(213,160,71,.55);color:var(--gold2);}
+  .shelf-chip b{color:var(--gold2);font-weight:600;}
+  .shelf-chip span{color:var(--muted);font-size:12.5px;}
+  .strip-arrow{position:absolute;top:calc(50% - 26px);transform:translateY(-50%);
+               width:38px;height:38px;border-radius:50%;cursor:pointer;z-index:4;
+               background:var(--glass);backdrop-filter:blur(13px);
+               border:1px solid rgba(213,160,71,.45);color:var(--gold2);
+               font-size:17px;line-height:1;display:flex;align-items:center;
+               justify-content:center;}
+  .strip-arrow:hover{border-color:var(--gold2);}
+  .strip-arrow.left{left:-6px;} .strip-arrow.right{right:-6px;}
+  /* ---- the filter -----------------------------------------------------
+     Glass, never a slab: MJ's standing rule is that the showroom behind has
+     to stay visible. Chips rather than a sidebar, so it works the same on a
+     phone, where a left-hand panel would eat the screen. */
+  .filters{display:flex;flex-wrap:wrap;gap:9px;align-items:center;
+           background:var(--glass);backdrop-filter:blur(13px);
+           border:1px solid var(--glass-edge);border-radius:16px;
+           padding:13px 15px;margin:0 0 18px;}
+  .filters .flabel{color:var(--muted);font-size:12.5px;margin-right:2px;}
+  .fchip{background:transparent;border:1px solid var(--glass-edge);
+         color:var(--ivory);border-radius:99px;padding:7px 13px;font-size:13.5px;
+         cursor:pointer;font-family:inherit;}
+  .fchip:hover{border-color:rgba(213,160,71,.5);color:var(--gold2);}
+  .fchip[aria-pressed="true"]{border-color:var(--gold2);color:var(--gold2);
+                              background:rgba(213,160,71,.12);}
+  .fcount{color:var(--muted);font-size:12.5px;margin-left:auto;}
+  @media(max-width:640px){
+    .card .pin{width:70%;}
+    .strip-arrow{display:none;}   /* a thumb swipes; the bar still shows */
+  }
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
         gap:16px;margin:22px 0 10px;}
   .card{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
         border-radius:16px;overflow:hidden;text-decoration:none;
         color:var(--text);display:flex;flex-direction:column;}
   .card:hover{border-color:rgba(213,160,71,.5);}
+  /* The pin hangs over the card's top edge, so this card must not clip its
+     own children -- the base rule above sets overflow:hidden for the photo
+     corners, and these three lines have to come after it to win. */
+  .card{overflow:visible;position:relative;}
+  .card .shot{border-radius:15px 15px 0 0;overflow:hidden;}
+  .card .pin{position:absolute;top:-12px;left:50%;transform:translateX(-50%);
+             width:62%;max-width:150px;height:auto;z-index:3;pointer-events:none;
+             filter:drop-shadow(0 3px 7px rgba(8,6,4,.5));}
+  .card.haspin{padding-top:18px;}
   /* A text-only card shares a grid row with photo cards, so it stretches
      to their height. Centring its content makes that read as a tile
      rather than a card with a hole in it. */
@@ -174,8 +240,31 @@
        beginning... if there's a message, it's on the bottom." A shopper
        opening a category came for the products, so the products are the
        first thing. The sentence that used to sit here is below the grid. -->
+  <nav class="strip" aria-label="Shelves in this department">
+    <button class="strip-arrow left" type="button" aria-label="Scroll left">&lsaquo;</button>
+    <div class="strip-rail">
+      <a class="shelf-chip" href="/search?cat=home&sub=Water Filters"><b>Water Filters</b><span>183</span></a>
+      <a class="shelf-chip" href="/search?cat=home&sub=Bedding &amp; Bath"><b>Bedding &amp; Bath</b><span>47</span></a>
+      <a class="shelf-chip" href="/search?cat=home&sub=Cleaning &amp; Organization"><b>Cleaning &amp; Organization</b><span>15</span></a>
+      <a class="shelf-chip" href="/search?cat=home&sub=Small Kitchen Appliances"><b>Small Kitchen Appliances</b><span>14</span></a>
+      <a class="shelf-chip" href="/search?cat=home&sub=Furniture"><b>Furniture</b><span>8</span></a>
+      <a class="shelf-chip" href="/search?cat=home&sub=Home Décor &amp; Lighting"><b>Home Décor &amp; Lighting</b><span>8</span></a>
+      <a class="shelf-chip" href="/search?cat=home&sub=Kitchen &amp; Dining"><b>Kitchen &amp; Dining</b><span>6</span></a>
+      <a class="shelf-chip" href="/search?cat=home&sub=Home Improvement"><b>Home Improvement</b><span>3</span></a>
+    </div>
+    <button class="strip-arrow right" type="button" aria-label="Scroll right">&rsaquo;</button>
+  </nav>
+
+  <div class="filters">
+    <span class="flabel">Show</span>
+    <button class="fchip" type="button" data-filter="" aria-pressed="true">Everything</button>
+    <button class="fchip" type="button" data-filter="gold-deals" aria-pressed="false">Gold Deals <span style="opacity:.6">2</span></button><button class="fchip" type="button" data-filter="black-friday-prices" aria-pressed="false">Black Friday Prices <span style="opacity:.6">6</span></button>
+    <span class="fcount"></span>
+  </div>
+
   <div class="grid">
-      <a class="card" href="/deal/hibrew-h16-automatic-espresso-machine-with-grinder-20bar-ext-gb528549">
+      <a class="card haspin" href="/deal/hibrew-h16-automatic-espresso-machine-with-grinder-20bar-ext-gb528549" data-tier="gold-deals" data-store="Geekbuying" data-off="40" data-price="418.02">
+        <img class="pin" src="/assets/badges/gold-deals.png" alt="Gold Deals, 30 to 49% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-04-21/HiBREW-H16-Automatic-Espresso-Machine-with-Grinder-528549-0._w800_.jpg" alt="HiBREW H16 Automatic Espresso Machine with Grinder, 20Bar Extraction, 4.3inch Touch Screen, 1.5L Removable Milk Tank" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">40% off</span></div>
         <div class="info">
           
@@ -184,7 +273,8 @@
           <div class="price">$418.02<span class="was">$699.00</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/tasvac-eb5-electric-spin-scrubber-450rpm-cordless-shower-bru-gb524742">
+      <a class="card haspin" href="/deal/tasvac-eb5-electric-spin-scrubber-450rpm-cordless-shower-bru-gb524742" data-tier="gold-deals" data-store="Geekbuying" data-off="40" data-price="31.34">
+        <img class="pin" src="/assets/badges/gold-deals.png" alt="Gold Deals, 30 to 49% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2024-06-05/TASVAC-EB5-Electric-Spin-Scrubber-524742-0._w800_.jpg" alt="TASVAC EB5 Electric Spin Scrubber, 450RPM Cordless Shower Brush with 5 Replaceable Cleaning Heads &amp; Adjustable Extension Arm" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">40% off</span></div>
         <div class="info">
           
@@ -193,7 +283,8 @@
           <div class="price">$31.34<span class="was">$52.24</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/hibrew-h7b-espresso-machine-dual-heating-system-58mm-portafi-gb527863">
+      <a class="card haspin" href="/deal/hibrew-h7b-espresso-machine-dual-heating-system-58mm-portafi-gb527863" data-tier="black-friday-prices" data-store="Geekbuying" data-off="29" data-price="521.48">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-03-03/HiBREW-H7B-Espresso-Machine-527863-0._w800_.jpg" alt="HiBREW H7B Espresso Machine, Dual-heating System, 58mm Portafilter, Built-in Grinder with 30 Size Settings, Touch Screen, for Cafe Hotel Restaurant" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">29% off</span></div>
         <div class="info">
           
@@ -202,7 +293,8 @@
           <div class="price">$521.48<span class="was">$735.99</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/wybot-c2-cordless-pool-robot-2025-battery-powered-cleaner-fo-gb527814">
+      <a class="card haspin" href="/deal/wybot-c2-cordless-pool-robot-2025-battery-powered-cleaner-fo-gb527814" data-tier="black-friday-prices" data-store="Geekbuying" data-off="17" data-price="416.97">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-02-27/WYBOT-C2-Cordless-Pool-Robot-Vacuum-Black-Green-527814-0._w800_.jpg" alt="WYBOT C2 Cordless Pool Robot 2025 – Battery-Powered Cleaner for In-Ground Pools up to 200 m², Wall &amp; Waterline Cleaning, Dual Filtration - Black/Green" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">17% off</span></div>
         <div class="info">
           
@@ -211,7 +303,8 @@
           <div class="price">$416.97<span class="was">$500.58</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/hibrew-h10a-semi-automatic-espresso-coffee-machine-g7-coffee-gb529335">
+      <a class="card haspin" href="/deal/hibrew-h10a-semi-automatic-espresso-coffee-machine-g7-coffee-gb529335" data-tier="black-friday-prices" data-store="Geekbuying" data-off="16" data-price="261.25">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-06-23/hibrew-h10a-semi-automatic-espresso-coffee-machine-silver-43c4e7-1750660044336._w800_.jpg" alt="HiBREW H10A Semi Automatic Espresso Coffee Machine + G7 Coffee Grinder" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">16% off</span></div>
         <div class="info">
           
@@ -220,7 +313,8 @@
           <div class="price">$261.25<span class="was">$312.47</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/liectroux-yw710-window-cleaning-robot-double-water-spray-250-gb523978">
+      <a class="card haspin" href="/deal/liectroux-yw710-window-cleaning-robot-double-water-spray-250-gb523978" data-tier="black-friday-prices" data-store="Geekbuying" data-off="15" data-price="97.19">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2024-03-26/Liectroux-YW710-Window-Cleaning-Robot-White-EU-Plug-523978-1._w800_.jpg" alt="Liectroux YW710 Window Cleaning Robot, Double Water Spray, 2500Pa Suction, Low Noise, 360° Guide Wheel, Remote and App Control, White" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">15% off</span></div>
         <div class="info">
           
@@ -229,7 +323,8 @@
           <div class="price">$97.19<span class="was">$114.94</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/hibrew-h10a-semi-automatic-espresso-coffee-machine-g5-coffee-gb529319">
+      <a class="card haspin" href="/deal/hibrew-h10a-semi-automatic-espresso-coffee-machine-g5-coffee-gb529319" data-tier="black-friday-prices" data-store="Geekbuying" data-off="15" data-price="282.15">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-06-23/hibrew-h10a-semi-automatic-espresso-coffee-machine-silver-669f02-1750661079903._w800_.jpg" alt="HiBREW H10A Semi Automatic Espresso Coffee Machine + G5 Coffee Grinder" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">15% off</span></div>
         <div class="info">
           
@@ -238,7 +333,8 @@
           <div class="price">$282.15<span class="was">$333.37</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/acgam-jsd5-a1-02-height-adjustable-electric-desk-ergonomic-g-gb529373">
+      <a class="card haspin" href="/deal/acgam-jsd5-a1-02-height-adjustable-electric-desk-ergonomic-g-gb529373" data-tier="black-friday-prices" data-store="Geekbuying" data-off="15" data-price="176.61">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-06-25/ACGAM-JSD5-A1-02-Electric-Height-Adjustable-Desk-529373-0._w800_.jpg" alt="ACGAM JSD5-A1-02 Height Adjustable Electric Desk, Ergonomic Gamer Table, Adjustable height 72-118cm, with LED Light Strip, Cable Storage Box, USB Charging Port, 140 x 68 cm, Black" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">15% off</span></div>
         <div class="info">
           
@@ -247,7 +343,8 @@
           <div class="price">$176.61<span class="was">$207.96</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/hibrew-g5-mini-portable-electric-coffee-grinder-100-step-adj-gb531545">
+      <a class="card" href="/deal/hibrew-g5-mini-portable-electric-coffee-grinder-100-step-adj-gb531545" data-tier="" data-store="Geekbuying" data-off="14" data-price="103.46">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-05-21/HiBREW-G5-MINI-Portable-Electric-Coffee-Grinder-531545-0._w800_.jpg" alt="HiBREW G5 MINI Portable Electric Coffee Grinder, 100-Step Adjustable Burr, 5200mAh Dual Battery, 38mm SUS420 Stainless Steel Conical Burr, 20g Capacity, 100RPM Quiet Grinding, Type-C Charging" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">14% off</span></div>
         <div class="info">
           
@@ -256,7 +353,8 @@
           <div class="price">$103.46<span class="was">$120.18</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/hibrew-h13-semi-automatic-coffee-machine-g7-coffee-grinder-gb531088">
+      <a class="card" href="/deal/hibrew-h13-semi-automatic-coffee-machine-g7-coffee-grinder-gb531088" data-tier="" data-store="Geekbuying" data-off="14" data-price="342.77">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-02-11/hibrew-h13-semi-automatic-coffee-machine-with-grinder-8e2962-1770790931645._w800_.jpg" alt="HiBREW H13 Semi-automatic Coffee Machine + G7 Coffee Grinder" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">14% off</span></div>
         <div class="info">
           
@@ -265,7 +363,8 @@
           <div class="price">$342.77<span class="was">$397.11</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/hibrew-h6-4-in-1-capsule-coffee-machine-automatic-pressure-r-gb530289">
+      <a class="card" href="/deal/hibrew-h6-4-in-1-capsule-coffee-machine-automatic-pressure-r-gb530289" data-tier="" data-store="Geekbuying" data-off="14" data-price="140.04">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-10-09/HiBREW-H6-4-in-1-Multi-Capsule-Espresso-Machine-530289-0._w800_.jpg" alt="HiBREW H6 4-in-1 Capsule Coffee Machine, Automatic Pressure Release, Compatible with NES/DG/KCUP/Ground Coffee, Pre-Infusion &amp; Instant Cold Brew, 24H Timer, Smart PID Temperature Control" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">14% off</span></div>
         <div class="info">
           
@@ -274,7 +373,8 @@
           <div class="price">$140.04<span class="was">$161.98</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/fmart-t10-pro-window-cleaning-robot-dry-wet-cleaning-3800pa-gb531544">
+      <a class="card" href="/deal/fmart-t10-pro-window-cleaning-robot-dry-wet-cleaning-3800pa-gb531544" data-tier="" data-store="Geekbuying" data-off="12" data-price="128.54">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-05-21/FMART-T10-PRO-Window-Cleaning-Robot-531544-0._w800_.jpg" alt="FMART T10 PRO Window Cleaning Robot, Dry &amp; Wet Cleaning, 3800Pa Strong Suction, Dual Cross-Spray System, AI Path Planning, 4 Cleaning Modes, APP &amp; Remote Control, 120ml Water Tank, Edge Detection, UPS Safety Protection" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">12% off</span></div>
         <div class="info">
           
@@ -283,7 +383,8 @@
           <div class="price">$128.54<span class="was">$146.30</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/hibrew-h13a-3-in-1-semi-automatic-coffee-machine-6-coffee-mo-gb524933">
+      <a class="card" href="/deal/hibrew-h13a-3-in-1-semi-automatic-coffee-machine-6-coffee-mo-gb524933" data-tier="" data-store="Geekbuying" data-off="12" data-price="155.71">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2024-06-21/HiBREW-H13A-3-in-1-20Bar-Semi-Automatic-Coffee-Machine-EU-Plug-524933-0._w800_.jpg" alt="HiBREW H13A 3 in 1 Semi Automatic Coffee Machine, 6 Coffee Modes, 20Bar Extraction Pressure, 1.3L Removable Water Tank, 51mm Aluminum Alloy Handle, Dual Boiler System, 3 Adjustable Temperature Levels" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">12% off</span></div>
         <div class="info">
           
@@ -292,7 +393,8 @@
           <div class="price">$155.71<span class="was">$176.61</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/liectroux-g8-window-cleaning-robot-3000pa-suction-55n-downfo-gb531704">
+      <a class="card" href="/deal/liectroux-g8-window-cleaning-robot-3000pa-suction-55n-downfo-gb531704" data-tier="" data-store="Geekbuying" data-off="12" data-price="119.13">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-07-09/Liectroux-G8-Window-Cleaning-Robot-531704-0._w800_.jpg" alt="Liectroux G8 Window Cleaning Robot, 3000Pa Suction, 55N Downforce, Dry &amp; Wet Mop, 3-in-1 Spray, Wipe &amp; Squeegee Cleaning, 120mL Water Tank, App &amp; Remote Control, 2-Way Water Spray, Bionic Edge &amp; Corner Cleaning" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">12% off</span></div>
         <div class="info">
           
@@ -301,7 +403,8 @@
           <div class="price">$119.13<span class="was">$134.81</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/liectroux-yw710-window-cleaning-robot-2500pa-strong-suction-gb531701">
+      <a class="card" href="/deal/liectroux-yw710-window-cleaning-robot-2500pa-strong-suction-gb531701" data-tier="" data-store="Geekbuying" data-off="11" data-price="110.77">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-07-08/Liectroux-YW710-Window-Cleaning-Robot-531701-0._w800_.jpg" alt="Liectroux YW710 Window Cleaning Robot, 2500Pa Strong Suction, Dual Automatic Nano Water Spray, 40ml Water Tank, 3 Cleaning Modes, APP &amp; Remote Control, Automatic Edge Detection, 360° Guide Wheel" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">11% off</span></div>
         <div class="info">
           
@@ -310,7 +413,8 @@
           <div class="price">$110.77<span class="was">$124.36</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/hibrew-h13-semi-automatic-coffee-machine-g5-coffee-grinder-gb531089">
+      <a class="card" href="/deal/hibrew-h13-semi-automatic-coffee-machine-g5-coffee-grinder-gb531089" data-tier="" data-store="Geekbuying" data-off="10" data-price="374.12">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-02-11/hibrew-h13-semi-automatic-coffee-machine-with-grinder-824d9b-1770790910751._w800_.jpg" alt="HiBREW H13 Semi-automatic Coffee Machine + G5 Coffee Grinder" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">10% off</span></div>
         <div class="info">
           
@@ -319,7 +423,8 @@
           <div class="price">$374.12<span class="was">$418.01</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/hibrew-h13-semi-automatic-coffee-machine-dual-boiler-system-gb529916">
+      <a class="card" href="/deal/hibrew-h13-semi-automatic-coffee-machine-dual-boiler-system-gb529916" data-tier="" data-store="Geekbuying" data-off="10" data-price="224.68">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-08-15/HiBREW-H13-Semi-automatic-Coffee-Machine-Silver-529916-0._w800_.jpg" alt="HiBREW H13 Semi-automatic Coffee Machine, Dual Boiler System with 20-Bar Pump Pressure, Touchscreen, Multi-function Brewing Modes, Adjustable Drip Tray - Silver" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">10% off</span></div>
         <div class="info">
           
@@ -328,7 +433,8 @@
           <div class="price">$224.68<span class="was">$249.77</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/fmart-t11-window-cleaning-robot-with-10-wipes-5300pa-suction-gb531123">
+      <a class="card" href="/deal/fmart-t11-window-cleaning-robot-with-10-wipes-5300pa-suction-gb531123" data-tier="" data-store="Geekbuying" data-off="10" data-price="141.08">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-03-03/FMART-T11-Window-Cleaning-Robot-with-10-Wipes-531123-0._w800_.jpg" alt="FMART T11 Window Cleaning Robot with 10 Wipes, 5300Pa Suction, 4-Way Auto Spray, 100ml Tank, 60mm Slim Design, 20min UPS, 4m Safety Rope, Smart Navigation, Remote Control" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">10% off</span></div>
         <div class="info">
           
@@ -337,7 +443,8 @@
           <div class="price">$141.08<span class="was">$156.75</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/liectroux-s11-window-cleaning-robot-8000pa-strong-suction-4-gb530331">
+      <a class="card" href="/deal/liectroux-s11-window-cleaning-robot-8000pa-strong-suction-4-gb530331" data-tier="" data-store="Geekbuying" data-off="9" data-price="141.08">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-10-15/Liectroux-S11-Window-Cleaning-Robot-530331-0._w800_.jpg" alt="Liectroux S11 Window Cleaning Robot, 8000Pa Strong Suction, 4-Way Auto Water Spray, Intelligent Navigation, Tuya App &amp; Remote Control, Voice Prompts" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">9% off</span></div>
         <div class="info">
           
@@ -346,7 +453,8 @@
           <div class="price">$141.08<span class="was">$155.71</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/refurbished-hydrofast-w100-countertop-water-purifier-with-ho-gb531878">
+      <a class="card" href="/deal/refurbished-hydrofast-w100-countertop-water-purifier-with-ho-gb531878" data-tier="" data-store="Geekbuying" data-off="8" data-price="113.91">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-09-01/Hydrofast-W100-Countertop-Water-Purifier-531878-0._w800_.jpg" alt="Refurbished Hydrofast W100 Countertop Water Purifier with Hot &amp; Ambient Water, 8 Temperatures, Hot Water in 3 Seconds, 6 Levels Reverse Osmosis Filtration,15 levels Water Volume, for Kitchen, Office, Bedroom" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">8% off</span></div>
         <div class="info">
           
@@ -355,7 +463,8 @@
           <div class="price">$113.91<span class="was">$124.36</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/liectroux-s9-window-cleaning-robot-dual-roller-brushes-6-way-gb530007">
+      <a class="card" href="/deal/liectroux-s9-window-cleaning-robot-dual-roller-brushes-6-way-gb530007" data-tier="" data-store="Geekbuying" data-off="8" data-price="172.43">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-02-19/liectroux-s9-window-cleaning-robot-white-c4aff7-1771431996772._w800_.jpg" alt="Liectroux S9 Window Cleaning Robot, Dual Roller Brushes, 6-way Water Spray, 9000Pa Suction, Remote and App Control" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">8% off</span></div>
         <div class="info">
           
@@ -364,7 +473,8 @@
           <div class="price">$172.43<span class="was">$187.06</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/fmart-w8-smart-window-cleaning-robot-8000pa-suction-4-way-ul-gb532722">
+      <a class="card" href="/deal/fmart-w8-smart-window-cleaning-robot-8000pa-suction-4-way-ul-gb532722" data-tier="" data-store="Geekbuying" data-off="8" data-price="153.62">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-11-24/FMART-W8-Smart-Window-Cleaning-Robot-532722-0._w800_.jpg" alt="FMART W8 Smart Window Cleaning Robot, 8000Pa Suction, 4-Way Ultrasonic Spray, 60mm Ultra-Slim Design, 4 Cleaning Modes, Smart Path Planning, Edge Detection, 95ml Water Tank, App &amp; Remote Control, 9-Stage Safety Protection" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">8% off</span></div>
         <div class="info">
           
@@ -373,7 +483,8 @@
           <div class="price">$153.62<span class="was">$166.16</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/refurbished-jimmy-r9-countertop-reverse-osmosis-water-purifi-gb531858">
+      <a class="card" href="/deal/refurbished-jimmy-r9-countertop-reverse-osmosis-water-purifi-gb531858" data-tier="" data-store="Geekbuying" data-off="7" data-price="134.81">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-08-27/JIMMY-R9-Countertop-Reverse-Osmosis-Water-Purifier-Gray-531858-0._w800_.jpg" alt="Refurbished JIMMY R9 Countertop Reverse Osmosis Water Purifier, 7 Stage Purification with Remineralization &amp; UV, 3s Instant Heat, 7 Temps, 3:1 Pure to Drain, Gray" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">7% off</span></div>
         <div class="info">
           
@@ -382,7 +493,8 @@
           <div class="price">$134.81<span class="was">$145.26</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/fmart-w6-window-cleaning-robot-3800pa-powerful-suction-dual-gb531124">
+      <a class="card" href="/deal/fmart-w6-window-cleaning-robot-3800pa-powerful-suction-dual-gb531124" data-tier="" data-store="Geekbuying" data-off="7" data-price="135.84">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-03-03/FMART-W6-Window-Cleaner-Robot-White-531124-0._w800_.jpg" alt="FMART W6 Window Cleaning Robot, 3800Pa Powerful Suction, Dual Ultrasonic Water Spray, AI SLAM Navigation, App &amp; 2.4G Remote Control, UPS Backup, for Indoor &amp; High-Rise Frameless Windows" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">7% off</span></div>
         <div class="info">
           
@@ -391,7 +503,8 @@
           <div class="price">$135.84<span class="was">$146.30</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/hibrew-h2b-5-in-1-multi-capsule-cold-hot-coffee-maker-black-gb518143">
+      <a class="card" href="/deal/hibrew-h2b-5-in-1-multi-capsule-cold-hot-coffee-maker-black-gb518143" data-tier="" data-store="Geekbuying" data-off="7" data-price="96.14">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2022-11-07/HiBREW-H2B-5-in-1-Coffee-Maker-Black-518143-0._w800_.jpg" alt="HiBREW H2B 5 in 1 Multi-Capsule Cold &amp; Hot Coffee Maker (Black)" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">7% off</span></div>
         <div class="info">
           
@@ -400,7 +513,8 @@
           <div class="price">$96.14<span class="was">$103.46</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/hibrew-h21-espresso-coffee-machine-triple-boiler-dual-pump-p-gb530909">
+      <a class="card" href="/deal/hibrew-h21-espresso-coffee-machine-triple-boiler-dual-pump-p-gb530909" data-tier="" data-store="Geekbuying" data-off="6" data-price="585.57">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-01-04/HiBREW-H21-Espresso-Machine-530909-0._w800_.jpg" alt="HiBREW H21 Espresso Coffee Machine, Triple-Boiler Dual-Pump, PID Temperature Control, 9-Bar Pressure, 58mm Portafilter, Simultaneous Brewing &amp; Steaming, 1.8L Water Tank, Cappuccino &amp; Latte Maker" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">6% off</span></div>
         <div class="info">
           
@@ -409,7 +523,8 @@
           <div class="price">$585.57<span class="was">$625.98</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/hibrew-h1b-6-in-1-pods-coffee-maker-600ml-water-tank-19-bar-gb524152">
+      <a class="card" href="/deal/hibrew-h1b-6-in-1-pods-coffee-maker-600ml-water-tank-19-bar-gb524152" data-tier="" data-store="Geekbuying" data-off="6" data-price="106.59">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2024-04-09/HiBREW-H1B-5-in-1-Pods-Coffee-Maker-Beige-EU-Plug-524152-0._w800_.jpg" alt="HiBREW H1B 6-in-1 Pods Coffee Maker, 600ml Water Tank, 19 Bar Pressure Extraction, Cold/Hot Mode, LED Indicator, for Kcup*/Nes*/DG*/Espresso Powder, Beige" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">6% off</span></div>
         <div class="info">
           
@@ -418,7 +533,8 @@
           <div class="price">$106.59<span class="was">$113.91</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/hibrew-h4c-ultra-portable-espresso-maker-wireless-heating-20-gb530111">
+      <a class="card" href="/deal/hibrew-h4c-ultra-portable-espresso-maker-wireless-heating-20-gb530111" data-tier="" data-store="Geekbuying" data-off="6" data-price="155.71">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-09-09/HiBREW-H4C-Ultra-Portable-Handheld-Espresso-Maker-Black-530111-0._w800_.jpg" alt="HiBREW H4C Ultra Portable Espresso Maker, Wireless Heating, 20-Bar, 100ml Water Tank, Detachable Battery - Black" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">6% off</span></div>
         <div class="info">
           
@@ -427,7 +543,8 @@
           <div class="price">$155.71<span class="was">$166.16</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/refurbished-hydrofast-c300-ro-countertop-water-purifier-iced-gb531877">
+      <a class="card" href="/deal/refurbished-hydrofast-c300-ro-countertop-water-purifier-iced-gb531877" data-tier="" data-store="Geekbuying" data-off="6" data-price="155.71">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-09-01/Hydrofast-C300-RO-Countertop-Water-Purifier-531877-0._w800_.jpg" alt="Refurbished Hydrofast C300 RO Countertop Water Purifier, Iced &amp; Sparkling Water Dispenser, 6-Stage Filtration with UV Sterilization, 5L Raw Tank &amp; 1.5L Pure Tank, Adjustable Temperature &amp; Volume, Smart TDS Display" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">6% off</span></div>
         <div class="info">
           
@@ -436,7 +553,8 @@
           <div class="price">$155.71<span class="was">$166.16</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/refurbished-jimmy-r9-pro-countertop-smart-ro-water-purifier-gb531859">
+      <a class="card" href="/deal/refurbished-jimmy-r9-pro-countertop-smart-ro-water-purifier-gb531859" data-tier="" data-store="Geekbuying" data-off="6" data-price="166.16">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-08-27/JIMMY-R9-Pro-Countertop-Smart-RO-Water-Purifier-531859-0._w800_.jpg" alt="Refurbished JIMMY R9 Pro Countertop Smart RO Water Purifier, 7-Stage Filtration, UV Sterilization, 5.5L Tank &amp; Dual 1L Pitchers, Instant Hot &amp; Cold, LED Touch Screen" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">6% off</span></div>
         <div class="info">
           
@@ -445,7 +563,8 @@
           <div class="price">$166.16<span class="was">$176.61</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/teendow-hw225a-window-cleaning-robot-5500pa-strong-suction-d-gb531623">
+      <a class="card" href="/deal/teendow-hw225a-window-cleaning-robot-5500pa-strong-suction-d-gb531623" data-tier="" data-store="Geekbuying" data-off="4" data-price="100.32">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-06-11/Teendow-HW225A-Window-Cleaning-Robot-531623-0._w800_.jpg" alt="Teendow HW225A Window Cleaning Robot, 5500Pa Strong Suction, Dual Water Spray System, 100ml Water Tank, APP &amp; Remote Control, Voice Broadcast, 5 Cleaning Modes for Windows, Mirrors &amp; Glass Doors" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">4% off</span></div>
         <div class="info">
           
@@ -454,7 +573,8 @@
           <div class="price">$100.32<span class="was">$104.49</span></div>
         </div>
       </a>
-      <a class="card noshot" href="https://www.amazon.com/dp/B073H8QN22?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card noshot" href="https://www.amazon.com/dp/B073H8QN22?tag=everydaybl079-20" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="Amazon" data-off="0" data-price="0">
+        
         
         <div class="info">
           
@@ -463,7 +583,8 @@
           <div class="price"></div>
         </div>
       </a>
-      <a class="card" href="/deal/outlet-tester-for-grounding-products-g197644674565">
+      <a class="card" href="/deal/outlet-tester-for-grounding-products-g197644674565" data-tier="" data-store="GroundLuxe" data-off="0" data-price="9.99">
+        
         <div class="shot"><img src="https://groundluxe.com/cdn/shop/files/61nQ7IuO51L._SX466_large.jpg?v=1694549852" alt="Outlet Tester for Grounding Products" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -472,7 +593,8 @@
           <div class="price">$9.99</div>
         </div>
       </a>
-      <a class="card" href="/deal/hornet-aluminum-tobacco-presser-smoking-compressor-t-shape-t-l3992613-7a761d931813">
+      <a class="card" href="/deal/hornet-aluminum-tobacco-presser-smoking-compressor-t-shape-t-l3992613-7a761d931813" data-tier="" data-store="DHGate" data-off="0" data-price="13.42">
+        
         <div class="shot"><img src="https://www.dhresource.com/f3/albu/km/g/15/3a644051-9ec4-43e2-a249-bc0693840633.jpg" alt="HORNET Aluminum Tobacco Presser Smoking Compressor T-shape T Handle Press Grinder Crusher" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -481,7 +603,8 @@
           <div class="price">$13.42</div>
         </div>
       </a>
-      <a class="card" href="/deal/newest-3d-anime-night-lights-my-hero-academia-himiko-toga-la-l3992613-1c7e1eb4cf8c">
+      <a class="card" href="/deal/newest-3d-anime-night-lights-my-hero-academia-himiko-toga-la-l3992613-1c7e1eb4cf8c" data-tier="" data-store="DHGate" data-off="0" data-price="14.86">
+        
         <div class="shot"><img src="https://www.dhresource.com/f2/albu/g21/M01/82/A3/rBVaq2Gcv6-Acvy3AAHmeMbpSUA955.jpg" alt="Newest 3D Anime Night lights My Hero Academia Himiko Toga LAMP body For Bedroom Decoration" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -490,7 +613,8 @@
           <div class="price">$14.86</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/336527526919?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/336527526919?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="16.91">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/5mcAAeSwQOlp2MxQ/s-l500.jpg" alt="Full Length Rectangular White Mirror 49 Inch Slim Frame Home Decor Wall Hanging" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -499,7 +623,8 @@
           <div class="price">$16.91</div>
         </div>
       </a>
-      <a class="card" href="/deal/groundluxe-eco-friendly-laundry-detergent-sheets-g198168454220">
+      <a class="card" href="/deal/groundluxe-eco-friendly-laundry-detergent-sheets-g198168454220" data-tier="" data-store="GroundLuxe" data-off="0" data-price="19.99">
+        
         <div class="shot"><img src="https://groundluxe.com/cdn/shop/files/1_large.jpg?v=1757961018" alt="GroundLuxe Eco-friendly Laundry Detergent Sheets" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -508,7 +633,8 @@
           <div class="price">$19.99</div>
         </div>
       </a>
-      <a class="card" href="/deal/groundluxe-wool-dryer-balls-g198168069639">
+      <a class="card" href="/deal/groundluxe-wool-dryer-balls-g198168069639" data-tier="" data-store="GroundLuxe" data-off="0" data-price="19.99">
+        
         <div class="shot"><img src="https://groundluxe.com/cdn/shop/files/Cloth_bag_with_dryer_balls_large.jpg?v=1755881648" alt="GroundLuxe Wool Dryer Balls" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -517,7 +643,8 @@
           <div class="price">$19.99</div>
         </div>
       </a>
-      <a class="card" href="/deal/grounding-stake-w-40-ft-cord-g196852352555">
+      <a class="card" href="/deal/grounding-stake-w-40-ft-cord-g196852352555" data-tier="" data-store="GroundLuxe" data-off="0" data-price="19.99">
+        
         <div class="shot"><img src="https://groundluxe.com/cdn/shop/files/Accessories-Collections2_large.png?v=1712778955" alt="Grounding Stake w/ 40 Ft Cord" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -526,7 +653,8 @@
           <div class="price">$19.99</div>
         </div>
       </a>
-      <a class="card" href="/deal/geometric-nordic-style-kitchen-mat-entrance-mat-bathroom-doo-l3992613-ad1522dbfc33">
+      <a class="card" href="/deal/geometric-nordic-style-kitchen-mat-entrance-mat-bathroom-doo-l3992613-ad1522dbfc33" data-tier="" data-store="DHGate" data-off="0" data-price="20.04">
+        
         <div class="shot"><img src="https://www.dhresource.com/f3/albu/bw/z/09/610e2d72-bb53-4a0c-a884-0c387544ae7a.jpg" alt="Geometric Nordic style kitchen mat, entrance mat, bathroom doormat, kitchen rug mat, absorbent.CHR201" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -535,7 +663,8 @@
           <div class="price">$20.04</div>
         </div>
       </a>
-      <a class="card" href="/deal/master-locksmith-15pcs-lock-training-skill-set-clear-practic-l3992613-4e5fe3879b09">
+      <a class="card" href="/deal/master-locksmith-15pcs-lock-training-skill-set-clear-practic-l3992613-4e5fe3879b09" data-tier="" data-store="DHGate" data-off="0" data-price="20.35">
+        
         <div class="shot"><img src="https://www.dhresource.com/f2/albu/g18/M01/BB/5D/rBVapWEqOLuAZAn7AAELEBE0klw740.jpg" alt="Master locksmith 15Pcs Lock Training Skill Set Clear Practice Padlock Tools Locks Key Kits" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -544,7 +673,8 @@
           <div class="price">$20.35</div>
         </div>
       </a>
-      <a class="card" href="/deal/woven-tissue-box-living-room-light-y-highend-leather-home-co-l3992613-dd877973fe29">
+      <a class="card" href="/deal/woven-tissue-box-living-room-light-y-highend-leather-home-co-l3992613-dd877973fe29" data-tier="" data-store="DHGate" data-off="0" data-price="21.04">
+        
         <div class="shot"><img src="https://www.dhresource.com/f3/albu/ys/o/10/faba6ee7-643a-42be-89eb-db078decf47e.jpg" alt="Woven Tissue Box Living Room Light y Highend Leather Home Coffee Table Napkin Storage 250710" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -553,7 +683,8 @@
           <div class="price">$21.04</div>
         </div>
       </a>
-      <a class="card" href="/deal/table-runner-tea-mat-tea-table-cloth-long-tea-table-mat-dini-l3992613-c6c6ff4cec4e">
+      <a class="card" href="/deal/table-runner-tea-mat-tea-table-cloth-long-tea-table-mat-dini-l3992613-c6c6ff4cec4e" data-tier="" data-store="DHGate" data-off="0" data-price="21.24">
+        
         <div class="shot"><img src="https://www.dhresource.com/f3/albu/ys/g/25/40418ba8-9cc1-4b25-9216-e87b3189c04d.jpg" alt="Table runner tea mat tea table cloth long tea table mat dining table tea table table cloth tea cloth EZEH01" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -562,7 +693,8 @@
           <div class="price">$21.24</div>
         </div>
       </a>
-      <a class="card" href="/deal/2026-new-tablecloths-for-home-dining-rooms-and-hotel-banquet-l3992613-b46182e73d13">
+      <a class="card" href="/deal/2026-new-tablecloths-for-home-dining-rooms-and-hotel-banquet-l3992613-b46182e73d13" data-tier="" data-store="DHGate" data-off="0" data-price="21.47">
+        
         <div class="shot"><img src="https://www.dhresource.com/f3/albu/bw/j/13/29384ce7-3f1e-434a-bd57-a666c1a7b95f.jpg" alt="2026 New Tablecloths for Home, Dining Rooms, and Hotel Banquets - Multi-Color Options.PNFZ01" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -571,7 +703,8 @@
           <div class="price">$21.47</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/205599931546?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/205599931546?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="28.49">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/D3EAAeSw-yNoaiBJ/s-l500.jpg" alt="6 Pcs Decorative Mirrors - Small Circle Sun Mirrors for Wall Art - Entryway" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -580,7 +713,8 @@
           <div class="price">$28.49</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/178562181791?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/178562181791?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="35.99">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/fagAAeSwVoBq~KlN/s-l500.jpg" alt="Carote Ceramic Nonstick Detachable Cookware Set" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -589,7 +723,8 @@
           <div class="price">$35.99</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/336210710235?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/336210710235?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="37.49">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/faUAAeSwbHZo1d34/s-l500.jpg" alt="Keurig K-Mini Single Serve K-Cup Pod Coffee Maker - Oasis" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -598,7 +733,8 @@
           <div class="price">$37.49</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/364592179939?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/364592179939?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="38.0">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/YXAAAOSw3splXcOE/s-l500.jpg" alt="22x30 inch Home Black Bathroom Wall Mirror Metal Frame Rectangular Vanity Mirror" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -608,6 +744,8 @@
         </div>
       </a>
   </div>
+
+  <p class="note">Shelves here: <a href="/search?cat=home&sub=Water Filters">Water Filters</a> &middot; <a href="/search?cat=home&sub=Bedding &amp; Bath">Bedding &amp; Bath</a> &middot; <a href="/search?cat=home&sub=Cleaning &amp; Organization">Cleaning &amp; Organization</a> &middot; <a href="/search?cat=home&sub=Small Kitchen Appliances">Small Kitchen Appliances</a> &middot; <a href="/search?cat=home&sub=Furniture">Furniture</a> &middot; <a href="/search?cat=home&sub=Home Décor &amp; Lighting">Home Décor &amp; Lighting</a> &middot; <a href="/search?cat=home&sub=Kitchen &amp; Dining">Kitchen &amp; Dining</a> &middot; <a href="/search?cat=home&sub=Home Improvement">Home Improvement</a></p>
 
   <section class="shelves">
     <h2>Everything inside Home</h2>
@@ -701,5 +839,59 @@ centimetres against the actual space before buying.</p>
   </footer>
 </div>
 <script src="/js/subscribe.js?v=20261207a" defer></script>
+<script>
+/* The strip arrows and the tier filter.
+
+   Everything this touches is ALREADY in the HTML: every product, every shelf
+   link, every pin. If this script never runs -- old browser, blocked JS, a
+   crawler that does not execute it -- the page is complete and nothing is
+   missing. That is on purpose: the products are what the page is for, and
+   they must never depend on JavaScript to exist. */
+(function () {
+  var rail = document.querySelector('.strip-rail');
+  if (rail) {
+    document.querySelectorAll('.strip-arrow').forEach(function (b) {
+      b.addEventListener('click', function () {
+        /* Advance by most of a screenful, which is what NN/g recommends over
+           nudging: people want the next page of tiles, not a few pixels. */
+        var step = Math.max(220, rail.clientWidth * 0.8);
+        rail.scrollBy({ left: b.classList.contains('left') ? -step : step,
+                        behavior: 'smooth' });
+      });
+    });
+    /* An arrow pointing at nothing is a dead control, so hide it at each end. */
+    var sync = function () {
+      var l = document.querySelector('.strip-arrow.left');
+      var r = document.querySelector('.strip-arrow.right');
+      if (l) l.style.visibility = rail.scrollLeft > 4 ? 'visible' : 'hidden';
+      if (r) r.style.visibility =
+        (rail.scrollLeft + rail.clientWidth) < (rail.scrollWidth - 4) ? 'visible' : 'hidden';
+    };
+    rail.addEventListener('scroll', sync);
+    window.addEventListener('resize', sync);
+    sync();
+  }
+
+  var chips = document.querySelectorAll('.fchip');
+  var cards = document.querySelectorAll('.grid .card');
+  var count = document.querySelector('.fcount');
+  if (!chips.length || !cards.length) return;
+  chips.forEach(function (c) {
+    c.addEventListener('click', function () {
+      var want = c.getAttribute('data-filter') || '';
+      chips.forEach(function (o) {
+        o.setAttribute('aria-pressed', String(o === c));
+      });
+      var shown = 0;
+      cards.forEach(function (card) {
+        var ok = !want || card.getAttribute('data-tier') === want;
+        card.style.display = ok ? '' : 'none';
+        if (ok) shown++;
+      });
+      if (count) count.textContent = shown + ' of ' + cards.length + ' shown';
+    });
+  });
+})();
+</script>
 </body>
 </html>

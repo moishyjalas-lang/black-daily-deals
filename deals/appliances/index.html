@@ -68,12 +68,78 @@
   .fig b{display:block;font-family:'Playfair Display',Georgia,serif;
          color:var(--gold2);font-size:28px;line-height:1.1;margin-bottom:4px;}
   .fig span{font-size:12.5px;color:var(--muted);}
+  /* ---- MJ's deal pins -------------------------------------------------
+     His artwork, placed, never redrawn. It sits half over the card's top
+     edge like a wax seal, at a third of the card's width, so it never covers
+     the photograph or the price. The card itself is untouched: same glass,
+     same gold edge. The pin simply sits on top of it. */
+  /* ---- the shelf strip ------------------------------------------------
+     Scrolls right to left, with a visible arrow each side and a thin gold
+     bar underneath. Nielsen Norman's finding is that people miss sideways
+     content because they expect to scroll down -- their fix is exactly this:
+     arrows on screen at ALL times, never on hover, and something that shows
+     how much is left. The plain list of the same shelves sits further down
+     the page, because the research is equally clear that a sideways strip
+     must never be the only way in. */
+  .strip{position:relative;margin:4px 0 26px;}
+  .strip-rail{display:flex;gap:12px;overflow-x:auto;scroll-behavior:smooth;
+              padding:4px 2px 12px;scrollbar-width:thin;
+              scrollbar-color:var(--gold2) rgba(255,255,255,.08);}
+  .strip-rail::-webkit-scrollbar{height:6px;}
+  .strip-rail::-webkit-scrollbar-track{background:rgba(255,255,255,.08);border-radius:99px;}
+  .strip-rail::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#d5a047,#f0cd84);
+                                       border-radius:99px;}
+  .shelf-chip{flex:0 0 auto;display:flex;align-items:center;gap:9px;
+              background:var(--glass);backdrop-filter:blur(13px);
+              border:1px solid var(--glass-edge);border-radius:14px;
+              padding:10px 15px;text-decoration:none;color:var(--ivory);
+              font-size:14.5px;white-space:nowrap;}
+  .shelf-chip:hover{border-color:rgba(213,160,71,.55);color:var(--gold2);}
+  .shelf-chip b{color:var(--gold2);font-weight:600;}
+  .shelf-chip span{color:var(--muted);font-size:12.5px;}
+  .strip-arrow{position:absolute;top:calc(50% - 26px);transform:translateY(-50%);
+               width:38px;height:38px;border-radius:50%;cursor:pointer;z-index:4;
+               background:var(--glass);backdrop-filter:blur(13px);
+               border:1px solid rgba(213,160,71,.45);color:var(--gold2);
+               font-size:17px;line-height:1;display:flex;align-items:center;
+               justify-content:center;}
+  .strip-arrow:hover{border-color:var(--gold2);}
+  .strip-arrow.left{left:-6px;} .strip-arrow.right{right:-6px;}
+  /* ---- the filter -----------------------------------------------------
+     Glass, never a slab: MJ's standing rule is that the showroom behind has
+     to stay visible. Chips rather than a sidebar, so it works the same on a
+     phone, where a left-hand panel would eat the screen. */
+  .filters{display:flex;flex-wrap:wrap;gap:9px;align-items:center;
+           background:var(--glass);backdrop-filter:blur(13px);
+           border:1px solid var(--glass-edge);border-radius:16px;
+           padding:13px 15px;margin:0 0 18px;}
+  .filters .flabel{color:var(--muted);font-size:12.5px;margin-right:2px;}
+  .fchip{background:transparent;border:1px solid var(--glass-edge);
+         color:var(--ivory);border-radius:99px;padding:7px 13px;font-size:13.5px;
+         cursor:pointer;font-family:inherit;}
+  .fchip:hover{border-color:rgba(213,160,71,.5);color:var(--gold2);}
+  .fchip[aria-pressed="true"]{border-color:var(--gold2);color:var(--gold2);
+                              background:rgba(213,160,71,.12);}
+  .fcount{color:var(--muted);font-size:12.5px;margin-left:auto;}
+  @media(max-width:640px){
+    .card .pin{width:70%;}
+    .strip-arrow{display:none;}   /* a thumb swipes; the bar still shows */
+  }
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
         gap:16px;margin:22px 0 10px;}
   .card{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
         border-radius:16px;overflow:hidden;text-decoration:none;
         color:var(--text);display:flex;flex-direction:column;}
   .card:hover{border-color:rgba(213,160,71,.5);}
+  /* The pin hangs over the card's top edge, so this card must not clip its
+     own children -- the base rule above sets overflow:hidden for the photo
+     corners, and these three lines have to come after it to win. */
+  .card{overflow:visible;position:relative;}
+  .card .shot{border-radius:15px 15px 0 0;overflow:hidden;}
+  .card .pin{position:absolute;top:-12px;left:50%;transform:translateX(-50%);
+             width:62%;max-width:150px;height:auto;z-index:3;pointer-events:none;
+             filter:drop-shadow(0 3px 7px rgba(8,6,4,.5));}
+  .card.haspin{padding-top:18px;}
   /* A text-only card shares a grid row with photo cards, so it stretches
      to their height. Centring its content makes that read as a tile
      rather than a card with a hole in it. */
@@ -174,8 +240,25 @@
        beginning... if there's a message, it's on the bottom." A shopper
        opening a category came for the products, so the products are the
        first thing. The sentence that used to sit here is below the grid. -->
+  <nav class="strip" aria-label="Shelves in this department">
+    <button class="strip-arrow left" type="button" aria-label="Scroll left">&lsaquo;</button>
+    <div class="strip-rail">
+      <a class="shelf-chip" href="/search?cat=appliances&sub=Vacuums &amp; Floor Care"><b>Vacuums &amp; Floor Care</b><span>40</span></a>
+      <a class="shelf-chip" href="/search?cat=appliances&sub=Heating, Cooling &amp; Air"><b>Heating, Cooling &amp; Air</b><span>3</span></a>
+    </div>
+    <button class="strip-arrow right" type="button" aria-label="Scroll right">&rsaquo;</button>
+  </nav>
+
+  <div class="filters">
+    <span class="flabel">Show</span>
+    <button class="fchip" type="button" data-filter="" aria-pressed="true">Everything</button>
+    <button class="fchip" type="button" data-filter="black-friday-prices" aria-pressed="false">Black Friday Prices <span style="opacity:.6">3</span></button>
+    <span class="fcount"></span>
+  </div>
+
   <div class="grid">
-      <a class="card" href="/deal/airrobo-tbpc20-cordless-robotic-pool-cleaner-3-motors-dual-s-gb531543">
+      <a class="card haspin" href="/deal/airrobo-tbpc20-cordless-robotic-pool-cleaner-3-motors-dual-s-gb531543" data-tier="black-friday-prices" data-store="Geekbuying" data-off="28" data-price="302.02">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-05-21/AIRROBO-TBPC20-Cordless-Robotic-Pool-Cleaner-531543-0._w800_.jpg" alt="AIRROBO TBPC20 Cordless Robotic Pool Cleaner, 3 Motors &amp; Dual Scrubbing Brushes, 80W Power, 5200mAh Battery, 2H Runtime, Wall Climbing, Floor/Wall/Waterline Cleaning, 90° Wall Climbing, IP68" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">28% off</span></div>
         <div class="info">
           
@@ -184,7 +267,8 @@
           <div class="price">$302.02<span class="was">$416.97</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/ultenic-pooleco-10s-robotic-pool-cleaner-app-remote-control-gb529123">
+      <a class="card haspin" href="/deal/ultenic-pooleco-10s-robotic-pool-cleaner-app-remote-control-gb529123" data-tier="black-friday-prices" data-store="Geekbuying" data-off="26" data-price="130.63">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-06-09/Ultenic-Pooleco-10s-Robotic-Pool-Cleaner-529123-0._w800_.jpg" alt="Ultenic Pooleco 10s Robotic Pool Cleaner, APP/Remote Control, 90min Runtime, 5200mAh, 3X Motors, for Inground/Above-Ground Pools up to 850 Sq.ft" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">26% off</span></div>
         <div class="info">
           
@@ -193,7 +277,8 @@
           <div class="price">$130.63<span class="was">$177.65</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/liectroux-i10-cordless-stick-vacuum-cleaner-smart-dust-sensi-gb525659">
+      <a class="card haspin" href="/deal/liectroux-i10-cordless-stick-vacuum-cleaner-smart-dust-sensi-gb525659" data-tier="black-friday-prices" data-store="Geekbuying" data-off="16" data-price="78.38">
+        <img class="pin" src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off" loading="lazy" decoding="async">
         <div class="shot"><img src="https://img.gkbcdn.com/p/2024-09-05/Liectroux-i10-Cordless-Stick-Vacuum-Cleaner-525659-0._w800_.jpg" alt="Liectroux i10 Cordless Stick Vacuum Cleaner, Smart Dust Sensing, 250W BLDC, 27kPa Suction, Colorful Touch Screen, LED Front Light, 45mins Runtime, for Carpet, Floor, Car &amp; Pet Hair" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">16% off</span></div>
         <div class="info">
           
@@ -202,7 +287,8 @@
           <div class="price">$78.38<span class="was">$93.01</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/refurbished-jigoo-j200-dust-mite-vacuum-cleaner-integrated-d-gb526407">
+      <a class="card" href="/deal/refurbished-jigoo-j200-dust-mite-vacuum-cleaner-integrated-d-gb526407" data-tier="" data-store="Geekbuying" data-off="15" data-price="30.31">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2024-11-11/JIGOO-J200-Dust-Mite-Vacuum-Cleaner-with-Integrated-Dual-Cups-526407-0._w800_.jpg" alt="Refurbished JIGOO J200 Dust Mite Vacuum Cleaner, Integrated Dual Cups, 13KPa Suction, UV Lamp, 60°C Hot Air, LED Display" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">15% off</span></div>
         <div class="info">
           
@@ -211,7 +297,8 @@
           <div class="price">$30.31<span class="was">$35.53</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/liectroux-i5-handheld-vacuum-cleaner-12-000-strong-suction-2-gb527543">
+      <a class="card" href="/deal/liectroux-i5-handheld-vacuum-cleaner-12-000-strong-suction-2-gb527543" data-tier="" data-store="Geekbuying" data-off="14" data-price="31.34">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-02-06/Liectroux-i5-Handheld-Vacuum-Cleaner-527543-0._w800_.jpg" alt="Liectroux i5 Handheld Vacuum Cleaner, 12,000 Strong Suction, 2500mAh Battery, up to 35min Runtime, Brushless Motor, Low Noise, 120ml Dustbin, House and Vehicle Cleaning" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">14% off</span></div>
         <div class="info">
           
@@ -220,7 +307,8 @@
           <div class="price">$31.34<span class="was">$36.58</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/humilabs-12l-dehumidifier-2l-water-tank-24h-timer-3-modes-au-gb530365">
+      <a class="card" href="/deal/humilabs-12l-dehumidifier-2l-water-tank-24h-timer-3-modes-au-gb530365" data-tier="" data-store="Geekbuying" data-off="13" data-price="107.64">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-11-19/humilabs-12l-dehumidifier-with-24h-timer-06adb6-1763546861653._w800_.jpg" alt="HUMILABS 12L Dehumidifier, 2L Water Tank, 24H Timer, 3 Modes, Auto/Manual Drainage, LED Touch Screen, Low Noise" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">13% off</span></div>
         <div class="info">
           
@@ -229,7 +317,8 @@
           <div class="price">$107.64<span class="was">$124.36</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/airrobo-cp402-cordless-robotic-pool-cleaner-smart-path-plann-gb531548">
+      <a class="card" href="/deal/airrobo-cp402-cordless-robotic-pool-cleaner-smart-path-plann-gb531548" data-tier="" data-store="Geekbuying" data-off="13" data-price="480.71">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-05-22/AIRROBO-CP402-Cordless-Robotic-Pool-Cleaner-531548-0._w800_.jpg" alt="AIRROBO CP402 Cordless Robotic Pool Cleaner, Smart Path Planning, 4 Motors &amp; Dual Roller Brushes, 10400mAh Battery, 2H Runtime, 10× Cleaning Efficiency, Floor/Wall/Waterline Cleaning, 90° Wall Climbing, 4L Top-Load Filter, IP68" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">13% off</span></div>
         <div class="info">
           
@@ -238,7 +327,8 @@
           <div class="price">$480.71<span class="was">$553.86</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/proscenic-p20-onepass-cordless-vacuum-cleaner-70000pa-suctio-gb530711">
+      <a class="card" href="/deal/proscenic-p20-onepass-cordless-vacuum-cleaner-70000pa-suctio-gb530711" data-tier="" data-store="Geekbuying" data-off="13" data-price="145.26">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-12-15/proscenic-p20-onepass-cordless-vacuum-cleaner-205abe-1765784510819._w800_.jpg" alt="Proscenic P20 OnePass Cordless Vacuum Cleaner, 70000Pa Suction, 70-Min Runtime, 680W Brushless Motor, 180° Bendable Tube, Wet &amp; Dry Cleaning with Extra Water Tank" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">13% off</span></div>
         <div class="info">
           
@@ -247,7 +337,8 @@
           <div class="price">$145.26<span class="was">$167.20</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/liectroux-n7s-u-robot-vacuum-cleaner-and-wet-mop-combo-smart-gb527544">
+      <a class="card" href="/deal/liectroux-n7s-u-robot-vacuum-cleaner-and-wet-mop-combo-smart-gb527544" data-tier="" data-store="Geekbuying" data-off="12" data-price="109.73">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-02-06/Liectroux-N7S-U-Robot-Vacuum-Cleaner-and-Wet-Mop-Combo-527544-0._w800_.jpg" alt="Liectroux N7S-U Robot Vacuum Cleaner and Wet Mop Combo, Smart Mapping, WiFi App, 6000Pa Suction, 120min Runtime, 400ml Dustbin &amp; 250ml Water Tank, WiFi App, Works With Alexa and Google Assistant, for Pet Hair, Carpet, Hard Floor" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">12% off</span></div>
         <div class="info">
           
@@ -256,7 +347,8 @@
           <div class="price">$109.73<span class="was">$125.40</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/teendow-d65s-max-robot-vacuum-cleaner-70-day-auto-empty-6000-gb530700">
+      <a class="card" href="/deal/teendow-d65s-max-robot-vacuum-cleaner-70-day-auto-empty-6000-gb530700" data-tier="" data-store="Geekbuying" data-off="12" data-price="155.71">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-12-19/teendow-d65s-max-auto-empty-robot-vacuum-cleaner-a76453-1766135877074._w800_.jpg" alt="Teendow D65S MAX Robot Vacuum Cleaner, 70-Day Auto-Empty, 6000Pa Suction, 17kPa Dust Station, 220min Runtime, 20mm Obstacle Crossing, 4-Level Power Control, 250ml Dust Bin &amp; 350ml Water Tank" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">12% off</span></div>
         <div class="info">
           
@@ -265,7 +357,8 @@
           <div class="price">$155.71<span class="was">$177.65</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/liectroux-hcr-10-robot-window-vacuum-cleaner-30ml-water-tank-gb517841">
+      <a class="card" href="/deal/liectroux-hcr-10-robot-window-vacuum-cleaner-30ml-water-tank-gb517841" data-tier="" data-store="Geekbuying" data-off="12" data-price="90.92">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2022-10-12/Liectroux-HCR-10-Robot-Window-Cleaner-Black-517841-0._w800_.jpg" alt="Liectroux HCR-10 Robot Window Vacuum Cleaner, 30ml Water Tank, Ultrasonic Water Spraying, 2800Pa Suction, 6.8cm Ultra-thin Body - Black" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">12% off</span></div>
         <div class="info">
           
@@ -274,7 +367,8 @@
           <div class="price">$90.92<span class="was">$103.46</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/vactidy-x7s-wet-dry-vacuum-cleaner-20-000pa-suction-180-flat-gb531758">
+      <a class="card" href="/deal/vactidy-x7s-wet-dry-vacuum-cleaner-20-000pa-suction-180-flat-gb531758" data-tier="" data-store="Geekbuying" data-off="12" data-price="183.92">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-07-29/Vactidy-X7S-Wet---Dry-Vacuum-Cleaner-531758-0._w800_.jpg" alt="Vactidy X7S Wet Dry Vacuum Cleaner, 20,000Pa Suction, 180° Flat Reach, 40-Min Runtime, Vacuum &amp; Mop, Self-Propelled, Zero-Edge Cleaning, Dual Water Tanks" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">12% off</span></div>
         <div class="info">
           
@@ -283,7 +377,8 @@
           <div class="price">$183.92<span class="was">$209.00</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/teendow-c5-carpet-cleaner-vacuum-450w-powerful-suction-11kpa-gb527962">
+      <a class="card" href="/deal/teendow-c5-carpet-cleaner-vacuum-450w-powerful-suction-11kpa-gb527962" data-tier="" data-store="Geekbuying" data-off="12" data-price="63.75">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-03-11/Teendow-C5-Carpet-Cleaner-Vacuum-527962-0._w800_.jpg" alt="Teendow C5 Carpet Cleaner Vacuum, 450W Powerful Suction, 11kPa Deep Cleaning, 1500ml Water Tank, Low Noise ≤80dB, for Carpet, Sofa &amp; Upholstery" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">12% off</span></div>
         <div class="info">
           
@@ -292,7 +387,8 @@
           <div class="price">$63.75<span class="was">$72.11</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/liectroux-m7s-pro-robot-vacuum-cleaner-sweeping-vacuuming-mo-gb507601">
+      <a class="card" href="/deal/liectroux-m7s-pro-robot-vacuum-cleaner-sweeping-vacuuming-mo-gb507601" data-tier="" data-store="Geekbuying" data-off="12" data-price="128.54">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2023-11-08/liectroux-m7s-pro-robot-vacuum-cleaner-black-154902-1699408431441._w800_.jpg" alt="Liectroux M7S Pro Robot Vacuum Cleaner Sweeping Vacuuming Mopping Integrated  2D Map Navigation, 4400mAh Battery, Run 110mins - Black" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">12% off</span></div>
         <div class="info">
           
@@ -301,7 +397,8 @@
           <div class="price">$128.54<span class="was">$145.26</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/liectroux-c30b-robot-vacuum-cleaner-6000pa-suction-with-ai-m-gb497718">
+      <a class="card" href="/deal/liectroux-c30b-robot-vacuum-cleaner-6000pa-suction-with-ai-m-gb497718" data-tier="" data-store="Geekbuying" data-off="11" data-price="129.59">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2023-11-08/liectroux-c30b-robot-vacuum-cleaner-6000pa-suction-55bcfc-1699408548065._w800_.jpg" alt="Liectroux C30B Robot Vacuum Cleaner 6000Pa Suction with AI Map Navigation 2500mAh Battery Smart Partition Electric Water Tank APP Control - Black" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">11% off</span></div>
         <div class="info">
           
@@ -310,7 +407,8 @@
           <div class="price">$129.59<span class="was">$146.30</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/refurbished-jimmy-bx6-handheld-anti-mite-vacuum-cleaner-600w-gb526405">
+      <a class="card" href="/deal/refurbished-jimmy-bx6-handheld-anti-mite-vacuum-cleaner-600w-gb526405" data-tier="" data-store="Geekbuying" data-off="11" data-price="41.79">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2024-11-11/Jimmy-BX6-Handheld-Anti-Mite-Vacuum-Cleaner-526405-0._w800_.jpg" alt="Refurbished JIMMY BX6 Handheld Anti-Mite Vacuum Cleaner, 600W, 240mm Widened Suction Port, UV Lamp, Ultrasonic Technology, Blue" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">11% off</span></div>
         <div class="info">
           
@@ -319,7 +417,8 @@
           <div class="price">$41.79<span class="was">$47.03</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/vactidy-blitz-c8-corded-vacuum-cleaner-600w-turbo-motor-6000-gb530911">
+      <a class="card" href="/deal/vactidy-blitz-c8-corded-vacuum-cleaner-600w-turbo-motor-6000-gb530911" data-tier="" data-store="Geekbuying" data-off="11" data-price="83.59">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-01-04/Vactidy-Blitz-C8-Corded-Vacuum-Cleaner-530911-0._w800_.jpg" alt="Vactidy Blitz C8 Corded Vacuum Cleaner, 600W Turbo Motor, 60000Pa Suction, 1.7kg Lightweight, 1.5L Dustbin, V-Shaped Brush, LED Headlights, 7m Cord" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">11% off</span></div>
         <div class="info">
           
@@ -328,7 +427,8 @@
           <div class="price">$83.59<span class="was">$94.04</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/liectroux-l200-robot-vacuum-cleaner-max-4000pa-suction-smart-gb520541">
+      <a class="card" href="/deal/liectroux-l200-robot-vacuum-cleaner-max-4000pa-suction-smart-gb520541" data-tier="" data-store="Geekbuying" data-off="11" data-price="120.18">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2024-01-19/liectroux-l200-robot-vacuum-cleaner-a45c26-1705627156818._w800_.jpg" alt="Liectroux L200 Robot Vacuum Cleaner, Max 4000Pa Suction, Smart Mapping, 230ml Electric Control Water Tank, Up to 120 Mins Runtime, APP/Voice Control, Lower Noise" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">11% off</span></div>
         <div class="info">
           
@@ -337,7 +437,8 @@
           <div class="price">$120.18<span class="was">$134.81</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/mamnv-c3-portable-fabric-cleaner-13-000pa-suction-500w-brush-gb530983">
+      <a class="card" href="/deal/mamnv-c3-portable-fabric-cleaner-13-000pa-suction-500w-brush-gb530983" data-tier="" data-store="Geekbuying" data-off="10" data-price="56.43">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-01-15/MAMNV-C3-Portable-Fabric-Cleaner-530983-0._w800_.jpg" alt="MAMNV C3 Portable Fabric Cleaner, 13,000Pa Suction, 500W Brush Motor, 1.5m Flexible Hose, 1000ml Clean &amp; 500ml Waste Tanks, for Sofa/Carpet/Mattress/Car" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">10% off</span></div>
         <div class="info">
           
@@ -346,7 +447,8 @@
           <div class="price">$56.43<span class="was">$62.69</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/coasteering-nebula-cordless-robotic-pool-cleaner-180min-runt-gb526056">
+      <a class="card" href="/deal/coasteering-nebula-cordless-robotic-pool-cleaner-180min-runt-gb526056" data-tier="" data-store="Geekbuying" data-off="10" data-price="406.52">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2024-10-21/CoasTeering-Nebula-Cordless-Robotic-Pool-Cleaner-526056-0._w800_.jpg" alt="CoasTeering Nebula Cordless Robotic Pool Cleaner, 180min Runtime, Wall Climbing &amp; Waterline Cleaning, Brushless Motors, Smart Navigation, Cleaning Inground Pools up to 3229 Sq.ft" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">10% off</span></div>
         <div class="info">
           
@@ -355,7 +457,8 @@
           <div class="price">$406.52<span class="was">$449.36</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/teendow-sc-05-floor-steam-cleaner-1300w-power-15s-fast-heati-gb531760">
+      <a class="card" href="/deal/teendow-sc-05-floor-steam-cleaner-1300w-power-15s-fast-heati-gb531760" data-tier="" data-store="Geekbuying" data-off="9" data-price="51.21">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-07-29/Teendow-SC-05-1300W-Floor-Steam-Cleaner-531760-0._w800_.jpg" alt="Teendow SC-05 Floor Steam Cleaner, 1300W Power, 15s Fast Heating, 300ml Water Tank, 30-Min Runtime, 2 Adjustable Steam Modes, 7m Power Cord, 180° Swivel Mop Head, 135° Vertical Rotation" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">9% off</span></div>
         <div class="info">
           
@@ -364,7 +467,8 @@
           <div class="price">$51.21<span class="was">$56.43</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/vactidy-c9-corded-vacuum-cleaner-70kpa-suction-2-cleaning-mo-gb532718">
+      <a class="card" href="/deal/vactidy-c9-corded-vacuum-cleaner-70kpa-suction-2-cleaning-mo-gb532718" data-tier="" data-store="Geekbuying" data-off="9" data-price="94.05">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-11-24/Vactidy-C9-Corded-Vacuum-Cleaner-532718-0._w800_.jpg" alt="Vactidy C9 Corded Vacuum Cleaner, 70kPa Suction, 2 Cleaning Modes, 7m Power Cord, 85–110cm Telescopic Tube, Anti-Tangle Motorised Brush, 4 Green LED Lights, 1.5L Dustbin, Multi-Layer Filtration, Self-Standing Design, Handheld Function" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">9% off</span></div>
         <div class="info">
           
@@ -373,7 +477,8 @@
           <div class="price">$94.05<span class="was">$103.46</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/humilabs-d068d-20l-day-smart-dehumidifier-50m-coverage-36db-gb532537">
+      <a class="card" href="/deal/humilabs-d068d-20l-day-smart-dehumidifier-50m-coverage-36db-gb532537" data-tier="" data-store="Geekbuying" data-off="9" data-price="160.94">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-11-06/HUMILABS-D068D-Dehumidifier-532537-0._w800_.jpg" alt="HUMILABS D068D 20L/Day Smart Dehumidifier, 50m² Coverage, 36dB Quiet Operation, 4.5L Water Tank, 3 Modes, WiFi APP Control, Continuous Drainage" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">9% off</span></div>
         <div class="info">
           
@@ -382,7 +487,8 @@
           <div class="price">$160.94<span class="was">$176.61</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/humilabs-20l-dehumidifier-wi-fi-app-control-24h-timer-4-5l-w-gb530363">
+      <a class="card" href="/deal/humilabs-20l-dehumidifier-wi-fi-app-control-24h-timer-4-5l-w-gb530363" data-tier="" data-store="Geekbuying" data-off="9" data-price="151.53">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-10-18/HUMILABS-OL20-BD068CF-20L-Portable-Dehumidifier-530363-0._w800_.jpg" alt="HUMILABS 20L Dehumidifier, Wi-Fi &amp; App Control, 24H Timer, 4.5L Water Tank &amp; Drain Hose, 3 Modes, Coverage Area 60㎡" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">9% off</span></div>
         <div class="info">
           
@@ -391,7 +497,8 @@
           <div class="price">$151.53<span class="was">$166.16</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/yaber-l10-cordless-vacuum-cleaner-56aw-powerful-suction-170w-gb531626">
+      <a class="card" href="/deal/yaber-l10-cordless-vacuum-cleaner-56aw-powerful-suction-170w-gb531626" data-tier="" data-store="Geekbuying" data-off="9" data-price="219.45">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-06-12/Yaber-L10-Cordless-Vacuum-Cleaner-531626-0._w800_.jpg" alt="Yaber L10 Cordless Vacuum Cleaner, 56AW Powerful Suction, 170W Motor, Up to 35-Min Runtime, 0.6L Dust Cup, Self-Standing, HEPA Filtration, LED Display, Multi-Surface Cleaning for Carpets &amp; Hard Floors" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">9% off</span></div>
         <div class="info">
           
@@ -400,7 +507,8 @@
           <div class="price">$219.45<span class="was">$240.35</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/jigoo-t600-dual-cup-smart-bed-vacuum-cleaner-for-mattress-wi-gb522540">
+      <a class="card" href="/deal/jigoo-t600-dual-cup-smart-bed-vacuum-cleaner-for-mattress-wi-gb522540" data-tier="" data-store="Geekbuying" data-off="8" data-price="146.3">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2024-01-08/jigoo-t600-dual-cup-smart-mite-cleaner-eu-plug-white-f7c7a1-1704707344139._w800_.jpg" alt="JIGOO T600 Dual-Cup Smart Bed Vacuum Cleaner for Mattress with UV Light, 700W 15KPa Suction,  Ultrasonic Tech, 99.99% Mites Removal, Handheld Vacuum Cleaner for Bed, Sofa - White" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">8% off</span></div>
         <div class="info">
           
@@ -409,7 +517,8 @@
           <div class="price">$146.30<span class="was">$159.82</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/teendow-t7s-robot-vacuum-cleaner-and-mop-2000pa-powerful-suc-gb528024">
+      <a class="card" href="/deal/teendow-t7s-robot-vacuum-cleaner-and-mop-2000pa-powerful-suc-gb528024" data-tier="" data-store="Geekbuying" data-off="8" data-price="81.51">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-03-14/Teendow-T7S-Robot-Vacuum-Cleaner-and-Mop-528024-0._w800_.jpg" alt="Teendow T7S Robot Vacuum Cleaner and Mop, 2000Pa Powerful Suction, 230ml Water Tank, Smart App &amp; Voice Control, 100min Runtime, Self-Charging, 4 Cleaning Modes, Obstacle Avoidance, Ideal for Pet Owners" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">8% off</span></div>
         <div class="info">
           
@@ -418,7 +527,8 @@
           <div class="price">$81.51<span class="was">$88.83</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/ultenic-ac1-tflex-wet-dry-vacuum-cleaner-180-lay-flat-reach-gb531757">
+      <a class="card" href="/deal/ultenic-ac1-tflex-wet-dry-vacuum-cleaner-180-lay-flat-reach-gb531757" data-tier="" data-store="Geekbuying" data-off="8" data-price="177.65">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-07-29/Ultenic-AC1-TriFlex-Wet---Dry-Vacuum-Cleaner-531757-0._w800_.jpg" alt="Ultenic AC1 tFlex Wet Dry Vacuum Cleaner, 180° Lay-Flat Reach, 60-Min Runtime, Self-Cleaning, Edge-to-Edge, 65dB Quiet, Dual Water Tanks" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">8% off</span></div>
         <div class="info">
           
@@ -427,7 +537,8 @@
           <div class="price">$177.65<span class="was">$193.33</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/proscenic-p20-onepass-cordless-vacuum-cleaner-acgam-cg-5245m-gb532419">
+      <a class="card" href="/deal/proscenic-p20-onepass-cordless-vacuum-cleaner-acgam-cg-5245m-gb532419" data-tier="" data-store="Geekbuying" data-off="8" data-price="332.32">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-10-20/proscenic-p20-onepass-cordless-vacuum-cleaner-acgam-cg-5245m-chair-b294b9-1792476622167._w800_.jpg" alt="Proscenic P20 OnePass Cordless Vacuum Cleaner + ACGAM CG-5245M Ergonomic Office Chair" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">8% off</span></div>
         <div class="info">
           
@@ -436,7 +547,8 @@
           <div class="price">$332.32<span class="was">$360.54</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/mamnv-c5-carpet-cleaner-500w-motor-11000pa-suction-power-150-gb532721">
+      <a class="card" href="/deal/mamnv-c5-carpet-cleaner-500w-motor-11000pa-suction-power-150-gb532721" data-tier="" data-store="Geekbuying" data-off="8" data-price="61.66">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-11-24/MAMNV-C5-Carpet-Cleaner-532721-0._w800_.jpg" alt="MAMNV C5 Carpet Cleaner, 500W Motor, 11000Pa Suction Power, 1500ml Clean Water Tank, 800ml Dirty Water Tank, 3-in-1 Spray, Scrub &amp; Suction, 3m Power Cord, 1.2m Flexible Hose, Multiple Brush Attachments, IPX4" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">8% off</span></div>
         <div class="info">
           
@@ -445,7 +557,8 @@
           <div class="price">$61.66<span class="was">$66.88</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/refurbished-jigoo-v700-cordless-vacuum-cleaner-with-2-5-l-su-gb531961">
+      <a class="card" href="/deal/refurbished-jigoo-v700-cordless-vacuum-cleaner-with-2-5-l-su-gb531961" data-tier="" data-store="Geekbuying" data-off="8" data-price="124.36">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-09-18/JIGOO-V700-Cordless-Vacuum-Cleaner-Station-EU-Plug-531961-0._w800_.jpg" alt="Refurbished JIGOO V700 Cordless Vacuum Cleaner with 2.5 L Suction Station, Automatic Dust Emptying, 33KPa Suction Power, Anti-Tangle Brush, Dual LED Illumination, Up to 55 Minutes Runtime, Ideal for Hard Floor, Carpet, Pet" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">8% off</span></div>
         <div class="info">
           
@@ -454,7 +567,8 @@
           <div class="price">$124.36<span class="was">$134.81</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/smartai-p40-cordless-vacuum-cleaner-powerful-65kpa-strong-su-gb525214">
+      <a class="card" href="/deal/smartai-p40-cordless-vacuum-cleaner-powerful-65kpa-strong-su-gb525214" data-tier="" data-store="Geekbuying" data-off="8" data-price="124.36">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-03-31/smartai-p40-cordless-vacuum-cleaner-75cf19-1743412721735._w800_.jpg" alt="SmartAI P40 Cordless Vacuum Cleaner Powerful, 65KPa Strong Suction Power, 6 Layer Filtration, 1.3L, 6 in 1 Electric Broom for Floor Carpets Pet Hair" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">8% off</span></div>
         <div class="info">
           
@@ -463,7 +577,8 @@
           <div class="price">$124.36<span class="was">$134.81</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/proscenic-q20-plus-robot-vacuum-and-mop-10000pa-powerful-suc-gb531142">
+      <a class="card" href="/deal/proscenic-q20-plus-robot-vacuum-and-mop-10000pa-powerful-suc-gb531142" data-tier="" data-store="Geekbuying" data-off="7" data-price="235.13">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-03-09/Proscenic-Q20-Plus-Robot-Vacuum-and-Mop-531142-0._w800_.jpg" alt="Proscenic Q20 Plus Robot Vacuum and Mop, 10000Pa Powerful Suction, Self-Emptying Base, LiDAR Navigation, 200-Min Runtime, 2-in-1 Dustbin &amp; Water Tank, Smart Mapping for Carpet &amp; Pet Hair" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">7% off</span></div>
         <div class="info">
           
@@ -472,7 +587,8 @@
           <div class="price">$235.13<span class="was">$253.95</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/yaber-p20-cordless-vacuum-cleaner-33kpa-powerful-suction-400-gb531627">
+      <a class="card" href="/deal/yaber-p20-cordless-vacuum-cleaner-33kpa-powerful-suction-400-gb531627" data-tier="" data-store="Geekbuying" data-off="7" data-price="135.84">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-06-12/Yaber-P20-Cordless-Vacuum-Cleaner-531627-0._w800_.jpg" alt="Yaber P20 Cordless Vacuum Cleaner, 33kPa Powerful Suction, 400W Motor, 52-Min Runtime, 0.8L Dust Cup, Self-Standing, HEPA Filtration, LED Display, Anti-Tangle Brush, Multi-Surface Cleaning for Carpets &amp; Hard Floors" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">7% off</span></div>
         <div class="info">
           
@@ -481,7 +597,8 @@
           <div class="price">$135.84<span class="was">$146.30</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/teendow-c7-max-carpet-vacuum-cleaner-1800w-power-16kpa-sucti-gb531705">
+      <a class="card" href="/deal/teendow-c7-max-carpet-vacuum-cleaner-1800w-power-16kpa-sucti-gb531705" data-tier="" data-store="Geekbuying" data-off="7" data-price="87.78">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-11-17/teendow-c7-max-carpet-vacuum-cleaner-9284fa-1794878529321._w800_.jpg" alt="Teendow C7 Max Carpet Vacuum Cleaner, 1800W Power, 16kPa Suction, ≥100°C Steam, Spray, Scrub &amp; Vacuum Cleaning Modes, 1600ml/1500ml Dual Water Tanks" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">7% off</span></div>
         <div class="info">
           
@@ -490,7 +607,8 @@
           <div class="price">$87.78<span class="was">$94.04</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/teendow-d10s-robot-vacuum-cleaner-with-lds-smart-navigation-gb530319">
+      <a class="card" href="/deal/teendow-d10s-robot-vacuum-cleaner-with-lds-smart-navigation-gb530319" data-tier="" data-store="Geekbuying" data-off="6" data-price="106.59">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-10-13/Teendow-D10S-Robot-Vacuum-Cleaner-530319-0._w800_.jpg" alt="Teendow D10S Robot Vacuum Cleaner with LDS Smart Navigation, 5000Pa Powerful Suction, Self-Charging, Quiet Operation, Ideal for Pet Hair/Carpets/Hard Floors" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">6% off</span></div>
         <div class="info">
           
@@ -499,7 +617,8 @@
           <div class="price">$106.59<span class="was">$113.91</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/proscenic-f10-ultra-3-in-1-cordless-wet-dry-vacuum-cleaner-6-gb530999">
+      <a class="card" href="/deal/proscenic-f10-ultra-3-in-1-cordless-wet-dry-vacuum-cleaner-6-gb530999" data-tier="" data-store="Geekbuying" data-off="6" data-price="166.16">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-01-22/Proscenic-F10-Ultra-3-in-1-Cordless-Vacuum-Cleaner-530999-0._w800_.jpg" alt="Proscenic F10 Ultra 3-in-1 Cordless Wet &amp; Dry Vacuum Cleaner, 60min Runtime, 1.3L Dual Water Tank, LED Display, Self-Cleaning &amp; 3 Modes" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">6% off</span></div>
         <div class="info">
           
@@ -508,7 +627,8 @@
           <div class="price">$166.16<span class="was">$176.61</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/wybot-a1-cordless-pool-robot-vacuum-double-filters-120min-ru-gb526368">
+      <a class="card" href="/deal/wybot-a1-cordless-pool-robot-vacuum-double-filters-120min-ru-gb526368" data-tier="" data-store="Geekbuying" data-off="5" data-price="187.06">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2024-11-08/WYBOT-A1-Cordless-Pool-Robot-Vacuum-Black-526368-0._w800_.jpg" alt="WYBOT A1 Cordless Pool Robot Vacuum, Double Filters, 120min Runtime, 2.5H Fast Charging, for Above Ground Flat-Bottom Pools, Black" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">5% off</span></div>
         <div class="info">
           
@@ -517,7 +637,8 @@
           <div class="price">$187.06<span class="was">$197.51</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/vactidy-w15-robot-vacuum-cleaner-10-000pa-suction-lidar-navi-gb531759">
+      <a class="card" href="/deal/vactidy-w15-robot-vacuum-cleaner-10-000pa-suction-lidar-navi-gb531759" data-tier="" data-store="Geekbuying" data-off="5" data-price="198.55">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-07-29/Vactidy-W15-Robot-Vacuum-Cleaner-531759-0._w800_.jpg" alt="Vactidy W15 Robot Vacuum Cleaner, 10,000Pa Suction, LiDAR Navigation, 4L Bagless Self-Empty Station, 180-Min Runtime, Vacuum &amp; Sweep &amp; Mop Cleaning, 3D Obstacle Avoidance, Carpet Boost" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">5% off</span></div>
         <div class="info">
           
@@ -526,7 +647,8 @@
           <div class="price">$198.55<span class="was">$209.00</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/airrobo-cp402-lite-cordless-robotic-pool-cleaner-4-roller-br-gb531547">
+      <a class="card" href="/deal/airrobo-cp402-lite-cordless-robotic-pool-cleaner-4-roller-br-gb531547" data-tier="" data-store="Geekbuying" data-off="4" data-price="462.94">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-05-22/AIRROBO-CP402-LITE-Cordless-Robotic-Pool-Cleaner-531547-0._w800_.jpg" alt="AIRROBO CP402 LITE Cordless Robotic Pool Cleaner, 4× Roller Brushes, Dual Pump 6600 GPH Suction, Smart Navigation, 10400mAh Battery, 150 Mins Runtime, 90° Wall Climbing, 4L Filter, IP68, Floor/Wall/Waterline Cleaning" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">4% off</span></div>
         <div class="info">
           
@@ -535,7 +657,8 @@
           <div class="price">$462.94<span class="was">$480.71</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/vactidy-v10-pro-cordless-stick-vacuum-45000pa-suction-550w-m-gb531629">
+      <a class="card" href="/deal/vactidy-v10-pro-cordless-stick-vacuum-45000pa-suction-550w-m-gb531629" data-tier="" data-store="Geekbuying" data-off="3" data-price="89.87">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-06-15/Vactidy-V10-Pro-Cordless-Stick-Vacuum-531629-0._w800_.jpg" alt="Vactidy V10 Pro Cordless Stick Vacuum, 45000Pa Suction, 550W Motor, Up to 45 Min Runtime, Detachable 2200mAh Battery, 5-Stage Filtration, 500ml Dust Cup, LED Display, Green Light Dust Detection" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">3% off</span></div>
         <div class="info">
           
@@ -544,7 +667,8 @@
           <div class="price">$89.87<span class="was">$93.01</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/wybot-c1-cordless-robotic-pool-cleaner-150min-runtime-wall-c-gb528629">
+      <a class="card" href="/deal/wybot-c1-cordless-robotic-pool-cleaner-150min-runtime-wall-c-gb528629" data-tier="" data-store="Geekbuying" data-off="3" data-price="396.07">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2025-04-23/WYBOT-C1-Cordless-Robotic-Pool-Cleaner-Gray-green-528629-0._w800_.jpg" alt="WYBOT C1 Cordless Robotic Pool Cleaner, 150min Runtime, Wall Climbing, Intelligent Route Planning, APP Control, for Pools up to 1,615 Sq.ft, Gray-green" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">3% off</span></div>
         <div class="info">
           
@@ -553,7 +677,8 @@
           <div class="price">$396.07<span class="was">$406.52</span></div>
         </div>
       </a>
-      <a class="card" href="/deal/refurbished-jimmy-bx7-pro-max-anti-mite-vacuum-cleaner-gb531855">
+      <a class="card" href="/deal/refurbished-jimmy-bx7-pro-max-anti-mite-vacuum-cleaner-gb531855" data-tier="" data-store="Geekbuying" data-off="2" data-price="51.21">
+        
         <div class="shot"><img src="https://img.gkbcdn.com/p/2026-08-27/b5b78bfe3fd84b6ca946fed2014a1a12-531855-0._w800_.jpg" alt="Refurbished JIMMY BX7 Pro Max Anti-Mite Vacuum Cleaner" loading="lazy" onerror="this.closest('.card').style.display='none'"><span class="off">2% off</span></div>
         <div class="info">
           
@@ -562,7 +687,8 @@
           <div class="price">$51.21<span class="was">$52.25</span></div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/127661515356?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/127661515356?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="79.0">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/q8sAAeSwFMZpgSMw/s-l500.jpg" alt="Hamilton Beach 1.6Cu ft Sensor Cook Countertop Microwave Oven in Stainless Steel" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -571,7 +697,8 @@
           <div class="price">$79.00</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/237135584051?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/237135584051?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="89.87">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/iZYAAeSwjXpq2IZW/s-l500.jpg" alt="FRIGIDAIRE Stainless Steel Microwave Oven, Multi Function, Programmable, 1.1 Cu" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -580,7 +707,8 @@
           <div class="price">$89.87</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/227069123206?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/227069123206?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="109.0">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/82QAAeSwCKVpElct/s-l500.jpg" alt="Frigidaire Low Profile Countertop Microwave 0.9 Cu Ft 900W (Red)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -589,7 +717,8 @@
           <div class="price">$109.00</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/168206045912?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/168206045912?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="118.99">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/S7sAAeSwkONpqLHJ/s-l500.jpg" alt="Frigidaire 1.1 Cu. Ft. 1000W Countertop Microwave (White)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -598,7 +727,8 @@
           <div class="price">$118.99</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/136261083696?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/136261083696?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="146.0">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/q0UAAeSwO2lqxRPo/s-l500.jpg" alt="Toshiba WSI-EM22AST 2.2 cu. ft. Microwave Oven w/Even Cooking Inverter" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -608,6 +738,8 @@
         </div>
       </a>
   </div>
+
+  <p class="note">Shelves here: <a href="/search?cat=appliances&sub=Vacuums &amp; Floor Care">Vacuums &amp; Floor Care</a> &middot; <a href="/search?cat=appliances&sub=Heating, Cooling &amp; Air">Heating, Cooling &amp; Air</a></p>
 
   <section class="shelves">
     <h2>Everything inside Appliances</h2>
@@ -698,5 +830,59 @@ what a year of refills costs before deciding the machine is a bargain.</p>
   </footer>
 </div>
 <script src="/js/subscribe.js?v=20261207a" defer></script>
+<script>
+/* The strip arrows and the tier filter.
+
+   Everything this touches is ALREADY in the HTML: every product, every shelf
+   link, every pin. If this script never runs -- old browser, blocked JS, a
+   crawler that does not execute it -- the page is complete and nothing is
+   missing. That is on purpose: the products are what the page is for, and
+   they must never depend on JavaScript to exist. */
+(function () {
+  var rail = document.querySelector('.strip-rail');
+  if (rail) {
+    document.querySelectorAll('.strip-arrow').forEach(function (b) {
+      b.addEventListener('click', function () {
+        /* Advance by most of a screenful, which is what NN/g recommends over
+           nudging: people want the next page of tiles, not a few pixels. */
+        var step = Math.max(220, rail.clientWidth * 0.8);
+        rail.scrollBy({ left: b.classList.contains('left') ? -step : step,
+                        behavior: 'smooth' });
+      });
+    });
+    /* An arrow pointing at nothing is a dead control, so hide it at each end. */
+    var sync = function () {
+      var l = document.querySelector('.strip-arrow.left');
+      var r = document.querySelector('.strip-arrow.right');
+      if (l) l.style.visibility = rail.scrollLeft > 4 ? 'visible' : 'hidden';
+      if (r) r.style.visibility =
+        (rail.scrollLeft + rail.clientWidth) < (rail.scrollWidth - 4) ? 'visible' : 'hidden';
+    };
+    rail.addEventListener('scroll', sync);
+    window.addEventListener('resize', sync);
+    sync();
+  }
+
+  var chips = document.querySelectorAll('.fchip');
+  var cards = document.querySelectorAll('.grid .card');
+  var count = document.querySelector('.fcount');
+  if (!chips.length || !cards.length) return;
+  chips.forEach(function (c) {
+    c.addEventListener('click', function () {
+      var want = c.getAttribute('data-filter') || '';
+      chips.forEach(function (o) {
+        o.setAttribute('aria-pressed', String(o === c));
+      });
+      var shown = 0;
+      cards.forEach(function (card) {
+        var ok = !want || card.getAttribute('data-tier') === want;
+        card.style.display = ok ? '' : 'none';
+        if (ok) shown++;
+      });
+      if (count) count.textContent = shown + ' of ' + cards.length + ' shown';
+    });
+  });
+})();
+</script>
 </body>
 </html>

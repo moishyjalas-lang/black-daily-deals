@@ -68,12 +68,78 @@
   .fig b{display:block;font-family:'Playfair Display',Georgia,serif;
          color:var(--gold2);font-size:28px;line-height:1.1;margin-bottom:4px;}
   .fig span{font-size:12.5px;color:var(--muted);}
+  /* ---- MJ's deal pins -------------------------------------------------
+     His artwork, placed, never redrawn. It sits half over the card's top
+     edge like a wax seal, at a third of the card's width, so it never covers
+     the photograph or the price. The card itself is untouched: same glass,
+     same gold edge. The pin simply sits on top of it. */
+  /* ---- the shelf strip ------------------------------------------------
+     Scrolls right to left, with a visible arrow each side and a thin gold
+     bar underneath. Nielsen Norman's finding is that people miss sideways
+     content because they expect to scroll down -- their fix is exactly this:
+     arrows on screen at ALL times, never on hover, and something that shows
+     how much is left. The plain list of the same shelves sits further down
+     the page, because the research is equally clear that a sideways strip
+     must never be the only way in. */
+  .strip{position:relative;margin:4px 0 26px;}
+  .strip-rail{display:flex;gap:12px;overflow-x:auto;scroll-behavior:smooth;
+              padding:4px 2px 12px;scrollbar-width:thin;
+              scrollbar-color:var(--gold2) rgba(255,255,255,.08);}
+  .strip-rail::-webkit-scrollbar{height:6px;}
+  .strip-rail::-webkit-scrollbar-track{background:rgba(255,255,255,.08);border-radius:99px;}
+  .strip-rail::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#d5a047,#f0cd84);
+                                       border-radius:99px;}
+  .shelf-chip{flex:0 0 auto;display:flex;align-items:center;gap:9px;
+              background:var(--glass);backdrop-filter:blur(13px);
+              border:1px solid var(--glass-edge);border-radius:14px;
+              padding:10px 15px;text-decoration:none;color:var(--ivory);
+              font-size:14.5px;white-space:nowrap;}
+  .shelf-chip:hover{border-color:rgba(213,160,71,.55);color:var(--gold2);}
+  .shelf-chip b{color:var(--gold2);font-weight:600;}
+  .shelf-chip span{color:var(--muted);font-size:12.5px;}
+  .strip-arrow{position:absolute;top:calc(50% - 26px);transform:translateY(-50%);
+               width:38px;height:38px;border-radius:50%;cursor:pointer;z-index:4;
+               background:var(--glass);backdrop-filter:blur(13px);
+               border:1px solid rgba(213,160,71,.45);color:var(--gold2);
+               font-size:17px;line-height:1;display:flex;align-items:center;
+               justify-content:center;}
+  .strip-arrow:hover{border-color:var(--gold2);}
+  .strip-arrow.left{left:-6px;} .strip-arrow.right{right:-6px;}
+  /* ---- the filter -----------------------------------------------------
+     Glass, never a slab: MJ's standing rule is that the showroom behind has
+     to stay visible. Chips rather than a sidebar, so it works the same on a
+     phone, where a left-hand panel would eat the screen. */
+  .filters{display:flex;flex-wrap:wrap;gap:9px;align-items:center;
+           background:var(--glass);backdrop-filter:blur(13px);
+           border:1px solid var(--glass-edge);border-radius:16px;
+           padding:13px 15px;margin:0 0 18px;}
+  .filters .flabel{color:var(--muted);font-size:12.5px;margin-right:2px;}
+  .fchip{background:transparent;border:1px solid var(--glass-edge);
+         color:var(--ivory);border-radius:99px;padding:7px 13px;font-size:13.5px;
+         cursor:pointer;font-family:inherit;}
+  .fchip:hover{border-color:rgba(213,160,71,.5);color:var(--gold2);}
+  .fchip[aria-pressed="true"]{border-color:var(--gold2);color:var(--gold2);
+                              background:rgba(213,160,71,.12);}
+  .fcount{color:var(--muted);font-size:12.5px;margin-left:auto;}
+  @media(max-width:640px){
+    .card .pin{width:70%;}
+    .strip-arrow{display:none;}   /* a thumb swipes; the bar still shows */
+  }
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
         gap:16px;margin:22px 0 10px;}
   .card{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
         border-radius:16px;overflow:hidden;text-decoration:none;
         color:var(--text);display:flex;flex-direction:column;}
   .card:hover{border-color:rgba(213,160,71,.5);}
+  /* The pin hangs over the card's top edge, so this card must not clip its
+     own children -- the base rule above sets overflow:hidden for the photo
+     corners, and these three lines have to come after it to win. */
+  .card{overflow:visible;position:relative;}
+  .card .shot{border-radius:15px 15px 0 0;overflow:hidden;}
+  .card .pin{position:absolute;top:-12px;left:50%;transform:translateX(-50%);
+             width:62%;max-width:150px;height:auto;z-index:3;pointer-events:none;
+             filter:drop-shadow(0 3px 7px rgba(8,6,4,.5));}
+  .card.haspin{padding-top:18px;}
   /* A text-only card shares a grid row with photo cards, so it stretches
      to their height. Centring its content makes that read as a tile
      rather than a card with a hole in it. */
@@ -174,8 +240,13 @@
        beginning... if there's a message, it's on the bottom." A shopper
        opening a category came for the products, so the products are the
        first thing. The sentence that used to sit here is below the grid. -->
+
+
+
+
   <div class="grid">
-      <a class="card" href="https://www.ebay.com/itm/377100178629?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/377100178629?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="2.99">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/4pYAAeSwpVZq8-CP/s-l500.jpg" alt="Rico Bubble Tea w/Tapioca" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -184,7 +255,8 @@
           <div class="price">$2.99</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/146672552431?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/146672552431?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="5.98">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/Sp0AAOSwT-RoXCrK/s-l500.jpg" alt="48 Tea Biscuits, Kedem Tea Biscuits Chocolate, Kosher 2 PACK FAST SHIP" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -193,7 +265,8 @@
           <div class="price">$5.98</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/287756391896?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/287756391896?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="8.06">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/0IsAAeSwtQlrBhf5/s-l500.jpg" alt="TAZO Espresso Chai Latte, Black Tea Concentrate, Easy to Serve, Pack of 1" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -202,7 +275,8 @@
           <div class="price">$8.06</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/388779653233?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/388779653233?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="11.5">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/FEAAAeSwpwloi5rJ/s-l500.jpg" alt="KALDI Japan Corn Tea Bags – 16 Bags – 100% Hokkaido Sweet Corn – Caffeine-Free" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -211,7 +285,8 @@
           <div class="price">$11.50</div>
         </div>
       </a>
-      <a class="card" href="/deal/fenugreek-seed-whole-certified-organic-8-oz-g703308282696">
+      <a class="card" href="/deal/fenugreek-seed-whole-certified-organic-8-oz-g703308282696" data-tier="" data-store="Botanic Choice" data-off="0" data-price="12.0">
+        
         <div class="shot"><img src="https://www.botanicchoice.com/images/marketplace-images/703308282696/703308282696-1.jpg" alt="Fenugreek Seed Whole Certified Organic - 8 Oz" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -220,7 +295,8 @@
           <div class="price">$12.00</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/147588304558?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/147588304558?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="12.14">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/dYUAAeSwp-ZqsNy8/s-l500.jpg" alt="Cerez Pazari Turkish Delight with Rose Flavour 230gr Gourmet Small Size Snacks" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -229,7 +305,8 @@
           <div class="price">$12.14</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/366826258482?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/366826258482?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="13.59">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/YDgAAeSw6OJrAOSU/s-l500.jpg" alt="Eastanbul Turkish Delight Pistachio Candy Lokum 8.8oz Double Roasted Vegan" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -238,7 +315,8 @@
           <div class="price">$13.59</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/235954131294?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/235954131294?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="13.67">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/um4AAeSwZ1Bnq5Pd/s-l500.jpg" alt="Kedem Tea Biscuits Classic Cookies Lightly Flavored Perfect for Coffee or Tea" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -247,7 +325,8 @@
           <div class="price">$13.67</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/234943976763?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/234943976763?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="13.99">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/VI4AAeSwxghplUGm/s-l500.jpg" alt="Dried Butterfly Pea Flower Tea 1.58oz/Packs - Natural Thai Tea Hot/Cold Brew" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -256,7 +335,8 @@
           <div class="price">$13.99</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/306126889329?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/306126889329?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="14.59">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/Z1UAAeSwy7tntfWP/s-l500.jpg" alt="Florida Lemon Inspired Cookies 6 Ounce Premium Snack for Coffee Tea or Desserts" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -265,7 +345,8 @@
           <div class="price">$14.59</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/174985683912?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/174985683912?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="15.99">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/fYMAAOSwdjhhb7TS/s-l500.jpg" alt="Teeccino Dandelion Tea – Caramel Nut – Rich &amp; Roasted Herbal Tea That’s" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -274,7 +355,8 @@
           <div class="price">$15.99</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/257197247432?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/257197247432?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="18.7">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/SEAAAeSw0cxpDuNP/s-l500.jpg" alt="Damtuh Korean Walnut Almond Job’s Tears Tea – 15 Sticks (18g) | Caffeine-Free" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -283,7 +365,8 @@
           <div class="price">$18.70</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/820141465987?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/820141465987?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="19.59">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/9DwAAeSwP-hqrPbH/s-l500.jpg" alt="Pumpkin Spice Flavored Liquid Stevia – Zero Calorie Coffee, Tea, Drink &amp; Baking" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -292,7 +375,8 @@
           <div class="price">$19.59</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/900041024889?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/900041024889?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="19.59">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/8QMAAeSwNBBq3sQo/s-l500.jpg" alt="Small Clear Plastic Bin w Lid Pantry Office Kitchen Snack Tea Coffee" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -301,7 +385,8 @@
           <div class="price">$19.59</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/326940275433?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/326940275433?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="21.53">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/hssAAeSwDv9pWWf0/s-l500.jpg" alt="Classic Almond Italian Biscotti Cookies, Gourmet Coffee &amp; Tea Dipping Snack, ..." loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -310,7 +395,8 @@
           <div class="price">$21.53</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/255531319422?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/255531319422?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="21.93">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/lI4AAOSwYRZoMWKz/s-l500.jpg" alt="1Kg Lotus Biscoff Caramelised Biscuit Tea Break School Lunch Coffee Snack 4x250g" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -319,7 +405,8 @@
           <div class="price">$21.93</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/333604293101?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/333604293101?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="23.26">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/JS0AAOSw3utY7cSN/s-l500.jpg" alt="Old Town - White Coffee 3 in 1 (Hazelnut Flavour) - 2x474 gm" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -328,7 +415,8 @@
           <div class="price">$23.26</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/128081510265?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/128081510265?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="23.35">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/wxsAAeSwBuBqqbMh/s-l500.jpg" alt="Jamaica Mix Ho-Made Tea(6) &amp; Ginger Biscuit(6) 57g each( Pack of 12 )" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -337,7 +425,8 @@
           <div class="price">$23.35</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/397974713579?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/397974713579?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="24.99">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/ni0AAeSw3WpqD0p~/s-l500.jpg" alt="Dujosoo Snack Box GIFT B 11 Items, Coffee &amp; Tea Packets, 6 Cookies, 2 Sauces NEW" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -346,7 +435,8 @@
           <div class="price">$24.99</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/275087977409?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/275087977409?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="25.97">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/fHwAAeSwOT5qdcU8/s-l500.jpg" alt="Bali&#x27;s Best Espresso Coffee Candy 2.2 lb Bulk Bag 280 Wrapped Coffee Candies" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -355,7 +445,8 @@
           <div class="price">$25.97</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/128081503035?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/128081503035?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="27.85">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/uskAAeSwqmVqqbDa/s-l500.jpg" alt="Jamaica Ho-Made Tea Biscuits 57g each( Pack of 12 ) Import fees paid by us" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -364,7 +455,8 @@
           <div class="price">$27.85</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/318937337486?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/318937337486?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="30.55">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/yN8AAeSwJxpqvMd5/s-l500.jpg" alt="5oz Coffee Jars with Wood Lids, 4 Pack 160ml Clear Glass Storage Jars with" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -373,7 +465,8 @@
           <div class="price">$30.55</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/406621364182?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/406621364182?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="32.9">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/bQsAAeSw0Q9qOKu4/s-l500.jpg" alt="Gullon Tea &amp; Coffee Cookies 8 Rolls Total Pack of 2 Boxes Crispy Biscuits" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -382,7 +475,8 @@
           <div class="price">$32.90</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/198830158563?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/198830158563?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="33.24">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/80QAAeSwwrxrCld1/s-l500.jpg" alt="Gourmet Mochi Snack Variety: Red Bean, Taro, Green Tea &amp; Peanut - 29.6 oz" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -391,7 +485,8 @@
           <div class="price">$33.24</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/307155067435?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/307155067435?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="33.99">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/vB8AAeSw4vlqjBGP/s-l500.jpg" alt="Sweet Karam Coffee Special Madras Mixture 200g" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -400,7 +495,8 @@
           <div class="price">$33.99</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/178001481516?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/178001481516?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="34.05">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/-zQAAeSwvqRpyDP-/s-l500.jpg" alt="Large Clear Acrylic Tea Bags Packet Organizer Box Storage Bin Pantry Lids" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -409,7 +505,8 @@
           <div class="price">$34.05</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/227569982136?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/227569982136?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="34.88">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/78kAAeSwfwVq0gk8/s-l500.jpg" alt="Cinnamon Flavored Honey Sticks 100 Count Pure Honey Straws for Tea Coffee Treats" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -418,7 +515,8 @@
           <div class="price">$34.88</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/406927330084?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/406927330084?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="35.0">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/3qEAAeSw8P5qBlmn/s-l500.jpg" alt="SATURNBIRD Cold Brew Instant Coffee, 24 Ct Light Roast Flavor" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -427,7 +525,8 @@
           <div class="price">$35.00</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/147347359283?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/147347359283?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="35.1">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/lX0AAeSwRHFqHvsF/s-l500.jpg" alt="Peek Freans Family Digestive Biscuits 300g Crunchy Tea Cookies" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -436,7 +535,8 @@
           <div class="price">$35.10</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/377546196519?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/377546196519?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="35.99">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/BjoAAeSwwSlqw-Bu/s-l500.jpg" alt="Gullón &amp; Balconi Assorted Cookies &amp; Biscuits: Tea &amp; Coffee, Mixmilk, Coconut" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -445,7 +545,8 @@
           <div class="price">$35.99</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/152798924401?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/152798924401?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="38.9">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/V7sAAeSwpypoyXJw/s-l500.jpg" alt="ChaTraMue Number One Brand Original Red Label Thai Tea 2 Bags of 400g (14 Oz)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -454,7 +555,8 @@
           <div class="price">$38.90</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/167583582197?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/167583582197?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="39.0">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/Ze0AAOSwCy5oS3oj/s-l500.jpg" alt="KOREAN MINI YAKGWA 1KG – TRADITIONAL HONEY COOKIES, INDIVIDUALLY WRAPPED" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -463,7 +565,8 @@
           <div class="price">$39.00</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/287702213585?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/287702213585?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="39.1">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/7VgAAeSwhUhq6g4B/s-l500.jpg" alt="3 Set Coffee Tea Sugar Containers Kitchen Canisters - Bamboo Lids Turquoise" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -472,7 +575,8 @@
           <div class="price">$39.10</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/147656386588?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/147656386588?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="39.86">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/qCIAAeSwYNlq4udb/s-l500.jpg" alt="Digestives Chocolate Biscuit Variety Pack, 4 Pack, 2 Milk Chocolate &amp; 2 Dark ..." loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -481,7 +585,8 @@
           <div class="price">$39.86</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/860092757534?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/860092757534?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="39.95">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/5mYAAeSw9~pq4itM/s-l500.jpg" alt="Tiramisu Chocolate 5 Flavors 50g (Approx. 13 Pieces) x 5 Bags Matcha etc Japan" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -490,7 +595,8 @@
           <div class="price">$39.95</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/307068363705?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/307068363705?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="39.99">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/W8cAAeSwgUdqWZlk/s-l500.jpg" alt="Trader Joe&#x27;s Drink Snack Bundle Chai Concentrate Mango Tea Instant Coffee Ginger" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -499,7 +605,8 @@
           <div class="price">$39.99</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/227590738191?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/227590738191?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="41.35">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/jDoAAeSwwSFq5UTH/s-l500.jpg" alt="Mr Brown 伯朗 湖鹽咖啡 榛果奶茶 Lake Salt Coffee Hazelnut Milk Tea 2 Boxes (20 Sachets)" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -508,7 +615,8 @@
           <div class="price">$41.35</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/227590708296?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/227590708296?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="44.3">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/bnMAAeSwP4dq5T15/s-l500.jpg" alt="NEW Mr Brown 伯朗 3 in 1 Instant Coffee Milk Tea 45 Sachets Taiwan Select Flavor" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -517,7 +625,8 @@
           <div class="price">$44.30</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/198786276228?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/198786276228?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="45.0">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/GZAAAeSweBFq84CQ/s-l500.jpg" alt="Choczero Sugar Free Keto Safe Peppermint Coffee/Tea Syrup &amp; Vanilla Wafer Bundle" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -526,7 +635,8 @@
           <div class="price">$45.00</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/318670787873?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/318670787873?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="45.0">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/kNcAAeSwMtRqvoju/s-l500.jpg" alt="Korean Matcha Latte Candy Milk Candy 27g (Pack of 10) Green Tea Candy" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -535,7 +645,8 @@
           <div class="price">$45.00</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/117454741022?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/117454741022?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="46.43">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/7lYAAeSwLkJpsagP/s-l500.jpg" alt="Cooper Street Twice Baked Biscotti Cookies Variety Pack 5 Pack 5oz Each Lig..." loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -544,7 +655,8 @@
           <div class="price">$46.43</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/227529020108?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/227529020108?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="48.38">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/hiAAAeSwlspqrmNT/s-l500.jpg" alt="Ginger Snaps Cookies, Original, 26.4 Oz - Perfect with Coffee or Tea" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -553,7 +665,8 @@
           <div class="price">$48.38</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/287452258096?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/287452258096?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="49.9">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/wvsAAeSw9ZVqUM7X/s-l500.jpg" alt="Malaysia Durian Gift Box Assorted Snacks Candy Coffee Freeze Dried Treats" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -562,7 +675,8 @@
           <div class="price">$49.90</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/227633533988?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/227633533988?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="49.99">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/vdIAAeSwHQZrCEUq/s-l500.jpg" alt="Mushroom Coffee" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -571,7 +685,8 @@
           <div class="price">$49.99</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/940124869486?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/940124869486?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="50.21">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/O-sAAeSwjU9rCF1s/s-l500.jpg" alt="Liquid Monk Fruit Sweetener Drops Zero Calorie Keto Coffee Tea 250ml Red" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -580,7 +695,8 @@
           <div class="price">$50.21</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/407355501460?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/407355501460?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="51.19">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/7-8AAeSwFgtq9GzL/s-l500.jpg" alt="3 Pcs Bamboo Snack Pantry Organizer Wooden Storage Stackable Bins" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -589,7 +705,8 @@
           <div class="price">$51.19</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/377584718722?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/377584718722?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="51.21">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/HfQAAeSwCS1q11nO/s-l500.jpg" alt="Snack Organizer for Countertop, Woven 3-Compartment Snack Basket, Tea Bag and..." loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -598,7 +715,8 @@
           <div class="price">$51.21</div>
         </div>
       </a>
-      <a class="card" href="https://www.ebay.com/itm/800925147252?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener">
+      <a class="card" href="https://www.ebay.com/itm/800925147252?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339254662&amp;customid=&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored nofollow noopener" data-tier="" data-store="eBay" data-off="0" data-price="51.99">
+        
         <div class="shot"><img src="https://i.ebayimg.com/images/g/sNkAAeSwVoZq-wUf/s-l500.jpg" alt="I&#x27;MINT Sugar Free Xylitol Coffee Candy 32g x 8 Packs Espresso Americano Matcha" loading="lazy" onerror="this.closest('.card').style.display='none'"></div>
         <div class="info">
           
@@ -608,6 +726,8 @@
         </div>
       </a>
   </div>
+
+
 
   <section class="shelves">
     <h2>Everything inside Food &amp; drink</h2>
@@ -696,5 +816,59 @@ a while. Whole beans keep their flavour far longer than ground.</p>
   </footer>
 </div>
 <script src="/js/subscribe.js?v=20261207a" defer></script>
+<script>
+/* The strip arrows and the tier filter.
+
+   Everything this touches is ALREADY in the HTML: every product, every shelf
+   link, every pin. If this script never runs -- old browser, blocked JS, a
+   crawler that does not execute it -- the page is complete and nothing is
+   missing. That is on purpose: the products are what the page is for, and
+   they must never depend on JavaScript to exist. */
+(function () {
+  var rail = document.querySelector('.strip-rail');
+  if (rail) {
+    document.querySelectorAll('.strip-arrow').forEach(function (b) {
+      b.addEventListener('click', function () {
+        /* Advance by most of a screenful, which is what NN/g recommends over
+           nudging: people want the next page of tiles, not a few pixels. */
+        var step = Math.max(220, rail.clientWidth * 0.8);
+        rail.scrollBy({ left: b.classList.contains('left') ? -step : step,
+                        behavior: 'smooth' });
+      });
+    });
+    /* An arrow pointing at nothing is a dead control, so hide it at each end. */
+    var sync = function () {
+      var l = document.querySelector('.strip-arrow.left');
+      var r = document.querySelector('.strip-arrow.right');
+      if (l) l.style.visibility = rail.scrollLeft > 4 ? 'visible' : 'hidden';
+      if (r) r.style.visibility =
+        (rail.scrollLeft + rail.clientWidth) < (rail.scrollWidth - 4) ? 'visible' : 'hidden';
+    };
+    rail.addEventListener('scroll', sync);
+    window.addEventListener('resize', sync);
+    sync();
+  }
+
+  var chips = document.querySelectorAll('.fchip');
+  var cards = document.querySelectorAll('.grid .card');
+  var count = document.querySelector('.fcount');
+  if (!chips.length || !cards.length) return;
+  chips.forEach(function (c) {
+    c.addEventListener('click', function () {
+      var want = c.getAttribute('data-filter') || '';
+      chips.forEach(function (o) {
+        o.setAttribute('aria-pressed', String(o === c));
+      });
+      var shown = 0;
+      cards.forEach(function (card) {
+        var ok = !want || card.getAttribute('data-tier') === want;
+        card.style.display = ok ? '' : 'none';
+        if (ok) shown++;
+      });
+      if (count) count.textContent = shown + ' of ' + cards.length + ' shown';
+    });
+  });
+})();
+</script>
 </body>
 </html>
