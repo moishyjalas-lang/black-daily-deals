@@ -1009,13 +1009,19 @@ between tools of the same brand and ignore it across brands.</p>
                         behavior: 'smooth' });
       });
     });
-    /* An arrow pointing at nothing is a dead control, so hide it at each end. */
+    /* An arrow pointing at nothing is a dead control, so hide it at each end.
+       The tolerance used to be 4px, which left the arrow showing on Computers
+       where the strip overflows by six: it was offered, it took the tap, and
+       the strip moved six pixels -- indistinguishable from dead. Below one
+       tile's gap there is nothing worth scrolling to, so the arrow goes. */
+    var SLACK = 24;
     var sync = function () {
       var l = document.querySelector('.strip-arrow.left');
       var r = document.querySelector('.strip-arrow.right');
-      if (l) l.style.visibility = rail.scrollLeft > 4 ? 'visible' : 'hidden';
+      if (l) l.style.visibility = rail.scrollLeft > SLACK ? 'visible' : 'hidden';
       if (r) r.style.visibility =
-        (rail.scrollLeft + rail.clientWidth) < (rail.scrollWidth - 4) ? 'visible' : 'hidden';
+        (rail.scrollLeft + rail.clientWidth) < (rail.scrollWidth - SLACK)
+          ? 'visible' : 'hidden';
     };
     rail.addEventListener('scroll', sync);
     window.addEventListener('resize', sync);

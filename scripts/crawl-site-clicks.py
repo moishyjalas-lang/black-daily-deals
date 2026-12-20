@@ -53,14 +53,31 @@ def shown(page) -> list[int]:
 
 def check_pins(page, url: str, faults: list) -> int:
     """Tap each pin and check the cards against the band it claims."""
+    # The index must be the pin's position among ALL .pinb elements, because
+    # that is what locator.nth() counts. Taking it after .filter() made it the
+    # position among the VISIBLE ones, so on any page with a pruned pin every
+    # label was off by one: the band came from 'Prices' while the click landed
+    # on Gold, and the sweep reported nine shelves broken that were fine.
     pins = page.evaluate("""() => [...document.querySelectorAll('.pinb')]
-        .filter(p => p.offsetParent !== null)
-        .map((p, i) => ({i, min: p.dataset.min ?? null, max: p.dataset.max ?? null,
-                         label: (p.querySelector('img')?.alt || p.textContent || '').trim().slice(0,30)}))""")
+        .map((p, i) => ({i, vis: p.offsetParent !== null,
+                         min: p.dataset.min ?? null, max: p.dataset.max ?? null,
+                         label: (p.querySelector('img')?.alt || p.textContent || '').trim().slice(0,30)}))
+        .filter(p => p.vis)""")
     tested = 0
     for pin in pins:
+        # prune() re-runs after each tap and hides any level the remaining
+        # cards cannot reach, so a pin that was visible when this list was
+        # taken may be correctly gone by the time we reach it. Re-read it
+        # now: a hidden pin is right behaviour, not a dead button. Reported
+        # as "would not take a click" 10 times before this check existed.
+        here = page.locator(".pinb").nth(pin["i"])
         try:
-            page.locator(".pinb").nth(pin["i"]).click(timeout=4000)
+            if not here.is_visible():
+                continue
+        except Exception:
+            continue
+        try:
+            here.click(timeout=4000)
             page.wait_for_timeout(350)
         except Exception as exc:
             faults.append((url, f"pin '{pin['label']}' would not take a click: {type(exc).__name__}"))
@@ -88,20 +105,35 @@ def check_buttons(page, url: str, faults: list) -> int:
     """Tap the page's own controls and report the ones that do nothing."""
     before = page.url
     tested = 0
+    # Selectors read off a live page, not guessed. The first version looked
+    # for ".shelf-strip .arrow" and ".filters-toggle", neither of which this
+    # site has, so it reported "0 buttons tapped" on every page and looked
+    # like a pass. A check that silently matches nothing is worse than no
+    # check. Subscribe is deliberately left alone: tapping it submits.
     spec = [
-        (".filters-toggle, [data-filters-toggle]", "Filters", "panel opens"),
-        (".shelf-strip .arrow, .strip-next", "shelf arrow", "strip scrolls"),
+        (".strip-arrow", "shelf arrow", "the strip scrolls"),
     ]
+    # Named so a missing control is reported rather than passing silently.
+    for sel, name in ((".filters-toggle, .filter-col, [data-filters-toggle]", "Filters"),):
+        if not page.locator(sel).count():
+            faults.append((url, f"NOT BUILT: no '{name}' control on this page"))
     for sel, name, expect in spec:
         loc = page.locator(sel)
         try:
-            if not loc.count() or not loc.first.is_visible():
+            if not loc.count():
                 continue
-            snap = page.evaluate("() => document.body.innerHTML.length")
-            loc.first.click(timeout=4000)
-            page.wait_for_timeout(400)
+            btn = loc.last if "strip-arrow" in sel else loc.first
+            if not btn.is_visible() or btn.is_disabled():
+                continue
+            # The strip scrolls, which changes scrollLeft rather than the
+            # markup, so compare that too.
+            snap = page.evaluate("""() => {const s=document.querySelector('.shelf-strip,.strip');
+                return [document.body.innerHTML.length, s ? s.scrollLeft : -1];}""")
+            btn.click(timeout=4000)
+            page.wait_for_timeout(500)
             tested += 1
-            after = page.evaluate("() => document.body.innerHTML.length")
+            after = page.evaluate("""() => {const s=document.querySelector('.shelf-strip,.strip');
+                return [document.body.innerHTML.length, s ? s.scrollLeft : -1];}""")
             if after == snap and page.url == before:
                 faults.append((url, f"'{name}' does nothing when tapped ({expect} expected)"))
         except Exception as exc:
@@ -131,6 +163,12 @@ def main() -> int:
                 page.wait_for_timeout(1800)
             except Exception as exc:
                 faults.append((path, f"page would not load: {type(exc).__name__}"))
+                continue
+            # A page MJ built himself (Beauty) carries its own filter column
+            # and its own markup, not the .card grid these checks read. Judge
+            # only the pages the hub builder wrote.
+            if not page.evaluate("() => !!document.querySelector('#deals .card')"):
+                print(f"  (skipped {path}: custom page, no built grid)", flush=True)
                 continue
             pins += check_pins(page, path, faults)
             buttons += check_buttons(page, path, faults)
