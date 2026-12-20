@@ -35,13 +35,20 @@ SITE = "https://www.blackfridaydealseveryday.com"
 # silently eats the first click on every page. Four separate "the buttons
 # are dead" reports traced back to it.
 BANNER = ".ebf-cc-show >> text=Essential Only"
+# The TraceMark original-work notice is injected by js/tracemark-notice.js
+# and its card sits over the page, swallowing clicks exactly the way the
+# consent banner did. On 20 Dec it ate every #fclear click and buried the
+# run in Playwright retry noise. Its own button is the honest way to shut
+# it: same path a shopper takes.
+NOTICE = "#ebf-tm-ok"
 
 
 def dismiss(page) -> None:
-    try:
-        page.locator(BANNER).click(timeout=1500)
-    except Exception:
-        pass
+    for sel in (BANNER, NOTICE):
+        try:
+            page.locator(sel).click(timeout=1500)
+        except Exception:
+            pass
 
 
 def shown(page) -> list[int]:
@@ -132,6 +139,18 @@ def check_buttons(page, url: str, faults: list) -> int:
             if usable > 3:
                 faults.append((url, f"'{name}' hidden with {usable} priced cards"))
             continue
+        # Put the pins back to All Deals first. check_pins above leaves the
+        # last pin it tapped still lit, and the rail is a second axis: on
+        # crafts/cutting-machines nothing is both 15-29% off AND under $25,
+        # so the intersection is legitimately empty and this check would
+        # call a working rail broken. Test the rail on its own.
+        allpin = page.locator('.pinb[data-min="-1"]')
+        if allpin.count():
+            try:
+                allpin.first.click(timeout=1500)
+                page.wait_for_timeout(300)
+            except Exception:
+                pass
         box = page.locator("#fprice input[type=checkbox]")
         if not box.count():
             continue
