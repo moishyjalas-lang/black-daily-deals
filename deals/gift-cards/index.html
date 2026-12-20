@@ -213,6 +213,12 @@
   .shelves{margin:26px 0 8px;}
   .shelves h2{font-size:16px;margin:0 0 12px;color:var(--gold2);font-weight:600;}
   .shelf-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));}
+  /* MJ, 20 Dec: "fix the subcategories ... subcategories of real images
+     everywhere." These were flat brown boxes. Each now carries a real
+     photograph of a product that is actually on that shelf -- never a drawn
+     or stock stand-in. A shelf we do not stock ourselves and that has no
+     partner photo keeps the plain tile: an empty frame would be worse than
+     no frame. */
   .shelf{display:flex;flex-direction:column;gap:5px;padding:14px 16px;border-radius:14px;
          background:var(--glass);backdrop-filter:blur(13px);
          border:1px solid var(--glass-edge);text-decoration:none;color:var(--text);
@@ -220,6 +226,20 @@
   .shelf:hover{border-color:var(--gold);}
   .shelf b{font-size:14.5px;color:var(--ivory);font-weight:600;}
   .shelf span{font-size:12.5px;color:var(--muted);}
+  .shelf.shot-tile{padding:0;overflow:hidden;position:relative;gap:0;
+                   min-height:168px;justify-content:flex-end;}
+  .shelf.shot-tile .sh-pic{position:absolute;inset:0;overflow:hidden;}
+  .shelf.shot-tile .sh-pic img{width:100%;height:100%;object-fit:cover;display:block;
+                               transition:transform .35s ease;}
+  .shelf.shot-tile:hover .sh-pic img{transform:scale(1.05);}
+  /* The words sit on a gradient rather than straight on the photograph, or
+     a pale product shot swallows them. */
+  .shelf.shot-tile .sh-cap{position:relative;z-index:2;width:100%;
+                           padding:30px 14px 11px;
+                           background:linear-gradient(180deg,rgba(14,11,8,0),
+                                      rgba(14,11,8,.72) 46%,rgba(12,10,7,.93));}
+  .shelf.shot-tile .sh-cap b{display:block;}
+  .shelf.shot-tile .sh-cap span{display:block;margin-top:2px;color:#d9c49b;}
   .readmore{margin:40px 0 0;padding:22px 22px 24px;backdrop-filter:blur(13px);
             background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
             backdrop-filter:blur(16px) saturate(1.05);
@@ -330,6 +350,12 @@
     </div>
     <button class="strip-arrow right" type="button" aria-label="Scroll right">&rsaquo;</button>
   </nav>
+
+<!-- MJ, 20 Dec: "the screenshot I'm showing you is meant to be on the top."
+     The shelves inside this department are navigation, not reading, so they
+     sit above the grid where a shopper looking for a particular shelf finds
+     them without scrolling past sixty cards first. -->
+
 
   <nav class="pinbar" aria-label="How good the deal is">
     <button class="pinb on" type="button" data-min="-1" aria-pressed="true" aria-label="All deals"><img src="/assets/badges/all-deals.png" alt="All Deals"></button>
@@ -788,8 +814,6 @@
   </div>
 
   <p class="note">Shelves here: <a href="/deals/gift-cards/store-gift-cards/">Store Gift Cards</a> &middot; <a href="/deals/gift-cards/restaurant-dining-cards/">Restaurant &amp; Dining Cards</a> &middot; <a href="/deals/gift-cards/entertainment-gaming-cards/">Entertainment &amp; Gaming Cards</a> &middot; <a href="/deals/gift-cards/multi-store-gift-cards/">Multi-Store Gift Cards</a></p>
-
-
 
   <p class="standfirst">Store cards, restaurant cards and the open-loop Visa and Mastercard cards, where the fee and the fine print matter more than the face value.</p>
 

@@ -213,6 +213,12 @@
   .shelves{margin:26px 0 8px;}
   .shelves h2{font-size:16px;margin:0 0 12px;color:var(--gold2);font-weight:600;}
   .shelf-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));}
+  /* MJ, 20 Dec: "fix the subcategories ... subcategories of real images
+     everywhere." These were flat brown boxes. Each now carries a real
+     photograph of a product that is actually on that shelf -- never a drawn
+     or stock stand-in. A shelf we do not stock ourselves and that has no
+     partner photo keeps the plain tile: an empty frame would be worse than
+     no frame. */
   .shelf{display:flex;flex-direction:column;gap:5px;padding:14px 16px;border-radius:14px;
          background:var(--glass);backdrop-filter:blur(13px);
          border:1px solid var(--glass-edge);text-decoration:none;color:var(--text);
@@ -220,6 +226,20 @@
   .shelf:hover{border-color:var(--gold);}
   .shelf b{font-size:14.5px;color:var(--ivory);font-weight:600;}
   .shelf span{font-size:12.5px;color:var(--muted);}
+  .shelf.shot-tile{padding:0;overflow:hidden;position:relative;gap:0;
+                   min-height:168px;justify-content:flex-end;}
+  .shelf.shot-tile .sh-pic{position:absolute;inset:0;overflow:hidden;}
+  .shelf.shot-tile .sh-pic img{width:100%;height:100%;object-fit:cover;display:block;
+                               transition:transform .35s ease;}
+  .shelf.shot-tile:hover .sh-pic img{transform:scale(1.05);}
+  /* The words sit on a gradient rather than straight on the photograph, or
+     a pale product shot swallows them. */
+  .shelf.shot-tile .sh-cap{position:relative;z-index:2;width:100%;
+                           padding:30px 14px 11px;
+                           background:linear-gradient(180deg,rgba(14,11,8,0),
+                                      rgba(14,11,8,.72) 46%,rgba(12,10,7,.93));}
+  .shelf.shot-tile .sh-cap b{display:block;}
+  .shelf.shot-tile .sh-cap span{display:block;margin-top:2px;color:#d9c49b;}
   .readmore{margin:40px 0 0;padding:22px 22px 24px;backdrop-filter:blur(13px);
             background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
             backdrop-filter:blur(16px) saturate(1.05);
@@ -328,6 +348,21 @@
     </div>
     <button class="strip-arrow right" type="button" aria-label="Scroll right">&rsaquo;</button>
   </nav>
+
+<!-- MJ, 20 Dec: "the screenshot I'm showing you is meant to be on the top."
+     The shelves inside this department are navigation, not reading, so they
+     sit above the grid where a shopper looking for a particular shelf finds
+     them without scrolling past sixty cards first. -->
+  <section class="shelves">
+    <h2>Everything inside Crafts</h2>
+    <div class="shelf-grid">
+      <a class="shelf" href="/deals/crafts/arts-crafts/"><b>Arts &amp; Crafts</b><span>at our partners</span></a>
+      <a class="shelf shot-tile" href="/deals/crafts/cutting-machines/"><span class="sh-pic"><img src="https://img.gkbcdn.com/p/2026-10-06/mecpow-x3s-7w-laser-engraver-dbaaeb-1791269416478._w800_.jpg" alt="Cutting Machines" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap"><b>Cutting Machines</b><span>80 deals</span></span></a>
+      <a class="shelf shot-tile" href="/deals/crafts/sewing-fabric/"><span class="sh-pic"><img src="https://img.gkbcdn.com/p/2024-09-05/SHUOHAO-8-In-1-Heat-Press-Machine-525663-0._w800_.jpg" alt="Sewing &amp; Fabric" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap"><b>Sewing &amp; Fabric</b><span>3 of ours, 10 on eBay</span></span></a>
+      <a class="shelf shot-tile" href="/deals/crafts/yarn-needlework/"><span class="sh-pic"><img src="https://i.ebayimg.com/images/g/9EcAAeSwvr5qiR40/s-l500.jpg" alt="Yarn &amp; Needlework" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap"><b>Yarn &amp; Needlework</b><span>7 on eBay</span></span></a>
+      <a class="shelf" href="/deals/crafts/scrapbooking/"><b>Scrapbooking</b><span>at our partners</span></a>
+    </div>
+  </section>
 
   <nav class="pinbar" aria-label="How good the deal is">
     <button class="pinb on" type="button" data-min="-1" aria-pressed="true" aria-label="All deals"><img src="/assets/badges/all-deals.png" alt="All Deals"></button>
@@ -786,17 +821,6 @@
   </div>
 
   <p class="note">Shelves here: <a href="/deals/crafts/cutting-machines/">Cutting Machines</a> &middot; <a href="/deals/crafts/sewing-fabric/">Sewing &amp; Fabric</a></p>
-
-  <section class="shelves">
-    <h2>Everything inside Crafts</h2>
-    <div class="shelf-grid">
-      <a class="shelf" href="/deals/crafts/arts-crafts/"><b>Arts &amp; Crafts</b><span>at our partners</span></a>
-      <a class="shelf" href="/deals/crafts/cutting-machines/"><b>Cutting Machines</b><span>80 deals</span></a>
-      <a class="shelf" href="/deals/crafts/sewing-fabric/"><b>Sewing &amp; Fabric</b><span>3 of ours, 10 on eBay</span></a>
-      <a class="shelf" href="/deals/crafts/yarn-needlework/"><b>Yarn &amp; Needlework</b><span>7 on eBay</span></a>
-      <a class="shelf" href="/deals/crafts/scrapbooking/"><b>Scrapbooking</b><span>at our partners</span></a>
-    </div>
-  </section>
 
   <p class="standfirst">Sewing, yarn and art materials, where the cheap version wastes the expensive part.</p>
 

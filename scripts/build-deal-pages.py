@@ -104,9 +104,32 @@ def dept_url(cat: str) -> str:
         return f"/deals/{cat}/"
     return f"/search?cat={cat}"
 
+
+def shelf_url(cat: str, sub: str) -> str | None:
+    """The shelf page this product sits on, when one was built.
+
+    MJ, 20 Dec: "once you go into a deal it's very hard to get back."
+    The crumb only ever reached the department, so a shopper three shelves
+    deep landed back at the top of a department with 288 cards. Checked on
+    the filesystem for the same reason dept_url does it: a shelf that grows
+    its own page starts being linked the moment the page exists.
+    """
+    if not cat or not sub:
+        return None
+    rel = ROOT / "deals" / str(cat) / slug(sub) / "index.html"
+    return f"/deals/{cat}/{slug(sub)}/" if rel.exists() else None
+
 def page(p, cat_name: str, history: dict | None = None,
          primary_path: str | None = None) -> str:
     title = p.get("title") or "Deal"
+    _sub = (p.get("subcategory") or "").strip()
+    _shelf = shelf_url(p.get("category", ""), _sub)
+    shelf_crumb = (f' › <a href="{esc(_shelf)}">{esc(_sub)}</a>'
+                   if _shelf else "")
+    # Back goes to the narrowest real page above this one: the shelf if it
+    # has its own page, otherwise the department, otherwise everything.
+    back_href = _shelf or dept_url(p.get("category", "")) or "/"
+    back_name = _sub if _shelf else (cat_name or "all deals")
     store = p.get("store") or ""
     img = p.get("image") or ""
     url = p.get("affiliate_url") or ""
@@ -273,7 +296,21 @@ def page(p, cat_name: str, history: dict | None = None,
              margin-bottom:28px;}}
   header.top img{{height:36px;width:auto;}}
   header.top a.home{{color:var(--muted);text-decoration:none;font-size:14px;font-weight:600;}}
-  .crumb{{font-size:13.5px;color:var(--muted);margin:0 0 18px;}}
+  .crumb{{font-size:13.5px;color:var(--muted);margin:0 0 12px;}}
+  /* Noticeable on purpose. The crumb above is grey-on-grey and reads as
+     decoration; this is the control a shopper actually uses to get out. */
+  .goback{{display:inline-flex;align-items:center;gap:8px;
+           margin:0 0 20px;padding:10px 16px;border-radius:999px;
+           background:linear-gradient(180deg,rgba(244,214,153,.20),
+                      rgba(230,182,90,.14));
+           border:1px solid rgba(230,182,90,.55);
+           color:#f3dcab;text-decoration:none;font-size:14.5px;
+           font-weight:600;transition:transform .14s,background .18s;}}
+  .goback:hover{{background:linear-gradient(180deg,rgba(244,214,153,.30),
+                 rgba(230,182,90,.22));transform:translateY(-1px);
+                 color:#fff0cf;}}
+  .goback:active{{transform:translateY(1px);}}
+  .goback:focus-visible{{outline:2px solid #f4d18b;outline-offset:3px;}}
   .crumb a{{color:var(--muted);text-decoration:none;}}
   .crumb a:hover{{color:var(--gold2);}}
   .deal{{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;
@@ -318,7 +355,18 @@ def page(p, cat_name: str, history: dict | None = None,
     <a class="home" href="/">← All deals</a>
   </header>
 
-  <p class="crumb"><a href="/categories">Categories</a> › <a href="{esc(dept_url(p.get('category','')))}">{esc(cat_name)}</a></p>
+  <p class="crumb"><a href="/categories">Categories</a> › <a href="{esc(dept_url(p.get('category','')))}">{esc(cat_name)}</a>{shelf_crumb}</p>
+
+  <!-- MJ, 20 Dec: "once you go into a deal it's very hard to get back ... as
+       long as when someone's back on this computer it goes back it's
+       amazing." So this is a real button, not another grey crumb link, and
+       it does the right thing twice over: a shopper who arrived from one of
+       our own pages goes BACK through history, which restores their scroll,
+       their pin and their filters. Someone who landed here cold from Google
+       has no history to go back to, so the same button is an ordinary link
+       to the shelf they would have come from. -->
+  <a class="goback" id="goback" href="{esc(back_href)}" rel="nofollow">
+    <span aria-hidden="true">&#8592;</span> Back to {esc(back_name)}</a>
 
   <div class="deal">
     <div class="shot">
@@ -413,6 +461,36 @@ def page(p, cat_name: str, history: dict | None = None,
 <script defer src="/js/tracemark-notice.js?v=20261202a"></script>
 <script defer src="/js/signin-extras.js?v=20261202a"></script>
 {subscribe_block.script_tag()}
+<script>
+/* The Back button. It is already a working link to the shelf before this
+   runs -- if the script never runs, nothing is lost, same contract as the
+   rest of the site.
+
+   When the shopper came from one of OUR pages, history.back() is strictly
+   better than the link: it restores where they were on the shelf, which pin
+   they had lit and which filters they had ticked. A link would drop them at
+   the top of an unfiltered shelf, which is the complaint this fixes.
+
+   Checked against the referrer's origin, not a string match, so a site that
+   merely has our name in its address cannot send a shopper backwards into
+   its own pages. */
+(function () {{
+  var b = document.getElementById('goback');
+  if (!b) return;
+  var internal = false;
+  try {{
+    internal = !!document.referrer &&
+               new URL(document.referrer).origin === location.origin &&
+               history.length > 1;
+  }} catch (e) {{ internal = false; }}
+  if (!internal) return;
+  b.addEventListener('click', function (e) {{
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    history.back();
+  }});
+}})();
+</script>
 </body>
 </html>
 """

@@ -213,6 +213,12 @@
   .shelves{margin:26px 0 8px;}
   .shelves h2{font-size:16px;margin:0 0 12px;color:var(--gold2);font-weight:600;}
   .shelf-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));}
+  /* MJ, 20 Dec: "fix the subcategories ... subcategories of real images
+     everywhere." These were flat brown boxes. Each now carries a real
+     photograph of a product that is actually on that shelf -- never a drawn
+     or stock stand-in. A shelf we do not stock ourselves and that has no
+     partner photo keeps the plain tile: an empty frame would be worse than
+     no frame. */
   .shelf{display:flex;flex-direction:column;gap:5px;padding:14px 16px;border-radius:14px;
          background:var(--glass);backdrop-filter:blur(13px);
          border:1px solid var(--glass-edge);text-decoration:none;color:var(--text);
@@ -220,6 +226,20 @@
   .shelf:hover{border-color:var(--gold);}
   .shelf b{font-size:14.5px;color:var(--ivory);font-weight:600;}
   .shelf span{font-size:12.5px;color:var(--muted);}
+  .shelf.shot-tile{padding:0;overflow:hidden;position:relative;gap:0;
+                   min-height:168px;justify-content:flex-end;}
+  .shelf.shot-tile .sh-pic{position:absolute;inset:0;overflow:hidden;}
+  .shelf.shot-tile .sh-pic img{width:100%;height:100%;object-fit:cover;display:block;
+                               transition:transform .35s ease;}
+  .shelf.shot-tile:hover .sh-pic img{transform:scale(1.05);}
+  /* The words sit on a gradient rather than straight on the photograph, or
+     a pale product shot swallows them. */
+  .shelf.shot-tile .sh-cap{position:relative;z-index:2;width:100%;
+                           padding:30px 14px 11px;
+                           background:linear-gradient(180deg,rgba(14,11,8,0),
+                                      rgba(14,11,8,.72) 46%,rgba(12,10,7,.93));}
+  .shelf.shot-tile .sh-cap b{display:block;}
+  .shelf.shot-tile .sh-cap span{display:block;margin-top:2px;color:#d9c49b;}
   .readmore{margin:40px 0 0;padding:22px 22px 24px;backdrop-filter:blur(13px);
             background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
             backdrop-filter:blur(16px) saturate(1.05);
@@ -321,6 +341,21 @@
        opening a category came for the products, so the products are the
        first thing. The sentence that used to sit here is below the grid. -->
 
+
+<!-- MJ, 20 Dec: "the screenshot I'm showing you is meant to be on the top."
+     The shelves inside this department are navigation, not reading, so they
+     sit above the grid where a shopper looking for a particular shelf finds
+     them without scrolling past sixty cards first. -->
+  <section class="shelves">
+    <h2>Everything inside Business &amp; Industrial</h2>
+    <div class="shelf-grid">
+      <a class="shelf shot-tile" href="/deals/business-industrial/shop-equipment/"><span class="sh-pic"><img src="https://i.ebayimg.com/images/g/BMgAAeSw8k1rC0B~/s-l500.jpg" alt="Shop Equipment" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap"><b>Shop Equipment</b><span>10 on eBay</span></span></a>
+      <a class="shelf shot-tile" href="/deals/business-industrial/safety-ppe/"><span class="sh-pic"><img src="https://i.ebayimg.com/images/g/We8AAeSwlQNqteNl/s-l500.jpg" alt="Safety &amp; PPE" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap"><b>Safety &amp; PPE</b><span>1 on eBay</span></span></a>
+      <a class="shelf shot-tile" href="/deals/business-industrial/material-handling/"><span class="sh-pic"><img src="https://i.ebayimg.com/images/g/hsgAAeSwfhZq~X8n/s-l500.jpg" alt="Material Handling" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap"><b>Material Handling</b><span>2 on eBay</span></span></a>
+      <a class="shelf shot-tile" href="/deals/business-industrial/restaurant-food-service/"><span class="sh-pic"><img src="https://i.ebayimg.com/images/g/bfQAAeSwJBBqVfkQ/s-l500.jpg" alt="Restaurant &amp; Food Service" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap"><b>Restaurant &amp; Food Service</b><span>10 on eBay</span></span></a>
+      <a class="shelf shot-tile" href="/deals/business-industrial/retail-packaging/"><span class="sh-pic"><img src="https://i.ebayimg.com/images/g/bJQAAeSwke9q1OEo/s-l500.jpg" alt="Retail &amp; Packaging" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap"><b>Retail &amp; Packaging</b><span>4 on eBay</span></span></a>
+    </div>
+  </section>
 
   <nav class="pinbar" aria-label="How good the deal is">
     <button class="pinb on" type="button" data-min="-1" aria-pressed="true" aria-label="All deals"><img src="/assets/badges/all-deals.png" alt="All Deals"></button>
@@ -779,17 +814,6 @@
   </div>
 
 
-
-  <section class="shelves">
-    <h2>Everything inside Business &amp; Industrial</h2>
-    <div class="shelf-grid">
-      <a class="shelf" href="/deals/business-industrial/shop-equipment/"><b>Shop Equipment</b><span>10 on eBay</span></a>
-      <a class="shelf" href="/deals/business-industrial/safety-ppe/"><b>Safety &amp; PPE</b><span>1 on eBay</span></a>
-      <a class="shelf" href="/deals/business-industrial/material-handling/"><b>Material Handling</b><span>2 on eBay</span></a>
-      <a class="shelf" href="/deals/business-industrial/restaurant-food-service/"><b>Restaurant &amp; Food Service</b><span>10 on eBay</span></a>
-      <a class="shelf" href="/deals/business-industrial/retail-packaging/"><b>Retail &amp; Packaging</b><span>4 on eBay</span></a>
-    </div>
-  </section>
 
   <p class="standfirst">Warehouse, safety and commercial kitchen kit, and the two costs that are not on the price tag.</p>
 

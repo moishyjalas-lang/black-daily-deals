@@ -38,7 +38,21 @@
              margin-bottom:28px;}
   header.top img{height:36px;width:auto;}
   header.top a.home{color:var(--muted);text-decoration:none;font-size:14px;font-weight:600;}
-  .crumb{font-size:13.5px;color:var(--muted);margin:0 0 18px;}
+  .crumb{font-size:13.5px;color:var(--muted);margin:0 0 12px;}
+  /* Noticeable on purpose. The crumb above is grey-on-grey and reads as
+     decoration; this is the control a shopper actually uses to get out. */
+  .goback{display:inline-flex;align-items:center;gap:8px;
+           margin:0 0 20px;padding:10px 16px;border-radius:999px;
+           background:linear-gradient(180deg,rgba(244,214,153,.20),
+                      rgba(230,182,90,.14));
+           border:1px solid rgba(230,182,90,.55);
+           color:#f3dcab;text-decoration:none;font-size:14.5px;
+           font-weight:600;transition:transform .14s,background .18s;}
+  .goback:hover{background:linear-gradient(180deg,rgba(244,214,153,.30),
+                 rgba(230,182,90,.22));transform:translateY(-1px);
+                 color:#fff0cf;}
+  .goback:active{transform:translateY(1px);}
+  .goback:focus-visible{outline:2px solid #f4d18b;outline-offset:3px;}
   .crumb a{color:var(--muted);text-decoration:none;}
   .crumb a:hover{color:var(--gold2);}
   .deal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;
@@ -98,7 +112,18 @@
     <a class="home" href="/">← All deals</a>
   </header>
 
-  <p class="crumb"><a href="/categories">Categories</a> › <a href="/deals/power/">Home Power &amp; Solar</a></p>
+  <p class="crumb"><a href="/categories">Categories</a> › <a href="/deals/power/">Home Power &amp; Solar</a> › <a href="/deals/power/power-stations/">Power Stations</a></p>
+
+  <!-- MJ, 20 Dec: "once you go into a deal it's very hard to get back ... as
+       long as when someone's back on this computer it goes back it's
+       amazing." So this is a real button, not another grey crumb link, and
+       it does the right thing twice over: a shopper who arrived from one of
+       our own pages goes BACK through history, which restores their scroll,
+       their pin and their filters. Someone who landed here cold from Google
+       has no history to go back to, so the same button is an ordinary link
+       to the shelf they would have come from. -->
+  <a class="goback" id="goback" href="/deals/power/power-stations/" rel="nofollow">
+    <span aria-hidden="true">&#8592;</span> Back to Power Stations</a>
 
   <div class="deal">
     <div class="shot">
@@ -215,5 +240,35 @@
 <script defer src="/js/tracemark-notice.js?v=20261202a"></script>
 <script defer src="/js/signin-extras.js?v=20261202a"></script>
 <script src="/js/subscribe.js" defer></script>
+<script>
+/* The Back button. It is already a working link to the shelf before this
+   runs -- if the script never runs, nothing is lost, same contract as the
+   rest of the site.
+
+   When the shopper came from one of OUR pages, history.back() is strictly
+   better than the link: it restores where they were on the shelf, which pin
+   they had lit and which filters they had ticked. A link would drop them at
+   the top of an unfiltered shelf, which is the complaint this fixes.
+
+   Checked against the referrer's origin, not a string match, so a site that
+   merely has our name in its address cannot send a shopper backwards into
+   its own pages. */
+(function () {
+  var b = document.getElementById('goback');
+  if (!b) return;
+  var internal = false;
+  try {
+    internal = !!document.referrer &&
+               new URL(document.referrer).origin === location.origin &&
+               history.length > 1;
+  } catch (e) { internal = false; }
+  if (!internal) return;
+  b.addEventListener('click', function (e) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    history.back();
+  });
+})();
+</script>
 </body>
 </html>

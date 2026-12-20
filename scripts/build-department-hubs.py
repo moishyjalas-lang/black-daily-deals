@@ -1366,6 +1366,12 @@ CSS = """
   .shelves{margin:26px 0 8px;}
   .shelves h2{font-size:16px;margin:0 0 12px;color:var(--gold2);font-weight:600;}
   .shelf-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));}
+  /* MJ, 20 Dec: "fix the subcategories ... subcategories of real images
+     everywhere." These were flat brown boxes. Each now carries a real
+     photograph of a product that is actually on that shelf -- never a drawn
+     or stock stand-in. A shelf we do not stock ourselves and that has no
+     partner photo keeps the plain tile: an empty frame would be worse than
+     no frame. */
   .shelf{display:flex;flex-direction:column;gap:5px;padding:14px 16px;border-radius:14px;
          background:var(--glass);backdrop-filter:blur(13px);
          border:1px solid var(--glass-edge);text-decoration:none;color:var(--text);
@@ -1373,6 +1379,20 @@ CSS = """
   .shelf:hover{border-color:var(--gold);}
   .shelf b{font-size:14.5px;color:var(--ivory);font-weight:600;}
   .shelf span{font-size:12.5px;color:var(--muted);}
+  .shelf.shot-tile{padding:0;overflow:hidden;position:relative;gap:0;
+                   min-height:168px;justify-content:flex-end;}
+  .shelf.shot-tile .sh-pic{position:absolute;inset:0;overflow:hidden;}
+  .shelf.shot-tile .sh-pic img{width:100%;height:100%;object-fit:cover;display:block;
+                               transition:transform .35s ease;}
+  .shelf.shot-tile:hover .sh-pic img{transform:scale(1.05);}
+  /* The words sit on a gradient rather than straight on the photograph, or
+     a pale product shot swallows them. */
+  .shelf.shot-tile .sh-cap{position:relative;z-index:2;width:100%;
+                           padding:30px 14px 11px;
+                           background:linear-gradient(180deg,rgba(14,11,8,0),
+                                      rgba(14,11,8,.72) 46%,rgba(12,10,7,.93));}
+  .shelf.shot-tile .sh-cap b{display:block;}
+  .shelf.shot-tile .sh-cap span{display:block;margin-top:2px;color:#d9c49b;}
   .readmore{margin:40px 0 0;padding:22px 22px 24px;backdrop-filter:blur(13px);
             background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
             backdrop-filter:blur(16px) saturate(1.05);
@@ -2271,6 +2291,22 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
     # Ten products behind every shelf: ours first, then eBay, then Amazon
     # names. build-category-fillers.py already worked out which is which.
     shelf_line = ""
+    # One real photograph per shelf, taken from this department's own
+    # products. The best-discounted item with a picture wins, so the tile
+    # shows the shelf at its most worth opening rather than whatever
+    # happened to be first in the feed.
+    SUB_SHOT = {}
+    _best = {}
+    for _i in items:
+        _s = (_i.get("subcategory") or "").strip()
+        _im = _i.get("image")
+        if not _s or not _im:
+            continue
+        _p, _o = _i.get("price"), _i.get("original_price")
+        _off = ((_o - _p) / _o * 100) if (_p and _o and _o > _p) else -1
+        if _off > _best.get(_s, -2):
+            _best[_s] = _off
+            SUB_SHOT[_s] = _im
     subs = SHELVES.get(key, [])
     if subs:
         tiles_s = []
@@ -2296,10 +2332,37 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
             stocked = sub in SHELF_PAGES.get(key, set())
             href = ("/deals/%s/%s/" % (key, slug(sub)) if stocked
                     else "/search?cat=%s&amp;sub=%s" % (key, quote(sub)))
-            tiles_s.append(
-                '      <a class="shelf" href="%s">'
-                '<b>%s</b><span>%s</span></a>'
-                % (href, esc(sub), note))
+            # A real photograph of something actually on this shelf. Our own
+            # catalogue first; a partner listing's picture if we stock none.
+            # Amazon rows carry no stored image by Amazon's own licence, so
+            # they can never supply one -- a shelf that is Amazon-only keeps
+            # the plain tile rather than borrowing an unrelated photo.
+            # MJ's own designed tile first -- it is his artwork and it is
+            # what the strip already uses. Then the shelf's best real
+            # product photograph, then a partner listing's.
+            _f = sub.lower().replace(" & ", "-and-").replace(" ", "-")
+            _rel = "assets/categories/sub/%s--%s.jpg" % (key, _f)
+            pic = ("/" + _rel) if (ROOT / _rel).exists() else ""
+            if not pic:
+                pic = SUB_SHOT.get(sub) or ""
+            if not pic:
+                for L in (f.get("ebay", {}).get("listings", []) or []):
+                    if L.get("img"):
+                        pic = L["img"]
+                        break
+            if pic:
+                tiles_s.append(
+                    '      <a class="shelf shot-tile" href="%s">'
+                    '<span class="sh-pic"><img src="%s" alt="%s" loading="lazy" '
+                    'onerror="this.closest(\'.shelf\').classList.remove(\'shot-tile\')">'
+                    '</span>'
+                    '<span class="sh-cap"><b>%s</b><span>%s</span></span></a>'
+                    % (href, esc(pic), esc(sub), esc(sub), note))
+            else:
+                tiles_s.append(
+                    '      <a class="shelf" href="%s">'
+                    '<b>%s</b><span>%s</span></a>'
+                    % (href, esc(sub), note))
         shelf_line = (
             '  <section class="shelves">\n'
             '    <h2>Everything inside %s</h2>\n'
@@ -2392,6 +2455,12 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
        first thing. The sentence that used to sit here is below the grid. -->
 {strip_html}
 
+<!-- MJ, 20 Dec: "the screenshot I'm showing you is meant to be on the top."
+     The shelves inside this department are navigation, not reading, so they
+     sit above the grid where a shopper looking for a particular shelf finds
+     them without scrolling past sixty cards first. -->
+{shelf_line}
+
 {pin_bar(card_offs[:60])}
 
   <div class="shoprow">
@@ -2412,8 +2481,6 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
   </div>
 
 {shelf_links}
-
-{shelf_line}
 
   <p class="standfirst">{meta['lead']}</p>
 
