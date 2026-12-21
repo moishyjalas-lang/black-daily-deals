@@ -342,10 +342,20 @@
        first thing. The sentence that used to sit here is below the grid. -->
 
 
-<!-- MJ, 20 Dec: "the screenshot I'm showing you is meant to be on the top."
-     The shelves inside this department are navigation, not reading, so they
-     sit above the grid where a shopper looking for a particular shelf finds
-     them without scrolling past sixty cards first. -->
+<!-- MJ, 21 Dec: "you put the pins on bottom instead of all the way on the
+     top of the page ... underneath is meant to be the pins."
+     The pins are how a shopper picks a department apart, so they come first,
+     directly under the subcategory strip. On 20 Dec I put the shelf grid
+     above them and he saw the pins pushed below a block of tiles -- the pins
+     are the control, the tiles are a list, and the control goes first. -->
+  <nav class="pinbar" aria-label="How good the deal is">
+    <button class="pinb on" type="button" data-min="-1" aria-pressed="true" aria-label="All deals"><img src="/assets/badges/all-deals.png" alt="All Deals"></button>
+    <button class="pinb" type="button" data-min="50" aria-pressed="false" aria-label="Black Friday Steals, 50% off or more, 0 deals"><img src="/assets/badges/black-friday-steals.png" alt="Black Friday Steals, 50% off or more"></button>
+    <button class="pinb" type="button" data-min="30" data-max="49" aria-pressed="false" aria-label="Gold Deals, 30 to 49% off, 0 deals"><img src="/assets/badges/gold-deals.png" alt="Gold Deals, 30 to 49% off"></button>
+    <button class="pinb" type="button" data-min="15" data-max="29" aria-pressed="false" aria-label="Black Friday Prices, 15 to 29% off, 0 deals"><img src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off"></button>
+    <p class="pincount" role="status"></p>
+  </nav>
+
   <section class="shelves">
     <h2>Everything inside Books</h2>
     <div class="shelf-grid">
@@ -356,14 +366,6 @@
       <a class="shelf" href="/deals/books/religious-judaica/"><b>Religious &amp; Judaica</b><span>at our partners</span></a>
     </div>
   </section>
-
-  <nav class="pinbar" aria-label="How good the deal is">
-    <button class="pinb on" type="button" data-min="-1" aria-pressed="true" aria-label="All deals"><img src="/assets/badges/all-deals.png" alt="All Deals"></button>
-    <button class="pinb" type="button" data-min="50" aria-pressed="false" aria-label="Black Friday Steals, 50% off or more, 0 deals"><img src="/assets/badges/black-friday-steals.png" alt="Black Friday Steals, 50% off or more"></button>
-    <button class="pinb" type="button" data-min="30" data-max="49" aria-pressed="false" aria-label="Gold Deals, 30 to 49% off, 0 deals"><img src="/assets/badges/gold-deals.png" alt="Gold Deals, 30 to 49% off"></button>
-    <button class="pinb" type="button" data-min="15" data-max="29" aria-pressed="false" aria-label="Black Friday Prices, 15 to 29% off, 0 deals"><img src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off"></button>
-    <p class="pincount" role="status"></p>
-  </nav>
 
   <div class="shoprow">
   <aside class="frail filter-col" id="frail" hidden>

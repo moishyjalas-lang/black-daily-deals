@@ -122,7 +122,7 @@ def candidates() -> list:
     verdicts = json.loads(vfile.read_text(encoding="utf-8")).get("verdicts", {})
     rows = json.loads((ROOT / "data" / "catalog.json").read_text(encoding="utf-8"))
 
-    rank = {"low": 0, "drop": 1}
+    rank = {"low": 0, "drop": 1, "amazon": 2}
     out = []
     for p in rows:
         pid = p.get("id")
@@ -163,7 +163,76 @@ def candidates() -> list:
             # one. Shared here so both posters agree on which deal is which.
             "image": p.get("image"),
         })
-    out.sort(key=lambda d: (rank[d["kind"]], -d["fell"]))
+    # Amazon joins the same pool and is ranked by the same measure. Our own
+    # recorded lows still lead -- they are the stronger claim -- but a 70%
+    # Amazon cut now outranks a thin drop we happen to have history for,
+    # which is what MJ meant by Amazon being part of the system.
+    out.extend(amazon_candidates())
+    out.sort(key=lambda d: (rank.get(d["kind"], 9), -d["fell"]))
+    return out
+
+
+# --------------------------------------------------------------------------
+# Amazon.
+#
+# MJ, 21 Dec: "even on our auto post, it's not even catching Amazon's best
+# deals." True, and it never could: this script reads data/catalog.json and
+# requires a /deal/ page and one of our own price verdicts, and Amazon has
+# none of the three. Its rows are read live and never written to the repo,
+# because the Associates agreement does not allow us to keep them.
+#
+# A post is server-side, so it can read the live table directly and nothing
+# is stored anywhere. Two honesty rules follow from that, and they are why
+# these entries are kept separate from the catalogue ones rather than mixed
+# in:
+#
+#   * We have no price history for an Amazon row, so we cannot say "the
+#     lowest we have recorded". The was-price is Amazon's own, and the post
+#     says so in those words.
+#   * The link goes to Amazon through our affiliate URL rather than to a
+#     deal page, because there is no deal page to send anyone to.
+LIVE_API = "https://ncdmhmgkurfphdrjvhin.supabase.co/rest/v1/live_prices_fresh"
+LIVE_KEY = "sb_publishable_JlZwPcWeKy6vgN8LH8jSFw_zXZUx_2j"   # read-only
+AMZ_MIN_OFF = 40        # a post should be worth the reader's attention
+AMZ_MAX = 6             # how many Amazon candidates to consider
+
+
+def amazon_candidates() -> list:
+    """The best live Amazon deals, as post candidates. [] on any failure."""
+    url = (f"{LIVE_API}?select=external_id,title,price,original_price,discount,"
+           f"image_url,affiliate_url&store=eq.Amazon&in_stock=is.true"
+           f"&discount=gte.{AMZ_MIN_OFF}&order=discount.desc&limit={AMZ_MAX}")
+    req = urllib.request.Request(
+        url, headers={"apikey": LIVE_KEY, "accept": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            rows = json.loads(r.read().decode())
+    except Exception as exc:
+        print(f"  Amazon feed unavailable ({exc}); posting from the catalogue only")
+        return []
+
+    out = []
+    for row in rows:
+        price, was = row.get("price"), row.get("original_price")
+        off = row.get("discount")
+        link = row.get("affiliate_url")
+        if not (row.get("title") and price and link and off):
+            continue
+        # Without a was-price there is no claim to make, so skip it rather
+        # than posting a bare percentage we cannot show the working for.
+        if not was or float(was) <= float(price):
+            continue
+        out.append({
+            "id": "amz-" + str(row.get("external_id")),
+            "link": link,
+            "title": row["title"],
+            "store": "Amazon",
+            "now": money(price),
+            "line": f"Amazon lists it at ${money(was)}",
+            "kind": "amazon",
+            "fell": int(off),
+            "image": row.get("image_url"),
+        })
     return out
 
 
@@ -177,6 +246,17 @@ def message_for(d: dict) -> str:
     title = d["title"]
     if len(title) > 90:
         title = title[:87].rstrip() + "..."
+    if d.get("kind") == "amazon":
+        # Different claim, different words. We have no history of our own for
+        # an Amazon row, so this must not borrow the sentence that promises
+        # one. Saying whose figure it is costs a clause and keeps the post
+        # true.
+        return (
+            f"{title}\n\n"
+            f"${d['now']} at Amazon, {d['fell']}% off.\n\n"
+            f"{d['line']} — Amazon's own figure, not our price record.\n\n"
+            f"As an Amazon Associate we earn from qualifying purchases."
+        )
     return (
         f"{title}\n\n"
         f"${d['now']} at {d['store']}.\n\n"

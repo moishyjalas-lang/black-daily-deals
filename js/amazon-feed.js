@@ -67,6 +67,10 @@
   function toDeal(row, where) {
     var price = Number(row.price) || 0;
     var was = Number(row.original_price) || 0;
+    // Trust the stored figure first: it is what the row was ranked by, and
+    // it survives a missing was-price.
+    var off = Number(row.discount);
+    if (!isFinite(off) || off <= 0) off = pct(price, was);
     return {
       id: 'amz-' + row.external_id,
       asin: row.external_id,
@@ -74,7 +78,7 @@
       store: 'Amazon',
       price: price,
       original_price: was > price ? was : 0,
-      discount: pct(price, was),
+      discount: off,
       image: row.image_url || '',
       url: row.affiliate_url ||
            ('https://www.amazon.com/dp/' + row.external_id),
@@ -84,7 +88,12 @@
     };
   }
 
-  var COLS = 'external_id,title,price,original_price,image_url,' +
+  // `discount` is the database's own column and is the figure the rows are
+  // ORDERED by. Leaving it out of the select and recomputing from
+  // original_price made every row come back as 0% -- most Amazon rows carry
+  // no was-price -- so the best deals on the site sorted to the bottom and
+  // Shop All Deals showed no Amazon at all on the first page.
+  var COLS = 'external_id,title,price,original_price,discount,image_url,' +
              'affiliate_url,fetched_at';
 
   /* opts: {category, subcategory, query, limit}.

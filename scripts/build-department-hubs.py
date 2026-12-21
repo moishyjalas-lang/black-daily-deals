@@ -2546,13 +2546,15 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
        first thing. The sentence that used to sit here is below the grid. -->
 {strip_html}
 
-<!-- MJ, 20 Dec: "the screenshot I'm showing you is meant to be on the top."
-     The shelves inside this department are navigation, not reading, so they
-     sit above the grid where a shopper looking for a particular shelf finds
-     them without scrolling past sixty cards first. -->
-{shelf_line}
-
+<!-- MJ, 21 Dec: "you put the pins on bottom instead of all the way on the
+     top of the page ... underneath is meant to be the pins."
+     The pins are how a shopper picks a department apart, so they come first,
+     directly under the subcategory strip. On 20 Dec I put the shelf grid
+     above them and he saw the pins pushed below a block of tiles -- the pins
+     are the control, the tiles are a list, and the control goes first. -->
 {pin_bar(card_offs[:60])}
+
+{shelf_line}
 
   <div class="shoprow">
   <aside class="frail filter-col" id="frail" hidden>
