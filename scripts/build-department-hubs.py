@@ -1411,17 +1411,6 @@ CSS = """
     height:auto;overflow:visible;clip:auto;white-space:normal;}
   .shelf-tile.gold.noimg .gold-cap{position:static;padding:24px 12px 9px;
     width:100%;text-align:left;}
-  .shelf.shot-tile.gold .sh-cap{position:absolute;right:8px;top:8px;
-    background:none;padding:0;}
-  .shelf.shot-tile.gold .sh-cap span{font-size:11px;font-weight:700;
-    padding:4px 7px;border-radius:999px;color:#1b1206;
-    background:rgba(240,200,110,.94);}
-  .shelf.shot-tile.gold .sh-pic{aspect-ratio:246/152;}
-  .shelf.shot-tile.gold .sh-pic img{width:100%;height:100%;object-fit:cover;}
-  @media (max-width:560px){
-    .shelf-tile.gold .gold-cap i,
-    .shelf.shot-tile.gold .sh-cap span{font-size:10px;padding:3px 6px;}
-  }
   /* ---- MJ's four pins, as section headers ----------------------------
      Where the Doorbusters band used to be. The pin heads the row of deals
      that earned it; it is never stuck on a product card. */
