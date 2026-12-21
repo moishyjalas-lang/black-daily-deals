@@ -129,9 +129,15 @@
         var match = term
           ? '&title=ilike.*' + encodeURIComponent(term).replace(/\*/g, '') + '*'
           : '';
+        // nullslast matters more than it looks. Postgres sorts NULLs FIRST
+        // on a descending sort, and most Amazon rows carry no discount at
+        // all, so a plain discount.desc returned 300 rows of nothing and the
+        // 91%-off deals never came back. The post job hid this because its
+        // discount=gte filter drops NULLs on the way past.
         return get(API + '?select=' + COLS +
                    '&store=eq.Amazon&in_stock=is.true' + match +
-                   '&order=discount.desc&limit=' + limit)
+                   '&discount=not.is.null' +
+                   '&order=discount.desc.nullslast&limit=' + limit)
           .then(function (rows) {
             return rows
               // Keep only ASINs we actually carry, so every row has the
