@@ -452,7 +452,7 @@ Object.assign(window.EBF, {
     const showSave = hasWas && saving >= 1 && pctOff >= 5;
     const ours = (EBF._badges || {})[d.id];
     const badge = lv.key === 'regular' || !d.discount ? ''
-      : lv.key === 'bf' ? `<span class="badge-off badge-door"><b>Doorbuster</b>${d.discount}% OFF</span>`
+      : lv.key === 'bf' ? `<span class="badge-off badge-door"><b>Steal</b>${d.discount}% OFF</span>`
       : `<span class="badge-off">${d.discount}% OFF</span>`;
     const tag = lv.key === 'big' ? '<span class="lvl-tag">Hot Deal</span>' : lv.key === 'light' ? '<span class="lvl-tag soft">Price Drop</span>' : '';
     return `<div class="deal-card lvl-${lv.key}" data-id="${d.id}">

@@ -205,7 +205,42 @@ nav{position:sticky;top:0;z-index:100;background:linear-gradient(180deg,rgba(32,
 .btn-view{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px;border-radius:999px;background:linear-gradient(110deg,#c78b36,#f7d891 48%,#d39a42);color:var(--ink);font-size:14px;font-weight:700;text-decoration:none;box-shadow:0 3px 14px rgba(186,118,40,.25),inset 0 1px rgba(255,255,255,.5);transition:filter .15s,box-shadow .15s;}
 .btn-view:hover{filter:brightness(1.07);box-shadow:0 5px 20px rgba(229,166,69,.45);}
 
-/* DEAL LEVELS (Doorbuster / Hot Deal / Price Drop / Everyday Price) */
+/* THE FOUR PINS -- the real badge art from /assets/badges, not a redraw.
+   Same gold glow as every category page, bigger here because Shop All Deals
+   is the front door of the site. */
+.pinbar{display:flex;flex-wrap:wrap;gap:20px;align-items:center;
+        justify-content:center;margin:6px 0 26px;padding:6px 4px;width:100%;}
+.pinbar .pinb{background:none;border:none;padding:0;cursor:pointer;
+        border-radius:14px;line-height:0;
+        filter:drop-shadow(0 5px 16px rgba(0,0,0,.70))
+               drop-shadow(0 0 18px rgba(236,186,96,.42));
+        transition:transform .14s,filter .18s;}
+.pinbar .pinb img{height:94px;width:auto;display:block;}
+.pinbar .pinb:hover{transform:translateY(-2px);
+        filter:drop-shadow(0 6px 18px rgba(0,0,0,.72))
+               drop-shadow(0 0 26px rgba(248,208,130,.72));}
+.pinbar .pinb.on{transform:translateY(-3px) scale(1.05);
+        filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))
+               drop-shadow(0 0 30px rgba(255,214,126,.95));}
+.pinbar .pinb.empty{opacity:.34;cursor:default;filter:grayscale(.5)
+        drop-shadow(0 4px 10px rgba(0,0,0,.5));}
+.pinbar .pinb.empty:hover{transform:none;}
+.pinbar .pinb:focus-visible{outline:2px solid #f4d18b;outline-offset:4px;}
+.pinbar .pincount{width:100%;text-align:center;margin:2px 0 0;
+        font-size:13.5px;color:#c6b89f;letter-spacing:.02em;}
+@media(max-width:720px){ .pinbar{gap:12px;} .pinbar .pinb img{height:66px;} }
+
+/* JOB 3: the gold rules on this page catch the light instead of sitting
+   flat -- a thin highlight travelling along the line, not a glow box. */
+.lvl-head{border-image:linear-gradient(90deg,rgba(139,99,47,0),
+          rgba(244,209,139,.85) 50%,rgba(139,99,47,0)) 1;
+          box-shadow:0 1px 0 rgba(255,222,160,.14);}
+.filter-panel{box-shadow:inset 0 1px rgba(255,255,255,.07),
+          0 20px 55px rgba(0,0,0,.4),0 0 26px rgba(213,160,71,.13);}
+hr,.rule{border:0;height:1px;background:linear-gradient(90deg,
+          rgba(139,99,47,0),rgba(244,209,139,.7) 50%,rgba(139,99,47,0));}
+
+/* DEAL LEVELS (card styling -- the tabs themselves are gone) */
 .deal-card.lvl-bf{border-color:#c99a4c;background:radial-gradient(ellipse at 0% 0%,rgba(244,209,139,.16),transparent 55%),linear-gradient(140deg,#2c2115,#171412 62%,#141210);box-shadow:inset 0 1px rgba(255,255,255,.08),0 12px 30px rgba(0,0,0,.45),0 0 26px rgba(213,160,71,.22);}
 .badge-door{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 12px 7px;border-radius:12px;font-size:17px;letter-spacing:.01em;background:linear-gradient(135deg,#c78b36,#f4d18b 55%,#d5a047);}
 .badge-door b{font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:800;}
@@ -529,6 +564,28 @@ let activeSub = '';
 let activeType = '';
 let pendingStore = '';
 let activeLevel = '';
+/* MJ, night of 20 Dec: "everything doorbusters, hot deals, price drops,
+   everyday prices ... has to go away and get replaced with our four pins."
+   Same floors and ceilings as TIER_PINS in scripts/build-department-hubs.py,
+   so a band means the same thing on Shop All Deals as on every category
+   page. The artwork is the real badge PNG, not a redrawn copy. */
+const PIN_BANDS = [
+  { key: 'steals', min: 50, max: null, img: 'black-friday-steals',
+    label: 'Black Friday Steals', sub: '50% off or more' },
+  { key: 'gold',   min: 30, max: 49,   img: 'gold-deals',
+    label: 'Gold Deals', sub: '30 to 49% off' },
+  { key: 'prices', min: 15, max: 29,   img: 'black-friday-prices',
+    label: 'Black Friday Prices', sub: '15 to 29% off' }
+];
+function pinOff(x){
+  const was = Number(x.original_price) || 0, now = Number(x.price) || 0;
+  if (Number.isFinite(Number(x.discount)) && Number(x.discount) > 0) return Number(x.discount);
+  return (was > now && was) ? Math.round((was - now) / was * 100) : 0;
+}
+function inBand(x, b){
+  const d = pinOff(x);
+  return d >= b.min && (b.max === null || d <= b.max);
+}
 const PER_PAGE = 48;   // 16 rows of three. All products are already in
                        // memory, so a bigger page costs no extra download.
 const CAT = window.EBF_CATALOG;
@@ -921,7 +978,7 @@ function getFiltered(){
   if(activeSub) d=d.filter(x=>x.subcategory===activeSub);
   if(activeType) d=d.filter(x=>x.type===activeType);
   d = facetsApply(d);
-  if(activeLevel) d=d.filter(x=>CAT.level(x).key===activeLevel);
+  if(activeLevel){ const b=PIN_BANDS.find(z=>z.key===activeLevel); if(b) d=d.filter(x=>inBand(x,b)); }
   const sort=document.getElementById('sort-select').value;
   if(sort==='discount') d.sort((a,b)=>(b.discount||0)-(a.discount||0));
   else if(sort==='price_asc') d.sort((a,b)=>(a.price==null)-(b.price==null)||a.price-b.price);
@@ -938,7 +995,7 @@ function renderChips(){
   activeCats.forEach(c=>{ if(!catLabel[c]) return; chips.push(`<span class="fchip">${esc(catLabel[c])}<button onclick="removeChip('cat','${esc(c)}')" aria-label="Remove">✕</button></span>`); });
   if(activeSub) chips.push(`<span class="fchip">${esc(activeSub)}<button onclick="removeChip('sub')" aria-label="Remove">✕</button></span>`);
   if(activeType) chips.push(`<span class="fchip">${esc(activeType)}<button onclick="removeChip('type')" aria-label="Remove">✕</button></span>`);
-  if(activeLevel){ const L={bf:'Doorbuster',big:'Hot Deal',light:'Price Drop',regular:'Everyday Price'}; chips.push(`<span class="fchip">${L[activeLevel]}<button onclick="removeChip('level')" aria-label="Remove">✕</button></span>`); }
+  if(activeLevel){ const b=PIN_BANDS.find(z=>z.key===activeLevel); if(b) chips.push(`<span class="fchip">${b.label}<button onclick="removeChip('level')" aria-label="Remove">✕</button></span>`); }
   if(minDiscount>0) chips.push(`<span class="fchip">${minDiscount}% off or more<button onclick="removeChip('disc')">✕</button></span>`);
   if(minRating>0) chips.push(`<span class="fchip">${minRating}★ & up<button onclick="removeChip('rate')">✕</button></span>`);
   if(priceMin>0||priceMax<999999){ const lbl=(priceMax>=999999)?`$${priceMin}+`:(priceMin===0?`Under $${priceMax}`:`$${priceMin} – $${priceMax}`); chips.push(`<span class="fchip">${lbl}<button onclick="removeChip('price')">✕</button></span>`); }
@@ -982,7 +1039,11 @@ function renderDeals(){
   if(searchQuery.trim()){ title.textContent='Search results'; crumb.innerHTML=`for <b>“${esc(searchQuery)}”</b> · ${deals.length} deal${deals.length!==1?'s':''}`; }
   else if(activeCats.size===1){ const c=[...activeCats][0]; title.textContent=activeType||activeSub||catLabel[c]||'Deals'; const subLink=`search.html?cat=${encodeURIComponent(c)}&sub=${encodeURIComponent(activeSub)}`; crumb.innerHTML=`<a href="/categories">Categories</a> › ${activeSub?`<a href="/search.html?cat=${encodeURIComponent(c)}">${esc(catLabel[c]||c)}</a> › ${activeType?`<a href="${subLink}">${esc(activeSub)}</a> › <b>${esc(activeType)}</b>`:`<b>${esc(activeSub)}</b>`}`:`<b>${esc(catLabel[c]||c)}</b>`} · ${catCount([c], deals.length)} product${catCount([c], deals.length)!==1?'s':''}`; }
   else if(activeCats.size>1){ title.textContent='Deals'; crumb.innerHTML=`${[...activeCats].map(c=>`<b>${esc(catLabel[c]||c)}</b>`).join(', ')} · ${catCount([...activeCats], deals.length)} product${catCount([...activeCats], deals.length)!==1?'s':''}`; }
-  else { title.textContent='All deals'; crumb.innerHTML=`${deals.length} deal${deals.length!==1?'s':''} available`; }
+  /* MJ, night of 20 Dec: "I want to take away the all deals. It says 576
+     real deals available. I want to take away the whole tint over there."
+     The pin row below carries the live count already, so this line was the
+     same number twice, and the crumb strip it sat in was the tint. */
+  else { title.textContent='All deals'; crumb.innerHTML=''; }
   renderChips();
   renderFacetPanel();
   renderSubNav(); renderLevelTabs();
@@ -1200,16 +1261,33 @@ function renderSubNav(){
   tl.innerHTML=`<button class="ptile${activeType?'':' active'}" onclick="pickType('')">${tileImg(subPic(activeSub))}<span class="pl">All ${esc(activeSub)}</span></button>`+
     shown.map(t=>`<button class="ptile${activeType===t.name?' active':''}" onclick="pickType(${jsq(t.name)})">${tileImg(typePic(t))}<span class="pl">${esc(t.name)}</span></button>`).join('');
 }
-/* deal-level tabs: Doorbuster / Hot Deal / Price Drop / Everyday Price */
+/* The four pins. This is the front door of the site -- MJ: "it's the first
+   button when someone sees, so I want to create it really, really crazy" --
+   so the badges render big with the same gold glow they carry on every
+   category page, and the counts are the real number in each band.
+
+   The old Doorbuster / Hot Deal / Price Drop / Everyday Price tabs are gone
+   from here and from everywhere else they appeared. A band with nothing in
+   it is still drawn but dimmed and disabled, so the row never changes width
+   under the shopper's hand as they filter. */
 function renderLevelTabs(){
   const el=document.getElementById('lvl-tabs');
+  if(!el) return;
   let base=baseFiltered(); if(activeSub) base=base.filter(x=>x.subcategory===activeSub); if(activeType) base=base.filter(x=>x.type===activeType);
-  const n={}; base.forEach(x=>{ const k=CAT.level(x).key; n[k]=(n[k]||0)+1; });
-  const L={bf:'Doorbuster',big:'Hot Deal',light:'Price Drop',regular:'Everyday Price'};
-  const keys=CAT.levels.filter(k=>n[k]);
-  if(keys.length<2 && !activeLevel){ el.innerHTML=''; return; }
-  el.innerHTML=`<button class="snav${activeLevel?'':' active'}" onclick="pickLevel('')">Everything</button>`+
-    keys.map(k=>`<button class="snav${activeLevel===k?' active':''}" onclick="pickLevel('${k}')">${L[k]}</button>`).join('');
+  const n={}; PIN_BANDS.forEach(b=>{ n[b.key]=base.filter(x=>inBand(x,b)).length; });
+  el.className='pinbar';
+  el.innerHTML=
+    `<button class="pinb${activeLevel?'':' on'}" type="button" onclick="pickLevel('')"
+       aria-pressed="${activeLevel?'false':'true'}" aria-label="All deals, ${base.length} deals">
+       <img src="/assets/badges/all-deals.png" alt="All Deals"></button>`+
+    PIN_BANDS.map(b=>`<button class="pinb${activeLevel===b.key?' on':''}${n[b.key]?'':' empty'}" type="button"
+       ${n[b.key]?`onclick="pickLevel('${b.key}')"`:'disabled'}
+       aria-pressed="${activeLevel===b.key?'true':'false'}"
+       aria-label="${b.label}, ${b.sub}, ${n[b.key]} deals">
+       <img src="/assets/badges/${b.img}.png" alt="${b.label}"></button>`).join('')+
+    `<p class="pincount" role="status">${
+      activeLevel ? (PIN_BANDS.find(z=>z.key===activeLevel)||{}).label+' · '+n[activeLevel]+' deals'
+                  : base.length+' deals'}</p>`;
 }
 
 function renderPagination(total){
@@ -1289,7 +1367,7 @@ window.addEventListener('DOMContentLoaded',()=>{
   if(cat && cat!=='all'){ cat.split(',').map(c=>CAT.alias[c.trim()]||c.trim()).filter(c=>c && CATS.some(([slug])=>slug===c)).forEach(c=>{ activeCats.add(c); const cb=document.querySelector(`.cat-cb[value="${c}"]`); if(cb) cb.checked=true; }); }
   activeSub=params.get('sub')||'';
   activeType=params.get('type')||'';
-  const lvp=params.get('level'); if(['bf','big','light','regular'].includes(lvp)) activeLevel=lvp;
+  const lvp=params.get('level'); if(PIN_BANDS.some(b=>b.key===lvp)) activeLevel=lvp;
   if(q){ searchQuery=q; document.getElementById('main-search').value=q; }
   // ?store=Zoro comes from the Our proud partners strip in the footer.
   // The retailer dropdown is not built until the deals load, so it is

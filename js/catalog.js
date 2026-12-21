@@ -1869,9 +1869,15 @@ window.EBF_CATALOG.level = function (d) {
       off = Math.round((1 - d.price / d.original_price) * 100);
     }
   }
-  if (off >= 50) return { key: 'bf',      label: 'Doorbuster',     range: '50% off or more' };
-  if (off >= 30) return { key: 'big',     label: 'Hot Deal',       range: '30% to 49% off'  };
-  if (off >= 10) return { key: 'light',   label: 'Price Drop',     range: '10% to 29% off'  };
-  return             { key: 'regular', label: 'Everyday Price', range: 'Our standing price' };
+  // MJ, night of 20 Dec: "everywhere it says everything doorbusters, hot
+  // deals, price drops, everyday prices, there has to go away and get
+  // replaced with our four pins." These are the names the pins carry, so a
+  // card's badge and a group heading now say the same thing the pin above
+  // them says. Keys are untouched: they are stored in URLs and read by
+  // older code, and renaming them would break a shared link.
+  if (off >= 50) return { key: 'bf',      label: 'Black Friday Steals', range: '50% off or more' };
+  if (off >= 30) return { key: 'big',     label: 'Gold Deal',           range: '30% to 49% off'  };
+  if (off >= 15) return { key: 'light',   label: 'Black Friday Price',  range: '15% to 29% off'  };
+  return             { key: 'regular', label: 'Everyday Price',      range: 'Our standing price' };
 };
 
