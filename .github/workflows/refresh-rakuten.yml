@@ -295,69 +295,10 @@ jobs:
       - name: Commit if anything changed
         if: steps.changed.outputs.changed == 'yes'
         run: |
-          git config user.name  "EBF Rakuten refresh"
-          git config user.email "noreply@blackfridaydealseveryday.com"
-          # Stage everything the rebuild produced. This was a column of
-          # hand-kept "git add <path>" lines, and the file's own comment
-          # admitted they could not keep up: on 21 Dec the CJ refresh
-          # failed because search.html had gained a cache-buster nobody
-          # had added a line for. They also miss DELETIONS, so a rebuild
-          # that removes a deal page left the dead page committed.
-          #
-          # .gitignore already holds what must never be committed: .env,
-          # *.pat, secrets/, the CJ token and the private claude/ notes.
-          # check-all-committed.py then refuses to finish if anything
-          # generated is still outstanding.
-          git add -A
-          if git diff --cached --quiet; then
-            echo "Rakuten catalogue unchanged - nothing to publish."
-            exit 0
-          fi
-          git commit -m "Refresh Rakuten products $(date -u '+%Y-%m-%d %H:%M UTC')"
-          # Same rebase-and-retry as the CJ refresh. This job and that one can
-          # overlap, and a rejected push used to throw the whole refresh away.
-          # Only data files are touched, so rebasing onto another commit is safe.
-          pushed=no
-          for attempt in 1 2 3 4 5; do
-            if git push; then pushed=yes; break; fi
-            echo "push rejected (attempt $attempt) - rebasing onto the new main"
-            if ! git pull --rebase --autostash origin main; then
-              # Every path this job writes is generated: data/, deal/, api/,
-              # the sitemaps and the pages built from the catalogue. A conflict
-              # in one of those is not a disagreement anyone can resolve by
-              # hand. The other run pushed a COMPLETE build of the same
-              # catalogue, so its copy of these files is already correct and
-              # this run's copy is superseded. Yielding is the right answer.
-              #
-              # Resetting drops data/feed-stamps.json too, which is the point:
-              # the stamp must not claim work that was thrown away, so the next
-              # run re-downloads the feed and republishes. Nothing is lost
-              # permanently -- at worst this store's fresh prices wait one
-              # cycle. Before this, the rebase conflicted and the run exited 1,
-              # which is where a large share of the failure emails came from.
-              #
-              # A conflict anywhere else is a real problem and still fails.
-              conflicts=$(git diff --name-only --diff-filter=U)
-              echo "conflicted files:"; echo "$conflicts"
-              outside=$(echo "$conflicts" | grep -vE '^(data/|deal/|api/|feeds/|black-friday/|deals/|about/|guides/|type/|compare/|plans/|sitemap[^/]*\.xml|categories\.html|index\.html)' || true)
-              git rebase --abort || true
-              if [ -n "$outside" ]; then
-                echo "::error::conflict outside the generated files, so this needs a person:"
-                echo "$outside"
-                exit 1
-              fi
-              git fetch origin main
-              git reset --hard origin/main
-              echo "::notice::another run published a complete build while this one was working, so this run yields to it. The feed stamps reset with it, so the next run re-imports and republishes."
-              exit 0
-            fi
-            sleep $(( attempt * 5 ))
-          done
-          if [ "$pushed" != yes ]; then
-            echo "::error::could not publish the Rakuten refresh after 5 attempts"
-            exit 1
-          fi
-
+          # One publish for every store -- scripts/publish.sh.
+          # Proven on the Geekbuying refresh before the pipelines
+          # that carry the real traffic were moved onto it.
+          scripts/publish.sh "Refresh Rakuten products $(date -u '+%Y-%m-%d %H:%M UTC')" "EBF Rakuten refresh"
       - name: Refuse to finish having built something and not committed it
         # See refresh-products.yml and scripts/check-all-committed.py.
         if: always()

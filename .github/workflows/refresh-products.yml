@@ -153,88 +153,12 @@ jobs:
 
       - name: Commit if anything changed
         id: publish
+        if: steps.changed.outputs.changed == 'yes'
         run: |
-          git config user.name  "EBF product refresh"
-          git config user.email "noreply@blackfridaydealseveryday.com"
-          # Stage everything the rebuild produced. This was a column of
-          # hand-kept "git add <path>" lines, and the file's own comment
-          # admitted they could not keep up: on 21 Dec the CJ refresh
-          # failed because search.html had gained a cache-buster nobody
-          # had added a line for. They also miss DELETIONS, so a rebuild
-          # that removes a deal page left the dead page committed.
-          #
-          # .gitignore already holds what must never be committed: .env,
-          # *.pat, secrets/, the CJ token and the private claude/ notes.
-          # check-all-committed.py then refuses to finish if anything
-          # generated is still outstanding.
-          git add -A
-          if git diff --cached --quiet; then
-            echo "Prices unchanged - nothing to publish."
-            echo "published=no" >> "$GITHUB_OUTPUT"
-          else
-            git commit -m "Refresh CJ products $(date -u '+%Y-%m-%d %H:%M UTC')"
-            # This job takes a few minutes, and it used to push straight at
-            # main. Any commit landing in the meantime rejected the push and
-            # the whole refresh was thrown away -- fresh prices fetched, then
-            # dropped on the floor, with nothing to show for it but a red
-            # cross nobody was watching. That happened on 27 Nov 2026.
-            #
-            # Rebase and retry. This used to say "only data files are
-            # touched here, so a rebase is safe". That stopped being true
-            # once the job started building type pages, and run #65 died on
-            # exactly that. Everything this job generates is staged above
-            # now, so nothing is left untracked for the rebase to trip on.
-            pushed=no
-            for attempt in 1 2 3 4 5; do
-              if git push; then pushed=yes; break; fi
-              echo "push rejected (attempt $attempt) - rebasing onto the new main"
-              if ! git pull --rebase --autostash origin main; then
-              # Every path this job writes is generated: data/, deal/, api/,
-              # the sitemaps and the pages built from the catalogue. A conflict
-              # in one of those is not a disagreement anyone can resolve by
-              # hand. The other run pushed a COMPLETE build of the same
-              # catalogue, so its copy of these files is already correct and
-              # this run's copy is superseded. Yielding is the right answer.
-              #
-              # Resetting drops data/feed-stamps.json too, which is the point:
-              # the stamp must not claim work that was thrown away, so the next
-              # run re-downloads the feed and republishes. Nothing is lost
-              # permanently -- at worst this store's fresh prices wait one
-              # cycle. Before this, the rebase conflicted and the run exited 1,
-              # which is where a large share of the failure emails came from.
-              #
-              # A conflict anywhere else is a real problem and still fails.
-              conflicts=$(git diff --name-only --diff-filter=U)
-              echo "conflicted files:"; echo "$conflicts"
-              outside=$(echo "$conflicts" | grep -vE '^(data/|deal/|api/|feeds/|black-friday/|deals/|about/|guides/|type/|compare/|plans/|sitemap[^/]*\.xml|categories\.html|index\.html)' || true)
-              git rebase --abort || true
-              if [ -n "$outside" ]; then
-                echo "::error::conflict outside the generated files, so this needs a person:"
-                echo "$outside"
-                exit 1
-              fi
-              git fetch origin main
-              git reset --hard origin/main
-              echo "::notice::another run published a complete build while this one was working, so this run yields to it. The feed stamps reset with it, so the next run re-imports and republishes."
-              exit 0
-            fi
-              sleep $(( attempt * 5 ))
-            done
-            if [ "$pushed" != yes ]; then
-              echo "::error::could not publish the refresh after 5 attempts"
-              exit 1
-            fi
-            echo "published=yes" >> "$GITHUB_OUTPUT"
-          fi
-
-      # Price alerts. Runs after publishing, because the sweep reads the live
-      # site rather than this checkout -- so it must wait for Cloudflare Pages
-      # to put the new prices up, or it would compare today's prices against
-      # themselves and find nothing.
-      #
-      # Allowed to fail without taking the product refresh down with it: fresh
-      # prices on the site matter more than one round of alerts, and the sweep
-      # is safe to repeat, so the next run picks up whatever this one missed.
+          # One publish for every store -- scripts/publish.sh.
+          # Proven on the Geekbuying refresh before the pipelines
+          # that carry the real traffic were moved onto it.
+          scripts/publish.sh "Refresh CJ products $(date -u '+%Y-%m-%d %H:%M UTC')" "EBF CJ refresh"
       - name: Refuse to finish having built something and not committed it
         # The guard for the bug found on 6 Dec: index.html was rebuilt every
         # run, passed the link check, and was then discarded because nothing
