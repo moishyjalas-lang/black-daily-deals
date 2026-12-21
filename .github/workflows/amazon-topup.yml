@@ -36,6 +36,14 @@ on:
     # quota window has rolled over and the site is quiet. The odd minute is
     # deliberate: everything on the hour queues behind everything else.
     - cron: "43 7 * * *"
+    # A second slot, because GitHub's scheduler is not a promise. This
+    # workflow was added on 20 Dec and its 07:43 slot did not fire on the
+    # 21st at all, while refresh-geekbuying fired the same morning -- a new
+    # schedule can take a day to register, and a busy repo drops runs. MJ:
+    # "it should be automatic thing that Amazon should every single day."
+    # The guard in the first step means the later slot costs nothing on a
+    # day the morning one worked.
+    - cron: "19 16 * * *"
   workflow_dispatch:
 
 permissions:
@@ -57,12 +65,31 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0        # the guard reads git log for this file
+
+      # Did a top-up already commit today? If so this is the backup slot
+      # doing nothing, which is exactly what it should do. Amazon allows
+      # 8,640 requests a day and a full top-up spends about 3,600, so
+      # running it twice is not free.
+      - name: Skip if today is already done
+        id: guard
+        run: |
+          last=$(git log -1 --format=%cd --date=short -- data/amazon-asins.json || true)
+          today=$(date -u +%F)
+          if [ "$last" = "$today" ] && [ "${{ github.event_name }}" = "schedule" ]; then
+            echo "already topped up today ($last); nothing to do"
+            echo "skip=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=no" >> "$GITHUB_OUTPUT"
+          fi
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
       - name: Search Amazon for every shelf that is under thirty
+        if: steps.guard.outputs.skip != 'yes'
         timeout-minutes: 75
         env:
           AMAZON_CREATORS_CLIENT_ID: ${{ secrets.AMAZON_CREATORS_CLIENT_ID }}
@@ -75,6 +102,7 @@ jobs:
           python3 scripts/fetch-amazon-all.py --topup
 
       - name: Refuse to publish a file that lost products
+        if: steps.guard.outputs.skip != 'yes'
         run: |
           python3 - <<'CHECK'
           import json, subprocess, sys
@@ -102,6 +130,7 @@ jobs:
           CHECK
 
       - name: Commit the new ASINs
+        if: steps.guard.outputs.skip != 'yes'
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -116,6 +145,7 @@ jobs:
           git push
 
       - name: Start pricing the new ASINs
+        if: steps.guard.outputs.skip != 'yes'
         run: |
           # Seeding adds any ASIN the engine has not seen with an expiry in
           # the past, so the next five-minute run picks it up instead of
