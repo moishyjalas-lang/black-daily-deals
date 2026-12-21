@@ -94,6 +94,14 @@
   .shelf-tile img{display:block;width:100%;height:152px;object-fit:cover;
                   object-position:50% 78%;}
   .shelf-tile:hover{border-color:rgba(213,160,71,.55);}
+  /* The shelf being viewed. Without this the row reads as ten identical
+     tiles and a shopper cannot tell where they are standing -- MJ opened
+     Audio and the top of the page looked like the whole department again. */
+  .shelf-tile.here{border-color:#e9c074;
+                   box-shadow:0 0 0 1px rgba(233,192,116,.55),
+                              0 0 22px rgba(233,192,116,.30);}
+  .shelf-tile.here .shelf-tile-cap{background:linear-gradient(180deg,
+      rgba(14,11,8,0),rgba(40,30,14,.82) 46%,rgba(46,34,15,.96));}
   /* The caption sits over the foot of the photo as a gradient, not a slab,
      so the photograph still reads through it. */
   .shelf-tile-cap{position:absolute;left:0;right:0;bottom:0;padding:24px 12px 9px;
@@ -340,7 +348,26 @@
        beginning... if there's a message, it's on the bottom." A shopper
        opening a category came for the products, so the products are the
        first thing. The sentence that used to sit here is below the grid. -->
-
+  <nav class="strip" aria-label="Shelves in this department">
+    <button class="strip-arrow left" type="button" aria-label="Scroll left">&lsaquo;</button>
+    <div class="strip-rail">
+      <a class="shelf-tile" href="/deals/electronics/power-solar/"><img src="/assets/categories/sub/electronics--power-and-solar.jpg" alt="Power &amp; Solar" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Power &amp; Solar</b><i>232</i></span></a>
+      <a class="shelf-tile" href="/deals/electronics/audio/"><img src="/assets/categories/sub/electronics--audio.jpg" alt="Audio" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Audio</b><i>194</i></span></a>
+      <a class="shelf-tile" href="/deals/electronics/smart-home/"><img src="/assets/categories/sub/electronics--smart-home.jpg" alt="Smart Home" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Smart Home</b><i>129</i></span></a>
+      <a class="shelf-tile" href="/deals/electronics/storage-networking/"><img src="https://cdn.shopify.com/s/files/1/0556/5536/6846/files/32GB_SD_Card_smaller.jpg?v=1752163989" alt="Storage &amp; Networking" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Storage &amp; Networking</b><i>122</i></span></a>
+      <a class="shelf-tile here" href="/deals/electronics/displays-printing/" aria-current='page'><img src="/assets/categories/sub/electronics--displays-and-printing.jpg" alt="Displays &amp; Printing" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Displays &amp; Printing</b><i>117</i></span></a>
+      <a class="shelf-tile noimg" href="/deals/electronics/phones-wearables/"><span class="shelf-tile-cap"><b>Phones &amp; Wearables</b><i>109</i></span></a>
+      <a class="shelf-tile" href="/deals/electronics/tvs-home-theater/"><img src="/assets/categories/sub/electronics--tvs-and-home-theater.jpg" alt="TVs &amp; Home Theater" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>TVs &amp; Home Theater</b><i>99</i></span></a>
+      <a class="shelf-tile" href="/deals/electronics/phones/"><img src="/assets/categories/sub/electronics--phones.jpg" alt="Phones" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Phones</b><i>90</i></span></a>
+      <a class="shelf-tile" href="/deals/electronics/computer-accessories/"><img src="https://cdn.shopify.com/s/files/1/0556/5536/6846/files/docking-station.png?v=1686160661" alt="Computer Accessories" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Computer Accessories</b><i>73</i></span></a>
+      <a class="shelf-tile" href="/deals/electronics/cameras/"><img src="/assets/categories/sub/electronics--cameras.jpg" alt="Cameras" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Cameras</b><i>62</i></span></a>
+      <a class="shelf-tile noimg" href="/deals/electronics/computers/"><span class="shelf-tile-cap"><b>Computers</b><i>57</i></span></a>
+      <a class="shelf-tile noimg" href="/deals/electronics/electric-rides/"><span class="shelf-tile-cap"><b>Electric Rides</b><i>44</i></span></a>
+      <a class="shelf-tile" href="/deals/electronics/tablets-readers/"><img src="https://cdn.shopify.com/s/files/1/0549/9925/3034/files/20260410-095713.png?v=1775786475" alt="Tablets &amp; Readers" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Tablets &amp; Readers</b><i>36</i></span></a>
+      <a class="shelf-tile noimg" href="/deals/electronics/car-electronics/"><span class="shelf-tile-cap"><b>Car Electronics</b><i>32</i></span></a>
+    </div>
+    <button class="strip-arrow right" type="button" aria-label="Scroll right">&rsaquo;</button>
+  </nav>
 
 <!-- MJ, 21 Dec: "you put the pins on bottom instead of all the way on the
      top of the page ... underneath is meant to be the pins."
@@ -442,7 +469,7 @@
   </div>
   </div>
 
-
+  <p class="note">Shelves here: <a href="/deals/electronics/power-solar/">Power &amp; Solar</a> &middot; <a href="/deals/electronics/audio/">Audio</a> &middot; <a href="/deals/electronics/smart-home/">Smart Home</a> &middot; <a href="/deals/electronics/storage-networking/">Storage &amp; Networking</a> &middot; <a href="/deals/electronics/displays-printing/">Displays &amp; Printing</a> &middot; <a href="/deals/electronics/phones-wearables/">Phones &amp; Wearables</a> &middot; <a href="/deals/electronics/tvs-home-theater/">TVs &amp; Home Theater</a> &middot; <a href="/deals/electronics/phones/">Phones</a> &middot; <a href="/deals/electronics/computer-accessories/">Computer Accessories</a> &middot; <a href="/deals/electronics/cameras/">Cameras</a> &middot; <a href="/deals/electronics/computers/">Computers</a> &middot; <a href="/deals/electronics/electric-rides/">Electric Rides</a> &middot; <a href="/deals/electronics/tablets-readers/">Tablets &amp; Readers</a> &middot; <a href="/deals/electronics/car-electronics/">Car Electronics</a></p>
 
   <p class="standfirst">Portable power, projectors, cameras and the sort of kit where the spec sheet is doing most of the arguing.</p>
 

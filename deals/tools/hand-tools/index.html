@@ -94,6 +94,14 @@
   .shelf-tile img{display:block;width:100%;height:152px;object-fit:cover;
                   object-position:50% 78%;}
   .shelf-tile:hover{border-color:rgba(213,160,71,.55);}
+  /* The shelf being viewed. Without this the row reads as ten identical
+     tiles and a shopper cannot tell where they are standing -- MJ opened
+     Audio and the top of the page looked like the whole department again. */
+  .shelf-tile.here{border-color:#e9c074;
+                   box-shadow:0 0 0 1px rgba(233,192,116,.55),
+                              0 0 22px rgba(233,192,116,.30);}
+  .shelf-tile.here .shelf-tile-cap{background:linear-gradient(180deg,
+      rgba(14,11,8,0),rgba(40,30,14,.82) 46%,rgba(46,34,15,.96));}
   /* The caption sits over the foot of the photo as a gradient, not a slab,
      so the photograph still reads through it. */
   .shelf-tile-cap{position:absolute;left:0;right:0;bottom:0;padding:24px 12px 9px;
@@ -340,7 +348,19 @@
        beginning... if there's a message, it's on the bottom." A shopper
        opening a category came for the products, so the products are the
        first thing. The sentence that used to sit here is below the grid. -->
-
+  <nav class="strip" aria-label="Shelves in this department">
+    <button class="strip-arrow left" type="button" aria-label="Scroll left">&lsaquo;</button>
+    <div class="strip-rail">
+      <a class="shelf-tile" href="/deals/tools/power-tools/"><img src="https://img.gkbcdn.com/p/2025-01-15/mecpow-leather-welding-hood-ba4662-1736927196603._w800_.jpg" alt="Power Tools" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Power Tools</b><i>82</i></span></a>
+      <a class="shelf-tile noimg here" href="/deals/tools/hand-tools/" aria-current='page'><span class="shelf-tile-cap"><b>Hand Tools</b><i>51</i></span></a>
+      <a class="shelf-tile noimg" href="/deals/tools/tool-storage/"><span class="shelf-tile-cap"><b>Tool Storage</b><i>50</i></span></a>
+      <a class="shelf-tile noimg" href="/deals/tools/hardware/"><span class="shelf-tile-cap"><b>Hardware</b><i>47</i></span></a>
+      <a class="shelf-tile noimg" href="/deals/tools/glues-tapes-sealants/"><span class="shelf-tile-cap"><b>Glues, Tapes &amp; Sealants</b><i>44</i></span></a>
+      <a class="shelf-tile noimg" href="/deals/tools/measuring-layout/"><span class="shelf-tile-cap"><b>Measuring &amp; Layout</b><i>41</i></span></a>
+      <a class="shelf-tile noimg" href="/deals/tools/safety-workwear/"><span class="shelf-tile-cap"><b>Safety &amp; Workwear</b><i>39</i></span></a>
+    </div>
+    <button class="strip-arrow right" type="button" aria-label="Scroll right">&rsaquo;</button>
+  </nav>
 
 <!-- MJ, 21 Dec: "you put the pins on bottom instead of all the way on the
      top of the page ... underneath is meant to be the pins."
@@ -386,7 +406,7 @@
   </div>
   </div>
 
-
+  <p class="note">Shelves here: <a href="/deals/tools/power-tools/">Power Tools</a> &middot; <a href="/deals/tools/hand-tools/">Hand Tools</a> &middot; <a href="/deals/tools/tool-storage/">Tool Storage</a> &middot; <a href="/deals/tools/hardware/">Hardware</a> &middot; <a href="/deals/tools/glues-tapes-sealants/">Glues, Tapes &amp; Sealants</a> &middot; <a href="/deals/tools/measuring-layout/">Measuring &amp; Layout</a> &middot; <a href="/deals/tools/safety-workwear/">Safety &amp; Workwear</a></p>
 
   <p class="standfirst">Cordless tools, hand tools and the one number that decides whether a cheap tool was cheap.</p>
 

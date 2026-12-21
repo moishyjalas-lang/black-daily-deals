@@ -1338,6 +1338,14 @@ CSS = """
   .shelf-tile img{display:block;width:100%;height:152px;object-fit:cover;
                   object-position:50% 78%;}
   .shelf-tile:hover{border-color:rgba(213,160,71,.55);}
+  /* The shelf being viewed. Without this the row reads as ten identical
+     tiles and a shopper cannot tell where they are standing -- MJ opened
+     Audio and the top of the page looked like the whole department again. */
+  .shelf-tile.here{border-color:#e9c074;
+                   box-shadow:0 0 0 1px rgba(233,192,116,.55),
+                              0 0 22px rgba(233,192,116,.30);}
+  .shelf-tile.here .shelf-tile-cap{background:linear-gradient(180deg,
+      rgba(14,11,8,0),rgba(40,30,14,.82) 46%,rgba(46,34,15,.96));}
   /* The caption sits over the foot of the photo as a gradient, not a slab,
      so the photograph still reads through it. */
   .shelf-tile-cap{position:absolute;left:0;right:0;bottom:0;padding:24px 12px 9px;
@@ -2012,7 +2020,30 @@ PAGE_JS = r'''<script>
 '''
 
 
-def shelf_strip(key, items):
+# Amazon stock per department and shelf, read once. The ASINs and the shelf
+# we filed each one under are our own data and may be kept; what may not be
+# kept is anything Amazon owns, which is why only counts live here.
+def _amazon_shelf_stock():
+    out = {}
+    try:
+        doc = json.loads(
+            (ROOT / "data" / "amazon-asins.json").read_text(encoding="utf-8"))
+    except Exception:
+        return out
+    for a in doc.get("asins", []):
+        cat = (a.get("category") or "").strip()
+        sub = (a.get("subcategory") or "").strip()
+        if not cat or not sub:
+            continue
+        out.setdefault(cat, {})
+        out[cat][sub] = out[cat].get(sub, 0) + 1
+    return out
+
+
+AMAZON_SHELF_STOCK = _amazon_shelf_stock()
+
+
+def shelf_strip(key, items, current=None):
     """The scrolling shelf strip, and the tier filter above the grid.
 
     Only shelves that actually hold stock get a tile. A tile that opens an
@@ -2029,6 +2060,14 @@ def shelf_strip(key, items):
         sub = (i.get("subcategory") or "").strip()
         if sub:
             counts[sub] = counts.get(sub, 0) + 1
+    # Amazon stock counts too. It is never in catalog.json -- its rows are
+    # read live and not stored -- so a department selling only through Amazon
+    # had every shelf measured as zero and got no strip at all. That is why
+    # deals/auto/parts/ had no row across the top while the page underneath
+    # held 240 Amazon cards.
+    for sub, n in AMAZON_SHELF_STOCK.get(key, {}).items():
+        if sub:
+            counts[sub] = counts.get(sub, 0) + n
     shelves = sorted(counts.items(), key=lambda kv: -kv[1])
     if len(shelves) < 2:
         return "", ""
@@ -2085,8 +2124,11 @@ def shelf_strip(key, items):
                f'onerror="this.closest(\'.shelf-tile\').classList.add(\'noimg\');'
                f'this.remove()">' if tile else "")
         parts.append(
-            f'      <a class="shelf-tile{"" if tile else " noimg"}" '
-            f'href="/deals/{esc(key)}/{slug(name)}/">{img}{cap}</a>')
+            f'      <a class="shelf-tile{"" if tile else " noimg"}'
+            f'{" here" if current and name == current else ""}" '
+            f'href="/deals/{esc(key)}/{slug(name)}/"'
+            f'{" aria-current=\'page\'" if current and name == current else ""}'
+            f'>{img}{cap}</a>')
     chips = "\n".join(parts)
     strip = (
         '  <nav class="strip" aria-label="Shelves in this department">\n'
@@ -2251,6 +2293,14 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
     # all of Electronics landed in deals/electronics/electric-rides, the last
     # shelf the loop touched. 237 pages written, 33 on disk.
     items = [i for i in items if fit(i)]
+    # Keep the whole department before the shelf filter. The strip along the
+    # top lists the OTHER shelves, and it is built from whatever is passed to
+    # shelf_strip() -- so on a shelf page, where items has been cut down to
+    # one shelf, it collapsed to nothing and the row vanished.
+    # MJ, 21 Dec: "why did the top of the subcategories vanish? ... how do you
+    # go back to the next subcategory?" There was no way: the only route on
+    # was the browser's back button.
+    dept_items = items
     if only_sub:
         items = [i for i in items
                  if (i.get("subcategory") or "").strip() == only_sub]
@@ -2366,7 +2416,10 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
         card_offs.append(pct)
         card_html[id(i)] = _card
 
-    strip_html, shelf_links = shelf_strip(key, items)
+    # Always the department, never the single shelf, so the row is the same
+    # on a shelf page as on the department page and a shopper can step
+    # straight to the next shelf.
+    strip_html, shelf_links = shelf_strip(key, dept_items, current=only_sub)
 
     # The landing grid already showed these; a band must not repeat them.
     shown_ids = [id(i) for i in items][:12]

@@ -94,6 +94,14 @@
   .shelf-tile img{display:block;width:100%;height:152px;object-fit:cover;
                   object-position:50% 78%;}
   .shelf-tile:hover{border-color:rgba(213,160,71,.55);}
+  /* The shelf being viewed. Without this the row reads as ten identical
+     tiles and a shopper cannot tell where they are standing -- MJ opened
+     Audio and the top of the page looked like the whole department again. */
+  .shelf-tile.here{border-color:#e9c074;
+                   box-shadow:0 0 0 1px rgba(233,192,116,.55),
+                              0 0 22px rgba(233,192,116,.30);}
+  .shelf-tile.here .shelf-tile-cap{background:linear-gradient(180deg,
+      rgba(14,11,8,0),rgba(40,30,14,.82) 46%,rgba(46,34,15,.96));}
   /* The caption sits over the foot of the photo as a gradient, not a slab,
      so the photograph still reads through it. */
   .shelf-tile-cap{position:absolute;left:0;right:0;bottom:0;padding:24px 12px 9px;
@@ -340,7 +348,24 @@
        beginning... if there's a message, it's on the bottom." A shopper
        opening a category came for the products, so the products are the
        first thing. The sentence that used to sit here is below the grid. -->
-
+  <nav class="strip" aria-label="Shelves in this department">
+    <button class="strip-arrow left" type="button" aria-label="Scroll left">&lsaquo;</button>
+    <div class="strip-rail">
+      <a class="shelf-tile" href="/deals/computers/laptops-desktops/"><img src="/assets/categories/sub/computers--laptops-and-desktops.jpg" alt="Laptops &amp; Desktops" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Laptops &amp; Desktops</b><i>152</i></span></a>
+      <a class="shelf-tile" href="/deals/computers/peripherals-accessories/"><img src="/assets/categories/sub/computers--peripherals-and-accessories.jpg" alt="Peripherals &amp; Accessories" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Peripherals &amp; Accessories</b><i>136</i></span></a>
+      <a class="shelf-tile here" href="/deals/computers/networking-server/" aria-current='page'><img src="/assets/categories/sub/computers--networking-and-server.jpg" alt="Networking &amp; Server" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Networking &amp; Server</b><i>64</i></span></a>
+      <a class="shelf-tile" href="/deals/computers/backup-file-management/"><img src="/assets/categories/sub/computers--backup-and-file-management.jpg" alt="Backup &amp; File Management" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Backup &amp; File Management</b><i>58</i></span></a>
+      <a class="shelf-tile" href="/deals/computers/parts-upgrades/"><img src="/assets/categories/sub/computers--parts-and-upgrades.jpg" alt="Parts &amp; Upgrades" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Parts &amp; Upgrades</b><i>54</i></span></a>
+      <a class="shelf-tile" href="/deals/computers/storage-memory/"><img src="https://cdn11.bigcommerce.com/s-4df9uz5/products/38450/images/235646/76997_1__24135.1787856749.1280.1280.jpg?c=2" alt="Storage &amp; Memory" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Storage &amp; Memory</b><i>51</i></span></a>
+      <a class="shelf-tile" href="/deals/computers/security-privacy/"><img src="/assets/categories/sub/computers--security-and-privacy.jpg" alt="Security &amp; Privacy" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Security &amp; Privacy</b><i>48</i></span></a>
+      <a class="shelf-tile" href="/deals/computers/photo-video-audio/"><img src="https://www.aftershotpro.com/static/asp/images/products/aftershot/aftershot-pro-3.png" alt="Photo, Video &amp; Audio" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Photo, Video &amp; Audio</b><i>45</i></span></a>
+      <a class="shelf-tile" href="/deals/computers/pc-tune-up-repair/"><img src="https://static.abelssoft.de/resize/storage/uploads/2022/09/09/registrycleaner_en_uid_631b0faa93888.png?h=490" alt="PC Tune-Up &amp; Repair" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>PC Tune-Up &amp; Repair</b><i>34</i></span></a>
+      <a class="shelf-tile" href="/deals/computers/design-creative/"><img src="https://static.abelssoft.de/resize/storage/uploads/2022/11/28/happycard_en_uid_6383ff3976611.png?h=490" alt="Design &amp; Creative" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Design &amp; Creative</b><i>34</i></span></a>
+      <a class="shelf-tile" href="/deals/computers/office-pdf/"><img src="/assets/categories/sub/computers--office-and-pdf.jpg" alt="Office &amp; PDF" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Office &amp; PDF</b><i>26</i></span></a>
+      <a class="shelf-tile noimg" href="/deals/computers/tablets-e-readers/"><span class="shelf-tile-cap"><b>Tablets &amp; E-readers</b><i>24</i></span></a>
+    </div>
+    <button class="strip-arrow right" type="button" aria-label="Scroll right">&rsaquo;</button>
+  </nav>
 
 <!-- MJ, 21 Dec: "you put the pins on bottom instead of all the way on the
      top of the page ... underneath is meant to be the pins."
@@ -660,7 +685,7 @@
   </div>
   </div>
 
-
+  <p class="note">Shelves here: <a href="/deals/computers/laptops-desktops/">Laptops &amp; Desktops</a> &middot; <a href="/deals/computers/peripherals-accessories/">Peripherals &amp; Accessories</a> &middot; <a href="/deals/computers/networking-server/">Networking &amp; Server</a> &middot; <a href="/deals/computers/backup-file-management/">Backup &amp; File Management</a> &middot; <a href="/deals/computers/parts-upgrades/">Parts &amp; Upgrades</a> &middot; <a href="/deals/computers/storage-memory/">Storage &amp; Memory</a> &middot; <a href="/deals/computers/security-privacy/">Security &amp; Privacy</a> &middot; <a href="/deals/computers/photo-video-audio/">Photo, Video &amp; Audio</a> &middot; <a href="/deals/computers/pc-tune-up-repair/">PC Tune-Up &amp; Repair</a> &middot; <a href="/deals/computers/design-creative/">Design &amp; Creative</a> &middot; <a href="/deals/computers/office-pdf/">Office &amp; PDF</a> &middot; <a href="/deals/computers/tablets-e-readers/">Tablets &amp; E-readers</a></p>
 
   <p class="standfirst">Software licences and computing hardware, where the licence terms are the product.</p>
 

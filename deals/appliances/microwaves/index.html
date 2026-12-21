@@ -94,6 +94,14 @@
   .shelf-tile img{display:block;width:100%;height:152px;object-fit:cover;
                   object-position:50% 78%;}
   .shelf-tile:hover{border-color:rgba(213,160,71,.55);}
+  /* The shelf being viewed. Without this the row reads as ten identical
+     tiles and a shopper cannot tell where they are standing -- MJ opened
+     Audio and the top of the page looked like the whole department again. */
+  .shelf-tile.here{border-color:#e9c074;
+                   box-shadow:0 0 0 1px rgba(233,192,116,.55),
+                              0 0 22px rgba(233,192,116,.30);}
+  .shelf-tile.here .shelf-tile-cap{background:linear-gradient(180deg,
+      rgba(14,11,8,0),rgba(40,30,14,.82) 46%,rgba(46,34,15,.96));}
   /* The caption sits over the foot of the photo as a gradient, not a slab,
      so the photograph still reads through it. */
   .shelf-tile-cap{position:absolute;left:0;right:0;bottom:0;padding:24px 12px 9px;
@@ -340,7 +348,19 @@
        beginning... if there's a message, it's on the bottom." A shopper
        opening a category came for the products, so the products are the
        first thing. The sentence that used to sit here is below the grid. -->
-
+  <nav class="strip" aria-label="Shelves in this department">
+    <button class="strip-arrow left" type="button" aria-label="Scroll left">&lsaquo;</button>
+    <div class="strip-rail">
+      <a class="shelf-tile" href="/deals/appliances/vacuums-floor-care/"><img src="https://img.gkbcdn.com/p/2026-05-21/AIRROBO-TBPC20-Cordless-Robotic-Pool-Cleaner-531543-0._w800_.jpg" alt="Vacuums &amp; Floor Care" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Vacuums &amp; Floor Care</b><i>90</i></span></a>
+      <a class="shelf-tile noimg here" href="/deals/appliances/microwaves/" aria-current='page'><span class="shelf-tile-cap"><b>Microwaves</b><i>61</i></span></a>
+      <a class="shelf-tile" href="/deals/appliances/heating-cooling-air/"><img src="https://img.gkbcdn.com/p/2025-11-19/humilabs-12l-dehumidifier-with-24h-timer-06adb6-1763546861653._w800_.jpg" alt="Heating, Cooling &amp; Air" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Heating, Cooling &amp; Air</b><i>58</i></span></a>
+      <a class="shelf-tile noimg" href="/deals/appliances/laundry/"><span class="shelf-tile-cap"><b>Laundry</b><i>53</i></span></a>
+      <a class="shelf-tile noimg" href="/deals/appliances/refrigerators-freezers/"><span class="shelf-tile-cap"><b>Refrigerators &amp; Freezers</b><i>43</i></span></a>
+      <a class="shelf-tile noimg" href="/deals/appliances/ranges-ovens/"><span class="shelf-tile-cap"><b>Ranges &amp; Ovens</b><i>39</i></span></a>
+      <a class="shelf-tile noimg" href="/deals/appliances/dishwashers/"><span class="shelf-tile-cap"><b>Dishwashers</b><i>29</i></span></a>
+    </div>
+    <button class="strip-arrow right" type="button" aria-label="Scroll right">&rsaquo;</button>
+  </nav>
 
 <!-- MJ, 21 Dec: "you put the pins on bottom instead of all the way on the
      top of the page ... underneath is meant to be the pins."
@@ -386,7 +406,7 @@
   </div>
   </div>
 
-
+  <p class="note">Shelves here: <a href="/deals/appliances/vacuums-floor-care/">Vacuums &amp; Floor Care</a> &middot; <a href="/deals/appliances/microwaves/">Microwaves</a> &middot; <a href="/deals/appliances/heating-cooling-air/">Heating, Cooling &amp; Air</a> &middot; <a href="/deals/appliances/laundry/">Laundry</a> &middot; <a href="/deals/appliances/refrigerators-freezers/">Refrigerators &amp; Freezers</a> &middot; <a href="/deals/appliances/ranges-ovens/">Ranges &amp; Ovens</a> &middot; <a href="/deals/appliances/dishwashers/">Dishwashers</a></p>
 
   <p class="standfirst">Kitchen and laundry machines, where the sticker price is the smallest number involved.</p>
 

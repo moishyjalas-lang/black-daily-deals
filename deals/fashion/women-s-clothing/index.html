@@ -94,6 +94,14 @@
   .shelf-tile img{display:block;width:100%;height:152px;object-fit:cover;
                   object-position:50% 78%;}
   .shelf-tile:hover{border-color:rgba(213,160,71,.55);}
+  /* The shelf being viewed. Without this the row reads as ten identical
+     tiles and a shopper cannot tell where they are standing -- MJ opened
+     Audio and the top of the page looked like the whole department again. */
+  .shelf-tile.here{border-color:#e9c074;
+                   box-shadow:0 0 0 1px rgba(233,192,116,.55),
+                              0 0 22px rgba(233,192,116,.30);}
+  .shelf-tile.here .shelf-tile-cap{background:linear-gradient(180deg,
+      rgba(14,11,8,0),rgba(40,30,14,.82) 46%,rgba(46,34,15,.96));}
   /* The caption sits over the foot of the photo as a gradient, not a slab,
      so the photograph still reads through it. */
   .shelf-tile-cap{position:absolute;left:0;right:0;bottom:0;padding:24px 12px 9px;
@@ -340,7 +348,18 @@
        beginning... if there's a message, it's on the bottom." A shopper
        opening a category came for the products, so the products are the
        first thing. The sentence that used to sit here is below the grid. -->
-
+  <nav class="strip" aria-label="Shelves in this department">
+    <button class="strip-arrow left" type="button" aria-label="Scroll left">&lsaquo;</button>
+    <div class="strip-rail">
+      <a class="shelf-tile noimg here" href="/deals/fashion/women-s-clothing/" aria-current='page'><span class="shelf-tile-cap"><b>Women&#x27;s Clothing</b><i>76</i></span></a>
+      <a class="shelf-tile noimg" href="/deals/fashion/men-s-clothing/"><span class="shelf-tile-cap"><b>Men&#x27;s Clothing</b><i>74</i></span></a>
+      <a class="shelf-tile" href="/deals/fashion/bags-luggage/"><img src="/assets/categories/sub/fashion--bags-and-luggage.jpg" alt="Bags &amp; Luggage" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Bags &amp; Luggage</b><i>69</i></span></a>
+      <a class="shelf-tile" href="/deals/fashion/accessories/"><img src="/assets/categories/sub/fashion--accessories.jpg" alt="Accessories" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Accessories</b><i>60</i></span></a>
+      <a class="shelf-tile noimg" href="/deals/fashion/kids-clothing/"><span class="shelf-tile-cap"><b>Kids&#x27; Clothing</b><i>40</i></span></a>
+      <a class="shelf-tile noimg" href="/deals/fashion/men-s-workwear/"><span class="shelf-tile-cap"><b>Men&#x27;s Workwear</b><i>31</i></span></a>
+    </div>
+    <button class="strip-arrow right" type="button" aria-label="Scroll right">&rsaquo;</button>
+  </nav>
 
 <!-- MJ, 21 Dec: "you put the pins on bottom instead of all the way on the
      top of the page ... underneath is meant to be the pins."
@@ -385,7 +404,7 @@
   </div>
   </div>
 
-
+  <p class="note">Shelves here: <a href="/deals/fashion/women-s-clothing/">Women&#x27;s Clothing</a> &middot; <a href="/deals/fashion/men-s-clothing/">Men&#x27;s Clothing</a> &middot; <a href="/deals/fashion/bags-luggage/">Bags &amp; Luggage</a> &middot; <a href="/deals/fashion/accessories/">Accessories</a> &middot; <a href="/deals/fashion/kids-clothing/">Kids&#x27; Clothing</a> &middot; <a href="/deals/fashion/men-s-workwear/">Men&#x27;s Workwear</a></p>
 
   <p class="standfirst">Jackets, coats and everyday clothing, where the fabric tells you more than the label.</p>
 

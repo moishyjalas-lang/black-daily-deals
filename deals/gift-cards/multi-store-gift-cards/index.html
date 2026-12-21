@@ -94,6 +94,14 @@
   .shelf-tile img{display:block;width:100%;height:152px;object-fit:cover;
                   object-position:50% 78%;}
   .shelf-tile:hover{border-color:rgba(213,160,71,.55);}
+  /* The shelf being viewed. Without this the row reads as ten identical
+     tiles and a shopper cannot tell where they are standing -- MJ opened
+     Audio and the top of the page looked like the whole department again. */
+  .shelf-tile.here{border-color:#e9c074;
+                   box-shadow:0 0 0 1px rgba(233,192,116,.55),
+                              0 0 22px rgba(233,192,116,.30);}
+  .shelf-tile.here .shelf-tile-cap{background:linear-gradient(180deg,
+      rgba(14,11,8,0),rgba(40,30,14,.82) 46%,rgba(46,34,15,.96));}
   /* The caption sits over the foot of the photo as a gradient, not a slab,
      so the photograph still reads through it. */
   .shelf-tile-cap{position:absolute;left:0;right:0;bottom:0;padding:24px 12px 9px;
@@ -340,7 +348,16 @@
        beginning... if there's a message, it's on the bottom." A shopper
        opening a category came for the products, so the products are the
        first thing. The sentence that used to sit here is below the grid. -->
-
+  <nav class="strip" aria-label="Shelves in this department">
+    <button class="strip-arrow left" type="button" aria-label="Scroll left">&lsaquo;</button>
+    <div class="strip-rail">
+      <a class="shelf-tile" href="/deals/gift-cards/store-gift-cards/"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675014630/07675014630_93045_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Store Gift Cards" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Store Gift Cards</b><i>601</i></span></a>
+      <a class="shelf-tile" href="/deals/gift-cards/restaurant-dining-cards/"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675006360/07675006360_93692_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Restaurant &amp; Dining Cards" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Restaurant &amp; Dining Cards</b><i>134</i></span></a>
+      <a class="shelf-tile" href="/deals/gift-cards/entertainment-gaming-cards/"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675005186/07675005186_81772_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Entertainment &amp; Gaming Cards" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Entertainment &amp; Gaming Cards</b><i>77</i></span></a>
+      <a class="shelf-tile here" href="/deals/gift-cards/multi-store-gift-cards/" aria-current='page'><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675044187/07675044187_1009002_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Multi-Store Gift Cards" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Multi-Store Gift Cards</b><i>66</i></span></a>
+    </div>
+    <button class="strip-arrow right" type="button" aria-label="Scroll right">&rsaquo;</button>
+  </nav>
 
 <!-- MJ, 21 Dec: "you put the pins on bottom instead of all the way on the
      top of the page ... underneath is meant to be the pins."
@@ -707,7 +724,7 @@
   </div>
   </div>
 
-
+  <p class="note">Shelves here: <a href="/deals/gift-cards/store-gift-cards/">Store Gift Cards</a> &middot; <a href="/deals/gift-cards/restaurant-dining-cards/">Restaurant &amp; Dining Cards</a> &middot; <a href="/deals/gift-cards/entertainment-gaming-cards/">Entertainment &amp; Gaming Cards</a> &middot; <a href="/deals/gift-cards/multi-store-gift-cards/">Multi-Store Gift Cards</a></p>
 
   <p class="standfirst">Store cards, restaurant cards and the open-loop Visa and Mastercard cards, where the fee and the fine print matter more than the face value.</p>
 
