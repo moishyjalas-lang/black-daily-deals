@@ -1015,6 +1015,109 @@ footer{
 </section>
 <!-- END EBF Daily Bests -->
 
+<!-- ══ EVERYDAY ESSENTIALS ══
+     MJ, 21 Dec: "instead of having today's biggest savings only, to add
+     useful items where everyone has, like household items, what people
+     would like it to load over there."
+
+     Biggest Deals Right Now is sorted by the size of the cut, so it fills
+     with whatever happens to be 90% off -- a trail camera, a cologne. This
+     band is the opposite question: the ordinary things every house needs,
+     at a discount worth having. The departments it draws from are the
+     everyday ones, and the cut has to be real.
+
+     Same card design as the spotlight above it on purpose: this is another
+     row of deals, not a different kind of thing, and a second visual
+     language on one page is how a home page starts looking assembled rather
+     than designed. -->
+<section class="bf-spotlight" id="ee-section" hidden>
+  <div class="bf-panel">
+    <div class="bf-head">
+      <div>
+        <div class="bf-live"><span class="bf-dot"></span> Everyday</div>
+        <div class="bf-title">Things Every Home <b>Needs</b></div>
+        <div class="bf-sub">The ordinary stuff, at a price worth taking.</div>
+      </div>
+      <a class="bf-all" href="/deals/home/">Browse the home departments
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
+    </div>
+    <div class="bf-grid" id="ee-grid"></div>
+  </div>
+  <script>
+  (function () {
+    /* The departments a household actually buys from. Deliberately not
+       electronics or jewellery: this band exists because the spotlight above
+       is all headline cuts, and a shopper who wants a kettle rather than a
+       trail camera had nowhere to land. */
+    /* The first list had food, pets and baby in it and the band filled with
+       alfalfa hay, a bird cuttlebone and two bags of crisps. True deals, but
+       not what MJ meant: "useful items where everyone has, like household
+       items." These three departments are the house itself -- kitchen,
+       bedding, cleaning, storage, lighting, the appliances in it. */
+    var HOUSE = ['home', 'appliances', 'everyday'];
+    var SLOTS = 6, PER_DEPT = 3, MIN_OFF = 20;
+
+    function draw(rows) {
+      var grid = document.getElementById('ee-grid');
+      var sec = document.getElementById('ee-section');
+      if (!grid || !rows.length) return;
+      grid.innerHTML = rows.map(function (d) {
+        var was = d.original_price
+          ? '<span class="bf-was">$' + Number(d.original_price).toFixed(2) + '</span>' : '';
+        return '<a class="bf-card" href="' + (d.url || d.affiliate_url) +
+          '" target="_blank" rel="sponsored nofollow noopener">' +
+          '<div class="bf-imgwrap"><img src="' + d.image + '" alt="" loading="lazy">' +
+          '<span class="bf-badge">' + d.discount + '% OFF</span></div>' +
+          '<div class="bf-body"><div class="bf-name">' + d.title + '</div>' +
+          '<div class="bf-store">' + d.store + '</div>' +
+          '<div class="bf-prices"><span class="bf-now">$' +
+          Number(d.price).toFixed(2) + '</span>' + was + '</div>' +
+          '<span class="bf-btn">See this deal' +
+          '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>' +
+          '</span></div></a>';
+      }).join('');
+      sec.hidden = false;      // only ever shown once it has something in it
+    }
+
+    function pick(rows) {
+      var out = [], per = {}, seen = {};
+      rows.sort(function (a, b) { return (b.discount || 0) - (a.discount || 0); });
+      for (var i = 0; i < rows.length && out.length < SLOTS; i++) {
+        var d = rows[i];
+        if (!d.title || !d.price || !d.image) continue;
+        if ((d.discount || 0) < MIN_OFF) continue;
+        var key = String(d.title).trim().toLowerCase();
+        if (seen[key]) continue;
+        var c = d.category || 'other';
+        if ((per[c] || 0) >= PER_DEPT) continue;   // not six of one shelf
+        seen[key] = 1; per[c] = (per[c] || 0) + 1;
+        out.push(d);
+      }
+      return out;
+    }
+
+    function go() {
+      if (!window.EBFAmazon) return;
+      Promise.all(HOUSE.map(function (c) {
+        return window.EBFAmazon.load({ category: c, limit: 300 });
+      })).then(function (lists) {
+        draw(pick([].concat.apply([], lists)));
+      }).catch(function () {});
+    }
+
+    /* js/amazon-feed.js is deferred, so it has not run yet when this does.
+       Checking for it here and giving up is the mistake that made the shelf
+       tiles look fixed when they were not. */
+    if (window.EBFAmazon) return go();
+    var n = 0, t = setInterval(function () {
+      if (window.EBFAmazon) { clearInterval(t); go(); }
+      else if (++n > 40) clearInterval(t);
+    }, 200);
+  })();
+  </script>
+</section>
+
 <!-- ══ BLACK FRIDAY SPOTLIGHT — the centerpiece magnet ══ -->
 <section class="bf-spotlight" id="bf-section">
   <div class="bf-panel">
