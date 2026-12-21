@@ -173,6 +173,8 @@ TREE = [
                                     "air purifiers", "dehumidifiers"]),
     ]),
     D("home", "Home", [
+        ("Home Safety", ["smoke detectors", "carbon monoxide detectors",
+                         "home safes", "fire extinguishers"]),
         ("Water Filters", ["under-sink systems", "countertop systems",
                            "whole-house systems", "replacement filters"]),                 # live
         ("Bedding & Bath", ["sheet sets", "comforters", "towels", "bath mats"]),           # live
@@ -221,6 +223,8 @@ TREE = [
         ("Building Materials", ["lumber", "drywall", "roofing"]),
     ]),
     D("garden", "Lawn & Garden", [
+        ("Grills & Outdoor Cooking", ["gas grills", "charcoal grills", "smokers",
+                                    "pizza ovens", "grill accessories"]),
         ("Gardening", ["seeds", "soil", "planters", "fertilizer", "garden tools"]),        # live
         # Flowers Fast sends 134 bouquets, centerpieces and floral gift
         # baskets. None of them is gardening -- a shopper buying a bouquet is
@@ -340,6 +344,8 @@ TREE = [
         ("Monitors & Safety", ["baby monitors", "safety gates", "outlet covers"]),
     ]),
     D("toys", "Toys & Games", [
+        ("Arts & Crafts for Kids", ["kids craft kits", "colouring sets",
+                                    "play dough", "kids painting sets"]),
         ("Building Sets", ["brick sets", "magnetic tiles", "marble runs"]),
         ("Dolls & Playsets", ["dolls", "dollhouses", "figure playsets"]),
         ("Action Figures & Vehicles", ["action figures", "rc cars", "die-cast"]),
@@ -349,6 +355,10 @@ TREE = [
         ("Preschool", ["stacking toys", "push toys", "shape sorters"]),
     ]),
     D("sports", "Sports & Fitness", [
+        ("Running", ["running shoes", "running watches", "hydration vests",
+                     "compression socks"]),
+        ("Racket Sports", ["tennis rackets", "pickleball paddles",
+                           "badminton sets", "table tennis"]),
         ("Home Gym", ["dumbbells", "kettlebells", "benches", "squat racks",
                       "treadmills", "exercise bikes"]),
         ("Cycling", ["bikes", "helmets", "bike locks", "lights"]),
@@ -368,6 +378,8 @@ TREE = [
         ("Outdoor Clothing & Boots", ["hiking boots", "rain jackets", "base layers"]),
     ]),
     D("pets", "Pet Supplies", [
+        ("Travel & Carriers", ["pet carriers", "dog car seats", "travel crates",
+                               "pet strollers"]),
         ("Dog", ["dog food", "dog treats", "dog beds", "leashes", "crates", "dog toys"]),  # live
         ("Cat", ["cat food", "cat litter", "cat trees", "cat toys"]),                      # live
         ("Food & Treats", ["dry food", "wet food", "treats"]),                             # live
