@@ -1,0 +1,104 @@
+#!/usr/bin/env bash
+# The ONE publish. Every store's refresh commits and pushes through this.
+#
+# Usage:  scripts/publish.sh "<commit message>" "<name>" "<email>"
+#
+# WHY THIS FILE EXISTS
+# --------------------
+# The same disease as the thirty-step rebuild. refresh-products and
+# refresh-rakuten each carried a careful 40-line publish block -- rebase,
+# retry five times, and if the conflict is only in generated files, yield to
+# the run that already published a complete build. refresh-geekbuying
+# carried three lines:
+#
+#     git commit -m "..."
+#     git pull --rebase --autostash origin main
+#     git push
+#
+# That was survivable while Geekbuying committed six files. The moment it
+# started committing the whole site it conflicted on the first overlapping
+# run and the refresh died:
+#
+#     error: could not apply 3bf9a63... Geekbuying: refresh from the coupon
+#     sheet
+#
+# Three copies of this logic cannot be kept in step by hand either.
+#
+# WHY YIELDING IS CORRECT
+# -----------------------
+# Every path these jobs write is generated. A conflict in one is not a
+# disagreement a person can settle: the other run pushed a COMPLETE build of
+# the same catalogue, so its copy is already right and this run's is
+# superseded.
+#
+# Resetting drops data/feed-stamps.json with it, which is the point -- the
+# stamp must not claim work that was thrown away, so the next run re-imports
+# and republishes. At worst this store's fresh prices wait one cycle.
+# Before this existed, the rebase conflicted and the run exited 1, which is
+# where a large share of the failure emails came from.
+#
+# A conflict anywhere else is a real problem and still fails loudly.
+set -o pipefail
+
+MESSAGE="${1:?a commit message is required}"
+WHO="${2:-EBF refresh}"
+EMAIL="${3:-noreply@blackfridaydealseveryday.com}"
+
+git config user.name  "$WHO"
+git config user.email "$EMAIL"
+
+# Stage everything the rebuild produced. This replaced a column of hand-kept
+# "git add <path>" lines whose own comment admitted they could not keep up:
+# on 21 Dec the CJ refresh failed because search.html had gained a
+# cache-buster nobody had added a line for. They also never staged
+# DELETIONS, so a rebuild that removed a deal page left the dead page
+# committed.
+#
+# .gitignore already holds what must never be committed: .env, *.pat,
+# secrets/, the CJ token and the private claude/ notes.
+git add -A
+
+if git diff --cached --quiet; then
+  echo "nothing changed - no commit"
+  [ -n "${GITHUB_OUTPUT:-}" ] && echo "published=no" >> "$GITHUB_OUTPUT"
+  exit 0
+fi
+
+git commit -m "$MESSAGE"
+
+# Everything the rebuild writes. Kept deliberately wide because `git add -A`
+# stages more than the old per-path lists did: js/ carries catalog.js, and
+# the cache-buster lands in search.html, index.html and categories.html.
+GENERATED='^(data/|deal/|deals/|api/|feeds/|js/|black-friday/|about/|guides/|type/|compare/|plans/|beauty/|assets/|sitemap[^/]*\.xml|categories\.html|index\.html|search\.html)'
+
+pushed=no
+for attempt in 1 2 3 4 5; do
+  if git push; then pushed=yes; break; fi
+  echo "push rejected (attempt $attempt) - rebasing onto the new main"
+  if ! git pull --rebase --autostash origin main; then
+    conflicts=$(git diff --name-only --diff-filter=U)
+    echo "conflicted files:"; echo "$conflicts"
+    outside=$(echo "$conflicts" | grep -vE "$GENERATED" || true)
+    git rebase --abort || true
+    if [ -n "$outside" ]; then
+      echo "::error::conflict outside the generated files, so this needs a person:"
+      echo "$outside"
+      exit 1
+    fi
+    git fetch origin main
+    git reset --hard origin/main
+    echo "::notice::another run published a complete build while this one was working, so this run yields to it. The feed stamps reset with it, so the next run re-imports and republishes."
+    [ -n "${GITHUB_OUTPUT:-}" ] && echo "published=no" >> "$GITHUB_OUTPUT"
+    exit 0
+  fi
+  sleep $(( attempt * 5 ))
+done
+
+if [ "$pushed" != yes ]; then
+  echo "::error::could not publish the refresh after 5 attempts"
+  exit 1
+fi
+
+echo "published=yes"
+[ -n "${GITHUB_OUTPUT:-}" ] && echo "published=yes" >> "$GITHUB_OUTPUT"
+exit 0

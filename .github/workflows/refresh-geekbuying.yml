@@ -68,27 +68,13 @@ jobs:
           # has published a part-built site and nothing said so.
           python3 scripts/rebuild-site.py
 
-      - name: Commit, but only if something actually changed
+      - name: Refuse to publish links to pages that do not exist
+        run: python3 scripts/check-links.py
+
+      - name: Commit and publish, the same way every other store does
         run: |
-          set -o pipefail
-          git config user.name  "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # Stage everything the rebuild produced. This was a column of
-          # hand-kept "git add <path>" lines, and the file's own comment
-          # admitted they could not keep up: on 21 Dec the CJ refresh
-          # failed because search.html had gained a cache-buster nobody
-          # had added a line for. They also miss DELETIONS, so a rebuild
-          # that removes a deal page left the dead page committed.
-          #
-          # .gitignore already holds what must never be committed: .env,
-          # *.pat, secrets/, the CJ token and the private claude/ notes.
-          # check-all-committed.py then refuses to finish if anything
-          # generated is still outstanding.
-          git add -A
-          if git diff --cached --quiet; then
-            echo "nothing changed - no commit"
-            exit 0
-          fi
-          git commit -m "Geekbuying: refresh from the coupon sheet"
-          git pull --rebase --autostash origin main
-          git push
+          scripts/publish.sh "Geekbuying: refresh from the coupon sheet" "EBF Geekbuying refresh"
+
+      - name: Refuse to finish having built something and not committed it
+        if: always()
+        run: python3 scripts/check-all-committed.py
