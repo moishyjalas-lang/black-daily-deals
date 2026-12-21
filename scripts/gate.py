@@ -69,6 +69,15 @@ STEPS = [
         "written for power stations.",
     ),
     (
+        "The 15% floor holds, and holds OFF until a store is ready",
+        ["python3", "scripts/test_offer_floor.py"],
+        "A gate that ships switched off fails silently: nothing breaks when "
+        "it is wrong, so nothing tells you. The case that matters is a "
+        "missing was-price being held back rather than read as 0% off -- "
+        "get that backwards and the floor deletes 4,212 products over an "
+        "absent field the merchant never sent.",
+    ),
+    (
         "Both importers stamp what they import",
         ["python3", "scripts/test_importer_stamps.py"],
         "The freshness rules were right on 7 Dec and held the whole "

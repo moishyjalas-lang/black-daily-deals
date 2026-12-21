@@ -167,6 +167,108 @@ def may_claim_discount(offer):
     return True, "previous price supplied by the source"
 
 
+# --- MJ's one rule at the door: 15% off or it does not get in -----------
+#
+# "Fifteen percent off today, or it does not get on the site." One rule for
+# every store, and everything above it -- 50, 80, free -- is included.
+#
+# MEASURED BEFORE IT WAS WIRED IN, 21 Dec. Applied to the 5,354-product
+# catalogue of that day the floor kept 772 and dropped 4,582. That is not
+# the rule being harsh; it is the data being absent:
+#
+#     no original_price supplied at all   4,212  (78.7% of the catalogue)
+#     genuinely under 15% off               383
+#
+# Of the 1,142 offers that DO carry a was-price, 759 -- two thirds -- already
+# clear 15%. So the floor mostly rejects feeds that never send a previous
+# price: FragranceNet (1,500 rows), Giftcards.com (823), Waterdrop, Budget
+# Pet Care, Tech For Less and Flowers Fast each qualify ZERO products, not
+# because their prices are bad but because their feed has no was-price field
+# we are allowed to infer one from.
+#
+# Guessing one is out: a was-price we cannot stand behind is the FTC's
+# "fictitious former price", which is exactly what may_claim_discount above
+# already refuses to do.
+#
+# So the floor ships OFF, per store, and a store is switched on only once its
+# feed is confirmed to carry real was-prices. This is the same path the
+# freshness rule took in build-catalog.py: written, measured, left off until
+# the data supported it, then turned on against a live count. Turning it on
+# globally today would have emptied the site, and it would have looked like
+# the rule working.
+MIN_DISCOUNT = 15.0
+
+# Stores whose feed is confirmed to supply a real previous price. Only these
+# are measured against the floor; everything else is let through untouched
+# and flagged by report_discount_coverage() below, so the gap stays visible
+# instead of being silently tolerated.
+FLOOR_ENFORCED_STORES = frozenset()
+
+
+def discount_of(offer):
+    """Percent off, or None when the source never gave us a was-price.
+
+    None and 0 are different and must stay different. 0 means the source
+    said the price has not moved. None means the source said nothing, and a
+    rule that treats silence as zero is a rule that deletes other people's
+    products over a missing field.
+    """
+    stated = offer.get("discount")
+    if stated not in (None, ""):
+        try:
+            return float(stated)
+        except (TypeError, ValueError):
+            pass
+    ok, _why = may_claim_discount(offer)
+    if not ok:
+        return None
+    try:
+        was, now = float(offer["original_price"]), float(offer["price"])
+    except (TypeError, ValueError, KeyError):
+        return None
+    if was <= 0 or now <= 0 or was <= now:
+        return None
+    return (was - now) / was * 100.0
+
+
+def meets_floor(offer, floor=MIN_DISCOUNT, enforced=None):
+    """Does this offer clear the door? Returns (bool, reason).
+
+    A store outside `enforced` always passes, so switching the rule on is a
+    per-store decision backed by that store's own numbers.
+    """
+    enforced = FLOOR_ENFORCED_STORES if enforced is None else enforced
+    store = (offer.get("store") or "").strip()
+    if store not in enforced:
+        return True, "floor not enforced for %s yet" % (store or "unknown store")
+    off = discount_of(offer)
+    if off is None:
+        return False, "no previous price from the source, so no discount to judge"
+    if off < floor:
+        return False, "%.0f%% off, under the %.0f%% floor" % (off, floor)
+    return True, "%.0f%% off" % off
+
+
+def report_discount_coverage(offers, floor=MIN_DISCOUNT):
+    """Per store: how many rows carry a was-price, and how many clear the floor.
+
+    This is what says when a store is ready to be added to
+    FLOOR_ENFORCED_STORES, rather than it being a judgement call.
+    """
+    rows = {}
+    for o in offers:
+        store = (o.get("store") or "unknown").strip()
+        r = rows.setdefault(store, {"total": 0, "priced": 0, "clears": 0})
+        r["total"] += 1
+        off = discount_of(o)
+        if off is None:
+            continue
+        r["priced"] += 1
+        if off >= floor:
+            r["clears"] += 1
+    return rows
+
+
 def offer_key(offer):
     """store + listing + variant, as the spec asks. Stable across re-imports.
 

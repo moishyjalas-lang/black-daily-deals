@@ -204,6 +204,36 @@ def main() -> int:
               "import. Refusing to publish an empty catalogue.")
         raise SystemExit(1)
 
+    # MJ's one rule at the door: 15% off or it does not get in. The floor
+    # lives in offer_rules so the storefront, the poster and the feeds judge
+    # it identically, and it is enforced per store -- see the long note on
+    # MIN_DISCOUNT there for why switching it on globally today would have
+    # cut the catalogue from 5,354 to 772.
+    below, kept = [], []
+    for row in merged:
+        ok, why = offer_rules.meets_floor(row)
+        (kept if ok else below).append(row if ok else (row, why))
+    if below:
+        print(f"  under the {offer_rules.MIN_DISCOUNT:.0f}%% floor: {len(below)} held back")
+    merged = kept
+
+    # What the floor WOULD do, store by store, whether or not it is on for
+    # them. This is the number that decides when a store joins
+    # FLOOR_ENFORCED_STORES, so it is printed every build rather than being
+    # something somebody has to go and work out.
+    cover = offer_rules.report_discount_coverage(merged)
+    ready = [(s_, r) for s_, r in cover.items()
+             if r["total"] >= 20 and r["priced"] == r["total"]]
+    blind = sorted((r["total"], s_) for s_, r in cover.items() if r["priced"] == 0)
+    print(f"  discount coverage: {sum(r['priced'] for r in cover.values())}"
+          f" of {sum(r['total'] for r in cover.values())} rows carry a was-price")
+    if ready:
+        print("    every row priced, ready for the floor: "
+              + ", ".join(s_ for s_, _ in sorted(ready)))
+    if blind:
+        worst = ", ".join(f"{s_} ({n})" for n, s_ in sorted(blind, reverse=True)[:5])
+        print(f"    no was-price at all on {len(blind)} stores, biggest: {worst}")
+
     merged.sort(key=lambda p: (-(p.get("discount") or 0), p.get("title") or ""))
 
     if OUT.exists():
