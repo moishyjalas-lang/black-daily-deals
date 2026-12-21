@@ -124,6 +124,16 @@
     border-radius:999px;color:#1b1206;background:rgba(240,200,110,.94);
     box-shadow:0 1px 4px rgba(0,0,0,.45);}
   .shelf-tile.gold.here{outline:2px solid #f0c86e;outline-offset:2px;}
+  /* The name is carried on every gold tile but stays out of sight while
+     the artwork is up -- the artwork already says it. If the picture ever
+     fails the tile gains .noimg and the name comes back, so a broken image
+     degrades to a readable tile instead of an empty brown box. */
+  .shelf-tile.gold .gold-fallback{position:absolute;width:1px;height:1px;
+    overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+  .shelf-tile.gold.noimg .gold-fallback{position:static;width:auto;
+    height:auto;overflow:visible;clip:auto;white-space:normal;}
+  .shelf-tile.gold.noimg .gold-cap{position:static;padding:24px 12px 9px;
+    width:100%;text-align:left;}
   .shelf.shot-tile.gold .sh-cap{position:absolute;right:8px;top:8px;
     background:none;padding:0;}
   .shelf.shot-tile.gold .sh-cap span{font-size:11px;font-weight:700;
@@ -375,13 +385,13 @@
   <nav class="strip" aria-label="Shelves in this department">
     <button class="strip-arrow left" type="button" aria-label="Scroll left">&lsaquo;</button>
     <div class="strip-rail">
-      <a class="shelf-tile gold" href="/deals/food/coffee-tea/" aria-label="Coffee &amp; Tea, 45 deals"><img src="//assets/categories/sub-gold/food--coffee-tea.webp" alt="Coffee &amp; Tea" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>45</i></span></a>
-      <a class="shelf-tile gold" href="/deals/food/snacks/" aria-label="Snacks, 38 deals"><img src="//assets/categories/sub-gold/food--snacks.webp" alt="Snacks" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>38</i></span></a>
-      <a class="shelf-tile gold" href="/deals/food/breakfast/" aria-label="Breakfast, 37 deals"><img src="//assets/categories/sub-gold/food--breakfast.webp" alt="Breakfast" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>37</i></span></a>
-      <a class="shelf-tile gold" href="/deals/food/pantry/" aria-label="Pantry, 34 deals"><img src="//assets/categories/sub-gold/food--pantry.webp" alt="Pantry" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>34</i></span></a>
-      <a class="shelf-tile gold" href="/deals/food/beverages/" aria-label="Beverages, 30 deals"><img src="//assets/categories/sub-gold/food--beverages.webp" alt="Beverages" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>30</i></span></a>
-      <a class="shelf-tile gold here" href="/deals/food/bulk-warehouse-packs/" aria-label="Bulk &amp; Warehouse Packs, 30 deals" aria-current='page'><img src="//assets/categories/sub-gold/food--bulk-warehouse-packs.webp" alt="Bulk &amp; Warehouse Packs" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>30</i></span></a>
-      <a class="shelf-tile gold" href="/deals/food/candy/" aria-label="Candy, 30 deals"><img src="//assets/categories/sub-gold/food--candy.webp" alt="Candy" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>30</i></span></a>
+      <a class="shelf-tile gold" href="/deals/food/coffee-tea/" aria-label="Coffee &amp; Tea, 45 deals"><img src="/assets/categories/sub-gold/food--coffee-tea.webp" alt="Coffee &amp; Tea" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Coffee &amp; Tea</b><i>45</i></span></a>
+      <a class="shelf-tile gold" href="/deals/food/snacks/" aria-label="Snacks, 38 deals"><img src="/assets/categories/sub-gold/food--snacks.webp" alt="Snacks" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Snacks</b><i>38</i></span></a>
+      <a class="shelf-tile gold" href="/deals/food/breakfast/" aria-label="Breakfast, 37 deals"><img src="/assets/categories/sub-gold/food--breakfast.webp" alt="Breakfast" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Breakfast</b><i>37</i></span></a>
+      <a class="shelf-tile gold" href="/deals/food/pantry/" aria-label="Pantry, 34 deals"><img src="/assets/categories/sub-gold/food--pantry.webp" alt="Pantry" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Pantry</b><i>34</i></span></a>
+      <a class="shelf-tile gold" href="/deals/food/beverages/" aria-label="Beverages, 30 deals"><img src="/assets/categories/sub-gold/food--beverages.webp" alt="Beverages" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Beverages</b><i>30</i></span></a>
+      <a class="shelf-tile gold here" href="/deals/food/bulk-warehouse-packs/" aria-label="Bulk &amp; Warehouse Packs, 30 deals" aria-current='page'><img src="/assets/categories/sub-gold/food--bulk-warehouse-packs.webp" alt="Bulk &amp; Warehouse Packs" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Bulk &amp; Warehouse Packs</b><i>30</i></span></a>
+      <a class="shelf-tile gold" href="/deals/food/candy/" aria-label="Candy, 30 deals"><img src="/assets/categories/sub-gold/food--candy.webp" alt="Candy" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Candy</b><i>30</i></span></a>
     </div>
     <button class="strip-arrow right" type="button" aria-label="Scroll right">&rsaquo;</button>
   </nav>

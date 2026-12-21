@@ -124,6 +124,16 @@
     border-radius:999px;color:#1b1206;background:rgba(240,200,110,.94);
     box-shadow:0 1px 4px rgba(0,0,0,.45);}
   .shelf-tile.gold.here{outline:2px solid #f0c86e;outline-offset:2px;}
+  /* The name is carried on every gold tile but stays out of sight while
+     the artwork is up -- the artwork already says it. If the picture ever
+     fails the tile gains .noimg and the name comes back, so a broken image
+     degrades to a readable tile instead of an empty brown box. */
+  .shelf-tile.gold .gold-fallback{position:absolute;width:1px;height:1px;
+    overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+  .shelf-tile.gold.noimg .gold-fallback{position:static;width:auto;
+    height:auto;overflow:visible;clip:auto;white-space:normal;}
+  .shelf-tile.gold.noimg .gold-cap{position:static;padding:24px 12px 9px;
+    width:100%;text-align:left;}
   .shelf.shot-tile.gold .sh-cap{position:absolute;right:8px;top:8px;
     background:none;padding:0;}
   .shelf.shot-tile.gold .sh-cap span{font-size:11px;font-weight:700;
@@ -375,14 +385,14 @@
   <nav class="strip" aria-label="Shelves in this department">
     <button class="strip-arrow left" type="button" aria-label="Scroll left">&lsaquo;</button>
     <div class="strip-rail">
-      <a class="shelf-tile gold" href="/deals/toys/action-figures-vehicles/" aria-label="Action Figures &amp; Vehicles, 99 deals"><img src="//assets/categories/sub-gold/toys--action-figures-vehicles.webp" alt="Action Figures &amp; Vehicles" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>99</i></span></a>
-      <a class="shelf-tile gold" href="/deals/toys/outdoor-play/" aria-label="Outdoor Play, 69 deals"><img src="//assets/categories/sub-gold/toys--outdoor-play.webp" alt="Outdoor Play" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>69</i></span></a>
-      <a class="shelf-tile gold" href="/deals/toys/board-games-puzzles/" aria-label="Board Games &amp; Puzzles, 67 deals"><img src="//assets/categories/sub-gold/toys--board-games-puzzles.webp" alt="Board Games &amp; Puzzles" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>67</i></span></a>
-      <a class="shelf-tile gold here" href="/deals/toys/arts-crafts-for-kids/" aria-label="Arts &amp; Crafts for Kids, 62 deals" aria-current='page'><img src="//assets/categories/sub-gold/toys--arts-crafts-for-kids.webp" alt="Arts &amp; Crafts for Kids" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>62</i></span></a>
-      <a class="shelf-tile gold" href="/deals/toys/dolls-playsets/" aria-label="Dolls &amp; Playsets, 61 deals"><img src="//assets/categories/sub-gold/toys--dolls-playsets.webp" alt="Dolls &amp; Playsets" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>61</i></span></a>
-      <a class="shelf-tile gold" href="/deals/toys/learning-stem/" aria-label="Learning &amp; STEM, 37 deals"><img src="//assets/categories/sub-gold/toys--learning-stem.webp" alt="Learning &amp; STEM" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>37</i></span></a>
-      <a class="shelf-tile gold" href="/deals/toys/building-sets/" aria-label="Building Sets, 36 deals"><img src="//assets/categories/sub-gold/toys--building-sets.webp" alt="Building Sets" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>36</i></span></a>
-      <a class="shelf-tile gold" href="/deals/toys/preschool/" aria-label="Preschool, 29 deals"><img src="//assets/categories/sub-gold/toys--preschool.webp" alt="Preschool" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>29</i></span></a>
+      <a class="shelf-tile gold" href="/deals/toys/action-figures-vehicles/" aria-label="Action Figures &amp; Vehicles, 99 deals"><img src="/assets/categories/sub-gold/toys--action-figures-vehicles.webp" alt="Action Figures &amp; Vehicles" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Action Figures &amp; Vehicles</b><i>99</i></span></a>
+      <a class="shelf-tile gold" href="/deals/toys/outdoor-play/" aria-label="Outdoor Play, 69 deals"><img src="/assets/categories/sub-gold/toys--outdoor-play.webp" alt="Outdoor Play" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Outdoor Play</b><i>69</i></span></a>
+      <a class="shelf-tile gold" href="/deals/toys/board-games-puzzles/" aria-label="Board Games &amp; Puzzles, 67 deals"><img src="/assets/categories/sub-gold/toys--board-games-puzzles.webp" alt="Board Games &amp; Puzzles" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Board Games &amp; Puzzles</b><i>67</i></span></a>
+      <a class="shelf-tile gold here" href="/deals/toys/arts-crafts-for-kids/" aria-label="Arts &amp; Crafts for Kids, 62 deals" aria-current='page'><img src="/assets/categories/sub-gold/toys--arts-crafts-for-kids.webp" alt="Arts &amp; Crafts for Kids" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Arts &amp; Crafts for Kids</b><i>62</i></span></a>
+      <a class="shelf-tile gold" href="/deals/toys/dolls-playsets/" aria-label="Dolls &amp; Playsets, 61 deals"><img src="/assets/categories/sub-gold/toys--dolls-playsets.webp" alt="Dolls &amp; Playsets" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Dolls &amp; Playsets</b><i>61</i></span></a>
+      <a class="shelf-tile gold" href="/deals/toys/learning-stem/" aria-label="Learning &amp; STEM, 37 deals"><img src="/assets/categories/sub-gold/toys--learning-stem.webp" alt="Learning &amp; STEM" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Learning &amp; STEM</b><i>37</i></span></a>
+      <a class="shelf-tile gold" href="/deals/toys/building-sets/" aria-label="Building Sets, 36 deals"><img src="/assets/categories/sub-gold/toys--building-sets.webp" alt="Building Sets" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Building Sets</b><i>36</i></span></a>
+      <a class="shelf-tile gold" href="/deals/toys/preschool/" aria-label="Preschool, 29 deals"><img src="/assets/categories/sub-gold/toys--preschool.webp" alt="Preschool" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Preschool</b><i>29</i></span></a>
     </div>
     <button class="strip-arrow right" type="button" aria-label="Scroll right">&rsaquo;</button>
   </nav>

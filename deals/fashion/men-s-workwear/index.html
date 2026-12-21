@@ -124,6 +124,16 @@
     border-radius:999px;color:#1b1206;background:rgba(240,200,110,.94);
     box-shadow:0 1px 4px rgba(0,0,0,.45);}
   .shelf-tile.gold.here{outline:2px solid #f0c86e;outline-offset:2px;}
+  /* The name is carried on every gold tile but stays out of sight while
+     the artwork is up -- the artwork already says it. If the picture ever
+     fails the tile gains .noimg and the name comes back, so a broken image
+     degrades to a readable tile instead of an empty brown box. */
+  .shelf-tile.gold .gold-fallback{position:absolute;width:1px;height:1px;
+    overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+  .shelf-tile.gold.noimg .gold-fallback{position:static;width:auto;
+    height:auto;overflow:visible;clip:auto;white-space:normal;}
+  .shelf-tile.gold.noimg .gold-cap{position:static;padding:24px 12px 9px;
+    width:100%;text-align:left;}
   .shelf.shot-tile.gold .sh-cap{position:absolute;right:8px;top:8px;
     background:none;padding:0;}
   .shelf.shot-tile.gold .sh-cap span{font-size:11px;font-weight:700;
@@ -375,12 +385,12 @@
   <nav class="strip" aria-label="Shelves in this department">
     <button class="strip-arrow left" type="button" aria-label="Scroll left">&lsaquo;</button>
     <div class="strip-rail">
-      <a class="shelf-tile gold" href="/deals/fashion/women-s-clothing/" aria-label="Women&#x27;s Clothing, 76 deals"><img src="//assets/categories/sub-gold/fashion--women-s-clothing.webp" alt="Women&#x27;s Clothing" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>76</i></span></a>
-      <a class="shelf-tile gold" href="/deals/fashion/men-s-clothing/" aria-label="Men&#x27;s Clothing, 73 deals"><img src="//assets/categories/sub-gold/fashion--men-s-clothing.webp" alt="Men&#x27;s Clothing" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>73</i></span></a>
-      <a class="shelf-tile gold" href="/deals/fashion/bags-luggage/" aria-label="Bags &amp; Luggage, 69 deals"><img src="//assets/categories/sub-gold/fashion--bags-luggage.webp" alt="Bags &amp; Luggage" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>69</i></span></a>
-      <a class="shelf-tile gold" href="/deals/fashion/accessories/" aria-label="Accessories, 60 deals"><img src="//assets/categories/sub-gold/fashion--accessories.webp" alt="Accessories" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>60</i></span></a>
-      <a class="shelf-tile gold" href="/deals/fashion/kids-clothing/" aria-label="Kids&#x27; Clothing, 40 deals"><img src="//assets/categories/sub-gold/fashion--kids-clothing.webp" alt="Kids&#x27; Clothing" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>40</i></span></a>
-      <a class="shelf-tile gold here" href="/deals/fashion/men-s-workwear/" aria-label="Men&#x27;s Workwear, 31 deals" aria-current='page'><img src="//assets/categories/sub-gold/fashion--men-s-workwear.webp" alt="Men&#x27;s Workwear" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>31</i></span></a>
+      <a class="shelf-tile gold" href="/deals/fashion/women-s-clothing/" aria-label="Women&#x27;s Clothing, 76 deals"><img src="/assets/categories/sub-gold/fashion--women-s-clothing.webp" alt="Women&#x27;s Clothing" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Women&#x27;s Clothing</b><i>76</i></span></a>
+      <a class="shelf-tile gold" href="/deals/fashion/men-s-clothing/" aria-label="Men&#x27;s Clothing, 73 deals"><img src="/assets/categories/sub-gold/fashion--men-s-clothing.webp" alt="Men&#x27;s Clothing" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Men&#x27;s Clothing</b><i>73</i></span></a>
+      <a class="shelf-tile gold" href="/deals/fashion/bags-luggage/" aria-label="Bags &amp; Luggage, 69 deals"><img src="/assets/categories/sub-gold/fashion--bags-luggage.webp" alt="Bags &amp; Luggage" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Bags &amp; Luggage</b><i>69</i></span></a>
+      <a class="shelf-tile gold" href="/deals/fashion/accessories/" aria-label="Accessories, 60 deals"><img src="/assets/categories/sub-gold/fashion--accessories.webp" alt="Accessories" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Accessories</b><i>60</i></span></a>
+      <a class="shelf-tile gold" href="/deals/fashion/kids-clothing/" aria-label="Kids&#x27; Clothing, 40 deals"><img src="/assets/categories/sub-gold/fashion--kids-clothing.webp" alt="Kids&#x27; Clothing" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Kids&#x27; Clothing</b><i>40</i></span></a>
+      <a class="shelf-tile gold here" href="/deals/fashion/men-s-workwear/" aria-label="Men&#x27;s Workwear, 31 deals" aria-current='page'><img src="/assets/categories/sub-gold/fashion--men-s-workwear.webp" alt="Men&#x27;s Workwear" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Men&#x27;s Workwear</b><i>31</i></span></a>
     </div>
     <button class="strip-arrow right" type="button" aria-label="Scroll right">&rsaquo;</button>
   </nav>

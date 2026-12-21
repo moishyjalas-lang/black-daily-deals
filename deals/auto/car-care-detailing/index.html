@@ -124,6 +124,16 @@
     border-radius:999px;color:#1b1206;background:rgba(240,200,110,.94);
     box-shadow:0 1px 4px rgba(0,0,0,.45);}
   .shelf-tile.gold.here{outline:2px solid #f0c86e;outline-offset:2px;}
+  /* The name is carried on every gold tile but stays out of sight while
+     the artwork is up -- the artwork already says it. If the picture ever
+     fails the tile gains .noimg and the name comes back, so a broken image
+     degrades to a readable tile instead of an empty brown box. */
+  .shelf-tile.gold .gold-fallback{position:absolute;width:1px;height:1px;
+    overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+  .shelf-tile.gold.noimg .gold-fallback{position:static;width:auto;
+    height:auto;overflow:visible;clip:auto;white-space:normal;}
+  .shelf-tile.gold.noimg .gold-cap{position:static;padding:24px 12px 9px;
+    width:100%;text-align:left;}
   .shelf.shot-tile.gold .sh-cap{position:absolute;right:8px;top:8px;
     background:none;padding:0;}
   .shelf.shot-tile.gold .sh-cap span{font-size:11px;font-weight:700;
@@ -375,13 +385,13 @@
   <nav class="strip" aria-label="Shelves in this department">
     <button class="strip-arrow left" type="button" aria-label="Scroll left">&lsaquo;</button>
     <div class="strip-rail">
-      <a class="shelf-tile gold" href="/deals/auto/car-accessories/" aria-label="Car Accessories, 124 deals"><img src="//assets/categories/sub-gold/auto--car-accessories.webp" alt="Car Accessories" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>124</i></span></a>
-      <a class="shelf-tile gold" href="/deals/auto/batteries-jump-starters/" aria-label="Batteries &amp; Jump Starters, 68 deals"><img src="//assets/categories/sub-gold/auto--batteries-jump-starters.webp" alt="Batteries &amp; Jump Starters" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>68</i></span></a>
-      <a class="shelf-tile gold here" href="/deals/auto/car-care-detailing/" aria-label="Car Care &amp; Detailing, 51 deals" aria-current='page'><img src="//assets/categories/sub-gold/auto--car-care-detailing.webp" alt="Car Care &amp; Detailing" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>51</i></span></a>
-      <a class="shelf-tile gold" href="/deals/auto/motorcycle-powersports/" aria-label="Motorcycle &amp; Powersports, 41 deals"><img src="//assets/categories/sub-gold/auto--motorcycle-powersports.webp" alt="Motorcycle &amp; Powersports" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>41</i></span></a>
-      <a class="shelf-tile gold" href="/deals/auto/oil-fluids/" aria-label="Oil &amp; Fluids, 37 deals"><img src="//assets/categories/sub-gold/auto--oil-fluids.webp" alt="Oil &amp; Fluids" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>37</i></span></a>
-      <a class="shelf-tile gold" href="/deals/auto/tires-wheels/" aria-label="Tires &amp; Wheels, 34 deals"><img src="//assets/categories/sub-gold/auto--tires-wheels.webp" alt="Tires &amp; Wheels" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>34</i></span></a>
-      <a class="shelf-tile gold" href="/deals/auto/parts/" aria-label="Parts, 25 deals"><img src="//assets/categories/sub-gold/auto--parts.webp" alt="Parts" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>25</i></span></a>
+      <a class="shelf-tile gold" href="/deals/auto/car-accessories/" aria-label="Car Accessories, 124 deals"><img src="/assets/categories/sub-gold/auto--car-accessories.webp" alt="Car Accessories" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Car Accessories</b><i>124</i></span></a>
+      <a class="shelf-tile gold" href="/deals/auto/batteries-jump-starters/" aria-label="Batteries &amp; Jump Starters, 68 deals"><img src="/assets/categories/sub-gold/auto--batteries-jump-starters.webp" alt="Batteries &amp; Jump Starters" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Batteries &amp; Jump Starters</b><i>68</i></span></a>
+      <a class="shelf-tile gold here" href="/deals/auto/car-care-detailing/" aria-label="Car Care &amp; Detailing, 51 deals" aria-current='page'><img src="/assets/categories/sub-gold/auto--car-care-detailing.webp" alt="Car Care &amp; Detailing" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Car Care &amp; Detailing</b><i>51</i></span></a>
+      <a class="shelf-tile gold" href="/deals/auto/motorcycle-powersports/" aria-label="Motorcycle &amp; Powersports, 41 deals"><img src="/assets/categories/sub-gold/auto--motorcycle-powersports.webp" alt="Motorcycle &amp; Powersports" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Motorcycle &amp; Powersports</b><i>41</i></span></a>
+      <a class="shelf-tile gold" href="/deals/auto/oil-fluids/" aria-label="Oil &amp; Fluids, 37 deals"><img src="/assets/categories/sub-gold/auto--oil-fluids.webp" alt="Oil &amp; Fluids" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Oil &amp; Fluids</b><i>37</i></span></a>
+      <a class="shelf-tile gold" href="/deals/auto/tires-wheels/" aria-label="Tires &amp; Wheels, 34 deals"><img src="/assets/categories/sub-gold/auto--tires-wheels.webp" alt="Tires &amp; Wheels" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Tires &amp; Wheels</b><i>34</i></span></a>
+      <a class="shelf-tile gold" href="/deals/auto/parts/" aria-label="Parts, 25 deals"><img src="/assets/categories/sub-gold/auto--parts.webp" alt="Parts" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Parts</b><i>25</i></span></a>
     </div>
     <button class="strip-arrow right" type="button" aria-label="Scroll right">&rsaquo;</button>
   </nav>

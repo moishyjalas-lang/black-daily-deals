@@ -124,6 +124,16 @@
     border-radius:999px;color:#1b1206;background:rgba(240,200,110,.94);
     box-shadow:0 1px 4px rgba(0,0,0,.45);}
   .shelf-tile.gold.here{outline:2px solid #f0c86e;outline-offset:2px;}
+  /* The name is carried on every gold tile but stays out of sight while
+     the artwork is up -- the artwork already says it. If the picture ever
+     fails the tile gains .noimg and the name comes back, so a broken image
+     degrades to a readable tile instead of an empty brown box. */
+  .shelf-tile.gold .gold-fallback{position:absolute;width:1px;height:1px;
+    overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+  .shelf-tile.gold.noimg .gold-fallback{position:static;width:auto;
+    height:auto;overflow:visible;clip:auto;white-space:normal;}
+  .shelf-tile.gold.noimg .gold-cap{position:static;padding:24px 12px 9px;
+    width:100%;text-align:left;}
   .shelf.shot-tile.gold .sh-cap{position:absolute;right:8px;top:8px;
     background:none;padding:0;}
   .shelf.shot-tile.gold .sh-cap span{font-size:11px;font-weight:700;
@@ -375,14 +385,14 @@
   <nav class="strip" aria-label="Shelves in this department">
     <button class="strip-arrow left" type="button" aria-label="Scroll left">&lsaquo;</button>
     <div class="strip-rail">
-      <a class="shelf-tile gold here" href="/deals/home-improvement/electrical/" aria-label="Electrical, 60 deals" aria-current='page'><img src="//assets/categories/sub-gold/home-improvement--electrical.webp" alt="Electrical" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>60</i></span></a>
-      <a class="shelf-tile gold" href="/deals/home-improvement/flooring/" aria-label="Flooring, 55 deals"><img src="//assets/categories/sub-gold/home-improvement--flooring.webp" alt="Flooring" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>55</i></span></a>
-      <a class="shelf-tile gold" href="/deals/home-improvement/doors-windows/" aria-label="Doors &amp; Windows, 52 deals"><img src="//assets/categories/sub-gold/home-improvement--doors-windows.webp" alt="Doors &amp; Windows" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>52</i></span></a>
-      <a class="shelf-tile gold" href="/deals/home-improvement/kitchen-remodel/" aria-label="Kitchen Remodel, 47 deals"><img src="//assets/categories/sub-gold/home-improvement--kitchen-remodel.webp" alt="Kitchen Remodel" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>47</i></span></a>
-      <a class="shelf-tile gold" href="/deals/home-improvement/bath-plumbing/" aria-label="Bath &amp; Plumbing, 46 deals"><img src="//assets/categories/sub-gold/home-improvement--bath-plumbing.webp" alt="Bath &amp; Plumbing" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>46</i></span></a>
-      <a class="shelf-tile gold" href="/deals/home-improvement/building-materials/" aria-label="Building Materials, 42 deals"><img src="//assets/categories/sub-gold/home-improvement--building-materials.webp" alt="Building Materials" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>42</i></span></a>
-      <a class="shelf-tile gold" href="/deals/home-improvement/paint-supplies/" aria-label="Paint &amp; Supplies, 40 deals"><img src="//assets/categories/sub-gold/home-improvement--paint-supplies.webp" alt="Paint &amp; Supplies" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>40</i></span></a>
-      <a class="shelf-tile gold" href="/deals/home-improvement/heating-cooling/" aria-label="Heating &amp; Cooling, 36 deals"><img src="//assets/categories/sub-gold/home-improvement--heating-cooling.webp" alt="Heating &amp; Cooling" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>36</i></span></a>
+      <a class="shelf-tile gold here" href="/deals/home-improvement/electrical/" aria-label="Electrical, 60 deals" aria-current='page'><img src="/assets/categories/sub-gold/home-improvement--electrical.webp" alt="Electrical" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Electrical</b><i>60</i></span></a>
+      <a class="shelf-tile gold" href="/deals/home-improvement/flooring/" aria-label="Flooring, 55 deals"><img src="/assets/categories/sub-gold/home-improvement--flooring.webp" alt="Flooring" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Flooring</b><i>55</i></span></a>
+      <a class="shelf-tile gold" href="/deals/home-improvement/doors-windows/" aria-label="Doors &amp; Windows, 52 deals"><img src="/assets/categories/sub-gold/home-improvement--doors-windows.webp" alt="Doors &amp; Windows" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Doors &amp; Windows</b><i>52</i></span></a>
+      <a class="shelf-tile gold" href="/deals/home-improvement/kitchen-remodel/" aria-label="Kitchen Remodel, 47 deals"><img src="/assets/categories/sub-gold/home-improvement--kitchen-remodel.webp" alt="Kitchen Remodel" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Kitchen Remodel</b><i>47</i></span></a>
+      <a class="shelf-tile gold" href="/deals/home-improvement/bath-plumbing/" aria-label="Bath &amp; Plumbing, 46 deals"><img src="/assets/categories/sub-gold/home-improvement--bath-plumbing.webp" alt="Bath &amp; Plumbing" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Bath &amp; Plumbing</b><i>46</i></span></a>
+      <a class="shelf-tile gold" href="/deals/home-improvement/building-materials/" aria-label="Building Materials, 42 deals"><img src="/assets/categories/sub-gold/home-improvement--building-materials.webp" alt="Building Materials" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Building Materials</b><i>42</i></span></a>
+      <a class="shelf-tile gold" href="/deals/home-improvement/paint-supplies/" aria-label="Paint &amp; Supplies, 40 deals"><img src="/assets/categories/sub-gold/home-improvement--paint-supplies.webp" alt="Paint &amp; Supplies" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Paint &amp; Supplies</b><i>40</i></span></a>
+      <a class="shelf-tile gold" href="/deals/home-improvement/heating-cooling/" aria-label="Heating &amp; Cooling, 36 deals"><img src="/assets/categories/sub-gold/home-improvement--heating-cooling.webp" alt="Heating &amp; Cooling" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Heating &amp; Cooling</b><i>36</i></span></a>
     </div>
     <button class="strip-arrow right" type="button" aria-label="Scroll right">&rsaquo;</button>
   </nav>

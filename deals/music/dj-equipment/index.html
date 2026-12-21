@@ -124,6 +124,16 @@
     border-radius:999px;color:#1b1206;background:rgba(240,200,110,.94);
     box-shadow:0 1px 4px rgba(0,0,0,.45);}
   .shelf-tile.gold.here{outline:2px solid #f0c86e;outline-offset:2px;}
+  /* The name is carried on every gold tile but stays out of sight while
+     the artwork is up -- the artwork already says it. If the picture ever
+     fails the tile gains .noimg and the name comes back, so a broken image
+     degrades to a readable tile instead of an empty brown box. */
+  .shelf-tile.gold .gold-fallback{position:absolute;width:1px;height:1px;
+    overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+  .shelf-tile.gold.noimg .gold-fallback{position:static;width:auto;
+    height:auto;overflow:visible;clip:auto;white-space:normal;}
+  .shelf-tile.gold.noimg .gold-cap{position:static;padding:24px 12px 9px;
+    width:100%;text-align:left;}
   .shelf.shot-tile.gold .sh-cap{position:absolute;right:8px;top:8px;
     background:none;padding:0;}
   .shelf.shot-tile.gold .sh-cap span{font-size:11px;font-weight:700;
@@ -375,11 +385,11 @@
   <nav class="strip" aria-label="Shelves in this department">
     <button class="strip-arrow left" type="button" aria-label="Scroll left">&lsaquo;</button>
     <div class="strip-rail">
-      <a class="shelf-tile gold" href="/deals/music/musical-instruments/" aria-label="Musical Instruments, 50 deals"><img src="//assets/categories/sub-gold/music--musical-instruments.webp" alt="Musical Instruments" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>50</i></span></a>
-      <a class="shelf-tile gold" href="/deals/music/studio-recording/" aria-label="Studio &amp; Recording, 49 deals"><img src="//assets/categories/sub-gold/music--studio-recording.webp" alt="Studio &amp; Recording" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>49</i></span></a>
-      <a class="shelf-tile gold here" href="/deals/music/dj-equipment/" aria-label="DJ Equipment, 44 deals" aria-current='page'><img src="//assets/categories/sub-gold/music--dj-equipment.webp" alt="DJ Equipment" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>44</i></span></a>
-      <a class="shelf-tile gold" href="/deals/music/vinyl-cds/" aria-label="Vinyl &amp; CDs, 38 deals"><img src="//assets/categories/sub-gold/music--vinyl-cds.webp" alt="Vinyl &amp; CDs" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>38</i></span></a>
-      <a class="shelf-tile gold" href="/deals/music/sheet-music-accessories/" aria-label="Sheet Music &amp; Accessories, 37 deals"><img src="//assets/categories/sub-gold/music--sheet-music-accessories.webp" alt="Sheet Music &amp; Accessories" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>37</i></span></a>
+      <a class="shelf-tile gold" href="/deals/music/musical-instruments/" aria-label="Musical Instruments, 50 deals"><img src="/assets/categories/sub-gold/music--musical-instruments.webp" alt="Musical Instruments" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Musical Instruments</b><i>50</i></span></a>
+      <a class="shelf-tile gold" href="/deals/music/studio-recording/" aria-label="Studio &amp; Recording, 49 deals"><img src="/assets/categories/sub-gold/music--studio-recording.webp" alt="Studio &amp; Recording" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Studio &amp; Recording</b><i>49</i></span></a>
+      <a class="shelf-tile gold here" href="/deals/music/dj-equipment/" aria-label="DJ Equipment, 44 deals" aria-current='page'><img src="/assets/categories/sub-gold/music--dj-equipment.webp" alt="DJ Equipment" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">DJ Equipment</b><i>44</i></span></a>
+      <a class="shelf-tile gold" href="/deals/music/vinyl-cds/" aria-label="Vinyl &amp; CDs, 38 deals"><img src="/assets/categories/sub-gold/music--vinyl-cds.webp" alt="Vinyl &amp; CDs" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Vinyl &amp; CDs</b><i>38</i></span></a>
+      <a class="shelf-tile gold" href="/deals/music/sheet-music-accessories/" aria-label="Sheet Music &amp; Accessories, 37 deals"><img src="/assets/categories/sub-gold/music--sheet-music-accessories.webp" alt="Sheet Music &amp; Accessories" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Sheet Music &amp; Accessories</b><i>37</i></span></a>
     </div>
     <button class="strip-arrow right" type="button" aria-label="Scroll right">&rsaquo;</button>
   </nav>

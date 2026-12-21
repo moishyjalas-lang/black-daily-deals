@@ -1368,6 +1368,16 @@ CSS = """
     border-radius:999px;color:#1b1206;background:rgba(240,200,110,.94);
     box-shadow:0 1px 4px rgba(0,0,0,.45);}
   .shelf-tile.gold.here{outline:2px solid #f0c86e;outline-offset:2px;}
+  /* The name is carried on every gold tile but stays out of sight while
+     the artwork is up -- the artwork already says it. If the picture ever
+     fails the tile gains .noimg and the name comes back, so a broken image
+     degrades to a readable tile instead of an empty brown box. */
+  .shelf-tile.gold .gold-fallback{position:absolute;width:1px;height:1px;
+    overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+  .shelf-tile.gold.noimg .gold-fallback{position:static;width:auto;
+    height:auto;overflow:visible;clip:auto;white-space:normal;}
+  .shelf-tile.gold.noimg .gold-cap{position:static;padding:24px 12px 9px;
+    width:100%;text-align:left;}
   .shelf.shot-tile.gold .sh-cap{position:absolute;right:8px;top:8px;
     background:none;padding:0;}
   .shelf.shot-tile.gold .sh-cap span{font-size:11px;font-weight:700;
@@ -2091,7 +2101,12 @@ def _gold_tiles():
             continue
         rel = "assets/categories/sub-gold/" + img.rsplit("/", 1)[-1]
         if (ROOT / rel).exists():
-            out[href] = "/" + rel
+            # Stored WITHOUT a leading slash, because the tile builders below
+            # already add one. Storing it with the slash is what shipped
+            # src="//assets/..." on 21 Dec -- a protocol-relative URL, so
+            # every browser went looking for a host called "assets", the
+            # onerror fired, and 239 shelves rendered as empty brown boxes.
+            out[href] = rel
     return out
 
 
@@ -2174,7 +2189,12 @@ def shelf_strip(key, items, current=None):
         # caption under it would read the title twice, so a gold tile gets
         # the count alone, as a small badge, and the link carries the name
         # for a screen reader through aria-label below.
-        cap = (f'<span class="shelf-tile-cap gold-cap"><i>{n}</i></span>'
+        # The name rides along on a gold tile too, hidden while the artwork
+        # is showing and revealed by .noimg if the picture ever fails. A
+        # tile that loses its image must fall back to a readable name, never
+        # to an empty box.
+        cap = (f'<span class="shelf-tile-cap gold-cap">'
+               f'<b class="gold-fallback">{esc(name)}</b><i>{n}</i></span>'
                if gold else
                f'<span class="shelf-tile-cap"><b>{esc(name)}</b>'
                f'<i>{n}</i></span>')
@@ -2624,7 +2644,8 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
             # The gold artwork wins over everything: it is the tile MJ drew
             # for exactly this href, and it is matched on the full href, not
             # on the shelf's display name.
-            pic = GOLD_TILES.get(href, "")
+            _gold_rel = GOLD_TILES.get(href, "")
+            pic = ("/" + _gold_rel) if _gold_rel else ""
             _gold_here = bool(pic)
             _f = sub.lower().replace(" & ", "-and-").replace(" ", "-")
             _rel = "assets/categories/sub/%s--%s.jpg" % (key, _f)

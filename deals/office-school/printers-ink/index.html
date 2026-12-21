@@ -124,6 +124,16 @@
     border-radius:999px;color:#1b1206;background:rgba(240,200,110,.94);
     box-shadow:0 1px 4px rgba(0,0,0,.45);}
   .shelf-tile.gold.here{outline:2px solid #f0c86e;outline-offset:2px;}
+  /* The name is carried on every gold tile but stays out of sight while
+     the artwork is up -- the artwork already says it. If the picture ever
+     fails the tile gains .noimg and the name comes back, so a broken image
+     degrades to a readable tile instead of an empty brown box. */
+  .shelf-tile.gold .gold-fallback{position:absolute;width:1px;height:1px;
+    overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+  .shelf-tile.gold.noimg .gold-fallback{position:static;width:auto;
+    height:auto;overflow:visible;clip:auto;white-space:normal;}
+  .shelf-tile.gold.noimg .gold-cap{position:static;padding:24px 12px 9px;
+    width:100%;text-align:left;}
   .shelf.shot-tile.gold .sh-cap{position:absolute;right:8px;top:8px;
     background:none;padding:0;}
   .shelf.shot-tile.gold .sh-cap span{font-size:11px;font-weight:700;
@@ -375,11 +385,11 @@
   <nav class="strip" aria-label="Shelves in this department">
     <button class="strip-arrow left" type="button" aria-label="Scroll left">&lsaquo;</button>
     <div class="strip-rail">
-      <a class="shelf-tile gold" href="/deals/office-school/office-supplies/" aria-label="Office Supplies, 67 deals"><img src="//assets/categories/sub-gold/office-school--office-supplies.webp" alt="Office Supplies" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>67</i></span></a>
-      <a class="shelf-tile gold" href="/deals/office-school/office-furniture/" aria-label="Office Furniture, 56 deals"><img src="//assets/categories/sub-gold/office-school--office-furniture.webp" alt="Office Furniture" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>56</i></span></a>
-      <a class="shelf-tile gold" href="/deals/office-school/school-supplies/" aria-label="School Supplies, 48 deals"><img src="//assets/categories/sub-gold/office-school--school-supplies.webp" alt="School Supplies" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>48</i></span></a>
-      <a class="shelf-tile gold" href="/deals/office-school/shipping-mailing/" aria-label="Shipping &amp; Mailing, 35 deals"><img src="//assets/categories/sub-gold/office-school--shipping-mailing.webp" alt="Shipping &amp; Mailing" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>35</i></span></a>
-      <a class="shelf-tile gold here" href="/deals/office-school/printers-ink/" aria-label="Printers &amp; Ink, 31 deals" aria-current='page'><img src="//assets/categories/sub-gold/office-school--printers-ink.webp" alt="Printers &amp; Ink" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>31</i></span></a>
+      <a class="shelf-tile gold" href="/deals/office-school/office-supplies/" aria-label="Office Supplies, 67 deals"><img src="/assets/categories/sub-gold/office-school--office-supplies.webp" alt="Office Supplies" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Office Supplies</b><i>67</i></span></a>
+      <a class="shelf-tile gold" href="/deals/office-school/office-furniture/" aria-label="Office Furniture, 56 deals"><img src="/assets/categories/sub-gold/office-school--office-furniture.webp" alt="Office Furniture" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Office Furniture</b><i>56</i></span></a>
+      <a class="shelf-tile gold" href="/deals/office-school/school-supplies/" aria-label="School Supplies, 48 deals"><img src="/assets/categories/sub-gold/office-school--school-supplies.webp" alt="School Supplies" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">School Supplies</b><i>48</i></span></a>
+      <a class="shelf-tile gold" href="/deals/office-school/shipping-mailing/" aria-label="Shipping &amp; Mailing, 35 deals"><img src="/assets/categories/sub-gold/office-school--shipping-mailing.webp" alt="Shipping &amp; Mailing" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Shipping &amp; Mailing</b><i>35</i></span></a>
+      <a class="shelf-tile gold here" href="/deals/office-school/printers-ink/" aria-label="Printers &amp; Ink, 31 deals" aria-current='page'><img src="/assets/categories/sub-gold/office-school--printers-ink.webp" alt="Printers &amp; Ink" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Printers &amp; Ink</b><i>31</i></span></a>
     </div>
     <button class="strip-arrow right" type="button" aria-label="Scroll right">&rsaquo;</button>
   </nav>

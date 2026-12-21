@@ -124,6 +124,16 @@
     border-radius:999px;color:#1b1206;background:rgba(240,200,110,.94);
     box-shadow:0 1px 4px rgba(0,0,0,.45);}
   .shelf-tile.gold.here{outline:2px solid #f0c86e;outline-offset:2px;}
+  /* The name is carried on every gold tile but stays out of sight while
+     the artwork is up -- the artwork already says it. If the picture ever
+     fails the tile gains .noimg and the name comes back, so a broken image
+     degrades to a readable tile instead of an empty brown box. */
+  .shelf-tile.gold .gold-fallback{position:absolute;width:1px;height:1px;
+    overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+  .shelf-tile.gold.noimg .gold-fallback{position:static;width:auto;
+    height:auto;overflow:visible;clip:auto;white-space:normal;}
+  .shelf-tile.gold.noimg .gold-cap{position:static;padding:24px 12px 9px;
+    width:100%;text-align:left;}
   .shelf.shot-tile.gold .sh-cap{position:absolute;right:8px;top:8px;
     background:none;padding:0;}
   .shelf.shot-tile.gold .sh-cap span{font-size:11px;font-weight:700;
@@ -375,15 +385,15 @@
   <nav class="strip" aria-label="Shelves in this department">
     <button class="strip-arrow left" type="button" aria-label="Scroll left">&lsaquo;</button>
     <div class="strip-rail">
-      <a class="shelf-tile gold" href="/deals/sports/cycling/" aria-label="Cycling, 117 deals"><img src="//assets/categories/sub-gold/sports--cycling.webp" alt="Cycling" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>117</i></span></a>
-      <a class="shelf-tile gold" href="/deals/sports/running/" aria-label="Running, 66 deals"><img src="//assets/categories/sub-gold/sports--running.webp" alt="Running" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>66</i></span></a>
-      <a class="shelf-tile gold" href="/deals/sports/water-sports/" aria-label="Water Sports, 54 deals"><img src="//assets/categories/sub-gold/sports--water-sports.webp" alt="Water Sports" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>54</i></span></a>
-      <a class="shelf-tile gold" href="/deals/sports/home-gym/" aria-label="Home Gym, 45 deals"><img src="//assets/categories/sub-gold/sports--home-gym.webp" alt="Home Gym" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>45</i></span></a>
-      <a class="shelf-tile gold" href="/deals/sports/racket-sports/" aria-label="Racket Sports, 43 deals"><img src="//assets/categories/sub-gold/sports--racket-sports.webp" alt="Racket Sports" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>43</i></span></a>
-      <a class="shelf-tile gold" href="/deals/sports/yoga-recovery/" aria-label="Yoga &amp; Recovery, 38 deals"><img src="//assets/categories/sub-gold/sports--yoga-recovery.webp" alt="Yoga &amp; Recovery" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>38</i></span></a>
-      <a class="shelf-tile gold" href="/deals/sports/team-sports/" aria-label="Team Sports, 37 deals"><img src="//assets/categories/sub-gold/sports--team-sports.webp" alt="Team Sports" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>37</i></span></a>
-      <a class="shelf-tile gold" href="/deals/sports/fan-shop/" aria-label="Fan Shop, 37 deals"><img src="//assets/categories/sub-gold/sports--fan-shop.webp" alt="Fan Shop" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>37</i></span></a>
-      <a class="shelf-tile gold here" href="/deals/sports/golf/" aria-label="Golf, 37 deals" aria-current='page'><img src="//assets/categories/sub-gold/sports--golf.webp" alt="Golf" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>37</i></span></a>
+      <a class="shelf-tile gold" href="/deals/sports/cycling/" aria-label="Cycling, 117 deals"><img src="/assets/categories/sub-gold/sports--cycling.webp" alt="Cycling" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Cycling</b><i>117</i></span></a>
+      <a class="shelf-tile gold" href="/deals/sports/running/" aria-label="Running, 66 deals"><img src="/assets/categories/sub-gold/sports--running.webp" alt="Running" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Running</b><i>66</i></span></a>
+      <a class="shelf-tile gold" href="/deals/sports/water-sports/" aria-label="Water Sports, 54 deals"><img src="/assets/categories/sub-gold/sports--water-sports.webp" alt="Water Sports" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Water Sports</b><i>54</i></span></a>
+      <a class="shelf-tile gold" href="/deals/sports/home-gym/" aria-label="Home Gym, 45 deals"><img src="/assets/categories/sub-gold/sports--home-gym.webp" alt="Home Gym" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Home Gym</b><i>45</i></span></a>
+      <a class="shelf-tile gold" href="/deals/sports/racket-sports/" aria-label="Racket Sports, 43 deals"><img src="/assets/categories/sub-gold/sports--racket-sports.webp" alt="Racket Sports" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Racket Sports</b><i>43</i></span></a>
+      <a class="shelf-tile gold" href="/deals/sports/yoga-recovery/" aria-label="Yoga &amp; Recovery, 38 deals"><img src="/assets/categories/sub-gold/sports--yoga-recovery.webp" alt="Yoga &amp; Recovery" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Yoga &amp; Recovery</b><i>38</i></span></a>
+      <a class="shelf-tile gold" href="/deals/sports/team-sports/" aria-label="Team Sports, 37 deals"><img src="/assets/categories/sub-gold/sports--team-sports.webp" alt="Team Sports" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Team Sports</b><i>37</i></span></a>
+      <a class="shelf-tile gold" href="/deals/sports/fan-shop/" aria-label="Fan Shop, 37 deals"><img src="/assets/categories/sub-gold/sports--fan-shop.webp" alt="Fan Shop" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Fan Shop</b><i>37</i></span></a>
+      <a class="shelf-tile gold here" href="/deals/sports/golf/" aria-label="Golf, 37 deals" aria-current='page'><img src="/assets/categories/sub-gold/sports--golf.webp" alt="Golf" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Golf</b><i>37</i></span></a>
     </div>
     <button class="strip-arrow right" type="button" aria-label="Scroll right">&rsaquo;</button>
   </nav>

@@ -124,6 +124,16 @@
     border-radius:999px;color:#1b1206;background:rgba(240,200,110,.94);
     box-shadow:0 1px 4px rgba(0,0,0,.45);}
   .shelf-tile.gold.here{outline:2px solid #f0c86e;outline-offset:2px;}
+  /* The name is carried on every gold tile but stays out of sight while
+     the artwork is up -- the artwork already says it. If the picture ever
+     fails the tile gains .noimg and the name comes back, so a broken image
+     degrades to a readable tile instead of an empty brown box. */
+  .shelf-tile.gold .gold-fallback{position:absolute;width:1px;height:1px;
+    overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+  .shelf-tile.gold.noimg .gold-fallback{position:static;width:auto;
+    height:auto;overflow:visible;clip:auto;white-space:normal;}
+  .shelf-tile.gold.noimg .gold-cap{position:static;padding:24px 12px 9px;
+    width:100%;text-align:left;}
   .shelf.shot-tile.gold .sh-cap{position:absolute;right:8px;top:8px;
     background:none;padding:0;}
   .shelf.shot-tile.gold .sh-cap span{font-size:11px;font-weight:700;
@@ -375,10 +385,10 @@
   <nav class="strip" aria-label="Shelves in this department">
     <button class="strip-arrow left" type="button" aria-label="Scroll left">&lsaquo;</button>
     <div class="strip-rail">
-      <a class="shelf-tile gold" href="/deals/mattresses/toppers-protectors/" aria-label="Toppers &amp; Protectors, 59 deals"><img src="//assets/categories/sub-gold/mattresses--toppers-protectors.webp" alt="Toppers &amp; Protectors" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>59</i></span></a>
-      <a class="shelf-tile gold here" href="/deals/mattresses/bed-frames-bases/" aria-label="Bed Frames &amp; Bases, 44 deals" aria-current='page'><img src="//assets/categories/sub-gold/mattresses--bed-frames-bases.webp" alt="Bed Frames &amp; Bases" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>44</i></span></a>
-      <a class="shelf-tile gold" href="/deals/mattresses/pillows/" aria-label="Pillows, 35 deals"><img src="//assets/categories/sub-gold/mattresses--pillows.webp" alt="Pillows" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>35</i></span></a>
-      <a class="shelf-tile gold" href="/deals/mattresses/mattresses/" aria-label="Mattresses, 33 deals"><img src="//assets/categories/sub-gold/mattresses--mattresses.webp" alt="Mattresses" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>33</i></span></a>
+      <a class="shelf-tile gold" href="/deals/mattresses/toppers-protectors/" aria-label="Toppers &amp; Protectors, 59 deals"><img src="/assets/categories/sub-gold/mattresses--toppers-protectors.webp" alt="Toppers &amp; Protectors" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Toppers &amp; Protectors</b><i>59</i></span></a>
+      <a class="shelf-tile gold here" href="/deals/mattresses/bed-frames-bases/" aria-label="Bed Frames &amp; Bases, 44 deals" aria-current='page'><img src="/assets/categories/sub-gold/mattresses--bed-frames-bases.webp" alt="Bed Frames &amp; Bases" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Bed Frames &amp; Bases</b><i>44</i></span></a>
+      <a class="shelf-tile gold" href="/deals/mattresses/pillows/" aria-label="Pillows, 35 deals"><img src="/assets/categories/sub-gold/mattresses--pillows.webp" alt="Pillows" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Pillows</b><i>35</i></span></a>
+      <a class="shelf-tile gold" href="/deals/mattresses/mattresses/" aria-label="Mattresses, 33 deals"><img src="/assets/categories/sub-gold/mattresses--mattresses.webp" alt="Mattresses" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Mattresses</b><i>33</i></span></a>
     </div>
     <button class="strip-arrow right" type="button" aria-label="Scroll right">&rsaquo;</button>
   </nav>
