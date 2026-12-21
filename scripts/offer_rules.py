@@ -219,14 +219,28 @@ def discount_of(offer):
     rule that treats silence as zero is a rule that deletes other people's
     products over a missing field.
     """
-    stated = offer.get("discount")
-    if stated not in (None, ""):
-        try:
-            return float(stated)
-        except (TypeError, ValueError):
-            pass
+    # The PRICES win whenever we hold both of them. A merchant's own
+    # `discount` field is their claim; price and original_price are the
+    # fact, and they are what the shopper sees on the card.
+    #
+    # Found live on 21 Dec: six rows from Perfumania and Geekbuying passed
+    # a 15% floor on a stated "15" while their own prices computed to 14.52
+    # to 14.95 -- $17.95 from $21.00 is 14.5% off, however the feed rounds
+    # it. Badging that as 15% is an overstated saving next to two prices
+    # that disprove it, which is the same fictitious-former-price problem
+    # may_claim_discount already refuses, pointed the other way.
+    #
+    # The stated field is still used where no arithmetic is possible: an
+    # Amazon row stores no prices by licence, so there the merchant's figure
+    # is the only figure there is.
     ok, _why = may_claim_discount(offer)
     if not ok:
+        stated = offer.get("discount")
+        if stated not in (None, ""):
+            try:
+                return float(stated)
+            except (TypeError, ValueError):
+                pass
         return None
     try:
         was, now = float(offer["original_price"]), float(offer["price"])

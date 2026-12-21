@@ -43,9 +43,17 @@ check("exactly 15% off clears it (floor is inclusive)",
       offer_rules.meets_floor(offer(price="85"), enforced=ON)[0], True)
 check("90% off clears it -- the rule has no ceiling",
       offer_rules.meets_floor(offer(price="10"), enforced=ON)[0], True)
-check("a stated discount field is trusted",
+check("a stated discount is used when no prices can be compared",
       offer_rules.meets_floor(
           offer(discount=40, original_price=None), enforced=ON)[0], True)
+# Found live on 21 Dec: merchants rounding 14.5% up to a stated "15".
+check("real prices beat a merchant's rounded-up claim",
+      offer_rules.meets_floor(
+          offer(price="17.95", original_price="21.00", discount=15),
+          enforced=ON)[0], False)
+check("and the computed figure is the one reported",
+      round(offer_rules.discount_of(
+          offer(price="17.95", original_price="21.00", discount=15)), 1), 14.5)
 
 # --- what it must stop -------------------------------------------------
 check("14% off is held back",
