@@ -1545,6 +1545,34 @@ Object.assign(window.EBF, {
                           href: '/search?cat=' + encodeURIComponent(o.category) });
         });
 
+        /* MJ, night of 20 Dec: "the golden chain, it's meant to be also
+           Amazon and eBay. I don't know where they are ... it's a rule from
+           eBay that you have to write their logo somewhere on the site."
+
+           They were missing because this strip is built from the product
+           file, and neither sells through it: Amazon is read live from its
+           own feed and eBay's listings come from EPN picks. So both are
+           named here rather than waiting for data that will never arrive.
+
+           They appear as NAMES in our own type, not as logo pictures, and
+           that is deliberate. EPN's rules require their exact Creative
+           Gallery file used whole -- no cropping, no recolouring, no
+           resizing to match a row -- and suspend accounts over it; Amazon's
+           operating agreement restricts its mark the same way. We hold
+           neither file. Setting a name in our own type infringes nothing,
+           and a drawn or cropped copy would be a legal problem rather than
+           a design one. Drop the official files in as
+           EBF.PARTNER_LOGOS entries and they will be used automatically --
+           see claude/partners-chain-what-it-needs-9-dec.md. */
+        const named = key => partners.some(p => key(p.name) === key);
+        const k = v => String(v).toLowerCase().replace(/[^a-z0-9]/g, '');
+        if (!partners.some(p => k(p.name) === 'amazon')) {
+          partners.push({ name: 'Amazon', n: null, href: '/search?store=Amazon' });
+        }
+        if (!partners.some(p => k(p.name) === 'ebay')) {
+          partners.push({ name: 'eBay', n: null, href: '/search?store=eBay' });
+        }
+
         const stores = partners;
         if (!stores.length) return;
 
