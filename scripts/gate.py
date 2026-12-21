@@ -69,6 +69,15 @@ STEPS = [
         "written for power stations.",
     ),
     (
+        "Every script still parses on the Python CI publishes with",
+        ["python3", "scripts/check-python-311.py"],
+        "This workspace runs 3.13 and CI runs 3.11. On 21 Dec a backslash "
+        "in an f-string compiled here, built the pages here and passed the "
+        "whole gate here -- then failed the moment CI rebuilt the site. The "
+        "version that builds accepted it and the version that publishes "
+        "refused, so nothing local could warn you.",
+    ),
+    (
         "The 15% floor holds, and holds OFF until a store is ready",
         ["python3", "scripts/test_offer_floor.py"],
         "A gate that ships switched off fails silently: nothing breaks when "

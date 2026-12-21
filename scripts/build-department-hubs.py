@@ -2268,12 +2268,18 @@ def shelf_strip(key, items, current=None):
                f'decoding="async" '
                f'onerror="this.closest(\'.shelf-tile\').classList.add(\'noimg\');'
                f'this.remove()">' if tile else "")
+        # Built outside the f-string on purpose. A backslash inside an
+        # f-string expression is a SyntaxError before Python 3.12, and CI
+        # runs 3.11 while this workspace runs 3.13 -- so the version that
+        # builds the pages accepted it and the version that publishes them
+        # refused, which is the worst way round.
+        here = " here" if current and name == current else ""
+        aria_current = ' aria-current="page"' if here else ""
         parts.append(
             f'      <a class="shelf-tile{"" if tile else " noimg"}'
-            f'{" gold" if gold else ""}'
-            f'{" here" if current and name == current else ""}" '
+            f'{" gold" if gold else ""}{here}" '
             f'href="{esc(href_self)}" aria-label="{esc(name)}, {n} deals"'
-            f'{" aria-current=\'page\'" if current and name == current else ""}'
+            f'{aria_current}'
             f'>{img}{cap}</a>')
     chips = "\n".join(parts)
     strip = (
