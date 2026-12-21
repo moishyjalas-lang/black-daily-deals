@@ -1368,6 +1368,7 @@ CSS = """
      shipped reading "VS & HOME THEATER". Contain fits the whole picture
      every time, whatever the tile does, and the words painted at its
      edges survive. */
+  .brand-note{display:block;margin-top:8px;opacity:.75;font-size:12px;}
   .shelf-tile.gold{background:#17120b;}
   .shelf-tile.gold img{object-fit:contain;background:#17120b;}
   .shelf-tile.gold .gold-cap{position:absolute;right:7px;top:7px;
@@ -2102,6 +2103,36 @@ def _amazon_shelf_stock():
 AMAZON_SHELF_STOCK = _amazon_shelf_stock()
 
 
+def _campaign_disclosures():
+    """Brand-required wording, keyed by the shelf the campaign sits on.
+
+    Some Creator Connections campaigns name an exact disclosure the brand
+    wants on any content posted for them -- Tide and Downy both run through
+    Nehemiah and both ask for #madebynehemiah #nehemiahpartner. The campaign
+    terms make the content link conditional on it: a link submitted without
+    the brand's disclosure is not compliant content, and the bonus
+    commission can be refused.
+
+    Most campaigns ask for nothing beyond the standard affiliate disclosure
+    the footer already carries, so this map is deliberately small and only
+    carries what a brief actually stated.
+    """
+    src = ROOT / "data" / "amazon-campaigns.json"
+    if not src.exists():
+        return {}
+    out = {}
+    for c in json.loads(src.read_text()).get("campaigns", []):
+        text = (c.get("disclosure") or "").strip()
+        if not text:
+            continue
+        key = (c.get("dept"), c.get("sub"))
+        out.setdefault(key, {}).setdefault(text, []).append(c["brand"])
+    return out
+
+
+CAMPAIGN_DISCLOSURES = _campaign_disclosures()
+
+
 def _gold_tiles():
     """MJ's gold-lettered shelf artwork, keyed by the shelf's own href.
 
@@ -2741,6 +2772,19 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
         ],
     }
 
+    # A brand that named its own disclosure gets it on the page its products
+    # are on, so that page can be submitted as the campaign's content link.
+    _disc = []
+    for (_d, _s), _texts in CAMPAIGN_DISCLOSURES.items():
+        if _d != key:
+            continue
+        if only_sub and _s != only_sub:
+            continue
+        for _text, _brands in _texts.items():
+            _disc.append(f'    <span class="brand-note">{esc(" and ".join(sorted(set(_brands))))}: '
+                         f'{esc(_text)}</span>')
+    brand_disclosure = "\n".join(_disc)
+
     sub_attr = f' data-sub="{esc(only_sub)}"' if only_sub else ""
     out_dir = (OUT / key / slug(only_sub)) if only_sub else (OUT / key)
     page_url = f"{SITE}/deals/{key}/" + (f"{slug(only_sub)}/" if only_sub else "")
@@ -2877,6 +2921,7 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
     <span class="amz-note">CERTAIN CONTENT THAT APPEARS ON THIS SITE COMES
     FROM AMAZON. THIS CONTENT IS PROVIDED &lsquo;AS IS&rsquo; AND IS SUBJECT
     TO CHANGE OR REMOVAL AT ANY TIME.</span>
+{brand_disclosure}
   </footer>
 </div>
 {subscribe_block.script_tag(ASSET_V)}
