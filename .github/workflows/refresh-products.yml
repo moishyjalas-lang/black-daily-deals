@@ -153,8 +153,16 @@ jobs:
 
       - name: Commit if anything changed
         id: publish
-        if: steps.changed.outputs.changed == 'yes'
         run: |
+          # NOT gated on the feed having changed. Several steps write
+          # every run whatever the feed did -- data/products.json,
+          # offers.json, approved-not-selling.json, build-info.json,
+          # needs-sorting.json. With the old guard those five were
+          # modified and never committed, and check-all-committed
+          # failed. The 3-hourly schedule always saw a changed feed,
+          # so it only ever showed on a manual refresh -- which is
+          # the first thing anyone does when they want a refresh now.
+          # publish.sh exits cleanly when there is nothing staged.
           # One publish for every store -- scripts/publish.sh.
           # Proven on the Geekbuying refresh before the pipelines
           # that carry the real traffic were moved onto it.
