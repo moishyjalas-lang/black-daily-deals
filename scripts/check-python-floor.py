@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Every script must be valid on the Python that actually publishes the site.
+"""Every script must be valid on the OLDEST Python that publishes the site.
 
 THE BUG THIS EXISTS FOR
 -----------------------
@@ -33,7 +33,26 @@ import pathlib
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-CI_VERSION = (3, 11)
+
+
+def ci_version():
+    """The OLDEST Python any workflow pins -- read, never hardcoded.
+
+    Hardcoding it is how this drifts. On 21 Dec twelve workflows pinned
+    3.12 and refresh-geekbuying alone still pinned 3.11, which is why one
+    f-string broke exactly one workflow and nothing else. A number written
+    in this file would have gone stale the same way the step lists did.
+    """
+    import re
+    found = set()
+    for wf in sorted((ROOT / ".github" / "workflows").glob("*.yml")):
+        for m in re.finditer(r"python-version:\s*[\"']?(\d+)\.(\d+)",
+                             wf.read_text(encoding="utf-8")):
+            found.add((int(m.group(1)), int(m.group(2))))
+    return min(found) if found else (3, 11)
+
+
+CI_VERSION = ci_version()
 
 faults = []
 
@@ -59,7 +78,7 @@ def check(path):
             piece = ast.get_source_segment(src, part)
             if piece is None:
                 continue
-            if "\\" in piece:
+            if CI_VERSION < (3, 12) and "\\" in piece:
                 faults.append((
                     path, getattr(part, "lineno", node.lineno),
                     "backslash inside an f-string expression -- a "
@@ -77,7 +96,7 @@ def self_test():
     """
     broken = (
         "x = f'{\" aria-current=\\'page\\'\" if cond else \"\"}'\n")
-    tmp = ROOT / "scripts" / "__python311_selftest__.py"
+    tmp = ROOT / "scripts" / "__pyfloor_selftest__.py"
     before = len(faults)
     try:
         tmp.write_text(broken, encoding="utf-8")
@@ -86,6 +105,16 @@ def self_test():
         del faults[before:]
     finally:
         tmp.unlink(missing_ok=True)
+    if CI_VERSION >= (3, 12):
+        # The rule does not apply at this floor, so there is nothing to
+        # prove. It stays in the file because the floor is read from the
+        # workflows and a single workflow pinning an older Python brings
+        # the rule straight back -- which is exactly what happened.
+        if caught:
+            print("::error::the backslash rule fired at a floor of %d.%d, "
+                  "where it does not apply." % CI_VERSION)
+            return False
+        return True
     if not caught:
         print("::error::the Python %d.%d check no longer catches a backslash "
               "in an f-string expression, which is the one thing it exists "

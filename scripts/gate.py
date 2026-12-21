@@ -70,7 +70,7 @@ STEPS = [
     ),
     (
         "Every script still parses on the Python CI publishes with",
-        ["python3", "scripts/check-python-311.py"],
+        ["python3", "scripts/check-python-floor.py"],
         "This workspace runs 3.13 and CI runs 3.11. On 21 Dec a backslash "
         "in an f-string compiled here, built the pages here and passed the "
         "whole gate here -- then failed the moment CI rebuilt the site. The "
