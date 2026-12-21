@@ -111,6 +111,30 @@
   .shelf-tile-cap i{color:var(--gold2);font-size:12.5px;font-style:normal;}
   .shelf-tile.noimg{height:152px;display:flex;align-items:flex-end;}
   .shelf-tile.noimg .shelf-tile-cap{background:none;position:static;width:100%;}
+  /* MJ's gold-lettered shelf artwork, 21 Dec. The shelf name is painted
+     into the picture, so the tile prints no name of its own and lays no
+     dark fade over the lettering -- the fade is what the plain tiles use
+     to keep white text readable, and here there is no text to keep. Only
+     the deal count shows, as a small badge clear of the wording. */
+  .shelf-tile.gold img{object-fit:cover;object-position:center;}
+  .shelf-tile.gold .gold-cap{position:absolute;right:8px;top:8px;left:auto;
+    bottom:auto;padding:0;background:none;width:auto;}
+  .shelf-tile.gold .gold-cap i{display:inline-block;font-style:normal;
+    font-size:11px;font-weight:700;line-height:1;padding:4px 7px;
+    border-radius:999px;color:#1b1206;background:rgba(240,200,110,.94);
+    box-shadow:0 1px 4px rgba(0,0,0,.45);}
+  .shelf-tile.gold.here{outline:2px solid #f0c86e;outline-offset:2px;}
+  .shelf.shot-tile.gold .sh-cap{position:absolute;right:8px;top:8px;
+    background:none;padding:0;}
+  .shelf.shot-tile.gold .sh-cap span{font-size:11px;font-weight:700;
+    padding:4px 7px;border-radius:999px;color:#1b1206;
+    background:rgba(240,200,110,.94);}
+  .shelf.shot-tile.gold .sh-pic{aspect-ratio:246/152;}
+  .shelf.shot-tile.gold .sh-pic img{width:100%;height:100%;object-fit:cover;}
+  @media (max-width:560px){
+    .shelf-tile.gold .gold-cap i,
+    .shelf.shot-tile.gold .sh-cap span{font-size:10px;padding:3px 6px;}
+  }
   /* ---- MJ's four pins, as section headers ----------------------------
      Where the Doorbusters band used to be. The pin heads the row of deals
      that earned it; it is never stuck on a product card. */
@@ -351,15 +375,15 @@
   <nav class="strip" aria-label="Shelves in this department">
     <button class="strip-arrow left" type="button" aria-label="Scroll left">&lsaquo;</button>
     <div class="strip-rail">
-      <a class="shelf-tile" href="/deals/sports/cycling/"><img src="/assets/categories/sub/sports--cycling.jpg" alt="Cycling" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Cycling</b><i>117</i></span></a>
-      <a class="shelf-tile noimg" href="/deals/sports/running/"><span class="shelf-tile-cap"><b>Running</b><i>66</i></span></a>
-      <a class="shelf-tile" href="/deals/sports/water-sports/"><img src="/assets/categories/sub/sports--water-sports.jpg" alt="Water Sports" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Water Sports</b><i>54</i></span></a>
-      <a class="shelf-tile" href="/deals/sports/home-gym/"><img src="https://img.gkbcdn.com/p/2026-06-15/Akluer-RL-2000A-Multi-Functional--Arm-Trainer-531628-0._w800_.jpg" alt="Home Gym" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Home Gym</b><i>45</i></span></a>
-      <a class="shelf-tile noimg" href="/deals/sports/racket-sports/"><span class="shelf-tile-cap"><b>Racket Sports</b><i>43</i></span></a>
-      <a class="shelf-tile noimg" href="/deals/sports/yoga-recovery/"><span class="shelf-tile-cap"><b>Yoga &amp; Recovery</b><i>38</i></span></a>
-      <a class="shelf-tile" href="/deals/sports/team-sports/"><img src="/assets/categories/sub/sports--team-sports.jpg" alt="Team Sports" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Team Sports</b><i>37</i></span></a>
-      <a class="shelf-tile noimg here" href="/deals/sports/fan-shop/" aria-current='page'><span class="shelf-tile-cap"><b>Fan Shop</b><i>37</i></span></a>
-      <a class="shelf-tile noimg" href="/deals/sports/golf/"><span class="shelf-tile-cap"><b>Golf</b><i>37</i></span></a>
+      <a class="shelf-tile gold" href="/deals/sports/cycling/" aria-label="Cycling, 117 deals"><img src="//assets/categories/sub-gold/sports--cycling.webp" alt="Cycling" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>117</i></span></a>
+      <a class="shelf-tile gold" href="/deals/sports/running/" aria-label="Running, 66 deals"><img src="//assets/categories/sub-gold/sports--running.webp" alt="Running" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>66</i></span></a>
+      <a class="shelf-tile gold" href="/deals/sports/water-sports/" aria-label="Water Sports, 54 deals"><img src="//assets/categories/sub-gold/sports--water-sports.webp" alt="Water Sports" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>54</i></span></a>
+      <a class="shelf-tile gold" href="/deals/sports/home-gym/" aria-label="Home Gym, 45 deals"><img src="//assets/categories/sub-gold/sports--home-gym.webp" alt="Home Gym" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>45</i></span></a>
+      <a class="shelf-tile gold" href="/deals/sports/racket-sports/" aria-label="Racket Sports, 43 deals"><img src="//assets/categories/sub-gold/sports--racket-sports.webp" alt="Racket Sports" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>43</i></span></a>
+      <a class="shelf-tile gold" href="/deals/sports/yoga-recovery/" aria-label="Yoga &amp; Recovery, 38 deals"><img src="//assets/categories/sub-gold/sports--yoga-recovery.webp" alt="Yoga &amp; Recovery" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>38</i></span></a>
+      <a class="shelf-tile gold" href="/deals/sports/team-sports/" aria-label="Team Sports, 37 deals"><img src="//assets/categories/sub-gold/sports--team-sports.webp" alt="Team Sports" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>37</i></span></a>
+      <a class="shelf-tile gold here" href="/deals/sports/fan-shop/" aria-label="Fan Shop, 37 deals" aria-current='page'><img src="//assets/categories/sub-gold/sports--fan-shop.webp" alt="Fan Shop" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>37</i></span></a>
+      <a class="shelf-tile gold" href="/deals/sports/golf/" aria-label="Golf, 37 deals"><img src="//assets/categories/sub-gold/sports--golf.webp" alt="Golf" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>37</i></span></a>
     </div>
     <button class="strip-arrow right" type="button" aria-label="Scroll right">&rsaquo;</button>
   </nav>
@@ -378,18 +402,7 @@
     <p class="pincount" role="status"></p>
   </nav>
 
-  <section class="shelves">
-    <h2>Everything inside Sports</h2>
-    <div class="shelf-grid">
-      <a class="shelf shot-tile" href="/deals/sports/home-gym/"><span class="sh-pic"><img src="https://i.ebayimg.com/images/g/m4gAAeSwmmZqh0Wu/s-l500.jpg" alt="Home Gym" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap"><b>Home Gym</b><span>12 deals</span></span></a>
-      <a class="shelf shot-tile" href="/deals/sports/cycling/"><span class="sh-pic"><img src="/assets/categories/sub/sports--cycling.jpg" alt="Cycling" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap"><b>Cycling</b><span>36 deals</span></span></a>
-      <a class="shelf shot-tile" href="/deals/sports/golf/"><span class="sh-pic"><img src="https://i.ebayimg.com/images/g/zioAAeSwYoJrCUfI/s-l500.jpg" alt="Golf" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap"><b>Golf</b><span>10 on eBay</span></span></a>
-      <a class="shelf shot-tile" href="/deals/sports/team-sports/"><span class="sh-pic"><img src="/assets/categories/sub/sports--team-sports.jpg" alt="Team Sports" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap"><b>Team Sports</b><span>3 deals</span></span></a>
-      <a class="shelf shot-tile" href="/deals/sports/water-sports/"><span class="sh-pic"><img src="/assets/categories/sub/sports--water-sports.jpg" alt="Water Sports" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap"><b>Water Sports</b><span>at our partners</span></span></a>
-      <a class="shelf" href="/deals/sports/fan-shop/" data-shelfpic="Fan Shop"><b>Fan Shop</b><span>at our partners</span></a>
-      <a class="shelf" href="/deals/sports/yoga-recovery/" data-shelfpic="Yoga &amp; Recovery"><b>Yoga &amp; Recovery</b><span>at our partners</span></a>
-    </div>
-  </section>
+
 
   <div class="shoprow">
   <aside class="frail filter-col" id="frail" hidden>
@@ -407,6 +420,19 @@
      Tap <strong>All Deals</strong> to see everything again.</p>
   </div>
   </div>
+
+  <section class="shelves">
+    <h2>Everything inside Sports</h2>
+    <div class="shelf-grid">
+      <a class="shelf shot-tile gold" href="/deals/sports/home-gym/" aria-label="Home Gym"><span class="sh-pic"><img src="/assets/categories/sub-gold/sports--home-gym.webp" alt="Home Gym" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>12 deals</span></span></a>
+      <a class="shelf shot-tile gold" href="/deals/sports/cycling/" aria-label="Cycling"><span class="sh-pic"><img src="/assets/categories/sub-gold/sports--cycling.webp" alt="Cycling" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>36 deals</span></span></a>
+      <a class="shelf shot-tile gold" href="/deals/sports/golf/" aria-label="Golf"><span class="sh-pic"><img src="/assets/categories/sub-gold/sports--golf.webp" alt="Golf" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>10 on eBay</span></span></a>
+      <a class="shelf shot-tile gold" href="/deals/sports/team-sports/" aria-label="Team Sports"><span class="sh-pic"><img src="/assets/categories/sub-gold/sports--team-sports.webp" alt="Team Sports" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>3 deals</span></span></a>
+      <a class="shelf shot-tile gold" href="/deals/sports/water-sports/" aria-label="Water Sports"><span class="sh-pic"><img src="/assets/categories/sub-gold/sports--water-sports.webp" alt="Water Sports" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>at our partners</span></span></a>
+      <a class="shelf shot-tile gold" href="/deals/sports/fan-shop/" aria-label="Fan Shop"><span class="sh-pic"><img src="/assets/categories/sub-gold/sports--fan-shop.webp" alt="Fan Shop" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>at our partners</span></span></a>
+      <a class="shelf shot-tile gold" href="/deals/sports/yoga-recovery/" aria-label="Yoga &amp; Recovery"><span class="sh-pic"><img src="/assets/categories/sub-gold/sports--yoga-recovery.webp" alt="Yoga &amp; Recovery" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>at our partners</span></span></a>
+    </div>
+  </section>
 
   <p class="note">Shelves here: <a href="/deals/sports/cycling/">Cycling</a> &middot; <a href="/deals/sports/running/">Running</a> &middot; <a href="/deals/sports/water-sports/">Water Sports</a> &middot; <a href="/deals/sports/home-gym/">Home Gym</a> &middot; <a href="/deals/sports/racket-sports/">Racket Sports</a> &middot; <a href="/deals/sports/yoga-recovery/">Yoga &amp; Recovery</a> &middot; <a href="/deals/sports/team-sports/">Team Sports</a> &middot; <a href="/deals/sports/fan-shop/">Fan Shop</a> &middot; <a href="/deals/sports/golf/">Golf</a></p>
 

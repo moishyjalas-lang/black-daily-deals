@@ -111,6 +111,30 @@
   .shelf-tile-cap i{color:var(--gold2);font-size:12.5px;font-style:normal;}
   .shelf-tile.noimg{height:152px;display:flex;align-items:flex-end;}
   .shelf-tile.noimg .shelf-tile-cap{background:none;position:static;width:100%;}
+  /* MJ's gold-lettered shelf artwork, 21 Dec. The shelf name is painted
+     into the picture, so the tile prints no name of its own and lays no
+     dark fade over the lettering -- the fade is what the plain tiles use
+     to keep white text readable, and here there is no text to keep. Only
+     the deal count shows, as a small badge clear of the wording. */
+  .shelf-tile.gold img{object-fit:cover;object-position:center;}
+  .shelf-tile.gold .gold-cap{position:absolute;right:8px;top:8px;left:auto;
+    bottom:auto;padding:0;background:none;width:auto;}
+  .shelf-tile.gold .gold-cap i{display:inline-block;font-style:normal;
+    font-size:11px;font-weight:700;line-height:1;padding:4px 7px;
+    border-radius:999px;color:#1b1206;background:rgba(240,200,110,.94);
+    box-shadow:0 1px 4px rgba(0,0,0,.45);}
+  .shelf-tile.gold.here{outline:2px solid #f0c86e;outline-offset:2px;}
+  .shelf.shot-tile.gold .sh-cap{position:absolute;right:8px;top:8px;
+    background:none;padding:0;}
+  .shelf.shot-tile.gold .sh-cap span{font-size:11px;font-weight:700;
+    padding:4px 7px;border-radius:999px;color:#1b1206;
+    background:rgba(240,200,110,.94);}
+  .shelf.shot-tile.gold .sh-pic{aspect-ratio:246/152;}
+  .shelf.shot-tile.gold .sh-pic img{width:100%;height:100%;object-fit:cover;}
+  @media (max-width:560px){
+    .shelf-tile.gold .gold-cap i,
+    .shelf.shot-tile.gold .sh-cap span{font-size:10px;padding:3px 6px;}
+  }
   /* ---- MJ's four pins, as section headers ----------------------------
      Where the Doorbusters band used to be. The pin heads the row of deals
      that earned it; it is never stuck on a product card. */
@@ -351,10 +375,10 @@
   <nav class="strip" aria-label="Shelves in this department">
     <button class="strip-arrow left" type="button" aria-label="Scroll left">&lsaquo;</button>
     <div class="strip-rail">
-      <a class="shelf-tile here" href="/deals/gift-cards/store-gift-cards/" aria-current='page'><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675014630/07675014630_93045_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Store Gift Cards" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Store Gift Cards</b><i>628</i></span></a>
-      <a class="shelf-tile" href="/deals/gift-cards/restaurant-dining-cards/"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675006360/07675006360_93692_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Restaurant &amp; Dining Cards" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Restaurant &amp; Dining Cards</b><i>123</i></span></a>
-      <a class="shelf-tile" href="/deals/gift-cards/entertainment-gaming-cards/"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675005186/07675005186_81772_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Entertainment &amp; Gaming Cards" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Entertainment &amp; Gaming Cards</b><i>75</i></span></a>
-      <a class="shelf-tile" href="/deals/gift-cards/multi-store-gift-cards/"><img src="https://www.giftcards.com/content/dam/bhn/live/nam/us/en/catalog-assets/product-images/07675044187/07675044187_1009002_master.png/_jcr_content/renditions/cq5dam.thumbnail.319.319.png" alt="Multi-Store Gift Cards" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Multi-Store Gift Cards</b><i>52</i></span></a>
+      <a class="shelf-tile gold here" href="/deals/gift-cards/store-gift-cards/" aria-label="Store Gift Cards, 628 deals" aria-current='page'><img src="//assets/categories/sub-gold/gift-cards--store-gift-cards.webp" alt="Store Gift Cards" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>628</i></span></a>
+      <a class="shelf-tile gold" href="/deals/gift-cards/restaurant-dining-cards/" aria-label="Restaurant &amp; Dining Cards, 123 deals"><img src="//assets/categories/sub-gold/gift-cards--restaurant-dining-cards.webp" alt="Restaurant &amp; Dining Cards" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>123</i></span></a>
+      <a class="shelf-tile gold" href="/deals/gift-cards/entertainment-gaming-cards/" aria-label="Entertainment &amp; Gaming Cards, 75 deals"><img src="//assets/categories/sub-gold/gift-cards--entertainment-gaming-cards.webp" alt="Entertainment &amp; Gaming Cards" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>75</i></span></a>
+      <a class="shelf-tile gold" href="/deals/gift-cards/multi-store-gift-cards/" aria-label="Multi-Store Gift Cards, 52 deals"><img src="//assets/categories/sub-gold/gift-cards--multi-store-gift-cards.webp" alt="Multi-Store Gift Cards" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>52</i></span></a>
     </div>
     <button class="strip-arrow right" type="button" aria-label="Scroll right">&rsaquo;</button>
   </nav>
@@ -822,6 +846,8 @@
      Tap <strong>All Deals</strong> to see everything again.</p>
   </div>
   </div>
+
+
 
   <p class="note">Shelves here: <a href="/deals/gift-cards/store-gift-cards/">Store Gift Cards</a> &middot; <a href="/deals/gift-cards/restaurant-dining-cards/">Restaurant &amp; Dining Cards</a> &middot; <a href="/deals/gift-cards/entertainment-gaming-cards/">Entertainment &amp; Gaming Cards</a> &middot; <a href="/deals/gift-cards/multi-store-gift-cards/">Multi-Store Gift Cards</a></p>
 

@@ -111,6 +111,30 @@
   .shelf-tile-cap i{color:var(--gold2);font-size:12.5px;font-style:normal;}
   .shelf-tile.noimg{height:152px;display:flex;align-items:flex-end;}
   .shelf-tile.noimg .shelf-tile-cap{background:none;position:static;width:100%;}
+  /* MJ's gold-lettered shelf artwork, 21 Dec. The shelf name is painted
+     into the picture, so the tile prints no name of its own and lays no
+     dark fade over the lettering -- the fade is what the plain tiles use
+     to keep white text readable, and here there is no text to keep. Only
+     the deal count shows, as a small badge clear of the wording. */
+  .shelf-tile.gold img{object-fit:cover;object-position:center;}
+  .shelf-tile.gold .gold-cap{position:absolute;right:8px;top:8px;left:auto;
+    bottom:auto;padding:0;background:none;width:auto;}
+  .shelf-tile.gold .gold-cap i{display:inline-block;font-style:normal;
+    font-size:11px;font-weight:700;line-height:1;padding:4px 7px;
+    border-radius:999px;color:#1b1206;background:rgba(240,200,110,.94);
+    box-shadow:0 1px 4px rgba(0,0,0,.45);}
+  .shelf-tile.gold.here{outline:2px solid #f0c86e;outline-offset:2px;}
+  .shelf.shot-tile.gold .sh-cap{position:absolute;right:8px;top:8px;
+    background:none;padding:0;}
+  .shelf.shot-tile.gold .sh-cap span{font-size:11px;font-weight:700;
+    padding:4px 7px;border-radius:999px;color:#1b1206;
+    background:rgba(240,200,110,.94);}
+  .shelf.shot-tile.gold .sh-pic{aspect-ratio:246/152;}
+  .shelf.shot-tile.gold .sh-pic img{width:100%;height:100%;object-fit:cover;}
+  @media (max-width:560px){
+    .shelf-tile.gold .gold-cap i,
+    .shelf.shot-tile.gold .sh-cap span{font-size:10px;padding:3px 6px;}
+  }
   /* ---- MJ's four pins, as section headers ----------------------------
      Where the Doorbusters band used to be. The pin heads the row of deals
      that earned it; it is never stuck on a product card. */
@@ -351,13 +375,13 @@
   <nav class="strip" aria-label="Shelves in this department">
     <button class="strip-arrow left" type="button" aria-label="Scroll left">&lsaquo;</button>
     <div class="strip-rail">
-      <a class="shelf-tile" href="/deals/appliances/vacuums-floor-care/"><img src="https://img.gkbcdn.com/p/2026-05-21/AIRROBO-TBPC20-Cordless-Robotic-Pool-Cleaner-531543-0._w800_.jpg" alt="Vacuums &amp; Floor Care" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Vacuums &amp; Floor Care</b><i>90</i></span></a>
-      <a class="shelf-tile noimg" href="/deals/appliances/microwaves/"><span class="shelf-tile-cap"><b>Microwaves</b><i>60</i></span></a>
-      <a class="shelf-tile here" href="/deals/appliances/heating-cooling-air/" aria-current='page'><img src="https://img.gkbcdn.com/p/2025-11-19/humilabs-12l-dehumidifier-with-24h-timer-06adb6-1763546861653._w800_.jpg" alt="Heating, Cooling &amp; Air" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Heating, Cooling &amp; Air</b><i>58</i></span></a>
-      <a class="shelf-tile noimg" href="/deals/appliances/laundry/"><span class="shelf-tile-cap"><b>Laundry</b><i>53</i></span></a>
-      <a class="shelf-tile noimg" href="/deals/appliances/refrigerators-freezers/"><span class="shelf-tile-cap"><b>Refrigerators &amp; Freezers</b><i>43</i></span></a>
-      <a class="shelf-tile noimg" href="/deals/appliances/ranges-ovens/"><span class="shelf-tile-cap"><b>Ranges &amp; Ovens</b><i>39</i></span></a>
-      <a class="shelf-tile noimg" href="/deals/appliances/dishwashers/"><span class="shelf-tile-cap"><b>Dishwashers</b><i>29</i></span></a>
+      <a class="shelf-tile gold" href="/deals/appliances/vacuums-floor-care/" aria-label="Vacuums &amp; Floor Care, 90 deals"><img src="//assets/categories/sub-gold/appliances--vacuums-floor-care.webp" alt="Vacuums &amp; Floor Care" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>90</i></span></a>
+      <a class="shelf-tile gold" href="/deals/appliances/microwaves/" aria-label="Microwaves, 60 deals"><img src="//assets/categories/sub-gold/appliances--microwaves.webp" alt="Microwaves" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>60</i></span></a>
+      <a class="shelf-tile gold here" href="/deals/appliances/heating-cooling-air/" aria-label="Heating, Cooling &amp; Air, 58 deals" aria-current='page'><img src="//assets/categories/sub-gold/appliances--heating-cooling-air.webp" alt="Heating, Cooling &amp; Air" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>58</i></span></a>
+      <a class="shelf-tile gold" href="/deals/appliances/laundry/" aria-label="Laundry, 53 deals"><img src="//assets/categories/sub-gold/appliances--laundry.webp" alt="Laundry" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>53</i></span></a>
+      <a class="shelf-tile gold" href="/deals/appliances/refrigerators-freezers/" aria-label="Refrigerators &amp; Freezers, 43 deals"><img src="//assets/categories/sub-gold/appliances--refrigerators-freezers.webp" alt="Refrigerators &amp; Freezers" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>43</i></span></a>
+      <a class="shelf-tile gold" href="/deals/appliances/ranges-ovens/" aria-label="Ranges &amp; Ovens, 39 deals"><img src="//assets/categories/sub-gold/appliances--ranges-ovens.webp" alt="Ranges &amp; Ovens" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>39</i></span></a>
+      <a class="shelf-tile gold" href="/deals/appliances/dishwashers/" aria-label="Dishwashers, 29 deals"><img src="//assets/categories/sub-gold/appliances--dishwashers.webp" alt="Dishwashers" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>29</i></span></a>
     </div>
     <button class="strip-arrow right" type="button" aria-label="Scroll right">&rsaquo;</button>
   </nav>
@@ -376,18 +400,7 @@
     <p class="pincount" role="status"></p>
   </nav>
 
-  <section class="shelves">
-    <h2>Everything inside Appliances</h2>
-    <div class="shelf-grid">
-      <a class="shelf shot-tile" href="/deals/appliances/refrigerators-freezers/"><span class="sh-pic"><img src="https://i.ebayimg.com/images/g/bgsAAeSwIOln~rsZ/s-l500.jpg" alt="Refrigerators &amp; Freezers" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap"><b>Refrigerators &amp; Freezers</b><span>1 on eBay</span></span></a>
-      <a class="shelf" href="/deals/appliances/laundry/" data-shelfpic="Laundry"><b>Laundry</b><span>at our partners</span></a>
-      <a class="shelf" href="/deals/appliances/dishwashers/" data-shelfpic="Dishwashers"><b>Dishwashers</b><span>at our partners</span></a>
-      <a class="shelf shot-tile" href="/deals/appliances/ranges-ovens/"><span class="sh-pic"><img src="https://i.ebayimg.com/images/g/iZYAAeSwjXpq2IZW/s-l500.jpg" alt="Ranges &amp; Ovens" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap"><b>Ranges &amp; Ovens</b><span>5 on eBay</span></span></a>
-      <a class="shelf shot-tile" href="/deals/appliances/microwaves/"><span class="sh-pic"><img src="https://i.ebayimg.com/images/g/S7sAAeSwkONpqLHJ/s-l500.jpg" alt="Microwaves" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap"><b>Microwaves</b><span>2 on eBay</span></span></a>
-      <a class="shelf shot-tile" href="/deals/appliances/vacuums-floor-care/"><span class="sh-pic"><img src="https://i.ebayimg.com/images/g/x3MAAeSwNJ9q6UVo/s-l500.jpg" alt="Vacuums &amp; Floor Care" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap"><b>Vacuums &amp; Floor Care</b><span>39 deals</span></span></a>
-      <a class="shelf shot-tile" href="/deals/appliances/heating-cooling-air/"><span class="sh-pic"><img src="https://img.gkbcdn.com/p/2025-11-19/humilabs-12l-dehumidifier-with-24h-timer-06adb6-1763546861653._w800_.jpg" alt="Heating, Cooling &amp; Air" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap"><b>Heating, Cooling &amp; Air</b><span>3 deals</span></span></a>
-    </div>
-  </section>
+
 
   <div class="shoprow">
   <aside class="frail filter-col" id="frail" hidden>
@@ -431,6 +444,19 @@
      Tap <strong>All Deals</strong> to see everything again.</p>
   </div>
   </div>
+
+  <section class="shelves">
+    <h2>Everything inside Appliances</h2>
+    <div class="shelf-grid">
+      <a class="shelf shot-tile gold" href="/deals/appliances/refrigerators-freezers/" aria-label="Refrigerators &amp; Freezers"><span class="sh-pic"><img src="/assets/categories/sub-gold/appliances--refrigerators-freezers.webp" alt="Refrigerators &amp; Freezers" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>1 on eBay</span></span></a>
+      <a class="shelf shot-tile gold" href="/deals/appliances/laundry/" aria-label="Laundry"><span class="sh-pic"><img src="/assets/categories/sub-gold/appliances--laundry.webp" alt="Laundry" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>at our partners</span></span></a>
+      <a class="shelf shot-tile gold" href="/deals/appliances/dishwashers/" aria-label="Dishwashers"><span class="sh-pic"><img src="/assets/categories/sub-gold/appliances--dishwashers.webp" alt="Dishwashers" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>at our partners</span></span></a>
+      <a class="shelf shot-tile gold" href="/deals/appliances/ranges-ovens/" aria-label="Ranges &amp; Ovens"><span class="sh-pic"><img src="/assets/categories/sub-gold/appliances--ranges-ovens.webp" alt="Ranges &amp; Ovens" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>5 on eBay</span></span></a>
+      <a class="shelf shot-tile gold" href="/deals/appliances/microwaves/" aria-label="Microwaves"><span class="sh-pic"><img src="/assets/categories/sub-gold/appliances--microwaves.webp" alt="Microwaves" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>2 on eBay</span></span></a>
+      <a class="shelf shot-tile gold" href="/deals/appliances/vacuums-floor-care/" aria-label="Vacuums &amp; Floor Care"><span class="sh-pic"><img src="/assets/categories/sub-gold/appliances--vacuums-floor-care.webp" alt="Vacuums &amp; Floor Care" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>39 deals</span></span></a>
+      <a class="shelf shot-tile gold" href="/deals/appliances/heating-cooling-air/" aria-label="Heating, Cooling &amp; Air"><span class="sh-pic"><img src="/assets/categories/sub-gold/appliances--heating-cooling-air.webp" alt="Heating, Cooling &amp; Air" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>3 deals</span></span></a>
+    </div>
+  </section>
 
   <p class="note">Shelves here: <a href="/deals/appliances/vacuums-floor-care/">Vacuums &amp; Floor Care</a> &middot; <a href="/deals/appliances/microwaves/">Microwaves</a> &middot; <a href="/deals/appliances/heating-cooling-air/">Heating, Cooling &amp; Air</a> &middot; <a href="/deals/appliances/laundry/">Laundry</a> &middot; <a href="/deals/appliances/refrigerators-freezers/">Refrigerators &amp; Freezers</a> &middot; <a href="/deals/appliances/ranges-ovens/">Ranges &amp; Ovens</a> &middot; <a href="/deals/appliances/dishwashers/">Dishwashers</a></p>
 

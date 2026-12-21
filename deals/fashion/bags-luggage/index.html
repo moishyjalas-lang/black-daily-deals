@@ -111,6 +111,30 @@
   .shelf-tile-cap i{color:var(--gold2);font-size:12.5px;font-style:normal;}
   .shelf-tile.noimg{height:152px;display:flex;align-items:flex-end;}
   .shelf-tile.noimg .shelf-tile-cap{background:none;position:static;width:100%;}
+  /* MJ's gold-lettered shelf artwork, 21 Dec. The shelf name is painted
+     into the picture, so the tile prints no name of its own and lays no
+     dark fade over the lettering -- the fade is what the plain tiles use
+     to keep white text readable, and here there is no text to keep. Only
+     the deal count shows, as a small badge clear of the wording. */
+  .shelf-tile.gold img{object-fit:cover;object-position:center;}
+  .shelf-tile.gold .gold-cap{position:absolute;right:8px;top:8px;left:auto;
+    bottom:auto;padding:0;background:none;width:auto;}
+  .shelf-tile.gold .gold-cap i{display:inline-block;font-style:normal;
+    font-size:11px;font-weight:700;line-height:1;padding:4px 7px;
+    border-radius:999px;color:#1b1206;background:rgba(240,200,110,.94);
+    box-shadow:0 1px 4px rgba(0,0,0,.45);}
+  .shelf-tile.gold.here{outline:2px solid #f0c86e;outline-offset:2px;}
+  .shelf.shot-tile.gold .sh-cap{position:absolute;right:8px;top:8px;
+    background:none;padding:0;}
+  .shelf.shot-tile.gold .sh-cap span{font-size:11px;font-weight:700;
+    padding:4px 7px;border-radius:999px;color:#1b1206;
+    background:rgba(240,200,110,.94);}
+  .shelf.shot-tile.gold .sh-pic{aspect-ratio:246/152;}
+  .shelf.shot-tile.gold .sh-pic img{width:100%;height:100%;object-fit:cover;}
+  @media (max-width:560px){
+    .shelf-tile.gold .gold-cap i,
+    .shelf.shot-tile.gold .sh-cap span{font-size:10px;padding:3px 6px;}
+  }
   /* ---- MJ's four pins, as section headers ----------------------------
      Where the Doorbusters band used to be. The pin heads the row of deals
      that earned it; it is never stuck on a product card. */
@@ -351,12 +375,12 @@
   <nav class="strip" aria-label="Shelves in this department">
     <button class="strip-arrow left" type="button" aria-label="Scroll left">&lsaquo;</button>
     <div class="strip-rail">
-      <a class="shelf-tile noimg" href="/deals/fashion/women-s-clothing/"><span class="shelf-tile-cap"><b>Women&#x27;s Clothing</b><i>76</i></span></a>
-      <a class="shelf-tile noimg" href="/deals/fashion/men-s-clothing/"><span class="shelf-tile-cap"><b>Men&#x27;s Clothing</b><i>73</i></span></a>
-      <a class="shelf-tile here" href="/deals/fashion/bags-luggage/" aria-current='page'><img src="/assets/categories/sub/fashion--bags-and-luggage.jpg" alt="Bags &amp; Luggage" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Bags &amp; Luggage</b><i>69</i></span></a>
-      <a class="shelf-tile" href="/deals/fashion/accessories/"><img src="/assets/categories/sub/fashion--accessories.jpg" alt="Accessories" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Accessories</b><i>60</i></span></a>
-      <a class="shelf-tile noimg" href="/deals/fashion/kids-clothing/"><span class="shelf-tile-cap"><b>Kids&#x27; Clothing</b><i>40</i></span></a>
-      <a class="shelf-tile noimg" href="/deals/fashion/men-s-workwear/"><span class="shelf-tile-cap"><b>Men&#x27;s Workwear</b><i>31</i></span></a>
+      <a class="shelf-tile gold" href="/deals/fashion/women-s-clothing/" aria-label="Women&#x27;s Clothing, 76 deals"><img src="//assets/categories/sub-gold/fashion--women-s-clothing.webp" alt="Women&#x27;s Clothing" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>76</i></span></a>
+      <a class="shelf-tile gold" href="/deals/fashion/men-s-clothing/" aria-label="Men&#x27;s Clothing, 73 deals"><img src="//assets/categories/sub-gold/fashion--men-s-clothing.webp" alt="Men&#x27;s Clothing" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>73</i></span></a>
+      <a class="shelf-tile gold here" href="/deals/fashion/bags-luggage/" aria-label="Bags &amp; Luggage, 69 deals" aria-current='page'><img src="//assets/categories/sub-gold/fashion--bags-luggage.webp" alt="Bags &amp; Luggage" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>69</i></span></a>
+      <a class="shelf-tile gold" href="/deals/fashion/accessories/" aria-label="Accessories, 60 deals"><img src="//assets/categories/sub-gold/fashion--accessories.webp" alt="Accessories" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>60</i></span></a>
+      <a class="shelf-tile gold" href="/deals/fashion/kids-clothing/" aria-label="Kids&#x27; Clothing, 40 deals"><img src="//assets/categories/sub-gold/fashion--kids-clothing.webp" alt="Kids&#x27; Clothing" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>40</i></span></a>
+      <a class="shelf-tile gold" href="/deals/fashion/men-s-workwear/" aria-label="Men&#x27;s Workwear, 31 deals"><img src="//assets/categories/sub-gold/fashion--men-s-workwear.webp" alt="Men&#x27;s Workwear" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>31</i></span></a>
     </div>
     <button class="strip-arrow right" type="button" aria-label="Scroll right">&rsaquo;</button>
   </nav>
@@ -375,17 +399,7 @@
     <p class="pincount" role="status"></p>
   </nav>
 
-  <section class="shelves">
-    <h2>Everything inside Fashion</h2>
-    <div class="shelf-grid">
-      <a class="shelf shot-tile" href="/deals/fashion/men-s-clothing/"><span class="sh-pic"><img src="https://i.ebayimg.com/images/g/dlwAAeSwIGhqFWAv/s-l500.jpg" alt="Men&#x27;s Clothing" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap"><b>Men&#x27;s Clothing</b><span>10 on eBay</span></span></a>
-      <a class="shelf" href="/deals/fashion/men-s-workwear/" data-shelfpic="Men&#x27;s Workwear"><b>Men&#x27;s Workwear</b><span>at our partners</span></a>
-      <a class="shelf shot-tile" href="/deals/fashion/women-s-clothing/"><span class="sh-pic"><img src="https://i.ebayimg.com/images/g/PwYAAeSwW8Bo~D9G/s-l500.jpg" alt="Women&#x27;s Clothing" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap"><b>Women&#x27;s Clothing</b><span>10 on eBay</span></span></a>
-      <a class="shelf" href="/deals/fashion/kids-clothing/" data-shelfpic="Kids&#x27; Clothing"><b>Kids&#x27; Clothing</b><span>at our partners</span></a>
-      <a class="shelf shot-tile" href="/deals/fashion/bags-luggage/"><span class="sh-pic"><img src="/assets/categories/sub/fashion--bags-and-luggage.jpg" alt="Bags &amp; Luggage" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap"><b>Bags &amp; Luggage</b><span>1 of ours, 5 on eBay</span></span></a>
-      <a class="shelf shot-tile" href="/deals/fashion/accessories/"><span class="sh-pic"><img src="/assets/categories/sub/fashion--accessories.jpg" alt="Accessories" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap"><b>Accessories</b><span>3 of ours, 2 on eBay</span></span></a>
-    </div>
-  </section>
+
 
   <div class="shoprow">
   <aside class="frail filter-col" id="frail" hidden>
@@ -411,6 +425,18 @@
      Tap <strong>All Deals</strong> to see everything again.</p>
   </div>
   </div>
+
+  <section class="shelves">
+    <h2>Everything inside Fashion</h2>
+    <div class="shelf-grid">
+      <a class="shelf shot-tile gold" href="/deals/fashion/men-s-clothing/" aria-label="Men&#x27;s Clothing"><span class="sh-pic"><img src="/assets/categories/sub-gold/fashion--men-s-clothing.webp" alt="Men&#x27;s Clothing" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>10 on eBay</span></span></a>
+      <a class="shelf shot-tile gold" href="/deals/fashion/men-s-workwear/" aria-label="Men&#x27;s Workwear"><span class="sh-pic"><img src="/assets/categories/sub-gold/fashion--men-s-workwear.webp" alt="Men&#x27;s Workwear" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>at our partners</span></span></a>
+      <a class="shelf shot-tile gold" href="/deals/fashion/women-s-clothing/" aria-label="Women&#x27;s Clothing"><span class="sh-pic"><img src="/assets/categories/sub-gold/fashion--women-s-clothing.webp" alt="Women&#x27;s Clothing" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>10 on eBay</span></span></a>
+      <a class="shelf shot-tile gold" href="/deals/fashion/kids-clothing/" aria-label="Kids&#x27; Clothing"><span class="sh-pic"><img src="/assets/categories/sub-gold/fashion--kids-clothing.webp" alt="Kids&#x27; Clothing" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>at our partners</span></span></a>
+      <a class="shelf shot-tile gold" href="/deals/fashion/bags-luggage/" aria-label="Bags &amp; Luggage"><span class="sh-pic"><img src="/assets/categories/sub-gold/fashion--bags-luggage.webp" alt="Bags &amp; Luggage" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>1 of ours, 5 on eBay</span></span></a>
+      <a class="shelf shot-tile gold" href="/deals/fashion/accessories/" aria-label="Accessories"><span class="sh-pic"><img src="/assets/categories/sub-gold/fashion--accessories.webp" alt="Accessories" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>3 of ours, 2 on eBay</span></span></a>
+    </div>
+  </section>
 
   <p class="note">Shelves here: <a href="/deals/fashion/women-s-clothing/">Women&#x27;s Clothing</a> &middot; <a href="/deals/fashion/men-s-clothing/">Men&#x27;s Clothing</a> &middot; <a href="/deals/fashion/bags-luggage/">Bags &amp; Luggage</a> &middot; <a href="/deals/fashion/accessories/">Accessories</a> &middot; <a href="/deals/fashion/kids-clothing/">Kids&#x27; Clothing</a> &middot; <a href="/deals/fashion/men-s-workwear/">Men&#x27;s Workwear</a></p>
 

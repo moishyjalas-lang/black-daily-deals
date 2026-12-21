@@ -1355,6 +1355,30 @@ CSS = """
   .shelf-tile-cap i{color:var(--gold2);font-size:12.5px;font-style:normal;}
   .shelf-tile.noimg{height:152px;display:flex;align-items:flex-end;}
   .shelf-tile.noimg .shelf-tile-cap{background:none;position:static;width:100%;}
+  /* MJ's gold-lettered shelf artwork, 21 Dec. The shelf name is painted
+     into the picture, so the tile prints no name of its own and lays no
+     dark fade over the lettering -- the fade is what the plain tiles use
+     to keep white text readable, and here there is no text to keep. Only
+     the deal count shows, as a small badge clear of the wording. */
+  .shelf-tile.gold img{object-fit:cover;object-position:center;}
+  .shelf-tile.gold .gold-cap{position:absolute;right:8px;top:8px;left:auto;
+    bottom:auto;padding:0;background:none;width:auto;}
+  .shelf-tile.gold .gold-cap i{display:inline-block;font-style:normal;
+    font-size:11px;font-weight:700;line-height:1;padding:4px 7px;
+    border-radius:999px;color:#1b1206;background:rgba(240,200,110,.94);
+    box-shadow:0 1px 4px rgba(0,0,0,.45);}
+  .shelf-tile.gold.here{outline:2px solid #f0c86e;outline-offset:2px;}
+  .shelf.shot-tile.gold .sh-cap{position:absolute;right:8px;top:8px;
+    background:none;padding:0;}
+  .shelf.shot-tile.gold .sh-cap span{font-size:11px;font-weight:700;
+    padding:4px 7px;border-radius:999px;color:#1b1206;
+    background:rgba(240,200,110,.94);}
+  .shelf.shot-tile.gold .sh-pic{aspect-ratio:246/152;}
+  .shelf.shot-tile.gold .sh-pic img{width:100%;height:100%;object-fit:cover;}
+  @media (max-width:560px){
+    .shelf-tile.gold .gold-cap i,
+    .shelf.shot-tile.gold .sh-cap span{font-size:10px;padding:3px 6px;}
+  }
   /* ---- MJ's four pins, as section headers ----------------------------
      Where the Doorbusters band used to be. The pin heads the row of deals
      that earned it; it is never stuck on a product card. */
@@ -2043,6 +2067,37 @@ def _amazon_shelf_stock():
 AMAZON_SHELF_STOCK = _amazon_shelf_stock()
 
 
+def _gold_tiles():
+    """MJ's gold-lettered shelf artwork, keyed by the shelf's own href.
+
+    He sent 239 of these on 21 Dec, one per shelf path, named
+    dept--shelf.webp and shipped with an explicit href-to-file map. The map
+    is the authority, not the filename and not the display name: two
+    departments can both have a "Lighting" shelf and only the full href
+    tells them apart.
+
+    The shelf title is painted into the artwork. So a tile that gets one of
+    these must not print the name underneath it as well -- that is the
+    second title his brief rules out. The count still shows, as a small
+    badge, and the link keeps an accessible name of its own.
+    """
+    src = ROOT / "data" / "shelf-gold-map.json"
+    if not src.exists():
+        return {}
+    out = {}
+    for row in json.loads(src.read_text()):
+        href, img = row.get("href"), row.get("image") or ""
+        if not href or not img:
+            continue
+        rel = "assets/categories/sub-gold/" + img.rsplit("/", 1)[-1]
+        if (ROOT / rel).exists():
+            out[href] = "/" + rel
+    return out
+
+
+GOLD_TILES = _gold_tiles()
+
+
 def shelf_strip(key, items, current=None):
     """The scrolling shelf strip, and the tier filter above the grid.
 
@@ -2112,8 +2167,16 @@ def shelf_strip(key, items, current=None):
 
     parts = []
     for name, n in shelves:
-        tile = tile_for(name)
-        cap = (f'<span class="shelf-tile-cap"><b>{esc(name)}</b>'
+        href_self = f"/deals/{key}/{slug(name)}/"
+        gold = GOLD_TILES.get(href_self)
+        tile = gold or tile_for(name)
+        # The gold artwork already carries the shelf name in lettering. A
+        # caption under it would read the title twice, so a gold tile gets
+        # the count alone, as a small badge, and the link carries the name
+        # for a screen reader through aria-label below.
+        cap = (f'<span class="shelf-tile-cap gold-cap"><i>{n}</i></span>'
+               if gold else
+               f'<span class="shelf-tile-cap"><b>{esc(name)}</b>'
                f'<i>{n}</i></span>')
         # A repo tile is a relative path and needs the leading slash; a feed
         # photograph is already an absolute URL and must not get one, or it
@@ -2125,8 +2188,9 @@ def shelf_strip(key, items, current=None):
                f'this.remove()">' if tile else "")
         parts.append(
             f'      <a class="shelf-tile{"" if tile else " noimg"}'
+            f'{" gold" if gold else ""}'
             f'{" here" if current and name == current else ""}" '
-            f'href="/deals/{esc(key)}/{slug(name)}/"'
+            f'href="{esc(href_self)}" aria-label="{esc(name)}, {n} deals"'
             f'{" aria-current=\'page\'" if current and name == current else ""}'
             f'>{img}{cap}</a>')
     chips = "\n".join(parts)
@@ -2557,9 +2621,15 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
             # MJ's own designed tile first -- it is his artwork and it is
             # what the strip already uses. Then the shelf's best real
             # product photograph, then a partner listing's.
+            # The gold artwork wins over everything: it is the tile MJ drew
+            # for exactly this href, and it is matched on the full href, not
+            # on the shelf's display name.
+            pic = GOLD_TILES.get(href, "")
+            _gold_here = bool(pic)
             _f = sub.lower().replace(" & ", "-and-").replace(" ", "-")
             _rel = "assets/categories/sub/%s--%s.jpg" % (key, _f)
-            pic = ("/" + _rel) if (ROOT / _rel).exists() else ""
+            if not pic:
+                pic = ("/" + _rel) if (ROOT / _rel).exists() else ""
             if not pic:
                 pic = SUB_SHOT.get(sub) or ""
             if not pic:
@@ -2569,12 +2639,18 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
                         break
             if pic:
                 tiles_s.append(
-                    '      <a class="shelf shot-tile" href="%s">'
+                    '      <a class="shelf shot-tile%s" href="%s" aria-label="%s">'
                     '<span class="sh-pic"><img src="%s" alt="%s" loading="lazy" '
                     'onerror="this.closest(\'.shelf\').classList.remove(\'shot-tile\')">'
-                    '</span>'
-                    '<span class="sh-cap"><b>%s</b><span>%s</span></span></a>'
-                    % (href, esc(pic), esc(sub), esc(sub), note))
+                    '</span>%s</a>'
+                    % (" gold" if _gold_here else "", href, esc(sub),
+                       esc(pic), esc(sub),
+                       # Gold artwork carries the shelf name in its lettering,
+                       # so printing the name under it would say it twice.
+                       ('<span class="sh-cap gold-cap"><span>%s</span></span>'
+                        % note) if _gold_here else
+                       ('<span class="sh-cap"><b>%s</b><span>%s</span></span>'
+                        % (esc(sub), note))))
             else:
                 # No photo of our own for this shelf. Most shelves are now
                 # Amazon-only and Amazon's pictures cannot be written into a
@@ -2688,7 +2764,7 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
      are the control, the tiles are a list, and the control goes first. -->
 {pin_bar(card_offs[:60])}
 
-{shelf_line}
+{shelf_line if not only_sub else ""}
 
   <div class="shoprow">
   <aside class="frail filter-col" id="frail" hidden>
@@ -2706,6 +2782,8 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
      Tap <strong>All Deals</strong> to see everything again.</p>
   </div>
   </div>
+
+{shelf_line if only_sub else ""}
 
 {shelf_links}
 

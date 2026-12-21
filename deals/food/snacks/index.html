@@ -111,6 +111,30 @@
   .shelf-tile-cap i{color:var(--gold2);font-size:12.5px;font-style:normal;}
   .shelf-tile.noimg{height:152px;display:flex;align-items:flex-end;}
   .shelf-tile.noimg .shelf-tile-cap{background:none;position:static;width:100%;}
+  /* MJ's gold-lettered shelf artwork, 21 Dec. The shelf name is painted
+     into the picture, so the tile prints no name of its own and lays no
+     dark fade over the lettering -- the fade is what the plain tiles use
+     to keep white text readable, and here there is no text to keep. Only
+     the deal count shows, as a small badge clear of the wording. */
+  .shelf-tile.gold img{object-fit:cover;object-position:center;}
+  .shelf-tile.gold .gold-cap{position:absolute;right:8px;top:8px;left:auto;
+    bottom:auto;padding:0;background:none;width:auto;}
+  .shelf-tile.gold .gold-cap i{display:inline-block;font-style:normal;
+    font-size:11px;font-weight:700;line-height:1;padding:4px 7px;
+    border-radius:999px;color:#1b1206;background:rgba(240,200,110,.94);
+    box-shadow:0 1px 4px rgba(0,0,0,.45);}
+  .shelf-tile.gold.here{outline:2px solid #f0c86e;outline-offset:2px;}
+  .shelf.shot-tile.gold .sh-cap{position:absolute;right:8px;top:8px;
+    background:none;padding:0;}
+  .shelf.shot-tile.gold .sh-cap span{font-size:11px;font-weight:700;
+    padding:4px 7px;border-radius:999px;color:#1b1206;
+    background:rgba(240,200,110,.94);}
+  .shelf.shot-tile.gold .sh-pic{aspect-ratio:246/152;}
+  .shelf.shot-tile.gold .sh-pic img{width:100%;height:100%;object-fit:cover;}
+  @media (max-width:560px){
+    .shelf-tile.gold .gold-cap i,
+    .shelf.shot-tile.gold .sh-cap span{font-size:10px;padding:3px 6px;}
+  }
   /* ---- MJ's four pins, as section headers ----------------------------
      Where the Doorbusters band used to be. The pin heads the row of deals
      that earned it; it is never stuck on a product card. */
@@ -351,13 +375,13 @@
   <nav class="strip" aria-label="Shelves in this department">
     <button class="strip-arrow left" type="button" aria-label="Scroll left">&lsaquo;</button>
     <div class="strip-rail">
-      <a class="shelf-tile" href="/deals/food/coffee-tea/"><img src="/assets/categories/sub/food--coffee-and-tea.jpg" alt="Coffee &amp; Tea" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Coffee &amp; Tea</b><i>45</i></span></a>
-      <a class="shelf-tile noimg here" href="/deals/food/snacks/" aria-current='page'><span class="shelf-tile-cap"><b>Snacks</b><i>38</i></span></a>
-      <a class="shelf-tile noimg" href="/deals/food/breakfast/"><span class="shelf-tile-cap"><b>Breakfast</b><i>37</i></span></a>
-      <a class="shelf-tile noimg" href="/deals/food/pantry/"><span class="shelf-tile-cap"><b>Pantry</b><i>34</i></span></a>
-      <a class="shelf-tile" href="/deals/food/beverages/"><img src="/assets/categories/sub/food--beverages.jpg" alt="Beverages" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Beverages</b><i>30</i></span></a>
-      <a class="shelf-tile noimg" href="/deals/food/bulk-warehouse-packs/"><span class="shelf-tile-cap"><b>Bulk &amp; Warehouse Packs</b><i>30</i></span></a>
-      <a class="shelf-tile noimg" href="/deals/food/candy/"><span class="shelf-tile-cap"><b>Candy</b><i>30</i></span></a>
+      <a class="shelf-tile gold" href="/deals/food/coffee-tea/" aria-label="Coffee &amp; Tea, 45 deals"><img src="//assets/categories/sub-gold/food--coffee-tea.webp" alt="Coffee &amp; Tea" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>45</i></span></a>
+      <a class="shelf-tile gold here" href="/deals/food/snacks/" aria-label="Snacks, 38 deals" aria-current='page'><img src="//assets/categories/sub-gold/food--snacks.webp" alt="Snacks" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>38</i></span></a>
+      <a class="shelf-tile gold" href="/deals/food/breakfast/" aria-label="Breakfast, 37 deals"><img src="//assets/categories/sub-gold/food--breakfast.webp" alt="Breakfast" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>37</i></span></a>
+      <a class="shelf-tile gold" href="/deals/food/pantry/" aria-label="Pantry, 34 deals"><img src="//assets/categories/sub-gold/food--pantry.webp" alt="Pantry" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>34</i></span></a>
+      <a class="shelf-tile gold" href="/deals/food/beverages/" aria-label="Beverages, 30 deals"><img src="//assets/categories/sub-gold/food--beverages.webp" alt="Beverages" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>30</i></span></a>
+      <a class="shelf-tile gold" href="/deals/food/bulk-warehouse-packs/" aria-label="Bulk &amp; Warehouse Packs, 30 deals"><img src="//assets/categories/sub-gold/food--bulk-warehouse-packs.webp" alt="Bulk &amp; Warehouse Packs" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>30</i></span></a>
+      <a class="shelf-tile gold" href="/deals/food/candy/" aria-label="Candy, 30 deals"><img src="//assets/categories/sub-gold/food--candy.webp" alt="Candy" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>30</i></span></a>
     </div>
     <button class="strip-arrow right" type="button" aria-label="Scroll right">&rsaquo;</button>
   </nav>
@@ -376,18 +400,7 @@
     <p class="pincount" role="status"></p>
   </nav>
 
-  <section class="shelves">
-    <h2>Everything inside Food &amp; drink</h2>
-    <div class="shelf-grid">
-      <a class="shelf shot-tile" href="/deals/food/snacks/"><span class="sh-pic"><img src="https://i.ebayimg.com/images/g/7-8AAeSwFgtq9GzL/s-l500.jpg" alt="Snacks" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap"><b>Snacks</b><span>8 on eBay</span></span></a>
-      <a class="shelf shot-tile" href="/deals/food/beverages/"><span class="sh-pic"><img src="/assets/categories/sub/food--beverages.jpg" alt="Beverages" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap"><b>Beverages</b><span>at our partners</span></span></a>
-      <a class="shelf shot-tile" href="/deals/food/coffee-tea/"><span class="sh-pic"><img src="/assets/categories/sub/food--coffee-and-tea.jpg" alt="Coffee &amp; Tea" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap"><b>Coffee &amp; Tea</b><span>10 on eBay</span></span></a>
-      <a class="shelf" href="/deals/food/pantry/" data-shelfpic="Pantry"><b>Pantry</b><span>at our partners</span></a>
-      <a class="shelf" href="/deals/food/breakfast/" data-shelfpic="Breakfast"><b>Breakfast</b><span>at our partners</span></a>
-      <a class="shelf shot-tile" href="/deals/food/candy/"><span class="sh-pic"><img src="https://i.ebayimg.com/images/g/qCIAAeSwYNlq4udb/s-l500.jpg" alt="Candy" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap"><b>Candy</b><span>4 on eBay</span></span></a>
-      <a class="shelf shot-tile" href="/deals/food/bulk-warehouse-packs/"><span class="sh-pic"><img src="https://i.ebayimg.com/images/g/7lYAAeSwLkJpsagP/s-l500.jpg" alt="Bulk &amp; Warehouse Packs" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap"><b>Bulk &amp; Warehouse Packs</b><span>1 on eBay</span></span></a>
-    </div>
-  </section>
+
 
   <div class="shoprow">
   <aside class="frail filter-col" id="frail" hidden>
@@ -405,6 +418,19 @@
      Tap <strong>All Deals</strong> to see everything again.</p>
   </div>
   </div>
+
+  <section class="shelves">
+    <h2>Everything inside Food &amp; drink</h2>
+    <div class="shelf-grid">
+      <a class="shelf shot-tile gold" href="/deals/food/snacks/" aria-label="Snacks"><span class="sh-pic"><img src="/assets/categories/sub-gold/food--snacks.webp" alt="Snacks" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>8 on eBay</span></span></a>
+      <a class="shelf shot-tile gold" href="/deals/food/beverages/" aria-label="Beverages"><span class="sh-pic"><img src="/assets/categories/sub-gold/food--beverages.webp" alt="Beverages" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>at our partners</span></span></a>
+      <a class="shelf shot-tile gold" href="/deals/food/coffee-tea/" aria-label="Coffee &amp; Tea"><span class="sh-pic"><img src="/assets/categories/sub-gold/food--coffee-tea.webp" alt="Coffee &amp; Tea" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>10 on eBay</span></span></a>
+      <a class="shelf shot-tile gold" href="/deals/food/pantry/" aria-label="Pantry"><span class="sh-pic"><img src="/assets/categories/sub-gold/food--pantry.webp" alt="Pantry" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>at our partners</span></span></a>
+      <a class="shelf shot-tile gold" href="/deals/food/breakfast/" aria-label="Breakfast"><span class="sh-pic"><img src="/assets/categories/sub-gold/food--breakfast.webp" alt="Breakfast" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>at our partners</span></span></a>
+      <a class="shelf shot-tile gold" href="/deals/food/candy/" aria-label="Candy"><span class="sh-pic"><img src="/assets/categories/sub-gold/food--candy.webp" alt="Candy" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>4 on eBay</span></span></a>
+      <a class="shelf shot-tile gold" href="/deals/food/bulk-warehouse-packs/" aria-label="Bulk &amp; Warehouse Packs"><span class="sh-pic"><img src="/assets/categories/sub-gold/food--bulk-warehouse-packs.webp" alt="Bulk &amp; Warehouse Packs" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>1 on eBay</span></span></a>
+    </div>
+  </section>
 
   <p class="note">Shelves here: <a href="/deals/food/coffee-tea/">Coffee &amp; Tea</a> &middot; <a href="/deals/food/snacks/">Snacks</a> &middot; <a href="/deals/food/breakfast/">Breakfast</a> &middot; <a href="/deals/food/pantry/">Pantry</a> &middot; <a href="/deals/food/beverages/">Beverages</a> &middot; <a href="/deals/food/bulk-warehouse-packs/">Bulk &amp; Warehouse Packs</a> &middot; <a href="/deals/food/candy/">Candy</a></p>
 

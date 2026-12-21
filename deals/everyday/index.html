@@ -111,6 +111,30 @@
   .shelf-tile-cap i{color:var(--gold2);font-size:12.5px;font-style:normal;}
   .shelf-tile.noimg{height:152px;display:flex;align-items:flex-end;}
   .shelf-tile.noimg .shelf-tile-cap{background:none;position:static;width:100%;}
+  /* MJ's gold-lettered shelf artwork, 21 Dec. The shelf name is painted
+     into the picture, so the tile prints no name of its own and lays no
+     dark fade over the lettering -- the fade is what the plain tiles use
+     to keep white text readable, and here there is no text to keep. Only
+     the deal count shows, as a small badge clear of the wording. */
+  .shelf-tile.gold img{object-fit:cover;object-position:center;}
+  .shelf-tile.gold .gold-cap{position:absolute;right:8px;top:8px;left:auto;
+    bottom:auto;padding:0;background:none;width:auto;}
+  .shelf-tile.gold .gold-cap i{display:inline-block;font-style:normal;
+    font-size:11px;font-weight:700;line-height:1;padding:4px 7px;
+    border-radius:999px;color:#1b1206;background:rgba(240,200,110,.94);
+    box-shadow:0 1px 4px rgba(0,0,0,.45);}
+  .shelf-tile.gold.here{outline:2px solid #f0c86e;outline-offset:2px;}
+  .shelf.shot-tile.gold .sh-cap{position:absolute;right:8px;top:8px;
+    background:none;padding:0;}
+  .shelf.shot-tile.gold .sh-cap span{font-size:11px;font-weight:700;
+    padding:4px 7px;border-radius:999px;color:#1b1206;
+    background:rgba(240,200,110,.94);}
+  .shelf.shot-tile.gold .sh-pic{aspect-ratio:246/152;}
+  .shelf.shot-tile.gold .sh-pic img{width:100%;height:100%;object-fit:cover;}
+  @media (max-width:560px){
+    .shelf-tile.gold .gold-cap i,
+    .shelf.shot-tile.gold .sh-cap span{font-size:10px;padding:3px 6px;}
+  }
   /* ---- MJ's four pins, as section headers ----------------------------
      Where the Doorbusters band used to be. The pin heads the row of deals
      that earned it; it is never stuck on a product card. */
@@ -351,13 +375,13 @@
   <nav class="strip" aria-label="Shelves in this department">
     <button class="strip-arrow left" type="button" aria-label="Scroll left">&lsaquo;</button>
     <div class="strip-rail">
-      <a class="shelf-tile noimg" href="/deals/everyday/laundry/"><span class="shelf-tile-cap"><b>Laundry</b><i>59</i></span></a>
-      <a class="shelf-tile noimg" href="/deals/everyday/storage-organization/"><span class="shelf-tile-cap"><b>Storage &amp; Organization</b><i>58</i></span></a>
-      <a class="shelf-tile noimg" href="/deals/everyday/air-care/"><span class="shelf-tile-cap"><b>Air Care</b><i>49</i></span></a>
-      <a class="shelf-tile noimg" href="/deals/everyday/batteries-bulbs/"><span class="shelf-tile-cap"><b>Batteries &amp; Bulbs</b><i>49</i></span></a>
-      <a class="shelf-tile noimg" href="/deals/everyday/paper-plastic/"><span class="shelf-tile-cap"><b>Paper &amp; Plastic</b><i>43</i></span></a>
-      <a class="shelf-tile noimg" href="/deals/everyday/trash-bags/"><span class="shelf-tile-cap"><b>Trash &amp; Bags</b><i>33</i></span></a>
-      <a class="shelf-tile noimg" href="/deals/everyday/cleaning-supplies/"><span class="shelf-tile-cap"><b>Cleaning Supplies</b><i>30</i></span></a>
+      <a class="shelf-tile gold" href="/deals/everyday/laundry/" aria-label="Laundry, 59 deals"><img src="//assets/categories/sub-gold/everyday--laundry.webp" alt="Laundry" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>59</i></span></a>
+      <a class="shelf-tile gold" href="/deals/everyday/storage-organization/" aria-label="Storage &amp; Organization, 58 deals"><img src="//assets/categories/sub-gold/everyday--storage-organization.webp" alt="Storage &amp; Organization" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>58</i></span></a>
+      <a class="shelf-tile gold" href="/deals/everyday/air-care/" aria-label="Air Care, 49 deals"><img src="//assets/categories/sub-gold/everyday--air-care.webp" alt="Air Care" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>49</i></span></a>
+      <a class="shelf-tile gold" href="/deals/everyday/batteries-bulbs/" aria-label="Batteries &amp; Bulbs, 49 deals"><img src="//assets/categories/sub-gold/everyday--batteries-bulbs.webp" alt="Batteries &amp; Bulbs" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>49</i></span></a>
+      <a class="shelf-tile gold" href="/deals/everyday/paper-plastic/" aria-label="Paper &amp; Plastic, 43 deals"><img src="//assets/categories/sub-gold/everyday--paper-plastic.webp" alt="Paper &amp; Plastic" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>43</i></span></a>
+      <a class="shelf-tile gold" href="/deals/everyday/trash-bags/" aria-label="Trash &amp; Bags, 33 deals"><img src="//assets/categories/sub-gold/everyday--trash-bags.webp" alt="Trash &amp; Bags" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>33</i></span></a>
+      <a class="shelf-tile gold" href="/deals/everyday/cleaning-supplies/" aria-label="Cleaning Supplies, 30 deals"><img src="//assets/categories/sub-gold/everyday--cleaning-supplies.webp" alt="Cleaning Supplies" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>30</i></span></a>
     </div>
     <button class="strip-arrow right" type="button" aria-label="Scroll right">&rsaquo;</button>
   </nav>
@@ -379,13 +403,13 @@
   <section class="shelves">
     <h2>Everything inside Everyday</h2>
     <div class="shelf-grid">
-      <a class="shelf" href="/deals/everyday/paper-plastic/" data-shelfpic="Paper &amp; Plastic"><b>Paper &amp; Plastic</b><span>at our partners</span></a>
-      <a class="shelf shot-tile" href="/deals/everyday/laundry/"><span class="sh-pic"><img src="https://i.ebayimg.com/images/g/XlQAAeSwz89q9cuN/s-l500.jpg" alt="Laundry" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap"><b>Laundry</b><span>10 on eBay</span></span></a>
-      <a class="shelf shot-tile" href="/deals/everyday/cleaning-supplies/"><span class="sh-pic"><img src="https://i.ebayimg.com/images/g/0k8AAeSwtrBqoLg4/s-l500.jpg" alt="Cleaning Supplies" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap"><b>Cleaning Supplies</b><span>2 on eBay</span></span></a>
-      <a class="shelf shot-tile" href="/deals/everyday/trash-bags/"><span class="sh-pic"><img src="https://i.ebayimg.com/images/g/ju0AAOSwv6Bj14L2/s-l500.jpg" alt="Trash &amp; Bags" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap"><b>Trash &amp; Bags</b><span>10 on eBay</span></span></a>
-      <a class="shelf" href="/deals/everyday/batteries-bulbs/" data-shelfpic="Batteries &amp; Bulbs"><b>Batteries &amp; Bulbs</b><span>at our partners</span></a>
-      <a class="shelf shot-tile" href="/deals/everyday/storage-organization/"><span class="sh-pic"><img src="https://i.ebayimg.com/images/g/nZIAAeSwFWNpuJlk/s-l500.jpg" alt="Storage &amp; Organization" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap"><b>Storage &amp; Organization</b><span>10 on eBay</span></span></a>
-      <a class="shelf" href="/deals/everyday/air-care/" data-shelfpic="Air Care"><b>Air Care</b><span>at our partners</span></a>
+      <a class="shelf shot-tile gold" href="/deals/everyday/paper-plastic/" aria-label="Paper &amp; Plastic"><span class="sh-pic"><img src="/assets/categories/sub-gold/everyday--paper-plastic.webp" alt="Paper &amp; Plastic" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>at our partners</span></span></a>
+      <a class="shelf shot-tile gold" href="/deals/everyday/laundry/" aria-label="Laundry"><span class="sh-pic"><img src="/assets/categories/sub-gold/everyday--laundry.webp" alt="Laundry" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>10 on eBay</span></span></a>
+      <a class="shelf shot-tile gold" href="/deals/everyday/cleaning-supplies/" aria-label="Cleaning Supplies"><span class="sh-pic"><img src="/assets/categories/sub-gold/everyday--cleaning-supplies.webp" alt="Cleaning Supplies" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>2 on eBay</span></span></a>
+      <a class="shelf shot-tile gold" href="/deals/everyday/trash-bags/" aria-label="Trash &amp; Bags"><span class="sh-pic"><img src="/assets/categories/sub-gold/everyday--trash-bags.webp" alt="Trash &amp; Bags" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>10 on eBay</span></span></a>
+      <a class="shelf shot-tile gold" href="/deals/everyday/batteries-bulbs/" aria-label="Batteries &amp; Bulbs"><span class="sh-pic"><img src="/assets/categories/sub-gold/everyday--batteries-bulbs.webp" alt="Batteries &amp; Bulbs" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>at our partners</span></span></a>
+      <a class="shelf shot-tile gold" href="/deals/everyday/storage-organization/" aria-label="Storage &amp; Organization"><span class="sh-pic"><img src="/assets/categories/sub-gold/everyday--storage-organization.webp" alt="Storage &amp; Organization" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>10 on eBay</span></span></a>
+      <a class="shelf shot-tile gold" href="/deals/everyday/air-care/" aria-label="Air Care"><span class="sh-pic"><img src="/assets/categories/sub-gold/everyday--air-care.webp" alt="Air Care" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>at our partners</span></span></a>
     </div>
   </section>
 
@@ -836,6 +860,8 @@
      Tap <strong>All Deals</strong> to see everything again.</p>
   </div>
   </div>
+
+
 
   <p class="note">Shelves here: <a href="/deals/everyday/laundry/">Laundry</a> &middot; <a href="/deals/everyday/storage-organization/">Storage &amp; Organization</a> &middot; <a href="/deals/everyday/air-care/">Air Care</a> &middot; <a href="/deals/everyday/batteries-bulbs/">Batteries &amp; Bulbs</a> &middot; <a href="/deals/everyday/paper-plastic/">Paper &amp; Plastic</a> &middot; <a href="/deals/everyday/trash-bags/">Trash &amp; Bags</a> &middot; <a href="/deals/everyday/cleaning-supplies/">Cleaning Supplies</a></p>
 

@@ -111,6 +111,30 @@
   .shelf-tile-cap i{color:var(--gold2);font-size:12.5px;font-style:normal;}
   .shelf-tile.noimg{height:152px;display:flex;align-items:flex-end;}
   .shelf-tile.noimg .shelf-tile-cap{background:none;position:static;width:100%;}
+  /* MJ's gold-lettered shelf artwork, 21 Dec. The shelf name is painted
+     into the picture, so the tile prints no name of its own and lays no
+     dark fade over the lettering -- the fade is what the plain tiles use
+     to keep white text readable, and here there is no text to keep. Only
+     the deal count shows, as a small badge clear of the wording. */
+  .shelf-tile.gold img{object-fit:cover;object-position:center;}
+  .shelf-tile.gold .gold-cap{position:absolute;right:8px;top:8px;left:auto;
+    bottom:auto;padding:0;background:none;width:auto;}
+  .shelf-tile.gold .gold-cap i{display:inline-block;font-style:normal;
+    font-size:11px;font-weight:700;line-height:1;padding:4px 7px;
+    border-radius:999px;color:#1b1206;background:rgba(240,200,110,.94);
+    box-shadow:0 1px 4px rgba(0,0,0,.45);}
+  .shelf-tile.gold.here{outline:2px solid #f0c86e;outline-offset:2px;}
+  .shelf.shot-tile.gold .sh-cap{position:absolute;right:8px;top:8px;
+    background:none;padding:0;}
+  .shelf.shot-tile.gold .sh-cap span{font-size:11px;font-weight:700;
+    padding:4px 7px;border-radius:999px;color:#1b1206;
+    background:rgba(240,200,110,.94);}
+  .shelf.shot-tile.gold .sh-pic{aspect-ratio:246/152;}
+  .shelf.shot-tile.gold .sh-pic img{width:100%;height:100%;object-fit:cover;}
+  @media (max-width:560px){
+    .shelf-tile.gold .gold-cap i,
+    .shelf.shot-tile.gold .sh-cap span{font-size:10px;padding:3px 6px;}
+  }
   /* ---- MJ's four pins, as section headers ----------------------------
      Where the Doorbusters band used to be. The pin heads the row of deals
      that earned it; it is never stuck on a product card. */
@@ -351,13 +375,13 @@
   <nav class="strip" aria-label="Shelves in this department">
     <button class="strip-arrow left" type="button" aria-label="Scroll left">&lsaquo;</button>
     <div class="strip-rail">
-      <a class="shelf-tile here" href="/deals/tools/power-tools/" aria-current='page'><img src="https://img.gkbcdn.com/p/2025-01-15/mecpow-leather-welding-hood-ba4662-1736927196603._w800_.jpg" alt="Power Tools" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap"><b>Power Tools</b><i>82</i></span></a>
-      <a class="shelf-tile noimg" href="/deals/tools/hand-tools/"><span class="shelf-tile-cap"><b>Hand Tools</b><i>51</i></span></a>
-      <a class="shelf-tile noimg" href="/deals/tools/tool-storage/"><span class="shelf-tile-cap"><b>Tool Storage</b><i>50</i></span></a>
-      <a class="shelf-tile noimg" href="/deals/tools/hardware/"><span class="shelf-tile-cap"><b>Hardware</b><i>47</i></span></a>
-      <a class="shelf-tile noimg" href="/deals/tools/glues-tapes-sealants/"><span class="shelf-tile-cap"><b>Glues, Tapes &amp; Sealants</b><i>44</i></span></a>
-      <a class="shelf-tile noimg" href="/deals/tools/measuring-layout/"><span class="shelf-tile-cap"><b>Measuring &amp; Layout</b><i>41</i></span></a>
-      <a class="shelf-tile noimg" href="/deals/tools/safety-workwear/"><span class="shelf-tile-cap"><b>Safety &amp; Workwear</b><i>39</i></span></a>
+      <a class="shelf-tile gold here" href="/deals/tools/power-tools/" aria-label="Power Tools, 82 deals" aria-current='page'><img src="//assets/categories/sub-gold/tools--power-tools.webp" alt="Power Tools" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>82</i></span></a>
+      <a class="shelf-tile gold" href="/deals/tools/hand-tools/" aria-label="Hand Tools, 51 deals"><img src="//assets/categories/sub-gold/tools--hand-tools.webp" alt="Hand Tools" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>51</i></span></a>
+      <a class="shelf-tile gold" href="/deals/tools/tool-storage/" aria-label="Tool Storage, 50 deals"><img src="//assets/categories/sub-gold/tools--tool-storage.webp" alt="Tool Storage" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>50</i></span></a>
+      <a class="shelf-tile gold" href="/deals/tools/hardware/" aria-label="Hardware, 47 deals"><img src="//assets/categories/sub-gold/tools--hardware.webp" alt="Hardware" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>47</i></span></a>
+      <a class="shelf-tile gold" href="/deals/tools/glues-tapes-sealants/" aria-label="Glues, Tapes &amp; Sealants, 44 deals"><img src="//assets/categories/sub-gold/tools--glues-tapes-sealants.webp" alt="Glues, Tapes &amp; Sealants" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>44</i></span></a>
+      <a class="shelf-tile gold" href="/deals/tools/measuring-layout/" aria-label="Measuring &amp; Layout, 41 deals"><img src="//assets/categories/sub-gold/tools--measuring-layout.webp" alt="Measuring &amp; Layout" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>41</i></span></a>
+      <a class="shelf-tile gold" href="/deals/tools/safety-workwear/" aria-label="Safety &amp; Workwear, 39 deals"><img src="//assets/categories/sub-gold/tools--safety-workwear.webp" alt="Safety &amp; Workwear" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><i>39</i></span></a>
     </div>
     <button class="strip-arrow right" type="button" aria-label="Scroll right">&rsaquo;</button>
   </nav>
@@ -376,18 +400,7 @@
     <p class="pincount" role="status"></p>
   </nav>
 
-  <section class="shelves">
-    <h2>Everything inside Tools</h2>
-    <div class="shelf-grid">
-      <a class="shelf shot-tile" href="/deals/tools/power-tools/"><span class="sh-pic"><img src="https://img.gkbcdn.com/p/2025-01-15/mecpow-leather-welding-hood-ba4662-1736927196603._w800_.jpg" alt="Power Tools" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap"><b>Power Tools</b><span>1 of ours, 10 on eBay</span></span></a>
-      <a class="shelf shot-tile" href="/deals/tools/hand-tools/"><span class="sh-pic"><img src="https://i.ebayimg.com/images/g/DHoAAeSwRo9qaK90/s-l500.jpg" alt="Hand Tools" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap"><b>Hand Tools</b><span>10 on eBay</span></span></a>
-      <a class="shelf shot-tile" href="/deals/tools/tool-storage/"><span class="sh-pic"><img src="https://i.ebayimg.com/images/g/B28AAeSwhbRq6KCT/s-l500.jpg" alt="Tool Storage" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap"><b>Tool Storage</b><span>3 on eBay</span></span></a>
-      <a class="shelf" href="/deals/tools/hardware/" data-shelfpic="Hardware"><b>Hardware</b><span>at our partners</span></a>
-      <a class="shelf" href="/deals/tools/measuring-layout/" data-shelfpic="Measuring &amp; Layout"><b>Measuring &amp; Layout</b><span>at our partners</span></a>
-      <a class="shelf" href="/deals/tools/safety-workwear/" data-shelfpic="Safety &amp; Workwear"><b>Safety &amp; Workwear</b><span>at our partners</span></a>
-      <a class="shelf shot-tile" href="/deals/tools/glues-tapes-sealants/"><span class="sh-pic"><img src="https://i.ebayimg.com/images/g/D4AAAeSwnWdpDD6D/s-l500.jpg" alt="Glues, Tapes &amp; Sealants" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap"><b>Glues, Tapes &amp; Sealants</b><span>1 on eBay</span></span></a>
-    </div>
-  </section>
+
 
   <div class="shoprow">
   <aside class="frail filter-col" id="frail" hidden>
@@ -413,6 +426,19 @@
      Tap <strong>All Deals</strong> to see everything again.</p>
   </div>
   </div>
+
+  <section class="shelves">
+    <h2>Everything inside Tools</h2>
+    <div class="shelf-grid">
+      <a class="shelf shot-tile gold" href="/deals/tools/power-tools/" aria-label="Power Tools"><span class="sh-pic"><img src="/assets/categories/sub-gold/tools--power-tools.webp" alt="Power Tools" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>1 of ours, 10 on eBay</span></span></a>
+      <a class="shelf shot-tile gold" href="/deals/tools/hand-tools/" aria-label="Hand Tools"><span class="sh-pic"><img src="/assets/categories/sub-gold/tools--hand-tools.webp" alt="Hand Tools" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>10 on eBay</span></span></a>
+      <a class="shelf shot-tile gold" href="/deals/tools/tool-storage/" aria-label="Tool Storage"><span class="sh-pic"><img src="/assets/categories/sub-gold/tools--tool-storage.webp" alt="Tool Storage" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>3 on eBay</span></span></a>
+      <a class="shelf shot-tile gold" href="/deals/tools/hardware/" aria-label="Hardware"><span class="sh-pic"><img src="/assets/categories/sub-gold/tools--hardware.webp" alt="Hardware" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>at our partners</span></span></a>
+      <a class="shelf shot-tile gold" href="/deals/tools/measuring-layout/" aria-label="Measuring &amp; Layout"><span class="sh-pic"><img src="/assets/categories/sub-gold/tools--measuring-layout.webp" alt="Measuring &amp; Layout" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>at our partners</span></span></a>
+      <a class="shelf shot-tile gold" href="/deals/tools/safety-workwear/" aria-label="Safety &amp; Workwear"><span class="sh-pic"><img src="/assets/categories/sub-gold/tools--safety-workwear.webp" alt="Safety &amp; Workwear" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>at our partners</span></span></a>
+      <a class="shelf shot-tile gold" href="/deals/tools/glues-tapes-sealants/" aria-label="Glues, Tapes &amp; Sealants"><span class="sh-pic"><img src="/assets/categories/sub-gold/tools--glues-tapes-sealants.webp" alt="Glues, Tapes &amp; Sealants" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>1 on eBay</span></span></a>
+    </div>
+  </section>
 
   <p class="note">Shelves here: <a href="/deals/tools/power-tools/">Power Tools</a> &middot; <a href="/deals/tools/hand-tools/">Hand Tools</a> &middot; <a href="/deals/tools/tool-storage/">Tool Storage</a> &middot; <a href="/deals/tools/hardware/">Hardware</a> &middot; <a href="/deals/tools/glues-tapes-sealants/">Glues, Tapes &amp; Sealants</a> &middot; <a href="/deals/tools/measuring-layout/">Measuring &amp; Layout</a> &middot; <a href="/deals/tools/safety-workwear/">Safety &amp; Workwear</a></p>
 
