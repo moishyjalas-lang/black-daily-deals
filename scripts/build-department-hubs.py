@@ -1382,7 +1382,14 @@ CSS = """
   /* Same two fixes on the grid tile. The caption was left at width:100%
      from the plain rule, so an absolute badge stretched into a gold bar
      straight across the top of the artwork. */
-  .shelf.shot-tile.gold{min-height:0;aspect-ratio:246/152;}
+  /* width:100% matters as much as the ratio. Dropping min-height so the
+     artwork could set the height let the tile collapse to its content
+     instead of filling its grid column: on /deals/beauty/ every tile
+     came out 94x58 inside a 210px column -- correct shape, a tenth of
+     the area, with the count badge bigger than the picture. The tile
+     fills the column and the ratio sets the height from there. */
+  .shelf.shot-tile.gold{min-height:0;aspect-ratio:246/152;width:100%;
+    align-self:stretch;justify-self:stretch;}
   .shelf.shot-tile.gold .sh-pic img{object-fit:contain;background:#17120b;}
   .shelf.shot-tile.gold .sh-cap{position:absolute;right:7px;top:7px;
     left:auto;bottom:auto;width:auto;padding:0;background:none;}
