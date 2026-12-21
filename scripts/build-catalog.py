@@ -214,7 +214,7 @@ def main() -> int:
         ok, why = offer_rules.meets_floor(row)
         (kept if ok else below).append(row if ok else (row, why))
     if below:
-        print(f"  under the {offer_rules.MIN_DISCOUNT:.0f}%% floor: {len(below)} held back")
+        print(f"  under the {offer_rules.MIN_DISCOUNT:.0f}% floor: {len(below)} held back")
     merged = kept
 
     # What the floor WOULD do, store by store, whether or not it is on for

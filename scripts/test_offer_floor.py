@@ -74,8 +74,20 @@ check("a bulk link cannot claim a computed discount",
 check("a store outside the enforced set is untouched",
       offer_rules.meets_floor(offer(store="SomeoneElse", price="99"),
                               enforced=ON)[0], True)
-check("nothing is enforced by default today",
-      len(offer_rules.FLOOR_ENFORCED_STORES), 0)
+# Not "the set is empty" -- that was only true on day one and would have to
+# be edited every time a store earns its place, which makes it a nuisance
+# rather than a check. The durable rule is that the set is EXPLICIT: a store
+# is enforced because somebody listed it against its own coverage numbers,
+# never because it slipped in through a default or a wildcard.
+check("the enforced set is a fixed, explicit list",
+      isinstance(offer_rules.FLOOR_ENFORCED_STORES, frozenset), True)
+check("a store not on that list is never judged",
+      offer_rules.meets_floor(
+          offer(store="NotListedAnywhere", price="99"))[0], True)
+check("a store ON the list is judged",
+      all(offer_rules.meets_floor(offer(store=s, price="99"))[0] is False
+          for s in offer_rules.FLOOR_ENFORCED_STORES)
+      if offer_rules.FLOOR_ENFORCED_STORES else True, True)
 
 # --- the readiness report ----------------------------------------------
 rows = offer_rules.report_discount_coverage([

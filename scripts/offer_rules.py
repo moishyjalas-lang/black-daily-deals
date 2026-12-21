@@ -202,7 +202,13 @@ MIN_DISCOUNT = 15.0
 # are measured against the floor; everything else is let through untouched
 # and flagged by report_discount_coverage() below, so the gap stays visible
 # instead of being silently tolerated.
-FLOOR_ENFORCED_STORES = frozenset()
+FLOOR_ENFORCED_STORES = frozenset({
+    # Switched on 21 Dec against their own measured numbers, not a guess.
+    # A store joins this set when ~every row it sends carries a real
+    # previous price, so the floor judges its PRICING and never its feed.
+    "Perfumania.com",   # 386 of 400 rows priced (96.5%); 322 clear 15%
+    "Geekbuying",       # 255 of 259 rows priced (98.5%);  54 clear 15%
+})
 
 
 def discount_of(offer):
