@@ -308,6 +308,7 @@ nav{position:sticky;top:0;z-index:100;background:linear-gradient(180deg,rgba(32,
 </style>
 <link rel="stylesheet" href="css/stage.css?v=20261207a">
 <link rel="stylesheet" href="css/showroom-pages.css?v=20261201b">
+<script src="js/amazon-feed.js?v=20261221a" defer></script>
 <script src="js/hallway.js?v=20261201b" defer></script>
 <script src="js/supabase-config.js?v=20261201b"></script>
 <script src="js/supabase-client.js?v=20261203a"></script>
@@ -551,6 +552,25 @@ function loadDeals(){
       const seen = new Set();
       ALL_DEALS = [...deals, ...products, ...(amzp||[])].filter(d => !seen.has(d.id) && seen.add(d.id));
       loaded = true; buildRetailers(); renderDeals();
+
+      /* MJ, night of 20 Dec: "I want all the search and digital, everything
+         in the best deals right now should include Amazon." Amazon rows are
+         read live and never stored (js/amazon-feed.js carries the clause
+         that requires it), so they arrive after the first paint. They merge
+         into the SAME ALL_DEALS every filter, sort and facet reads, which is
+         the point -- Amazon then ranks on how good its deal is instead of
+         being bolted on at the end. Search works fully without this: if the
+         feed is slow or down the page is exactly what it was before. */
+      if (!window.EBFAmazon) return;
+      const amzTerm = new URLSearchParams(location.search).get('q') || '';
+      window.EBFAmazon.load({ query: amzTerm, limit: 300 }).then(amazon => {
+        if (!amazon || !amazon.length) return;
+        const fresh = amazon.filter(d => !seen.has(d.id) && seen.add(d.id));
+        if (!fresh.length) return;
+        ALL_DEALS = ALL_DEALS.concat(fresh);
+        buildRetailers();
+        renderDeals();
+      });
     }));
 }
 

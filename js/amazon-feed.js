@@ -1,0 +1,159 @@
+/* Amazon as a first-class store, everywhere on the site.
+ *
+ * MJ, night of 20 Dec: "Amazon is not in our system ... it's not mixing it
+ * with the other products that oh, it's a good deal, it's a better deal, and
+ * it's not popping up everywhere even. Amazon's not fully in the entire
+ * system." He was right. js/amazon-live.js puts Amazon on the 241 category
+ * and shelf pages and nowhere else, so search, Biggest Deals Right Now and
+ * every other list on the site have never seen a single Amazon row.
+ *
+ * WHY THIS IS A FEED AND NOT A BUILD STEP
+ *
+ * The obvious fix is to write Amazon into data/catalog.json and let the
+ * normal build pick it up. That is a breach of the Associates Program
+ * Operating Agreement, clause 2(h): titles, prices and image links may be
+ * cached for 24 hours at most, images may not be stored at all, and this
+ * repository is PUBLIC, which makes any commit permanent storage. It is the
+ * same breach that had to be undone earlier on 20 Dec. What the agreement
+ * does allow us to keep indefinitely is ASINs -- and our own shelf decisions
+ * are our own data -- so data/amazon-asins.json holds the ASIN plus the
+ * category and subcategory we filed it under, and everything Amazon owns is
+ * read at the moment a shopper looks at the page and never written down.
+ *
+ * So this module is the one place that turns live rows into deal objects
+ * shaped like the rest of the catalogue. A page merges them into whatever
+ * list it already renders, and from that point Amazon is sorted, banded,
+ * filtered and counted exactly like Geekbuying or Rakuten -- which is what
+ * MJ asked for -- without a single Amazon field being committed.
+ *
+ * Every other store we add later should arrive through its own feed in the
+ * same shape, so the lists stay store-agnostic.
+ */
+(function (root) {
+  'use strict';
+
+  var API = 'https://ncdmhmgkurfphdrjvhin.supabase.co/rest/v1/live_prices_fresh';
+  var KEY = 'sb_publishable_JlZwPcWeKy6vgN8LH8jSFw_zXZUx_2j';  // read-only, public by design
+  var BATCH = 120;   // keeps each request URL inside any gateway limit
+
+  // live_prices_fresh carries `expires_at > now()`, so a row that has aged
+  // past its 24-hour window stops being served rather than going stale on the
+  // page. Reading the underlying table directly would defeat that, so don't.
+  function get(url) {
+    return fetch(url, { headers: { apikey: KEY, accept: 'application/json' } })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .catch(function () { return []; });
+  }
+
+  var asinsPromise = null;
+  function asins() {
+    if (!asinsPromise) {
+      asinsPromise = fetch('/data/amazon-asins.json')
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (doc) { return (doc && doc.asins) || []; })
+        .catch(function () { return []; });
+    }
+    return asinsPromise;
+  }
+
+  function pct(price, was) {
+    return (was && price && was > price)
+      ? Math.round((was - price) / was * 100) : 0;
+  }
+
+  /* Shaped to match a data/deals.json row, so a caller can concat and sort
+     without special-casing Amazon. `store` is the real store name on purpose:
+     the whole point is that nothing downstream treats it differently. */
+  function toDeal(row, where) {
+    var price = Number(row.price) || 0;
+    var was = Number(row.original_price) || 0;
+    return {
+      id: 'amz-' + row.external_id,
+      asin: row.external_id,
+      title: row.title || '',
+      store: 'Amazon',
+      price: price,
+      original_price: was > price ? was : 0,
+      discount: pct(price, was),
+      image: row.image_url || '',
+      url: row.affiliate_url ||
+           ('https://www.amazon.com/dp/' + row.external_id),
+      category: (where && where.category) || '',
+      subcategory: (where && where.subcategory) || '',
+      live: true           // a caller can tell this was never stored
+    };
+  }
+
+  var COLS = 'external_id,title,price,original_price,image_url,' +
+             'affiliate_url,fetched_at';
+
+  /* opts: {category, subcategory, query, limit}.
+
+     Two routes on purpose.
+
+     With no category, the caller wants the best Amazon deals ANYWHERE --
+     search, Biggest Deals Right Now. Asking for a slice of our ASIN list
+     and sorting what comes back would rank only the first few hundred
+     ASINs, which are alphabetical by department: the first draft of this
+     file did exactly that and Amazon's best deal in it was 60% off while
+     the real best on the site is far higher. live_prices_fresh keeps its
+     own `discount` column, so one request ordered by it returns the
+     genuinely biggest, which is what the lists are for.
+
+     With a category, the filter is our own shelf decision and lives in the
+     repo rather than the database, so the ASINs have to be named. */
+  function load(opts) {
+    opts = opts || {};
+    var limit = opts.limit || 600;
+
+    return asins().then(function (all) {
+      var where = {};
+      all.forEach(function (x) { where[x.asin] = x; });
+
+      if (!opts.category && !opts.subcategory) {
+        // A search page wants Amazon rows that MATCH THE WORDS, not the
+        // best-discounted rows on the site: asking for the top 900 by
+        // discount and hoping a laptop is among them added exactly zero
+        // results to a search for "laptop". Matching on the title server-
+        // side costs the same one request.
+        var term = (opts.query || '').trim();
+        var match = term
+          ? '&title=ilike.*' + encodeURIComponent(term).replace(/\*/g, '') + '*'
+          : '';
+        return get(API + '?select=' + COLS +
+                   '&store=eq.Amazon&in_stock=is.true' + match +
+                   '&order=discount.desc&limit=' + limit)
+          .then(function (rows) {
+            return rows
+              // Keep only ASINs we actually carry, so every row has the
+              // category and shelf the rest of the site filters on.
+              .filter(function (r) { return r.price && r.title && where[r.external_id]; })
+              .map(function (r) { return toDeal(r, where[r.external_id]); });
+          });
+      }
+
+      var mine = all.filter(function (x) {
+        if (opts.category && x.category !== opts.category) return false;
+        if (opts.subcategory && x.subcategory !== opts.subcategory) return false;
+        return true;
+      });
+      if (!mine.length) return [];
+      var ids = mine.slice(0, limit).map(function (x) { return x.asin; });
+
+      var jobs = [];
+      for (var i = 0; i < ids.length; i += BATCH) {
+        jobs.push(get(API + '?select=' + COLS +
+          '&store=eq.Amazon&in_stock=is.true' +
+          '&external_id=in.(' + ids.slice(i, i + BATCH).join(',') + ')'));
+      }
+      return Promise.all(jobs).then(function (chunks) {
+        var rows = [].concat.apply([], chunks);
+        return rows
+          .filter(function (r) { return r.price && r.title; })
+          .map(function (r) { return toDeal(r, where[r.external_id]); });
+      });
+    }).catch(function () { return []; });
+  }
+
+  root.EBFAmazon = { load: load, toDeal: toDeal };
+})(window);
