@@ -1358,16 +1358,41 @@ CSS = """
   /* MJ's gold-lettered shelf artwork, 21 Dec. The shelf name is painted
      into the picture, so the tile prints no name of its own and lays no
      dark fade over the lettering -- the fade is what the plain tiles use
-     to keep white text readable, and here there is no text to keep. Only
-     the deal count shows, as a small badge clear of the wording. */
-  .shelf-tile.gold img{object-fit:cover;object-position:center;}
-  .shelf-tile.gold .gold-cap{position:absolute;right:8px;top:8px;left:auto;
-    bottom:auto;padding:0;background:none;width:auto;}
+     to keep white text readable, and here there is no text to keep.
+
+     object-fit is CONTAIN, not cover, and that is the whole point. The
+     artwork is 738x456 and the strip tile is 246x152, the same ratio, so
+     cover looked right there. The grid tile is not: it stretches to its
+     row and carries min-height:168px, so cover scaled the picture up to
+     fill and sliced the lettering off both ends -- "TVs & Home Theater"
+     shipped reading "VS & HOME THEATER". Contain fits the whole picture
+     every time, whatever the tile does, and the words painted at its
+     edges survive. */
+  .shelf-tile.gold{background:#17120b;}
+  .shelf-tile.gold img{object-fit:contain;background:#17120b;}
+  .shelf-tile.gold .gold-cap{position:absolute;right:7px;top:7px;
+    left:auto;bottom:auto;width:auto;padding:0;background:none;}
   .shelf-tile.gold .gold-cap i{display:inline-block;font-style:normal;
     font-size:11px;font-weight:700;line-height:1;padding:4px 7px;
     border-radius:999px;color:#1b1206;background:rgba(240,200,110,.94);
     box-shadow:0 1px 4px rgba(0,0,0,.45);}
   .shelf-tile.gold.here{outline:2px solid #f0c86e;outline-offset:2px;}
+
+  /* Same two fixes on the grid tile. The caption was left at width:100%
+     from the plain rule, so an absolute badge stretched into a gold bar
+     straight across the top of the artwork. */
+  .shelf.shot-tile.gold{min-height:0;aspect-ratio:246/152;}
+  .shelf.shot-tile.gold .sh-pic img{object-fit:contain;background:#17120b;}
+  .shelf.shot-tile.gold .sh-cap{position:absolute;right:7px;top:7px;
+    left:auto;bottom:auto;width:auto;padding:0;background:none;}
+  .shelf.shot-tile.gold .sh-cap span{display:inline-block;font-size:11px;
+    font-weight:700;line-height:1;padding:4px 7px;border-radius:999px;
+    color:#1b1206;background:rgba(240,200,110,.94);
+    box-shadow:0 1px 4px rgba(0,0,0,.45);}
+  @media (max-width:560px){
+    .shelf-tile.gold .gold-cap i,
+    .shelf.shot-tile.gold .sh-cap span{font-size:10px;padding:3px 6px;}
+  }
   /* The name is carried on every gold tile but stays out of sight while
      the artwork is up -- the artwork already says it. If the picture ever
      fails the tile gains .noimg and the name comes back, so a broken image
