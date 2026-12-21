@@ -44,11 +44,35 @@ NOTICE = "#ebf-tm-ok"
 
 
 def dismiss(page) -> None:
+    """Clear both overlays before touching anything underneath.
+
+    Both are injected by script after first paint, so a click fired the
+    instant the DOM is ready finds nothing and the overlay then appears over
+    the page. That did not matter while the pins sat low down; once they
+    moved to the top of the page on 21 Dec the notice card landed straight
+    on top of them and every run drowned in Playwright retries. So wait for
+    each one to exist, then dismiss it, then confirm it has gone.
+    """
     for sel in (BANNER, NOTICE):
+        # count() is instant. wait_for_selector would spend its timeout on
+        # every page where the overlay is simply absent, and this runs
+        # before every click across 57 pages.
         try:
-            page.locator(sel).click(timeout=1500)
+            if not page.locator(sel).count():
+                continue
         except Exception:
-            pass
+            continue
+        for _ in range(3):
+            try:
+                page.locator(sel).click(timeout=1500)
+                page.wait_for_timeout(250)
+            except Exception:
+                pass
+            try:
+                if not page.locator(sel).is_visible():
+                    break
+            except Exception:
+                break
 
 
 def shown(page) -> list[int]:
@@ -84,6 +108,7 @@ def check_pins(page, url: str, faults: list) -> int:
         except Exception:
             continue
         try:
+            dismiss(page)      # the notice can appear mid-run and sit on the pins
             here.click(timeout=4000)
             page.wait_for_timeout(350)
         except Exception as exc:
@@ -192,6 +217,7 @@ def check_buttons(page, url: str, faults: list) -> int:
             # "fix" a 6px overflow that was never the real measurement.
             snap = page.evaluate("""() => {const s=document.querySelector('.strip-rail');
                 return [document.body.innerHTML.length, s ? s.scrollLeft : -1];}""")
+            dismiss(page)
             btn.click(timeout=4000)
             page.wait_for_timeout(500)
             tested += 1
