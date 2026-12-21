@@ -46,6 +46,7 @@ from __future__ import annotations
 
 import html
 import io
+import collections
 import json
 import pathlib
 import re
@@ -181,6 +182,96 @@ UNFIT = ("vape", "bong", "hookah", "shisha", "e-cig", "dab rig", "smoking pipe",
 # Google's scaled-content-abuse policy is aimed at, and it would read like it.
 # ---------------------------------------------------------------------------
 DEPTS = {
+    # Added 21 Dec 2026. These three departments hold 1,180 Amazon products
+    # between them -- home-improvement 378, mens-grooming 382, outdoors 420 --
+    # and had no entry here, so no hub page and no shelf pages were ever
+    # built and a shopper could not reach a single one of them. MJ: "you
+    # didn't even fill them up with Amazon products because you didn't even
+    # make the subcategory for it." The shelves were already defined in
+    # category_tree.py and already had stock; only the editorial was missing.
+    "home-improvement": dict(
+        name="Home Improvement",
+        heading="Home improvement deals",
+        lead="Fittings, flooring, paint and the parts of a house that are "
+             "only interesting once something stops working.",
+        body="""
+<h2>What to check before you buy</h2>
+<p>Most of this department is bought in a hurry, in the middle of a job, which
+is exactly when a bad price looks like a good one.</p>
+<p><strong>Paint</strong> is sold by the tin and used by the square metre, so
+the price on the shelf tells you very little. What decides the real cost is
+coverage and how many coats the colour needs &mdash; a cheap tin that wants
+three coats over a dark wall is dearer than a good one that wants two. Check
+the stated coverage per litre, and whether the figure assumes a primed
+surface.</p>
+<p><strong>Flooring</strong> is quoted per pack, not per room, and packs cover
+different areas. Work out the area you need, add the offcut allowance the
+manufacturer states, and compare on price per square metre. Nobody is doing
+that arithmetic for you on the listing.</p>
+<p><strong>Anything electrical or plumbed</strong> has a fitting standard
+behind it, and the standard is not always in the title. A tap, a socket or a
+light fitting that is cheap because it is the wrong standard for your house is
+not cheap. If the listing does not say, assume it does not match.</p>
+<p><strong>Heating and cooling</strong> units are advertised on the area they
+can serve in ideal conditions. Rooms with large windows, poor insulation or a
+sunny aspect need more than the label suggests.</p>
+""",
+        guides=[],
+    ),
+    "mens-grooming": dict(
+        name="Men's Grooming",
+        heading="Men's grooming deals",
+        lead="Shavers, razors, beard kit and skincare &mdash; where the "
+             "running cost usually matters more than the sticker price.",
+        body="""
+<h2>What to check before you buy</h2>
+<p>Grooming is the department where the cheap thing is most often the
+expensive one, because so much of it is sold on a consumable.</p>
+<p><strong>Razors</strong> are the clearest case. The handle is frequently
+sold at or below cost and the blades carry the margin, so the only number
+worth comparing is the price per cartridge over a year. A discounted handle
+locked to an expensive blade is not a saving.</p>
+<p><strong>Electric shavers and trimmers</strong> depend on whether the head
+is replaceable and what a replacement costs. A sealed unit is a disposable
+one however good the motor is. Check too whether it can be used wet, if that
+is how you shave &mdash; it is not a given at any price.</p>
+<p><strong>Beard oils and balms</strong> are sold in bottles of wildly
+different sizes at similar-looking prices. Compare per millilitre.</p>
+<p><strong>Cologne</strong> comes in concentrations that are not
+interchangeable: eau de toilette and eau de parfum differ in how much
+fragrance oil they carry, and therefore in how long they last. The bottle
+size and the concentration together decide what you are paying for, and
+discounts in this category are often on the lighter one.</p>
+""",
+        guides=[],
+    ),
+    "outdoors": dict(
+        name="Outdoors",
+        heading="Outdoors deals",
+        lead="Camping, fishing, coolers, optics and boots &mdash; kit that "
+             "gets judged a long way from anywhere it can be replaced.",
+        body="""
+<h2>What to check before you buy</h2>
+<p>Outdoor gear is the one department where a failure is genuinely
+inconvenient, so it is worth reading past the headline figure.</p>
+<p><strong>Sleeping bags</strong> carry temperature ratings, and the ratings
+mean different things. A comfort rating and a limit or survival rating can sit
+twenty degrees apart on the same bag. Buy on the comfort figure unless you
+know exactly what you are doing.</p>
+<p><strong>Coolers</strong> are advertised on ice retention measured in a
+sealed laboratory test, pre-chilled, opened never. Real retention is a
+fraction of it. What is worth comparing is the wall thickness, the gasket and
+the latch, which are the parts that actually do the work.</p>
+<p><strong>Waterproof clothing and boots</strong> separate into waterproof and
+water-resistant, and the second word is doing a lot of quiet work. If a
+listing gives no rating at all, treat it as showerproof.</p>
+<p><strong>Optics</strong> are sold on magnification, which is the least
+useful number on the box. Objective lens diameter decides how much light
+reaches your eye, and above about ten times magnification a tripod stops being
+optional.</p>
+""",
+        guides=[],
+    ),
     "electronics": dict(
         name="Electronics",
         heading="Electronics deals",
@@ -2680,9 +2771,35 @@ def main() -> int:
     for i in items:
         grouped.setdefault(i.get("category") or "other", []).append(i)
 
-    eligible = {k: DEPTS[k] for k in DEPTS
-                if len(grouped.get(k, [])) >= MIN_ITEMS}
-    skipped = [(k, len(grouped.get(k, []))) for k in DEPTS if k not in eligible]
+    # MJ, night of 20 Dec: "you didn't even fill them up with Amazon products
+    # because you didn't even make the subcategory for it."
+    #
+    # This gate counted only products in catalog.json. Amazon never appears
+    # there -- its rows are read live and never stored, because the Associates
+    # agreement forbids keeping them -- so three departments holding 1,180
+    # Amazon products between them counted as zero and got no page at all:
+    # home-improvement (378 ASINs), mens-grooming (382) and outdoors (420).
+    # A shopper could not reach any of them.
+    #
+    # The ASINs themselves are ours to keep, so counting them here is both
+    # legal and honest: the question MIN_ITEMS asks is "is there enough on
+    # this shelf to be worth a page", and 378 products is a yes whoever
+    # happens to be selling them.
+    amazon_stock = collections.Counter()
+    try:
+        _asins = json.loads(
+            (ROOT / "data" / "amazon-asins.json").read_text(encoding="utf-8"))
+        for _a in _asins.get("asins", []):
+            amazon_stock[(_a.get("category") or "").strip()] += 1
+    except Exception as exc:                       # never fail the build on it
+        print(f"  note: could not read amazon-asins.json ({exc});"
+              f" departments judged on catalogue stock alone")
+
+    def stock(k):
+        return len(grouped.get(k, [])) + amazon_stock.get(k, 0)
+
+    eligible = {k: DEPTS[k] for k in DEPTS if stock(k) >= MIN_ITEMS}
+    skipped = [(k, stock(k)) for k in DEPTS if k not in eligible]
     unwritten = [k for k in grouped
                  if k not in DEPTS and len(grouped[k]) >= MIN_ITEMS]
 
@@ -2695,11 +2812,13 @@ def main() -> int:
     print(f"  catalogue {len(items) - len(picks):,} + eBay {n_eb} + "
           f"Amazon {n_am} = {len(items):,} items\n")
     for key in eligible:
-        SHELF_PAGES[key] = shelves_with_pages(key, grouped[key])
+        # A department eligible on Amazon stock alone has no catalogue
+        # entry here at all, so this must not assume one.
+        SHELF_PAGES[key] = shelves_with_pages(key, grouped.get(key, []))
 
     shelf_pages = 0
     for key, meta in sorted(eligible.items()):
-        n, c, shown = build(key, meta, grouped[key], eligible, stamp)
+        n, c, shown = build(key, meta, grouped.get(key, []), eligible, stamp)
         print(f"  /deals/{key+'/':14} {n:>5} tracked  {c:>4} checkable  "
               f"{shown:>3} shown")
 
@@ -2720,7 +2839,7 @@ def main() -> int:
             # means a tile and a page, both.
             if cnt < 1:
                 continue
-            build(key, meta, grouped[key], eligible, stamp, only_sub=sb)
+            build(key, meta, grouped.get(key, []), eligible, stamp, only_sub=sb)
             shelf_pages += 1
     # Remove shelf pages this run did not write.
     #
@@ -2757,7 +2876,7 @@ def main() -> int:
         print("\n  NOTE: these departments are big enough but have no editorial")
         print("  written for them yet, so they get no page. Add them to DEPTS:")
         for k in unwritten:
-            print(f"    {k:14} {len(grouped[k])} items")
+            print(f"    {k:14} {len(grouped.get(k, []))} items")
 
     # Tell the rest of the site which departments have a hub page, so a tile
     # or a link can open the real page instead of search.html?cat=... -- which
