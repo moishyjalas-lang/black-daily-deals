@@ -1738,6 +1738,79 @@ PAGE_JS = r'''<script>
   }
 })();
 
+/* Shelf tiles with no photograph of our own.
+
+   MJ, 21 Dec: "take a item make a nice background for it." Most shelves are
+   Amazon-only now, and an Amazon picture cannot be written into the page: an
+   image link is Product Advertising Content, cacheable for 24 hours, and a
+   commit to a public repo keeps it for ever. So the tile carries only the
+   name of the shelf it needs and takes its background from the live feed
+   here, where nothing is stored. The best-discounted product on that shelf
+   wins, so the tile shows the shelf at its most worth opening -- the same
+   rule the built-in tiles follow. A shelf that returns nothing keeps the
+   plain tile rather than showing an empty frame. */
+(function () {
+  var want = [].slice.call(document.querySelectorAll('.shelf[data-shelfpic]'));
+  if (!want.length) return;
+  var dept = document.body.getAttribute('data-dept');
+  if (!dept) return;
+
+  // js/amazon-feed.js is deferred, so it has not run yet when this inline
+  // script does: checking window.EBFAmazon here and giving up made the whole
+  // thing a no-op, and the tiles that filled were the ones that already had
+  // a photograph of our own. Wait for it, briefly, then give up quietly.
+  function whenReady(go) {
+    if (window.EBFAmazon) return go();
+    var tries = 0;
+    var t = setInterval(function () {
+      if (window.EBFAmazon) { clearInterval(t); go(); }
+      else if (++tries > 40) { clearInterval(t); }   // ~8s, then leave it
+    }, 200);
+  }
+
+  whenReady(function () {
+  window.EBFAmazon.load({ category: dept, limit: 900 }).then(function (rows) {
+    if (!rows || !rows.length) return;
+    var best = {};
+    rows.forEach(function (r) {
+      if (!r.image || !r.subcategory) return;
+      var cur = best[r.subcategory];
+      if (!cur || (r.discount || 0) > (cur.discount || 0)) best[r.subcategory] = r;
+    });
+    want.forEach(function (tile) {
+      var row = best[tile.getAttribute('data-shelfpic')];
+      if (!row) return;
+      var b = tile.querySelector('b');
+      if (!b) return;
+      var sp = tile.querySelector('span');
+      var name = b.textContent, note = sp ? sp.textContent : '';
+      var img = document.createElement('img');
+      img.src = row.image;
+      img.alt = '';
+      img.loading = 'lazy';
+      img.onerror = function () { tile.classList.remove('shot-tile'); };
+      var pic = document.createElement('span');
+      pic.className = 'sh-pic';
+      pic.appendChild(img);
+      var cap = document.createElement('span');
+      cap.className = 'sh-cap';
+      var nb = document.createElement('b');
+      nb.textContent = name;
+      cap.appendChild(nb);
+      if (note) {
+        var ns = document.createElement('span');
+        ns.textContent = note;
+        cap.appendChild(ns);
+      }
+      tile.textContent = '';
+      tile.appendChild(pic);
+      tile.appendChild(cap);
+      tile.classList.add('shot-tile');
+    });
+  }).catch(function () {});
+  });
+})();
+
 /* MJ, 20 Dec call, item 4: the Filters rail down the side.
 
    It narrows the same grid the pins narrow, on a different axis: price and
@@ -2450,10 +2523,18 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
                     '<span class="sh-cap"><b>%s</b><span>%s</span></span></a>'
                     % (href, esc(pic), esc(sub), esc(sub), note))
             else:
+                # No photo of our own for this shelf. Most shelves are now
+                # Amazon-only and Amazon's pictures cannot be written into a
+                # committed page -- an image link is Product Advertising
+                # Content and may be cached 24 hours, not for ever in a
+                # public repo. So the tile names the shelf it needs and the
+                # script at the foot of the page fills it from the live feed
+                # at view time. If that never runs the tile is the plain one
+                # it has always been.
                 tiles_s.append(
-                    '      <a class="shelf" href="%s">'
+                    '      <a class="shelf" href="%s" data-shelfpic="%s">'
                     '<b>%s</b><span>%s</span></a>'
-                    % (href, esc(sub), note))
+                    % (href, esc(sub), esc(sub), note))
         shelf_line = (
             '  <section class="shelves">\n'
             '    <h2>Everything inside %s</h2>\n'
@@ -2622,6 +2703,7 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
   </footer>
 </div>
 {subscribe_block.script_tag(ASSET_V)}
+<script src="/js/amazon-feed.js?v=20261221b" defer></script>
 <script src="/js/amazon-live.js?v={ASSET_V}" defer></script>
 {PAGE_JS}</body>
 </html>

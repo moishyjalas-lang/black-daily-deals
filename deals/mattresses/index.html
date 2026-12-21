@@ -361,7 +361,7 @@
     <div class="shelf-grid">
       <a class="shelf shot-tile" href="/deals/mattresses/mattresses/"><span class="sh-pic"><img src="https://i.ebayimg.com/images/g/oIwAAOSwHytnENNj/s-l500.jpg" alt="Mattresses" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap"><b>Mattresses</b><span>10 on eBay</span></span></a>
       <a class="shelf shot-tile" href="/deals/mattresses/toppers-protectors/"><span class="sh-pic"><img src="https://i.ebayimg.com/images/g/BQcAAeSw9aVqoLgg/s-l500.jpg" alt="Toppers &amp; Protectors" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap"><b>Toppers &amp; Protectors</b><span>6 on eBay</span></span></a>
-      <a class="shelf" href="/deals/mattresses/pillows/"><b>Pillows</b><span>at our partners</span></a>
+      <a class="shelf" href="/deals/mattresses/pillows/" data-shelfpic="Pillows"><b>Pillows</b><span>at our partners</span></a>
       <a class="shelf shot-tile" href="/deals/mattresses/bed-frames-bases/"><span class="sh-pic"><img src="https://i.ebayimg.com/images/g/S7YAAOSwcNtk0J0E/s-l500.jpg" alt="Bed Frames &amp; Bases" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap"><b>Bed Frames &amp; Bases</b><span>10 on eBay</span></span></a>
     </div>
   </section>
@@ -894,6 +894,7 @@ short fibres.</p>
   </footer>
 </div>
 <script src="/js/subscribe.js?v=20261207a" defer></script>
+<script src="/js/amazon-feed.js?v=20261221b" defer></script>
 <script src="/js/amazon-live.js?v=v=20261207a" defer></script>
 <script>
 /* The pin bar filters the grid already on the page. MJ, 20 Dec: you land
@@ -1063,6 +1064,79 @@ short fibres.</p>
   } else {
     apply(-1, null);
   }
+})();
+
+/* Shelf tiles with no photograph of our own.
+
+   MJ, 21 Dec: "take a item make a nice background for it." Most shelves are
+   Amazon-only now, and an Amazon picture cannot be written into the page: an
+   image link is Product Advertising Content, cacheable for 24 hours, and a
+   commit to a public repo keeps it for ever. So the tile carries only the
+   name of the shelf it needs and takes its background from the live feed
+   here, where nothing is stored. The best-discounted product on that shelf
+   wins, so the tile shows the shelf at its most worth opening -- the same
+   rule the built-in tiles follow. A shelf that returns nothing keeps the
+   plain tile rather than showing an empty frame. */
+(function () {
+  var want = [].slice.call(document.querySelectorAll('.shelf[data-shelfpic]'));
+  if (!want.length) return;
+  var dept = document.body.getAttribute('data-dept');
+  if (!dept) return;
+
+  // js/amazon-feed.js is deferred, so it has not run yet when this inline
+  // script does: checking window.EBFAmazon here and giving up made the whole
+  // thing a no-op, and the tiles that filled were the ones that already had
+  // a photograph of our own. Wait for it, briefly, then give up quietly.
+  function whenReady(go) {
+    if (window.EBFAmazon) return go();
+    var tries = 0;
+    var t = setInterval(function () {
+      if (window.EBFAmazon) { clearInterval(t); go(); }
+      else if (++tries > 40) { clearInterval(t); }   // ~8s, then leave it
+    }, 200);
+  }
+
+  whenReady(function () {
+  window.EBFAmazon.load({ category: dept, limit: 900 }).then(function (rows) {
+    if (!rows || !rows.length) return;
+    var best = {};
+    rows.forEach(function (r) {
+      if (!r.image || !r.subcategory) return;
+      var cur = best[r.subcategory];
+      if (!cur || (r.discount || 0) > (cur.discount || 0)) best[r.subcategory] = r;
+    });
+    want.forEach(function (tile) {
+      var row = best[tile.getAttribute('data-shelfpic')];
+      if (!row) return;
+      var b = tile.querySelector('b');
+      if (!b) return;
+      var sp = tile.querySelector('span');
+      var name = b.textContent, note = sp ? sp.textContent : '';
+      var img = document.createElement('img');
+      img.src = row.image;
+      img.alt = '';
+      img.loading = 'lazy';
+      img.onerror = function () { tile.classList.remove('shot-tile'); };
+      var pic = document.createElement('span');
+      pic.className = 'sh-pic';
+      pic.appendChild(img);
+      var cap = document.createElement('span');
+      cap.className = 'sh-cap';
+      var nb = document.createElement('b');
+      nb.textContent = name;
+      cap.appendChild(nb);
+      if (note) {
+        var ns = document.createElement('span');
+        ns.textContent = note;
+        cap.appendChild(ns);
+      }
+      tile.textContent = '';
+      tile.appendChild(pic);
+      tile.appendChild(cap);
+      tile.classList.add('shot-tile');
+    });
+  }).catch(function () {});
+  });
 })();
 
 /* MJ, 20 Dec call, item 4: the Filters rail down the side.
