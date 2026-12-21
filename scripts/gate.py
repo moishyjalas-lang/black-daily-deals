@@ -95,6 +95,13 @@ STEPS = [
         "quietly empty and the only symptom is a number in a report.",
     ),
     (
+        "The date beside an eBay price is the day it was really seen",
+        ["python3", "scripts/test_promote_picks.py"],
+        "Until 21 Dec every rebuild stamped all 1,731 eBay cards 'price "
+        "checked today' when none had been looked at since 30 Nov. An "
+        "unknown date is left off the card, never invented.",
+    ),
+    (
         "One odd product cannot take a whole store down",
         ["python3", "scripts/test_problem_tray.py"],
         "A single Verb row stopped the entire import on 7 Dec and MJ got a "
