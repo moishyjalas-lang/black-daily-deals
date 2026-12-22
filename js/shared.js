@@ -546,10 +546,10 @@ Object.assign(window.EBF, {
   <div class="ebf-strip">
     <span class="ebf-sp"></span>
     <button class="wish-btn${inWish ? ' active' : ''}" onclick="EBF.toggleWishlist(this,'${d.id}')" aria-label="${inWish ? 'Remove from your list' : 'Save this deal'}" title="${inWish ? 'Saved' : 'Save this deal'}">
-      <img src="/assets/design/card/icon-heart.png" alt="" width="25" height="22">
+      <img src="/assets/design/card/icon-heart.png" alt="" width="25" height="22" loading="lazy" decoding="async">
     </button>
     <button class="ebf-alert${watching ? ' active' : ''}" onclick="EBF.togglePriceAlert(this,'${d.id}')" aria-label="${watching ? 'Stop watching the price' : 'Alert me when the price drops'}" title="${watching ? 'Watching the price' : 'Alert me when the price drops'}">
-      <img src="/assets/design/card/icon-bell.png" alt="" width="17" height="27">
+      <img src="/assets/design/card/icon-bell.png" alt="" width="17" height="27" loading="lazy" decoding="async">
     </button>
   </div>
   <div class="card-body">
@@ -639,7 +639,7 @@ Object.assign(window.EBF, {
     /* The coupon chip is in the markup ONLY when a coupon really exists.
        It never renders greyed out. 262 products in the catalogue carry one. */
     const coupon = d.coupon_code
-      ? `<button type="button" class="ebf-coupon" data-coupon="${String(d.coupon_code).replace(/"/g, '&quot;')}" title="Copy this coupon code"><img src="/assets/design/card/coupon-pill.png" alt="Coupon" width="100" height="30"></button>`
+      ? `<button type="button" class="ebf-coupon" data-coupon="${String(d.coupon_code).replace(/"/g, '&quot;')}" title="Copy this coupon code"><img src="/assets/design/card/coupon-pill.png" alt="Coupon" width="100" height="30" loading="lazy" decoding="async"></button>`
       : '';
     const watching = this.getAlerts().indexOf(d.id) !== -1;
     return `<div class="deal-card lvl-${lv.key}" data-id="${d.id}" data-verified="${d.last_verified || ''}">
@@ -650,10 +650,10 @@ Object.assign(window.EBF, {
   <div class="ebf-strip">
     ${coupon}<span class="ebf-sp"></span>
     <button class="wish-btn${inWish ? ' active' : ''}" onclick="EBF.toggleWishlist(this,'${d.id}')" aria-label="${inWish ? 'Remove from your list' : 'Save this deal'}" title="${inWish ? 'Saved' : 'Save this deal'}">
-      <img src="/assets/design/card/icon-heart.png" alt="" width="25" height="22">
+      <img src="/assets/design/card/icon-heart.png" alt="" width="25" height="22" loading="lazy" decoding="async">
     </button>
     <button class="ebf-alert${watching ? ' active' : ''}" onclick="EBF.togglePriceAlert(this,'${d.id}')" aria-label="${watching ? 'Stop watching the price' : 'Alert me when the price drops'}" title="${watching ? 'Watching the price' : 'Alert me when the price drops'}">
-      <img src="/assets/design/card/icon-bell.png" alt="" width="17" height="27">
+      <img src="/assets/design/card/icon-bell.png" alt="" width="17" height="27" loading="lazy" decoding="async">
     </button>
   </div>
   <div class="card-body">

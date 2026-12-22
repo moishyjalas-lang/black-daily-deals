@@ -129,9 +129,9 @@
     var strip =
       '<div class="ebf-strip"><span class="ebf-sp"></span>' +
         '<button type="button" class="wish-btn" aria-label="Save this deal" title="Save this deal">' +
-          '<img src="/assets/design/card/icon-heart.png" alt="" width="25" height="22"></button>' +
+          '<img src="/assets/design/card/icon-heart.png" alt="" width="25" height="22" loading="lazy" decoding="async"></button>' +
         '<button type="button" class="ebf-alert" aria-label="Alert me when the price drops" title="Alert me when the price drops">' +
-          '<img src="/assets/design/card/icon-bell.png" alt="" width="17" height="27"></button>' +
+          '<img src="/assets/design/card/icon-bell.png" alt="" width="17" height="27" loading="lazy" decoding="async"></button>' +
       '</div>';
 
     a.innerHTML = shot + strip +

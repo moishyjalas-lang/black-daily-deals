@@ -1474,7 +1474,7 @@ footer{
       ? Math.round((1 - d.price / d.original_price) * 100) : 0;
     const gems = '<i class="ebf-gem tl"></i><i class="ebf-gem tr"></i><i class="ebf-gem bl"></i><i class="ebf-gem br"></i>';
     const coupon = d.coupon_code
-      ? `<button type="button" class="ebf-coupon" data-coupon="${String(d.coupon_code).replace(/"/g,'&quot;')}" title="Copy this coupon code"><img src="/assets/design/card/coupon-pill.png" alt="Coupon" width="100" height="30"></button>`
+      ? `<button type="button" class="ebf-coupon" data-coupon="${String(d.coupon_code).replace(/"/g,'&quot;')}" title="Copy this coupon code"><img src="/assets/design/card/coupon-pill.png" alt="Coupon" width="100" height="30" loading="lazy" decoding="async"></button>`
       : '';
     return `<div class="deal-card" data-id="${d.id}" data-verified="${d.last_verified || ''}">
       ${gems}
@@ -1484,10 +1484,10 @@ footer{
       <div class="ebf-strip">
         ${coupon}<span class="ebf-sp"></span>
         <button type="button" class="wish-btn" aria-label="Save this deal" title="Save this deal">
-          <img src="/assets/design/card/icon-heart.png" alt="" width="25" height="22">
+          <img src="/assets/design/card/icon-heart.png" alt="" width="25" height="22" loading="lazy" decoding="async">
         </button>
         <button type="button" class="ebf-alert" aria-label="Alert me when the price drops" title="Alert me when the price drops">
-          <img src="/assets/design/card/icon-bell.png" alt="" width="17" height="27">
+          <img src="/assets/design/card/icon-bell.png" alt="" width="17" height="27" loading="lazy" decoding="async">
         </button>
       </div>
       <div class="card-body">

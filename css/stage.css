@@ -18,6 +18,13 @@ body { background:transparent !important; }
   overflow:hidden;
   pointer-events:none;
   background:url('../assets/bg-stage.jpg') center 20% / cover no-repeat, #0f0c08;
+  /* 231 KB -> 125 KB. Decorative, so quality 82 rather than lossless.
+     Same fallback rule as the card frame: the plain url() line above is
+     first and stays, so this can only ever make the page lighter. */
+  background:image-set(
+      url('../assets/bg-stage.webp') type("image/webp"),
+      url('../assets/bg-stage.jpg')  type("image/jpeg")
+    ) center 20% / cover no-repeat, #0f0c08;
 }
 .hallway img{
   position:absolute;

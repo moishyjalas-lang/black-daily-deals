@@ -79,6 +79,20 @@ a.card{
   overflow:visible !important;
   border:var(--ebf-frame) solid transparent !important;
   border-image:url(/assets/design/card/frame.png) 52 stretch !important;
+  /* Job 9, 22 Dec. The same artwork, 41% lighter: 188 KB to 111 KB,
+     LOSSLESS WebP. Checked pixel by pixel against his original -- every
+     visible pixel is identical and the alpha channel is untouched; the
+     only bytes that differ are the RGB of fully transparent pixels,
+     which cannot be seen by definition. Nothing redrawn, nothing
+     cropped, nothing resampled.
+
+     The PNG line above stays, first and unchanged. A browser that does
+     not understand image-set ignores this declaration entirely and
+     keeps the PNG, so the frame can never go missing. */
+  border-image:image-set(
+      url(/assets/design/card/frame.webp) type("image/webp"),
+      url(/assets/design/card/frame.png)  type("image/png")
+    ) 52 stretch !important;
   background:linear-gradient(170deg,#2a1a0c,#3a2510 45%,#24170b) !important;
   background-clip:padding-box !important;
   backdrop-filter:none !important;
