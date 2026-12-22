@@ -1,0 +1,31 @@
+# What Amazon's Creators API really returns about a DEAL, before job 3 is
+# built on it.
+#
+# MJ, 22 Dec: "AMAZON DEAL DETAILS on cards -- lightning deal, limited-time
+# badge, end time, percent claimed. Only what Amazon actually returns."
+#
+# That last clause is the whole reason this file exists. The engine asks for
+# four resources today (image, title, price, availability) and reads
+# savings.percentage out of the price block. Whether there is a deal badge, an
+# end time or a claimed percentage anywhere in that response is a question
+# with an answer, and guessing at field names is how the 'itemsResult' /
+# 'itemResults' mistake cost a day in December.
+#
+# Run once, read it, build job 3 on what is there, then this file goes.
+name: amazon deal probe
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Ask Amazon for everything it will say about a deal
+        env:
+          AMZ_ID: ${{ secrets.AMAZON_CREATORS_CLIENT_ID }}
+          AMZ_SECRET: ${{ secrets.AMAZON_CREATORS_CLIENT_SECRET }}
+        run: python3 -I scripts/probe-amazon-deal-fields.py
