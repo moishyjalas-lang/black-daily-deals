@@ -591,8 +591,10 @@
     go.className = 'ebf-see';
     go.innerHTML = '<img src="/assets/design/card/see-deal.webp" alt="See this deal" ' +
                    'loading="lazy" decoding="async">';
-    if (bar.nextSibling) card.insertBefore(go, bar.nextSibling);
-    else card.appendChild(go);
+    /* MJ, 22 Dec: "I want to see the deal on top". His two pieces of
+       artwork are the same height and stack: the button, then the
+       price under it. So the button goes BEFORE the price, not after. */
+    card.insertBefore(go, bar);
   }
 
   /* ---- MJ's gem discount pills ---------------------------------

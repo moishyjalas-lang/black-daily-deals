@@ -1007,3 +1007,71 @@ a.card .price .was{ font-size:13px; }
   .deal-card .price-now, a.card .price .now{ font-size:18px; }
   .deal-card .price-was, a.card .price .was{ font-size:12.5px; }
 }
+
+/* ---------- 22. THE PRICE, AS HE DREW IT ----------
+   MJ, 22 Dec, with the artwork and in plain words: "take that whole
+   thing away we have the price of golden bread thing".
+
+   The gold bar goes. His price sits on the card's own dark, which is
+   what his picture shows -- read off the file itself:
+
+       background    29, 21, 12   the dark of the card
+       the price    254,248,233   cream white, not gold ink
+       REG.         173,162,153   small, grey, quiet
+       the old one  196,182,171   grey, struck through
+
+   That reverses the old "dark ink on gold, never white" rule for
+   this one element, and it reverses it because he redrew it. The
+   rule existed to stop white text being dropped on his gold bar;
+   there is no gold bar here any more.
+
+   The button sits above it, as he asked: "I want to see the deal
+   on top."
+   ---------------------------------------------------------------- */
+.deal-card .card-price,
+a.card .price{
+  background:none !important;
+  box-shadow:none !important;
+  clip-path:none !important;
+  border-radius:0 !important;
+  padding:2px 2px 0 !important;
+  justify-content:flex-start !important;
+  gap:11px !important;
+  align-items:baseline;
+}
+.deal-card .price-now,
+a.card .price .now{
+  color:#fef8e9 !important;
+  font-size:26px !important;
+  font-weight:900;
+  letter-spacing:-.015em;
+}
+.deal-card .price-was,
+a.card .price .was{
+  color:#c4b6ab !important;
+  font-size:15px !important;
+  font-weight:700;
+}
+.deal-card .price-was .ebf-was-amt,
+a.card .price .was .ebf-was-amt{
+  color:#c4b6ab;
+  text-decoration:line-through; text-decoration-thickness:2px;
+}
+.ebf-reg{
+  color:#ada299 !important;
+  font-size:11px; font-weight:800; letter-spacing:.09em;
+  display:block; line-height:1; margin:0 0 2px;
+  vertical-align:baseline;
+}
+/* His divider belonged to the gold bar and goes with it. */
+.deal-card .card-price .price-was::before,
+a.card .price .was::before{ content:none !important; }
+
+/* The button, above the price, full width of the card's inner area. */
+.ebf-see{ margin:10px 0 8px !important; }
+.ebf-see img{ height:38px; }
+@media (max-width:560px){
+  .deal-card .price-now, a.card .price .now{ font-size:22px !important; }
+  .deal-card .price-was, a.card .price .was{ font-size:13.5px !important; }
+  .ebf-see img{ height:33px; }
+}
