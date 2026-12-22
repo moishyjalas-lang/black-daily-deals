@@ -38,65 +38,57 @@
   --ebf-bar-b:#f4b648;
   --ebf-bar-c:#d7902c;
   --ebf-ink:#17120b;
-  --ebf-frame:11px;         /* frame thickness at standard size */
+  --ebf-frame:19px;         /* 52px of his rail, scaled to a 256px card */
   --ebf-chamfer:17px;       /* 45-degree corner cut */
 }
 
-/* ---------- 1. The frame ----------
-   The card body becomes the gold frame; everything else sits
-   inside it. The octagon clip gives the chamfered corners his
-   design has, and his corner gems are laid into those cuts. */
+/* ---------- 1. The frame — HIS, not drawn ----------
+   22 Dec. The first build drew this frame in CSS: a flat gold
+   gradient with his gem sprites stuck on the corners. MJ:
+
+     "the gold shine is way too dark ... a shiny light gold ...
+      that one that was meant to be the design killed the design of
+      the card around it so it looks like you draw it and kept the
+      corners"
+
+   He was right, and it was the shortcut he had already told me
+   twice not to take. The frame is now a cut of his own artwork --
+   assets/design/card/frame.png, lifted straight out of
+   card-three-sizes.png -- carrying his bright layered rails, the
+   diamond ornaments on all four edges, the sparkle glints and the
+   gem corners. Nothing in the frame is drawn.
+
+   It is a 9-slice border-image at 52px, which is the rail depth
+   measured off his file (48px, 52 for safety). No card content
+   reaches that depth, so the border is pure frame. The chamfered
+   corners are baked into the image's alpha, so no clip-path is
+   needed and the card keeps its box shadow. */
 .deal-card,
 a.card{
   position:relative;
   display:flex;
   flex-direction:column;
-  padding:var(--ebf-frame) !important;
-  border:0 !important;
+  padding:0 !important;
   border-radius:0 !important;
   overflow:visible !important;
-  background:
-    linear-gradient(135deg,
-      var(--ebf-rail-hi) 0%, var(--ebf-rail) 18%, var(--ebf-rail-lo) 38%,
-      var(--ebf-rail) 56%, var(--ebf-rail-hi) 72%, var(--ebf-rail) 88%,
-      var(--ebf-rail-lo) 100%) !important;
+  border:var(--ebf-frame) solid transparent !important;
+  border-image:url(/assets/design/card/frame.png) 52 stretch !important;
+  background:linear-gradient(170deg,#2a1a0c,#3a2510 45%,#24170b) !important;
+  background-clip:padding-box !important;
   backdrop-filter:none !important;
   -webkit-backdrop-filter:none !important;
-  clip-path:polygon(
-    var(--ebf-chamfer) 0, calc(100% - var(--ebf-chamfer)) 0,
-    100% var(--ebf-chamfer), 100% calc(100% - var(--ebf-chamfer)),
-    calc(100% - var(--ebf-chamfer)) 100%, var(--ebf-chamfer) 100%,
-    0 calc(100% - var(--ebf-chamfer)), 0 var(--ebf-chamfer));
+  clip-path:none !important;
   transition:transform .15s, filter .15s;
 }
 .deal-card:hover,
-a.card:hover{ transform:translateY(-3px); filter:brightness(1.06); }
+a.card:hover{ transform:translateY(-3px); filter:brightness(1.05); }
 
-/* the dark groove that separates the gold rail from the contents */
-.deal-card::before,
-a.card::before{
-  content:"";
-  position:absolute; inset:calc(var(--ebf-frame) - 4px);
-  background:var(--ebf-groove);
-  clip-path:polygon(
-    13px 0, calc(100% - 13px) 0, 100% 13px, 100% calc(100% - 13px),
-    calc(100% - 13px) 100%, 13px 100%, 0 calc(100% - 13px), 0 13px);
-  pointer-events:none;
-}
-
-/* ---------- 2. His corner gems ----------
-   Four separate files, not one mirrored four ways: the gems
-   alternate teal / purple and each is cut from its own corner so
-   the light falls the right way. */
-.ebf-gem{
-  position:absolute; width:34px; height:34px; z-index:4;
-  background-size:100% 100%; background-repeat:no-repeat;
-  pointer-events:none;
-}
-.ebf-gem.tl{ top:0; left:0;  background-image:url(/assets/design/card/corner-tl.png); }
-.ebf-gem.tr{ top:0; right:0; background-image:url(/assets/design/card/corner-tr.png); }
-.ebf-gem.bl{ bottom:0; left:0;  background-image:url(/assets/design/card/corner-bl.png); }
-.ebf-gem.br{ bottom:0; right:0; background-image:url(/assets/design/card/corner-br.png); }
+/* ---------- 2. The corner gems ----------
+   They come with the frame now -- they are in frame.png's corner
+   slices. The standalone sprites are kept on disk for the moments
+   a gem is wanted on its own, but a card does not place them, so
+   nothing is drawn twice. */
+.ebf-gem{ display:none; }
 
 /* ---------- 3. The cream photo panel ---------- */
 .deal-card .card-img-wrap,
@@ -271,7 +263,7 @@ a.card .price .was::before{
 /* ---------- 10. Small screens ----------
    The frame thins so the picture keeps its share of a phone. */
 @media (max-width:560px){
-  :root{ --ebf-frame:8px; --ebf-chamfer:13px; }
+  :root{ --ebf-frame:14px; --ebf-chamfer:13px; }
   .ebf-gem{ width:26px; height:26px; }
   .deal-card .wish-btn, a.card .wish-btn,
   .deal-card .ebf-alert, a.card .ebf-alert{ width:35px; height:35px; min-width:35px; }
