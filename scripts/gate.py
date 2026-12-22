@@ -87,6 +87,17 @@ STEPS = [
         "absent field the merchant never sent.",
     ),
     (
+        "The deal score ranks right, and both copies agree",
+        ["python3", "scripts/test_deal_score.py"],
+        "Job 4 exists because ordering on percent off alone put a 70%-off "
+        "$4 phone case above a 35%-off $600 television. The score lives "
+        "twice -- js/deal-score.js for the shelves, scripts/deal_score.py "
+        "for the picker and poster -- because page scripts have no module "
+        "system. Two copies drift, and a shelf ordered by one rule while "
+        "the poster picks by another is worse than either. This runs the "
+        "real function out of both.",
+    ),
+    (
         "The 15% floor holds on the Amazon side too, in all three copies",
         ["python3", "scripts/test_live_deal_floor.py"],
         "The floor lives in three places -- the two JS readers and the "
@@ -227,11 +238,34 @@ def main():
     # The last check has to come after the rebuilds above, because it asks
     # what those rebuilds changed.
     print("\n[%d/%d] Every generated page is actually committed" % (total, total))
+    # What this must catch: a page the rebuild wrote that nobody will commit.
+    # STAGED is not that. A staged file is committed by the very next command
+    # ship.sh runs, and ship.sh stages BEFORE running the gate on purpose, so
+    # that the rebuild inside the gate can be judged against work that is
+    # actually going in.
+    #
+    # `git status --porcelain` reports staged and unstaged alike, so reading
+    # its output whole called a staged page uncommitted and went red on 106
+    # legitimately staged type/ pages -- the same false red that made the
+    # 22 Dec output confusing enough to push past. `diff --name-only` with no
+    # --cached compares the WORKING TREE against the index, which is exactly
+    # the question: what did the rebuild just change that is not staged?
+    #
+    # So a rebuild that rewrites a page after staging still fails here, which
+    # is the 3-4 Dec bug this check exists for, while a page staged by the
+    # publish about to happen does not.
     done = subprocess.run(
-        ["git", "status", "--porcelain", "--"] + DIRTY_SCOPE,
+        ["git", "diff", "--name-only", "--"] + DIRTY_SCOPE,
         capture_output=True, text=True,
     )
-    dirty = (done.stdout or "").strip()
+    untracked = subprocess.run(
+        ["git", "ls-files", "--others", "--exclude-standard", "--"] + DIRTY_SCOPE,
+        capture_output=True, text=True,
+    )
+    dirty = "\n".join(
+        p for p in ((done.stdout or "") + (untracked.stdout or "")).splitlines()
+        if p.strip()
+    ).strip()
     if dirty:
         print("      ! the rebuild changed files this branch has not committed:")
         for line in dirty.splitlines()[:25]:

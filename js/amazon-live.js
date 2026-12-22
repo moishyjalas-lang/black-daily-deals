@@ -186,16 +186,29 @@
            every store deal. Appending is not mixing. The whole grid is
            re-ordered by discount once they are in, so Amazon sits wherever
            its deal earns, next to everyone else. */
-        var all = [].slice.call(grid.children).filter(function (el) {
-          return el.classList && el.classList.contains('card');
-        });
-        all.sort(function (x, y) {
-          return parseInt(y.getAttribute('data-off') || '-1', 10) -
-                 parseInt(x.getAttribute('data-off') || '-1', 10);
-        });
-        var order = document.createDocumentFragment();
-        all.forEach(function (el) { order.appendChild(el); });
-        grid.appendChild(order);
+        /* Job 4, 22 Dec: this used to sort on data-off alone, and that is
+           the ordering MJ called out -- a 70%-off $4 phone case above a
+           35%-off $600 television. EBFScore ranks on percent off AND
+           dollars saved, so the television wins its own shelf. The same
+           function already ordered the static cards at DOMContentLoaded;
+           this re-runs it now that Amazon's are in, so both kinds are
+           ranked by one rule rather than appended under the rest. */
+        if (window.EBFScore) {
+          window.EBFScore.sortGrid(grid);
+        } else {
+          // deal-score.js missing: keep the old ordering rather than
+          // leaving the shelf in fetch order, which is no order at all.
+          var all = [].slice.call(grid.children).filter(function (el) {
+            return el.classList && el.classList.contains('card');
+          });
+          all.sort(function (x, y) {
+            return parseInt(y.getAttribute('data-off') || '-1', 10) -
+                   parseInt(x.getAttribute('data-off') || '-1', 10);
+          });
+          var order = document.createDocumentFragment();
+          all.forEach(function (el) { order.appendChild(el); });
+          grid.appendChild(order);
+        }
         if (newest) grid.parentNode.insertBefore(stamp(newest), grid.nextSibling);
 
         // The pin bar filtered the cards that were on the page when it ran.

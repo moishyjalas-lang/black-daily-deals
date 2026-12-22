@@ -85,7 +85,32 @@ for attempt in 1 2 3 4 5; do
       echo "$outside"
       exit 1
     fi
+    # YIELDING IS ONLY EVER SAFE FOR GENERATED FILES.
+    #
+    # 22 Dec: a Geekbuying refresh published while job 4 was being pushed.
+    # The conflict was confined to generated paths, so this yielded as
+    # designed -- and `git reset --hard` took the whole commit with it,
+    # including three brand-new source files (js/deal-score.js,
+    # scripts/deal_score.py and its test). They were recoverable from the
+    # reflog, but only because someone went looking; a scheduled run would
+    # have discarded them silently and reported success.
+    #
+    # The reasoning behind yielding holds for a rebuild: the other run
+    # pushed a complete build of the same catalogue, so its copy is already
+    # right and this one is superseded. It does not hold for a file that
+    # exists nowhere else. So before resetting, check whether this commit
+    # carries anything outside the generated set, and refuse to throw that
+    # away -- a refresh never writes source, so this costs the store
+    # workflows nothing and only ever fires for hand-written work.
     git fetch origin main
+    carried=$(git diff --name-only origin/main...HEAD | grep -vE "$GENERATED" || true)
+    if [ -n "$carried" ]; then
+      echo "::error::this commit carries files a refresh never writes, so yielding would destroy them:"
+      echo "$carried" | sed 's/^/    /'
+      echo "Not resetting. Rebase onto origin/main by hand and push again:"
+      echo "    git pull --rebase origin main && scripts/publish.sh \"<message>\""
+      exit 1
+    fi
     git reset --hard origin/main
     echo "::notice::another run published a complete build while this one was working, so this run yields to it. The feed stamps reset with it, so the next run re-imports and republishes."
     [ -n "${GITHUB_OUTPUT:-}" ] && echo "published=no" >> "$GITHUB_OUTPUT"

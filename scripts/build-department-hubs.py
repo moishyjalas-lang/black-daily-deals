@@ -2937,6 +2937,7 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
   </footer>
 </div>
 {subscribe_block.script_tag(ASSET_V)}
+<script src="/js/deal-score.js?v={ASSET_V}" defer></script>
 <script src="/js/amazon-feed.js?v=20261221b" defer></script>
 <script src="/js/amazon-live.js?v={ASSET_V}" defer></script>
 {PAGE_JS}</body>
