@@ -138,10 +138,9 @@ nav{position:sticky;top:0;z-index:1000;background:linear-gradient(180deg,rgba(32
     <a class="nav-link" href="/black-friday/">Black Friday</a>
     <a class="nav-link" href="/about/">About</a>
     <a class="nav-link" href="/categories">Categories</a>
-    <a class="nav-link" href="/saved">Deals</a>
+    <a class="nav-link" href="/search">Deals</a>
     <a class="nav-link" href="/guides/">Guides</a>
     <a class="nav-link" href="/alerts">Alerts</a>
-    <a href="/saved">Saved</a>
     <a class="nav-link" href="/plans/">Gift Plans</a>
     <a class="nav-link" href="/membership">Pro</a>
   </div>
@@ -216,7 +215,7 @@ nav{position:sticky;top:0;z-index:1000;background:linear-gradient(180deg,rgba(32
     <div class="section-card">
       <div class="section-header">
         <div class="section-title">❤️ Wishlist</div>
-        <a class="section-link" href="/saved">Browse Deals →</a>
+        <a class="section-link" href="/search">Browse Deals →</a>
       </div>
       <div id="wishlist-preview"></div>
     </div>
@@ -297,7 +296,7 @@ nav{position:sticky;top:0;z-index:1000;background:linear-gradient(180deg,rgba(32
         <div style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.8px;text-transform:uppercase;margin-bottom:12px;">Shop</div>
         <div style="display:flex;flex-direction:column;gap:8px;">
           <a href="/categories" style="color:var(--muted);text-decoration:none;font-size:13px;">All Categories</a>
-          <a href="/saved" style="color:var(--muted);text-decoration:none;font-size:13px;">Today's Deals</a>
+          <a href="/search" style="color:var(--muted);text-decoration:none;font-size:13px;">Today's Deals</a>
         </div>
       </div>
       <div>
@@ -401,7 +400,7 @@ function savePref(key, val) {
 function renderWishlistPreview(wishlist) {
   const container = document.getElementById('wishlist-preview');
   if (!wishlist.length) {
-    container.innerHTML = `<div class="empty-state"><img src="/assets/design/card/icon-heart.png" alt="" class="ebf-ico-heart"><p>No wishlist items yet. <a href="/saved" style="color:var(--gold);">Browse deals</a> and tap the heart to save.</p></div>`;
+    container.innerHTML = `<div class="empty-state"><img src="/assets/design/card/icon-heart.png" alt="" class="ebf-ico-heart"><p>No wishlist items yet. <a href="/search" style="color:var(--gold);">Browse deals</a> and tap the heart to save.</p></div>`;
     return;
   }
   const preview = wishlist.slice(0, 5);
