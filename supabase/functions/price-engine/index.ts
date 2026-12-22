@@ -51,6 +51,9 @@ type Normalised = {
   image_url?: string | null;
   title?: string | null;
   affiliate_url?: string | null;
+  deal_badge?: string | null;
+  deal_ends?: string | null;
+  deal_access?: string | null;
 };
 
 type Adapter = {
@@ -88,6 +91,18 @@ const AMZ = {
     "itemInfo.title",
     "offersV2.listings.price",
     "offersV2.listings.availability",
+    // Job 3, 22 Dec. Probe run 51165932205 asked for every offers resource
+    // the documentation names, SEPARATELY, because one unknown name is
+    // rejected with the whole request. dealDetails is accepted and carries
+    // badge ("Ends in "), endTime, startTime and accessType. Two of the ten
+    // ASINs asked about were on a deal and carried it.
+    //
+    // promotions and deliveryInfo were REJECTED -- they are not resources on
+    // this API, whatever a search result says.
+    //
+    // There is no percent-claimed field anywhere in the response. MJ asked
+    // for one. Amazon does not publish it here, so nothing invents it.
+    "offersV2.listings.dealDetails",
   ],
 };
 
@@ -216,6 +231,7 @@ const amazon: Adapter = {
       const money = firstMoney(priceBlock);
       const basis = firstMoney(priceBlock?.savingBasis);
       const avail = listing?.availability?.type ?? null;
+      const deal = listing?.dealDetails ?? null;
       rows.push({
         external_id: asin,
         price: money?.amount as number ?? null,
@@ -227,6 +243,12 @@ const amazon: Adapter = {
         image_url: it?.images?.primary?.large?.url ?? null,
         title: it?.itemInfo?.title?.displayValue ?? null,
         affiliate_url: it?.detailPageURL ?? null,
+        // A deal that has finished is not a deal. Amazon sends its own end
+        // time, so the card can stop claiming it on the minute rather than
+        // when our cache happens to turn over.
+        deal_badge: deal?.badge ?? null,
+        deal_ends: deal?.endTime ?? null,
+        deal_access: deal?.accessType ?? null,
       });
     }
     return { rows };

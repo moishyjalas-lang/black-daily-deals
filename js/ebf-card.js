@@ -551,6 +551,61 @@
     el.setAttribute('title', name);
   }
 
+  /* ---- Amazon's own deal badge, and its countdown --------------
+     MJ, 22 Dec: "lightning deal, limited-time badge, end time,
+     percent claimed. Only what Amazon actually returns."
+
+     What Amazon returns, settled by probe run 51165932205 rather
+     than by reading a docs page: dealDetails carries a badge
+     ("Ends in "), a startTime, an endTime and an accessType. Two of
+     ten ASINs asked about were on a deal and carried it.
+
+     What Amazon does NOT return, anywhere in this API: a
+     percent-claimed figure. It is not here, so the card does not
+     show one. A made-up "70% claimed" is the kind of thing that
+     makes a deals site worthless.
+
+     The countdown is read from Amazon's OWN end time, so it stops
+     being claimed on the minute the deal stops -- not whenever our
+     price cache happens to turn over. Once it is past, the whole
+     strip is removed rather than showing a negative. */
+  function untilText(iso) {
+    var ends = Date.parse(iso);
+    if (!ends || isNaN(ends)) return '';
+    var left = ends - Date.now();
+    if (left <= 0) return '';
+    var mins = Math.floor(left / 60000);
+    if (mins < 60) return mins + (mins === 1 ? ' minute' : ' minutes');
+    var hrs = Math.floor(mins / 60);
+    if (hrs < 24) return hrs + (hrs === 1 ? ' hour' : ' hours');
+    var days = Math.floor(hrs / 24);
+    return days + (days === 1 ? ' day' : ' days');
+  }
+
+  function dealBadge(card) {
+    if (card.querySelector('.ebf-deal')) return;
+    var badge = (card.getAttribute('data-deal-badge') || '').trim();
+    var ends = (card.getAttribute('data-deal-ends') || '').trim();
+    var left = ends ? untilText(ends) : '';
+    if (!badge && !left) return;
+    /* Amazon's badge is often "Ends in " with the time meant to follow,
+       so the two are joined rather than stacked. A badge with no end
+       time stands on its own; an end time with no badge gets our own
+       plain wording, which claims nothing Amazon did not say. */
+    var text = badge && left ? (/in\s*$/i.test(badge) ? badge + left : badge + ' - ends in ' + left)
+             : badge ? badge
+             : 'Ends in ' + left;
+    var body = card.querySelector('.card-body') || card.querySelector('.info');
+    if (!body) return;
+    var el = d.createElement('span');
+    el.className = 'ebf-deal';
+    el.textContent = text;
+    if (ends) {
+      try { el.title = 'Amazon says this deal ends at ' + new Date(ends).toLocaleString(); } catch (e) {}
+    }
+    body.insertBefore(el, body.firstChild);
+  }
+
   /* ---- the store's live coupon ---------------------------------
      MJ, 22 Dec: coupons from CJ, "automatic ... expire codes on
      their end date".
@@ -732,6 +787,7 @@
       stampChecked(cards[i]);
       storeBadge(cards[i]);
       couponChip(cards[i]);
+      dealBadge(cards[i]);
     }
   }
 

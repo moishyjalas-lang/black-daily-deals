@@ -110,6 +110,12 @@
        price was actually read from Amazon, which is exactly what
        clause 2(i) asks us to show. */
     if (row.fetched_at) a.setAttribute('data-verified', row.fetched_at);
+    /* Job 3, 22 Dec: Amazon's own dealDetails. The badge is Amazon's
+       wording, not ours, and the end time is when AMAZON says the deal
+       stops -- which is a different thing from when our cache turns
+       over. js/ebf-card.js turns these into the strip under the photo. */
+    if (row.deal_badge) a.setAttribute('data-deal-badge', row.deal_badge);
+    if (row.deal_ends) a.setAttribute('data-deal-ends', row.deal_ends);
 
     var gems = '<i class="ebf-gem tl"></i><i class="ebf-gem tr"></i>' +
                '<i class="ebf-gem bl"></i><i class="ebf-gem br"></i>';
@@ -177,7 +183,7 @@
       var jobs = [];
       for (var i = 0; i < ids.length; i += BATCH) {
         jobs.push(get(API +
-          '?select=external_id,title,price,original_price,in_stock,image_url,affiliate_url,fetched_at' +
+          '?select=external_id,title,price,original_price,in_stock,image_url,affiliate_url,fetched_at,deal_badge,deal_ends' +
           '&store=eq.Amazon&in_stock=is.true' +
           '&original_price=not.is.null' +
           '&external_id=in.(' + ids.slice(i, i + BATCH).join(',') + ')'));

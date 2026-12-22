@@ -872,3 +872,25 @@ a.card .ebf-store-badge{
 a.card.is-ended .shot img{ filter:grayscale(1) brightness(.78); }
 .deal-card.is-ended .card-price,
 a.card.is-ended .card-price{ filter:saturate(.35) brightness(.86); }
+
+/* ---------- 19. AMAZON'S OWN DEAL BADGE ----------
+   Job 3, 22 Dec. The wording is Amazon's and the end time is
+   Amazon's; the only thing here is where it sits.
+
+   It goes ABOVE the title, because a countdown that appears under
+   the price reads as a note and a countdown above the name reads as
+   urgency -- which is what it is.
+
+   There is deliberately no "percent claimed" style, because the API
+   has no percent-claimed field. See the note in js/ebf-card.js. */
+.ebf-deal{
+  display:inline-block; margin:0 0 6px; padding:3px 9px;
+  font-size:11px; font-weight:800; letter-spacing:.05em;
+  text-transform:uppercase; border-radius:999px;
+  color:#2a1a0c;
+  background:linear-gradient(110deg,#e0803a,#ffd08a 48%,#e0803a);
+  box-shadow:inset 0 1px rgba(255,255,255,.45);
+}
+@media (max-width:560px){
+  .ebf-deal{ font-size:10px; padding:2px 7px; }
+}

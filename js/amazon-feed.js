@@ -84,6 +84,9 @@
            ('https://www.amazon.com/dp/' + row.external_id),
       category: (where && where.category) || '',
       subcategory: (where && where.subcategory) || '',
+      deal_badge: row.deal_badge || '',
+      deal_ends: row.deal_ends || '',
+      deal_access: row.deal_access || '',
       live: true           // a caller can tell this was never stored
     };
   }
@@ -93,8 +96,12 @@
   // original_price made every row come back as 0% -- most Amazon rows carry
   // no was-price -- so the best deals on the site sorted to the bottom and
   // Shop All Deals showed no Amazon at all on the first page.
+  /* deal_badge, deal_ends and deal_access are job 3, 22 Dec: Amazon's own
+     dealDetails block. Probe run 51165932205 established that it carries a
+     badge, a start time and an end time -- and that there is NO
+     percent-claimed field anywhere in this API, whatever MJ was told. */
   var COLS = 'external_id,title,price,original_price,discount,in_stock,image_url,' +
-             'affiliate_url,fetched_at';
+             'affiliate_url,fetched_at,deal_badge,deal_ends,deal_access';
 
   /* THE 15% FLOOR -- identical to js/amazon-live.js and to the rule
      scripts/offer_rules.py applies to every feed store. Three copies of one
