@@ -551,6 +551,101 @@
     el.setAttribute('title', name);
   }
 
+  /* ---- "REG." before the old price, and his button -------------
+     22 Dec, with two more pieces of artwork: the price set as
+     "$4.87  REG. $10.47" with the old price struck through, and a
+     gold "See this deal" button.
+
+     REG. is a word, not a picture, so it is set in the card's own
+     type rather than pasted as an image -- that way it stays sharp
+     at any size and reads to a screen reader. It is only ever added
+     where there IS an old price; a card with one price says one
+     price, because "REG." with nothing after it would be a claim
+     about a price that does not exist.
+
+     The button is his artwork, placed whole. It goes under the
+     price because that is where a shopper looks last, and because
+     the deal pages have no outbound link of their own -- until now
+     the only way out was knowing the whole card was clickable,
+     which is not something a shopper should have to guess. */
+  function priceAndButton(card) {
+    var was = card.querySelector('.price-was') || card.querySelector('.price .was');
+    if (was && !was.querySelector('.ebf-reg') && !/REG/i.test(was.textContent || '')) {
+      var txt = (was.textContent || '').trim();
+      if (txt) {
+        was.textContent = '';
+        var reg = d.createElement('span');
+        reg.className = 'ebf-reg';
+        reg.textContent = 'REG.';
+        var amt = d.createElement('span');
+        amt.className = 'ebf-was-amt';
+        amt.textContent = txt;
+        was.appendChild(reg);
+        was.appendChild(amt);
+      }
+    }
+    if (card.querySelector('.ebf-see')) return;
+    var bar = card.querySelector('.card-price') || card.querySelector('.price');
+    if (!bar) return;
+    var go = d.createElement('span');
+    go.className = 'ebf-see';
+    go.innerHTML = '<img src="/assets/design/card/see-deal.webp" alt="See this deal" ' +
+                   'loading="lazy" decoding="async">';
+    if (bar.nextSibling) card.insertBefore(go, bar.nextSibling);
+    else card.appendChild(go);
+  }
+
+  /* ---- MJ's gem discount pills ---------------------------------
+     22 Dec, with the sheet: eighteen pills, 15% off to 100% off, a
+     different gem at every step, each one with its own gold frame
+     and its own glow. They are his artwork, cut out of his sheet and
+     placed whole -- nothing redrawn, nothing cropped, nothing
+     recoloured, and the caption text under each one on his sheet is
+     left behind rather than coming along for the ride.
+
+     WHICH PILL. The card knows the real discount; the pill is chosen
+     by rounding DOWN to his nearest step, so a 32% deal wears his
+     30% pill and never claims the 35% one. Under 15% there is no
+     pill at all -- that is the site's own floor, and inventing a
+     "10% OFF" pill he never drew would be worse than showing
+     nothing. 100% is his, exactly, for a genuine free.
+
+     The real figure stays in the markup for screen readers and for
+     the sorting that reads data-off, so nothing downstream breaks.
+
+     SIZE. MJ: "make sure it's not too big if it's exactly." The
+     pills run about two and a half times as wide as they are tall,
+     so the height is set and the width follows -- his proportions,
+     never squashed to fit a box. */
+  var OFF_STEPS = [100,95,90,85,80,75,70,65,60,55,50,45,40,35,30,25,20,15];
+
+  function offStep(pct) {
+    if (!isFinite(pct) || pct < 15) return 0;
+    for (var i = 0; i < OFF_STEPS.length; i++) {
+      if (pct >= OFF_STEPS[i]) return OFF_STEPS[i];
+    }
+    return 0;
+  }
+
+  function offPill(card) {
+    var tag = card.querySelector('.off');
+    if (!tag || tag.querySelector('img')) return;
+    /* the number, from the attribute the card was built with, and
+       only from its own words if there is no attribute */
+    var pct = parseInt(card.getAttribute('data-off') || '', 10);
+    if (!isFinite(pct) || pct <= 0) {
+      var m = (tag.textContent || '').match(/(\d{1,3})\s*%/);
+      pct = m ? parseInt(m[1], 10) : 0;
+    }
+    var step = offStep(pct);
+    if (!step) return;
+    var label = pct + '% off';
+    tag.innerHTML = '<img class="ebf-off-pill" src="/assets/design/card/off/' +
+      step + '.webp" alt="' + label + '" loading="lazy" decoding="async">';
+    tag.setAttribute('title', label);
+    tag.classList.add('has-pill');
+  }
+
   /* ---- Amazon's own deal badge, and its countdown --------------
      MJ, 22 Dec: "lightning deal, limited-time badge, end time,
      percent claimed. Only what Amazon actually returns."
@@ -788,6 +883,8 @@
       storeBadge(cards[i]);
       couponChip(cards[i]);
       dealBadge(cards[i]);
+      offPill(cards[i]);
+      priceAndButton(cards[i]);
     }
   }
 

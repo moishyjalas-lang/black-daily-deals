@@ -908,3 +908,102 @@ a.card.is-ended .card-price{ filter:saturate(.35) brightness(.86); }
 @media (max-width:560px){
   .ebf-deal{ font-size:10px; padding:2px 7px; }
 }
+
+/* ---------- 20. MJ'S GEM DISCOUNT PILLS ----------
+   His eighteen pills, 15% to 100%, each a different gem. The old
+   tag was a gold lozenge with text in it; where one of his pills
+   applies, the tag becomes the picture and nothing else -- no
+   background of mine behind it, no border of mine around it, no
+   text of mine on top of it. The pill IS the tag.
+
+   MJ, 22 Dec: "make sure it's not too big if it's exactly." His
+   pills run about 2.5:1, so the HEIGHT is set and the width
+   follows. They are never stretched to fill a box.
+   ---------------------------------------------------------------- */
+.deal-card .off.has-pill,
+a.card .off.has-pill{
+  background:none !important;
+  border:0 !important;
+  box-shadow:none !important;
+  padding:0 !important;
+  border-radius:0 !important;
+  line-height:0;
+  font-size:0;
+}
+.ebf-off-pill{
+  height:30px; width:auto; display:block;
+}
+/* The three fanciest ones -- 80% and up -- carry a wider frame and
+   more glow, so they are given a touch more room rather than being
+   shrunk to match the plain ones. */
+.ebf-off-pill[src*="/off/8"],
+.ebf-off-pill[src*="/off/9"],
+.ebf-off-pill[src*="/off/100"]{ height:32px; }
+@media (max-width:560px){
+  .ebf-off-pill{ height:26px; }
+  .ebf-off-pill[src*="/off/8"],
+  .ebf-off-pill[src*="/off/9"],
+  .ebf-off-pill[src*="/off/100"]{ height:28px; }
+}
+
+/* ---------- 21. "REG." AND HIS SEE-THIS-DEAL BUTTON ----------
+   From his artwork, 22 Dec: "$4.87  REG. $10.47" with the old
+   price struck through, and a gold button under the bar.
+
+   The strike goes through the NUMBER only. Striking through
+   "REG." as well reads as though the word itself is cancelled,
+   and in his artwork the little label is clean.
+   ---------------------------------------------------------- */
+.ebf-reg{
+  font-size:10px; font-weight:800; letter-spacing:.1em;
+  text-transform:uppercase; color:#6b4410;
+  text-decoration:none; margin-right:4px; vertical-align:.14em;
+}
+.deal-card .price-was .ebf-was-amt,
+a.card .price .was .ebf-was-amt{
+  text-decoration:line-through; text-decoration-thickness:2px;
+}
+/* the strike now lives on the number, so it comes off the wrapper */
+.deal-card .price-was,
+a.card .price .was{ text-decoration:none; }
+
+/* His button, placed whole. The card is one big link already, so
+   this is a picture inside it rather than a second link -- two
+   links to the same place is a trap for anyone using a keyboard
+   or a screen reader. */
+.ebf-see{
+  display:block; margin:8px 0 0; text-align:center; line-height:0;
+}
+.ebf-see img{
+  height:34px; width:auto; display:inline-block;
+  transition:transform .14s, filter .14s;
+}
+.deal-card:hover .ebf-see img,
+a.card:hover .ebf-see img{ transform:translateY(-1px); filter:brightness(1.06); }
+@media (max-width:560px){
+  .ebf-see img{ height:30px; }
+  .ebf-reg{ font-size:9px; }
+}
+
+/* The price line must not break. At three cards a row a long pair
+   like "$1,399.00  REG. $2,199.00" wrapped onto two lines and
+   pushed the bar out of shape, while a shorter pair on the card
+   beside it sat on one. Both now stay on one line and the type
+   steps down a little when the card is narrow, rather than the
+   layout giving way. */
+.deal-card .card-price,
+a.card .price{
+  flex-wrap:nowrap; gap:9px; white-space:nowrap;
+}
+.deal-card .price-now,
+a.card .price .now{ font-size:19px; }
+.deal-card .price-was,
+a.card .price .was{ font-size:13px; }
+@media (max-width:1100px){
+  .deal-card .price-now, a.card .price .now{ font-size:17px; }
+  .deal-card .price-was, a.card .price .was{ font-size:12px; }
+}
+@media (max-width:560px){
+  .deal-card .price-now, a.card .price .now{ font-size:18px; }
+  .deal-card .price-was, a.card .price .was{ font-size:12.5px; }
+}
