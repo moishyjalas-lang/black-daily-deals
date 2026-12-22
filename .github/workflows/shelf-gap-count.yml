@@ -1,0 +1,83 @@
+# Step 2 of the shelf gap job: how many live 15%-off deals Amazon has in each
+# candidate shelf.
+#
+# It runs here and not locally for one reason: the Amazon credentials are
+# repository secrets, so nothing outside Actions can ask Amazon anything.
+#
+# Dispatch only. This asks Amazon several hundred questions against a daily
+# cap, so it is not something that should run on a schedule next to the
+# top-up, which needs that same allowance to fill shelves. It also creates no
+# shelves -- it writes the counts into data/shelf-gaps.json and stops, because
+# MJ approves the list before anything is added.
+name: shelf gap count
+
+on:
+  workflow_dispatch:
+    inputs:
+      pages:
+        description: "Pages per candidate on the first pass"
+        default: "1"
+      deep:
+        description: "Extra pages for candidates whose first page filled"
+        default: "2"
+      limit:
+        description: "Stop after N candidates (0 = all)"
+        default: "0"
+
+concurrency:
+  # The same group every committing workflow uses, so this cannot publish on
+  # top of a refresh that is mid-flight.
+  group: ebf-publish
+  cancel-in-progress: false
+
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+
+      - name: Rebuild the candidate list from the latest shelf review
+        run: python3 -I scripts/shelf-gap-report.py --min-seen 1 --json
+
+      - name: Ask Amazon how many live deals each candidate has
+        env:
+          AMZ_ID: ${{ secrets.AMAZON_CREATORS_CLIENT_ID }}
+          AMZ_SECRET: ${{ secrets.AMAZON_CREATORS_CLIENT_SECRET }}
+        run: |
+          python3 -I scripts/count-candidate-deals.py \
+            --pages "${{ github.event.inputs.pages }}" \
+            --deep "${{ github.event.inputs.deep }}" \
+            --limit "${{ github.event.inputs.limit }}" | tee gap-count.txt
+
+      - name: Stage before the gate
+        run: |
+          git add -A
+          git diff --cached --name-only | sed 's/^/    /'
+
+      - name: Gate
+        run: python3 scripts/gate.py
+
+      - name: Publish the counts
+        run: |
+          scripts/publish.sh "Shelf gap: live deal counts for the candidate shelves
+
+          Step 2 of the shelf gap job. One search per candidate in its own
+          department index with minSavingPercent=15, so Amazon filters to real
+          discounts before counting. Counts are a floor, not a total: Amazon
+          caps a search at ten pages.
+
+          No shelf was created. MJ approves the list first." \
+            "EBF shelf gap" "noreply@blackfridaydealseveryday.com"
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo '## Candidate shelves, ranked by live deals'
+            echo '```'
+            tail -45 gap-count.txt || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
