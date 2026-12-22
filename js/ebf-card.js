@@ -810,6 +810,9 @@
     btn.className = 'ebf-coupon';
     btn.setAttribute('data-coupon', c.code);
     btn.setAttribute('title', (c.title || 'Coupon') + ' - copy this code');
+    /* The picture's alt already names the code, but a button should say
+       what it DOES, not what is on it. */
+    btn.setAttribute('aria-label', 'Copy coupon code ' + c.code);
     btn.innerHTML = '<img src="/assets/design/card/coupon-pill.png" alt="Coupon ' +
       String(c.code).replace(/[<>&"]/g, '') + '" width="100" height="30">';
     strip.insertBefore(btn, strip.firstChild);
