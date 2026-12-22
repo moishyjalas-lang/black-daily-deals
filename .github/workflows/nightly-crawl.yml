@@ -25,11 +25,11 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - name: The rulebook, over every page
-        run: python3 scripts/crawl-site.py | tee static.txt
+        run: python3 scripts/crawl-site.py | tee "$RUNNER_TEMP/static.txt"
       - name: Install a browser
         run: pip install playwright && playwright install --with-deps chromium
       - name: Every pin and button, in a real browser
-        run: python3 scripts/crawl-site-clicks.py | tee clicks.txt
+        run: python3 scripts/crawl-site-clicks.py | tee "$RUNNER_TEMP/clicks.txt"
       - name: One issue, kept up to date
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
@@ -37,10 +37,10 @@ jobs:
             echo "Crawled on $(date -u '+%Y-%m-%d %H:%M UTC')."
             echo
             echo '### The rulebook, over every page'
-            echo '```'; cat static.txt; echo '```'
+            echo '```'; cat "$RUNNER_TEMP/static.txt"; echo '```'
             echo '### Every pin and button'
-            echo '```'; cat clicks.txt; echo '```'
-          } > body.md
+            echo '```'; cat "$RUNNER_TEMP/clicks.txt"; echo '```'
+          } > "$RUNNER_TEMP/body.md"
           # The label has to exist before anything can be filed under it.
           # On 22 Dec this step died with "could not add label: 'crawl' not
           # found" -- the crawl itself had finished fine and the run was
@@ -53,8 +53,20 @@ jobs:
           n=$(gh issue list --label crawl --state open \
                 --json number --jq '.[0].number' 2>/dev/null || true)
           if [ -n "$n" ]; then
-            gh issue edit "$n" --body-file body.md
+            gh issue edit "$n" --body-file "$RUNNER_TEMP/body.md"
           else
             gh issue create --title "Nightly crawl: what the site is showing" \
-              --label crawl --body-file body.md
+              --label crawl --body-file "$RUNNER_TEMP/body.md"
           fi
+
+  # One failure thread instead of one email per failed run. See
+  # .github/workflows/run-failed.yml -- MJ, 22 Dec: "a lot of runs failed, a
+  # lot of emails". Four of those were the same fault repeating, and nothing
+  # in an email subject line said so.
+  notify:
+    needs: [crawl]
+    if: failure()
+    uses: ./.github/workflows/run-failed.yml
+    with:
+      workflow: "nightly crawl"
+      run_url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

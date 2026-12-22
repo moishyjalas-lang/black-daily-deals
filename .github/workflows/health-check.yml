@@ -151,3 +151,15 @@ jobs:
             cat /tmp/report.txt
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
+  # One failure thread instead of one email per failed run. See
+  # .github/workflows/run-failed.yml -- MJ, 22 Dec: "a lot of runs failed, a
+  # lot of emails". Four of those were the same fault repeating, and nothing
+  # in an email subject line said so.
+  notify:
+    needs: [check]
+    if: failure()
+    uses: ./.github/workflows/run-failed.yml
+    with:
+      workflow: "Daily self-check"
+      run_url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

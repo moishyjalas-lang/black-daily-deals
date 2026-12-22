@@ -52,6 +52,13 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 
+# A connection reset at Amazon's token endpoint used to throw away the whole
+# run before it had asked Amazon anything. scripts/http_retry.py waits and
+# tries again for the failures that pass, and raises straight away for the
+# ones that do not (a 401 is wrong credentials, not bad luck).
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from http_retry import with_retry  # noqa: E402
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "amazon-live.json"
 
@@ -290,7 +297,8 @@ def run() -> int:
     prev_items = previous.get("items") or {}
 
     try:
-        token = get_token(client_id, client_secret)
+        token = with_retry(lambda: get_token(client_id, client_secret),
+                           what="the Amazon token", log=print)
     except urllib.error.HTTPError as e:
         detail = e.read().decode(errors="replace")[:300]
         log(f"could not get a token: HTTP {e.code} {detail}")

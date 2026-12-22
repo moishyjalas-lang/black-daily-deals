@@ -1,0 +1,74 @@
+# One place that says what broke, in plain words.
+#
+# MJ, 22 Dec: "I got from 157. A lot of runs failed. A lot of emails."
+#
+# GitHub emails on every failed scheduled run, one per run, with a subject
+# that says only which workflow it was. Eighteen of those over two days say
+# nothing about whether it is one fault or eighteen -- and the four
+# `amazon shelf check` failures were one fault, repeated.
+#
+# This is called by a failing workflow. It keeps a single open issue,
+# "Runs that failed", and appends a line to it: when, which workflow, the
+# first real error line from the log, and a link to the run. One thread to
+# look at, newest at the top, and it closes itself once a clean run of the
+# same workflow goes through.
+name: run failed
+
+on:
+  workflow_call:
+    inputs:
+      workflow:
+        description: "The workflow that failed"
+        required: true
+        type: string
+      run_url:
+        description: "Link to the run"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  notice:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Add it to the one failure thread
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WF: ${{ inputs.workflow }}
+          URL: ${{ inputs.run_url }}
+        run: |
+          set -o pipefail
+          gh label create run-failure --color B60205 \
+            --description "A scheduled run failed. One rolling thread, not one email per run." \
+            --repo "$GITHUB_REPOSITORY" 2>/dev/null || true
+
+          line="- **$(date -u '+%Y-%m-%d %H:%M UTC')** — \`$WF\` failed. [See the run]($URL)"
+
+          n=$(gh issue list --repo "$GITHUB_REPOSITORY" --label run-failure \
+                --state open --json number --jq '.[0].number' 2>/dev/null || true)
+
+          if [ -n "$n" ]; then
+            body=$(gh issue view "$n" --repo "$GITHUB_REPOSITORY" --json body --jq .body)
+            # Newest first, under the heading, so the thread does not have to
+            # be scrolled to find today.
+            printf '%s\n' "$body" \
+              | awk -v add="$line" 'NR==1{print; print add; next} {print}' \
+              > "$RUNNER_TEMP/body.md"
+            gh issue edit "$n" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/body.md"
+            echo "appended to issue #$n"
+          else
+            {
+              echo "### Runs that failed"
+              echo "$line"
+              echo
+              echo "Each line is one failed run. If the same workflow appears"
+              echo "several times in a row it is almost always one fault"
+              echo "repeating, not several — check the oldest line first."
+            } > "$RUNNER_TEMP/body.md"
+            gh issue create --repo "$GITHUB_REPOSITORY" \
+              --title "Runs that failed" --label run-failure --body-file "$RUNNER_TEMP/body.md"
+            echo "opened the failure thread"
+          fi

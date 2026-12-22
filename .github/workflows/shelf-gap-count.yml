@@ -58,7 +58,7 @@ jobs:
           python3 -I scripts/count-candidate-deals.py \
             --pages "${{ github.event.inputs.pages }}" \
             --deep "${{ github.event.inputs.deep }}" \
-            --limit "${{ github.event.inputs.limit }}" | tee gap-count.txt
+            --limit "${{ github.event.inputs.limit }}" | tee "$RUNNER_TEMP/gap-count.txt"
 
       # Before anything that can fail. The 04:27 run proved why: the counts
       # cost 38 minutes and 700 requests from Amazon's daily allowance, the
@@ -71,7 +71,7 @@ jobs:
           name: shelf-gaps
           path: |
             data/shelf-gaps.json
-            gap-count.txt
+            ${{ runner.temp }}/gap-count.txt
           if-no-files-found: warn
 
       - name: Rebuild what the gate rebuilds, before staging
@@ -111,3 +111,15 @@ jobs:
             tail -45 gap-count.txt || true
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
+  # One failure thread instead of one email per failed run. See
+  # .github/workflows/run-failed.yml -- MJ, 22 Dec: "a lot of runs failed, a
+  # lot of emails". Four of those were the same fault repeating, and nothing
+  # in an email subject line said so.
+  notify:
+    needs: [count]
+    if: failure()
+    uses: ./.github/workflows/run-failed.yml
+    with:
+      workflow: "shelf gap count"
+      run_url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

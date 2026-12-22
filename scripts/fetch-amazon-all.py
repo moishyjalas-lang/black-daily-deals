@@ -53,6 +53,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from category_tree import TREE                      # noqa: E402
 
+# A connection reset at Amazon's token endpoint used to throw away the whole
+# run before it had asked Amazon anything. scripts/http_retry.py waits and
+# tries again for the failures that pass, and raises straight away for the
+# ones that do not (a 401 is wrong credentials, not bad luck).
+import pathlib
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from http_retry import with_retry  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "amazon-asins.json"
 
@@ -304,7 +312,8 @@ def main() -> None:
     if topup:
         thin = sum(1 for k, v in held.items() if v < TARGET)
         log(f"top-up: {thin} shelves under {TARGET}; the rest are skipped")
-    token = get_token(cid, secret)
+    token = with_retry(lambda: get_token(cid, secret),
+                       what="the Amazon token", log=print)
     log("token ok")
 
     found: dict[str, dict] = {}        # asin -> our shelf decision

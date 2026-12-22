@@ -78,3 +78,15 @@ jobs:
       - name: Refuse to finish having built something and not committed it
         if: always()
         run: python3 scripts/check-all-committed.py
+
+  # One failure thread instead of one email per failed run. See
+  # .github/workflows/run-failed.yml -- MJ, 22 Dec: "a lot of runs failed, a
+  # lot of emails". Four of those were the same fault repeating, and nothing
+  # in an email subject line said so.
+  notify:
+    needs: [refresh]
+    if: failure()
+    uses: ./.github/workflows/run-failed.yml
+    with:
+      workflow: "Refresh Geekbuying products"
+      run_url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

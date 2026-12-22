@@ -42,3 +42,18 @@ data/amazon-live.json
 data/amazon-placed.json
 data/amazon-search.json
 data/amazon-search-placed.json
+
+# Run logs from the nightly Amazon jobs. These are `tee` output, not site
+# files, and they used to land at the repo root where `git add -A` staged
+# them. publish.sh then saw files a refresh never writes being carried in the
+# commit, correctly refused to yield on a rebase conflict, and failed the run.
+# Four `amazon shelf check` failures on 21-22 Dec were this and nothing else.
+# The workflow now writes them to $RUNNER_TEMP; these lines stop a local run
+# from putting them back.
+shelf.txt
+retire.txt
+retired-count.txt
+gap-count.txt
+static.txt
+clicks.txt
+body.md

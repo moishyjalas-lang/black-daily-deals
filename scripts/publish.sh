@@ -69,7 +69,16 @@ git commit -m "$MESSAGE"
 # Everything the rebuild writes. Kept deliberately wide because `git add -A`
 # stages more than the old per-path lists did: js/ carries catalog.js, and
 # the cache-buster lands in search.html, index.html and categories.html.
-GENERATED='^(data/|deal/|deals/|api/|feeds/|js/|black-friday/|about/|guides/|type/|compare/|plans/|beauty/|assets/|sitemap[^/]*\.xml|categories\.html|index\.html|search\.html)'
+#
+# posts/ added 22 Dec. posts/today.txt is built by build-posts-feed.py and
+# served at /posts/today.txt, but it was missing from this list, so a
+# morning-briefing run that hit a rebase conflict would have been told it was
+# carrying hand-written work and refused to publish. Found while tracing the
+# shelf-check failures, before it had cost a run.
+#
+# A RUN LOG IS NOT A GENERATED FILE. Do not add one here to make a job pass:
+# write it to $RUNNER_TEMP instead. gate.py check 25 enforces that.
+GENERATED='^(data/|deal/|deals/|api/|feeds/|js/|posts/|black-friday/|about/|guides/|type/|compare/|plans/|beauty/|assets/|sitemap[^/]*\.xml|categories\.html|index\.html|search\.html)'
 
 pushed=no
 for attempt in 1 2 3 4 5; do

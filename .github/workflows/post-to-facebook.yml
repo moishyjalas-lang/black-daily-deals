@@ -68,3 +68,15 @@ jobs:
           # Another job may have pushed while this one ran.
           git pull --rebase --autostash origin main
           git push origin HEAD:main
+
+  # One failure thread instead of one email per failed run. See
+  # .github/workflows/run-failed.yml -- MJ, 22 Dec: "a lot of runs failed, a
+  # lot of emails". Four of those were the same fault repeating, and nothing
+  # in an email subject line said so.
+  notify:
+    needs: [post]
+    if: failure()
+    uses: ./.github/workflows/run-failed.yml
+    with:
+      workflow: "Post a deal to Facebook"
+      run_url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

@@ -217,6 +217,16 @@ STEPS = [
         "system.",
     ),
     (
+        "No workflow writes a run log into the working tree",
+        ["python3", "scripts/check-no-run-logs.py"],
+        "Every `amazon shelf check` failure on 21-22 Dec was `| tee shelf.txt` "
+        "at the repo root: the next step's `git add -A` put the log in the "
+        "commit, and publish.sh refused to yield on a rebase conflict rather "
+        "than destroy a file a refresh never writes. The work was finished and "
+        "correct each time; the run died holding a log. Four scheduled "
+        "failures, four emails, one line of YAML.",
+    ),
+    (
         "Amazon products go on a shelf we already have, or on none at all",
         ["python3", "scripts/test_place_amazon.py"],
         "A wrong shelf is worse than no shelf. This proves a bundle Amazon "
