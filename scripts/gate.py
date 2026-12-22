@@ -217,6 +217,14 @@ STEPS = [
         "system.",
     ),
     (
+        "The CJ coupon importer reads what CJ actually sends",
+        ["python3", "-I", "scripts/test_cj_coupons.py"],
+        "A coupon shown after it has expired is worse than no coupon: the "
+        "shopper types it at a checkout and it fails. This proves the expiry, "
+        "the not-yet-started case, the US-only rule and CJ's '.0' timestamps "
+        "against the exact shapes probe run 51156955239 returned.",
+    ),
+    (
         "No workflow writes a run log into the working tree",
         ["python3", "scripts/check-no-run-logs.py"],
         "Every `amazon shelf check` failure on 21-22 Dec was `| tee shelf.txt` "

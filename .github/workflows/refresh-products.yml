@@ -117,6 +117,27 @@ jobs:
           CJ_PAT: ${{ secrets.CJ_PAT }}
         run: python3 scripts/refresh-offers.py
 
+      # The coupon CODES, which are a different thing from the offer cards
+      # above and come from a different CJ query. refresh-offers.py asks for
+      # link-type=text link and reads the headline; this asks for
+      # promotion-type=coupon and reads coupon-code, promotion-start-date and
+      # promotion-end-date.
+      #
+      # CJ's GraphQL endpoint has no coupon data at all -- probe run
+      # 51154960257 asked for its whole schema and found not one query and
+      # not one type that mentions a coupon -- so the old REST Link Search
+      # API is the only place this exists.
+      #
+      # continue-on-error on purpose: a coupon that does not refresh is a
+      # card without a chip, which is the normal state of most cards. It is
+      # not a reason to fail a run that has just published the catalogue.
+      - name: Refresh the coupon codes on the cards
+        continue-on-error: true
+        timeout-minutes: 6
+        env:
+          CJ_PAT: ${{ secrets.CJ_PAT }}
+        run: python3 scripts/import-cj-coupons.py
+
       # Amazon's prices and images, which the operating agreement forbids us
       # from storing without API access. Runs here rather than in a workflow of
       # its own because every refresh already deploys, and Cloudflare's free

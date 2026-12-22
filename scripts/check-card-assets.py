@@ -25,6 +25,7 @@ CARD = re.compile(r'''class\s*=\s*["'][^"']*\b(deal-card|bf-card|amz-card)\b'''
 SKIP = {"node_modules", ".git", "deal", "docs", "local-bot"}
 
 missing = []
+twice = []
 checked = 0
 for p in sorted(root.rglob("*.html")):
     rel = p.relative_to(root)
@@ -41,6 +42,19 @@ for p in sorted(root.rglob("*.html")):
         needs.append("js/ebf-card.js")
     if needs:
         missing.append((str(rel), needs))
+    # Loading it TWICE is worse than not loading it at all, and is not
+    # something you can see by looking at the page.
+    #
+    # 22 Dec: the hub builder emitted the script tag either side of
+    # {PAGE_JS}, so 274 pages ran ebf-card.js twice. Both copies
+    # registered the one delegated click listener, and every click did
+    # its work twice -- the heart saved the deal and then unsaved it,
+    # so the wish list did nothing at all on any shelf page. One click
+    # on /deals/pets/dog/ left zero deals saved. Nothing looked wrong.
+    for asset in ("ebf-card.css", "ebf-card.js"):
+        n = len(re.findall(r'(?:src|href)="[^"]*' + asset, text))
+        if n > 1:
+            twice.append((str(rel), asset, n))
 
 # a page can also get its cards from a script that builds them
 for js in ["js/glitch-live.js", "js/amazon-live.js", "js/shared.js"]:
@@ -55,4 +69,15 @@ if missing:
     print("  ! a card without these renders on the OLD look, beside the new one.")
     sys.exit(1)
 
-print("  all %d pages that show a card load css/ebf-card.css and js/ebf-card.js" % checked)
+if twice:
+    print("  ! pages that load the card's own files MORE THAN ONCE:")
+    for rel, asset, n in twice[:20]:
+        print("  !   %-44s %s x%d" % (rel, asset, n))
+    if len(twice) > 20:
+        print("  !   ... and %d more" % (len(twice) - 20))
+    print("  ! two copies of ebf-card.js register the click listener twice,")
+    print("  ! so every click runs twice: the heart saves the deal and then")
+    print("  ! unsaves it. Nothing looks wrong and the wish list does nothing.")
+    sys.exit(1)
+
+print("  all %d pages that show a card load css/ebf-card.css and js/ebf-card.js, once each" % checked)

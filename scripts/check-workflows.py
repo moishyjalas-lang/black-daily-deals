@@ -43,6 +43,11 @@ ALLOWED_ONLY_IN = {
         # links. Rakuten has no equivalent call on this path, and the script
         # mentions Rakuten nowhere, so running it here would do nothing.
         "refresh-offers.py": "reads CJ's promotional-link API only",
+        # Same reasoning, different CJ query: this one asks Link Search for
+        # promotion-type=coupon and reads coupon-code. Rakuten's coupons do
+        # not come down this pipe at all, so running it on that path would
+        # ask CJ about advertisers Rakuten does not have.
+        "import-cj-coupons.py": "reads CJ's coupon query only",
     },
     B.name: {
         "import-rakuten.py": "Rakuten's own importer",

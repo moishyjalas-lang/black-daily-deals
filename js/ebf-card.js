@@ -17,6 +17,25 @@
    on the heart would also open the affiliate link.
    ============================================================ */
 (function (w, d) {
+  /* LOAD ME ONCE.
+     22 Dec: 274 pages carried <script src="/js/ebf-card.js"> twice --
+     the hub builder emitted the tag either side of {PAGE_JS}. Both
+     copies ran, so the one delegated click listener was registered
+     TWICE, and every click did its work twice:
+
+       * the heart saved the deal and then unsaved it, so on every
+         shelf page the wish list silently did nothing. Measured:
+         one click on /deals/pets/dog/ left 0 deals saved.
+       * the bell watched and unwatched.
+       * a coupon copy fired two pop-ups and burned two turns of the
+         effect rotation, so three of the four effects never showed.
+
+     Removing the tag fixes today. This guard fixes the next time,
+     because the next builder to add a card to a page will reach for
+     the same line. A second copy now loads and does nothing. */
+  if (w.__ebfCardLoaded) return;
+  w.__ebfCardLoaded = true;
+
   'use strict';
   var WISH = 'bdd_wishlist', ALERTS = 'bdd_alerts', PLAN = 'bdd_plan';
 
@@ -197,31 +216,200 @@
     return !/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
   }
 
+  /* ---- one effect per copy, taking turns -----------------------
+     MJ, 22 Dec: "make sure you design it like they're all going
+     together in a rotation. You know what I mean? Like so it
+     doesn't like everything look messy and explosive."
+
+     So: four effects, one at a time, in order, and the position in
+     that order is remembered across pages. Copy four coupons and
+     you see four different things; copy the same one twice and the
+     second is not the same as the first.
+
+     All four are short on purpose -- the longest is 1.6s -- because
+     this sits between a shopper and a checkout, not in front of it.
+     One canvas, removed when the animation ends, so nothing is left
+     running and nothing is painting when nobody is copying.
+
+     Anyone whose device asks for less motion gets the pop-up and no
+     effect at all. That is a setting a person chose, not a default
+     to work around. */
+  var EFFECTS = ['confetti', 'coins', 'sparkles', 'shimmer'];
+  var TURN = 'ebf-effect-turn';
+  /* MJ's golds, read off his own card artwork rather than picked. */
+  var GOLD = ['#f0c86e', '#f4d18b', '#d4a548', '#ffe9b8', '#b8862f', '#e8b954'];
+
+  function calm() {
+    try { return w.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+    catch (e) { return false; }
+  }
+
+  function nextEffect() {
+    var n = 0;
+    try { n = parseInt(localStorage.getItem(TURN) || '0', 10) || 0; } catch (e) {}
+    try { localStorage.setItem(TURN, String((n + 1) % EFFECTS.length)); } catch (e) {}
+    return EFFECTS[n % EFFECTS.length];
+  }
+
+  function canvas() {
+    var c = d.createElement('canvas');
+    c.className = 'ebf-fx';
+    c.width = w.innerWidth; c.height = w.innerHeight;
+    d.body.appendChild(c);
+    return c;
+  }
+
+  /* A burst of gold paper from the button that was pressed. */
+  function fxConfetti(x, y) {
+    var c = canvas(), g = c.getContext('2d'), bits = [], i;
+    for (i = 0; i < 170; i++) {
+      var a = Math.random() * Math.PI * 2, v = 5 + Math.random() * 13;
+      bits.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 5,
+                  w: 5 + Math.random() * 7, h: 3 + Math.random() * 5,
+                  r: Math.random() * 6.28, vr: (Math.random() - .5) * .5,
+                  c: GOLD[(Math.random() * GOLD.length) | 0] });
+    }
+    run(c, g, bits, 1500, function (p, t) {
+      p.vy += .42; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      g.save(); g.globalAlpha = 1 - t; g.translate(p.x, p.y); g.rotate(p.r);
+      g.fillStyle = p.c; g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.r)));
+      g.restore();
+    });
+  }
+
+  /* Coins pouring down the screen. MJ: it says "you just saved
+     money" better than paper does. */
+  function fxCoins() {
+    var c = canvas(), g = c.getContext('2d'), bits = [], i;
+    for (i = 0; i < 80; i++) {
+      /* They start just above the fold, not a screen and a half above
+         it: at 1.7s and ~11px a frame, a coin launched 800px up never
+         reaches the glass, and most of the shower was invisible. */
+      bits.push({ x: Math.random() * c.width, y: -30 - Math.random() * c.height * .34,
+                  vy: 9 + Math.random() * 10, rad: 8 + Math.random() * 9,
+                  f: Math.random() * 6.28, vf: .12 + Math.random() * .13,
+                  c: GOLD[(Math.random() * GOLD.length) | 0] });
+    }
+    run(c, g, bits, 1700, function (p, t) {
+      p.y += p.vy; p.f += p.vf;
+      var squash = Math.abs(Math.cos(p.f));
+      g.save(); g.globalAlpha = 1 - t * t;
+      g.translate(p.x, p.y); g.scale(Math.max(squash, .12), 1);
+      g.beginPath(); g.arc(0, 0, p.rad, 0, 6.2832);
+      g.fillStyle = p.c; g.fill();
+      g.lineWidth = 2; g.strokeStyle = 'rgba(90,60,10,.55)'; g.stroke();
+      g.restore();
+    });
+  }
+
+  /* Small four-point stars lifting off the button. */
+  function fxSparkles(x, y) {
+    var c = canvas(), g = c.getContext('2d'), bits = [], i;
+    for (i = 0; i < 95; i++) {
+      var a = Math.random() * Math.PI * 2, v = 2 + Math.random() * 9;
+      bits.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2.5,
+                  s: 3 + Math.random() * 7, c: GOLD[(Math.random() * GOLD.length) | 0] });
+    }
+    run(c, g, bits, 1250, function (p, t) {
+      p.vy += .12; p.x += p.vx; p.y += p.vy; p.vx *= .965; p.vy *= .965;
+      var s = p.s * (1 - t);
+      g.save(); g.globalAlpha = 1 - t; g.translate(p.x, p.y);
+      g.fillStyle = p.c; g.beginPath();
+      g.moveTo(0, -s); g.quadraticCurveTo(0, 0, s, 0);
+      g.quadraticCurveTo(0, 0, 0, s); g.quadraticCurveTo(0, 0, -s, 0);
+      g.quadraticCurveTo(0, 0, 0, -s); g.fill(); g.restore();
+    });
+  }
+
+  /* Light catching gold: a sweep across the card itself, no canvas.
+     The quietest of the four, which is the point of a rotation. */
+  function fxShimmer(card) {
+    if (!card) return fxSparkles(w.innerWidth / 2, w.innerHeight / 2);
+    var sh = d.createElement('span');
+    sh.className = 'ebf-shimmer';
+    card.appendChild(sh);
+    setTimeout(function () { sh.remove(); }, 1000);
+  }
+
+  function run(c, g, bits, ms, step) {
+    var began = null;
+    function frame(now) {
+      if (began === null) began = now;
+      var t = (now - began) / ms;
+      if (t >= 1) { c.remove(); return; }
+      g.clearRect(0, 0, c.width, c.height);
+      for (var i = 0; i < bits.length; i++) step(bits[i], t);
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function celebrate(btn) {
+    if (calm()) return;
+    var r = btn && btn.getBoundingClientRect
+      ? btn.getBoundingClientRect()
+      : { left: w.innerWidth / 2, top: w.innerHeight / 2, width: 0, height: 0 };
+    var x = r.left + r.width / 2, y = r.top + r.height / 2;
+    switch (nextEffect()) {
+      case 'coins':    fxCoins(); break;
+      case 'sparkles': fxSparkles(x, y); break;
+      case 'shimmer':  fxShimmer(cardOf(btn)); break;
+      default:         fxConfetti(x, y);
+    }
+  }
+
+  /* ---- the coupon-copied pop-up ------------------------------
+     MJ made two banners: one for a computer ending in CTRL + V,
+     one for a phone with the clipboard and PASTE AT CHECKOUT. Both
+     are his artwork, placed whole -- nothing redrawn, nothing
+     cropped.
+
+     22 Dec, on the call: "when someone copies it to the clip where
+     that message comes up, a tiny pop up for a few seconds of
+     fades". So his artwork stays and the behaviour changes: it is
+     small, it sits at the bottom of the screen instead of taking
+     it over, there is no backdrop in the way, and it fades out on
+     its own after three and a half seconds. The shopper is on
+     their way to a checkout; the page under it should stay usable.
+
+     Which banner shows is decided by the DEVICE, not the window
+     width. A narrow browser on a desktop still has a keyboard, so
+     telling that person to "paste at checkout" would be wrong.
+
+     His banners say "your code is ready to paste" but do not carry
+     the code itself, so the code goes under them as real selectable
+     text. That is the one thing a shopper actually needs if the
+     clipboard write failed. */
   function couponPopup(code) {
     var old = d.getElementById('ebf-coupon-pop');
     if (old) old.remove();
-    var desktop = hasKeyboard();
-    var art = desktop
+    var art = hasKeyboard()
       ? '/assets/design/card/coupon-copied-desktop.jpg'
       : '/assets/design/card/coupon-copied-phone.jpg';
     var box = d.createElement('div');
     box.id = 'ebf-coupon-pop';
+    box.setAttribute('role', 'status');
     box.innerHTML =
-      '<div class="ebf-cp-back"></div>' +
-      '<div class="ebf-cp-box" role="dialog" aria-modal="true" aria-label="Coupon copied">' +
+      '<div class="ebf-cp-box">' +
         '<button class="ebf-cp-x" aria-label="Close">&times;</button>' +
         '<img class="ebf-cp-art" src="' + art + '" alt="Coupon copied">' +
         '<div class="ebf-cp-code"><span class="ebf-cp-label">Your code</span>' +
           '<code>' + String(code).replace(/[<>&"]/g, '') + '</code></div>' +
       '</div>';
     d.body.appendChild(box);
-    function shut() { box.remove(); d.removeEventListener('keydown', esc); }
+    /* one frame later, so the fade-in actually runs */
+    setTimeout(function () { box.classList.add('up'); }, 12);
+    var timer = null;
+    function shut() {
+      clearTimeout(timer);
+      box.classList.remove('up');
+      d.removeEventListener('keydown', esc);
+      setTimeout(function () { box.remove(); }, 320);
+    }
     function esc(e) { if (e.key === 'Escape') shut(); }
     box.querySelector('.ebf-cp-x').onclick = shut;
-    box.querySelector('.ebf-cp-back').onclick = shut;
     d.addEventListener('keydown', esc);
-    /* a celebration should not outstay its welcome */
-    setTimeout(function () { if (d.body.contains(box)) shut(); }, 7000);
+    timer = setTimeout(shut, 3500);
   }
 
   function copyCoupon(btn) {
@@ -229,6 +417,7 @@
     if (!code) return;
     function done() {
       couponPopup(code);
+      celebrate(btn);
       btn.classList.add('copied');
       setTimeout(function () { btn.classList.remove('copied'); }, 1800);
     }
@@ -240,7 +429,7 @@
       d.body.appendChild(t); t.select();
       try { d.execCommand('copy'); } catch (e) {}
       d.body.removeChild(t);
-      couponPopup(code);
+      done();
     }
   }
 
@@ -334,6 +523,90 @@
     el.innerHTML = '<img class="ebf-store-badge" src="/assets/design/card/stores/' +
       file + '" alt="' + name.replace(/"/g, '&quot;') + '" loading="lazy">';
     el.setAttribute('title', name);
+  }
+
+  /* ---- the store's live coupon ---------------------------------
+     MJ, 22 Dec: coupons from CJ, "automatic ... expire codes on
+     their end date".
+
+     Where the code comes from: data/store-coupons.json, written by
+     scripts/import-cj-coupons.py from CJ's Link Search API. CJ's
+     GraphQL endpoint has no coupon data at all -- probe run
+     51154960257 asked its whole schema and found not one query and
+     not one type that mentions a coupon -- so the REST endpoint is
+     the only place this exists.
+
+     A coupon belongs to a STORE, not to a product: CJ issues
+     "HDAYSALE" for Budget Pet Care, and it is good on all 160 of
+     their products. So it is attached here, by store name, rather
+     than baked into 160 cards by six different builders.
+
+     EXPIRY IS CHECKED HERE TOO, not only in the importer. The file
+     is served from a cache and the importer runs on a schedule, so
+     a shopper can be looking at a page older than the coupon on it.
+     A code that fails at the checkout costs more than no code at
+     all, so the end date is read again at the moment the chip would
+     go on. Belt and braces, deliberately.
+
+     Nothing is shown while the file is still loading, and nothing
+     at all if it fails: no code, no chip. The chip never appears
+     empty and never greys out. */
+  var COUPONS = null;                        // null = not loaded yet
+  var couponWait = [];
+
+  function loadCoupons() {
+    if (COUPONS !== null) return;
+    COUPONS = {};
+    try {
+      var x = new XMLHttpRequest();
+      x.open('GET', '/data/store-coupons.json', true);
+      x.onload = function () {
+        if (x.status < 200 || x.status >= 300) return;
+        try {
+          var j = JSON.parse(x.responseText);
+          COUPONS = (j && j.stores) || {};
+        } catch (e) { COUPONS = {}; }
+        /* cards already on the page were upgraded before this
+           arrived, so go back over them once */
+        var pending = couponWait.splice(0, couponWait.length);
+        for (var i = 0; i < pending.length; i++) couponChip(pending[i]);
+      };
+      x.send();
+    } catch (e) {}
+  }
+
+  function liveCoupon(store) {
+    if (!COUPONS || !store) return null;
+    var c = COUPONS[String(store).trim().toLowerCase()];
+    if (!c || !c.code) return null;
+    if (c.ends) {
+      var ends = Date.parse(c.ends + 'Z');
+      if (!isNaN(ends) && ends <= Date.now()) return null;   // it has run out
+    }
+    return c;
+  }
+
+  function couponChip(card) {
+    if (!card || card.querySelector('.ebf-coupon')) return;
+    var strip = card.querySelector('.ebf-strip');
+    if (!strip) return;
+    var el = card.querySelector('.ebf-store-name');
+    var store = el ? (el.getAttribute('title') || el.textContent || '').trim() : '';
+    if (!store) return;
+    if (!COUPONS || !Object.keys(COUPONS).length) {
+      if (couponWait.length < 400) couponWait.push(card);
+      return;
+    }
+    var c = liveCoupon(store);
+    if (!c) return;
+    var btn = d.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ebf-coupon';
+    btn.setAttribute('data-coupon', c.code);
+    btn.setAttribute('title', (c.title || 'Coupon') + ' - copy this code');
+    btn.innerHTML = '<img src="/assets/design/card/coupon-pill.png" alt="Coupon ' +
+      String(c.code).replace(/[<>&"]/g, '') + '" width="100" height="30">';
+    strip.insertBefore(btn, strip.firstChild);
   }
 
   /* ---- bring the other card types into the same shape ----------
@@ -432,6 +705,7 @@
       upgrade(cards[i]);
       stampChecked(cards[i]);
       storeBadge(cards[i]);
+      couponChip(cards[i]);
     }
   }
 
@@ -462,6 +736,7 @@
     }
   }
   d.addEventListener('DOMContentLoaded', function () {
+    loadCoupons();
     upgradeAll();
     paintNew();
     new MutationObserver(function (muts) {

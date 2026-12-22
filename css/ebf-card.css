@@ -676,40 +676,109 @@ a.card .store .off{ max-width:100%; white-space:normal; }
    7px. That is why the code is set large and separate rather than
    relying on anything inside the picture.
    ============================================================ */
-#ebf-coupon-pop{ position:fixed; inset:0; z-index:10001;
-  display:flex; align-items:center; justify-content:center; padding:16px; }
-#ebf-coupon-pop .ebf-cp-back{ position:absolute; inset:0; background:rgba(6,5,3,.86); }
-#ebf-coupon-pop .ebf-cp-box{
-  position:relative; width:100%; max-width:620px; text-align:center;
-  animation:ebfCpIn .26s cubic-bezier(.2,.9,.3,1.2);
+/* 22 Dec, on the call: "a tiny pop up for a few seconds of fades,
+   and also you have like a big burst of confetti". So the banner is
+   HIS, unchanged and uncropped -- it is the behaviour around it that
+   changed. It was a full-screen modal with a dark backdrop and a
+   seven-second life; it is now a small card at the bottom of the
+   screen that fades itself out after three and a half seconds, with
+   nothing covering the page. The shopper is on their way to a
+   checkout, and the page under this should stay usable. */
+#ebf-coupon-pop{
+  position:fixed; left:50%; bottom:22px; z-index:10001;
+  width:min(340px, calc(100vw - 32px));
+  transform:translate(-50%, 18px); opacity:0;
+  transition:opacity .3s ease, transform .3s cubic-bezier(.2,.9,.3,1.2);
+  pointer-events:none;
 }
-@keyframes ebfCpIn{ from{ opacity:0; transform:scale(.93) } to{ opacity:1; transform:scale(1) } }
-#ebf-coupon-pop .ebf-cp-art{ width:100%; height:auto; display:block; border-radius:12px; }
+#ebf-coupon-pop.up{ opacity:1; transform:translate(-50%, 0); pointer-events:auto; }
+#ebf-coupon-pop .ebf-cp-box{
+  position:relative; text-align:center;
+  background:#15110a; border:1px solid #6f5330; border-radius:14px;
+  padding:10px 10px 12px;
+  box-shadow:0 14px 38px rgba(0,0,0,.55);
+}
+/* His artwork, whole. contain, never cover: the banner carries its
+   own lettering at the edges and cover would slice it off, which is
+   exactly how "TVs & Home Theater" once shipped as "VS & HOME
+   THEATER" on a shelf tile. */
+#ebf-coupon-pop .ebf-cp-art{
+  width:100%; height:auto; display:block; border-radius:9px;
+  object-fit:contain;
+}
 #ebf-coupon-pop .ebf-cp-x{
-  position:absolute; top:-6px; right:-6px; z-index:2;
-  width:34px; height:34px; border-radius:50%;
+  position:absolute; top:-9px; right:-9px; z-index:2;
+  width:26px; height:26px; border-radius:50%;
   background:#1e1a15; border:1px solid #6f5330; color:#e2b887;
-  font-size:21px; line-height:1; cursor:pointer;
+  font-size:16px; line-height:1; cursor:pointer; padding:0;
 }
 #ebf-coupon-pop .ebf-cp-x:hover{ color:#fff7e9; border-color:#f4d18b; }
 #ebf-coupon-pop .ebf-cp-code{
-  margin-top:14px; display:flex; align-items:center; justify-content:center;
-  gap:12px; flex-wrap:wrap;
+  margin-top:9px; display:flex; align-items:center; justify-content:center;
+  gap:9px; flex-wrap:wrap;
 }
 #ebf-coupon-pop .ebf-cp-label{
-  font-size:12px; font-weight:700; letter-spacing:.14em;
+  font-size:10px; font-weight:700; letter-spacing:.14em;
   text-transform:uppercase; color:#b8afa1;
 }
+/* His phone banner is 2.34:1, so its own small print lands around
+   7px at this width. That is why the code is set large and separate
+   rather than relying on anything printed inside the picture -- if
+   the clipboard write failed, this line is the only thing standing
+   between the shopper and the discount. */
 #ebf-coupon-pop .ebf-cp-code code{
   font-family:'DM Sans',Arial,sans-serif;
-  font-size:26px; font-weight:900; letter-spacing:.07em; color:#17120b;
+  font-size:19px; font-weight:900; letter-spacing:.07em; color:#17120b;
   background:linear-gradient(110deg,#c78b36,#f7d891 48%,#d39a42);
-  padding:9px 20px; border-radius:10px; user-select:all;
+  padding:6px 14px; border-radius:8px; user-select:all;
   box-shadow:inset 0 1px rgba(255,255,255,.5);
 }
 @media (max-width:560px){
-  #ebf-coupon-pop .ebf-cp-box{ max-width:100%; }
-  #ebf-coupon-pop .ebf-cp-code code{ font-size:22px; padding:8px 16px; }
+  #ebf-coupon-pop{ bottom:14px; }
+  #ebf-coupon-pop .ebf-cp-code code{ font-size:17px; padding:5px 12px; }
+}
+/* Somebody who has asked their device for less motion gets the
+   pop-up with no slide and no effect behind it. That is a setting a
+   person chose, not a default to work around. */
+@media (prefers-reduced-motion: reduce){
+  #ebf-coupon-pop{ transition:opacity .2s ease; transform:translate(-50%,0); }
+  #ebf-coupon-pop.up{ transform:translate(-50%,0); }
+}
+
+/* ============================================================
+   16b. THE CELEBRATION, ONE AT A TIME
+   ------------------------------------------------------------
+   MJ wanted confetti, then "a gold coin shower... a shimmer that
+   sweeps across the card... sparkles", and then, about all of them
+   together: "make sure you design it like they're all going
+   together in a rotation ... so it doesn't like everything look
+   messy and explosive."
+
+   So four effects take turns, one per copy, and the canvas is
+   thrown away the moment its animation ends -- nothing is left
+   painting when nobody is copying. The canvas never takes a click:
+   the page under it stays live the whole time.
+   ============================================================ */
+.ebf-fx{
+  position:fixed; inset:0; z-index:10000;
+  pointer-events:none; background:none;
+}
+/* The quiet one of the four: light crossing the card, no canvas. */
+.ebf-shimmer{
+  position:absolute; inset:0; z-index:6; pointer-events:none;
+  border-radius:inherit; overflow:hidden;
+  background:linear-gradient(105deg,
+    rgba(255,233,184,0) 38%, rgba(255,233,184,.46) 50%,
+    rgba(255,233,184,0) 62%);
+  background-size:260% 100%;
+  animation:ebfShimmer .95s ease-out forwards;
+}
+@keyframes ebfShimmer{ from{ background-position:170% 0 } to{ background-position:-70% 0 } }
+/* The card is already position:relative (section 1), so the shimmer's
+   inset:0 lands on the padding box -- inside MJ's frame artwork, not
+   over it. */
+@media (prefers-reduced-motion: reduce){
+  .ebf-shimmer{ display:none; }
 }
 
 /* ============================================================
