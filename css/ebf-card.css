@@ -711,3 +711,55 @@ a.card .store .off{ max-width:100%; white-space:normal; }
   #ebf-coupon-pop .ebf-cp-box{ max-width:100%; }
   #ebf-coupon-pop .ebf-cp-code code{ font-size:22px; padding:8px 16px; }
 }
+
+/* ============================================================
+   17. THREE CARDS A ROW
+   ------------------------------------------------------------
+   MJ, 22 Dec, with a mockup: "it should be 3 cards a page" at that
+   size. The grids were packing five or six across on a wide screen,
+   which is why each card looked small and the frame and the gems
+   got lost.
+
+   This sets the count rather than a minimum width, so a card grows
+   with the screen instead of the screen fitting more cards in. Any
+   grid that holds EBF cards is caught, whichever file declared it,
+   because those declarations live in stage.css, in the shelf page
+   template and inline on the homepage.
+
+   Steps down the way his mockup reads: three wide, two on a
+   tablet, one on a phone.
+   ============================================================ */
+.deals-grid,
+.ebf-grid,
+#deals,
+.shelf-grid,
+.saved-grid,
+.grid-deals{
+  grid-template-columns:repeat(3, minmax(0, 1fr)) !important;
+  gap:24px !important;
+}
+@media (max-width:1100px){
+  .deals-grid, .ebf-grid, #deals, .shelf-grid, .saved-grid, .grid-deals{
+    grid-template-columns:repeat(2, minmax(0, 1fr)) !important;
+    gap:18px !important;
+  }
+}
+@media (max-width:640px){
+  .deals-grid, .ebf-grid, #deals, .shelf-grid, .saved-grid, .grid-deals{
+    grid-template-columns:1fr !important;
+    gap:16px !important;
+  }
+}
+
+/* ---- the shelf page's column was too narrow for his card ----
+   22 Dec. The shelf template caps its content at 900px. That was
+   right for the old small card; with MJ's frame and three to a row
+   it left each card at 194px in a 1280px window, with a third of
+   the screen empty down both sides.
+
+   His mockup runs the cards to roughly 240px with the filters rail
+   beside them, so the column opens up to match. The rail keeps its
+   width; the extra all goes to the cards. */
+@media (min-width:1024px){
+  .wrap:has(.shoprow){ max-width:1180px; }
+}
