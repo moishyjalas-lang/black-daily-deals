@@ -1,0 +1,98 @@
+# Store coupon codes, read from CJ's Link Search API.
+#
+# WHY THIS EXISTS AT ALL
+#
+# The coupon chips went live on 22 Dec with data/store-coupons.json built by
+# hand from one run of the importer. Nothing rebuilt it. The card script
+# refuses a file older than eight hours -- because a code CJ has withdrawn
+# shows up in no other way than by vanishing from the feed, so an unrefreshed
+# file is a claim nobody has checked. Which meant the whole coupon system was
+# eight hours from switching itself off, silently, and the only symptom would
+# have been chips quietly disappearing from every card.
+#
+# A shopper typing a dead code at a checkout is worse than seeing no code at
+# all. So the guard is right, and the answer is this: keep the file fresh.
+#
+# WHY THREE HOURS
+#
+# Eight hours of tolerance divided by three gives two missed runs before
+# anything goes dark. Hourly would burn Actions minutes to re-fetch 65 links
+# that rarely change; six-hourly leaves no margin for one failed run. The job
+# itself is one API call and a small file -- well under a minute, like the
+# Geekbuying sheet read.
+#
+# NO SITE REBUILD
+#
+# Unlike every other refresh here, this one commits a data file and stops.
+# The chips are fetched by js/ebf-card.js in the browser, so no page needs
+# rebuilding and the 30-step rebuild would be pure cost. That is also why the
+# gate's check-workflows.py allows import-cj-coupons.py to run without one.
+name: Refresh store coupons
+
+on:
+  schedule:
+    - cron: "41 */3 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/import-cj-coupons.py
+      - .github/workflows/refresh-coupons.yml
+
+permissions:
+  contents: write
+  # For the notify job below, not this one. A called reusable workflow may
+  # only ask for permissions the CALLER already holds -- ask for more and the
+  # run is rejected before a step starts, with no logs and no annotation.
+  issues: write
+
+concurrency:
+  group: commits-to-main
+  cancel-in-progress: false
+
+jobs:
+  coupons:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Read CJ's coupon links
+        env:
+          CJ_PAT: ${{ secrets.CJ_PAT }}
+        run: python3 scripts/import-cj-coupons.py
+
+      # collect() returns None rather than an empty list when CJ answers with
+      # something that is not XML, so the importer never writes an empty file
+      # over a good one. This is the second guard: if the file somehow came
+      # back with no stores, stop before committing it, because committing it
+      # would take every chip off the site.
+      - name: Refuse to publish a coupon file with nothing in it
+        run: |
+          python3 -I -c "
+          import json, sys
+          d = json.load(open('data/store-coupons.json'))
+          n = len(d.get('stores', {}))
+          print('stores with a live code:', n)
+          if n == 0:
+              sys.exit('the file came back empty -- not committing it over the good one')
+          "
+
+      - name: Commit and publish
+        run: |
+          scripts/publish.sh "Coupons: refresh from CJ" "EBF coupon refresh"
+
+      - name: Refuse to finish having built something and not committed it
+        if: always()
+        run: python3 scripts/check-all-committed.py
+
+  notify:
+    needs: [coupons]
+    if: failure()
+    uses: ./.github/workflows/run-failed.yml
+    with:
+      workflow: "Refresh store coupons"
+      run_url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

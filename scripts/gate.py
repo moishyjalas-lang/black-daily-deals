@@ -235,6 +235,19 @@ STEPS = [
         "the code; his browser was not asking for it.",
     ),
     (
+        "Every live data file the browser reads has a job keeping it fresh",
+        ["python3", "scripts/check-data-freshness.py"],
+        "The coupon chips shipped on 22 Dec reading data/store-coupons.json, "
+        "built by hand from one run of the importer, with nothing scheduled to "
+        "rebuild it. js/ebf-card.js refuses a coupon file older than eight "
+        "hours -- a withdrawn code vanishes from CJ's feed and shows up in no "
+        "other way -- so the whole system was eight hours from switching "
+        "itself off. No run would have failed and nothing would have errored; "
+        "the chips would simply have stopped appearing. A file carrying a "
+        "'built' stamp is declaring itself perishable, and perishable data "
+        "without a cron can only ever go stale.",
+    ),
+    (
         "No workflow writes a run log into the working tree",
         ["python3", "scripts/check-no-run-logs.py"],
         "Every `amazon shelf check` failure on 21-22 Dec was `| tee shelf.txt` "

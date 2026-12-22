@@ -28,7 +28,7 @@ CRLF = "\r\n"
 
 IMPACT = "<meta name='impact-site-verification' value='867bab3a-dd80-412d-85fe-af84cd93ccbd'>"
 FOVERIFY = '<meta name="fo-verify" content="a48edb20-cf6b-4f83-9ebb-0020a77ab556" />'
-ASSET_V = "v=6b8d2e59"
+ASSET_V = "v=5eb547bb"
 
 
 def page(title, description, slug, updated, body, back_label="All guides", back_href="/guides/"):
@@ -118,7 +118,7 @@ def page(title, description, slug, updated, body, back_label="All guides", back_
   </footer>
 </div>
 {subscribe_block.script_tag(ASSET_V, prefix="../")}
-<script src="/js/ebf-card.js?v=d0d60f30" defer></script>
+<script src="/js/ebf-card.js?v=0cc0c485" defer></script>
 </body>
 </html>
 """

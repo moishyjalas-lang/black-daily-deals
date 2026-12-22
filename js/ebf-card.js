@@ -589,8 +589,12 @@
     if (!bar) return;
     var go = d.createElement('span');
     go.className = 'ebf-see';
+    /* If his button ever fails to load, the card keeps a plain gold
+       one rather than an empty strip with nothing to press. */
     go.innerHTML = '<img src="/assets/design/card/see-deal.webp" alt="See this deal" ' +
-                   'loading="lazy" decoding="async">';
+                   'loading="lazy" decoding="async" ' +
+                   'onerror="var s=this.parentNode;s.className=\'ebf-see plain\';' +
+                   's.textContent=\'See this deal\'">';
     /* MJ, 22 Dec: "I want to see the deal on top". His two pieces of
        artwork are the same height and stack: the button, then the
        price under it. So the button goes BEFORE the price, not after. */
@@ -714,7 +718,9 @@
     if (!step) return;
     var label = pct + '% off';
     tag.innerHTML = '<img class="ebf-off-pill" src="/assets/design/card/off/' +
-      step + '.webp" alt="' + label + '" loading="lazy" decoding="async">';
+      step + '.webp" alt="' + label + '" loading="lazy" decoding="async" ' +
+      'onerror="this.closest(\'.off\').textContent=this.alt;' +
+      'this.closest(\'.off\').classList.remove(\'has-pill\')">';
     tag.setAttribute('title', label);
     tag.classList.add('has-pill');
   }
@@ -801,6 +807,7 @@
      at all if it fails: no code, no chip. The chip never appears
      empty and never greys out. */
   var COUPONS = null;                        // null = not loaded yet
+  var COUPON_BUILT = '';                     // when the file was written
   var couponWait = [];
 
   function loadCoupons() {
@@ -814,6 +821,7 @@
         try {
           var j = JSON.parse(x.responseText);
           COUPONS = (j && j.stores) || {};
+          COUPON_BUILT = (j && j.built) || '';
         } catch (e) { COUPONS = {}; }
         /* cards already on the page were upgraded before this
            arrived, so go back over them once */
@@ -824,8 +832,32 @@
     } catch (e) {}
   }
 
+  /* How old the coupon file may be before it stops being believed.
+     The importer runs with the CJ refresh every three hours, so eight
+     hours is nearly three missed runs -- long enough not to flicker
+     on one hiccup, short enough that a code withdrawn by the shop is
+     not still on a card tomorrow.
+
+     This matters because the end date is not the only way a coupon
+     dies. CJ can pull a link at any time, and then the only signal is
+     that it stopped appearing in the feed -- which this file can only
+     show by being rebuilt without it. If the rebuild has not happened,
+     the file is a claim nobody has checked, so it is not shown.
+
+     A shopper typing a dead code at a checkout is the one failure that
+     costs more than showing nothing at all. */
+  var COUPON_MAX_AGE_H = 8;
+
+  function couponsFresh() {
+    if (!COUPONS || !COUPON_BUILT) return false;
+    var built = Date.parse(COUPON_BUILT);
+    if (isNaN(built)) return false;
+    return (Date.now() - built) < COUPON_MAX_AGE_H * 3600 * 1000;
+  }
+
   function liveCoupon(store) {
     if (!COUPONS || !store) return null;
+    if (!couponsFresh()) return null;
     var c = COUPONS[String(store).trim().toLowerCase()];
     if (!c || !c.code) return null;
     if (c.ends) {
