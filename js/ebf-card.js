@@ -182,6 +182,44 @@
     }
   }
 
+  /* ---- "checked X ago" -----------------------------------------
+     MJ, 22 Dec: the card "has to have a time where it was
+     verified". Every product in the catalogue carries
+     last_verified, so this is a real reading of when the price was
+     last confirmed, never a decoration.
+
+     It is deliberately vague past a day ("yesterday", "3 days
+     ago") because a precise clock time on a stale price reads as
+     more certainty than we have. */
+  function ago(iso) {
+    if (!iso) return '';
+    var t = Date.parse(iso);
+    if (isNaN(t)) return '';
+    var mins = Math.floor((Date.now() - t) / 60000);
+    if (mins < 0) return 'just now';
+    if (mins < 2) return 'just now';
+    if (mins < 60) return mins + ' min ago';
+    var hrs = Math.floor(mins / 60);
+    if (hrs < 24) return hrs + (hrs === 1 ? ' hour ago' : ' hours ago');
+    var days = Math.floor(hrs / 24);
+    if (days === 1) return 'yesterday';
+    if (days < 30) return days + ' days ago';
+    return 'over a month ago';
+  }
+  function stampChecked(card) {
+    if (card.querySelector('.ebf-checked')) return;
+    var iso = card.getAttribute('data-verified');
+    var when = ago(iso);
+    if (!when) return;
+    var body = card.querySelector('.card-body') || card.querySelector('.info');
+    if (!body) return;
+    var el = d.createElement('span');
+    el.className = 'ebf-checked';
+    el.innerHTML = 'Price checked <b>' + when + '</b>';
+    el.title = 'We last confirmed this price at ' + new Date(iso).toLocaleString();
+    body.appendChild(el);
+  }
+
   /* ---- upgrade a card that was built before this file ----------
      The 241 shelf pages under /deals carry static cards baked into
      the HTML at build time. On one audio shelf that was 31 old
@@ -257,7 +295,7 @@
   }
   function upgradeAll(root) {
     var cards = (root || d).querySelectorAll('a.card, .deal-card');
-    for (var i = 0; i < cards.length; i++) upgrade(cards[i]);
+    for (var i = 0; i < cards.length; i++) { upgrade(cards[i]); stampChecked(cards[i]); }
   }
 
   /* ---- one delegated listener for the whole page --------------- */

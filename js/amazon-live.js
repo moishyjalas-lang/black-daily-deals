@@ -104,6 +104,9 @@
        data-id is what js/ebf-card.js reads to know which deal a
        heart belongs to, so it has to be on the card itself. */
     a.setAttribute('data-id', row.external_id || '');
+    /* when this price was read, for the "checked X ago" line and for
+       Amazon clause 2(i) */
+    if (row.checked_at || row.updated_at) a.setAttribute('data-verified', row.checked_at || row.updated_at);
 
     var gems = '<i class="ebf-gem tl"></i><i class="ebf-gem tr"></i>' +
                '<i class="ebf-gem bl"></i><i class="ebf-gem br"></i>';

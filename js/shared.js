@@ -537,7 +537,7 @@ Object.assign(window.EBF, {
     const inWish = this.getWishlist().includes(d.id);
     const dept = (window.EBF_CATALOG && window.EBF_CATALOG.bySlug && (window.EBF_CATALOG.bySlug(d.category) || {}).name) || d.subcategory || '';
     const watching = this.getAlerts().indexOf(d.id) !== -1;
-    return `<div class="deal-card ccx-card" data-id="${d.id}">
+    return `<div class="deal-card ccx-card" data-id="${d.id}" data-verified="${d.last_verified || ''}">
   <i class="ebf-gem tl"></i><i class="ebf-gem tr"></i><i class="ebf-gem bl"></i><i class="ebf-gem br"></i>
   <a href="${d.affiliate_url}" target="_blank" rel="sponsored nofollow noopener" class="card-img-wrap ccx-tile">
     <span class="ccx-brand">${d.brand}</span>
@@ -642,7 +642,7 @@ Object.assign(window.EBF, {
       ? `<button type="button" class="ebf-coupon" data-coupon="${String(d.coupon_code).replace(/"/g, '&quot;')}" title="Copy this coupon code"><img src="/assets/design/card/coupon-pill.png" alt="Coupon" width="100" height="30"></button>`
       : '';
     const watching = this.getAlerts().indexOf(d.id) !== -1;
-    return `<div class="deal-card lvl-${lv.key}" data-id="${d.id}">
+    return `<div class="deal-card lvl-${lv.key}" data-id="${d.id}" data-verified="${d.last_verified || ''}">
   ${gems}
   <a href="${d.affiliate_url}" target="_blank" rel="sponsored nofollow noopener" class="card-img-wrap">
     ${d.image ? `<img src="${d.image}" alt="${d.title}" loading="lazy" onerror="EBF.imageFailed(this)">` : ''}

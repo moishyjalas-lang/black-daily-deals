@@ -550,3 +550,61 @@ a.card .price .ebf-price-note.low{ color:#2f5e1f !important; }
       was-price land together. */
 .deal-card .card-price,
 a.card .price{ flex-wrap:wrap; row-gap:0; }
+
+/* ============================================================
+   14. THE PHOTO, AND WHEN THE PRICE WAS CHECKED
+   ------------------------------------------------------------
+   MJ, 22 Dec, on the live card:
+     "the top item around this beige that doesn't match"
+     "the items getting sold in the card ... it's like too far
+      behind and also has to have a time where it was verified"
+
+   Two faults and one addition.
+   ============================================================ */
+
+/* 14a. The white box inside the beige.
+   Retail product shots are cut out on WHITE. Dropped on his cream
+   panel that leaves a white rectangle floating inside the beige --
+   two different off-whites fighting.
+
+   multiply fixes it at the source: white multiplied by the cream
+   IS the cream, so the photo's white background disappears into
+   the panel and only the product is left. Nothing is cropped and
+   no image is edited; this is the panel showing through.
+
+   isolation:isolate keeps the blend inside the panel so it cannot
+   reach the frame or the room behind the card. */
+.deal-card .card-img-wrap,
+a.card .shot{ isolation:isolate; }
+.deal-card .card-img-wrap img,
+a.card .shot img{
+  mix-blend-mode:multiply;
+}
+
+/* 14b. The product sat too far back.
+   The panel had 10px of padding on every side and the photo used
+   object-fit:contain inside it, so a tall product ended up small
+   and marooned. Less padding and more height gives it the panel. */
+.deal-card .card-img-wrap img,
+a.card .shot img{
+  padding:4px 6px;
+  transform:scale(1.06);
+  transform-origin:center center;
+}
+.deal-card:hover .card-img-wrap img,
+a.card:hover .shot img{ transform:scale(1.11); }
+
+/* 14c. When the price was checked.
+   Every product in the catalogue carries last_verified and
+   verified_by, so this is a real reading, never a decoration. It
+   also satisfies Amazon's clause 2(i), which asks for the time a
+   price was read whenever content refreshes less often than
+   hourly -- ours runs on a 23-hour window. */
+.deal-card .ebf-checked,
+a.card .ebf-checked{
+  display:block; margin-top:3px;
+  font-size:10.5px; font-weight:600; letter-spacing:.02em;
+  color:#c2a177; opacity:.95;
+}
+.deal-card .ebf-checked b,
+a.card .ebf-checked b{ color:#e2b887; font-weight:700; }
