@@ -1,0 +1,88 @@
+# What CJ actually returns for a coupon, before anything is built on it.
+#
+# The GraphQL probe (cj-schema-probe.yml, run 51154960257) settled one thing:
+# ads.api.cj.com has NO coupon data. Zero queries and zero types mention a
+# coupon or a promotion -- it is products, product feeds and finance products,
+# nothing else. So the importer cannot be written against GraphQL at all.
+#
+# CJ keeps coupons on the older REST Link Search API, which the site already
+# calls in scripts/refresh-offers.py -- but that script asks for
+# "link-type=text link" and never reads coupon-code, so no code has ever
+# reached a card.
+#
+# This asks the right question once: promotion-type=coupon, across joined
+# advertisers, and prints the field names CJ really sends back. Then the
+# importer is written against what is there instead of what the docs imply,
+# and this file goes.
+name: cj coupon probe
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Ask CJ for coupons
+        env:
+          CJ_PAT: ${{ secrets.CJ_PAT }}
+        run: |
+          set -o pipefail
+          if [ -z "${CJ_PAT:-}" ]; then echo "::error::CJ_PAT is not set"; exit 1; fi
+          # website-id is the site's own PID, same one refresh-offers.py uses.
+          curl -sS --max-time 90 -G "https://link-search.api.cj.com/v2/link-search" \
+            --data-urlencode "website-id=101933046" \
+            --data-urlencode "advertiser-ids=joined" \
+            --data-urlencode "promotion-type=coupon" \
+            --data-urlencode "records-per-page=100" \
+            --data-urlencode "page-number=1" \
+            -H "Authorization: Bearer $CJ_PAT" \
+            > "$RUNNER_TEMP/coupons.xml" || true
+          echo "bytes: $(wc -c < "$RUNNER_TEMP/coupons.xml")"
+          python3 -I - "$RUNNER_TEMP/coupons.xml" <<'PY'
+          import sys, collections, xml.etree.ElementTree as ET
+          raw = open(sys.argv[1], encoding="utf-8", errors="replace").read()
+          if not raw.strip():
+              print("EMPTY REPLY"); raise SystemExit(0)
+          try:
+              root = ET.fromstring(raw)
+          except ET.ParseError as e:
+              print("not XML (%s). First 800 characters:" % e)
+              print(raw[:800]); raise SystemExit(0)
+          links = list(root.iter("link"))
+          print("links returned: %d" % len(links))
+          if not links:
+              print("no <link> elements. Root <%s>, first 800 characters:" % root.tag)
+              print(raw[:800]); raise SystemExit(0)
+          # Every child tag CJ sent, and how often it carried a value. This is
+          # the whole point: build against the fields that are really there.
+          seen, filled = collections.Counter(), collections.Counter()
+          for l in links:
+              for c in l:
+                  seen[c.tag] += 1
+                  if (c.text or "").strip() and (c.text or "").strip().lower() != "null":
+                      filled[c.tag] += 1
+          print("\n=== fields, and how many of the %d links carry a value ===" % len(links))
+          for tag, n in seen.most_common():
+              print("  %-28s %4d of %4d" % (tag, filled[tag], n))
+          withcode = [l for l in links
+                      if (l.findtext("coupon-code") or "").strip()
+                      and (l.findtext("coupon-code") or "").strip().lower() != "null"]
+          print("\nlinks carrying a coupon code: %d of %d" % (len(withcode), len(links)))
+          print("\n=== first three with a code, as CJ sends them ===")
+          for l in withcode[:3]:
+              for tag in ("advertiser-name", "link-name", "coupon-code",
+                          "promotion-start-date", "promotion-end-date",
+                          "promotion-type", "targeted-countries", "link-id"):
+                  v = (l.findtext(tag) or "").strip()
+                  print("  %-24s %s" % (tag, v[:110] if v else "(empty)"))
+              print()
+          adv = collections.Counter((l.findtext("advertiser-name") or "?").strip()
+                                    for l in withcode)
+          print("=== advertisers with a live coupon code ===")
+          for name, n in adv.most_common(40):
+              print("  %-40s %d" % (name, n))
+          PY
