@@ -87,6 +87,19 @@ STEPS = [
         "absent field the merchant never sent.",
     ),
     (
+        "The store registry and the workflows still agree",
+        ["python3", "scripts/check-stores.py"],
+        "Job 1's fault was three refresh workflows drifting into three "
+        "different builds of the same site -- 37 steps, 36 and 8 -- with "
+        "Geekbuying silently skipping the script whose absence dropped 478 "
+        "products off their shelves. The build is shared now, so that cannot "
+        "recur; what can still drift is the per-store part. This fails when a "
+        "workflow stops running the importer the registry names, stops "
+        "passing a declared secret, or carries a cadence in a system the "
+        "registry says does not own it. Proved against all four kinds of "
+        "drift rather than only being seen to pass.",
+    ),
+    (
         "The deal score ranks right, and both copies agree",
         ["python3", "scripts/test_deal_score.py"],
         "Job 4 exists because ordering on percent off alone put a 70%-off "
