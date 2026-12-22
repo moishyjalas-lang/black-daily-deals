@@ -42,6 +42,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from site_config import ORIGIN           # noqa: E402
+import deal_score                        # noqa: E402
 import safe_write                        # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -134,11 +135,26 @@ def pick() -> list:
             continue
 
         # A saving has to come from the merchant, not from our arithmetic.
+        # That gate is unchanged: both a real was-price AND a stated discount
+        # at or above the floor, or the item is not eligible to carry a badge.
         if was > price and disc >= MIN_DISCOUNT:
-            if dept not in best or disc > best[dept]["discount"]:
-                best[dept] = row(p, dept, price, was, disc)
+            # Job 6, 22 Dec: WHICH eligible item wins its department is now
+            # the score, not the percentage. The gate above says who may
+            # compete; the score says who wins. Picking on percentage put a
+            # department's steepest discount on the home page even when a
+            # smaller percentage on a far larger saving was the better deal
+            # -- the same fault job 4 fixed on the shelves, in the one place
+            # a shopper sees first.
+            contender = row(p, dept, price, was, disc)
+            contender["score"] = deal_score.score_offer(
+                {"price": price, "original_price": was})
+            held = best.get(dept)
+            if held is None or contender["score"] > held["score"]:
+                best[dept] = contender
         else:
-            pool.setdefault(dept, []).append(row(p, dept, price, None, 0))
+            blank = row(p, dept, price, None, 0)
+            blank["score"] = deal_score.NO_DEAL
+            pool.setdefault(dept, []).append(blank)
 
     # Departments with no proven saving: one pick, rotating on the date so the
     # row is genuinely different tomorrow.
@@ -149,7 +165,12 @@ def pick() -> list:
         candidates.sort(key=lambda r: r["id"])        # stable order first
         picks.append(candidates[(seed + len(dept)) % len(candidates)])
 
-    rows = (sorted(best.values(), key=lambda r: -r["discount"])
+    # Departments with a proven saving lead, strongest DEAL first (job 6):
+    # this was -r["discount"], so a 70%-off trinket headed the home page over
+    # a 35%-off television. Departments with nothing provable follow in name
+    # order as before -- they carry no badge, so there is nothing to rank
+    # them by and alphabetical is at least predictable.
+    rows = (sorted(best.values(), key=lambda r: -r["score"])
             + sorted(picks, key=lambda r: r["dept_name"]))
     return rows[:MAX_CARDS]
 
