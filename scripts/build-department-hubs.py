@@ -2504,11 +2504,33 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
         if top_up:
             shown = shown[:MAX_CARDS - len(top_up)] + top_up
 
+    # JOB 5, 22 Dec: the rest of the shelf, not thrown away.
+    #
+    # `shown` is combined[:MAX_CARDS], and everything past it used to be
+    # discarded before any card was built. That was invisible because most
+    # shelves hold fewer than 48 -- but 9 of them hold more, and between them
+    # 926 products could not be reached from their own shelf at all.
+    # Beauty/Fragrance alone hid 433 of 493. Those products have deal pages
+    # and sit in the sitemap, so Google could reach them and a shopper
+    # browsing the shelf could not.
+    #
+    # So cards are now built for the overflow too and written beside the page
+    # as JSON, and js/shelf-more.js appends them as the shopper scrolls. The
+    # first page stays inline exactly as before, which is what keeps first
+    # paint fast, keeps the markup crawlable, and keeps the shelf usable with
+    # no JavaScript at all.
+    #
+    # A ceiling, because "all of them" is not a plan: 480 is ten pages of 48.
+    # Past that a shelf needs splitting, not a longer scroll.
+    OVERFLOW_MAX = 480
+    overflow_items = combined[MAX_CARDS:OVERFLOW_MAX]
+
     cards = []
     card_offs = []
+    overflow_cards = []
 
     card_html = {}
-    for i in shown:
+    for i in list(shown) + list(overflow_items):
         p, o = num(i.get("price")), num(i.get("original_price"))
         title = i.get("title") or "Deal"
         # Catalogue products have a deal page of their own, built by
@@ -2564,8 +2586,14 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
           <div class="price">{money(p) if p else ''}{was}</div>
         </div>
       </a>"""
-        cards.append(_card)
-        card_offs.append(pct)
+        # The loop now walks the first page AND the overflow, so each card
+        # goes to the list it belongs in. Only `cards` is rendered inline;
+        # `overflow_cards` is written to JSON and fetched on scroll.
+        if len(cards) < len(shown):
+            cards.append(_card)
+            card_offs.append(pct)
+        else:
+            overflow_cards.append(_card)
         card_html[id(i)] = _card
 
     # Always the department, never the single shelf, so the row is the same
@@ -2798,6 +2826,11 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
     brand_disclosure = "\n".join(_disc)
 
     sub_attr = f' data-sub="{esc(only_sub)}"' if only_sub else ""
+    # Job 5: where the rest of this shelf lives, and how many there are. Both
+    # on the body so shelf-more.js needs no lookup table, and the count is
+    # there so a page with no overflow can skip the fetch entirely rather
+    # than requesting a file that does not exist.
+    more_attr = (f' data-more="{len(overflow_cards)}"' if overflow_cards else "")
     out_dir = (OUT / key / slug(only_sub)) if only_sub else (OUT / key)
     page_url = f"{SITE}/deals/{key}/" + (f"{slug(only_sub)}/" if only_sub else "")
     page_title = f"{only_sub} deals" if only_sub else meta["heading"]
@@ -2840,7 +2873,7 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
 <script type="application/ld+json">{json.dumps(crumb, ensure_ascii=False)}</script>
 <script type="application/ld+json">{json.dumps(itemlist, ensure_ascii=False)}</script>
 </head>
-<body data-dept="{key}"{sub_attr}>
+<body data-dept="{key}"{sub_attr}{more_attr}>
 <div class="wrap">
   <header class="top">
     <a href="/" aria-label="Everyday Black Friday &mdash; Home"><img src="/assets/logo-ebf-128.png" alt="Everyday Black Friday"></a>
@@ -2938,6 +2971,7 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
 </div>
 {subscribe_block.script_tag(ASSET_V)}
 <script src="/js/deal-score.js?v={ASSET_V}" defer></script>
+<script src="/js/shelf-more.js?v={ASSET_V}" defer></script>
 <script src="/js/amazon-feed.js?v=20261221b" defer></script>
 <script src="/js/amazon-live.js?v={ASSET_V}" defer></script>
 {PAGE_JS}</body>
@@ -2946,6 +2980,34 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
     d = out_dir
     d.mkdir(parents=True, exist_ok=True)
     io.open(d / "index.html", "w", encoding="utf-8", newline="").write(body)
+
+    # Job 5: the rest of the shelf, next to the page that needs it. Written in
+    # pages of 40 so the fetch is bounded however long the shelf gets -- a
+    # single file of 432 cards would just move the weight rather than remove
+    # it. more.json is a tiny index; the pages themselves are page-1.json up.
+    more_dir = d / "more"
+    if overflow_cards:
+        more_dir.mkdir(parents=True, exist_ok=True)
+        PAGE = 40
+        pages = [overflow_cards[i:i + PAGE]
+                 for i in range(0, len(overflow_cards), PAGE)]
+        io.open(more_dir / "more.json", "w", encoding="utf-8",
+                newline="").write(json.dumps(
+                    {"total": len(overflow_cards), "pages": len(pages),
+                     "per_page": PAGE}, indent=1) + "\n")
+        for n, chunk in enumerate(pages, 1):
+            io.open(more_dir / f"page-{n}.json", "w", encoding="utf-8",
+                    newline="").write(json.dumps({"cards": chunk}) + "\n")
+    elif more_dir.exists():
+        # The shelf shrank below the first page. Leaving stale pages behind
+        # would have shelf-more.js serve products that are no longer in the
+        # catalogue, which is the 3-4 Dec bug in a new place.
+        for stale in sorted(more_dir.glob("*.json")):
+            stale.unlink()
+        try:
+            more_dir.rmdir()
+        except OSError:
+            pass
     return len(items), len(checkable), len(shown)
 
 
