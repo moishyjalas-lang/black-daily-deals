@@ -1154,3 +1154,67 @@ a.card .price .was::before{ content:none !important; }
 @media (max-width:560px){
   .ds-save.has-pill .ebf-off-pill{ height:21px; }
 }
+
+/* ─────────────────────────────────────────────────────────────────────────
+   24. HOW IT WORKS — MJ's gold band, 22 Dec
+   ─────────────────────────────────────────────────────────────────────────
+   Replaces three generic dark cards with his artwork. The art is placed
+   whole: never cropped, never rebuilt from its parts.
+
+   The steps are lettered into the picture, so the only real failure mode is
+   the type going too small to read. His band is 1672 wide and the lettering
+   stops being comfortable below roughly 760 CSS pixels, so that is the
+   floor. Under it the strip scrolls sideways instead of shrinking, which
+   keeps his design intact at every width -- the alternative was cutting it
+   into three and reflowing, which is exactly what he has asked me not to do.
+
+   -webkit-overflow-scrolling gives a phone the momentum swipe it expects,
+   and scrollbar-width:none hides the bar on desktop where it never needs to
+   scroll at all. */
+.how-band{
+  margin: 2px 0 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  /* the art already carries its own glow, so no border or shadow here --
+     a frame around it would fight the one he drew */
+  border-radius: 18px;
+}
+.how-band::-webkit-scrollbar{ height: 0; }
+
+.how-band img{
+  display: block;
+  width: 100%;
+  min-width: 760px;     /* the floor the lettering stays readable at */
+  height: auto;
+
+  /* His file is a bar floating on a soft brown gradient, and that gradient
+     runs to all four edges -- measured: there is no flat margin to trim,
+     the glow is still changing the pixel values at row 0. So trimming it
+     would cut his composition, not empty space.
+
+     Instead the edges are dissolved. The picture keeps every pixel he drew;
+     the hard rectangle where his background meets the page is what goes,
+     so the bar reads as floating on the page rather than sitting in a dark
+     box on top of it. Vertical only -- his glow runs out to the left and
+     right edges and fading those would clip the ends of the bar. */
+  -webkit-mask-image: linear-gradient(to bottom,
+      transparent 0, #000 16%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(to bottom,
+      transparent 0, #000 16%, #000 84%, transparent 100%);
+}
+
+/* Safari before 15.4 and any browser without mask-image gets the picture
+   whole, in a rounded box. Not as good, still correct -- nothing is cut. */
+@supports not ((mask-image: linear-gradient(#000,#000)) or
+               (-webkit-mask-image: linear-gradient(#000,#000))){
+  .how-band img{ border-radius: 18px; }
+}
+
+/* The band's own dark surround is very close to the page, but not identical
+   on every section background. Pulling it in slightly at the edges stops a
+   visible seam where the two browns meet. */
+@media (max-width: 760px){
+  .how-band{ margin-inline: -4px; }
+}
