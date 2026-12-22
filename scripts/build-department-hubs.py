@@ -2577,7 +2577,22 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
         # rather than anything parsed back out of the rendered text.
         _dp = f' data-price="{p:.2f}"' if p else ''
         _ds = f' data-store="{esc(i.get("store") or "")}"'
-        _card = f"""      <a class="card{'' if shot else ' noshot'}" data-off="{pct}"{_dp}{_ds} href="{esc(href)}"{rel}>
+        # MJ, 22 Dec: a card "has to have a time where it was verified".
+        # js/ebf-card.js reads data-verified and writes "Price checked 2
+        # hours ago" under the title -- but it can only read what the
+        # markup carries, and these static cards carried nothing. All
+        # 3,016 of them across 107 shelf pages said nothing about when
+        # the price was last confirmed, while the Amazon cards built in
+        # the browser said it on every one.
+        #
+        # The catalogue has had last_verified on every product all
+        # along; nobody was passing it through.
+        # eBay picks carry the same fact under a different name. eBay's own
+        # API licence gives listing data a six-hour window, so saying when it
+        # was read matters more here, not less.
+        _verified = i.get("last_verified") or i.get("checked") or ""
+        _dv = f' data-verified="{esc(_verified)}"' if _verified else ''
+        _card = f"""      <a class="card{'' if shot else ' noshot'}" data-off="{pct}"{_dp}{_ds}{_dv} href="{esc(href)}"{rel}>
         {shot_block}
         <div class="info">
           {name_badge}
