@@ -30,6 +30,14 @@ concurrency:
   group: ebf-publish
   cancel-in-progress: false
 
+permissions:
+  # The 04:27 run spent 38 minutes asking Amazon 700 questions, got every
+  # answer, and then could not push: "Permission to ... denied to
+  # github-actions[bot]". The default token is read-only unless a workflow
+  # says otherwise, and this one did not. Every other committing workflow
+  # here already declares it.
+  contents: write
+
 jobs:
   count:
     runs-on: ubuntu-latest
@@ -51,6 +59,20 @@ jobs:
             --pages "${{ github.event.inputs.pages }}" \
             --deep "${{ github.event.inputs.deep }}" \
             --limit "${{ github.event.inputs.limit }}" | tee gap-count.txt
+
+      # Before anything that can fail. The 04:27 run proved why: the counts
+      # cost 38 minutes and 700 requests from Amazon's daily allowance, the
+      # push failed, and the whole result was lost with it. An artifact
+      # survives a failed publish, so that work never has to be bought twice.
+      - name: Keep the counts whatever happens next
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shelf-gaps
+          path: |
+            data/shelf-gaps.json
+            gap-count.txt
+          if-no-files-found: warn
 
       - name: Stage before the gate
         run: |

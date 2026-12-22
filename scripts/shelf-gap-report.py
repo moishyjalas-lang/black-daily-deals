@@ -89,6 +89,12 @@ MERCH_PREFIX = (
 # seasonal department for those.
 MERCH_ANYWHERE = (
     "placeholder", "cml ", " gifts", "gift guide", "gifts for", "day gifts",
+    # Caught in the 04:27 counting run, which is the only reason they were
+    # visible: "Better Homes & Gardens Picks" is a brand storefront and
+    # "mens-sports" is an internal Amazon slug, not a category a shopper
+    # would ever read. A hyphenated lower-case token with no spaces is the
+    # giveaway for the second kind.
+    " picks", "picks in ", "editors' picks", "editor's picks",
     "| electronics", "| home", "| health", "climate pledge friendly",
     " - creators", "creators asins", " asins", "get $", "% off select",
 )
@@ -122,6 +128,11 @@ def junk(name: str) -> str | None:
         return "too short to be a category"
     if re.fullmatch(r"[\d\W_]+", low):
         return "no letters in it"
+    # An internal slug: all lower case, hyphenated, no spaces. Amazon's real
+    # category names are title-cased prose ("Bluetooth Headsets"); its
+    # internal ones look like "mens-sports".
+    if " " not in low and "-" in low and name == low:
+        return "internal Amazon slug, not a shopper-facing category"
     return None
 
 
