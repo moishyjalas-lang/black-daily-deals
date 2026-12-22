@@ -763,3 +763,17 @@ a.card .store .off{ max-width:100%; white-space:normal; }
 @media (min-width:1024px){
   .wrap:has(.shoprow){ max-width:1180px; }
 }
+
+/* ---- MJ's store badges ----
+   One gold plaque per store, from his "Our Proud Partners" sheet.
+   Height is set and width left auto so each keeps its own shape --
+   "Trampoline Parts and Supply" is a wider plaque than "Diecast"
+   and squaring them would distort his artwork. */
+.deal-card .ebf-store-badge,
+a.card .ebf-store-badge{
+  height:26px; width:auto; display:block;
+}
+@media (max-width:640px){
+  .deal-card .ebf-store-badge,
+  a.card .ebf-store-badge{ height:23px; }
+}

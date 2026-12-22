@@ -244,6 +244,197 @@
     }
   }
 
+  /* ---- "checked X ago" -----------------------------------------
+     MJ, 22 Dec: the card "has to have a time where it was
+     verified". Every product carries last_verified, so this is a
+     real reading, never a decoration. Deliberately vague past a day
+     because a precise clock time on a stale price reads as more
+     certainty than we have. */
+  function ago(iso) {
+    if (!iso) return '';
+    var t = Date.parse(iso);
+    if (isNaN(t)) return '';
+    var mins = Math.floor((Date.now() - t) / 60000);
+    if (mins < 2) return 'just now';
+    if (mins < 60) return mins + ' min ago';
+    var hrs = Math.floor(mins / 60);
+    if (hrs < 24) return hrs + (hrs === 1 ? ' hour ago' : ' hours ago');
+    var days = Math.floor(hrs / 24);
+    if (days === 1) return 'yesterday';
+    if (days < 30) return days + ' days ago';
+    return 'over a month ago';
+  }
+  function stampChecked(card) {
+    if (card.querySelector('.ebf-checked')) return;
+    var iso = card.getAttribute('data-verified');
+    var when = ago(iso);
+    if (!when) return;
+    var body = card.querySelector('.card-body') || card.querySelector('.info');
+    if (!body) return;
+    var el = d.createElement('span');
+    el.className = 'ebf-checked';
+    el.innerHTML = 'Price checked <b>' + when + '</b>';
+    try { el.title = 'We last confirmed this price at ' + new Date(iso).toLocaleString(); } catch (e) {}
+    body.appendChild(el);
+  }
+
+  /* ---- MJ's store badges ---------------------------------------
+     A gold plaque for every store we carry -- 36 of them, cut from
+     his "Our Proud Partners" sheet. The store line shows his badge
+     where there is one and falls back to plain text where there is
+     not, so a store he has not drawn simply reads as its name.
+
+     Keyed on the lowercased name because the catalogue and the live
+     Amazon rows disagree on case. Inline rather than fetched: 36
+     short strings cost less than a request on every page. */
+  var BADGES = {
+    "abelssoft int": 'abelssoft-int.png',
+    "amazon": 'amazon.png',
+    "anker solix": 'anker-solix.png',
+    "best vet care": 'best-vet-care.png',
+    "botanic choice": 'botanic-choice.png',
+    "braceability": 'braceability.png',
+    "budget pet care": 'budget-pet-care.png',
+    "canada pet care": 'canada-pet-care.png',
+    "click & grow": 'click-grow.png',
+    "corel corporation": 'corel-corporation.png',
+    "dhgate": 'dhgate.png',
+    "diecast": 'diecast.png',
+    "flowers fast": 'flowers-fast.png',
+    "fragrancenet.com": 'fragrancenet-com.png',
+    "fragranceshop.com": 'fragranceshop-com.png',
+    "gamefly": 'gamefly.png',
+    "geekbuying": 'geekbuying.png',
+    "giftcards.com": 'giftcards-com.png',
+    "groundluxe": 'groundluxe.png',
+    "mowrator": 'mowrator.png',
+    "nordpass": 'nordpass.png',
+    "nordvpn": 'nordvpn.png',
+    "perfumania.com": 'perfumania-com.png',
+    "rexing": 'rexing.png',
+    "silverrushstyle": 'silverrushstyle.png',
+    "surfshark": 'surfshark.png',
+    "swan & edgar": 'swan-edgar.png',
+    "switchbot": 'switchbot.png',
+    "tech for less": 'tech-for-less.png',
+    "tenergy": 'tenergy.png',
+    "torras": 'torras.png',
+    "trampoline parts and supply": 'trampoline-parts-and-supply.png',
+    "verb products": 'verb-products.png',
+    "waterdrop": 'waterdrop.png',
+    "ebay": 'ebay.png',
+    "zchocolat": 'zchocolat.png'
+  };
+  function storeBadge(card) {
+    var el = card.querySelector('.ebf-store-name');
+    if (!el || el.querySelector('img')) return;
+    var name = (el.textContent || '').trim();
+    var file = BADGES[name.toLowerCase()];
+    if (!file) return;
+    el.innerHTML = '<img class="ebf-store-badge" src="/assets/design/card/stores/' +
+      file + '" alt="' + name.replace(/"/g, '&quot;') + '" loading="lazy">';
+    el.setAttribute('title', name);
+  }
+
+  /* ---- bring the other card types into the same shape ----------
+     Besides .deal-card and a.card the site builds .bf-card on Black
+     Friday and .amz-card on search. Their inner classes are renamed
+     to the standard ones here and the SAME upgrade runs over them.
+     A new card type needs one line in this table. */
+  var FAMILIES = [
+    { sel: '.bf-card',  map: { 'bf-shot':'shot', 'bf-off':'off', 'bf-info':'info',
+                               'bf-name':'name', 'bf-store':'store', 'bf-price':'price',
+                               'bf-was':'was' } },
+    { sel: '.amz-card', map: { 'amz-badge':'off', 'amz-name':'name', 'amz-store':'store',
+                               'amz-price':'price', 'amz-was':'was' } }
+  ];
+  function normalise(root) {
+    for (var f = 0; f < FAMILIES.length; f++) {
+      var fam = FAMILIES[f];
+      var cards = (root || d).querySelectorAll(fam.sel);
+      for (var i = 0; i < cards.length; i++) {
+        var c = cards[i];
+        if (c.classList.contains('card')) continue;
+        for (var from in fam.map) {
+          var kids = c.querySelectorAll('.' + from);
+          for (var k = 0; k < kids.length; k++) {
+            kids[k].classList.remove(from);
+            kids[k].classList.add(fam.map[from]);
+          }
+        }
+        c.classList.add('card');
+      }
+    }
+  }
+
+  /* ---- upgrade a card built before this file --------------------
+     The shelf pages carry static cards baked in at build time. Any
+     card without the strip is brought up to the EBF structure here,
+     at load, so all 241 pages are covered without regenerating them
+     and the next build cannot reintroduce the split.
+
+     Additive and idempotent: it moves nodes that already exist and
+     never invents a price, a discount or a coupon. */
+  function upgrade(card) {
+    if (!card || card.querySelector('.ebf-strip')) return;
+
+    if (!card.getAttribute('data-id')) {
+      var href = card.getAttribute('href') || '';
+      var slug = href.split('/').filter(Boolean).pop() || '';
+      if (slug) card.setAttribute('data-id', slug.replace(/\.html$/, ''));
+    }
+
+    var shot = card.querySelector('.shot') || card.querySelector('.card-img-wrap');
+    var off = card.querySelector('.shot .off') || card.querySelector('.info > .off');
+    var store = card.querySelector('.store') || card.querySelector('.card-store');
+    if (store && !store.querySelector('.ebf-store-name')) {
+      var nm = d.createElement('span');
+      nm.className = 'ebf-store-name';
+      while (store.firstChild && store.firstChild.nodeType === 3) nm.appendChild(store.firstChild);
+      if (!nm.textContent.trim() && store.childNodes.length) nm.textContent = store.textContent.trim();
+      store.insertBefore(nm, store.firstChild);
+    }
+    if (off && store) store.appendChild(off);
+
+    var price = card.querySelector('.price');
+    if (price && !price.querySelector('.now')) {
+      for (var i = 0; i < price.childNodes.length; i++) {
+        var n = price.childNodes[i];
+        if (n.nodeType === 3 && n.textContent.trim()) {
+          var sp = d.createElement('span');
+          sp.className = 'now';
+          sp.textContent = n.textContent.trim();
+          price.replaceChild(sp, n);
+          break;
+        }
+      }
+    }
+
+    var strip = d.createElement('div');
+    strip.className = 'ebf-strip';
+    strip.innerHTML =
+      '<span class="ebf-sp"></span>' +
+      '<button type="button" class="wish-btn" aria-label="Save this deal" title="Save this deal">' +
+        '<img src="/assets/design/card/icon-heart.png" alt="" width="25" height="22"></button>' +
+      '<button type="button" class="ebf-alert" aria-label="Alert me when the price drops" title="Alert me when the price drops">' +
+        '<img src="/assets/design/card/icon-bell.png" alt="" width="17" height="27"></button>';
+    if (shot && shot.nextSibling) card.insertBefore(strip, shot.nextSibling);
+    else if (shot) card.appendChild(strip);
+    else card.insertBefore(strip, card.firstChild);
+
+    if (price && price.parentElement !== card) card.appendChild(price);
+  }
+
+  function upgradeAll(root) {
+    normalise(root);
+    var cards = (root || d).querySelectorAll('a.card, .deal-card, .bf-card, .amz-card');
+    for (var i = 0; i < cards.length; i++) {
+      upgrade(cards[i]);
+      stampChecked(cards[i]);
+      storeBadge(cards[i]);
+    }
+  }
+
   /* ---- one delegated listener for the whole page --------------- */
   d.addEventListener('click', function (e) {
     var el = e.target;
