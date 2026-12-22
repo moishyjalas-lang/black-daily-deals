@@ -45,6 +45,22 @@ if [ -z "$MSG" ]; then
   exit 2
 fi
 
+# Before staging, never after: a stamp written after `git add` is a stamp
+# that does not get committed.
+#
+# 22 Dec. ebf-card.js and ebf-card.css changed about a dozen times in one
+# day and every page kept asking for them as "?v=20261222a", a string typed
+# by hand months ago. The files at the origin were new; every browser that
+# had loaded a page that morning kept serving itself the morning's copy.
+# MJ saw old discount tags and no coupons on a site where both had shipped
+# hours earlier. Nothing was wrong with the code. His browser was not asking
+# for it.
+#
+# The stamp is now a hash of the file's own bytes, so it moves when the file
+# moves and stays put when it does not.
+echo "=== stamping the shared assets ==="
+python3 scripts/stamp-assets.py
+
 echo "=== staging ==="
 git add -A
 if git diff --cached --quiet; then

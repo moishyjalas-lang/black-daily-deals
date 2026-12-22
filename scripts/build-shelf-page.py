@@ -443,9 +443,9 @@ def build(key: str, shelf: dict) -> str:
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
 <style>{CSS}</style>
-<link rel="stylesheet" href="/css/stage.css?v=20261207a">
-<link rel="stylesheet" href="/css/ebf-card.css?v=20261222a">
-<script src="/js/hallway.js?v=20261207a" defer></script>
+<link rel="stylesheet" href="/css/stage.css?v=0716ac20">
+<link rel="stylesheet" href="/css/ebf-card.css?v=abca3ace">
+<script src="/js/hallway.js?v=d7d4e834" defer></script>
 </head>
 <body>
 <div class="page">
@@ -458,7 +458,7 @@ def build(key: str, shelf: dict) -> str:
 {chr(10).join(parts)}
   </div>
 </div>
-<script src="/js/ebf-card.js?v=20261222a" defer></script>
+<script src="/js/ebf-card.js?v=3acda642" defer></script>
 </body>
 </html>
 """

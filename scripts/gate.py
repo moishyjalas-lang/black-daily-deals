@@ -225,6 +225,16 @@ STEPS = [
         "against the exact shapes probe run 51156955239 returned.",
     ),
     (
+        "Every ?v= stamp matches the file it stamps",
+        ["python3", "scripts/stamp-assets.py", "--check"],
+        "A stamp typed by hand is a promise to remember. On 22 Dec "
+        "ebf-card.js and .css changed a dozen times while every page kept "
+        "asking for '?v=20261222a', so browsers served themselves the "
+        "morning's copy and MJ saw old discount tags and no coupons on a "
+        "site where both had shipped hours before. Nothing was wrong with "
+        "the code; his browser was not asking for it.",
+    ),
+    (
         "No workflow writes a run log into the working tree",
         ["python3", "scripts/check-no-run-logs.py"],
         "Every `amazon shelf check` failure on 21-22 Dec was `| tee shelf.txt` "

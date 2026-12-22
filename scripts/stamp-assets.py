@@ -1,0 +1,173 @@
+#!/usr/bin/env python3
+"""Make every ?v= stamp follow the file it is stamping.
+
+WHY THIS EXISTS
+---------------
+22 Dec. js/ebf-card.js and css/ebf-card.css changed about a dozen times in
+one day -- the wish-list fix, the coupon chips, the effects rotation, the
+deal badge, MJ's gem pills, his button, the gold price. Every page asked for
+them as:
+
+    <script src="/js/ebf-card.js?v=3acda642">
+
+and that string never moved. The files at the origin were new; every browser
+that had loaded the page once that morning kept serving itself the morning's
+copy, because as far as it was concerned the URL had not changed.
+
+MJ, looking at the live site: "the percent offs like the bags we made are
+still the old version ... the whole coupon system is not up yet". He was
+right, and nothing was wrong with the code. It had shipped, it was at the
+origin, and his browser was not asking for it.
+
+A hand-typed version string is a promise to remember, and a promise to
+remember is how this happened. So the stamp is now COMPUTED: a short hash of
+the file's own bytes. Change the file and the stamp changes by itself;
+change nothing and it stays put, so this does not churn the site on every
+build.
+
+WHAT IT STAMPS
+--------------
+Only shared assets that are cached hard and change often. A product page's
+own HTML is not stamped -- it is not cached that way.
+
+Run:
+    python3 scripts/stamp-assets.py            # rewrite the stamps
+    python3 scripts/stamp-assets.py --check    # fail if any is stale (gate)
+"""
+
+import hashlib
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+# Every shared file whose URL carries a ?v= stamp. A file listed here must
+# exist; a missing one is a fault, not something to skip quietly.
+ASSETS = [
+    "js/ebf-card.js",
+    "css/ebf-card.css",
+    "js/amazon-live.js",
+    "js/amazon-feed.js",
+    "js/shared.js",
+    "js/deal-score.js",
+    "js/shelf-more.js",
+    "css/stage.css",
+    "css/showroom-pages.css",
+    "css/subscribe.css",
+    "js/cookie-consent.js",
+    "js/hallway.js",
+    "js/subscribe.js",
+    "js/tracemark-notice.js",
+    "js/type-search.js",
+]
+
+# Where a stamp can appear: the built pages, and the builders that write them.
+SEARCH = ["*.html", "deal/*.html", "deals/**/*.html", "type/**/*.html",
+          "compare/**/*.html", "guides/**/*.html", "about/**/*.html",
+          "black-friday/**/*.html", "plans/**/*.html", "beauty/**/*.html",
+          "scripts/*.py", "js/*.js"]
+
+SKIP_DIRS = {"claude", "node_modules", ".git", "preview", "build"}
+
+
+def stamp_of(rel: str) -> str:
+    """Eight characters of the file's own hash. Short enough to read in a
+    page's source, long enough that two different builds never collide."""
+    p = ROOT / rel
+    if not p.exists():
+        print("::error::%s is listed in ASSETS but does not exist" % rel)
+        sys.exit(1)
+    return hashlib.sha256(p.read_bytes()).hexdigest()[:8]
+
+
+def files_to_edit():
+    seen = set()
+    for pattern in SEARCH:
+        for p in ROOT.glob(pattern):
+            if not p.is_file():
+                continue
+            if set(p.relative_to(ROOT).parts) & SKIP_DIRS:
+                continue
+            if p in seen:
+                continue
+            seen.add(p)
+            yield p
+
+
+def main() -> int:
+    check = "--check" in sys.argv
+    want = {rel: stamp_of(rel) for rel in ASSETS}
+
+    # /js/ebf-card.js?v=3acda642  ->  the hash of that file
+    patterns = []
+    for rel, h in want.items():
+        name = re.escape(rel)
+        patterns.append((
+            re.compile(r"(/" + name + r"\?v=)([A-Za-z0-9_.-]+)"), h, rel))
+        # builders write them as ASSET_V or as a bare literal
+        patterns.append((
+            re.compile(r"(" + re.escape(rel.split("/")[-1]) + r"\?v=)([A-Za-z0-9_.-]+)"), h, rel))
+
+    # Several builders carry one ASSET_V constant that stamps a handful of
+    # files at once. Per-file hashing cannot be expressed in a single
+    # constant, so that one gets a hash of ALL the assets together: it moves
+    # whenever any of them moves, which is the property that matters. It was
+    # sitting at "v=20261207a" on 22 Dec -- fifteen days stale.
+    combined = hashlib.sha256(
+        "".join(sorted(want.values())).encode()).hexdigest()[:8]
+    patterns.append((re.compile(r'(ASSET_V\s*=\s*"v=)([A-Za-z0-9_.-]+)(")'),
+                     combined, "ASSET_V"))
+
+    changed, stale = 0, []
+    for p in files_to_edit():
+        try:
+            text = p.read_text(encoding="utf-8")
+        except (UnicodeDecodeError, OSError):
+            continue
+        before = text
+        for rx, h, rel in patterns:
+            def sub(m, h=h):
+                # the ASSET_V pattern captures a closing quote as group 3
+                tail = m.group(3) if m.lastindex and m.lastindex >= 3 else ""
+                have = m.group(2)
+                # A page built through a builder's ASSET_V carries the
+                # COMBINED hash rather than this file's own. That is correct
+                # and must not be rewritten, or the two would fight: the
+                # stamper would flip it one way and the next rebuild the
+                # other, and the gate would never go green.
+                if have in (h, combined):
+                    return m.group(0)
+                return m.group(1) + h + tail
+            text = rx.sub(sub, text)
+        if text != before:
+            if check:
+                stale.append(str(p.relative_to(ROOT)))
+            else:
+                p.write_text(text, encoding="utf-8")
+                changed += 1
+
+    if check:
+        if stale:
+            print("::error::%d file(s) carry a stale ?v= stamp, so browsers "
+                  "will keep serving themselves an old copy:" % len(stale))
+            for s in stale[:15]:
+                print("    " + s)
+            if len(stale) > 15:
+                print("    ... and %d more" % (len(stale) - 15))
+            print()
+            print("Run: python3 scripts/stamp-assets.py")
+            return 1
+        print("every ?v= stamp matches the file it stamps")
+        for rel, h in want.items():
+            print("    %-28s %s" % (rel, h))
+        return 0
+
+    print("stamped %d file(s)" % changed)
+    for rel, h in want.items():
+        print("    %-28s %s" % (rel, h))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
