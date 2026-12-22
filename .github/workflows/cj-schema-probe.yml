@@ -1,0 +1,88 @@
+# Ask CJ's GraphQL API what it actually offers, instead of guessing.
+#
+# 22 Dec. MJ wants coupons arriving automatically. CJ is the obvious
+# source -- it is a network we already pull products from -- but their
+# developer reference is a JavaScript app that cannot be read by a
+# fetcher, and the token lives only here in secrets. So rather than
+# ship a query built on guessed field names, this introspects the
+# schema and prints anything to do with coupons or promotions.
+#
+# Run once, read the output, write the real importer. Then delete this.
+name: cj schema probe
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Ask CJ what queries exist
+        env:
+          CJ_PAT: ${{ secrets.CJ_PAT }}
+        run: |
+          set -euo pipefail
+          if [ -z "${CJ_PAT:-}" ]; then
+            echo "::error::CJ_PAT is not set"; exit 1
+          fi
+          q='{"query":"{ __schema { queryType { fields { name description args { name type { name kind ofType { name } } } } } } }"}'
+          curl -sS --max-time 60 https://ads.api.cj.com/query \
+            -H "Authorization: Bearer $CJ_PAT" \
+            -H "Content-Type: application/json" \
+            --data "$q" > /tmp/schema.json || true
+          echo "=== top-level queries CJ offers ==="
+          python3 - <<'PY'
+          import json
+          try:
+              d = json.load(open('/tmp/schema.json'))
+          except Exception as e:
+              print('could not parse the reply:', e)
+              print(open('/tmp/schema.json').read()[:600]); raise SystemExit(0)
+          if 'errors' in d:
+              print('CJ returned errors:', json.dumps(d['errors'])[:600])
+          fields = (((d.get('data') or {}).get('__schema') or {}).get('queryType') or {}).get('fields') or []
+          if not fields:
+              print('no fields came back; raw reply follows')
+              print(json.dumps(d)[:800]); raise SystemExit(0)
+          for f in fields:
+              args = ', '.join(a['name'] for a in (f.get('args') or []))
+              print(f"  {f['name']}({args})")
+              if f.get('description'):
+                  print(f"      {f['description'][:150]}")
+          print()
+          print("=== anything that mentions a coupon or a promotion ===")
+          hits = [f['name'] for f in fields
+                  if 'coupon' in (f['name'] + (f.get('description') or '')).lower()
+                  or 'promo' in (f['name'] + (f.get('description') or '')).lower()]
+          print('  ' + (', '.join(hits) if hits else 'nothing in the query names or descriptions'))
+          PY
+      - name: Look for a coupon type anywhere in the schema
+        env:
+          CJ_PAT: ${{ secrets.CJ_PAT }}
+        run: |
+          set -euo pipefail
+          q='{"query":"{ __schema { types { name kind description } } }"}'
+          curl -sS --max-time 60 https://ads.api.cj.com/query \
+            -H "Authorization: Bearer $CJ_PAT" \
+            -H "Content-Type: application/json" \
+            --data "$q" > /tmp/types.json || true
+          python3 - <<'PY'
+          import json
+          try:
+              d = json.load(open('/tmp/types.json'))
+          except Exception:
+              print('could not parse'); raise SystemExit(0)
+          types = (((d.get('data') or {}).get('__schema') or {}).get('types')) or []
+          hits = [t for t in types
+                  if 'coupon' in (t['name'] + (t.get('description') or '')).lower()
+                  or 'promo' in (t['name'] + (t.get('description') or '')).lower()]
+          print("types mentioning coupon or promotion:", len(hits))
+          for t in hits[:30]:
+              print(f"  {t['kind']:12s} {t['name']}")
+              if t.get('description'):
+                  print(f"      {t['description'][:140]}")
+          PY
