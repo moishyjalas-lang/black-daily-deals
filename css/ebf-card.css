@@ -606,3 +606,39 @@ a.card .ebf-checked{
 }
 .deal-card .ebf-checked b,
 a.card .ebf-checked b{ color:#e2b887; font-weight:700; }
+
+/* ============================================================
+   15. THE SWAPPED ICONS — SIZING
+   ------------------------------------------------------------
+   A bug I shipped on 22 Dec. The site drew its hearts and bells as
+   inline SVG with width and height ON THE TAG. When those were
+   replaced with MJ's artwork the <img> carried no size at all, so
+   every one rendered at its natural pixel size -- the bell is
+   132px tall -- and blew out of the nav bar.
+
+   MJ: "the get alerts button ... should come back to its original
+   size", and "make sure it keeps it to the thing what I made,
+   you're just shrinking that exact thing."
+
+   So: his exact files, nothing redrawn, nothing cropped. Only a
+   height, matching the 18px the SVGs they replaced were set to.
+   width:auto keeps his proportions -- the bell is taller than it
+   is wide because of the arrow, and forcing a square would squash
+   it.
+   ============================================================ */
+.ebf-ico-bell,
+.ebf-ico-heart{
+  height:18px;
+  width:auto;
+  display:inline-block;
+  vertical-align:-3px;
+  flex:0 0 auto;
+}
+/* the nav button: its SVG was 16px */
+.btn-alerts .ebf-ico-bell{ height:17px; vertical-align:-3px; }
+/* empty states on the profile page used a 36px SVG, and the icon
+   is the whole illustration there, so it keeps that size */
+.empty-state .ebf-ico-bell,
+.empty-state .ebf-ico-heart,
+.empty .ebf-ico-bell,
+.empty .ebf-ico-heart{ height:38px; opacity:.85; margin-bottom:6px; }
