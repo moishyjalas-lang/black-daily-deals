@@ -66,7 +66,10 @@
     return {
       title: pick('.card-title') || pick('.name'),
       store: pick('.ebf-store-name') || pick('.store') || pick('.card-store'),
-      price: pick('.price-now') || pick('.price'),
+      /* three card shapes, three price selectors. Reading only
+         .price-now left Amazon shelf cards saving with no price at
+         all, so the saved page showed a title and nothing else. */
+      price: pick('.price-now') || pick('.price .now') || pick('.price'),
       image: img ? img.getAttribute('src') : '',
       url: link ? link.getAttribute('href') : ''
     };
@@ -91,6 +94,13 @@
     }
     write(WISH, list);
     paintAll('.wish-btn', id, on);
+    /* The saved page needs to know, and it cannot listen for the click:
+       the delegated handler above runs in the capture phase and calls
+       stopPropagation, so nothing downstream ever sees it. An event
+       says what happened without anyone having to race for it. */
+    try {
+      d.dispatchEvent(new CustomEvent('ebf:wishlist', { detail: { id: id, saved: on } }));
+    } catch (e) {}
   }
 
   /* ---- the bell: one free price alert, then the $8 offer -------

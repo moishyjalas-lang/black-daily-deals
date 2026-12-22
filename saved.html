@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name='impact-site-verification' value='867bab3a-dd80-412d-85fe-af84cd93ccbd'>
+<meta name="fo-verify" content="a48edb20-cf6b-4f83-9ebb-0020a77ab556" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your saved deals — Everyday Black Friday</title>
+<link rel="canonical" href="https://www.blackfridaydealseveryday.com/saved">
+<meta name="description" content="Every deal you saved, in one place. Tap the heart on any deal to add it here.">
+<meta name="robots" content="noindex, follow">
+<meta name="theme-color" content="#0c0b0a">
+<link rel="icon" href="assets/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="js/supabase-config.js?v=20261201b"></script>
+<script src="js/shared.js?v=20261210x" defer></script>
+<script src="js/one-tap.js?v=20261207a" defer></script>
+
+<link rel="stylesheet" href="css/stage.css?v=20261207a">
+<link rel="stylesheet" href="css/subscribe.css?v=20261207a">
+<link rel="stylesheet" href="css/showroom-pages.css?v=20261201b">
+<script src="js/hallway.js?v=20261201b" defer></script>
+  <link rel="stylesheet" href="/css/ebf-card.css?v=20261222a">
+
+<style>
+:root{
+  --bg:#0c0b0a;--surface:#141210;--panel:#171614;--card:#1a1613;--card-top:#241c13;
+  --border:#6f5330;--border-hover:#e3b963;--line:#765326;
+  --gold:#d5a047;--gold2:#f4d18b;--gold-deep:#c78b36;
+  --ivory:#fff7e9;--cream:#f7f0e5;--muted:#b8afa1;--ink:#17120b;--red:#e0603a;--green:#9bc9a0;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:'DM Sans',Arial,sans-serif;color:var(--ivory);min-height:100vh;
+  background:
+    radial-gradient(ellipse 72% 48% at 50% -6%, rgba(138,82,27,0.28), transparent 60%),
+    radial-gradient(ellipse 46% 42% at 100% 24%, rgba(150,90,30,0.16), transparent 55%),
+    radial-gradient(ellipse 46% 42% at 0% 55%, rgba(130,74,26,0.13), transparent 55%),
+    radial-gradient(ellipse 62% 44% at 50% 100%, rgba(110,66,24,0.14), transparent 60%),
+    var(--bg);
+  background-attachment:fixed;
+}
+a{color:inherit;text-decoration:none;}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:100;background:linear-gradient(180deg,rgba(32,25,17,.58),rgba(24,19,14,.52));backdrop-filter:blur(16px);border-bottom:1px solid rgba(139,99,47,.45);box-shadow:0 6px 34px rgba(0,0,0,.55),0 1px 18px rgba(224,164,59,.08);height:72px;display:flex;align-items:center;padding:0 24px;gap:16px;}
+.nav-logo{display:flex;align-items:center;gap:11px;flex-shrink:0;padding-right:22px;border-right:1px solid rgba(139,99,47,.4);}
+.nav-logo img{height:38px;width:auto;object-fit:contain;filter:drop-shadow(0 0 10px rgba(237,170,64,.35));}
+.nav-logo-wm{display:flex;flex-direction:column;line-height:.98;}
+.nav-logo-wm .w1{font-family:'Playfair Display',Georgia,serif;font-size:13px;font-weight:600;color:var(--ivory);}
+.nav-logo-wm .w2{font-family:'Playfair Display',Georgia,serif;font-size:16px;font-weight:700;color:var(--gold2);}
+.nav-links{display:flex;gap:2px;margin-left:6px;}
+.nav-link{font-size:14px;color:#f4d18b;padding:8px 13px;border-radius:7px;transition:color .15s,background .15s;white-space:nowrap;}
+.nav-link:hover{color:var(--ivory);background:rgba(217,169,79,.07);}
+.nav-link.active{color:var(--gold2);}
+.nav-search{flex:1;max-width:420px;margin:0 auto;position:relative;display:flex;align-items:center;}
+.nav-search svg{position:absolute;left:14px;pointer-events:none;color:var(--gold2);opacity:.8;}
+.nav-search input{width:100%;background:#16130f;border:1px solid #6b542f;color:var(--ivory);padding:11px 14px 11px 42px;border-radius:999px;font-size:14px;outline:none;box-shadow:0 0 15px rgba(212,147,52,.12),inset 0 0 9px rgba(229,181,92,.05);transition:border-color .15s,box-shadow .15s;}
+.nav-search input:focus{border-color:var(--gold2);box-shadow:0 0 0 3px rgba(216,169,79,.18);}
+.nav-search input::placeholder{color:#8a8070;}
+.nav-right{display:flex;align-items:center;gap:10px;margin-left:auto;flex-shrink:0;}
+.nav-alert-btn{background:#1b140b;border:1px solid rgba(216,169,79,.4);color:var(--gold2);padding:9px 14px;border-radius:999px;cursor:pointer;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;transition:all .15s;white-space:nowrap;}
+.nav-alert-btn:hover{background:#271d10;border-color:var(--gold);box-shadow:0 0 15px rgba(216,169,79,.3);}
+.signin-btn{background:#15110b;color:var(--gold2);border:1px solid var(--gold);padding:9px 18px;border-radius:999px;cursor:pointer;font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px;transition:all .15s;white-space:nowrap;}
+.signin-btn:hover{background:#231a10;color:var(--ivory);box-shadow:0 0 17px rgba(216,169,79,.45);}
+
+/* HEADER */
+.cat-hero{text-align:center;padding:48px 24px 10px;position:relative;}
+.cat-hero .eyebrow{color:var(--gold2);letter-spacing:.19em;text-transform:uppercase;font-size:12px;font-weight:700;margin-bottom:12px;}
+.cat-hero h1{font-family:'Playfair Display',Georgia,serif;font-size:clamp(34px,5vw,56px);font-weight:600;color:var(--ivory);text-shadow:0 0 22px rgba(217,169,79,.25);letter-spacing:-.01em;}
+.cat-hero .sub{font-size:16px;color:var(--muted);margin-top:8px;letter-spacing:.04em;text-transform:uppercase;font-size:12.5px;}
+.cat-hero .rule{width:min(680px,80%);height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent);margin:22px auto 0;}
+
+/* GRID */
+.cat-wrap{max-width:1200px;margin:0 auto;padding:28px 24px 64px;}
+.cat-grid{display:flex;flex-wrap:wrap;gap:24px;justify-content:center;}.cat-card{flex:1 1 318px;min-width:0;}
+.cat-card{border:1px solid var(--border);border-radius:18px;background:linear-gradient(150deg,#241c13,#171412 70%);box-shadow:inset 0 1px rgba(255,255,255,.05),0 14px 34px rgba(0,0,0,.4);transition:border-color .2s,transform .18s,box-shadow .2s;display:flex;flex-direction:column;}
+.cat-card:hover{border-color:var(--border-hover);transform:translateY(-4px);box-shadow:inset 0 1px rgba(255,255,255,.08),0 20px 46px rgba(0,0,0,.55),0 0 28px rgba(213,151,59,.22);}
+.cat-photo{height:152px;overflow:hidden;position:relative;border-radius:18px 18px 0 0;}
+.cat-photo img{width:100%;height:100%;object-fit:cover;object-position:center 58%;transition:transform .4s;}
+.cat-card:hover .cat-photo img{transform:scale(1.05);}
+.cat-photo::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(16,13,10,.55));}
+.cat-body{padding:14px 16px 16px;}
+.cat-name{display:flex;align-items:center;gap:9px;margin-bottom:11px;}
+.cat-name .ico{display:inline-flex;color:var(--gold2);}
+.cat-name h2{font-family:'Playfair Display',Georgia,serif;font-size:20px;font-weight:600;color:var(--ivory);}
+.chips{display:flex;flex-wrap:wrap;gap:6px;}
+.chip{padding:5px 11px;border-radius:999px;border:1px solid var(--border);background:#15110b;color:#d8cdbb;font-size:12px;font-weight:500;transition:all .15s;}
+.chip:hover{border-color:var(--gold2);color:var(--gold2);background:rgba(244,209,139,.08);}
+
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:8px 0 18px;}
+.sec-head h2{font-family:'Playfair Display',Georgia,serif;font-size:26px;font-weight:600;color:var(--ivory);}
+.sec-head span{font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);}
+.sec-gap{height:44px;}
+.cat-grid.compact{grid-template-columns:repeat(3,1fr);gap:18px;}
+.cat-grid.compact .cat-name h2{font-size:20px;}
+.cat-grid.compact .cat-name{margin-bottom:12px;}
+.cat-count{font-size:12px;color:var(--gold2);letter-spacing:.06em;margin:-6px 0 12px;}
+.chip .n{color:var(--muted);font-size:11.5px;margin-left:5px;}
+.chip.all{border-color:var(--gold-deep);color:var(--gold2);}
+.cat-soon{font-size:13px;color:var(--muted);}
+.cat-photo.prod{height:170px;background:#fff;}
+.cat-photo.prod::after{display:none;}
+.cat-photo.prod img{object-fit:contain;object-position:center;padding:14px;}
+.chip.th{display:inline-flex;align-items:center;gap:7px;padding:4px 12px 4px 4px;}
+.chip .th-img{width:26px;height:26px;border-radius:50%;background:#fff;object-fit:contain;padding:2px;flex-shrink:0;}
+.chip .th-img.pic{object-fit:cover;padding:0;background:#15110b;}
+@media(max-width:1000px){.cat-grid.compact{grid-template-columns:1fr 1fr;}}
+@media(max-width:760px){.cat-grid.compact{grid-template-columns:1fr;}}
+
+/* FOOTER */
+footer{background:linear-gradient(180deg,transparent,rgba(23,18,12,.55)),#0a0908;border-top:1px solid #3a3023;padding:48px 24px 32px;margin-top:20px;}
+.footer-inner{max-width:1200px;margin:0 auto;}
+.footer-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:40px;margin-bottom:40px;}
+.footer-brand .logo{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.footer-brand .logo img{height:34px;filter:drop-shadow(0 0 10px rgba(237,170,64,.3));}
+.footer-brand .logo span{font-family:'Playfair Display',Georgia,serif;font-size:16px;font-weight:700;color:var(--gold2);}
+.footer-brand p{font-size:13px;color:var(--muted);line-height:1.6;max-width:260px;}
+.footer-col h4{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--gold2);margin-bottom:14px;}
+.footer-col a{display:block;font-size:13px;color:var(--muted);margin-bottom:9px;transition:color .2s;}
+.footer-col a:hover{color:var(--ivory);}
+.footer-bottom{border-top:1px solid #2a2318;padding-top:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.footer-bottom p{font-size:12px;color:#8a8070;}
+.footer-bottom a{color:inherit;text-decoration:none;}
+.footer-bottom a:hover{color:var(--ivory);}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;display:none;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:radial-gradient(ellipse at 2% 0%,rgba(200,136,51,.1),transparent 45%),linear-gradient(145deg,#282016,#161513 68%);border:1px solid #a77c41;border-radius:18px;padding:36px 32px;max-width:400px;width:100%;text-align:center;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.6);}
+.modal-close{position:absolute;top:14px;right:16px;background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;}
+.modal-close:hover{color:var(--ivory);}
+.modal-box img{width:64px;height:64px;object-fit:contain;margin-bottom:12px;filter:drop-shadow(0 0 12px rgba(237,170,64,.4));}
+.modal-box h2{font-family:'Playfair Display',Georgia,serif;font-size:22px;font-weight:600;margin-bottom:8px;color:var(--ivory);}
+.modal-box p{color:var(--muted);font-size:14px;margin-bottom:24px;line-height:1.5;}
+.btn-google{background:#fff;color:#333;border:none;padding:13px 24px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;gap:10px;}
+.btn-google:hover{background:#f5f5f5;}
+
+@media(max-width:1020px){.cat-card{flex:1 1 300px;}}
+@media(max-width:760px){
+  .cat-card{flex:1 1 100%;}
+  .nav-links{display:none;}
+  .footer-top{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:560px){.nav-search{display:none;}}
+</style>
+<style>
+  .saved-wrap{max-width:1240px;margin:0 auto;padding:30px 20px 70px}
+  .saved-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+  .saved-head h1{font-family:'Playfair Display',Georgia,serif;font-size:34px;margin:0;color:#fff7e9}
+  .saved-count{font-size:14px;color:#b8afa1}
+  .saved-note{font-size:14px;color:#b8afa1;margin:0 0 26px;line-height:1.55;max-width:62ch}
+  .saved-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:22px;align-items:stretch}
+  .saved-empty{text-align:center;padding:70px 20px;border:1px solid #6f5330;border-radius:16px;
+    background:linear-gradient(180deg,#241c13,#1a1613)}
+  .saved-empty img{height:54px;width:auto;margin-bottom:14px}
+  .saved-empty h2{font-family:'Playfair Display',Georgia,serif;font-size:22px;margin:0 0 8px;color:#f4d18b}
+  .saved-empty p{font-size:14px;color:#b8afa1;margin:0 0 20px}
+  .saved-empty a{display:inline-block;padding:11px 24px;border-radius:999px;
+    background:linear-gradient(110deg,#c78b36,#f7d891 48%,#d39a42);color:#17120b;
+    font-weight:800;font-size:14px;text-decoration:none}
+  .saved-gone{opacity:.62}
+  .saved-gone .card-price{filter:grayscale(.75)}
+  .saved-moved{display:block;margin-top:5px;font-size:11px;font-weight:700;color:#9bc9a0}
+  .saved-moved.up{color:#e0603a}
+  .saved-clear{background:none;border:0;color:#b8afa1;font-size:13px;cursor:pointer;
+    text-decoration:underline;text-underline-offset:3px;padding:0}
+  .saved-clear:hover{color:#fff7e9}
+</style>
+</head>
+<body>
+<nav>
+  <a class="nav-logo" href="/" aria-label="Everyday Black Friday — Home">
+    <img src="assets/logo-ebf-128.png" alt="Everyday Black Friday logo" width="128" height="128">
+    <span class="nav-logo-wm"><span class="w1">Everyday</span><span class="w2">Black Friday</span></span>
+  </a>
+  <div class="nav-links">
+    <a class="nav-link" href="/">Home</a>
+    <a class="nav-link" href="/black-friday/">Black Friday</a>
+    <a class="nav-link" href="/about/">About</a>
+    <a class="nav-link active" href="/categories">Categories</a>
+    <a class="nav-link" href="/search">Deals</a>
+    <a class="nav-link" href="/guides/">Guides</a>
+    <a class="nav-link" href="/alerts">Alerts</a>
+    <a href="/saved">Saved</a>
+    <a class="nav-link" href="/plans/">Gift Plans</a>
+    <a class="nav-link" href="/membership">Pro</a>
+  </div>
+  <div class="nav-search">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" id="searchInput" placeholder="Search for deals, categories, and more" autocomplete="off" onkeydown="if(event.key==='Enter')doSearch()">
+  </div>
+  <div class="nav-right">
+    <a class="nav-alert-btn" href="/alerts">
+      <img src="/assets/design/card/icon-bell.png" alt="" class="ebf-ico-bell">
+      Deal Alerts
+    </a>
+    <button class="signin-btn" data-auth-btn onclick="EBF.openSignInModal()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Sign In
+    </button>
+  </div>
+</nav>
+<main class="saved-wrap">
+  <div class="saved-head">
+    <h1>Your saved deals</h1>
+    <span class="saved-count" id="savedCount"></span>
+    <button class="saved-clear" id="savedClear" hidden>Clear them all</button>
+  </div>
+  <p class="saved-note" id="savedNote"></p>
+  <div id="savedBody"></div>
+</main>
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="logo">
+          <img src="assets/logo-ebf-128.png" alt="EBF">
+          <span>Everyday Black Friday</span>
+        </div>
+        <p>Black Friday prices, all year round. Great deals from stores you trust.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Deals</h4>
+        <a href="/search">All Deals</a>
+        <a href="/search.html?cat=electronics">Electronics</a>
+        <a href="/search.html?cat=home">Home &amp; Living</a>
+        <a href="/search.html?cat=fashion">Fashion</a>
+      </div>
+      <div class="footer-col">
+        <h4>Categories</h4>
+        <a href="/categories">Browse All</a>
+        <a href="/search.html?cat=sports">Sports &amp; Outdoors</a>
+        <a href="/search.html?cat=auto">Auto &amp; Tools</a>
+        <a href="/search.html?cat=travel">Travel</a>
+      </div>
+      <div class="footer-col">
+        <h4>About</h4>
+        <a href="/membership">Pro Membership</a>
+        <a href="/alerts">Deal Alerts</a>
+        <a href="/profile">My Account</a>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <a href="/guides/">Buying Guides</a>
+        <a href="/standards.html">Our Standards</a>
+        <a href="https://www.facebook.com/profile.php?id=61596889812858" rel="me noopener" target="_blank">Follow us on Facebook</a>
+        <a href="https://bsky.app/profile/ebfdailydeals.bsky.social" rel="me noopener" target="_blank">Follow us on Bluesky</a>
+        <a href="https://x.com/EBFDailyde" rel="me noopener" target="_blank">Follow us on X</a>
+        <a href="/privacy.html">Privacy Policy</a>
+        <a href="/contact.html">Contact Us</a>
+        <a href="/privacy.html#affiliate">Affiliate Disclosure</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p id="foot-copy">Everyday Black Friday. As an Amazon Associate we earn from qualifying purchases.</p>
+      <p><a href="/privacy.html">Privacy</a></p>
+    </div>
+  </div>
+</footer>
+<script>
+/* The saved page.
+   Reads the same localStorage the heart writes, through the same
+   js/ebf-card.js the rest of the site uses -- no second copy of the
+   wish list logic, which is how this site ended up with three card
+   markups in the first place. */
+(function () {
+  function money(n) {
+    var v = Number(String(n).replace(/[^0-9.]/g, ''));
+    return isFinite(v) && v > 0 ? '$' + v.toFixed(2) : String(n || '');
+  }
+  function card(it) {
+    var gems = '';
+    var title = it.title || 'Saved deal';
+    var href = it.url || '#';
+    /* Price moves since they saved it. We only know what the card said
+       at save time, so this compares that to nothing newer -- it is
+       shown ONLY when we actually have both numbers. No guessing. */
+    var moved = '';
+    if (it.price && it.price_now && money(it.price) !== money(it.price_now)) {
+      var was = Number(String(it.price).replace(/[^0-9.]/g, ''));
+      var now = Number(String(it.price_now).replace(/[^0-9.]/g, ''));
+      if (isFinite(was) && isFinite(now) && was > 0) {
+        var down = now < was;
+        moved = '<span class="saved-moved' + (down ? '' : ' up') + '">' +
+          (down ? 'Down ' : 'Up ') + money(Math.abs(was - now)) + ' since you saved it</span>';
+      }
+    }
+    return '<div class="deal-card" data-id="' + String(it.id).replace(/"/g, '&quot;') + '">' +
+      gems +
+      '<a href="' + href + '" target="_blank" rel="sponsored nofollow noopener" class="card-img-wrap">' +
+        (it.image ? '<img src="' + it.image + '" alt="" loading="lazy">' : '') +
+      '</a>' +
+      '<div class="ebf-strip"><span class="ebf-sp"></span>' +
+        '<button type="button" class="wish-btn active" aria-label="Remove from your list" title="Remove from your list">' +
+          '<img src="/assets/design/card/icon-heart.png" alt="" width="25" height="22"></button>' +
+        '<button type="button" class="ebf-alert" aria-label="Alert me when the price drops" title="Alert me when the price drops">' +
+          '<img src="/assets/design/card/icon-bell.png" alt="" width="17" height="27"></button>' +
+      '</div>' +
+      '<div class="card-body">' +
+        '<h3 class="card-title"><a href="' + href + '" target="_blank" rel="sponsored nofollow noopener">' + title + '</a></h3>' +
+        '<div class="card-store"><span class="ebf-store-name">' + (it.store || '') + '</span></div>' +
+        moved +
+      '</div>' +
+      '<a href="' + href + '" target="_blank" rel="sponsored nofollow noopener" class="card-price">' +
+        '<span class="price-now">' + money(it.price) + '</span>' +
+      '</a>' +
+    '</div>';
+  }
+
+  function draw() {
+    var list = (window.EBFCard && window.EBFCard.getWishlist) ? window.EBFCard.getWishlist() : [];
+    var body = document.getElementById('savedBody');
+    var count = document.getElementById('savedCount');
+    var note = document.getElementById('savedNote');
+    var clear = document.getElementById('savedClear');
+
+    if (!list.length) {
+      count.textContent = '';
+      note.textContent = '';
+      clear.hidden = true;
+      body.innerHTML =
+        '<div class="saved-empty">' +
+          '<img src="/assets/design/card/icon-heart.png" alt="">' +
+          '<h2>Nothing saved yet</h2>' +
+          '<p>Tap the heart on any deal and it lands here.</p>' +
+          '<a href="/search">Find a deal</a>' +
+        '</div>';
+      return;
+    }
+    count.textContent = list.length === 1 ? '1 deal' : list.length + ' deals';
+    note.textContent = 'Saved on this device. Prices are what the card showed when you saved it — open a deal to see what the shop is asking now.';
+    clear.hidden = false;
+    /* newest first: the one they just saved should be at the top */
+    list = list.slice().sort(function (a, b) {
+      return String(b.saved_at || '').localeCompare(String(a.saved_at || ''));
+    });
+    body.innerHTML = '<div class="saved-grid">' + list.map(card).join('') + '</div>';
+    if (window.EBFCard && window.EBFCard.upgrade) window.EBFCard.upgrade(body);
+    if (window.EBFCard && window.EBFCard.paint) window.EBFCard.paint(body);
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    draw();
+    document.getElementById('savedClear').addEventListener('click', function () {
+      if (!confirm('Remove every saved deal? This cannot be undone.')) return;
+      try { localStorage.setItem('bdd_wishlist', '[]'); } catch (e) {}
+      draw();
+    });
+    /* unsaving from this page makes the card leave it. A click listener
+       cannot do this -- js/ebf-card.js handles the tap in the capture
+       phase and stops it there -- so it listens for the event instead. */
+    document.addEventListener('ebf:wishlist', function () { draw(); });
+  });
+})();
+</script>
+
+
+<!-- SIGN IN MODAL -->
+<div class="modal-overlay" id="signInModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="document.getElementById('signInModal').classList.remove('open')">✕</button>
+    <img src="assets/logo-ebf-128.png" alt="Everyday Black Friday">
+    <h2>Sign in to Everyday Black Friday</h2>
+    <p>Save deals, set alerts, and get notified when prices drop.</p>
+    <button class="btn-google" onclick="EBF.signIn()">
+      <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+      Continue with Google
+    </button>
+  </div>
+</div>
+
+<script src="js/catalog.js?v=20261222fadb"></script>
+<script>
+// Full category directory: one shared list in js/catalog.js
+const CAT = window.EBF_CATALOG;
+// Until our own catalog holds real deals, a category link goes to Amazon's
+// live deals for that department, tagged, rather than an empty internal page.
+const AMZ = {};
+// Departments that have products of our own. Those link to our own page;
+// the rest still go straight out to Amazon, so no department is a dead end.
+const HAS = new Set();
+const EBAY = {};
+// The card, its photo and its name always open OUR department page. They used
+// to go straight out to Amazon whenever we had no stock, so a shopper's first
+// click took them off the site. The retailer links stay as the clearly
+// labelled chips below, which is a choice the shopper makes.
+const subHref = (c,sub) => `search.html?cat=${c.slug}` + (sub ? `&sub=${encodeURIComponent(sub)}` : '');
+const extAttrs = () => '';
+// A department we stock always offers Shop all, even when none of its products
+// carry a subcategory yet. It used to key off subs.length, which sent shoppers
+// out to Amazon from departments holding 141 of our own products.
+// pick a real product photo for a category or subcategory: the biggest deal that has a photo
+function coverOf(list){ return (list||[]).filter(d => d.image).sort((a,b) => (b.discount||0)-(a.discount||0))[0]; }
+const esc = t => String(t).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+/* Force a leading slash on OUR OWN asset paths ("assets/x.jpg" -> "/assets/x.jpg")
+   but never on a URL that is already absolute. This used to slash everything,
+   so a merchant's product photo became "/https://cdn.shopify.com/..." -- a 404
+   against our own domain, and onerror="this.remove()" then deleted the
+   thumbnail without a trace. Three subcategory chips on this page were
+   silently losing their picture that way. Found 6 Dec 2026. */
+const assetSrc = src => {
+  const s = String(src || '');
+  if (!s) return s;
+  return /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(s) ? s : s.replace(/^\/?/, '/');
+};
+const imgTag = (src, alt, cls) => `<img${cls ? ` class="${cls}"` : ''} src="${esc(assetSrc(src))}" alt="${esc(alt)}" loading="lazy" onerror="this.remove()">`;
+function cardHTML(c, groups){
+  const g = groups[c.slug] || {};
+  const total = Object.values(g).reduce((a,b)=>a+b.length,0);
+  const subs = c.subs.filter(s => (g[s]||[]).length);
+  const cover = !c.img && coverOf(Object.values(g).flat());
+  const photo = c.img ? `<a class="cat-photo" href="${subHref(c)}"${extAttrs(c)}>${imgTag(c.img, c.name)}</a>`
+              : cover ? `<a class="cat-photo prod" href="${subHref(c)}"${extAttrs(c)}>${imgTag(cover.image, cover.title)}</a>` : '';
+  return `
+    <div class="cat-card">
+      ${photo}
+      <div class="cat-body">
+        <a class="cat-name" href="${subHref(c)}"${extAttrs(c)}>
+          ${c.ico ? `<span class="ico">${c.ico}</span>` : ''}
+          <h2>${c.name}</h2>
+        </a>
+        <div class="chips">
+          ${HAS.has(c.slug) ? `<a class="chip all" href="${subHref(c)}"${extAttrs(c)}>Shop all</a>` + subs.map(s => { const t = coverOf(g[s]); const pic = (c.subImg||{})[s]; return `<a class="chip${pic||t ? ' th' : ''}" href="${subHref(c,s)}">${pic ? imgTag(pic, '', 'th-img pic') : t ? imgTag(t.image, '', 'th-img') : ''}${esc(s)}</a>`; }).join('')
+                        : ([AMZ[c.slug] ? `<a class="chip all" href="${AMZ[c.slug]}" target="_blank" rel="sponsored nofollow noopener">See today\u2019s Amazon deals</a>` : '', EBAY[c.slug] ? `<a class="chip all" href="${EBAY[c.slug]}" target="_blank" rel="sponsored nofollow noopener">See today\u2019s eBay deals</a>` : ''].filter(Boolean).join('') || `<span class="cat-soon">New deals are being added to this category.</span>`)}
+        </div>
+      </div>
+    </div>`;
+}
+function renderCats(items){
+  const groups = {};
+  HAS.clear();
+  items.forEach(d => { const c = CAT.alias[d.category]||d.category; HAS.add(c); (groups[c] = groups[c]||{}); (groups[c][d.subcategory] = groups[c][d.subcategory]||[]).push(d); });
+  const popular = CAT.cats.filter(c => c.img), rest = CAT.cats.filter(c => !c.img);
+  document.getElementById('catGrid').innerHTML = popular.map(c => cardHTML(c, groups)).join('');
+  document.getElementById('catGridAll').innerHTML = rest.map(c => cardHTML(c, groups)).join('');
+  document.querySelectorAll('.all-cats').forEach(e => e.hidden = !rest.length);
+  if (items.length) document.getElementById('catTotal').textContent = 'New deals added all year round';
+}
+function loadCats(){
+  Promise.all([
+    'data/deals.json','data/amazon-categories.json','data/ebay-categories.json','data/amazon-partners.json'
+  ].map(u => fetch(u).then(r => r.ok ? r.json() : []).catch(() => [])))
+    .then(([deals, amazon, ebay, amzp]) => EBF.fetchCatalog().then(products => {
+      (amazon||[]).forEach(x => { if (x && x.category && x.url) AMZ[x.category] = x.url; });
+      (ebay||[]).forEach(x => { if (x && x.category && x.url) EBAY[x.category] = x.url; });
+      const seen = new Set();
+      renderCats([...products, ...(amzp||[]), ...deals].filter(d => !seen.has(d.id) && seen.add(d.id)));
+    }));
+}
+function doSearch(){
+  const q = document.getElementById('searchInput').value.trim();
+  if(q) window.location.href = `search.html?q=${encodeURIComponent(q)}`;
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  loadCats();
+  if(typeof EBF !== 'undefined') EBF.init();
+});
+</script>
+<script src="js/cookie-consent.js?v=20261207a"></script>
+<script src="js/tracemark-notice.js?v=20261202a"></script>
+<script src="js/signin-extras.js?v=20261202a"></script>
+
+<script src="js/subscribe.js?v=20261201b" defer></script>
+<script src="/js/ebf-card.js?v=20261222a" defer></script>
+</body>
+</html>
