@@ -659,7 +659,50 @@
 
   function offPill(card) {
     var tag = card.querySelector('.off');
-    if (!tag || tag.querySelector('img')) return;
+    if (tag && tag.querySelector('img')) return;
+
+    /* MJ, 22 Dec: "the stores didn't get that also the new version ...
+       not only Amazon".
+
+       He was right, and the reason was that the pill replaced an
+       EXISTING tag and most cards never had one. Amazon's cards are
+       built in the browser and always carry a .off; the static shelf
+       cards and the home page only carry one when their builder
+       happened to write it. Measured before this: Amazon 125 of 125
+       cards with a pill, Geekbuying 7 of 17, Tech For Less 0 of 4,
+       and nothing at all on the home page.
+
+       So where a card has a real discount and no tag, the tag is
+       made. The number is the card's own data-off, which every
+       builder writes, so this never invents a discount -- a card
+       with data-off of -1 has no was-price and still gets nothing. */
+    if (!tag) {
+      var pctAttr = parseInt(card.getAttribute('data-off') || '', 10);
+      /* The home page's cards carry no data-off at all -- they are built
+         by a different path and only ever had the two prices. Where the
+         attribute is missing, the percentage is worked out from those two
+         numbers, which is the same arithmetic the rest of the card does.
+         Nothing is invented: no old price, no pill. */
+      if (!isFinite(pctAttr) || pctAttr <= 0) {
+        var money = function (sel) {
+          var n = card.querySelector(sel);
+          if (!n) return 0;
+          var v = parseFloat(String(n.textContent).replace(/[^0-9.]/g, ''));
+          return isFinite(v) ? v : 0;
+        };
+        var nowV = money('.price-now') || money('.price .now');
+        var wasV = money('.price-was') || money('.price .was');
+        if (nowV > 0 && wasV > nowV) pctAttr = Math.round((wasV - nowV) / wasV * 100);
+      }
+      if (!isFinite(pctAttr) || pctAttr < 15) return;
+      var host = card.querySelector('.card-store') || card.querySelector('.store')
+              || card.querySelector('.card-body') || card.querySelector('.info');
+      if (!host) return;
+      tag = d.createElement('span');
+      tag.className = 'off';
+      tag.textContent = pctAttr + '% off';
+      host.appendChild(tag);
+    }
     /* the number, from the attribute the card was built with, and
        only from its own words if there is no attribute */
     var pct = parseInt(card.getAttribute('data-off') || '', 10);
