@@ -2864,6 +2864,7 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>{CSS}{PINBAR_CSS}</style>
 <link rel="stylesheet" href="/css/stage.css?{ASSET_V}">
+<link rel="stylesheet" href="/css/ebf-card.css?v=20261222a">
 <!-- The showroom hallway. It belongs behind these pages exactly as it
      does behind the rest of the site -- flat black here while every
      other page has the room behind it is the thing that looks wrong. -->
@@ -2974,6 +2975,7 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
 <script src="/js/shelf-more.js?v={ASSET_V}" defer></script>
 <script src="/js/amazon-feed.js?v=20261221b" defer></script>
 <script src="/js/amazon-live.js?v={ASSET_V}" defer></script>
+<script src="/js/ebf-card.js?v=20261222a" defer></script>
 {PAGE_JS}</body>
 </html>
 """

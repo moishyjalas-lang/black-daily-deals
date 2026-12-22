@@ -95,22 +95,43 @@
     a.target = '_blank';
     a.rel = 'sponsored nofollow noopener';
 
+    /* MJ's EBF card, same structure as EBF.dealCard so there is ONE
+       look site-wide. Nothing sits on the product photo: the heart
+       and the bell live on their own strip underneath, and the
+       discount tag rides the store line. css/ebf-card.css styles
+       both .deal-card and a.card from one place.
+
+       data-id is what js/ebf-card.js reads to know which deal a
+       heart belongs to, so it has to be on the card itself. */
+    a.setAttribute('data-id', row.external_id || '');
+
+    var gems = '<i class="ebf-gem tl"></i><i class="ebf-gem tr"></i>' +
+               '<i class="ebf-gem bl"></i><i class="ebf-gem br"></i>';
+
     var shot = '';
     if (row.image_url) {
       shot = '<div class="shot"><img src="' + row.image_url + '" alt="" loading="lazy"' +
-             ' onerror="this.closest(\'.card\').style.display=\'none\'">' +
-             (off >= 0 ? '<span class="off">' + off + '% off</span>' : '') +
-             '</div>';
+             ' onerror="this.closest(\'.card\').style.display=\'none\'"></div>';
     }
-    a.innerHTML = shot +
-      '<div class="info">' +
-        (shot || off < 0 ? '' : '<span class="off">' + off + '% off</span>') +
-        '<div class="name"></div>' +
-        '<div class="store">Amazon</div>' +
-        '<div class="price">' + (p ? money(p) : '') +
-          (off >= 0 ? '<span class="was">' + money(o) + '</span>' : '') +
-        '</div>' +
+
+    var strip =
+      '<div class="ebf-strip"><span class="ebf-sp"></span>' +
+        '<button type="button" class="wish-btn" aria-label="Save this deal" title="Save this deal">' +
+          '<img src="/assets/design/card/icon-heart.png" alt="" width="25" height="22"></button>' +
+        '<button type="button" class="ebf-alert" aria-label="Alert me when the price drops" title="Alert me when the price drops">' +
+          '<img src="/assets/design/card/icon-bell.png" alt="" width="17" height="27"></button>' +
       '</div>';
+
+    a.innerHTML = shot + strip +
+      '<div class="info">' +
+        '<div class="name"></div>' +
+        '<div class="store"><span class="ebf-store-name">Amazon</span>' +
+          (off >= 0 ? '<span class="off">' + off + '% off</span>' : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="price"><span class="now">' + (p ? money(p) : '') + '</span>' +
+        (off >= 0 ? '<span class="was">' + money(o) + '</span>' : '') +
+      '</div>' + gems;
     // the title is set as text, never as markup: it is somebody else's string
     a.querySelector('.name').textContent = row.title || row.external_id;
     if (!shot) a.classList.add('noshot');

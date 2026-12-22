@@ -310,6 +310,7 @@ def main() -> int:
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>{css}</style>
 <link rel="stylesheet" href="/css/stage.css?{ASSET_V}">
+<link rel="stylesheet" href="/css/ebf-card.css?v=20261222a">
 <script src="/js/hallway.js?{ASSET_V}" defer></script>
 {page_shell.overlay_tags(ASSET_V)}
 <script type="application/ld+json">{json.dumps(breadcrumb)}</script>

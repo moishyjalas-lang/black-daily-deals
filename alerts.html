@@ -184,7 +184,7 @@ nav{position:sticky;top:0;z-index:1000;background:linear-gradient(180deg,rgba(32
   <!-- SIGNED-OUT GATE -->
   <div class="auth-gate" id="auth-gate" style="display:none;">
     <div class="auth-gate-icon">
-      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <img src="/assets/design/card/icon-bell.png" alt="" class="ebf-ico-bell">
     </div>
     <h2>Sign in to set deal watchers</h2>
     <p>Create a free watcher and get notified when matching deals go live.</p>
@@ -372,7 +372,7 @@ function renderAlertList(){
   }
   container.innerHTML = alerts.map(a => `
     <div class="watcher">
-      <div class="wico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+      <div class="wico"><img src="/assets/design/card/icon-bell.png" alt="" class="ebf-ico-bell"></div>
       <div class="wname">${escHtml(a.keyword)}</div>
       <div class="wsep"></div>
       <div class="wmeta">Category: <b>${CAT_LABELS[a.category]||a.category}${a.subcategory?' › '+escHtml(a.subcategory):''}</b></div>

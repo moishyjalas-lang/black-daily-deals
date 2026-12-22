@@ -535,19 +535,10 @@ display:flex;flex-direction:column;
   grid-template-columns:repeat(4,1fr);
   gap:16px;
 }
-.deal-card{
-  background:linear-gradient(140deg,#241c13,#171412 62%,#141210);
-  border:1px solid #6f5330;
-  border-radius:16px;overflow:hidden;
-  box-shadow:inset 0 1px rgba(255,255,255,0.05),0 10px 26px rgba(0,0,0,0.35);
-  transition:border-color 0.2s,transform 0.15s,box-shadow 0.2s;
-  position:relative;
-}
-.deal-card:hover{
-  border-color:#e3b963;
-  transform:translateY(-3px);
-  box-shadow:inset 0 1px rgba(255,255,255,0.07),0 16px 40px rgba(0,0,0,0.5),0 0 24px rgba(213,151,59,0.2);
-}
+/* card rules moved to css/ebf-card.css (22 Dec) */
+
+/* card rules moved to css/ebf-card.css (22 Dec) */
+
 .deal-img{
   width:100%;height:200px;
   background:#fff;
@@ -557,7 +548,8 @@ display:flex;flex-direction:column;
   width:100%;height:100%;object-fit:contain;padding:12px;
   transition:transform 0.3s;
 }
-.deal-card:hover .deal-img img{transform:scale(1.04);}
+/* card rules moved to css/ebf-card.css (22 Dec) */
+
 .deal-badge{
   position:absolute;top:10px;left:10px;
   background:linear-gradient(135deg,#c78b36,#e8b352);
@@ -565,16 +557,6 @@ display:flex;flex-direction:column;
   padding:4px 9px;border-radius:999px;letter-spacing:0.3px;
   box-shadow:0 2px 10px rgba(0,0,0,0.4);
 }
-.deal-wish{
-  position:absolute;top:10px;right:10px;
-  width:30px;height:30px;border-radius:50%;
-  background:rgba(14,11,8,0.7);border:none;
-  display:flex;align-items:center;justify-content:center;
-  cursor:pointer;transition:background 0.2s;
-  color:#c9b48a;
-}
-.deal-wish:hover{background:rgba(14,11,8,0.95);color:var(--red);}
-.deal-wish.active{color:var(--red);}
 .deal-body{padding:15px 16px 16px;}
 .deal-name{
   font-size:14.5px;font-weight:700;color:var(--ivory);
@@ -916,6 +898,7 @@ footer{
 <script src="js/hallway.js?v=20261201b" defer></script>
 <script src="js/supabase-config.js?v=20261201b"></script>
 <script src="js/supabase-client.js?v=20261203a"></script>
+  <link rel="stylesheet" href="/css/ebf-card.css?v=20261222a">
 </head>
 <body>
 
@@ -949,9 +932,7 @@ footer{
   </div>
   <div class="nav-right">
     <a class="btn-alerts" href="/alerts">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/>
-      </svg>
+      <img src="/assets/design/card/icon-bell.png" alt="" class="ebf-ico-bell">
       Get Alerts
     </a>
     <button class="btn-signin" data-auth-btn onclick="EBF.openSignInModal()">
@@ -1482,28 +1463,42 @@ footer{
   /* Deal of the Day — rendered from data/deals.json (the direct bridge:
      update deals.json and these cards change, no HTML edits needed). */
   const STAR = '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+  /* The homepage used to build a card of its own -- .deal-img, .deal-body,
+     .deal-price-row -- while search.html built .card-img-wrap/.card-body and
+     the shelf pages built a third shape again. Three markups, three looks,
+     and a change to one never reached the other two. That is the doubling
+     MJ called out on 22 Dec, so this now emits the SAME structure as
+     EBF.dealCard and css/ebf-card.css styles all of them from one place. */
   function dotdCard(d){
-    return `<div class="deal-card">
-      <div class="deal-img">
+    const off  = (d.original_price && d.original_price > d.price)
+      ? Math.round((1 - d.price / d.original_price) * 100) : 0;
+    const gems = '<i class="ebf-gem tl"></i><i class="ebf-gem tr"></i><i class="ebf-gem bl"></i><i class="ebf-gem br"></i>';
+    const coupon = d.coupon_code
+      ? `<button type="button" class="ebf-coupon" data-coupon="${String(d.coupon_code).replace(/"/g,'&quot;')}" title="Copy this coupon code"><img src="/assets/design/card/coupon-pill.png" alt="Coupon" width="100" height="30"></button>`
+      : '';
+    return `<div class="deal-card" data-id="${d.id}">
+      ${gems}
+      <a href="${d.affiliate_url}" target="_blank" rel="sponsored nofollow noopener" class="card-img-wrap">
         <img src="${d.image}" alt="${d.title.replace(/"/g,'&quot;')}" loading="lazy">
-        ${d._save ? `<span class="deal-badge">${d.discount}% OFF</span>` : ''}
-        <button class="deal-wish" onclick="toggleWish(this,'${d.id}')" aria-label="Save to wishlist">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+      </a>
+      <div class="ebf-strip">
+        ${coupon}<span class="ebf-sp"></span>
+        <button type="button" class="wish-btn" aria-label="Save this deal" title="Save this deal">
+          <img src="/assets/design/card/icon-heart.png" alt="" width="25" height="22">
+        </button>
+        <button type="button" class="ebf-alert" aria-label="Alert me when the price drops" title="Alert me when the price drops">
+          <img src="/assets/design/card/icon-bell.png" alt="" width="17" height="27">
         </button>
       </div>
-      <div class="deal-body">
-        <div class="deal-name">${d.title}</div>
-        ${d.rating ? `<div class="deal-stars">${STAR.repeat(5)}<span class="deal-rating">${d.rating}${d.reviews ? ' ('+d.reviews.toLocaleString()+')' : ''}</span></div>` : ''}
-        <div class="deal-store">${d.store}</div>
-        <div class="deal-price-row">
-          <span class="deal-price">$${d.price.toFixed(2)}</span>
-          ${d._save ? `<span class="deal-orig">$${d.original_price.toFixed(2)}</span>` : ''}
-        </div>
-        <a class="btn-deal" href="${d.affiliate_url}" target="_blank" rel="sponsored nofollow noopener">
-          View Deal
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-        </a>
+      <div class="card-body">
+        <h3 class="card-title"><a href="${d.affiliate_url}" target="_blank" rel="sponsored nofollow noopener">${d.title}</a></h3>
+        <div class="card-store"><span class="ebf-store-name">${d.store}</span>${d._save && off ? `<span class="badge-off">${off}% OFF</span>` : ''}</div>
+        ${d.rating ? `<div class="card-rating">${STAR.repeat(5)}<span class="rating-num">${d.rating}</span>${d.reviews ? ` <span class="rating-count">(${d.reviews.toLocaleString()})</span>` : ''}</div>` : ''}
       </div>
+      <a href="${d.affiliate_url}" target="_blank" rel="sponsored nofollow noopener" class="card-price">
+        <span class="price-now">$${d.price.toFixed(2)}</span>
+        ${d._save ? `<span class="price-was">$${d.original_price.toFixed(2)}</span>` : ''}
+      </a>
     </div>`;
   }
   /* One pick per department, chosen from the real catalogue.
@@ -1770,14 +1765,10 @@ footer{
 
 <script>
 // ── Wishlist ──
-function toggleWish(btn,id){
-  const list=JSON.parse(localStorage.getItem('bdd_wishlist')||'[]');
-  const idx=list.indexOf(id);
-  if(idx===-1){list.push(id);btn.classList.add('active');EBF.showToast('Saved to wishlist','success');}
-  else{list.splice(idx,1);btn.classList.remove('active');EBF.showToast('Removed from wishlist','');}
-  localStorage.setItem('bdd_wishlist',JSON.stringify(list));
-  btn.querySelector('svg').setAttribute('fill',btn.classList.contains('active')?'currentColor':'none');
-}
+/* toggleWish lived here AND in js/shared.js, with two different
+   heart markups behind them. Both are gone: js/ebf-card.js is the one
+   implementation and it listens at the document, so no card needs to
+   wire up its own handler. */
 
 // ── Newsletter ──
 /* The address goes to the newsletter_subscribers table in Supabase.
@@ -1833,16 +1824,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   });
 
-  // Restore wishlist state on deal cards
-  const list=JSON.parse(localStorage.getItem('bdd_wishlist')||'[]');
-  document.querySelectorAll('.deal-wish').forEach(btn=>{
-    const click=btn.getAttribute('onclick')||'';
-    const m=click.match(/'([^']+)'\)/);
-    if(m && list.includes(m[1])){
-      btn.classList.add('active');
-      btn.querySelector('svg').setAttribute('fill','currentColor');
-    }
-  });
+  // saved + watching states are painted by js/ebf-card.js
 
   // Close modal on overlay click
   const modal=document.getElementById('signInModal');
@@ -1872,5 +1854,6 @@ document.addEventListener('DOMContentLoaded', function() {
   [400, 1200, 2500, 5000].forEach(function(t){ setTimeout(sweep, t); });
 })();
 </script>
+<script src="/js/ebf-card.js?v=20261222a" defer></script>
 </body>
 </html>

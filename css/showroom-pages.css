@@ -80,7 +80,6 @@ body > main,
 .watcher,
 .preview-grid .skel-card,
 .filter-panel,
-.deal-card,
 .cat-card,
 .bf-card,
 .empty-watch,
@@ -202,11 +201,7 @@ body > main,
    ============================================================ */
 
 /* 1. The white behind product photos.
-   Every card sat a product on a pure #fff tile, which glares against a dark
-   warm site and is the brightest thing on the page by a long way. This is
-   still clearly white -- photos shot on white still sit cleanly on it -- but
-   it is warmed so it belongs to the same room as everything else. */
-.card-img-wrap,
+   Every card sat a product on a pure #fff tile,
 .bf-imgwrap,
 .deal-img,
 .th-img {
@@ -214,26 +209,20 @@ body > main,
 }
 
 /* 2. A gold edge around every card.
-   Only the border colour changes, so each card keeps the inner highlight and
-   drop shadow it already had. */
-.deal-card,
+   Only the border colour changes,
 .bf-card,
 .cat-tile,
 .plan-card,
 .ptile {
   border-color: rgba(213, 160, 71, 0.38);
 }
-.deal-card:hover,
 .bf-card:hover,
 .cat-tile:hover,
 .ptile:hover {
   border-color: rgba(244, 209, 139, 0.72);
 }
-/* The Doorbuster card already carries its own brighter gold. Leave it alone
-   rather than flattening the thing that is meant to stand out. */
-.deal-card.lvl-bf {
-  border-color: #c99a4c;
-}
+/* card rules moved to css/ebf-card.css (22 Dec) */
+
 
 /* 3. Scrollbars in the site's own palette.
    The filter panel scrolls on its own now, so its bar is visible furniture --
@@ -267,9 +256,7 @@ body > main,
 /* 1. Every box becomes glass.
    The separation he likes stays -- the gold edge and the shadow still mark
    where a card begins. What goes is the opaque fill that blanked the
-   showroom. Product photos keep their own solid tile, because a photo needs
-   a backing; it is the card body behind the text that opens up. */
-.deal-card,
+   showroom. Product photos keep their own solid tile,
 .bf-card,
 .plan-card,
 .ptile,
@@ -284,20 +271,15 @@ body > main,
   backdrop-filter: blur(14px) saturate(118%);
   -webkit-backdrop-filter: blur(14px) saturate(118%);
 }
-/* Doorbusters keep their warmer fill -- they are meant to stand out. */
-.deal-card.lvl-bf {
-  background:
-    radial-gradient(ellipse at 0% 0%, rgba(244,209,139,.17), transparent 55%),
-    linear-gradient(150deg, rgba(74, 55, 32, 0.46), rgba(30, 23, 17, 0.50)) !important;
-}
+/* card rules moved to css/ebf-card.css (22 Dec) */
+
 /* Text over glass needs to carry itself. */
 .deal-name, .bf-name, .cat-name, .amz-name,
 .deal-price, .bf-now, .plan-price {
   text-shadow: 0 1px 8px rgba(0,0,0,.55);
 }
 /* No blur available means no contrast, so those browsers keep a solid fill. */
-@supports not ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) {
-  .deal-card, .bf-card, .plan-card, .ptile, .amz-card, .cat-tile {
+@supports not ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) { .bf-card, .plan-card, .ptile, .amz-card, .cat-tile {
     background: linear-gradient(150deg, #2a2016, #1a1613 62%, #141210) !important;
   }
 }
@@ -305,7 +287,8 @@ body > main,
 /* 2. Bigger boxes. Wider grid and a taller photo area, so the product is the
    thing you notice rather than the chrome around it. */
 .deals-grid { max-width: 1320px !important; gap: 26px !important; }
-.card-img-wrap { height: 248px !important; }
+/* card rules moved to css/ebf-card.css (22 Dec) */
+
 .deal-body { padding: 18px 18px 20px !important; }
 .deal-name { font-size: 15.5px !important; line-height: 1.4 !important; }
 
@@ -357,8 +340,7 @@ body > main,
 
 /* Bigger boxes, part two — the homepage.
    The first pass only reached search.html. The homepage grid is its own
-   rule at 4 across, and its cards use .deal-img rather than
-   .card-img-wrap, so neither the wider grid nor the taller photo applied.
+   rule at 4 across, so neither the wider grid nor the taller photo applied.
 
    Going 4 across -> 3 is what actually makes the boxes bigger, and it
    matches the search page, so a card is the same size everywhere.
@@ -376,5 +358,5 @@ body > main,
 }
 @media (max-width: 600px) {
   .deals-grid { grid-template-columns: 1fr !important; }
-  .deal-img, .card-img-wrap { height: 230px !important; }
+  .deal-img{ height: 230px !important; }
 }

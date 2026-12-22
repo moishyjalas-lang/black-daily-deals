@@ -82,8 +82,7 @@ body::before{
 }
 
 /* 2 ─ Frosted glass instead of solid slabs. The room shows through every
-       card, blurred just enough that the words on top stay sharp. */
-.deal-card,
+       card,
 .cat-card,
 .bf-card{
   background:linear-gradient(140deg,
@@ -95,8 +94,7 @@ body::before{
   border-color:rgba(201,154,78,0.40);
 }
 
-/* The glow on hover still reads, just softer against the room. */
-.deal-card:hover,
+/* The glow on hover still reads,
 .cat-card:hover,
 .bf-card:hover{
   background:linear-gradient(140deg,
@@ -385,8 +383,7 @@ body::before{
    Amazon's Creator Connections terms require a clear sponsorship
    disclosure - "Sponsored", "Advertisement" or "Ad" - on the content
    carrying the link. Deliberately plain: this is a disclosure, not a
-   sales badge, and it must not read like "Hot Deal". */
-.spon-tag{
+   sales badge{
   display:inline-block;margin-left:7px;padding:1px 6px;
   border:1px solid rgba(255,255,255,.28);border-radius:4px;
   font-size:10px;font-weight:600;letter-spacing:.04em;
@@ -397,18 +394,10 @@ body::before{
    Products from accepted campaigns. They deliberately carry no photo and no
    price: the Associates IP Licence (clause h) forbids storing or caching an
    Amazon product image, and a price may only be shown when Amazon serves it
-   or it comes from the Creators API, which needs 10 qualifying sales in a
-   rolling 30 days.
-
-   So the image slot carries the brand name set in the site's own type rather
-   than an empty box. .ccx-tile is also a .card-img-wrap, so these keep the
+   or it comes from the Creators API, so these keep the
    exact 248px card height the photo cards have and the grid rhythm holds.
 
-   The ccx- prefix is deliberate: .amz-card, .amz-note and friends are already
-   taken by the older Amazon fallback in css/showroom-pages.css. The two-class
-   selector below is what beats that file's cream photo background without
-   reaching for !important. */
-.card-img-wrap.ccx-tile{
+   The ccx- prefix is deliberate: .amz-card{
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:6px;text-align:center;padding:14px;text-decoration:none;
   background:linear-gradient(150deg,#2a2017,#17130f 72%);

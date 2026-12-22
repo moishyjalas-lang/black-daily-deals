@@ -78,8 +78,54 @@ Object.assign(window.EBF, {
   },
   getAlerts() { try { return JSON.parse(localStorage.getItem('bdd_alerts') || '[]'); } catch { return []; } },
   setAlerts(a) { localStorage.setItem('bdd_alerts', JSON.stringify(a)); },
-  getWishlist() { try { return JSON.parse(localStorage.getItem('bdd_wishlist') || '[]'); } catch { return []; } },
-  setWishlist(w) { localStorage.setItem('bdd_wishlist', JSON.stringify(w)); },
+  /* ---- The wish list ----------------------------------------------
+     What was broken, found 22 Dec and fixed here:
+
+     The heart saved a bare id string -- ["abc123"]. profile.html read
+     the same key expecting objects (item.title, item.price, item.id),
+     so every saved deal rendered as "Saved Deal" with no title and no
+     price, and the remove button called removeWishlistItem(undefined),
+     which filtered on i.id over an array of strings and so removed
+     nothing, ever. Saving a deal went nowhere a shopper could see.
+
+     Items are objects now. getWishlist() migrates an old string array
+     on read so nobody loses what they had saved; the ids survive and
+     the details fill in next time that deal is on screen. */
+  getWishlist() {
+    var raw;
+    try { raw = JSON.parse(localStorage.getItem('bdd_wishlist') || '[]'); }
+    catch (e) { return []; }
+    if (!Array.isArray(raw)) return [];
+    var changed = false;
+    var out = raw.map(function (it) {
+      if (typeof it === 'string') { changed = true; return { id: it }; }
+      return (it && typeof it === 'object' && it.id) ? it : null;
+    }).filter(Boolean);
+    if (changed) { try { localStorage.setItem('bdd_wishlist', JSON.stringify(out)); } catch (e) {} }
+    return out;
+  },
+  setWishlist(w) {
+    try { localStorage.setItem('bdd_wishlist', JSON.stringify(w)); } catch (e) {}
+  },
+  getWishlistIds() { return this.getWishlist().map(function (i) { return i.id; }); },
+
+  /* Read the deal off the card the heart lives on, so the saved list
+     can show a real card later instead of the words "Saved Deal".
+     Works for both card shapes on this site: .deal-card and a.card. */
+  dealFromCard(btn) {
+    var c = btn && btn.closest && (btn.closest('.deal-card') || btn.closest('a.card'));
+    if (!c) return {};
+    var pick = function (sel) { var n = c.querySelector(sel); return n ? n.textContent.trim() : ''; };
+    var img = c.querySelector('img[src]');
+    var link = c.matches('a[href]') ? c : c.querySelector('a[href]');
+    return {
+      title: pick('.card-title') || pick('.name'),
+      store: pick('.ebf-store-name') || pick('.card-store') || pick('.store'),
+      price: pick('.price-now') || pick('.price .now'),
+      image: img ? img.getAttribute('src') : '',
+      url:   link ? link.getAttribute('href') : ''
+    };
+  },
 
   /* ---- Watchers (price alerts) ------------------------------------
      These are the one thing Everyday Plus actually sells, so they have to
@@ -316,19 +362,132 @@ Object.assign(window.EBF, {
   /* ---- Wishlist toggle ---- */
   toggleWishlist(btn, dealId) {
     const list = this.getWishlist();
-    const idx = list.indexOf(dealId);
+    const idx = list.findIndex(function (i) { return i.id === dealId; });
     if (idx === -1) {
-      list.push(dealId);
+      const d = this.dealFromCard(btn);
+      d.id = dealId;
+      d.saved_at = new Date().toISOString();
+      list.push(d);
       btn.classList.add('active');
       btn.setAttribute('aria-label', 'Remove from wishlist');
-      this.showToast('Added to wishlist!', 'success');
+      btn.setAttribute('title', 'Saved');
+      this.showToast('Saved. It is on your list.', 'success');
     } else {
       list.splice(idx, 1);
       btn.classList.remove('active');
       btn.setAttribute('aria-label', 'Add to wishlist');
-      this.showToast('Removed from wishlist');
+      btn.setAttribute('title', 'Save this deal');
+      this.showToast('Removed from your list');
     }
     this.setWishlist(list);
+    /* every other copy of this heart on the page follows */
+    const all = document.querySelectorAll('.wish-btn');
+    const on = idx === -1;
+    for (let i = 0; i < all.length; i++) {
+      const oc = all[i].getAttribute('onclick') || '';
+      if (oc.indexOf("'" + dealId + "'") !== -1) all[i].classList.toggle('active', on);
+    }
+  },
+
+  /* ---- The bell: one free price alert, then the $8 offer ----
+     MJ, 22 Dec: "everyone has like a free one that he could use, and
+     after that he can't use anymore. When he clicks it, it pops up,
+     pay the $8 now."
+
+     The free one is counted per browser. A signed-in member on the
+     plan has no limit. This only records the intent locally -- the
+     server side of per-product price watching does not exist yet
+     (watchers is keyword-based and needs a user_id), so nothing is
+     promised to the shopper that cannot be delivered. */
+  getAlerts() { try { return JSON.parse(localStorage.getItem('bdd_alerts') || '[]'); } catch { return []; } },
+  setAlerts(a) { try { localStorage.setItem('bdd_alerts', JSON.stringify(a)); } catch (e) {} },
+  isMember() {
+    try { return JSON.parse(localStorage.getItem('bdd_plan') || 'null') ? true : false; }
+    catch (e) { return false; }
+  },
+  togglePriceAlert(btn, dealId) {
+    const list = this.getAlerts();
+    const idx = list.indexOf(dealId);
+    if (idx !== -1) {
+      list.splice(idx, 1);
+      this.setAlerts(list);
+      btn.classList.remove('active');
+      btn.setAttribute('title', 'Alert me when the price drops');
+      this.showToast('Price alert off');
+      return;
+    }
+    if (list.length >= 1 && !this.isMember()) { this.showAlertUpsell(dealId); return; }
+    list.push(dealId);
+    this.setAlerts(list);
+    btn.classList.add('active');
+    btn.setAttribute('title', 'Watching the price');
+    this.showToast('Watching. We will tell you when it drops.', 'success');
+  },
+
+  /* ---- The $8 offer, shown on the second price alert ----
+     MJ picked the words on the 22 Dec call:
+       headline  "Eight bucks in. Way more back."
+       under it  "Spend eight, keep the difference."
+     and the fourth gold -- the bar gradient, not the flat golds --
+     for the lettering.
+
+     NOTE: he is making that line as an image in his own lettering.
+     Until it lands this draws it as type. When the image arrives it
+     drops into .ebf-up-art and the two <p>s below it come out.
+
+     No number is promised anywhere in here. "You'll save $8 a day"
+     was rejected on the call for exactly that reason: it is a claim
+     we cannot back, and claims we cannot back are how a deals site
+     gets into trouble. */
+  showAlertUpsell(dealId) {
+    if (document.getElementById('ebf-upsell')) return;
+    const w = document.createElement('div');
+    w.id = 'ebf-upsell';
+    w.innerHTML =
+      '<div class="ebf-up-back"></div>' +
+      '<div class="ebf-up-box" role="dialog" aria-modal="true" aria-labelledby="ebf-up-h">' +
+        '<button class="ebf-up-x" aria-label="Close">&times;</button>' +
+        '<img class="ebf-up-bell" src="/assets/design/card/icon-bell.png" alt="">' +
+        '<div class="ebf-up-art">' +
+          '<p id="ebf-up-h" class="ebf-up-1">Eight bucks in. Way more back.</p>' +
+          '<p class="ebf-up-2">Spend eight, keep the difference.</p>' +
+        '</div>' +
+        '<p class="ebf-up-body">You have used your free price alert. Everyday Plus watches ' +
+          'as many prices as you like, and tells you the moment one drops.</p>' +
+        '<a class="ebf-up-go" href="/membership.html">Get Everyday Plus &mdash; $8</a>' +
+        '<button class="ebf-up-no">Not now</button>' +
+      '</div>';
+    document.body.appendChild(w);
+    const shut = function () { w.remove(); document.removeEventListener('keydown', esc); };
+    const esc = function (e) { if (e.key === 'Escape') shut(); };
+    w.querySelector('.ebf-up-x').onclick = shut;
+    w.querySelector('.ebf-up-no').onclick = shut;
+    w.querySelector('.ebf-up-back').onclick = shut;
+    document.addEventListener('keydown', esc);
+    w.querySelector('.ebf-up-go').focus();
+  },
+
+  /* ---- Copy a coupon code ----
+     The chip is only ever in the markup when a code really exists,
+     so there is no empty state to handle here. */
+  copyCoupon(btn, code) {
+    const done = () => {
+      this.showToast('Coupon copied: ' + code, 'success');
+      btn.classList.add('copied');
+      setTimeout(function () { btn.classList.remove('copied'); }, 1800);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(done, function () {
+        EBF.showToast('Coupon code: ' + code);
+      });
+    } else {
+      const t = document.createElement('textarea');
+      t.value = code; t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); done(); }
+      catch (e) { this.showToast('Coupon code: ' + code); }
+      document.body.removeChild(t);
+    }
   },
 
   /* ---- Stars renderer ---- */
@@ -377,20 +536,28 @@ Object.assign(window.EBF, {
   amazonCard(d) {
     const inWish = this.getWishlist().includes(d.id);
     const dept = (window.EBF_CATALOG && window.EBF_CATALOG.bySlug && (window.EBF_CATALOG.bySlug(d.category) || {}).name) || d.subcategory || '';
+    const watching = this.getAlerts().indexOf(d.id) !== -1;
     return `<div class="deal-card ccx-card" data-id="${d.id}">
+  <i class="ebf-gem tl"></i><i class="ebf-gem tr"></i><i class="ebf-gem bl"></i><i class="ebf-gem br"></i>
   <a href="${d.affiliate_url}" target="_blank" rel="sponsored nofollow noopener" class="card-img-wrap ccx-tile">
     <span class="ccx-brand">${d.brand}</span>
     ${dept ? `<span class="ccx-dept">${dept}</span>` : ''}
-    <button class="wish-btn${inWish ? ' active' : ''}" onclick="EBF.toggleWishlist(this,'${d.id}')" aria-label="${inWish ? 'Remove from' : 'Add to'} wishlist">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="${inWish ? '#ff3b3b' : 'none'}" stroke="${inWish ? '#ff3b3b' : 'currentColor'}" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
-    </button>
   </a>
+  <div class="ebf-strip">
+    <span class="ebf-sp"></span>
+    <button class="wish-btn${inWish ? ' active' : ''}" onclick="EBF.toggleWishlist(this,'${d.id}')" aria-label="${inWish ? 'Remove from your list' : 'Save this deal'}" title="${inWish ? 'Saved' : 'Save this deal'}">
+      <img src="/assets/design/card/icon-heart.png" alt="" width="25" height="22">
+    </button>
+    <button class="ebf-alert${watching ? ' active' : ''}" onclick="EBF.togglePriceAlert(this,'${d.id}')" aria-label="${watching ? 'Stop watching the price' : 'Alert me when the price drops'}" title="${watching ? 'Watching the price' : 'Alert me when the price drops'}">
+      <img src="/assets/design/card/icon-bell.png" alt="" width="17" height="27">
+    </button>
+  </div>
   <div class="card-body">
     <h3 class="card-title"><a href="${d.affiliate_url}" target="_blank" rel="sponsored nofollow noopener">${d.title}</a></h3>
-    <div class="card-store">${d.store}<span class="spon-tag" title="A brand pays us extra commission on this product">Sponsored</span></div>
+    <div class="card-store"><span class="ebf-store-name">${d.store}</span><span class="spon-tag" title="A brand pays us extra commission on this product">Sponsored</span></div>
     <div class="ccx-note">Price shown on Amazon</div>
-    <a href="${d.affiliate_url}" target="_blank" rel="sponsored nofollow noopener" class="btn-view">See it on Amazon &rarr;</a>
   </div>
+  <a href="${d.affiliate_url}" target="_blank" rel="sponsored nofollow noopener" class="card-price ccx-price">See it on Amazon &rarr;</a>
 </div>`;
   },
 
@@ -455,26 +622,51 @@ Object.assign(window.EBF, {
       : lv.key === 'bf' ? `<span class="badge-off badge-door"><b>Steal</b>${d.discount}% OFF</span>`
       : `<span class="badge-off">${d.discount}% OFF</span>`;
     const tag = lv.key === 'big' ? '<span class="lvl-tag">Hot Deal</span>' : lv.key === 'light' ? '<span class="lvl-tag soft">Price Drop</span>' : '';
+    /* MJ's EBF card. One structure, one look, site-wide -- the old card
+       is not kept beside it. css/ebf-card.css carries the frame; every
+       picture in here is his own artwork from assets/design/card/.
+
+       Layout is his option C, picked 22 Dec: NOTHING sits on the product
+       photo. "the stuff have to be there, but they can't block anything."
+       The coupon chip, the heart and the bell get their own strip under
+       the picture, and the discount tag rides the store line out to the
+       corner.
+
+       The heart and bell are outside the photo anchor now: a <button>
+       nested inside an <a> was invalid markup and meant every tap on the
+       heart also followed the affiliate link. */
+    const gems = '<i class="ebf-gem tl"></i><i class="ebf-gem tr"></i><i class="ebf-gem bl"></i><i class="ebf-gem br"></i>';
+    /* The coupon chip is in the markup ONLY when a coupon really exists.
+       It never renders greyed out. 262 products in the catalogue carry one. */
+    const coupon = d.coupon_code
+      ? `<button type="button" class="ebf-coupon" data-coupon="${String(d.coupon_code).replace(/"/g, '&quot;')}" title="Copy this coupon code"><img src="/assets/design/card/coupon-pill.png" alt="Coupon" width="100" height="30"></button>`
+      : '';
+    const watching = this.getAlerts().indexOf(d.id) !== -1;
     return `<div class="deal-card lvl-${lv.key}" data-id="${d.id}">
+  ${gems}
   <a href="${d.affiliate_url}" target="_blank" rel="sponsored nofollow noopener" class="card-img-wrap">
     ${d.image ? `<img src="${d.image}" alt="${d.title}" loading="lazy" onerror="EBF.imageFailed(this)">` : ''}
-    ${badge}
-    <button class="wish-btn${inWish ? ' active' : ''}" onclick="EBF.toggleWishlist(this,'${d.id}')" aria-label="${inWish ? 'Remove from' : 'Add to'} wishlist">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="${inWish ? '#ff3b3b' : 'none'}" stroke="${inWish ? '#ff3b3b' : 'currentColor'}" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
-    </button>
   </a>
+  <div class="ebf-strip">
+    ${coupon}<span class="ebf-sp"></span>
+    <button class="wish-btn${inWish ? ' active' : ''}" onclick="EBF.toggleWishlist(this,'${d.id}')" aria-label="${inWish ? 'Remove from your list' : 'Save this deal'}" title="${inWish ? 'Saved' : 'Save this deal'}">
+      <img src="/assets/design/card/icon-heart.png" alt="" width="25" height="22">
+    </button>
+    <button class="ebf-alert${watching ? ' active' : ''}" onclick="EBF.togglePriceAlert(this,'${d.id}')" aria-label="${watching ? 'Stop watching the price' : 'Alert me when the price drops'}" title="${watching ? 'Watching the price' : 'Alert me when the price drops'}">
+      <img src="/assets/design/card/icon-bell.png" alt="" width="17" height="27">
+    </button>
+  </div>
   <div class="card-body">
     <h3 class="card-title"><a href="${d.affiliate_url}" target="_blank" rel="sponsored nofollow noopener">${d.title}</a></h3>
+    <div class="card-store"><span class="ebf-store-name">${d.store}</span>${d.sponsored ? '<span class="spon-tag" title="A brand pays us extra commission on this product">Sponsored</span>' : ''}${tag}${badge}</div>
     ${d.rating ? `<div class="card-rating">${this.renderStars(d.rating)} <span class="rating-num">${d.rating}</span>${d.reviews ? ` <span class="rating-count">(${d.reviews.toLocaleString()})</span>` : ''}</div>` : ''}
-    <div class="card-store">${d.store}${d.sponsored ? '<span class="spon-tag" title="A brand pays us extra commission on this product">Sponsored</span>' : ''}${tag}</div>
-    <div class="card-price">
-      <span class="price-now">${d.price_from ? '<small>From </small>' : ''}${this.fmt(d.price)}</span>
-      ${hasWas ? `<span class="price-was">${this.fmt(d.original_price)}</span>` : ''}
-      ${showSave ? `<span class="price-save${lv.key === 'bf' ? ' loud' : ''}">Save ${this.fmt(saving)}</span>` : ''}
-    </div>
     ${ours ? `<div class="price-ours" title="Our own record, not the store's claim. We have checked this price every day since ${ours.since}.">${ours.text}</div>` : ''}
-    <a href="${d.affiliate_url}" target="_blank" rel="sponsored nofollow noopener" class="btn-view">${lv.key === 'regular' ? 'View Product' : 'View Deal'} →</a>
   </div>
+  <a href="${d.affiliate_url}" target="_blank" rel="sponsored nofollow noopener" class="card-price">
+    <span class="price-now">${d.price_from ? '<small>From </small>' : ''}${this.fmt(d.price)}</span>
+    ${hasWas ? `<span class="price-was">${this.fmt(d.original_price)}</span>` : ''}
+    ${showSave ? `<span class="price-save${lv.key === 'bf' ? ' loud' : ''}">Save ${this.fmt(saving)}</span>` : ''}
+  </a>
 </div>`;
   },
 

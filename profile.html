@@ -123,6 +123,7 @@ nav{position:sticky;top:0;z-index:1000;background:linear-gradient(180deg,rgba(32
 <link rel="stylesheet" href="css/stage.css?v=20261207a">
 <link rel="stylesheet" href="css/showroom-pages.css?v=20261201b">
 <script src="js/hallway.js?v=20261201b" defer></script>
+  <link rel="stylesheet" href="/css/ebf-card.css?v=20261222a">
 </head>
 <body>
 
@@ -399,14 +400,14 @@ function savePref(key, val) {
 function renderWishlistPreview(wishlist) {
   const container = document.getElementById('wishlist-preview');
   if (!wishlist.length) {
-    container.innerHTML = `<div class="empty-state"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><p>No wishlist items yet. <a href="/search" style="color:var(--gold);">Browse deals</a> and tap the heart to save.</p></div>`;
+    container.innerHTML = `<div class="empty-state"><img src="/assets/design/card/icon-heart.png" alt="" class="ebf-ico-heart"><p>No wishlist items yet. <a href="/search" style="color:var(--gold);">Browse deals</a> and tap the heart to save.</p></div>`;
     return;
   }
   const preview = wishlist.slice(0, 5);
   container.innerHTML = `<div class="wishlist-items">${preview.map(item => `
     <div class="wishlist-item">
       <div class="wishlist-item-icon">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" fill="var(--gold)" stroke="var(--gold)"/></svg>
+        <img src="/assets/design/card/icon-heart.png" alt="" class="ebf-ico-heart">
       </div>
       <div class="wishlist-item-info">
         <div class="wishlist-item-title">${item.title || 'Saved Deal'}</div>
@@ -423,13 +424,13 @@ function renderWishlistPreview(wishlist) {
 function renderWatchlistPreview(watchlist) {
   const container = document.getElementById('watchlist-preview');
   if (!watchlist.length) {
-    container.innerHTML = `<div class="empty-state"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><p>No alerts set. <a href="/alerts" style="color:var(--gold);">Set up deal alerts</a> to get notified when prices drop.</p></div>`;
+    container.innerHTML = `<div class="empty-state"><img src="/assets/design/card/icon-bell.png" alt="" class="ebf-ico-bell"><p>No alerts set. <a href="/alerts" style="color:var(--gold);">Set up deal alerts</a> to get notified when prices drop.</p></div>`;
     return;
   }
   container.innerHTML = `<div class="wishlist-items">${watchlist.slice(0,3).map(a => `
     <div class="wishlist-item">
       <div class="wishlist-item-icon">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <img src="/assets/design/card/icon-bell.png" alt="" class="ebf-ico-bell">
       </div>
       <div class="wishlist-item-info">
         <div class="wishlist-item-title">${a.keyword || a.title || 'Alert'}</div>
@@ -485,5 +486,6 @@ document.addEventListener('DOMContentLoaded', function() {
 <script src="js/cookie-consent.js?v=20261207a"></script>
 <script src="js/tracemark-notice.js?v=20261202a"></script>
 <script src="js/signin-extras.js?v=20261202a"></script>
+<script src="/js/ebf-card.js?v=20261222a" defer></script>
 </body>
 </html>

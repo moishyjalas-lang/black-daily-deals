@@ -1,0 +1,552 @@
+/* ============================================================
+   THE EBF CARD — MJ's design, 22 Dec 2026
+   ------------------------------------------------------------
+   One card look for the whole site. It REPLACES the old card
+   rather than sitting beside it, which is the mistake MJ called
+   out: "once a lot of you keep the old design and the old page,
+   and then it doubles."
+
+   Two class names render deals on this site and both are covered
+   here, so there is one look and not two:
+     .deal-card   search.html, index.html      (EBF.dealCard)
+     .card        every shelf page under /deals (amazon-live.js)
+
+   Every drawn element is MJ's own artwork, cut out of
+   assets/design/mj-originals/card-three-sizes.png and saved to
+   assets/design/card/. Nothing here is redrawn. The only things
+   built in CSS are flat metal runs and gradients, which are
+   colour, not drawing. Colours below were sampled pixel by pixel
+   off his file -- see the note on each.
+
+   Size rule: the frame is drawn INSIDE the old footprint. The
+   photo panel loses exactly what the frame costs, so a card
+   occupies the same space it did before. The page does not grow.
+   ============================================================ */
+
+:root{
+  /* sampled from card-three-sizes.png, large card, y=400 */
+  --ebf-rail:#c9812f;       /* outer gold rail      x=84  */
+  --ebf-rail-hi:#dfba67;    /* inner bright rail    x=104 */
+  --ebf-rail-lo:#8a5d1d;    /* rail shadow side     x=92  */
+  --ebf-groove:#2f1208;     /* dark groove          x=96  */
+  --ebf-panel:#f9ecd8;      /* cream photo panel    x=130 */
+  /* title band, x=400 y=570..620 */
+  --ebf-band-a:#442b0c;
+  --ebf-band-b:#78350f;
+  /* price bar, y=690 */
+  --ebf-bar-a:#c97d20;
+  --ebf-bar-b:#f4b648;
+  --ebf-bar-c:#d7902c;
+  --ebf-ink:#17120b;
+  --ebf-frame:11px;         /* frame thickness at standard size */
+  --ebf-chamfer:17px;       /* 45-degree corner cut */
+}
+
+/* ---------- 1. The frame ----------
+   The card body becomes the gold frame; everything else sits
+   inside it. The octagon clip gives the chamfered corners his
+   design has, and his corner gems are laid into those cuts. */
+.deal-card,
+a.card{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  padding:var(--ebf-frame) !important;
+  border:0 !important;
+  border-radius:0 !important;
+  overflow:visible !important;
+  background:
+    linear-gradient(135deg,
+      var(--ebf-rail-hi) 0%, var(--ebf-rail) 18%, var(--ebf-rail-lo) 38%,
+      var(--ebf-rail) 56%, var(--ebf-rail-hi) 72%, var(--ebf-rail) 88%,
+      var(--ebf-rail-lo) 100%) !important;
+  backdrop-filter:none !important;
+  -webkit-backdrop-filter:none !important;
+  clip-path:polygon(
+    var(--ebf-chamfer) 0, calc(100% - var(--ebf-chamfer)) 0,
+    100% var(--ebf-chamfer), 100% calc(100% - var(--ebf-chamfer)),
+    calc(100% - var(--ebf-chamfer)) 100%, var(--ebf-chamfer) 100%,
+    0 calc(100% - var(--ebf-chamfer)), 0 var(--ebf-chamfer));
+  transition:transform .15s, filter .15s;
+}
+.deal-card:hover,
+a.card:hover{ transform:translateY(-3px); filter:brightness(1.06); }
+
+/* the dark groove that separates the gold rail from the contents */
+.deal-card::before,
+a.card::before{
+  content:"";
+  position:absolute; inset:calc(var(--ebf-frame) - 4px);
+  background:var(--ebf-groove);
+  clip-path:polygon(
+    13px 0, calc(100% - 13px) 0, 100% 13px, 100% calc(100% - 13px),
+    calc(100% - 13px) 100%, 13px 100%, 0 calc(100% - 13px), 0 13px);
+  pointer-events:none;
+}
+
+/* ---------- 2. His corner gems ----------
+   Four separate files, not one mirrored four ways: the gems
+   alternate teal / purple and each is cut from its own corner so
+   the light falls the right way. */
+.ebf-gem{
+  position:absolute; width:34px; height:34px; z-index:4;
+  background-size:100% 100%; background-repeat:no-repeat;
+  pointer-events:none;
+}
+.ebf-gem.tl{ top:0; left:0;  background-image:url(/assets/design/card/corner-tl.png); }
+.ebf-gem.tr{ top:0; right:0; background-image:url(/assets/design/card/corner-tr.png); }
+.ebf-gem.bl{ bottom:0; left:0;  background-image:url(/assets/design/card/corner-bl.png); }
+.ebf-gem.br{ bottom:0; right:0; background-image:url(/assets/design/card/corner-br.png); }
+
+/* ---------- 3. The cream photo panel ---------- */
+.deal-card .card-img-wrap,
+a.card .shot{
+  position:relative; z-index:2;
+  display:block; width:100%;
+  /* the frame costs 2 x 11px; the photo gives exactly that back,
+     so the card's overall height is what it was before */
+  height:calc(var(--ebf-photo, 200px) - (var(--ebf-frame) * 2)) !important;
+  background:var(--ebf-panel) !important;
+  border-radius:9px;
+  overflow:hidden;
+}
+.deal-card .card-img-wrap img,
+a.card .shot img{
+  width:100%; height:100%; object-fit:contain; padding:10px;
+  box-sizing:border-box; transition:transform .3s;
+}
+.deal-card:hover .card-img-wrap img,
+a.card:hover .shot img{ transform:scale(1.04); }
+
+/* ---------- 4. The % OFF pill, top-left ---------- */
+.deal-card .badge-off,
+a.card .off{
+  position:absolute; top:9px; left:9px; z-index:3;
+  background:linear-gradient(180deg,#fbe9bf 6%,var(--ebf-bar-b) 46%,var(--ebf-bar-a) 100%) !important;
+  color:var(--ebf-ink) !important;
+  font-size:12px; font-weight:800; letter-spacing:.01em;
+  padding:5px 11px; border-radius:999px;
+  border:1px solid rgba(120,70,16,.5);
+  box-shadow:0 2px 8px rgba(0,0,0,.34), inset 0 1px rgba(255,255,255,.65);
+}
+
+/* ---------- 5. The coupon chip ----------
+   MJ redesigned this himself on 22 Dec and said "keep this exactly
+   it how it is." It is one piece of his artwork -- his round EBF
+   badge, the dark bar, the gold COUPON lettering and the gold
+   outline, all in the file. So there is no text and no pill of
+   mine on top of it: the button is the image.
+
+   It is only ever in the markup when a coupon code really exists.
+   It never greys out -- it simply is not there. */
+.ebf-coupon{
+  display:inline-flex; align-items:center; justify-content:center;
+  padding:0; border:0; background:none; cursor:pointer;
+  line-height:0; border-radius:999px;
+  transition:transform .14s, filter .14s;
+}
+.ebf-coupon img{
+  height:30px; width:auto; display:block;
+}
+.ebf-coupon:hover{ transform:scale(1.04); filter:brightness(1.08); }
+.ebf-coupon:focus-visible{ outline:2px solid #f4d18b; outline-offset:3px; }
+/* copied: his gold flashes green for a moment, artwork untouched */
+.ebf-coupon.copied img{ filter:hue-rotate(-38deg) saturate(1.3) brightness(1.1); }
+
+/* ---------- 6. His heart and his bell, top-right ----------
+   Heart = save it. Bell = watch the price. Two different jobs,
+   two different pictures, heart always first.
+
+   These are his FULL standalone artworks -- heart.png and
+   price-drop-bell.png -- not the miniature versions drawn inside
+   his card mockup. He corrected that: "use the actual image for
+   all the icons that I gave you." Both files already carried
+   clean transparency, so nothing was cut, keyed or redrawn; they
+   are only resized. The disc behind them is a flat shape, which
+   is furniture for the tap target, not artwork. */
+.deal-card .wish-btn,
+.deal-card .ebf-alert,
+a.card .wish-btn,
+a.card .ebf-alert{
+  position:absolute; right:9px; z-index:5;
+  width:40px; height:40px; min-width:40px;
+  padding:0; border:0; cursor:pointer; line-height:0;
+  display:flex; align-items:center; justify-content:center;
+  border-radius:50%;
+  background:radial-gradient(circle at 34% 28%, #5a3a18, #2d1a09 72%) !important;
+  box-shadow:0 0 0 2px #c9812f, 0 2px 7px rgba(0,0,0,.45);
+  transition:transform .14s, filter .14s, box-shadow .14s;
+}
+.deal-card .wish-btn,  a.card .wish-btn { top:9px;  }
+.deal-card .ebf-alert, a.card .ebf-alert{ top:57px; }
+.deal-card .wish-btn img, a.card .wish-btn img{
+  width:25px; height:auto; display:block;
+}
+.deal-card .ebf-alert img, a.card .ebf-alert img{
+  width:auto; height:27px; display:block;
+}
+.deal-card .wish-btn:hover, a.card .wish-btn:hover,
+.deal-card .ebf-alert:hover, a.card .ebf-alert:hover{
+  transform:scale(1.09); box-shadow:0 0 0 2px #f4d18b, 0 3px 10px rgba(0,0,0,.5);
+}
+/* Saved / watching. MJ has one heart and one bell, not two states
+   each, so the on state lights HIS artwork rather than swapping in
+   a different picture. If he draws a tapped heart this becomes a
+   second file and this rule goes. */
+.deal-card .wish-btn.active, a.card .wish-btn.active,
+.deal-card .ebf-alert.active, a.card .ebf-alert.active{
+  box-shadow:0 0 0 2px #f4d18b, 0 0 14px rgba(244,209,139,.75);
+}
+.deal-card .wish-btn.active img, a.card .wish-btn.active img,
+.deal-card .ebf-alert.active img, a.card .ebf-alert.active img{
+  filter:drop-shadow(0 0 6px rgba(244,209,139,.95)) saturate(1.2) brightness(1.1);
+}
+
+/* ---------- 7. The title band ---------- */
+.deal-card .card-body,
+a.card .info{
+  position:relative; z-index:2;
+  padding:10px 11px 9px !important;
+  background:linear-gradient(100deg,var(--ebf-band-a),var(--ebf-band-b) 68%,var(--ebf-band-a)) !important;
+  flex:1 1 auto;
+}
+.deal-card .card-title,
+a.card .name{
+  font-size:14.5px; font-weight:800; line-height:1.28; margin:0 0 3px;
+  color:#fff7e9;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
+  overflow:hidden;
+}
+.deal-card .card-title a{ color:#fff7e9; text-decoration:none; }
+.deal-card .card-store,
+a.card .store{
+  font-size:12.5px; font-weight:600; color:#e2b887;
+}
+
+/* ---------- 8. The gold price bar ----------
+   His bar runs the full width with notched ends. Dark ink on
+   gold, never white -- that is a standing rule on this site. */
+.deal-card .card-price,
+a.card .price{
+  position:relative; z-index:2;
+  display:flex; align-items:baseline; justify-content:center; gap:12px;
+  margin:0; padding:9px 12px;
+  background:linear-gradient(110deg,var(--ebf-bar-a),var(--ebf-bar-b) 48%,var(--ebf-bar-c)) !important;
+  border-radius:7px;
+  box-shadow:inset 0 1px rgba(255,255,255,.55), inset 0 -1px rgba(120,70,16,.5);
+  clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,9px 100%,0 50%);
+}
+.deal-card .price-now,
+a.card .price .now{
+  font-size:21px; font-weight:900; color:var(--ebf-ink);
+  letter-spacing:-.01em;
+}
+.deal-card .price-was,
+a.card .price .was{
+  font-size:14.5px; font-weight:700; color:#6b4410;
+  text-decoration:line-through; text-decoration-thickness:2px;
+}
+/* the upright divider between now and was, as in his design */
+.deal-card .card-price .price-was::before,
+a.card .price .was::before{
+  content:""; position:absolute; top:22%; bottom:22%;
+  margin-left:-14px; width:2px; background:rgba(90,55,12,.55);
+}
+.deal-card .price-save{
+  font-size:12px; font-weight:800; color:#5d3a0c;
+}
+
+/* ---------- 9. Trim that the old card carried and his does not ---------- */
+.deal-card .btn-view{
+  display:block; margin:9px 0 0; padding:9px;
+  text-align:center; border-radius:999px;
+  background:linear-gradient(110deg,var(--ebf-bar-a),#f7d891 48%,#d39a42);
+  color:var(--ebf-ink); font-size:13.5px; font-weight:800;
+  text-decoration:none; position:relative; z-index:2;
+  box-shadow:inset 0 1px rgba(255,255,255,.5);
+}
+.deal-card .card-rating{ position:relative; z-index:2; font-size:12px; color:#dcb98a; }
+.deal-card .price-ours{ position:relative; z-index:2; }
+
+/* ---------- 10. Small screens ----------
+   The frame thins so the picture keeps its share of a phone. */
+@media (max-width:560px){
+  :root{ --ebf-frame:8px; --ebf-chamfer:13px; }
+  .ebf-gem{ width:26px; height:26px; }
+  .deal-card .wish-btn, a.card .wish-btn,
+  .deal-card .ebf-alert, a.card .ebf-alert{ width:35px; height:35px; min-width:35px; }
+  .deal-card .ebf-alert, a.card .ebf-alert{ top:50px; }
+  .deal-card .wish-btn img, a.card .wish-btn img{ width:22px; }
+  .deal-card .ebf-alert img, a.card .ebf-alert img{ height:24px; }
+  .deal-card .price-now, a.card .price .now{ font-size:18px; }
+}
+
+/* ============================================================
+   11. THE TAG SET
+   ------------------------------------------------------------
+   MJ, 22 Dec: "how should the 50% off, something like all the
+   tags should look as well."
+
+   Every tag on a card comes from this one set so they read as a
+   family instead of eight unrelated stickers. Three weights:
+
+     LOUD  — gold fill, dark ink. The discount. One per card.
+     QUIET — dark fill, gold text, gold hairline. Status words.
+     PLAIN — no fill, just coloured text. Small print.
+
+   The standing rule holds everywhere: dark ink on gold, never
+   white on gold.
+   ============================================================ */
+
+/* ---- LOUD: the discount ----
+   MJ, 22 Dec: nothing sits on the photo. The discount moved down
+   onto the store line and is pushed hard right into the corner,
+   on the dark gold of the title band. The picture is left alone. */
+.deal-card .badge-off,
+a.card .off{
+  position:static; margin-left:auto; flex:0 0 auto;
+  display:inline-flex; align-items:center; gap:5px;
+  background:linear-gradient(180deg,#fbe9bf 6%,var(--ebf-bar-b) 46%,var(--ebf-bar-a) 100%) !important;
+  color:var(--ebf-ink) !important;
+  font-size:12px; font-weight:800; letter-spacing:.01em;
+  padding:4px 10px; border-radius:999px;
+  border:1px solid rgba(120,70,16,.5);
+  box-shadow:0 2px 8px rgba(0,0,0,.34), inset 0 1px rgba(255,255,255,.65);
+  white-space:nowrap;
+}
+/* Doorbuster. The only tag allowed to be brighter than the rest,
+   because it is the one that is meant to stop you. */
+.deal-card .badge-off.badge-door{
+  background:linear-gradient(180deg,#fff3d4 6%,#ffd978 46%,#e09a28 100%) !important;
+  box-shadow:0 2px 12px rgba(244,209,139,.5), inset 0 1px rgba(255,255,255,.8);
+}
+.deal-card .badge-off.badge-door b{
+  background:var(--ebf-ink); color:var(--ebf-bar-b);
+  font-size:10px; font-weight:900; letter-spacing:.06em;
+  padding:2px 6px; border-radius:999px; text-transform:uppercase;
+}
+
+/* ---- QUIET: status words, on the title band ---- */
+.deal-card .lvl-tag{
+  display:inline-block; margin-left:7px;
+  background:rgba(23,18,11,.62); color:var(--ebf-bar-b);
+  border:1px solid rgba(244,209,139,.42);
+  font-size:10.5px; font-weight:800; letter-spacing:.05em;
+  padding:2px 8px; border-radius:999px; text-transform:uppercase;
+  vertical-align:middle;
+}
+.deal-card .lvl-tag.soft{ color:#e8c79a; border-color:rgba(232,199,154,.3); }
+
+/* Sponsored. A disclosure, not a brag: it stays legible and stays
+   plain. Required on every paid placement. */
+.deal-card .spon-tag,
+a.card .spon-tag{
+  display:inline-block; margin-left:6px;
+  background:rgba(23,18,11,.5); color:#d9b98c;
+  border:1px solid rgba(217,185,140,.3);
+  font-size:10px; font-weight:700; letter-spacing:.05em;
+  padding:2px 7px; border-radius:999px; text-transform:uppercase;
+  vertical-align:middle; cursor:help;
+}
+
+/* ---- PLAIN: small print inside the gold bar ---- */
+.deal-card .price-save{
+  font-size:11.5px; font-weight:800; color:#5d3a0c; letter-spacing:.01em;
+}
+.deal-card .price-save.loud{ color:#3f2606; }
+
+/* Our own price record. Deliberately unlike the others: this one
+   is a measurement we took, not a merchant's claim, and it should
+   not be mistaken for a discount sticker. */
+.deal-card .price-ours{
+  display:inline-block; margin-top:6px;
+  font-size:11px; font-weight:700; letter-spacing:.02em;
+  color:var(--ebf-bar-b);
+  background:rgba(199,139,54,.16);
+  border:1px solid rgba(244,209,139,.34);
+  border-radius:999px; padding:3px 9px; line-height:1.3; cursor:help;
+}
+
+
+/* ============================================================
+   12. THE CONTROL STRIP  (MJ's choice, 22 Dec — option C)
+   ------------------------------------------------------------
+   "the stuff have to be there, but they can't block anything."
+
+   So nothing overlays the product photo. The coupon chip, the
+   heart and the bell get their own shelf between the picture and
+   the title, and the discount tag rides the store line out to the
+   corner. The photo is clean top to bottom.
+
+   It costs about 38px of height. That is less than the 46px of
+   width the right-hand rail cost, and unlike squeezing them into
+   the title line the heart and bell stay big enough to tap on a
+   phone (44px target).
+   ============================================================ */
+.deal-card .ebf-strip,
+a.card .ebf-strip{
+  position:relative; z-index:3;
+  display:flex; align-items:center; gap:8px;
+  margin-top:7px; padding:6px 8px;
+  background:linear-gradient(100deg,#2d1a09,#45280c 70%,#2d1a09);
+  border-radius:8px;
+  box-shadow:inset 0 1px rgba(244,209,139,.16);
+}
+.deal-card .ebf-strip .ebf-sp,
+a.card .ebf-strip .ebf-sp{ flex:1 1 auto; }
+
+/* in the strip the chip and buttons are in normal flow, not floating */
+.deal-card .ebf-strip .ebf-coupon,
+a.card .ebf-strip .ebf-coupon{ position:static; top:auto; left:auto; }
+.deal-card .ebf-strip .wish-btn,
+.deal-card .ebf-strip .ebf-alert,
+a.card .ebf-strip .wish-btn,
+a.card .ebf-strip .ebf-alert{ position:static; top:auto; right:auto; }
+
+/* the store line: name and status on the left, discount hard right */
+.deal-card .card-store,
+a.card .store{
+  display:flex; align-items:center; gap:7px;
+  font-size:12.5px; font-weight:600; color:#e2b887;
+}
+
+/* ---- fixes from the 22 Dec preview ---- */
+/* "HOT DEAL" was wrapping to two lines and shoving the store row
+   taller than the title. Status tags never wrap. */
+.deal-card .lvl-tag,
+.deal-card .spon-tag,
+a.card .spon-tag{ white-space:nowrap; }
+/* The store row has to survive a long store name next to a long
+   tag without pushing the discount off the edge. */
+.deal-card .card-store,
+a.card .store{ flex-wrap:nowrap; min-width:0; }
+/* The store NAME is the only thing allowed to shrink. Tags keep
+   their full width -- a truncated "HOT DE..." is worse than no tag. */
+.deal-card .card-store .ebf-store-name,
+a.card .store .ebf-store-name{
+  flex:0 1 auto; min-width:0; overflow:hidden;
+  text-overflow:ellipsis; white-space:nowrap;
+}
+.deal-card .card-store .lvl-tag,
+.deal-card .card-store .spon-tag,
+.deal-card .card-store .badge-off,
+a.card .store .spon-tag,
+a.card .store .off{ flex:0 0 auto; }
+/* Breathing room between the picture and the control strip, so the
+   strip reads as its own shelf and not as part of the photo. */
+.deal-card .ebf-strip,
+a.card .ebf-strip{ margin-top:8px; }
+/* Cards in a row should end level. The title band takes up the
+   slack so every gold price bar in a shelf lines up. */
+.deal-card,
+a.card{ height:100%; }
+.deal-card .card-body,
+a.card .info{ display:flex; flex-direction:column; justify-content:flex-start; gap:5px; }
+
+/* ============================================================
+   13. THE $8 OFFER  (second price alert)
+   ------------------------------------------------------------
+   MJ's words, from the 22 Dec call, in the fourth gold -- the bar
+   gradient, not one of the three flat golds.
+
+   He is making the headline as an image in his own lettering.
+   When it lands it goes inside .ebf-up-art as an <img> and the two
+   paragraphs come out. Until then this is type, and it is marked
+   as a stand-in rather than passed off as the finished thing.
+   ============================================================ */
+#ebf-upsell{ position:fixed; inset:0; z-index:9999;
+  display:flex; align-items:center; justify-content:center; padding:20px; }
+#ebf-upsell .ebf-up-back{ position:absolute; inset:0; background:rgba(12,10,6,.84); }
+/* Panel colours sampled pixel-by-pixel off MJ's own version, 22 Dec:
+   "use exactly this 'cause you see how I just made it better".
+   He flattened my warm radial into a near-neutral charcoal that
+   warms only at the very top. He was right -- the gold reads far
+   harder when the panel behind it is not competing with it. */
+#ebf-upsell .ebf-up-box{
+  position:relative; width:100%; max-width:392px; text-align:center;
+  padding:36px 30px 26px; border-radius:22px;
+  background:linear-gradient(180deg,#3a2f23 0%,#2d2a22 18%,#272420 62%,#1e1a15 100%);
+  border:1px solid #3f3a30;
+  box-shadow:0 30px 80px rgba(0,0,0,.72);
+}
+#ebf-upsell .ebf-up-x{
+  position:absolute; top:12px; right:14px; background:none; border:0;
+  color:#9c958a; font-size:27px; line-height:1; cursor:pointer; padding:4px 8px;
+}
+#ebf-upsell .ebf-up-x:hover{ color:#fff7e9; }
+#ebf-upsell .ebf-up-bell{ height:76px; width:auto; margin-bottom:16px; }
+#ebf-upsell .ebf-up-art img{ max-width:100%; height:auto; display:block; margin:0 auto; }
+/* the fourth gold */
+#ebf-upsell .ebf-up-1{
+  margin:0; font-family:'Playfair Display',Georgia,serif;
+  font-size:30px; line-height:1.13; font-weight:700;
+  background:linear-gradient(110deg,#c78b36,#f7d891 48%,#d39a42);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+#ebf-upsell .ebf-up-2{
+  margin:9px 0 0; font-size:16px; font-weight:800; color:#f0cd90;
+}
+#ebf-upsell .ebf-up-body{
+  margin:16px 0 22px; font-size:14px; line-height:1.55; color:#b2aa9e;
+}
+/* his button: gold at the edges, bright through the middle, with the
+   halo sitting under it rather than around the whole panel */
+#ebf-upsell .ebf-up-go{
+  display:block; padding:15px; border-radius:999px;
+  background:linear-gradient(90deg,#d19a48,#f4da9e 50%,#d19a48);
+  color:#17120b; font-size:16px; font-weight:800; text-decoration:none;
+  box-shadow:inset 0 1px rgba(255,255,255,.55), 0 0 46px rgba(230,183,96,.46), 0 4px 16px rgba(0,0,0,.4);
+}
+#ebf-upsell .ebf-up-go:hover{ filter:brightness(1.05); }
+#ebf-upsell .ebf-up-no{
+  display:block; width:100%; margin-top:14px; padding:6px;
+  background:none; border:0; color:#9c958a; font-size:14px; cursor:pointer;
+  text-decoration:underline; text-underline-offset:4px;
+}
+#ebf-upsell .ebf-up-no:hover{ color:#fff7e9; }
+
+/* fallback toast, for pages that do not load shared.js */
+.ebf-toast{
+  position:fixed; left:50%; bottom:26px; transform:translate(-50%,16px);
+  z-index:10000; padding:11px 18px; border-radius:999px;
+  background:#1e1a15; border:1px solid #6f5330; color:#fff7e9;
+  font-size:14px; font-weight:600; opacity:0; transition:opacity .25s, transform .25s;
+  box-shadow:0 10px 34px rgba(0,0,0,.55);
+}
+.ebf-toast.go{ opacity:1; transform:translate(-50%,0); }
+.ebf-toast.success{ border-color:#9bc9a0; }
+
+/* ---- fixes from the first live render, 22 Dec ----
+   1. The gold price bar is an <a> now (the whole bar is the click
+      target), so it inherited the site's link underline and drew a
+      line through every price. */
+.deal-card .card-price,
+.deal-card .card-price:hover,
+a.card .price{
+  text-decoration:none !important;
+  border-bottom:0 !important;
+}
+.deal-card .card-price:hover{ filter:brightness(1.04); }
+
+/* 2. The price verdict ("Lowest price we've recorded since...") is
+      injected into the price row by js/shared.js with its own colours,
+      which were picked for a dark card and are unreadable on gold.
+      It keeps its place; it gets the bar's ink. */
+.deal-card .card-price .ebf-price-note,
+a.card .price .ebf-price-note{
+  display:block; flex-basis:100%; margin:3px 0 0;
+  /* the bar's notched ends cut 9px off each side, so the note is
+     padded clear of them and centred rather than running into the
+     chevron */
+  padding:0 10px; box-sizing:border-box; text-align:center;
+  font-size:10.5px; font-weight:700; line-height:1.3;
+  color:#5d3a0c !important; text-decoration:none;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.deal-card .card-price .ebf-price-note.low,
+a.card .price .ebf-price-note.low{ color:#2f5e1f !important; }
+
+/* 3. The bar wraps rather than overflowing when a long verdict and a
+      was-price land together. */
+.deal-card .card-price,
+a.card .price{ flex-wrap:wrap; row-gap:0; }

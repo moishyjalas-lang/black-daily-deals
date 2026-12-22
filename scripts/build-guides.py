@@ -94,6 +94,7 @@ def page(title, description, slug, updated, body, back_label="All guides", back_
   footer a{{color:var(--muted);}}
 </style>
 <link rel="stylesheet" href="../css/stage.css?{ASSET_V}">
+<link rel="stylesheet" href="../css/ebf-card.css?v=20261222a">
 <script src="../js/hallway.js?{ASSET_V}" defer></script>
 {page_shell.overlay_tags(ASSET_V)}
 {subscribe_block.head_tags(ASSET_V, prefix="../")}
