@@ -310,8 +310,18 @@ def main() -> None:
     only = set(args)
     held = current_counts() if topup else {}
     if topup:
-        thin = sum(1 for k, v in held.items() if v < TARGET)
-        log(f"top-up: {thin} shelves under {TARGET}; the rest are skipped")
+        # held only has keys for shelves that already hold at least one ASIN,
+        # so counting it missed every COMPLETELY EMPTY shelf -- the ones that
+        # need the work most. On 22 Dec it reported "150 shelves under 30"
+        # on a night when 402 shelves held nothing at all. The work loop was
+        # right (held.get(k, 0) defaults to zero); only this line lied, and
+        # it is the line anyone reads to see whether the run did its job.
+        allshelves = [(d["slug"], s["name"]) for d in TREE
+                      for s in d.get("subcategories", [])]
+        under = [k for k in allshelves if held.get(k, 0) < TARGET]
+        empty = [k for k in under if held.get(k, 0) == 0]
+        log(f"top-up: {len(under)} of {len(allshelves)} shelves under "
+            f"{TARGET}, {len(empty)} of them completely empty")
     token = with_retry(lambda: get_token(cid, secret),
                        what="the Amazon token", log=print)
     log("token ok")
@@ -356,6 +366,25 @@ def main() -> None:
                 f"has {work[0][0]}, {work[-1][3]}/{work[-1][5]['name']} "
                 f"has {work[-1][0]}")
 
+    # SAVE AS IT GOES.
+    #
+    # 22 Dec: the 399 new shelves landed at 19:03 and the nightly top-up
+    # started at 19:03:33, so it checked out a tree with 224 shelves and
+    # never saw them. Re-run against the full tree there are 402 empty
+    # shelves to work instead of 150, which is far more than the 43 minutes
+    # the last pass took -- and the step is capped at 75.
+    #
+    # write() is only reached on a throttle or at the end, so a hard timeout
+    # at 75 minutes would kill the process holding every ASIN it had found
+    # and leave the file untouched. An hour of Amazon's daily allowance,
+    # spent and thrown away, with the run marked failed and nothing to show.
+    #
+    # write() merges rather than replaces -- that is the one thing it has
+    # always promised -- so calling it part-way through is safe and simply
+    # banks the work. Every 40 shelves, which is a few minutes.
+    SAVE_EVERY = 40
+    done_shelves = 0
+
     for have, _position, _place, slug, index, shelf in work:
         words = topup_keywords(shelf) if topup else keywords_for(slug, shelf)
         pages = 10 if topup else PAGES     # Amazon caps a search at ten pages
@@ -388,6 +417,12 @@ def main() -> None:
                     kept += 1
                     got_here += 1
         log(f"  {slug:20s} {shelf['name'][:28]:30s} +{got_here}")
+
+        done_shelves += 1
+        if done_shelves % SAVE_EVERY == 0:
+            write(found, requests, kept, seen, t0)
+            log(f"  ...banked after {done_shelves} shelves "
+                f"({requests} requests, {time.time() - t0:.0f}s)")
 
     write(found, requests, kept, seen, t0)
 
