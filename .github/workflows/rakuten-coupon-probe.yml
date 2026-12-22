@@ -1,0 +1,88 @@
+# What does Rakuten actually publish on our FTP?
+#
+# Item 7 of MJ's 22 Dec list is "CJ + Rakuten coupons". CJ is live: the Link
+# Search API has a promotion-type=coupon filter, proved by probe 51156955239,
+# and four codes are on the site. Rakuten is not, and the honest reason is
+# that nobody has looked.
+#
+# Rakuten has no coupon API on our account -- product data arrives by FTP from
+# aftp.linksynergy.com, with no API key anywhere in the repo. Rakuten does
+# publish deal and coupon feeds to publisher FTP accounts, but WHICH files, and
+# whether ours is enabled for them, is an account setting, not something to be
+# guessed from documentation.
+#
+# So this lists the directory and reports what is there. The CJ work went the
+# same way: probe 51154960257 proved the GraphQL API has zero coupon queries,
+# which is how we stopped looking for one and found the REST route instead.
+# Guessing a filename would have "worked" right up until it quietly imported
+# nothing.
+#
+# It writes nothing and commits nothing. Read the log.
+name: Rakuten coupon probe
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: List what Rakuten publishes for us
+        env:
+          RAKUTEN_FTP_USER: ${{ secrets.RAKUTEN_FTP_USER }}
+          RAKUTEN_FTP_PASSWORD: ${{ secrets.RAKUTEN_FTP_PASSWORD }}
+        run: |
+          if [ -z "$RAKUTEN_FTP_PASSWORD" ]; then
+            echo "::error::RAKUTEN_FTP_PASSWORD is not set -- nothing to probe."
+            exit 1
+          fi
+          python3 - <<'PY'
+          import ftplib, os, re
+
+          HOST = "aftp.linksynergy.com"
+          SID = "4782524"
+          USER = os.environ.get("RAKUTEN_FTP_USER") or "rkp_" + SID
+
+          f = ftplib.FTP(HOST, timeout=120)
+          f.login(USER, os.environ["RAKUTEN_FTP_PASSWORD"])
+          print("connected as", USER)
+
+          rows = []
+          f.retrlines("LIST", rows.append)
+          print("\n--- %d entries in the root ---" % len(rows))
+          for r in rows:
+              print("   ", r)
+
+          # Rakuten's own naming for the non-product feeds. Reported, not
+          # assumed: a match here still has to be opened and read before
+          # anything is built on it.
+          WORDS = ("coupon", "deal", "promo", "offer", "banner", "link")
+          names = [r.split()[-1] for r in rows if r.split()]
+          hits = [n for n in names if any(w in n.lower() for w in WORDS)]
+          print("\n--- names suggesting coupons or deals ---")
+          if hits:
+              for n in hits:
+                  print("   ", n)
+          else:
+              print("    none. Product catalogues only, so coupon feeds are")
+              print("    probably not enabled on this publisher account --")
+              print("    which is an account request to Rakuten, not code.")
+
+          # Some accounts put the non-product feeds in a subdirectory.
+          for d in ("coupon", "coupons", "deals", "promotions"):
+              try:
+                  f.cwd("/" + d)
+                  sub = []
+                  f.retrlines("LIST", sub.append)
+                  print("\n--- /%s holds %d entries ---" % (d, len(sub)))
+                  for r in sub[:40]:
+                      print("   ", r)
+                  f.cwd("/")
+              except ftplib.error_perm:
+                  pass
+
+          f.quit()
+          PY
