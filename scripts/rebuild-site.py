@@ -168,6 +168,11 @@ STEPS = [
     # catalogue, so it has to run after the catalogue is rebuilt
     # and before the sitemap is written.
     Step("build-black-friday.py"),
+    # Job 12. Reads data/catalog.json for feed-store items at 80%+, so it has
+    # to run after the catalogue is rebuilt and before the sitemap, same as
+    # build-black-friday.py above. Amazon's glitches are read live in the
+    # browser, so nothing here depends on a price fetch.
+    Step("build-glitch-shelf.py"),
     Step("build-about.py"),
     # The EBF Daily Bests: one pick from every department written
     # INTO index.html. These two were missing from this workflow
