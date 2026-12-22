@@ -629,6 +629,34 @@
     return 0;
   }
 
+  /* The homepage department showcase is not a deal card -- it is a
+     department tile with the shelf's best three listed under it --
+     but its discount was a plain gold lozenge with "28% off"
+     written in it, which is the old look sitting on the home page
+     beside his cards. MJ, 22 Dec: "sometimes on the home page you
+     made that it's not our card still fix that as well and
+     everywhere with our design."
+
+     So the same pill goes on those too. They carry the percentage
+     in their own text and nothing else, so the number is read from
+     there. */
+  function showcasePills(root) {
+    var tags = (root || d).querySelectorAll('.ds-save');
+    for (var i = 0; i < tags.length; i++) {
+      var tag = tags[i];
+      if (tag.querySelector('img')) continue;
+      var m = (tag.textContent || '').match(/(\d{1,3})\s*%/);
+      if (!m) continue;
+      var pct = parseInt(m[1], 10);
+      var step = offStep(pct);
+      if (!step) continue;
+      tag.innerHTML = '<img class="ebf-off-pill" src="/assets/design/card/off/' +
+        step + '.webp" alt="' + pct + '% off" loading="lazy" decoding="async">';
+      tag.setAttribute('title', pct + '% off');
+      tag.classList.add('has-pill');
+    }
+  }
+
   function offPill(card) {
     var tag = card.querySelector('.off');
     if (!tag || tag.querySelector('img')) return;
@@ -878,6 +906,7 @@
 
   function upgradeAll(root) {
     normalise(root);
+    showcasePills(root);
     var cards = (root || d).querySelectorAll('a.card, .deal-card, .bf-card, .amz-card');
     for (var i = 0; i < cards.length; i++) {
       upgrade(cards[i]);

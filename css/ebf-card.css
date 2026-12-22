@@ -1100,3 +1100,57 @@ a.card .price .was::before{ content:none !important; }
   .deal-card .price-was, a.card .price .was{ font-size:13.5px !important; }
   .ebf-see img{ height:33px; }
 }
+
+/* ---------- 23. THE HOME PAGE DEPARTMENT SHOWCASE ----------
+   MJ, 22 Dec: "sometimes on the home page you made that it's not
+   our card still fix that as well and everywhere with our design."
+
+   He is right. The showcase tiles were built before his frame
+   existed and kept their own glass-and-hairline look, sitting on
+   the home page beside cards wearing his artwork. They are not
+   deal cards -- each one is a department with its best three under
+   it -- so they keep their shape, and take his frame and his gem
+   pills.
+   ---------------------------------------------------------- */
+.ds-card{
+  border:var(--ebf-frame) solid transparent !important;
+  border-image:url(/assets/design/card/frame.png) 52 stretch !important;
+  border-image:image-set(
+      url(/assets/design/card/frame.webp) type("image/webp"),
+      url(/assets/design/card/frame.png)  type("image/png")
+    ) 52 stretch !important;
+  background:linear-gradient(170deg,#2a1a0c,#3a2510 45%,#24170b) !important;
+  background-clip:padding-box !important;
+  border-radius:0 !important;
+  overflow:visible !important;
+  box-shadow:none !important;
+  -webkit-backdrop-filter:none !important;
+  backdrop-filter:none !important;
+}
+.ds-card:hover{
+  transform:translateY(-3px);
+  box-shadow:none !important;
+}
+/* His pill replaces the gold lozenge: the pill IS the tag. */
+.ds-save.has-pill{
+  background:none !important;
+  padding:0 !important;
+  border-radius:0 !important;
+  line-height:0; font-size:0;
+}
+.ds-save.has-pill .ebf-off-pill{ height:20px; }
+/* His pill is wider than the little text lozenge it replaces, so the
+   row has to give it room rather than letting it land on top of the
+   price. The pill drops to its own line under the name and price
+   instead of fighting them for the same strip -- on a tile this
+   narrow there is not room for both side by side, and the price is
+   the one thing on the row that must never be covered. */
+.ds-row{ flex-wrap:wrap; }
+.ds-rowtext{ min-width:0; flex:1 1 100%; }
+.ds-save.has-pill{ margin-top:2px; }
+.ds-row .ds-go{ margin-left:auto; }
+/* The old price in the rows, in the same muted gold as his card. */
+.ds-meta s{ color:#a8803c; text-decoration-color:#a8803c; }
+@media (max-width:560px){
+  .ds-save.has-pill .ebf-off-pill{ height:21px; }
+}
