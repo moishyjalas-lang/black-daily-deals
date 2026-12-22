@@ -209,12 +209,49 @@ def main() -> int:
     # it identically, and it is enforced per store -- see the long note on
     # MIN_DISCOUNT there for why switching it on globally today would have
     # cut the catalogue from 5,354 to 772.
-    below, kept = [], []
+    # 22 Dec: the floor now strips the CLAIM instead of dropping the product,
+    # and so it applies to EVERY store rather than the two it was switched on
+    # for. MJ's answer about the no-was-price stores -- "or just good prices,
+    # you know what I mean?" -- is the right rule for this too.
+    #
+    # Dropping was the blunt reading of "15% off or it does not get in". It
+    # cost 289 products, and worse, it is why the rule could only run for two
+    # stores of twenty-three: enforcing it everywhere would have cut the
+    # catalogue from 5,354 to 772. So it stayed off nearly everywhere, and 88
+    # under-floor rows kept their badges -- the exact thing the floor exists to
+    # prevent, surviving because the penalty was too harsh to switch on.
+    #
+    # What must not survive is the claim, not the product. A full price shown
+    # honestly is not a lie; it is just not a deal.
+    # Every store. The per-store allowlist existed only because the
+    # penalty was dropping the product; with the claim stripped instead,
+    # there is nothing left to phase in.
+    ALL_STORES = frozenset(
+        (r.get("store") or "").strip() for r in merged)
+
+    stripped, never_claimed, kept = 0, 0, []
     for row in merged:
-        ok, why = offer_rules.meets_floor(row)
-        (kept if ok else below).append(row if ok else (row, why))
-    if below:
-        print(f"  under the {offer_rules.MIN_DISCOUNT:.0f}% floor: {len(below)} held back")
+        ok, _why = offer_rules.meets_floor(row, enforced=ALL_STORES)
+        if ok:
+            kept.append(row)
+            continue
+        # Two different things fail the floor, and counting them together
+        # would have reported "4,600 claims stripped" when only 88 claims
+        # existed to strip. A row with no was-price never made a claim: it
+        # already rendered as a plain price, and there is nothing to remove.
+        if offer_rules.discount_of(row) is None:
+            never_claimed += 1
+            kept.append(row)
+        else:
+            kept.append(offer_rules.strip_claim(row))
+            stripped += 1
+    if stripped:
+        print(f"  under the {offer_rules.MIN_DISCOUNT:.0f}% floor: {stripped} "
+              f"had the discount claim removed and were kept (price only, no "
+              f"badge, no crossed-out price)")
+    if never_claimed:
+        print(f"  no was-price from the source: {never_claimed} kept as they "
+              f"always were -- a plain price, no claim made or removed")
     merged = kept
 
     # What the floor WOULD do, store by store, whether or not it is on for

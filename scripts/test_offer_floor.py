@@ -109,6 +109,23 @@ check("coverage counts rows that clear the floor",
 check("a store with no was-prices reports zero priced",
       rows["Other"]["priced"], 0)
 
+# 22 Dec: the floor strips the CLAIM, it does not drop the product. This is
+# what lets it apply to every store instead of two: nothing is lost, so there
+# is nothing to phase in. A row with no was-price never made a claim at all.
+print()
+print("The floor removes the claim, not the product:")
+under = offer(price="90.00", original_price="100.00")      # 10% off
+gone = offer_rules.strip_claim(under)
+check("the price survives", gone.get("price"), "90.00")
+check("the was-price is gone", "original_price" in gone, False)
+check("the discount field is gone", "discount" in gone, False)
+check("it is marked as stripped", gone.get("claim_stripped"), True)
+check("a stripped row makes no claim at all", offer_rules.discount_of(gone), None)
+check("the original row is untouched", under.get("original_price"), "100.00")
+# Zeroing would have been read as a real 0% claim by every card builder, which
+# is the same silence-versus-zero distinction discount_of turns on.
+check("stripped, never zeroed", gone.get("original_price"), None)
+
 print()
 if fails:
     print(f"{len(fails)} check(s) failed")

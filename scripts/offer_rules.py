@@ -269,6 +269,42 @@ def meets_floor(offer, floor=MIN_DISCOUNT, enforced=None):
     return True, "%.0f%% off" % off
 
 
+def strip_claim(offer):
+    """The same product, with the discount CLAIM removed. Price kept.
+
+    MJ, 22 Dec, on the stores that send no previous price: "Or just good
+    prices, you know what I mean?" -- keep the product, show the price, make
+    no claim about a saving. That answer turns out to be the right rule for a
+    much bigger problem than the one he was asked about.
+
+    Until now an offer under the 15% floor was DROPPED from the catalogue:
+    5,354 products became 5,065. That was the blunt reading of "15% off or it
+    does not get in", and it is why the floor could only ever be switched on
+    for two stores of twenty-three -- turning it on everywhere would have cut
+    the catalogue to 772, so it stayed off almost everywhere and 88 under-floor
+    rows kept their badges, which is the exact thing the floor exists to stop.
+
+    Dropping the product was never what the rule needed. What must not survive
+    is the CLAIM: the "% off" badge and the crossed-out was-price. A full price
+    honestly shown is not a lie, it is just not a deal. So the claim comes off
+    and the product stays, which means the floor can finally apply to every
+    store at once without costing a single product.
+
+    original_price and discount are removed rather than zeroed. Every card
+    builder on the site already treats a missing was-price as "print the price
+    and nothing else", because that is how the no-was-price stores have always
+    rendered -- so this needs no change in any template, and a zero would have
+    been read as a real 0% claim.
+    """
+    out = dict(offer)
+    out.pop("original_price", None)
+    out.pop("discount", None)
+    # A breadcrumb for anyone reading the data later, so a stripped row is
+    # distinguishable from a store that never sent a was-price at all.
+    out["claim_stripped"] = True
+    return out
+
+
 def report_discount_coverage(offers, floor=MIN_DISCOUNT):
     """Per store: how many rows carry a was-price, and how many clear the floor.
 
