@@ -59,6 +59,10 @@ type Adapter = {
   batch: number;         // ids per request
   maxBatches: number;    // requests per run, to stay inside the daily quota
   pauseMs: number;       // gap between requests, to stay inside the rate limit
+  recheckHours: number;  // how often an id comes round again. NOT ttlHours --
+                         // see the note on the Amazon adapter below.
+  hotShelves?: boolean;  // work out the ids a shopper sees first, and check
+                         // those far more often than the rest
   needs: string[];       // secret names that must be present
   seedUrl?: string;      // our own list of ids for this store
   seedIds?: (doc: unknown) => string[];
@@ -130,8 +134,47 @@ const amazon: Adapter = {
   store: "Amazon",
   ttlHours: 23,          // clause 2(h) allows 24; one hour of headroom
   batch: 10,             // Amazon counts 10 ASINs as ONE transaction
-  maxBatches: 8,         // 8 a run x 288 runs = 2,304 of the 8,640 daily
+  // 12 a run x ~288 runs = ~3,456 requests a day. Amazon's starting
+  // allowance is 8,640; the nightly top-up takes about 3,600 and the build's
+  // own price step about 400, so this sits at roughly 86% of the day's quota.
+  // 21 Dec actually spent 3,291 with zero throttling, so this is barely more
+  // than the engine was already using -- and when Amazon does push back, the
+  // run stops early by itself and price_engine_runs records it.
+  maxBatches: 12,
   pauseMs: 1100,         // under 1 TPS, the starting allowance
+
+  // HOW OFTEN AN ID COMES ROUND, which is a different question from how long
+  // we may SHOW what we read. The two were the same number here, and that was
+  // the bug.
+  //
+  // ttlHours is Amazon's rule: clause 2(h) says do not display non-image
+  // content older than 24 hours. It is a CEILING on display.
+  //
+  // The run used to pick ids with `expires_at <= now()`, so an id that had
+  // just been read could not be read again for 23 hours. Measured on 22 Dec:
+  // 11,277 Amazon rows, every one read inside the last 24 hours, and ZERO due
+  // -- the engine had nothing to do and the quota sat unused.
+  //
+  // The run counts for 20 and 21 Dec look like three passes a day (31,692 and
+  // 32,904 ids checked). They were not. The nightly top-up adds new ASINs,
+  // and a brand-new row is seeded already due, so those were catch-up days
+  // for ids that had never been read. Today, with the list settled, the
+  // engine managed one pass. Nothing on the site moved more than once a day.
+  //
+  // MJ, 22 Dec: "I want 3 times a day, everything in the website should
+  // refresh." So the cadence is its own number, and 7 hours gives three full
+  // passes a day deliberately. 11,277 ids / 10 per request x 3 = ~3,383
+  // requests a day, against 3,291 actually spent on 21 Dec and no throttling
+  // at all in three days. Same cost, on purpose instead of by luck.
+  recheckHours: 7,
+
+  // The front of every shelf, every hour. A shelf renders its products
+  // sorted by discount and shows the top of that list first, so the "hot"
+  // set is the biggest discount on each shelf -- the prices a shopper
+  // actually sees. It is worked out here from the shelf map the seed
+  // already downloads, rather than from a file some build step has to
+  // remember to write, because a second list is a list that drifts.
+  hotShelves: true,
   needs: ["AMAZON_CREATORS_CLIENT_ID", "AMAZON_CREATORS_CLIENT_SECRET"],
   seedUrl: "https://blackfridaydealseveryday.com/data/amazon-asins.json",
   seedIds: (doc) =>
@@ -246,6 +289,62 @@ async function seed(sb: ReturnType<typeof db>, a: Adapter): Promise<number> {
   return rows.length;
 }
 
+/** The ids a shopper meets first: the biggest discount on each shelf.
+ *
+ * MJ, 22 Dec: "the homepage and the top of each shelf get checked every
+ * hour. The rest follows behind."
+ *
+ * A shelf page sorts its products by discount and renders the top of that
+ * list, so the front row of a shelf IS its best discounts. That makes the
+ * hot set derivable rather than something a build step has to publish: the
+ * shelf for each id is in the same amazon-asins.json the seed already
+ * downloads, and the discount is already in live_prices.
+ *
+ * Three per shelf, and only those not read in the last hour. Across 238
+ * stocked shelves that is at most ~714 ids, and in practice far fewer,
+ * because most were read within the hour already.
+ */
+// The client's generics differ between the caller and here, and arguing with
+// them buys nothing: every field this reads is named and cast below.
+// deno-lint-ignore no-explicit-any
+async function hotIds(sb: any, a: Adapter): Promise<string[]> {
+  if (!a.seedUrl) return [];
+  const res = await fetch(a.seedUrl);
+  if (!res.ok) return [];
+  const doc = await res.json() as {
+    asins?: { asin: string; category?: string; subcategory?: string }[];
+  };
+  const shelfOf = new Map<string, string>();
+  for (const r of doc.asins ?? []) {
+    if (r?.asin) shelfOf.set(r.asin, `${r.category ?? "?"}/${r.subcategory ?? "?"}`);
+  }
+  if (!shelfOf.size) return [];
+
+  const hourAgo = new Date(Date.now() - 3600_000).toISOString();
+  const { data } = await sb
+    .from("live_prices")
+    .select("external_id, discount, fetched_at")
+    .eq("store", a.store)
+    .eq("in_stock", true)
+    .not("discount", "is", null)
+    .order("discount", { ascending: false })
+    .limit(4000);
+
+  const perShelf = new Map<string, number>();
+  const out: string[] = [];
+  const rows = (data ?? []) as { external_id: string; discount: number | null; fetched_at: string }[];
+  for (const row of rows) {
+    const id = row.external_id;
+    const shelf = shelfOf.get(id);
+    if (!shelf) continue;
+    const n = perShelf.get(shelf) ?? 0;
+    if (n >= 3) continue;                       // the front row, not the shelf
+    perShelf.set(shelf, n + 1);
+    if (row.fetched_at <= hourAgo) out.push(id);
+  }
+  return out;
+}
+
 Deno.serve(async (req: Request) => {
   const sb = db();
   const started = new Date().toISOString();
@@ -278,16 +377,41 @@ Deno.serve(async (req: Request) => {
       throw new Error(`${a.store}: missing ${missing.join(", ")}`);
     }
 
+    // Oldest first, by when it was last READ -- not by when it expires. See
+    // the long note on recheckHours in the Amazon adapter: those were the
+    // same number, so nothing could refresh more than once a day.
+    const roomFor = a.batch * a.maxBatches;
+    const cutoff = new Date(Date.now() - a.recheckHours * 3600_000).toISOString();
+
     const { data: due, error } = await sb
       .from("live_prices")
       .select("external_id")
       .eq("store", a.store)
-      .lte("expires_at", new Date().toISOString())
-      .order("expires_at", { ascending: true })
-      .limit(a.batch * a.maxBatches);
+      .lte("fetched_at", cutoff)
+      .order("fetched_at", { ascending: true })
+      .limit(roomFor);
     if (error) throw error;
 
-    const ids: string[] = (due ?? []).map((r) => r.external_id as string);
+    let ids: string[] = (due ?? []).map((r) => r.external_id as string);
+
+    // The ids a shopper sees first go to the FRONT of this run, on their own
+    // much shorter clock. A deal on the homepage going stale is visible in a
+    // way that one on page nine of a shelf is not.
+    if (a.hotShelves && a.seedUrl) {
+      try {
+        const hot = await hotIds(sb, a);
+        if (hot.length) {
+          const seen = new Set(hot);
+          ids = hot.concat(ids.filter((i) => !seen.has(i))).slice(0, roomFor);
+          note += `${hot.length} hot; `;
+        }
+      } catch {
+        // A hot pass that cannot be worked out is not a reason to skip the
+        // run. Everything still comes round on its ordinary clock.
+        note += "hot pass skipped; ";
+      }
+    }
+
     const rows: Record<string, unknown>[] = [];
     const expires = new Date(Date.now() + a.ttlHours * 3600_000).toISOString();
     const now = new Date().toISOString();
