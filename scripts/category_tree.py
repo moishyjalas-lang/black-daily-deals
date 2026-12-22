@@ -492,6 +492,61 @@ TREE = [
 ]
 
 
+# ---------------------------------------------------------------------------
+# SHELVES THAT WERE ADDED TO THE JSON AND NOT TO THIS FILE
+#
+# 22 Dec. 399 new shelves were written straight into
+# data/category-tree.json. That file is an OUTPUT of this one, so two things
+# were true at once and neither was obvious:
+#
+#   1. Anything reading this module saw 224 shelves and not 623. The nightly
+#      Amazon top-up reads TREE, so it worked 148 shelves and never once
+#      looked at the 402 that were empty -- which is exactly the shelves MJ's
+#      113 new gold tiles belong to. It reported success every night.
+#
+#   2. Running `python3 scripts/category_tree.py` would have regenerated the
+#      JSON from these literals and DELETED all 399 without a word.
+#
+# Rather than hand-copy 399 entries into this file, where they would drift
+# again, this reads the JSON back and adds anything it holds that the
+# literals do not. The literals stay the source for everything they define --
+# ids, names, product types -- and nothing already here can be overwritten.
+#
+# A shelf absorbed this way carries no product types, so the top-up searches
+# it by name alone. That is a weaker search than a shelf with its own types,
+# and the fix is to give it some here, not to leave it out of the tree.
+def _absorb_json_shelves():
+    if not OUT.exists():
+        return 0
+    try:
+        doc = json.loads(OUT.read_text(encoding="utf-8"))
+    except (ValueError, OSError):
+        return 0
+    have = {d["slug"]: {s["slug"] for s in d.get("subcategories", [])} for d in TREE}
+    byslug = {d["slug"]: d for d in TREE}
+    added = 0
+    for dept in doc.get("departments", []):
+        slug = dept.get("slug")
+        if slug not in byslug:
+            continue                      # a department only the JSON knows is
+                                          # not something to invent here
+        for sub in dept.get("subcategories", []):
+            if sub.get("slug") in have[slug]:
+                continue
+            byslug[slug]["subcategories"].append({
+                "id": sub.get("id") or ("s-%s-%s" % (slug, sub.get("slug"))),
+                "slug": sub.get("slug"),
+                "name": sub.get("name"),
+                "types": sub.get("types") or [],
+            })
+            have[slug].add(sub.get("slug"))
+            added += 1
+    return added
+
+
+ABSORBED = _absorb_json_shelves()
+
+
 def tree():
     return {"departments": TREE, "holding": HOLDING,
             "flags": FLAGS, "attributes": ATTRIBUTES}
