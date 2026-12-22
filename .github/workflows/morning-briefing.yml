@@ -37,6 +37,12 @@ permissions:
 # 13:51-14:32, Rakuten committed at 14:29 in the middle of it, and CJ
 # failed. Separate groups let that happen; one shared group makes the
 # second run wait its turn instead.
+  # issues: write is here for the notify job below, not for this one. A called
+  # reusable workflow may only ask for permissions the CALLER already has --
+  # ask for more and the whole run is rejected before a step starts
+  # ("startup_failure", no logs, no annotation). That is what the 19:55 run on
+  # 22 Dec was.
+  issues: write
 concurrency:
   group: commits-to-main
   cancel-in-progress: false

@@ -29,6 +29,12 @@ permissions:
 # own. Two runs that both commit the generated files collide: the second
 # one's commit hits conflicts and the run dies holding work it had already
 # finished. The gate checks for this.
+  # issues: write is here for the notify job below, not for this one. A called
+  # reusable workflow may only ask for permissions the CALLER already has --
+  # ask for more and the whole run is rejected before a step starts
+  # ("startup_failure", no logs, no annotation). That is what the 19:55 run on
+  # 22 Dec was.
+  issues: write
 concurrency:
   group: commits-to-main
   cancel-in-progress: false

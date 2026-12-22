@@ -28,6 +28,12 @@ permissions:
 # Shared with every other workflow that commits to main. This one commits
 # data/bluesky-posted.json; a push racing another job's push is the rebase
 # conflict that killed a refresh run on 7 Dec.
+  # issues: write is here for the notify job below, not for this one. A called
+  # reusable workflow may only ask for permissions the CALLER already has --
+  # ask for more and the whole run is rejected before a step starts
+  # ("startup_failure", no logs, no annotation). That is what the 19:55 run on
+  # 22 Dec was.
+  issues: write
 concurrency:
   group: commits-to-main
   cancel-in-progress: false
