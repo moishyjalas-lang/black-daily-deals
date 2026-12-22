@@ -65,10 +65,17 @@ concurrency:
 jobs:
   topup:
     runs-on: ubuntu-latest
-    # A top-up that cannot finish in 90 minutes has gone wrong. Without a
-    # limit a hung request is capped only by GitHub's six-hour kill, and
-    # every later run queues behind it.
-    timeout-minutes: 90
+    # Was 90/75. The 22:16 run on 22 Dec hit the step limit at 75 minutes
+    # with 400 of 544 shelves banked, because the category-tree fix earlier
+    # that night took the work from 148 shelves to 544 and the budget was
+    # still sized for 148.
+    #
+    # Raised rather than left to fail: Amazon allows 8,640 requests a day and
+    # that run had spent 3,040 at shelf 400, so finishing all 544 costs about
+    # 3,500 -- well inside the cap. The limit still exists so a hung request
+    # cannot sit here for GitHub's full six hours with every later run queued
+    # behind it.
+    timeout-minutes: 170
     steps:
       - uses: actions/checkout@v4
         with:
@@ -96,7 +103,7 @@ jobs:
 
       - name: Search Amazon for every shelf that is under thirty
         if: steps.guard.outputs.skip != 'yes'
-        timeout-minutes: 75
+        timeout-minutes: 150
         env:
           AMAZON_CREATORS_CLIENT_ID: ${{ secrets.AMAZON_CREATORS_CLIENT_ID }}
           AMAZON_CREATORS_CLIENT_SECRET: ${{ secrets.AMAZON_CREATORS_CLIENT_SECRET }}
@@ -107,8 +114,28 @@ jobs:
           fi
           python3 scripts/fetch-amazon-all.py --topup
 
+      # COMMIT WHAT WAS BANKED, EVEN IF THE SEARCH DID NOT FINISH.
+      #
+      # fetch-amazon-all.py saves every 40 shelves precisely so a long run
+      # cannot lose its work. That was pointless: a step's default condition
+      # is success(), so when the 22:16 run on 22 Dec hit its step limit this
+      # check and the commit below were both skipped and 400 shelves -- 3,040
+      # Amazon requests, 73 minutes -- were thrown away. The run reported
+      # failure, which was true, and destroyed the work, which was not
+      # necessary.
+      #
+      # Committing partial work is safe for one specific reason: the check
+      # below refuses any file with FEWER products than the commit before it.
+      # The writer only ever merges, so a partial run is a smaller addition,
+      # never a subtraction. And partial progress compounds -- a shelf that
+      # got its ASINs this run is no longer "under thirty" next run, so two
+      # short runs finish what one long one could not.
+      #
+      # !cancelled() rather than always(): a step killed by its own timeout
+      # reports failure and its work is worth keeping, but a run a person
+      # cancelled by hand should stop where it was told to.
       - name: Refuse to publish a file that lost products
-        if: steps.guard.outputs.skip != 'yes'
+        if: steps.guard.outputs.skip != 'yes' && !cancelled()
         run: |
           python3 - <<'CHECK'
           import json, subprocess, sys
@@ -136,7 +163,7 @@ jobs:
           CHECK
 
       - name: Commit the new ASINs
-        if: steps.guard.outputs.skip != 'yes'
+        if: steps.guard.outputs.skip != 'yes' && !cancelled()
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -151,7 +178,7 @@ jobs:
           git push
 
       - name: Start pricing the new ASINs
-        if: steps.guard.outputs.skip != 'yes'
+        if: steps.guard.outputs.skip != 'yes' && !cancelled()
         run: |
           # Seeding adds any ASIN the engine has not seen with an expiry in
           # the past, so the next five-minute run picks it up instead of
