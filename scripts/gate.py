@@ -87,6 +87,18 @@ STEPS = [
         "absent field the merchant never sent.",
     ),
     (
+        "The 15% floor holds on the Amazon side too, in all three copies",
+        ["python3", "scripts/test_live_deal_floor.py"],
+        "The floor lives in three places -- the two JS readers and the "
+        "fetcher -- because plain page scripts have no module system to "
+        "share it. Three copies drift. This runs the real rule out of each "
+        "file, so a change to one that the others did not get fails here "
+        "rather than on the site. It also holds the line that made the "
+        "difference on 22 Dec: current_counts() counts live deals, not "
+        "mapped ASINs. Counting mappings is what let 144 shelves sit thin "
+        "behind a number saying they were full.",
+    ),
+    (
         "Both importers stamp what they import",
         ["python3", "scripts/test_importer_stamps.py"],
         "The freshness rules were right on 7 Dec and held the whole "

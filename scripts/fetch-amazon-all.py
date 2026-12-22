@@ -169,8 +169,74 @@ def has_real_was_price(item: dict) -> bool:
 TARGET = 30          # MJ: "at least 30 items of each thing from Amazon"
 
 
+# The live view the site itself reads. Same public read-only key the pages
+# and post-to-facebook.py use; nothing here needs a secret.
+LIVE_API = "https://ncdmhmgkurfphdrjvhin.supabase.co/rest/v1/live_prices_fresh"
+LIVE_KEY = "sb_publishable_JlZwPcWeKy6vgN8LH8jSFw_zXZUx_2j"   # read-only
+MIN_DISCOUNT = 15       # the floor, as in offer_rules.py and the two JS readers
+
+
+def live_deal_asins() -> set | None:
+    """ASINs that are in stock AND still clear the 15% floor, right now.
+
+    None if the view cannot be reached, which the caller treats as "do not
+    guess" rather than "nothing qualifies".
+    """
+    got: set = set()
+    step = 1000
+    for start in range(0, 40000, step):
+        url = (f"{LIVE_API}?select=external_id,price,original_price"
+               f"&store=eq.Amazon&in_stock=is.true&original_price=not.is.null"
+               f"&order=external_id.asc&limit={step}&offset={start}")
+        req = urllib.request.Request(
+            url, headers={"apikey": LIVE_KEY, "accept": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                rows = json.loads(r.read().decode())
+        except Exception as exc:
+            log(f"  live prices unavailable ({exc})")
+            return None
+        if not rows:
+            break
+        for row in rows:
+            try:
+                p, o = float(row["price"]), float(row["original_price"])
+            except (TypeError, ValueError, KeyError):
+                continue
+            # Prices decide, never a stated discount field.
+            if p and o > 0 and o > p and (o - p) / o * 100 >= MIN_DISCOUNT:
+                got.add(row["external_id"])
+        if len(rows) < step:
+            break
+    return got
+
+
 def current_counts() -> dict:
-    """How many ASINs each shelf already holds."""
+    """How many LIVE DEALS each shelf already holds.
+
+    This used to count every mapped ASIN, and that single line is why the
+    site drifted. An ASIN stays mapped forever -- that is the point, it is
+    the one thing Amazon's licence lets us keep. But a mapped ASIN is not a
+    deal. It goes out of stock, or its price creeps back up, and the mapping
+    sits there unchanged.
+
+    So a shelf holding 40 ASINs of which only 12 were still in stock at 15%
+    off counted as 40, cleared TARGET, and the top-up pass skipped it. Night
+    after night. By 22 Dec that had accumulated to 4,167 Amazon items that
+    were no longer deals -- 479 out of stock, 2,772 back under 15%, 916 with
+    no was-price left at all -- and the shelves they sat on were never
+    refilled, because by this count they were full.
+
+    MJ, 22 Dec: "I want live deals not expired deals ... I told you 100
+    times." The page-side floor stops those being shown. This stops them
+    being counted, which is what makes a thinned shelf refill itself instead
+    of staying quietly empty behind a number that says it is fine.
+
+    If the live view cannot be reached we fall back to counting mapped ASINs,
+    the old behaviour: a run that cannot see the truth should do what it
+    always did rather than conclude every shelf is empty and ask Amazon for
+    the entire catalogue again.
+    """
     out: dict = {}
     if not OUT.exists():
         return out
@@ -178,7 +244,16 @@ def current_counts() -> dict:
         doc = json.loads(OUT.read_text(encoding="utf-8"))
     except ValueError:
         return out
+
+    live = live_deal_asins()
+    if live is None:
+        log("  counting mapped ASINs instead (live view unreachable)")
+    else:
+        log(f"  {len(live)} Amazon ASINs are live deals right now")
+
     for row in doc.get("asins", []):
+        if live is not None and row.get("asin") not in live:
+            continue        # mapped, but not a deal today: does not count
         k = (row.get("category"), row.get("subcategory"))
         out[k] = out.get(k, 0) + 1
     return out

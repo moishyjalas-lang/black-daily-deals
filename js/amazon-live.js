@@ -45,6 +45,40 @@
     return '$' + Number(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   }
 
+  /* THE 15% FLOOR -- the same rule scripts/offer_rules.py applies to every
+     feed store, now applied to Amazon too.
+
+     MJ, 22 Dec: "I want live deals not expired deals." The view behind this
+     page already drops expired rows (status = 'ok' AND expires_at > now()),
+     so nothing stale was reaching the page. What WAS reaching it was worse,
+     because it looked fine: 2,772 Amazon items in stock at under 15% off,
+     and 916 more with no was-price at all, rendered as deals on a deals
+     site. A full price is not a deal, and a saving we cannot prove is the
+     "fictitious former price" the FTC prohibits outright.
+
+     The prices decide, never the merchant's own `discount` field. That field
+     is a claim; price and original_price are the fact, and the fact is what
+     the shopper sees on the card. Six feed rows passed the floor on a stated
+     "15" while their prices worked out to 14.5%, which is why that order
+     matters.
+
+     A missing was-price returns null, not 0: silence and zero are different.
+     Null means we cannot say what this once cost, so we cannot call it a
+     saving, so it is not shown here. */
+  var MIN_DISCOUNT = 15;
+
+  function discountOf(row) {
+    var p = Number(row.price), o = Number(row.original_price);
+    if (!p || !o || o <= 0 || o <= p) return null;   // no provable was-price
+    return (o - p) / o * 100;
+  }
+
+  function isDeal(row) {
+    if (row.in_stock !== true) return false;
+    var d = discountOf(row);
+    return d !== null && d >= MIN_DISCOUNT;
+  }
+
   function card(row) {
     var p = Number(row.price), o = Number(row.original_price);
     var off = (p && o && o > p) ? Math.round((o - p) / o * 100) : -1;
@@ -116,12 +150,17 @@
       var jobs = [];
       for (var i = 0; i < ids.length; i += BATCH) {
         jobs.push(get(API +
-          '?select=external_id,title,price,original_price,image_url,affiliate_url,fetched_at' +
+          '?select=external_id,title,price,original_price,in_stock,image_url,affiliate_url,fetched_at' +
           '&store=eq.Amazon&in_stock=is.true' +
+          '&original_price=not.is.null' +
           '&external_id=in.(' + ids.slice(i, i + BATCH).join(',') + ')'));
       }
       return Promise.all(jobs).then(function (chunks) {
-        var rows = [].concat.apply([], chunks).filter(function (r) { return r.price; });
+        // isDeal does the last word: PostgREST can filter on a column but not
+        // on (original_price - price) / original_price, so the percentage is
+        // settled here. in_stock is selected so the check can see it rather
+        // than trusting that the query filter was not edited away later.
+        var rows = [].concat.apply([], chunks).filter(isDeal);
         if (!rows.length) return;
 
         rows.sort(function (a, b) {

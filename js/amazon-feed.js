@@ -93,8 +93,33 @@
   // original_price made every row come back as 0% -- most Amazon rows carry
   // no was-price -- so the best deals on the site sorted to the bottom and
   // Shop All Deals showed no Amazon at all on the first page.
-  var COLS = 'external_id,title,price,original_price,discount,image_url,' +
+  var COLS = 'external_id,title,price,original_price,discount,in_stock,image_url,' +
              'affiliate_url,fetched_at';
+
+  /* THE 15% FLOOR -- identical to js/amazon-live.js and to the rule
+     scripts/offer_rules.py applies to every feed store. Three copies of one
+     number is two too many, but these two files are plain scripts loaded
+     straight into the page with no module system between them, so the rule
+     is repeated rather than imported. If the floor ever moves, it moves in
+     three places: here, amazon-live.js, and offer_rules.py.
+
+     The prices decide, never the merchant's `discount` field -- that field
+     is a claim, the prices are the fact. A missing was-price returns null,
+     not 0, and null is not a deal: we cannot call a saving what we cannot
+     show. */
+  var MIN_DISCOUNT = 15;
+
+  function discountOf(row) {
+    var p = Number(row.price), o = Number(row.original_price);
+    if (!p || !o || o <= 0 || o <= p) return null;
+    return (o - p) / o * 100;
+  }
+
+  function isDeal(row) {
+    if (row.in_stock !== true) return false;
+    var d = discountOf(row);
+    return d !== null && d >= MIN_DISCOUNT;
+  }
 
   /* opts: {category, subcategory, query, limit}.
 
@@ -141,8 +166,11 @@
           .then(function (rows) {
             return rows
               // Keep only ASINs we actually carry, so every row has the
-              // category and shelf the rest of the site filters on.
-              .filter(function (r) { return r.price && r.title && where[r.external_id]; })
+              // category and shelf the rest of the site filters on, and only
+              // rows that clear the floor on their own prices. The
+              // discount=not.is.null filter above keeps the SORT honest; it
+              // does not vouch for the number, so isDeal still checks.
+              .filter(function (r) { return r.title && where[r.external_id] && isDeal(r); })
               .map(function (r) { return toDeal(r, where[r.external_id]); });
           });
       }
@@ -159,12 +187,13 @@
       for (var i = 0; i < ids.length; i += BATCH) {
         jobs.push(get(API + '?select=' + COLS +
           '&store=eq.Amazon&in_stock=is.true' +
+          '&original_price=not.is.null' +
           '&external_id=in.(' + ids.slice(i, i + BATCH).join(',') + ')'));
       }
       return Promise.all(jobs).then(function (chunks) {
         var rows = [].concat.apply([], chunks);
         return rows
-          .filter(function (r) { return r.price && r.title; })
+          .filter(function (r) { return r.title && isDeal(r); })
           .map(function (r) { return toDeal(r, where[r.external_id]); });
       });
     }).catch(function () { return []; });
