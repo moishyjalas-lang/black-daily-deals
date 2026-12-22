@@ -200,6 +200,19 @@ def check_buttons(page, url: str, faults: list) -> int:
         elif leak["bad"]:
             faults.append((url,
                 f"'{name}' price {key} still shows {leak['bad']} card(s) outside it"))
+        # Dismiss FIRST. This is the one #fclear click in the file and it
+        # was the only one not protected: dismiss() guards the pin clicks at
+        # lines 111, 220 and 250, and this was missed. The notice is
+        # injected after first paint, so it can appear partway through the
+        # price-band loop and land on the button -- which is what killed the
+        # nightly crawl on 21 Dec:
+        #
+        #   <div class="ebf-tm-card"> ... intercepts pointer events
+        #   TimeoutError: Locator.click: Timeout 30000ms exceeded
+        #
+        # Playwright spent 30 seconds retrying a click that could never
+        # land, and the whole crawl died on one page.
+        dismiss(page)
         page.locator("#fclear").click()
         page.wait_for_timeout(300)
     for sel, name, expect in spec:

@@ -42,9 +42,16 @@ jobs:
         run: python3 scripts/gate.py
       - name: Commit
         run: |
-          git config user.name  "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git diff --cached --quiet && { echo "nothing moved tonight"; exit 0; }
-          git commit -m "Nightly: Amazon's own category decides the shelf"
-          git pull --rebase origin main && git push origin main
+          # The one publish, same as every store's refresh. This step used to
+          # end with "git pull --rebase origin main && git push" and no
+          # conflict handling, so the moment a refresh published while the
+          # nightly shelf check was working, the rebase stopped dead:
+          #
+          #   error: could not apply 6cd3e0e... Nightly: Amazon's own
+          #   category decides the shelf
+          #
+          # publish.sh retries, and where the conflict is only in generated
+          # files it yields to the run that already published a complete
+          # build instead of failing the job.
+          scripts/publish.sh "Nightly: Amazon's own category decides the shelf" \
+            "github-actions[bot]" "github-actions[bot]@users.noreply.github.com"
