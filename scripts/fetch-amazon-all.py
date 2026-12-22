@@ -311,48 +311,74 @@ def main() -> None:
     requests = kept = seen = 0
     t0 = time.time()
 
-    for dept in TREE:
+    # JOB 9, 22 Dec: the order shelves are visited in.
+    #
+    # This used to be two nested loops straight down TREE, so shelves were
+    # worked in whatever order the category tree happens to list them. That is
+    # fine while the budget lasts and wrong the moment it does not: when
+    # Amazon throttles or the daily cap lands, the shelves that lose are the
+    # ones the loop had not reached yet, not the ones that needed the least.
+    # A shelf with 3 items and a shelf with 28 were treated alike -- and the
+    # 3-item shelf losing is the only one a shopper would notice.
+    #
+    # So in top-up mode the work is ordered by need, emptiest first, and the
+    # tie-break is the tree's own order so a run is still reproducible. A full
+    # pass keeps tree order exactly as before: it is not rationing anything,
+    # it is visiting everything, and tree order groups requests by department
+    # which is kinder to Amazon's index.
+    work = []
+    for position, dept in enumerate(TREE):
         slug = dept["slug"]
         if only and slug not in only:
             continue
         index = INDEX.get(slug)
         if not index:
             continue
-        for shelf in dept["subcategories"]:
+        for place, shelf in enumerate(dept["subcategories"]):
             have = held.get((slug, shelf["name"]), 0)
             if topup and have >= TARGET:
-                continue
-            words = topup_keywords(shelf) if topup else keywords_for(slug, shelf)
-            pages = 10 if topup else PAGES     # Amazon caps a search at ten pages
-            got_here = 0
-            for kw in words:
-                if topup and have + got_here >= TARGET:
-                    break          # stop spending requests the moment it is full
-                for page in range(1, pages + 1):
-                    items, throttled = search(token, index, kw, page)
-                    requests += 1
-                    time.sleep(PAUSE)
-                    if throttled:
-                        log("  THROTTLED by Amazon -- stopping this run early")
-                        write(found, requests, kept, seen, t0)
-                        return
-                    if not items:
-                        break
-                    for it in items:
-                        seen += 1
-                        asin = it.get("asin")
-                        if not asin or asin in found:
-                            continue
-                        if not has_real_was_price(it):
-                            continue
-                        found[asin] = {
-                            "asin": asin,
-                            "category": slug,
-                            "subcategory": shelf["name"],
-                        }
-                        kept += 1
-                        got_here += 1
-            log(f"  {slug:20s} {shelf['name'][:28]:30s} +{got_here}")
+                continue              # already full; nothing to spend here
+            work.append((have, position, place, slug, index, shelf))
+
+    if topup:
+        work.sort(key=lambda w: (w[0], w[1], w[2]))
+        if work:
+            log(f"order: emptiest first -- {work[0][3]}/{work[0][5]['name']} "
+                f"has {work[0][0]}, {work[-1][3]}/{work[-1][5]['name']} "
+                f"has {work[-1][0]}")
+
+    for have, _position, _place, slug, index, shelf in work:
+        words = topup_keywords(shelf) if topup else keywords_for(slug, shelf)
+        pages = 10 if topup else PAGES     # Amazon caps a search at ten pages
+        got_here = 0
+        for kw in words:
+            if topup and have + got_here >= TARGET:
+                break          # stop spending requests the moment it is full
+            for page in range(1, pages + 1):
+                items, throttled = search(token, index, kw, page)
+                requests += 1
+                time.sleep(PAUSE)
+                if throttled:
+                    log("  THROTTLED by Amazon -- stopping this run early")
+                    write(found, requests, kept, seen, t0)
+                    return
+                if not items:
+                    break
+                for it in items:
+                    seen += 1
+                    asin = it.get("asin")
+                    if not asin or asin in found:
+                        continue
+                    if not has_real_was_price(it):
+                        continue
+                    found[asin] = {
+                        "asin": asin,
+                        "category": slug,
+                        "subcategory": shelf["name"],
+                    }
+                    kept += 1
+                    got_here += 1
+        log(f"  {slug:20s} {shelf['name'][:28]:30s} +{got_here}")
 
     write(found, requests, kept, seen, t0)
 
