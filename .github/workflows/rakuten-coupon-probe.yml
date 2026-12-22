@@ -72,14 +72,33 @@ jobs:
               print("    which is an account request to Rakuten, not code.")
 
           # Some accounts put the non-product feeds in a subdirectory.
-          for d in ("coupon", "coupons", "deals", "promotions"):
+          # ADDITIONAL and GLOBAL are Rakuten's own names and are present on
+          # this account -- the first run of this probe listed them in the
+          # root and then did not open them, which proved nothing about what
+          # is inside. Everything in the root is "mp" (merchandise product),
+          # so if a coupon feed exists at all it is in one of these.
+          for d in ("ADDITIONAL", "GLOBAL", "coupon", "coupons", "deals", "promotions"):
               try:
                   f.cwd("/" + d)
                   sub = []
                   f.retrlines("LIST", sub.append)
                   print("\n--- /%s holds %d entries ---" % (d, len(sub)))
-                  for r in sub[:40]:
+                  for r in sub[:60]:
                       print("   ", r)
+                  # one level deeper: these hold per-merchant folders
+                  for r in sub[:12]:
+                      parts = r.split()
+                      if parts and parts[0].startswith("d"):
+                          try:
+                              f.cwd("/%s/%s" % (d, parts[-1]))
+                              inner = []
+                              f.retrlines("LIST", inner.append)
+                              print("    /%s/%s -> %d entries"
+                                    % (d, parts[-1], len(inner)))
+                              for q in inner[:20]:
+                                  print("       ", q)
+                          except ftplib.error_perm:
+                              pass
                   f.cwd("/")
               except ftplib.error_perm:
                   pass
