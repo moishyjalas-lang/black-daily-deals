@@ -1039,26 +1039,51 @@ a.card .price{
   gap:11px !important;
   align-items:baseline;
 }
+/* GOLD, not white. MJ: "why did you make the letters white I gave you
+   to show you to make it in gold".
+
+   He was right and my reading of his file was wrong: I sampled the
+   brightest forty pixels, which are the specular highlights ON gold
+   lettering, and concluded the type was cream. Sampling the glyphs
+   properly shows the full range -- 77,64,43 in the shadows up to
+   254,248,233 on the highlights -- which is not a flat colour at all.
+   It is a gold gradient, so it is set as one, using the same gold
+   that runs through his frame and his coupon code. */
 .deal-card .price-now,
 a.card .price .now{
-  color:#fef8e9 !important;
   font-size:26px !important;
   font-weight:900;
   letter-spacing:-.015em;
+  background:linear-gradient(170deg,#f7e3b0 2%,#e8b954 38%,#c78b36 72%,#f3d490 100%);
+  -webkit-background-clip:text; background-clip:text;
+  -webkit-text-fill-color:transparent; color:transparent !important;
+}
+/* A browser that cannot clip a background to text falls back to flat
+   gold rather than to transparent, which would be invisible. Written
+   as its own block rather than nested, because CSS nesting inside a
+   rule is newer than this fallback is meant to protect against. */
+@supports not ((background-clip:text) or (-webkit-background-clip:text)){
+  .deal-card .price-now,
+  a.card .price .now{
+    background:none;
+    color:#e8b954 !important;
+    -webkit-text-fill-color:#e8b954;
+  }
 }
 .deal-card .price-was,
 a.card .price .was{
-  color:#c4b6ab !important;
+  color:#a8803c !important;
   font-size:15px !important;
   font-weight:700;
 }
 .deal-card .price-was .ebf-was-amt,
 a.card .price .was .ebf-was-amt{
-  color:#c4b6ab;
+  color:#a8803c;
   text-decoration:line-through; text-decoration-thickness:2px;
+  text-decoration-color:#a8803c;
 }
 .ebf-reg{
-  color:#ada299 !important;
+  color:#8d6c30 !important;
   font-size:11px; font-weight:800; letter-spacing:.09em;
   display:block; line-height:1; margin:0 0 2px;
   vertical-align:baseline;
