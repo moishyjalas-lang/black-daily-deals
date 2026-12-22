@@ -78,13 +78,39 @@
   }
   /* Read the deal off the card itself, so the saved list can show a
      real product later instead of the words "Saved Deal". */
+  function storeName(card) {
+    var el = card.querySelector('.ebf-store-name');
+    if (el) {
+      var t = (el.getAttribute('title') || el.textContent || '').trim();
+      if (t) return t;
+    }
+    var alt = card.querySelector('.ebf-store-badge');
+    if (alt) {
+      var a = (alt.getAttribute('alt') || '').trim();
+      if (a) return a;
+    }
+    var ds = (card.getAttribute('data-store') || '').trim();
+    if (ds) return ds;
+    var n = card.querySelector('.store') || card.querySelector('.card-store');
+    var s = n ? n.textContent.trim() : '';
+    /* Never record a discount as a shop. If all we can see is "55% off",
+       we know less than nothing about the store, so say nothing. */
+    return /^[\d.]+%\s*off$/i.test(s) || /^-?\d+%$/.test(s) ? '' : s;
+  }
+
   function dealOf(card) {
     var pick = function (sel) { var n = card.querySelector(sel); return n ? n.textContent.trim() : ''; };
     var img = card.querySelector('.card-img-wrap img, .shot img');
     var link = card.matches('a[href]') ? card : card.querySelector('a[href]');
     return {
       title: pick('.card-title') || pick('.name'),
-      store: pick('.ebf-store-name') || pick('.store') || pick('.card-store'),
+      /* storeBadge() replaces the store name with MJ's plaque and moves
+         the name to the element's title, so textContent is empty by the
+         time the heart is pressed. It then fell through to .store, which
+         on a shelf card carries the DISCOUNT -- so a saved Amazon deal
+         went onto the list with its store recorded as "55% off".
+         Measured on /deals/pets/dog/ before this line changed. */
+      store: storeName(card),
       /* three card shapes, three price selectors. Reading only
          .price-now left Amazon shelf cards saving with no price at
          all, so the saved page showed a title and nothing else. */

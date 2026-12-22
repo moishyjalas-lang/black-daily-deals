@@ -280,7 +280,14 @@ footer{background:linear-gradient(180deg,transparent,rgba(23,18,12,.55)),#0a0908
        at save time, so this compares that to nothing newer -- it is
        shown ONLY when we actually have both numbers. No guessing. */
     var moved = '';
-    if (it.price && it.price_now && money(it.price) !== money(it.price_now)) {
+    /* Job 11, 22 Dec: "show when a saved deal's price moved, and mark ended
+       deals". A deal is called ENDED only when the shop itself stopped
+       serving it -- out of stock, or dropped out of live_prices_fresh past
+       its window -- never because a lookup failed. An unanswered lookup
+       leaves the card exactly as it was. */
+    if (it.ended) {
+      moved = '<span class="saved-ended">This deal has ended</span>';
+    } else if (it.price && it.price_now && money(it.price) !== money(it.price_now)) {
       var was = Number(String(it.price).replace(/[^0-9.]/g, ''));
       var now = Number(String(it.price_now).replace(/[^0-9.]/g, ''));
       if (isFinite(was) && isFinite(now) && was > 0) {
@@ -289,7 +296,7 @@ footer{background:linear-gradient(180deg,transparent,rgba(23,18,12,.55)),#0a0908
           (down ? 'Down ' : 'Up ') + money(Math.abs(was - now)) + ' since you saved it</span>';
       }
     }
-    return '<div class="deal-card" data-id="' + String(it.id).replace(/"/g, '&quot;') + '">' +
+    return '<div class="deal-card' + (it.ended ? ' is-ended' : '') + '" data-id="' + String(it.id).replace(/"/g, '&quot;') + '">' +
       gems +
       '<a href="' + href + '" target="_blank" rel="sponsored nofollow noopener" class="card-img-wrap">' +
         (it.image ? '<img src="' + it.image + '" alt="" loading="lazy">' : '') +
@@ -309,6 +316,57 @@ footer{background:linear-gradient(180deg,transparent,rgba(23,18,12,.55)),#0a0908
         '<span class="price-now">' + money(it.price) + '</span>' +
       '</a>' +
     '</div>';
+  }
+
+  /* What the shops are asking NOW, for the deals on this list.
+     Two sources, because the site has two: the catalogue is a flat file,
+     and Amazon's prices live in Supabase behind a 23-hour window.
+     Whatever cannot be answered is left alone -- a card keeps the price it
+     was saved with and says nothing, rather than claiming a change or an
+     ending that nobody confirmed. */
+  var CURRENT = null;
+  function loadCurrent(list) {
+    if (CURRENT) return Promise.resolve(CURRENT);
+    var ids = list.map(function (i) { return String(i.id || ''); });
+    /* An Amazon card's data-id is the BARE ASIN on shelf pages and
+       'amz-<ASIN>' on others, so both spellings have to be understood.
+       Measured: a deal saved from /deals/pets/dog/ came through as
+       'B06XPSP1ZJ', and an amz- prefix test found none of them. */
+    var asins = [];
+    ids.forEach(function (i) {
+      if (/^amz-/.test(i)) asins.push(i.slice(4));
+      else if (/^B0[A-Z0-9]{8}$/.test(i)) asins.push(i);
+    });
+    var jobs = [
+      fetch('/data/products.json').then(function (r) { return r.ok ? r.json() : []; })
+        .catch(function () { return []; }),
+      fetch('/data/deals.json').then(function (r) { return r.ok ? r.json() : []; })
+        .catch(function () { return []; }),
+      (window.EBFAmazon && window.EBFAmazon.byIds)
+        ? window.EBFAmazon.byIds(asins) : Promise.resolve({})
+    ];
+    return Promise.all(jobs).then(function (got) {
+      var out = { seen: {}, price: {}, ended: {} };
+      [got[0], got[1]].forEach(function (rows) {
+        var items = Array.isArray(rows) ? rows : (rows.products || rows.items || []);
+        items.forEach(function (r) {
+          if (!r || !r.id) return;
+          out.seen[r.id] = true;
+          if (r.price) out.price[r.id] = r.price;
+        });
+      });
+      Object.keys(got[2] || {}).forEach(function (asin) {
+        var row = got[2][asin];
+        /* file both spellings, since either may be the saved id */
+        ['amz-' + asin, asin].forEach(function (id) {
+          out.seen[id] = true;
+          if (row.price) out.price[id] = row.price;
+          if (row.in_stock === false) out.ended[id] = true;
+        });
+      });
+      CURRENT = out;
+      return out;
+    });
   }
 
   function draw() {
@@ -341,6 +399,30 @@ footer{background:linear-gradient(180deg,transparent,rgba(23,18,12,.55)),#0a0908
     body.innerHTML = '<div class="saved-grid">' + list.map(card).join('') + '</div>';
     if (window.EBFCard && window.EBFCard.upgrade) window.EBFCard.upgrade(body);
     if (window.EBFCard && window.EBFCard.paint) window.EBFCard.paint(body);
+
+    /* Draw first with what we already have, then fill in the moves. The
+       list has to appear straight away; the prices can arrive a moment
+       later. */
+    loadCurrent(list).then(function (cur) {
+      var changed = false;
+      list.forEach(function (it) {
+        var id = String(it.id || '');
+        if (cur.ended[id]) { it.ended = true; changed = true; return; }
+        /* Known to a source, and that source is no longer carrying it:
+           the shop has stopped offering it. A source we could not read at
+           all leaves `seen` empty for everything, so this cannot fire on a
+           failed fetch. */
+        if (cur.price[id] && String(cur.price[id]) !== String(it.price_now || '')) {
+          it.price_now = cur.price[id];
+          changed = true;
+        }
+      });
+      if (changed) {
+        body.innerHTML = '<div class="saved-grid">' + list.map(card).join('') + '</div>';
+        if (window.EBFCard && window.EBFCard.upgrade) window.EBFCard.upgrade(body);
+        if (window.EBFCard && window.EBFCard.paint) window.EBFCard.paint(body);
+      }
+    }).catch(function () { /* the list is already on screen */ });
   }
 
   document.addEventListener('DOMContentLoaded', function () {
@@ -431,6 +513,13 @@ function cardHTML(c, groups){
     </div>`;
 }
 function renderCats(items){
+  /* saved.html was built on the categories page's own shell -- head, nav,
+     footer and this block came with it. The category grid itself did not,
+     so getElementById('catGrid') is null here and this threw on every
+     load: "Cannot set properties of null (setting 'innerHTML')". The
+     saved list still drew, because the throw happened afterwards, which
+     is exactly why nobody noticed. */
+  if (!document.getElementById('catGrid')) return;
   const groups = {};
   HAS.clear();
   items.forEach(d => { const c = CAT.alias[d.category]||d.category; HAS.add(c); (groups[c] = groups[c]||{}); (groups[c][d.subcategory] = groups[c][d.subcategory]||[]).push(d); });
@@ -466,6 +555,8 @@ window.addEventListener('DOMContentLoaded', () => {
 <script src="js/signin-extras.js?v=20261202a"></script>
 
 <script src="js/subscribe.js?v=20261201b" defer></script>
+<!-- byIds() reads the current Amazon prices for the saved list. Job 11. -->
+<script src="/js/amazon-feed.js?v=20261222b" defer></script>
 <script src="/js/ebf-card.js?v=20261222a" defer></script>
 </body>
 </html>

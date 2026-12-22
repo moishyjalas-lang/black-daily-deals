@@ -846,3 +846,29 @@ a.card .ebf-store-badge{
   .deal-card .ebf-store-badge,
   a.card .ebf-store-badge{ height:23px; }
 }
+
+/* ---------- 18. A SAVED DEAL THAT MOVED, OR ENDED ----------
+   Job 11, 22 Dec. The saved page compares the price on the card when
+   it was saved against what the shop is asking now.
+
+   "Ended" is only ever said when the shop stopped serving it. A
+   lookup that fails leaves the card exactly as it was, because
+   telling someone their deal is gone when it is not is worse than
+   saying nothing. */
+.saved-moved{
+  display:block; margin-top:6px; font-size:12px; font-weight:700;
+  letter-spacing:.02em; color:#7ad98f;
+}
+.saved-moved.up{ color:#e8a87c; }
+.saved-ended{
+  display:inline-block; margin-top:6px; font-size:12px; font-weight:800;
+  letter-spacing:.06em; text-transform:uppercase;
+  color:#2a1a0c; background:linear-gradient(110deg,#b9b2a6,#e6e1d7 48%,#b9b2a6);
+  padding:3px 9px; border-radius:999px;
+}
+/* The picture dims; MJ's frame does not. The frame is his artwork and
+   a dead deal is no reason to grey it out. */
+.deal-card.is-ended .card-img-wrap img,
+a.card.is-ended .shot img{ filter:grayscale(1) brightness(.78); }
+.deal-card.is-ended .card-price,
+a.card.is-ended .card-price{ filter:saturate(.35) brightness(.86); }

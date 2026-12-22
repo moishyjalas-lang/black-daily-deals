@@ -199,5 +199,35 @@
     }).catch(function () { return []; });
   }
 
-  root.EBFAmazon = { load: load, toDeal: toDeal };
+  /* Current prices for ids we already know about.
+     Job 11, 22 Dec: the saved page has to say whether a deal the shopper
+     put on their list has moved, or ended. It knows what the card said at
+     save time; this is the other half of that comparison.
+
+     live_prices_fresh only serves rows inside their window, so an ASIN
+     that comes back missing is genuinely not showable -- which is exactly
+     what "this deal has ended" means. Reading the underlying table would
+     defeat that, so it is not read.
+
+     Returns a plain object: ASIN -> {price, in_stock}. */
+  function byIds(ids) {
+    var want = (ids || []).filter(Boolean).slice(0, 600);
+    if (!want.length) return Promise.resolve({});
+    var jobs = [];
+    for (var i = 0; i < want.length; i += BATCH) {
+      jobs.push(get(API + '?select=external_id,price,in_stock&store=eq.Amazon' +
+        '&external_id=in.(' + want.slice(i, i + BATCH).join(',') + ')'));
+    }
+    return Promise.all(jobs).then(function (sets) {
+      var out = {};
+      sets.forEach(function (rows) {
+        (rows || []).forEach(function (r) {
+          out[r.external_id] = { price: r.price, in_stock: r.in_stock };
+        });
+      });
+      return out;
+    });
+  }
+
+  root.EBFAmazon = { load: load, toDeal: toDeal, byIds: byIds };
 })(window);
