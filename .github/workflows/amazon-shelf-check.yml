@@ -65,6 +65,22 @@ jobs:
           python3 scripts/build-department-hubs.py
           python3 scripts/build-showroom.py
           python3 scripts/build-category-html.py
+          # The sitemap too. Moving a product between shelves changes which
+          # pages exist, and this step rebuilt the pages while leaving the
+          # sitemap describing the old set. The gate caught it on 22 Dec
+          # ("sitemap-hubs.xml ... not committed") and was right to: a
+          # sitemap that disagrees with the site is what the 3-4 Dec bug was.
+          python3 scripts/build-sitemap.py
+      - name: Stage before the gate
+        run: |
+          # Order matters, and getting it wrong is what failed this workflow
+          # on 22 Dec. Gate check 20 asks "did the rebuild change a generated
+          # page that nobody will commit", and it can only answer honestly
+          # once the work is staged -- run before staging, every legitimately
+          # rebuilt page looks abandoned. scripts/ship.sh stages first for
+          # exactly this reason; this workflow still did it the old way.
+          git add -A
+          git diff --cached --name-only | sed 's/^/    /' | head -20
       - name: Gate
         run: python3 scripts/gate.py
       - name: Commit

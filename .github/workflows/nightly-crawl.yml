@@ -41,6 +41,15 @@ jobs:
             echo '### Every pin and button'
             echo '```'; cat clicks.txt; echo '```'
           } > body.md
+          # The label has to exist before anything can be filed under it.
+          # On 22 Dec this step died with "could not add label: 'crawl' not
+          # found" -- the crawl itself had finished fine and the run was
+          # marked failed for a missing label. Created now, and created here
+          # too so the workflow does not depend on a repository setting
+          # nobody can see from the code.
+          gh label create crawl --color 0E8A16 \
+            --description "Opened by the nightly crawl when it finds a broken link or a dead page" \
+            2>/dev/null || true
           n=$(gh issue list --label crawl --state open \
                 --json number --jq '.[0].number' 2>/dev/null || true)
           if [ -n "$n" ]; then
