@@ -38,7 +38,13 @@
   --ebf-bar-b:#f4b648;
   --ebf-bar-c:#d7902c;
   --ebf-ink:#17120b;
-  --ebf-frame:19px;         /* 52px of his rail, scaled to a 256px card */
+  --ebf-frame:25px;         /* his rail, thick enough to stay bright */
+  /* 22 Dec. 19px squeezed 52px of his rail into too little space and
+     the bright lines blended into the dark ones -- MJ: "the gold
+     shine is way too dark ... light very shiny gold". At 25px the
+     highlights, the ornaments and the sparkle glints all survive.
+     Brightening the image with a filter was tried and rejected: it
+     washed the product photo out and it alters his artwork. */
   --ebf-chamfer:17px;       /* 45-degree corner cut */
 }
 
@@ -263,7 +269,7 @@ a.card .price .was::before{
 /* ---------- 10. Small screens ----------
    The frame thins so the picture keeps its share of a phone. */
 @media (max-width:560px){
-  :root{ --ebf-frame:14px; --ebf-chamfer:13px; }
+  :root{ --ebf-frame:17px; --ebf-chamfer:13px; }
   .ebf-gem{ width:26px; height:26px; }
   .deal-card .wish-btn, a.card .wish-btn,
   .deal-card .ebf-alert, a.card .ebf-alert{ width:35px; height:35px; min-width:35px; }

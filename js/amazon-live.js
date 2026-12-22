@@ -106,7 +106,10 @@
     a.setAttribute('data-id', row.external_id || '');
     /* when this price was read, for the "checked X ago" line and for
        Amazon clause 2(i) */
-    if (row.checked_at || row.updated_at) a.setAttribute('data-verified', row.checked_at || row.updated_at);
+    /* live_prices_fresh calls it fetched_at -- that is the moment the
+       price was actually read from Amazon, which is exactly what
+       clause 2(i) asks us to show. */
+    if (row.fetched_at) a.setAttribute('data-verified', row.fetched_at);
 
     var gems = '<i class="ebf-gem tl"></i><i class="ebf-gem tr"></i>' +
                '<i class="ebf-gem bl"></i><i class="ebf-gem br"></i>';

@@ -230,6 +230,48 @@
 
      This is additive and idempotent: it moves nodes that already
      exist, it never invents a price, a discount or a coupon. */
+  /* ---- bring the other card types into the same shape ----------
+     MJ, 22 Dec: "everywhere where there's a card that I have inside
+     it has to have that design immediately."
+
+     Besides .deal-card and a.card the site still built two more
+     product cards with their own class prefixes: .bf-card on the
+     Black Friday page and .amz-card on search. Rather than style
+     each one separately -- which is how the site ended up with
+     three looks in the first place -- their inner classes are
+     renamed to the standard ones here, and then the SAME upgrade
+     runs over them. One implementation, four card types.
+
+     A new card type only needs a line in this table. */
+  var FAMILIES = [
+    { sel: '.bf-card',  map: { 'bf-shot':'shot', 'bf-off':'off', 'bf-info':'info',
+                               'bf-name':'name', 'bf-store':'store', 'bf-price':'price',
+                               'bf-was':'was' } },
+    { sel: '.amz-card', map: { 'amz-badge':'off', 'amz-name':'name', 'amz-store':'store',
+                               'amz-price':'price', 'amz-was':'was' } }
+  ];
+  function normalise(root) {
+    for (var f = 0; f < FAMILIES.length; f++) {
+      var fam = FAMILIES[f];
+      var cards = (root || d).querySelectorAll(fam.sel);
+      for (var i = 0; i < cards.length; i++) {
+        var c = cards[i];
+        if (c.classList.contains('card')) continue;   /* already done */
+        for (var from in fam.map) {
+          var kids = c.querySelectorAll('.' + from);
+          for (var k = 0; k < kids.length; k++) {
+            kids[k].classList.remove(from);
+            kids[k].classList.add(fam.map[from]);
+          }
+        }
+        /* the Amazon partner card carries no photo and no price by
+           design -- the Associates licence forbids storing either --
+           so it keeps its note and simply has no .shot. */
+        c.classList.add('card');
+      }
+    }
+  }
+
   var GEMS = ['tl', 'tr', 'bl', 'br'];
   function upgrade(card) {
     if (!card || card.querySelector('.ebf-gem')) return;
@@ -294,7 +336,8 @@
     }
   }
   function upgradeAll(root) {
-    var cards = (root || d).querySelectorAll('a.card, .deal-card');
+    normalise(root);
+    var cards = (root || d).querySelectorAll('a.card, .deal-card, .bf-card, .amz-card');
     for (var i = 0; i < cards.length; i++) { upgrade(cards[i]); stampChecked(cards[i]); }
   }
 
