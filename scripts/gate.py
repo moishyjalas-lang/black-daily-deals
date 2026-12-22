@@ -235,6 +235,19 @@ STEPS = [
         "the code; his browser was not asking for it.",
     ),
     (
+        "The committed category tree is what its generator produces",
+        ["python3", "scripts/check-generated-tree.py"],
+        "399 shelves were written straight into data/category-tree.json on 22 "
+        "Dec. That file is an OUTPUT of scripts/category_tree.py, so two things "
+        "were true at once: anything importing the module saw 224 shelves "
+        "instead of 623 -- which is why the nightly Amazon top-up worked 148 "
+        "shelves, reported success every night, and left the 402 that MJ's 113 "
+        "gold pictures belong to empty -- and one run of that script would have "
+        "deleted all 399 without a word. The module now absorbs what the JSON "
+        "holds; this is what keeps the two halves agreeing. Proved by disabling "
+        "the absorb step: the check goes red and names all 400.",
+    ),
+    (
         "Every live data file the browser reads has a job keeping it fresh",
         ["python3", "scripts/check-data-freshness.py"],
         "The coupon chips shipped on 22 Dec reading data/store-coupons.json, "
