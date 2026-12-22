@@ -642,3 +642,20 @@ a.card .ebf-checked b{ color:#e2b887; font-weight:700; }
 .empty-state .ebf-ico-heart,
 .empty .ebf-ico-bell,
 .empty .ebf-ico-heart{ height:38px; opacity:.85; margin-bottom:6px; }
+
+/* ---- the store line must not eat the store name ----
+   22 Dec, found on a type/ page. That builder puts the price
+   VERDICT in the .off slot -- "Lowest since 13 December" rather
+   than "28% OFF" -- and .off was set flex:0 0 auto so it took the
+   whole row and the store name clipped to "G..".
+
+   A badge is worth less than knowing which shop it is, so the
+   store name keeps a floor and a long badge drops to its own line
+   instead of crushing it. */
+.deal-card .card-store,
+a.card .store{ flex-wrap:wrap; row-gap:5px; }
+.deal-card .card-store .ebf-store-name,
+a.card .store .ebf-store-name{ min-width:4.5em; }
+.deal-card .card-store .badge-off,
+.deal-card .card-store .off,
+a.card .store .off{ max-width:100%; white-space:normal; }

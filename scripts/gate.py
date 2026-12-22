@@ -42,6 +42,17 @@ STEPS = [
         "step, because a gate that cannot run is worth less than no gate.",
     ),
     (
+        "Every page that shows a card loads the card's design",
+        ["python3", "scripts/check-card-assets.py"],
+        "MJ asked three separate times for the card design to be on every "
+        "card on the site, and it kept not being, because the answer was "
+        "checked by eye one page at a time. 128 pages were missing "
+        "js/ebf-card.js -- every type/ page, the Black Friday page after a "
+        "rebase dropped the edit, the glitch shelf which never had it. A "
+        "card without it renders on the OLD look, right beside the new one, "
+        "which is the doubling he has objected to from the start.",
+    ),
+    (
         "Every workflow rebuilds what the gate rebuilds",
         ["python3", "scripts/check-rebuild-list.py"],
         "On 22 Dec the gate ran build-type-pages.py and not one gated "

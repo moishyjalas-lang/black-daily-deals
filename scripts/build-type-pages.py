@@ -544,6 +544,7 @@ def page(type_slug, spec, items, history, stamp, siblings, matches):
   </footer>
 </div>
 {subscribe_block.script_tag(ASSET_V)}
+<script src="/js/ebf-card.js?v=20261222a" defer></script>
 </body>
 </html>
 """
@@ -647,6 +648,7 @@ def index_page(built, stamp):
   </footer>
 </div>
 {subscribe_block.script_tag(ASSET_V)}
+<script src="/js/ebf-card.js?v=20261222a" defer></script>
 </body>
 </html>
 """
@@ -865,6 +867,7 @@ def compare_page(stamp):
   </footer>
 </div>
 {subscribe_block.script_tag(ASSET_V)}
+<script src="/js/ebf-card.js?v=20261222a" defer></script>
 </body>
 </html>
 """
@@ -1003,6 +1006,7 @@ def out_of_stock_page(type_slug, spec, stamp, siblings,
   </footer>
 </div>
 {subscribe_block.script_tag(ASSET_V)}
+<script src="/js/ebf-card.js?v=20261222a" defer></script>
 </body>
 </html>
 """

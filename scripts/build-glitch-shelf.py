@@ -221,6 +221,7 @@ footer{margin-top:50px;color:#8d8372;font-size:13px;line-height:1.6;}
 <style>{css}</style>
 {page_shell.overlay_tags(ASSET_V)}
 <script type="application/ld+json">{json.dumps(breadcrumb)}</script>
+<link rel="stylesheet" href="/css/ebf-card.css?v=20261222a">
 </head>
 <body data-dept="glitch">
 <div class="wrap">
@@ -260,6 +261,7 @@ footer{margin-top:50px;color:#8d8372;font-size:13px;line-height:1.6;}
 </div>
 <script src="/js/deal-score.js?{ASSET_V}" defer></script>
 <script src="/js/glitch-live.js?{ASSET_V}" defer></script>
+<script src="/js/ebf-card.js?v=20261222a" defer></script>
 </body>
 </html>
 """

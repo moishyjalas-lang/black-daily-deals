@@ -2976,7 +2976,8 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
 <script src="/js/amazon-feed.js?v=20261221b" defer></script>
 <script src="/js/amazon-live.js?v={ASSET_V}" defer></script>
 <script src="/js/ebf-card.js?v=20261222a" defer></script>
-{PAGE_JS}</body>
+{PAGE_JS}<script src="/js/ebf-card.js?v=20261222a" defer></script>
+</body>
 </html>
 """
     d = out_dir

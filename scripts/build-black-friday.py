@@ -410,6 +410,7 @@ def main() -> int:
     deals appear here or what the numbers above say.
   </footer>
 </div>
+<script src="/js/ebf-card.js?v=20261222a" defer></script>
 </body>
 </html>
 """
