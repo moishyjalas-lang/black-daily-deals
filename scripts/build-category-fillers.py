@@ -65,6 +65,29 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "category-fillers.json"
 BEST = 10                      # "the best 10", as asked
 
+# JOB 10, 22 Dec: a thin shelf pulls harder on the other stores.
+#
+# MJ: "Where Amazon is thin on a shelf, the same shelf pulls from CJ, Rakuten
+# and eBay. The shopper just sees a full shelf."
+#
+# Shelves already carried several stores. What nothing did was NOTICE. BEST
+# was a flat 10 for every shelf, so a shelf holding 3 of our own products and
+# a shelf holding 40 were filled to exactly the same depth -- and the one
+# holding 3 is the only one where it matters.
+#
+# The allowance now scales with the gap to TARGET, and it is deliberately
+# ADDITIVE ONLY: max(BEST, ...), never less than the 10 every shelf gets
+# today. A shelf that is already healthy is left exactly as it was, so this
+# cannot thin out a page that currently looks right. Only the shelves with a
+# real gap change, and they only gain.
+FILL_TARGET = 30               # the same 30 fetch-amazon-all.py works to
+FILL_MAX = 24                  # ceiling on the deepened pull
+
+def fill_allowance(own: int) -> int:
+    """How many other-store rows this shelf may pull. Never below BEST."""
+    need = max(0, FILL_TARGET - int(own or 0))
+    return max(BEST, min(need, FILL_MAX))
+
 EBAY_CAMPAIGN = "5339254662"   # eBay Partner Network, approved
 AMAZON_TAG = "everydaybl079-20"
 
@@ -192,9 +215,12 @@ def main():
             key = (dept["slug"], sub["name"])
             term = "%s %s" % (sub["name"], dept["name"]) if len(sub["name"]) < 14 else sub["name"]
             mine = by_sub.get(key, [])
+            # How thin is this shelf? That decides how hard it pulls on the
+            # other stores (job 10). Counted before anything is trimmed.
+            allow = fill_allowance(stock.get(key, 0))
             # best first: a listing we have a price for beats one we do not,
             # and nothing here is allowed to claim a discount either way
-            mine = sorted(mine, key=lambda x: (x.get("price") is None, x.get("title") or ""))[:BEST]
+            mine = sorted(mine, key=lambda x: (x.get("price") is None, x.get("title") or ""))[:allow]
             if mine:
                 filled += 1
             else:
@@ -209,7 +235,7 @@ def main():
                        "brand": a.get("brand"),
                        "url": a.get("affiliate_url") or a.get("url")}
                       for a in a_rows if (a.get("title") or a.get("name"))
-                      and (a.get("affiliate_url") or a.get("url"))][:BEST]
+                      and (a.get("affiliate_url") or a.get("url"))][:allow]
 
             out["%s|%s" % key] = {
                 "department": dept["name"],
@@ -243,7 +269,19 @@ def main():
 
     payload = {
         "generated": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
-        "best_per_category": BEST,
+        # Was a flat BEST, which stopped being true with job 10: the pull is
+        # now per shelf, deeper where the shelf is thin. Recording the old
+        # single number would have been a quietly wrong field in a data file,
+        # which is worse than no field.
+        "best_per_category": BEST,          # the floor every shelf still gets
+        "fill_allowance": {
+            "floor": BEST,
+            "ceiling": FILL_MAX,
+            "target": FILL_TARGET,
+            "note": "A shelf pulls max(floor, min(target - own_products, "
+                    "ceiling)) rows from the other stores, so a thin shelf "
+                    "pulls harder and a healthy one is untouched.",
+        },
         "partners": {
             "ebay": {"state": "bulk_links", "api": "pending (case 00460345)",
                      "may_claim_discount": False},
