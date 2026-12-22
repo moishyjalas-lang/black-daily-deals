@@ -258,8 +258,16 @@ def main() -> int:
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
       </a>
     </div>
-    <div class="ds-grid">
-      {"".join(card_html(c) for c in cards)}
+    <div class="ds-strip">
+      <button class="ds-arrow ds-prev" type="button" aria-label="Previous departments" aria-controls="ds-grid" hidden>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 5 8 12 15 19"/></svg>
+      </button>
+      <div class="ds-grid" id="ds-grid" tabindex="0" role="group" aria-label="Departments, scrolls sideways">
+        {"".join(card_html(c) for c in cards)}
+      </div>
+      <button class="ds-arrow ds-next" type="button" aria-label="More departments" aria-controls="ds-grid" hidden>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 5 16 12 9 19"/></svg>
+      </button>
     </div>
     <a class="ds-explore" href="categories.html">Explore all deals
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
