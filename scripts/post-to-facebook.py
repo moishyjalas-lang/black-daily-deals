@@ -50,6 +50,9 @@ import urllib.request
 from datetime import datetime, timezone
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import deal_score                        # noqa: E402
+
 FEED_DIR = ROOT / "feeds" / "pinterest"
 STATE = ROOT / "data" / "facebook-posted.json"
 GRAPH = "https://graph.facebook.com/v23.0"
@@ -148,7 +151,28 @@ def candidates() -> list:
             fell = 0
         if fell < MIN_REAL_DROP:
             continue
+        # Job 7, 22 Dec: the same score the shelves and the home page use,
+        # but fed OUR recorded prices rather than a merchant's list price.
+        #
+        # This is the part worth being careful about. The score itself is
+        # percent off x sqrt(dollars saved), and the obvious way to apply it
+        # here would be to score the merchant's was-price -- which is exactly
+        # what the docstring above warns against, because ranking on a
+        # merchant's headline put five identical 80%-off rows from one store
+        # at the top, the signature of an invented list price.
+        #
+        # So the inputs stay honest and only the ranking changes: `fell` is
+        # measured against the price WE recorded, and `saved` is the money we
+        # actually watched come off. A $600 television we watched fall $200
+        # now outranks a $4 phone case we watched fall 70%, and every number
+        # in the post is still one we can show our working for.
+        try:
+            saved = max(prev - nowf, 0.0)
+        except (TypeError, ValueError):
+            saved = 0.0
         out.append({
+            "score": deal_score.score(fell, nowf) if saved > 0 else deal_score.NO_DEAL,
+            "saved": saved,
             "id": pid,
             "link": f"https://www.blackfridaydealseveryday.com/deal/{page.stem}",
             "title": p["title"],
@@ -168,7 +192,13 @@ def candidates() -> list:
     # Amazon cut now outranks a thin drop we happen to have history for,
     # which is what MJ meant by Amazon being part of the system.
     out.extend(amazon_candidates())
-    out.sort(key=lambda d: (rank.get(d["kind"], 9), -d["fell"]))
+    # Our own recorded lows still lead on evidence -- that tier is the
+    # stronger claim and the score does not override it. Inside a tier the
+    # score decides, where it used to be -d["fell"]: percent alone sent out
+    # the steepest cut rather than the best deal.
+    out.sort(key=lambda d: (rank.get(d["kind"], 9),
+                            -d.get("score", deal_score.NO_DEAL),
+                            -d["fell"]))
     return out
 
 
@@ -222,6 +252,11 @@ def amazon_candidates() -> list:
         # than posting a bare percentage we cannot show the working for.
         if not was or float(was) <= float(price):
             continue
+        # Amazon joins the same pool, so it is scored by the same rule or it
+        # cannot be ranked against the rest. Here the was-price IS Amazon's
+        # own and the post says so in those words, which is the one case
+        # where a merchant's list price is the claim being made rather than
+        # a number we are standing behind ourselves.
         out.append({
             "id": "amz-" + str(row.get("external_id")),
             "link": link,
@@ -231,6 +266,9 @@ def amazon_candidates() -> list:
             "line": f"Amazon lists it at ${money(was)}",
             "kind": "amazon",
             "fell": int(off),
+            "score": deal_score.score_offer(
+                {"price": price, "original_price": was}),
+            "saved": max(float(was) - float(price), 0.0),
             "image": row.get("image_url"),
         })
     return out
