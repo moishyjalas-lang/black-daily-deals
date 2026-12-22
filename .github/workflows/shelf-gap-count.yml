@@ -74,6 +74,14 @@ jobs:
             gap-count.txt
           if-no-files-found: warn
 
+      - name: Rebuild what the gate rebuilds, before staging
+        run: |
+          # 22 Dec. The gate rebuilds generated pages and then asks what the
+          # rebuild changed that nobody staged. This workflow never ran
+          # build-type-pages.py, so the gate wrote type/*.html itself and
+          # failed the run for its own output. One shared list now, guarded
+          # by scripts/check-rebuild-list.py.
+          scripts/rebuild-generated.sh
       - name: Stage before the gate
         run: |
           git add -A

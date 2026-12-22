@@ -54,5 +54,13 @@ jobs:
       # All of it lives in scripts/gate.py, deliberately, so that what CI
       # runs and what can be run locally before pushing are the same thing.
       # Two copies of a checklist become two different checklists.
+      - name: Rebuild what the gate rebuilds, before staging
+        run: |
+          # 22 Dec. The gate rebuilds generated pages and then asks what the
+          # rebuild changed that nobody staged. This workflow never ran
+          # build-type-pages.py, so the gate wrote type/*.html itself and
+          # failed the run for its own output. One shared list now, guarded
+          # by scripts/check-rebuild-list.py.
+          scripts/rebuild-generated.sh
       - name: Gate
         run: python3 scripts/gate.py

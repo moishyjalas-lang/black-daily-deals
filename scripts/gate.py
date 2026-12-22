@@ -42,6 +42,16 @@ STEPS = [
         "step, because a gate that cannot run is worth less than no gate.",
     ),
     (
+        "Every workflow rebuilds what the gate rebuilds",
+        ["python3", "scripts/check-rebuild-list.py"],
+        "On 22 Dec the gate ran build-type-pages.py and not one gated "
+        "workflow did, so the gate wrote type/*.html itself and then failed "
+        "the run for leaving them unstaged. 'amazon shelf check' died that "
+        "way at 16:38 after finishing all its real work. Adding the missing "
+        "line to each workflow would fix today and drift again the next time "
+        "a builder joins the gate, so this compares the lists instead.",
+    ),
+    (
         "Rebuild everything this branch generates",
         ["python3", "scripts/build-type-pages.py"],
         "The pages must be a pure function of the committed catalogue. If "

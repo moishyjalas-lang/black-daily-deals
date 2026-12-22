@@ -71,6 +71,14 @@ jobs:
           # ("sitemap-hubs.xml ... not committed") and was right to: a
           # sitemap that disagrees with the site is what the 3-4 Dec bug was.
           python3 scripts/build-sitemap.py
+      - name: Rebuild what the gate rebuilds, before staging
+        run: |
+          # 22 Dec. The gate rebuilds generated pages and then asks what the
+          # rebuild changed that nobody staged. This workflow never ran
+          # build-type-pages.py, so the gate wrote type/*.html itself and
+          # failed the run for its own output. One shared list now, guarded
+          # by scripts/check-rebuild-list.py.
+          scripts/rebuild-generated.sh
       - name: Stage before the gate
         run: |
           # Order matters, and getting it wrong is what failed this workflow
