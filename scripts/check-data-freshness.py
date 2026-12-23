@@ -145,12 +145,41 @@ def script_that_writes(rel, _depth=0):
     return direct + via
 
 
+def supabase_fired():
+    """Workflow files that Supabase Cron fires instead of GitHub.
+
+    GitHub's scheduler measurably drops the FREQUENT jobs on this repo
+    (23 Dec: amazon-coupons 0 of 4 expected runs, refresh-coupons 1 of 5,
+    price-health 1 of 2, while both DAILY jobs fired on time). Those three
+    moved to Supabase Cron -> ops.fire_workflow, the mechanism refresh-products
+    and health-check have used for weeks, and their GitHub schedule blocks
+    were removed so the two cannot double-fire.
+
+    A workflow fired that way has no 'schedule:' line, so this function is
+    what stops it looking unscheduled. It does NOT take a comment's word for
+    it: the name has to appear in check-cron-alive.py's WATCHED dict, which
+    asks GitHub every 12 hours whether runs ACTUALLY happened and goes red
+    when one is overdue -- a live check, not a claim in a file. Delete the
+    cron job in Supabase and cron-alive reports it; delete it from WATCHED
+    and the workflow stops counting as scheduled here.
+    """
+    alive = ROOT / "scripts" / "check-cron-alive.py"
+    if not alive.exists():
+        return set()
+    text = alive.read_text(encoding="utf-8", errors="replace")
+    block = re.search(r"WATCHED\s*=\s*\{(.*?)\}", text, re.S)
+    if not block:
+        return set()
+    return set(re.findall(r"['\"]([\w.-]+\.yml)['\"]", block.group(1)))
+
+
 def scheduled_scripts():
     """Scripts that some workflow runs on a cron, not only on dispatch."""
     runs = set()
+    watched = supabase_fired()
     for wf in sorted((ROOT / ".github" / "workflows").glob("*.yml")):
         text = wf.read_text(encoding="utf-8", errors="replace")
-        if not re.search(r"^\s*schedule:", text, re.M):
+        if not re.search(r"^\s*schedule:", text, re.M) and wf.name not in watched:
             continue
         for m in re.finditer(r"(?:python3?\s+)?scripts/([\w.-]+\.(?:py|sh))", text):
             runs.add(m.group(1))

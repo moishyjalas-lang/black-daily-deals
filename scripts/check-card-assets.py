@@ -22,6 +22,33 @@ root = pathlib.Path(__file__).resolve().parent.parent
 CARD = re.compile(r'''class\s*=\s*["'][^"']*\b(deal-card|bf-card|amz-card)\b'''
                   r'''|className\s*=\s*["'](?:card|deal-card)["']'''
                   r'''|<a class="card"''')
+
+# A bare className="card" is NOT proof of a deal card. posts/hub (MJ's own
+# noindex posting tool) builds a plain div.className="card" as a LAYOUT row,
+# and this check flagged it on 23 Dec, wanting shopper card CSS on an internal
+# page that has no products on it at all.
+#
+# A real deal card always carries one of these inside it -- ebf-card.js reads
+# them by name (.shot img / .card-img-wrap img, .price, .store). An element
+# with none of them is a box that happens to be called "card".
+# NB: bare "shot" is deliberately NOT below. On a real card .shot is the
+# WRAPPER round the photo (ebf-card.js reads ".shot img"); posts/hub uses
+# that same word for the <img> itself, which is what produced the false
+# positive on 23 Dec. Every real deal card carries a price, so price and
+# card-img-wrap are the reliable tells.
+INNARDS = re.compile(r'''class\s*=\s*["'][^"']*\b(card-img-wrap|price)\b'''
+                     r'''|className\s*=\s*["'][^"']*\b(card-img-wrap|price)\b'''
+                     r'''|<a class="card"''')
+
+def really_a_deal_card(text):
+    """CARD matched -- but is it a deal card, or just a box named card?"""
+    if not CARD.search(text):
+        return False
+    # the unambiguous spellings need no corroboration
+    if re.search(r'''<a class="card"|\b(deal-card|bf-card|amz-card)\b''', text):
+        return True
+    # a JS-built card has to show a deal card's own parts somewhere on the page
+    return bool(INNARDS.search(text))
 SKIP = {"node_modules", ".git", "deal", "docs", "local-bot"}
 
 missing = []
@@ -32,7 +59,7 @@ for p in sorted(root.rglob("*.html")):
     if rel.parts[0] in SKIP:
         continue
     text = p.read_text(encoding="utf-8", errors="replace")
-    if not CARD.search(text):
+    if not really_a_deal_card(text):
         continue
     checked += 1
     needs = []

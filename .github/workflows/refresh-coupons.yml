@@ -29,9 +29,29 @@
 # gate's check-workflows.py allows import-cj-coupons.py to run without one.
 name: Refresh store coupons
 
+# GitHub's own schedule is gone from here on purpose. Supabase Cron fires
+# this workflow through the GitHub API instead (ops.fire_workflow), the same
+# way refresh-products and health-check have been fired for weeks.
+#
+# MEASURED on 23 Dec, after one night with GitHub's cron:
+#
+#     amazon-coupons   every 2h  ->   0 of 4 expected runs fired
+#     refresh-coupons  every 3h  ->   1 of 5
+#     price-health     every 6h  ->   1 of 2
+#     cron-alive       daily     ->   1 of 1
+#     backup-history   daily     ->   1 of 1
+#
+# GitHub drops the FREQUENT ones and keeps the daily ones. That is exactly
+# the reason this repo moved to Supabase Cron in the first place, documented
+# in health-check.yml, and I built these on GitHub's scheduler anyway.
+#
+# Keeping both would mean two runs of the same job racing to commit, so the
+# schedule block is removed rather than left as a backstop.
+#
+# The daily jobs (cron-alive, backup-price-history) keep GitHub's schedule:
+# they fire reliably, and cron-alive in particular MUST NOT depend on
+# Supabase, because watching Supabase's cron is its whole job.
 on:
-  schedule:
-    - cron: "41 */3 * * *"
   workflow_dispatch:
   push:
     branches: [main]
