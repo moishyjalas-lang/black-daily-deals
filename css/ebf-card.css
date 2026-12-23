@@ -1392,3 +1392,35 @@ a.card[data-stale-hours] .off.on-shot .ebf-off-pill{
   height: auto;
   filter: drop-shadow(0 2px 4px rgba(0,0,0,.5));
 }
+
+/* The popup's retry button, shown only when the clipboard refused the chip.
+   A press on it is a fresh user gesture, which a browser often allows where
+   it refused the original tap. */
+#ebf-coupon-pop .ebf-cp-copy{
+  display: block;
+  margin: 10px auto 0;
+  padding: 9px 20px;
+  border: 1px solid rgba(120,70,16,.55);
+  border-radius: 999px;
+  background: linear-gradient(180deg,#fbe9bf 6%,#e8b954 46%,#c78b36 100%);
+  color: #2a1d08;
+  font-weight: 800;
+  font-size: 13.5px;
+  letter-spacing: .01em;
+  cursor: pointer;
+}
+#ebf-coupon-pop .ebf-cp-copy:hover{ filter: brightness(1.06); }
+#ebf-coupon-pop .ebf-cp-copy.done{
+  background: linear-gradient(180deg,#d8f0c8 6%,#8fc96a 46%,#5e9c3c 100%);
+  color: #10240a;
+}
+#ebf-coupon-pop .ebf-cp-copy[disabled]{
+  background: #3a3029; color: #cdbfa6; cursor: default; font-weight: 700;
+}
+
+/* The code itself must always be selectable — it is the last resort when a
+   browser refuses the clipboard twice. */
+#ebf-coupon-pop .ebf-cp-code code{
+  user-select: all;
+  -webkit-user-select: all;
+}

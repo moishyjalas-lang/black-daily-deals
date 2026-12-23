@@ -63,7 +63,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 OUT = ROOT / "type"
 SITE = ORIGIN
-ASSET_V = "v=d7a0d80e"
+ASSET_V = "v=4a785ff5"
 
 POOLS = ["catalog.json", "products.json", "rakuten-products.json",
          "ebay-picks.json"]
@@ -496,7 +496,7 @@ def page(type_slug, spec, items, history, stamp, siblings, matches):
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>{CSS}</style>
 <link rel="stylesheet" href="/css/stage.css?{ASSET_V}">
-<link rel="stylesheet" href="/css/ebf-card.css?v=d52ed70e">
+<link rel="stylesheet" href="/css/ebf-card.css?v=860667ff">
 <script src="/js/hallway.js?{ASSET_V}" defer></script>
 {page_shell.overlay_tags(ASSET_V)}
 {subscribe_block.head_tags(ASSET_V)}
@@ -545,7 +545,7 @@ def page(type_slug, spec, items, history, stamp, siblings, matches):
   </footer>
 </div>
 {subscribe_block.script_tag(ASSET_V)}
-<script src="/js/ebf-card.js?v=ca376317" defer></script>
+<script src="/js/ebf-card.js?v=d56f4dde" defer></script>
 </body>
 </html>
 """
@@ -597,7 +597,7 @@ def index_page(built, stamp):
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>{CSS}</style>
 <link rel="stylesheet" href="/css/stage.css?{ASSET_V}">
-<link rel="stylesheet" href="/css/ebf-card.css?v=d52ed70e">
+<link rel="stylesheet" href="/css/ebf-card.css?v=860667ff">
 <script src="/js/hallway.js?{ASSET_V}" defer></script>
 {page_shell.overlay_tags(ASSET_V)}
 {subscribe_block.head_tags(ASSET_V)}
@@ -649,7 +649,7 @@ def index_page(built, stamp):
   </footer>
 </div>
 {subscribe_block.script_tag(ASSET_V)}
-<script src="/js/ebf-card.js?v=ca376317" defer></script>
+<script src="/js/ebf-card.js?v=d56f4dde" defer></script>
 </body>
 </html>
 """
@@ -821,7 +821,7 @@ def compare_page(stamp):
           letter-spacing:.03em;text-transform:uppercase;font-weight:700;}}
 </style>
 <link rel="stylesheet" href="/css/stage.css?{ASSET_V}">
-<link rel="stylesheet" href="/css/ebf-card.css?v=d52ed70e">
+<link rel="stylesheet" href="/css/ebf-card.css?v=860667ff">
 <script src="/js/hallway.js?{ASSET_V}" defer></script>
 {page_shell.overlay_tags(ASSET_V)}
 {subscribe_block.head_tags(ASSET_V)}
@@ -876,7 +876,7 @@ def compare_page(stamp):
   </footer>
 </div>
 {subscribe_block.script_tag(ASSET_V)}
-<script src="/js/ebf-card.js?v=ca376317" defer></script>
+<script src="/js/ebf-card.js?v=d56f4dde" defer></script>
 </body>
 </html>
 """
@@ -976,7 +976,7 @@ def out_of_stock_page(type_slug, spec, stamp, siblings,
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>{CSS}</style>
 <link rel="stylesheet" href="/css/stage.css?{ASSET_V}">
-<link rel="stylesheet" href="/css/ebf-card.css?v=d52ed70e">
+<link rel="stylesheet" href="/css/ebf-card.css?v=860667ff">
 <script src="/js/hallway.js?{ASSET_V}" defer></script>
 {page_shell.overlay_tags(ASSET_V)}
 {subscribe_block.head_tags(ASSET_V)}
@@ -1015,7 +1015,7 @@ def out_of_stock_page(type_slug, spec, stamp, siblings,
   </footer>
 </div>
 {subscribe_block.script_tag(ASSET_V)}
-<script src="/js/ebf-card.js?v=ca376317" defer></script>
+<script src="/js/ebf-card.js?v=d56f4dde" defer></script>
 </body>
 </html>
 """

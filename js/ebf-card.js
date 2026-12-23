@@ -406,7 +406,11 @@
      the code itself, so the code goes under them as real selectable
      text. That is the one thing a shopper actually needs if the
      clipboard write failed. */
-  function couponPopup(code) {
+  /* `copied` says whether the clipboard actually took it. The popup used to
+     claim "Coupon copied" either way, which is a lie on any browser that
+     refuses the clipboard -- and then it closed itself after 3.5 seconds,
+     before anyone could copy the code by hand. */
+  function couponPopup(code, copied) {
     var old = d.getElementById('ebf-coupon-pop');
     if (old) old.remove();
     var art = hasKeyboard()
@@ -419,8 +423,11 @@
       '<div class="ebf-cp-box">' +
         '<button class="ebf-cp-x" aria-label="Close">&times;</button>' +
         '<img class="ebf-cp-art" src="' + art + '" alt="Coupon copied">' +
-        '<div class="ebf-cp-code"><span class="ebf-cp-label">Your code</span>' +
+        '<div class="ebf-cp-code"><span class="ebf-cp-label">' +
+          (copied ? 'Copied \u2014 your code' : 'Your code') + '</span>' +
           '<code>' + String(code).replace(/[<>&"]/g, '') + '</code></div>' +
+        (copied ? '' :
+          '<button class="ebf-cp-copy" type="button">Copy code</button>') +
       '</div>';
     d.body.appendChild(box);
     /* one frame later, so the fade-in actually runs */
@@ -435,27 +442,106 @@
     function esc(e) { if (e.key === 'Escape') shut(); }
     box.querySelector('.ebf-cp-x').onclick = shut;
     d.addEventListener('keydown', esc);
-    timer = setTimeout(shut, 3500);
+
+    /* A button press is a FRESH user gesture, and that is the whole point of
+       this retry: a clipboard write refused during the card tap is often
+       allowed from a deliberate press on a button that says "Copy code".
+       The code is selectable either way, so a shopper is never stuck. */
+    var again = box.querySelector('.ebf-cp-copy');
+    if (again) {
+      again.onclick = function () {
+        clearTimeout(timer);
+        var ok = writeClipboard(code);
+        if (ok && ok.then) {
+          ok.then(function () {
+            again.textContent = 'Copied';
+            again.classList.add('done');
+            timer = setTimeout(shut, 1200);
+          }, function () {
+            again.textContent = 'Press and hold the code to copy';
+            again.disabled = true;
+          });
+        }
+      };
+    }
+
+    /* Only close itself when the copy succeeded. If it did not, the code has
+       to stay on screen long enough to be read or copied by hand. */
+    if (copied) timer = setTimeout(shut, 3500);
+  }
+
+  /* One place that tries the clipboard, so the chip and the popup's retry
+     button behave identically. Returns the promise where there is one.
+
+     writeText works without any prompt in a secure context DURING a user
+     gesture -- there is no "allow clipboard" dialog for writing in Chrome,
+     only for reading. What makes it fail is the document not being focused,
+     a browser that withholds it, or a non-secure context. So the call is
+     made as early in the gesture as possible and its failure is handled
+     honestly rather than hidden. */
+  function writeClipboard(code) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try { return navigator.clipboard.writeText(code); }
+      catch (e) { /* fall through to the textarea */ }
+    }
+    try {
+      var ta = d.createElement('textarea');
+      ta.value = code;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '0';
+      ta.style.opacity = '0';
+      d.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, code.length);   /* iOS needs the range */
+      var ok = d.execCommand('copy');
+      d.body.removeChild(ta);
+      return ok ? { then: function (f) { f(); return this; } }
+                : { then: function (f, g) { if (g) g(); return this; } };
+    } catch (e) {
+      return { then: function (f, g) { if (g) g(); return this; } };
+    }
   }
 
   function copyCoupon(btn) {
     var code = btn.getAttribute('data-coupon') || '';
     if (!code) return;
-    function done() {
-      couponPopup(code);
-      celebrate(btn);
-      btn.classList.add('copied');
-      setTimeout(function () { btn.classList.remove('copied'); }, 1800);
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(code).then(done, function () { couponPopup(code); });
+
+    /* MJ, 23 Dec: "you didn't make that when you click the coupon the whole
+       confetti effect ... I tried. Nothing happened."
+
+       He was right, and it was not the reduce-motion guard. The celebration
+       used to sit inside a done() that only ran when the clipboard write
+       RESOLVED:
+
+           navigator.clipboard.writeText(code).then(done, () => couponPopup(code));
+
+       writeText rejects with NotAllowedError whenever the page does not hold
+       the clipboard -- a tab that is not focused, a browser that withholds
+       it, any non-secure context. On rejection only the popup ran. Measured
+       on the live site: popup yes, canvases zero, reduce-motion off. The
+       effect was never reaching a shopper whose browser refused the
+       clipboard, and nothing said so.
+
+       Two rules now. The clipboard is attempted FIRST and synchronously, so
+       it still sits inside the user gesture and has the best chance of being
+       allowed -- putting the popup first would move focus and lose it. And
+       the feedback a person gets for tapping is never hostage to a
+       permission they did not grant: the celebration fires from the click
+       itself, whatever the clipboard decides. */
+    var attempt = writeClipboard(code);
+
+    celebrate(btn);
+    btn.classList.add('copied');
+    setTimeout(function () { btn.classList.remove('copied'); }, 1800);
+
+    if (attempt && attempt.then) {
+      attempt.then(
+        function () { couponPopup(code, true); },
+        function () { couponPopup(code, false); }
+      );
     } else {
-      var t = d.createElement('textarea');
-      t.value = code; t.style.position = 'fixed'; t.style.opacity = '0';
-      d.body.appendChild(t); t.select();
-      try { d.execCommand('copy'); } catch (e) {}
-      d.body.removeChild(t);
-      done();
+      couponPopup(code, false);
     }
   }
 
