@@ -155,7 +155,7 @@ def _has_own_data(pid) -> bool:
     except Exception:
         return False
 SITE = ORIGIN
-ASSET_V = "v=090cd573"
+ASSET_V = "v=1e50f730"
 
 # Below this, a "department" is a handful of products and an indexable page
 # for it would be a thin page with a nicer URL. See the note above.
@@ -2879,7 +2879,7 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>{CSS}{PINBAR_CSS}</style>
 <link rel="stylesheet" href="/css/stage.css?{ASSET_V}">
-<link rel="stylesheet" href="/css/ebf-card.css?v=03f315e3">
+<link rel="stylesheet" href="/css/ebf-card.css?v=0a26d297">
 <!-- The showroom hallway. It belongs behind these pages exactly as it
      does behind the rest of the site -- flat black here while every
      other page has the room behind it is the thing that looks wrong. -->
@@ -2990,7 +2990,7 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
 <script src="/js/shelf-more.js?v={ASSET_V}" defer></script>
 <script src="/js/amazon-feed.js?v=6d71390e" defer></script>
 <script src="/js/amazon-live.js?v={ASSET_V}" defer></script>
-{PAGE_JS}<script src="/js/ebf-card.js?v=ac52909b" defer></script>
+{PAGE_JS}<script src="/js/ebf-card.js?v=f7478ffb" defer></script>
 </body>
 </html>
 """

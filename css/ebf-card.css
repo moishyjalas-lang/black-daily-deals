@@ -1498,11 +1498,17 @@ a.card[data-stale-hours] .off.on-shot .ebf-off-pill{
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.ebf-coupon-clip::before{
-  content: "\2702";            /* scissors: a coupon you clip, not copy */
-  font-size: 11px;
-  opacity: .8;
+/* MJ's coupon gem, cut from his own pill artwork. The first build drew a
+   scissors character here, which is the placeholder he has told me never to
+   use. His artwork or nothing. */
+.ebf-clip-gem{
+  width: 17px;
+  height: 17px;
+  display: block;
+  flex: 0 0 auto;
 }
+.ebf-clip-gem.sm{ width: 14px; height: 14px; display: inline-block;
+                  vertical-align: -2px; margin-right: 3px; }
 
 /* The with-coupon price. Deliberately quieter than the real price above it:
    section 22 gives .price-now MJ's gold gradient at 26px because that is the
@@ -1524,10 +1530,7 @@ a.card[data-stale-hours] .off.on-shot .ebf-off-pill{
   color: #7ec96a;              /* green: a further saving, not the headline */
   letter-spacing: .01em;
 }
-.ebf-coupon-price::before{
-  content: "\2702 ";
-  opacity: .75;
-}
+
 
 /* If we cannot stand behind the price, we cannot stand behind what a coupon
    would take off it either. */

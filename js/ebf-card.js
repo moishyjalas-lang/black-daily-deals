@@ -1159,7 +1159,12 @@
 
     var line = d.createElement('span');
     line.className = 'ebf-coupon-price';
-    line.textContent = '$' + after.toFixed(2) + ' with coupon';
+    /* his gem again, same reason: no invented glyphs */
+    line.innerHTML =
+      '<img class="ebf-clip-gem sm" src="/assets/design/card/chip-coupon.png" ' +
+      'alt="" width="64" height="64" loading="lazy" decoding="async" ' +
+      'onerror="this.remove()"><span></span>';
+    line.querySelector('span').textContent = '$' + after.toFixed(2) + ' with coupon';
     line.setAttribute('title',
       'Clip the coupon on Amazon to pay this. Coupons can be limited or ' +
       'withdrawn, so the price above is what you pay without it.');
@@ -1201,9 +1206,19 @@
          the title for anyone who hovers. */
       /* $4.50, not $4.5. A price missing its trailing zero reads as a typo
          on a card whose whole job is quoting money accurately. */
-      tag.textContent = (amz.kind === 'percent')
-        ? (Math.round(amz.value * 10) / 10) + '% coupon'
-        : '$' + Number(amz.value).toFixed(2) + ' coupon';
+      /* MJ's own coupon gem, not a drawn stand-in. The first build used a
+         scissors character, which is exactly the placeholder he has told me
+         never to use -- his artwork or nothing. chip-coupon.png is the round
+         gem from his coupon pill; the amount sits beside it. */
+      var amount = (amz.kind === 'percent')
+        ? (Math.round(amz.value * 10) / 10) + '%'
+        : '$' + Number(amz.value).toFixed(2);
+      tag.innerHTML =
+        '<img class="ebf-clip-gem" src="/assets/design/card/chip-coupon.png" ' +
+        'alt="" width="64" height="64" loading="lazy" decoding="async" ' +
+        'onerror="this.remove()">' +
+        '<span class="ebf-clip-amt"></span>';
+      tag.querySelector('.ebf-clip-amt').textContent = amount + ' coupon';
       strip.appendChild(tag);
       couponPrice(card, amz);
       return;
