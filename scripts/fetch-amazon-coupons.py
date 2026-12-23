@@ -201,12 +201,65 @@ def main():
 
     old = ac.load()
 
-    # Round and round, oldest-checked first, but only over products that are
-    # live. A product read an hour ago waits; one never read goes first.
+    # RENEW WHAT WE HAVE BEFORE LOOKING FOR MORE.
+    #
+    # The first build ordered purely by staleness, oldest first. Modelled
+    # against the measured numbers that pool cannot grow:
+    #
+    #     1,872 products actually read a day (2,400 attempts, 22% refused)
+    #     9,294 eligible, so a product comes round every 5 days
+    #     a coupon is dropped from the file after 1 day
+    #
+    # So a coupon found today was gone tomorrow and not looked at again for
+    # five days. Steady state: about one day's finds, ~48 coupons, for ever.
+    # The site would have looked like it was working while quietly standing
+    # still.
+    #
+    # Renewing first changes the shape completely, because keeping a coupon
+    # costs one read and finding one costs eleven. Same model:
+    #
+    #     day 1: 48    day 3: 141   day 7: 313   day 14: 574 and climbing
+    #
+    # Order:
+    #   1. coupons we hold that are close to expiring  -- keep them alive
+    #   2. everything else, longest-unchecked first    -- find new ones
+    #
+    # RENEW_AT is deliberately below the 24h expiry so a product gets its
+    # chance before the entry dies rather than after.
+    RENEW_AT = ac.MAX_AGE_HOURS * 0.6          # 14.4h of a 24h life
+
     def staleness(asin):
         return ac.age_hours(old[asin]) if asin in old else 1e9
 
-    order = sorted(wanted, key=lambda a: -staleness(a))[:PER_RUN]
+    due_renewal = [a for a in wanted
+                   if a in old and staleness(a) >= RENEW_AT]
+    due_renewal.sort(key=lambda a: -staleness(a))
+
+    held = set(old)
+    explore = [a for a in wanted if a not in held or staleness(a) < RENEW_AT]
+    explore.sort(key=lambda a: -staleness(a))
+
+    # A SLICE ALWAYS GOES TO EXPLORING, even when renewals could eat the lot.
+    #
+    # Once the pool is large, renewals alone would fill every run. The pool
+    # would then hold steady until coupons start genuinely expiring on
+    # Amazon's side -- and with nothing exploring, it could only ever shrink
+    # from there, quietly, with every run green. Keeping a quarter of each
+    # run for new ground means the pool can always replace what it loses and
+    # keep finding more.
+    reserve = max(1, PER_RUN // 4)
+    renew_slots = max(0, PER_RUN - reserve)
+
+    order = due_renewal[:renew_slots]
+    order += [a for a in explore if a not in set(order)][:PER_RUN - len(order)]
+    # if exploring did not fill the run, let renewals take what is left
+    if len(order) < PER_RUN:
+        order += [a for a in due_renewal if a not in set(order)][:PER_RUN - len(order)]
+
+    print("queue: %d due renewal, %d to explore -> taking %d renewals and %d new"
+          % (len(due_renewal), len(explore),
+             len([a for a in order if a in old]),
+             len([a for a in order if a not in old])))
 
     found, checked = {}, []
     read = blocked = 0
@@ -245,6 +298,27 @@ def main():
           % (read, blocked, len(found)))
     print("file now holds %d live coupon(s); %d expired and were dropped"
           % (len(products), expired))
+
+    # AMAZON CHANGED THE PAGE AND WE WOULD NEVER KNOW.
+    #
+    # The coupon is matched by four text patterns. If Amazon rewords that box
+    # -- "Apply $5 coupon" becoming anything else -- every pattern misses,
+    # every product reads as having no coupon, and merge() then DELETES every
+    # entry it checked because a checked product with no coupon is treated as
+    # one whose coupon has gone. The file would empty itself over a few days
+    # with every run green.
+    #
+    # That is the exact shape of the five faults found on 22 Dec: working
+    # correctly, reporting success, and wrong. So: reading plenty and finding
+    # nothing, when we were holding coupons before, is an alarm.
+    if read >= 60 and not found and len(old) >= 5:
+        print("::warning::read %d products and found no coupon at all, while "
+              "holding %d before this run." % (read, len(old)))
+        print("Most likely Amazon reworded the coupon box and every pattern in")
+        print("PATTERNS now misses. Check one product page by hand before")
+        print("trusting the next few runs -- left alone, this empties the file")
+        print("while every run reports success.")
+        return 1
 
     attempts = read + blocked
     if attempts >= 10 and blocked / attempts > 0.5:
