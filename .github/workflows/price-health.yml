@@ -1,0 +1,61 @@
+# Is the price engine still keeping up?
+#
+# WHY THIS NEEDS ITS OWN JOB
+#
+# The takeover in js/ebf-card.js is deliberately silent: a price we have not
+# confirmed inside 24 hours is shown struck through as what it WAS, with the
+# live figure to be had at the retailer. A shopper gets an honest card rather
+# than a broken-looking one.
+#
+# Which means a site where every price has quietly demoted itself still looks
+# fine. Nothing would tell us. This is the half that shouts.
+#
+# It is not in health-check.yml because that workflow's schedule is commented
+# out -- it runs on dispatch and on push only, so a check added there would
+# never fire on its own. This is one HTTP request against the same public
+# endpoint the site itself reads, so a six-hourly run is effectively free.
+#
+# Four times a day rather than hourly: the engine drains over hours, not
+# minutes, and the thing being watched for is a trend, not a blip.
+name: Price health
+
+on:
+  schedule:
+    - cron: "19 */6 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/check-stale-prices.py
+      - .github/workflows/price-health.yml
+
+permissions:
+  contents: read
+  # For the notify job. A called reusable workflow may only ask for
+  # permissions the CALLER already holds.
+  issues: write
+
+jobs:
+  prices:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # No secrets: it uses the publishable key the site already ships in
+      # js/amazon-live.js, on purpose. Measuring through the same door a
+      # shopper's browser uses is the point -- a private view of the database
+      # could be healthy while the public one is not.
+      - name: How much of the catalogue still has a live price
+        run: python3 scripts/check-stale-prices.py
+
+  notify:
+    needs: [prices]
+    if: failure()
+    uses: ./.github/workflows/run-failed.yml
+    with:
+      workflow: "Price health"
+      run_url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

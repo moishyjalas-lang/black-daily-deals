@@ -568,6 +568,85 @@
      the deal pages have no outbound link of their own -- until now
      the only way out was knowing the whole card was clickable,
      which is not something a shopper should have to guess. */
+
+  /* ---- THE PRICE THAT IS TOO OLD TO SHOW -----------------------
+     An emergency takeover, not a cosmetic one.
+
+     WHAT GOES WRONG WITHOUT IT
+     Live Amazon rows carry expires_at and the live_prices_fresh view
+     drops them the moment they pass it, so a dead price engine stops
+     serving prices rather than serving stale ones. That part works.
+     But the page does not go blank when a live row disappears -- it
+     falls back to the price baked into the HTML at build time, and
+     that one has no expiry at all. It is drawn exactly like a live
+     price, in the same gold, with no way for a shopper to tell.
+
+     So the failover existed and it failed INTO an unmarked stale
+     price. Measured on 23 Dec with everything healthy: 14 cards on
+     the audio shelf were already past 24 hours. If the price engine
+     or the nightly build stopped, that number only grows, silently,
+     and nothing on the site would say so.
+
+     WHY 24 HOURS AND NOT A NUMBER WE LIKED
+     The Amazon Associates IP Licence, clause 2(h), is the strictest
+     rule we are under: a price read from their API may be displayed
+     for 24 hours. Past that we are not allowed to show it, and more
+     to the point a shopper who clicks a price that moved yesterday
+     has been misled by us, which is the whole thing this site is
+     supposed not to do.
+
+     WHAT TAKES OVER
+     The price is not hidden -- hiding it would leave a card that
+     looks broken. It is demoted: shown struck through as what it
+     WAS, with the live figure to be had at the retailer. The button
+     still works, the link still earns, and the card stops making a
+     claim it cannot stand behind. Everything else on the card --
+     his frame, the gem pill, the coupon, the store badge -- is
+     untouched.
+
+     The page also counts what it demoted and leaves it on
+     window.__ebfStale, which is what scripts/check-stale-prices.py
+     reads from the live site to raise the alert. The takeover is
+     silent to the shopper and loud to us, which is the right way
+     round. */
+  var PRICE_MAX_AGE_H = 24;
+
+  function staleGuard(card) {
+    if (card.__ebfStaleChecked) return;
+    card.__ebfStaleChecked = true;
+
+    var iso = card.getAttribute('data-verified');
+    if (!iso) return;                       /* no claim made, nothing to demote */
+    var t = Date.parse(iso);
+    if (!t || isNaN(t)) return;
+
+    var hours = (Date.now() - t) / 3600000;
+    if (hours <= PRICE_MAX_AGE_H) return;
+
+    var now = card.querySelector('.price-now') || card.querySelector('.price .now');
+    if (!now || card.querySelector('.ebf-stale')) return;
+
+    w.__ebfStale = (w.__ebfStale || 0) + 1;
+
+    /* struck through, and plainly labelled. .ebf-stale is what the CSS
+       uses to drop the gold gradient -- a greyed-out price must not keep
+       the styling that says "this is the live figure". */
+    now.classList.add('ebf-stale');
+    card.setAttribute('data-stale-hours', Math.round(hours));
+
+    var note = d.createElement('span');
+    note.className = 'ebf-stale-note';
+    note.textContent = 'Price not confirmed today \u2014 check at the store';
+    try {
+      note.title = 'We last confirmed this price ' + Math.round(hours) +
+                   ' hours ago. We only show a price as current for ' +
+                   PRICE_MAX_AGE_H + ' hours, so this one is shown as what it was.';
+    } catch (e) {}
+
+    var body = card.querySelector('.card-body') || card.querySelector('.info') || card;
+    body.appendChild(note);
+  }
+
   function priceAndButton(card) {
     var was = card.querySelector('.price-was') || card.querySelector('.price .was');
     if (was && !was.querySelector('.ebf-reg') && !/REG/i.test(was.textContent || '')) {
@@ -994,6 +1073,7 @@
       dealBadge(cards[i]);
       offPill(cards[i]);
       priceAndButton(cards[i]);
+      staleGuard(cards[i]);
     }
   }
 

@@ -1218,3 +1218,70 @@ a.card .price .was::before{ content:none !important; }
 @media (max-width: 760px){
   .how-band{ margin-inline: -4px; }
 }
+
+/* ─────────────────────────────────────────────────────────────────────────
+   25. A PRICE PAST ITS WINDOW — 23 Dec
+   ─────────────────────────────────────────────────────────────────────────
+   The takeover in staleGuard(). A price we have not confirmed inside 24
+   hours stops being presented as the live figure.
+
+   The important part is what is REMOVED: section 22 gives .price-now MJ's
+   gold gradient, and gold is the site saying "this is the price". A demoted
+   price must not keep it, or the label underneath is arguing with the
+   styling above it. So the gradient is cleared and the figure goes grey and
+   struck through -- what it was, not what it is. */
+.deal-card .price-now.ebf-stale,
+a.card .price .now.ebf-stale{
+  background: none !important;
+  -webkit-text-fill-color: #9a9088 !important;
+  color: #9a9088 !important;
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+  text-decoration-color: rgba(154,144,136,.75);
+  font-size: 21px !important;   /* smaller than the live 26px: it is not the headline any more */
+}
+
+.ebf-stale-note{
+  display: block;
+  margin-top: 3px;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: #b9a97f;
+  letter-spacing: .1px;
+}
+
+/* The "price checked X ago" line sits right beside this one. When a card is
+   stale both appear, and two small lines of near-identical colour read as
+   noise, so the older line steps back and lets the warning lead. */
+.deal-card[data-stale-hours] .ebf-checked,
+a.card[data-stale-hours] .ebf-checked{
+  opacity: .62;
+}
+
+/* The "REG." line must go quiet with the price above it. Caught on the first
+   screenshot of the takeover: $8.11 was struck through and grey while REG.
+   $17.89 stayed gold and confident underneath. That reads as "the old price
+   is the reliable one", which is backwards and is the sort of half-applied
+   state that makes a shopper trust the wrong number. If we are not standing
+   behind the current price, we are not standing behind the discount either. */
+.deal-card[data-stale-hours] .price-was,
+.deal-card[data-stale-hours] .price .was,
+.deal-card[data-stale-hours] .reg-label,
+a.card[data-stale-hours] .price-was,
+a.card[data-stale-hours] .price .was,
+a.card[data-stale-hours] .reg-label{
+  color: #8d847c !important;
+  -webkit-text-fill-color: #8d847c !important;
+  background: none !important;
+  opacity: .9;
+}
+
+/* The gem pill states a discount worked out from those two numbers, so it
+   steps back too rather than shouting a percentage off an unconfirmed
+   price. Dimmed, not removed -- removing MJ's artwork from the card would
+   be a bigger change than the situation calls for. */
+.deal-card[data-stale-hours] .ebf-off-pill,
+a.card[data-stale-hours] .ebf-off-pill{
+  opacity: .55;
+  filter: saturate(.7);
+}

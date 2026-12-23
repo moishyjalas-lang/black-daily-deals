@@ -59,7 +59,7 @@ CATALOG = ROOT / "data" / "catalog.json"
 HISTORY = ROOT / "data" / "price-history.json"
 OUT = ROOT / "about"
 SITE = ORIGIN
-ASSET_V = "v=ac2a2594"
+ASSET_V = "v=ac2846ba"
 CONTACT = "hello@blackfridaydealseveryday.com"
 
 
@@ -212,7 +212,7 @@ def main() -> int:
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>{CSS}</style>
 <link rel="stylesheet" href="/css/stage.css?{ASSET_V}">
-<link rel="stylesheet" href="/css/ebf-card.css?v=ff21cb7e">
+<link rel="stylesheet" href="/css/ebf-card.css?v=d01c8b0e">
 <script src="/js/hallway.js?{ASSET_V}" defer></script>
 {page_shell.overlay_tags(ASSET_V)}
 <script type="application/ld+json">{json.dumps(org, ensure_ascii=False)}</script>
@@ -327,7 +327,7 @@ def main() -> int:
     buy through our links, at no extra cost to you.
   </footer>
 </div>
-<script src="/js/ebf-card.js?v=0cc0c485" defer></script>
+<script src="/js/ebf-card.js?v=dd7c137b" defer></script>
 </body>
 </html>
 """
