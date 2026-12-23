@@ -15,5 +15,7 @@ https://www.blackfridaydealseveryday.com/feeds/pinterest/electronics.xml  ->  bo
 https://www.blackfridaydealseveryday.com/feeds/pinterest/fashion.xml  ->  board: Fashion and Style Deals
 https://www.blackfridaydealseveryday.com/feeds/pinterest/garden.xml  ->  board: Garden and Growing Deals
 https://www.blackfridaydealseveryday.com/feeds/pinterest/health.xml  ->  board: Health and Wellbeing Deals
+https://www.blackfridaydealseveryday.com/feeds/pinterest/home.xml  ->  board: Home and Living Deals
 https://www.blackfridaydealseveryday.com/feeds/pinterest/office-school.xml  ->  board: office-school
 https://www.blackfridaydealseveryday.com/feeds/pinterest/sports.xml  ->  board: sports
+https://www.blackfridaydealseveryday.com/feeds/pinterest/tools.xml  ->  board: tools
