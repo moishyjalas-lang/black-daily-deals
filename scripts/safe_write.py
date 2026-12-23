@@ -62,3 +62,59 @@ def write_json(path, obj, indent=1, sort_keys=False):
     text = json.dumps(obj, indent=indent, ensure_ascii=False,
                       sort_keys=sort_keys) + "\n"
     return write_text(path, text)
+
+
+def write_json_stable(path, obj, stamp_keys=("updated", "generated",
+                                             "generated_at", "built_at")):
+    """Write `obj`, but leave the file alone when only its timestamp moved.
+
+    WHY THIS EXISTS
+
+    On 22 Dec the Refresh Rakuten products run did every piece of its work --
+    downloaded the catalogues, imported them, rebuilt the site, passed the
+    link check, all green -- and then died at the commit on a rebase conflict
+    in data/type-samples.json.
+
+    Nothing about that file had changed. It carries an "updated" field set
+    from datetime.now() on every build, so every rebuild rewrites it even
+    when the samples inside are identical. Two jobs whose work overlaps then
+    rebase onto each other's pointless edit and collide. Thirteen committed
+    files in data/ bake in a timestamp the same way, so thirteen of these
+    were waiting to happen.
+
+    It is the cache-stamp bug wearing different clothes: a value that moves
+    for no reason, which is fine until something depends on it not moving.
+
+    WHAT THIS DOES
+
+    Compares the new content against the file on disk with the stamp fields
+    removed from both. If everything else matches, the file is not touched at
+    all -- the old stamp survives, git sees nothing, and there is nothing to
+    conflict over. If anything else did change, it writes normally and the
+    stamp moves with it.
+
+    That also makes the stamp MORE useful than it was: it now means "when
+    this content last changed" rather than "when a build last ran".
+
+    DO NOT use this where the stamp is the payload. data/store-coupons.json
+    carries "built" precisely so js/ebf-card.js can refuse a coupon file
+    older than eight hours; freshness is the thing being recorded there, and
+    holding the stamp still would make a stale file look fresh. That one uses
+    write_json.
+    """
+    path = Path(path)
+
+    def without_stamps(d):
+        if not isinstance(d, dict):
+            return d
+        return {k: v for k, v in d.items() if k not in stamp_keys}
+
+    if path.exists():
+        try:
+            old = json.loads(path.read_text(encoding="utf-8"))
+            if without_stamps(old) == without_stamps(obj):
+                return path          # identical but for the stamp: leave it
+        except (ValueError, OSError):
+            pass                     # unreadable or not JSON: just write it
+
+    return write_json(path, obj)

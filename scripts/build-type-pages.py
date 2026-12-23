@@ -57,6 +57,7 @@ import page_shell  # noqa: E402
 from site_config import ORIGIN  # noqa: E402
 import subscribe_block  # noqa: E402
 import product_types as pt  # noqa: E402
+from safe_write import write_json_stable  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -688,12 +689,18 @@ def write_type_samples(eligible):
             "p": it.get("price"),
             "s": it.get("store", ""),
         } for it in rows if it.get("image")]
-    (DATA / "type-samples.json").write_text(json.dumps({
+    # write_json_stable, not write_text: this file is rebuilt on every run
+    # and its "updated" field moved every time, so every rebuild rewrote it
+    # even when the samples were identical. That is what killed the Refresh
+    # Rakuten run on 22 Dec -- all its work done and green, then a rebase
+    # conflict here on a field nothing reads. Now the file is left alone
+    # unless the samples themselves changed.
+    write_json_stable(DATA / "type-samples.json", {
         "note": "Up to three real products per product type, for the gift "
                 "planner compartments. Rebuilt with the type pages.",
         "updated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "samples": out,
-    }, indent=1), encoding="utf-8")
+    })
     return sum(len(v) for v in out.values())
 
 
@@ -723,13 +730,15 @@ def write_search_index(built, groups):
             "url": f"/type/{slug}/" if n else "",
         })
     rows.sort(key=lambda r: (-r["have"], r["name"]))
-    (DATA / "type-index.json").write_text(json.dumps({
+    # Same reason as type-samples.json above: rebuilt every run, and the
+    # only thing that changed between most runs was the timestamp.
+    write_json_stable(DATA / "type-index.json", {
         "note": "Search index for the product-type box. 'have' is how many "
                 "products we carry; 0 means we stock none and the box says so "
                 "instead of pretending.",
         "updated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "types": rows,
-    }, indent=1) + "\n")
+    })
     return sum(1 for r in rows if not r["have"])
 
 
