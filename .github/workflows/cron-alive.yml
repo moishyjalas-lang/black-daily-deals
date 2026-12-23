@@ -1,0 +1,64 @@
+# The watchdog on the watchdog.
+#
+# Six workflows here have no GitHub schedule: Supabase Cron fires them through
+# the GitHub API. That was a good decision -- GitHub's own schedule is
+# best-effort and skips silently under load, while the Supabase one is
+# reliable and leaves a row in ops.workflow_dispatch_log.
+#
+# But it put every scheduled job on this site behind a single external
+# trigger, and nothing was watching it. run-failed.yml catches a job that
+# FAILS. Nothing catches a job that never STARTS -- no failure, no email, no
+# annotation, no log. The site would just stop being refreshed, and the first
+# symptom would be MJ noticing stale deals days later.
+#
+# THIS ONE USES GITHUB'S OWN SCHEDULE, ON PURPOSE.
+#
+# That is the entire point and it must not be "tidied up" to match the others.
+# A watchdog fired by the thing it watches is not a watchdog: if Supabase Cron
+# dies, a Supabase-fired check dies with it and the silence looks exactly like
+# health. GitHub's schedule being merely best-effort is fine here -- a skipped
+# run means one later check, not a missed fault, because the script asks how
+# long ago each job last ran rather than whether it ran since the last look.
+#
+# Twice a day. The tightest thing watched runs every three hours with a
+# nine-hour limit, so twelve-hourly catches a dead trigger inside a day while
+# costing two runs of about fifteen seconds.
+name: Scheduled jobs still running
+
+on:
+  schedule:
+    - cron: "37 5,17 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/check-cron-alive.py
+      - .github/workflows/cron-alive.yml
+
+permissions:
+  contents: read
+  actions: read     # reading other workflows' run history is what it does
+  issues: write     # for the notify job below
+
+jobs:
+  alive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Has every scheduled job run when it should have?
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/check-cron-alive.py
+
+  notify:
+    needs: [alive]
+    if: failure()
+    uses: ./.github/workflows/run-failed.yml
+    with:
+      workflow: "Scheduled jobs still running"
+      run_url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
