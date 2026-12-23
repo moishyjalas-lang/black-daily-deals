@@ -30,11 +30,14 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import deal_score                        # noqa: E402
 FAILED: list[str] = []
 
 
@@ -57,6 +60,33 @@ CASES = [
     ("great deal but out of stock",   False, "10.00", "20.00",  False),
     ("the 14.5% case found live",     True,  "17.95", "21.00",  False),
 ]
+
+
+# Amazon gives some deals an end time. Our cached price can outlive it by most
+# of a day, so the end time has to be checked as well as the cache window.
+# On 23 Dec, 310 Amazon deals were past their own end time and still served.
+ENDS = [
+    ("no end time given",         None,                        True),
+    ("ends years from now",       "2099-01-01T00:00:00+00:00", True),
+    ("already ended",             "2020-01-01T00:00:00+00:00", False),
+    ("end time we cannot read",   "not a date",                True),
+]
+
+
+def js_ends(path: Path) -> list:
+    src = path.read_text(encoding="utf-8")
+    start = src.index("function hasEnded")
+    stop = src.index("\n  }\n", start) + 5
+    prog = (src[start:stop] + "const e = "
+            + json.dumps([c[1] for c in ENDS]) + ";\n"
+            + "console.log(JSON.stringify(e.map(function (x) {"
+            + " return !hasEnded({ deal_ends: x }); })));")
+    out = subprocess.run(
+        ["node", "-e", prog], capture_output=True, text=True, cwd=ROOT)
+    if out.returncode != 0:
+        FAILED.append(f"{path.name}: node could not run hasEnded: {out.stderr[:300]}")
+        return [None] * len(ENDS)
+    return json.loads(out.stdout)
 
 
 def js_rule(path: Path) -> list:
@@ -120,6 +150,27 @@ def main() -> int:
           "if live is not None and row.get(\"asin\") not in live:" in src, True)
     check("an unreachable view falls back, not to zero",
           "counting mapped ASINs instead" in src, True)
+    print()
+
+    print("A deal past Amazon's own end time is not shown, counted or posted:")
+    for name, uses in (("js/amazon-live.js", "if (hasEnded(row)) return false;"),
+                       ("js/amazon-feed.js", "if (hasEnded(row)) return false;"),
+                       ("js/glitch-live.js", "if (hasEnded(rows[i])) continue;")):
+        path = ROOT / name
+        for (label, _iso, want), g in zip(ENDS, js_ends(path)):
+            check(f"{path.name}: {label}", g, want)
+        text = path.read_text(encoding="utf-8")
+        check(f"{path.name}: the rule is applied", uses in text, True)
+        check(f"{path.name}: deal_ends is asked for",
+              bool(re.search(r"'[^'\n]*,deal_ends[^'\n]*'", text)), True)
+    for label, iso, want in ENDS:
+        check(f"deal_score.has_ended: {label}",
+              not deal_score.has_ended({"deal_ends": iso}), want)
+    for name in ("fetch-amazon-all.py", "shelf-gap-report.py",
+                 "post-to-facebook.py"):
+        text = (ROOT / "scripts" / name).read_text(encoding="utf-8")
+        check(f"{name}: the rule is applied", "has_ended(r" in text, True)
+        check(f"{name}: deal_ends is asked for", ",deal_ends" in text, True)
     print()
 
     if FAILED:

@@ -155,7 +155,7 @@ def _has_own_data(pid) -> bool:
     except Exception:
         return False
 SITE = ORIGIN
-ASSET_V = "v=1e50f730"
+ASSET_V = "v=f7a6c89c"
 
 # Below this, a "department" is a handful of products and an indexable page
 # for it would be a thin page with a nicer URL. See the note above.
@@ -2986,10 +2986,10 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
   </footer>
 </div>
 {subscribe_block.script_tag(ASSET_V)}
-<script src="/js/deal-score.js?v={ASSET_V}" defer></script>
-<script src="/js/shelf-more.js?v={ASSET_V}" defer></script>
-<script src="/js/amazon-feed.js?v=6d71390e" defer></script>
-<script src="/js/amazon-live.js?v={ASSET_V}" defer></script>
+<script src="/js/deal-score.js?{ASSET_V}" defer></script>
+<script src="/js/shelf-more.js?{ASSET_V}" defer></script>
+<script src="/js/amazon-feed.js?v=e55b2695" defer></script>
+<script src="/js/amazon-live.js?{ASSET_V}" defer></script>
 {PAGE_JS}<script src="/js/ebf-card.js?v=f7478ffb" defer></script>
 </body>
 </html>

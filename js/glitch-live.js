@@ -36,6 +36,15 @@
     return (o - p) / o * 100;
   }
 
+  /* Amazon gives some deals an end time, and our price can stay in its
+     23-hour window long after it. Past that time the deal price is no longer
+     a fact, so the row is not shown until the price engine reads it again.
+     No end time, or one we cannot read, means we do not know: leave it. */
+  function hasEnded(row) {
+    var ends = Date.parse(row.deal_ends || '');
+    return !isNaN(ends) && ends <= Date.now();
+  }
+
   function card(row, off) {
     var a = document.createElement('a');
     a.className = 'card';
@@ -69,7 +78,7 @@
   }
 
   fetch(API + '?select=external_id,title,price,original_price,in_stock,' +
-        'image_url,affiliate_url&store=eq.Amazon&in_stock=is.true' +
+        'image_url,affiliate_url,deal_ends&store=eq.Amazon&in_stock=is.true' +
         '&original_price=not.is.null&order=discount.desc.nullslast&limit=400', {
     headers: { apikey: KEY, accept: 'application/json' }
   })
@@ -79,6 +88,7 @@
       var hits = [];
       for (var i = 0; i < rows.length; i++) {
         if (rows[i].in_stock !== true) continue;
+        if (hasEnded(rows[i])) continue;
         var off = offOf(rows[i]);
         if (off === null || off < GLITCH_AT) continue;
         hits.push([rows[i], off]);

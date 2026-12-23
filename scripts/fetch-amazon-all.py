@@ -60,6 +60,7 @@ from category_tree import TREE                      # noqa: E402
 import pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from http_retry import with_retry  # noqa: E402
+from deal_score import has_ended                   # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "amazon-asins.json"
@@ -193,7 +194,7 @@ def live_deal_asins() -> set | None:
     got: set = set()
     step = 1000
     for start in range(0, 40000, step):
-        url = (f"{LIVE_API}?select=external_id,price,original_price"
+        url = (f"{LIVE_API}?select=external_id,price,original_price,deal_ends"
                f"&store=eq.Amazon&in_stock=is.true&original_price=not.is.null"
                f"&order=external_id.asc&limit={step}&offset={start}")
         req = urllib.request.Request(
@@ -207,6 +208,8 @@ def live_deal_asins() -> set | None:
         if not rows:
             break
         for row in rows:
+            if has_ended(row):
+                continue
             try:
                 p, o = float(row["price"]), float(row["original_price"])
             except (TypeError, ValueError, KeyError):

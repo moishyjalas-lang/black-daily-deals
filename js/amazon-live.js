@@ -73,8 +73,18 @@
     return (o - p) / o * 100;
   }
 
+  /* Amazon gives some deals an end time, and our price can stay in its
+     23-hour window long after it. Past that time the deal price is no longer
+     a fact, so the row is not shown until the price engine reads it again.
+     No end time, or one we cannot read, means we do not know: leave it. */
+  function hasEnded(row) {
+    var ends = Date.parse(row.deal_ends || '');
+    return !isNaN(ends) && ends <= Date.now();
+  }
+
   function isDeal(row) {
     if (row.in_stock !== true) return false;
+    if (hasEnded(row)) return false;
     var d = discountOf(row);
     return d !== null && d >= MIN_DISCOUNT;
   }
