@@ -1002,6 +1002,75 @@
      Nothing is shown while the file is still loading, and nothing
      at all if it fails: no code, no chip. The chip never appears
      empty and never greys out. */
+  /* Amazon's clip coupons are PER PRODUCT, not per store, and they carry no
+     code: a shopper clips them on Amazon's own page at checkout. So they
+     need their own file, their own lookup and their own chip -- one that
+     does not pretend there is anything to copy. */
+  var AMZ_COUPONS = null;                    // asin -> record
+  var AMZ_BUILT = '';
+  var AMZ_MAX_AGE_H = 24;
+
+  function amazonCouponsFresh() {
+    if (!AMZ_COUPONS || !AMZ_BUILT) return false;
+    var b = Date.parse(AMZ_BUILT);
+    if (isNaN(b)) return false;
+    return (Date.now() - b) < AMZ_MAX_AGE_H * 3600 * 1000;
+  }
+
+  function amazonCoupon(card) {
+    if (!amazonCouponsFresh()) return null;
+    var id = card.getAttribute('data-id') || '';
+    if (!id) return null;
+    var c = AMZ_COUPONS[id];
+    if (!c) return null;
+    /* Each entry says when its SOURCE confirmed it, which is not when our
+       file was written. A stale entry inside a fresh file is still stale. */
+    var seen = Date.parse(c.seen || '');
+    if (isNaN(seen)) return null;
+    if ((Date.now() - seen) >= AMZ_MAX_AGE_H * 3600 * 1000) return null;
+    return c;
+  }
+
+  function loadAmazonCoupons() {
+    try {
+      var x = new XMLHttpRequest();
+      x.open('GET', '/data/amazon-coupons.json', true);
+      x.onreadystatechange = function () {
+        if (x.readyState !== 4) return;
+        if (x.status >= 200 && x.status < 300) {
+          try {
+            var j = JSON.parse(x.responseText);
+            AMZ_COUPONS = (j && j.products) || {};
+            AMZ_BUILT = (j && j.built) || '';
+            if (j && j.maxAgeHours) AMZ_MAX_AGE_H = j.maxAgeHours;
+          } catch (e) { AMZ_COUPONS = {}; }
+        } else {
+          AMZ_COUPONS = {};        /* no file yet is normal, not an error */
+        }
+        amzSettled = true;
+        replayWaitingCards();
+      };
+      x.send();
+    } catch (e) { AMZ_COUPONS = {}; amzSettled = true; }
+  }
+
+  /* Cards already on the page were upgraded before either coupon file
+     arrived, so the ones that were waiting get another pass.
+     
+     BOTH files must have settled first. The first version replayed as soon
+     as either arrived, and splice() empties the queue -- so whichever
+     landed first consumed every waiting card while the other file was still
+     in flight, and those cards got no chip from it and were never queued
+     again. Measured: 0 clip chips AND 0 CJ chips, where there had been 33.
+     A flag each, and the replay waits for the pair. */
+  var cjSettled = false, amzSettled = false;
+
+  function replayWaitingCards() {
+    if (!cjSettled || !amzSettled) return;
+    var pending = couponWait.splice(0, couponWait.length);
+    for (var i = 0; i < pending.length; i++) couponChip(pending[i]);
+  }
+
   var COUPONS = null;                        // null = not loaded yet
   var COUPON_BUILT = '';                     // when the file was written
   var couponWait = [];
@@ -1013,16 +1082,16 @@
       var x = new XMLHttpRequest();
       x.open('GET', '/data/store-coupons.json', true);
       x.onload = function () {
-        if (x.status < 200 || x.status >= 300) return;
+        if (x.status < 200 || x.status >= 300) {
+          cjSettled = true; replayWaitingCards(); return;
+        }
         try {
           var j = JSON.parse(x.responseText);
           COUPONS = (j && j.stores) || {};
           COUPON_BUILT = (j && j.built) || '';
         } catch (e) { COUPONS = {}; }
-        /* cards already on the page were upgraded before this
-           arrived, so go back over them once */
-        var pending = couponWait.splice(0, couponWait.length);
-        for (var i = 0; i < pending.length; i++) couponChip(pending[i]);
+        cjSettled = true;
+        replayWaitingCards();
       };
       x.send();
     } catch (e) {}
@@ -1070,10 +1139,36 @@
     var el = card.querySelector('.ebf-store-name');
     var store = el ? (el.getAttribute('title') || el.textContent || '').trim() : '';
     if (!store) return;
-    if (!COUPONS || !Object.keys(COUPONS).length) {
+    if (!cjSettled || !amzSettled) {
+      /* one of the two files is still in flight; come back to this card */
       if (couponWait.length < 400) couponWait.push(card);
       return;
     }
+    /* A product coupon beats a store-wide one: it is this item's own offer
+       and it is the larger saving nine times in ten. */
+    var amz = amazonCoupon(card);
+    if (amz) {
+      var tag = d.createElement('span');
+      tag.className = 'ebf-coupon ebf-coupon-clip';
+      tag.setAttribute('title', amz.text + ' \u2014 clip it on Amazon at checkout');
+      /* NOT a button. There is no code and nothing to copy, so a control
+         that looks pressable would promise an action it cannot perform.
+
+         The SHORT form is shown, not the source's sentence. "Apply $4.50
+         coupon" ran past the right edge of the card on the first build --
+         the strip is narrow and the chip cannot wrap without pushing the
+         heart and bell out of line. The scissors already says "clip", so
+         the words only need to carry the amount. The full wording stays in
+         the title for anyone who hovers. */
+      /* $4.50, not $4.5. A price missing its trailing zero reads as a typo
+         on a card whose whole job is quoting money accurately. */
+      tag.textContent = (amz.kind === 'percent')
+        ? (Math.round(amz.value * 10) / 10) + '% coupon'
+        : '$' + Number(amz.value).toFixed(2) + ' coupon';
+      strip.appendChild(tag);
+      return;
+    }
+
     var c = liveCoupon(store);
     if (!c) return;
     var btn = d.createElement('button');
@@ -1222,6 +1317,7 @@
   }
   d.addEventListener('DOMContentLoaded', function () {
     loadCoupons();
+    loadAmazonCoupons();
     upgradeAll();
     paintNew();
     new MutationObserver(function (muts) {
