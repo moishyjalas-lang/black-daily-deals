@@ -1536,3 +1536,20 @@ a.card[data-stale-hours] .off.on-shot .ebf-off-pill{
    would take off it either. */
 .deal-card[data-stale-hours] .ebf-coupon-price,
 a.card[data-stale-hours] .ebf-coupon-price{ display: none; }
+
+/* 29. The Black-Friday card's own spelling.
+   js/ebf-card.js normalises .bf-prices -> .price, but that is a script and
+   a script can be late, blocked, or not on the page at all. MJ saw blue
+   prices on a LIVE page for days because one table entry read 'bf-price'
+   for a markup that says 'bf-prices'. Styling the real spelling too means
+   the price is gold from the first paint, with no JS involved. */
+a.card .bf-prices .was,
+a.bf-card .bf-prices .bf-was,
+a.bf-card .bf-prices .was{
+  color:#a8803c !important;
+  font-size:15px; font-weight:700;
+  text-decoration:line-through; text-decoration-thickness:2px;
+  text-decoration-color:#a8803c;
+}
+a.bf-card .bf-prices .bf-now,
+a.card .bf-prices .bf-now{ color:var(--ebf-gold2,#e8b954) !important; }

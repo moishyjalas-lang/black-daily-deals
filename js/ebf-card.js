@@ -1245,9 +1245,17 @@
      to the standard ones here and the SAME upgrade runs over them.
      A new card type needs one line in this table. */
   var FAMILIES = [
+    /* 'bf-prices' is PLURAL in the markup. This table said 'bf-price'
+       for weeks, so the wrapper was never renamed while its child WAS:
+       the .was ended up inside .bf-prices, the rule 'a.card .price .was'
+       could not match it, and it fell back to the browser's default link
+       colour -- rgb(0,0,238). That is the blue MJ kept reporting, on 12
+       of 26 cards on the home page. 'bf-now' was missing for the same
+       reason. Both spellings are kept so either markup normalises. */
     { sel: '.bf-card',  map: { 'bf-shot':'shot', 'bf-off':'off', 'bf-info':'info',
-                               'bf-name':'name', 'bf-store':'store', 'bf-price':'price',
-                               'bf-was':'was' } },
+                               'bf-name':'name', 'bf-store':'store',
+                               'bf-prices':'price', 'bf-price':'price',
+                               'bf-now':'now', 'bf-was':'was' } },
     { sel: '.amz-card', map: { 'amz-badge':'off', 'amz-name':'name', 'amz-store':'store',
                                'amz-price':'price', 'amz-was':'was' } }
   ];
