@@ -155,7 +155,7 @@ def _has_own_data(pid) -> bool:
     except Exception:
         return False
 SITE = ORIGIN
-ASSET_V = "v=4a785ff5"
+ASSET_V = "v=17bdf4bd"
 
 # Below this, a "department" is a handful of products and an indexable page
 # for it would be a thin page with a nicer URL. See the note above.
@@ -2879,7 +2879,7 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>{CSS}{PINBAR_CSS}</style>
 <link rel="stylesheet" href="/css/stage.css?{ASSET_V}">
-<link rel="stylesheet" href="/css/ebf-card.css?v=860667ff">
+<link rel="stylesheet" href="/css/ebf-card.css?v=b6a39084">
 <!-- The showroom hallway. It belongs behind these pages exactly as it
      does behind the rest of the site -- flat black here while every
      other page has the room behind it is the thing that looks wrong. -->

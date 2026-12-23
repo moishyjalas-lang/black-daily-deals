@@ -111,6 +111,8 @@ def pick() -> list:
             "discount": disc,           # 0 when there is no proven saving
             "image": str(p["image"]),
             "url": f"{ORIGIN}/deal/{slug(p['title'])}-{p['id']}",
+            # so the card can show "price checked X ago" like every other one
+            "verified": str(p.get("last_verified") or p.get("checked_at") or ""),
         }
 
     best = {}       # departments with a proven saving
@@ -176,23 +178,55 @@ def pick() -> list:
 
 
 def card(r: dict) -> str:
-    # No proven saving means no badge and no struck-through price. The card
-    # still carries the product, the real price and the store.
-    badge = f'<span class="db-badge">{r["discount"]}% off</span>' if r["discount"] else ""
-    was = f'<s>{money(r["was"])}</s>' if r["was"] else ""
+    # MJ, 23 Dec: "change the EVF card as well everything has to be the
+    # EVF card".
+    #
+    # This strip used to write markup of its own -- db-card, db-badge, a flat
+    # red "67% off" pill on a white tile. None of the card system touched it,
+    # because js/ebf-card.js only upgrades a.card, .deal-card and .bf-card.
+    # So the Daily Bests were the one place on the site with no gold frame,
+    # no gem pill, no store badge, no "See this deal", no checked time and no
+    # coupon chip. It looked like a different website, which is exactly what
+    # he spotted.
+    #
+    # It now emits the SAME markup a shelf card does, copied from a live one
+    # rather than written from memory, so every upgrade finds it:
+    #
+    #   a.card[data-off,data-price,data-store] > .shot > img + span.off
+    #                                          > .info > .name + .store
+    #                                          > .price > .now + .was
+    #
+    # The department keeps its line, inside .info above the name, because
+    # "one pick from every department" is the whole point of this strip. The
+    # card script ignores elements it does not know, so it costs nothing.
+    #
+    # No proven saving still means no pill and no struck-through price: the
+    # span.off is only written when there is a real discount, and offPill()
+    # will not invent one.
+    off = f'<span class="off">{r["discount"]}% off</span>' if r["discount"] else ""
+    was = (f'<span class="was"><span class="ebf-reg">REG.</span>'
+           f'<span class="ebf-was-amt">{money(r["was"])}</span></span>'
+           if r["was"] else "")
+    verified = (f' data-verified="{esc(r["verified"])}"' if r.get("verified") else "")
     return (
-        f'<a class="db-card" href="/deal/{slug(r["title"])}-{esc(r["id"])}">'
-        f'<span class="db-imgwrap">'
-        f'<img src="{esc(r["image"])}" alt="{esc(r["title"])}" loading="lazy" '
-        f'width="300" height="300">'
-        f'{badge}'
-        f'</span>'
-        f'<span class="db-body">'
-        f'<span class="db-dept">{esc(r["dept_name"])}</span>'
-        f'<span class="db-title">{esc(r["title"])}</span>'
-        f'<span class="db-price">{money(r["price"])}{was}</span>'
-        f'<span class="db-store">{esc(r["store"])}</span>'
-        f'</span></a>'
+        f'<a class="card" href="{esc(r["url"])}"'
+        f' data-id="{esc(r["id"])}"'
+        f' data-off="{r["discount"]}"'
+        f' data-price="{r["price"]}"'
+        f' data-store="{esc(r["store"])}"{verified}>'
+        f'<div class="shot">'
+        f'<img src="{esc(r["image"])}" alt="" loading="lazy" decoding="async" '
+        f'width="300" height="300" '
+        f"onerror=\"this.closest('.card').style.display='none'\">"
+        f'{off}'
+        f'</div>'
+        f'<div class="info">'
+        f'<div class="db-dept">{esc(r["dept_name"])}</div>'
+        f'<div class="name">{esc(r["title"])}</div>'
+        f'<div class="store">{esc(r["store"])}</div>'
+        f'</div>'
+        f'<div class="price"><span class="now">{money(r["price"])}</span>{was}</div>'
+        f'</a>'
     )
 
 

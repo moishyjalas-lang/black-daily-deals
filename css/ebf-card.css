@@ -1424,3 +1424,46 @@ a.card[data-stale-hours] .off.on-shot .ebf-off-pill{
   user-select: all;
   -webkit-user-select: all;
 }
+
+/* ─────────────────────────────────────────────────────────────────────────
+   27. THE DAILY BESTS RAIL, NOW CARRYING THE REAL CARD — 23 Dec
+   ─────────────────────────────────────────────────────────────────────────
+   MJ: "change the EVF card as well everything has to be the EVF card."
+
+   The strip used to write its own db-card markup, which no part of the card
+   system touched — a flat red "67% off" on a white tile, the one place on
+   the site with no gold frame, no gem, no store badge and no button. It now
+   emits the same a.card every shelf does.
+
+   Two things the rail still has to say, because a horizontal scroller is not
+   the 3-up grid these cards were sized for:
+
+   1. The card is an <a>, and this section underlines its links. On a shelf
+      that never showed because nothing there is an anchor's descendant text;
+      here the title, the checked line and the price all came out underlined.
+   2. A rail item needs a fixed width or flex collapses it — 214px was
+      squeezing every title onto two truncated lines. */
+.db-rail a.card,
+.db-rail a.card *{
+  text-decoration: none;
+}
+
+.db-rail a.card{
+  flex: 0 0 auto;
+  width: 268px;
+}
+
+/* The department line keeps this strip's whole point — one pick from each —
+   and sits above the product name, in his gold, small and quiet. */
+.db-rail a.card .db-dept{
+  color: #e8b954;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+@media (max-width: 560px){
+  .db-rail a.card{ width: 232px; }
+}
