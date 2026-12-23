@@ -416,38 +416,30 @@ Deno.serve(async (req: Request) => {
 
     let ids: string[] = (due ?? []).map((r) => r.external_id as string);
 
-    // PRODUCTS THAT HAVE NEVER HAD A PRICE GO FIRST.
+    // PRODUCTS THAT HAVE NEVER HAD A PRICE: handled in the DATABASE, not here.
     //
-    // seed() inserts a new id with expires_at in the past and status
-    // "pending", so it is not served -- but it does not set fetched_at, and
-    // the column defaults to now(). The window just above asks for rows last
-    // READ more than recheckHours ago, so a row seeded a minute ago looks
-    // freshly read and is invisible to it for seven hours.
+    // seed() inserts a new id with status "pending" and expires_at in the
+    // past, but does not set fetched_at -- so the column default, now(),
+    // applied, and the window above (last READ more than recheckHours ago)
+    // could not see it for seven hours. On 23 Dec that hid 5,927 products
+    // the top-up had just added: on their shelves, queued, and ignored by
+    // the engine meant to price them.
     //
-    // On 23 Dec that was 5,927 products the top-up had just added: committed,
-    // on their shelves, queued -- and ignored by the engine meant to price
-    // them. A card with no price does not draw, so the shelves stayed empty
-    // and every run reported success.
+    // The fix is the trigger in
+    // supabase/migrations/20261223_pending_price_is_overdue.sql, which sets
+    // fetched_at to 'epoch' on any pending row. They are then maximally
+    // overdue and the query above already puts them first, oldest-first,
+    // with no change needed in this file.
     //
-    // These are not a recheck, they are a first read, and nothing on the site
-    // can show them until it happens. So they go to the front, ahead even of
-    // the hot pass below, which is about keeping a VISIBLE price current -- a
-    // product with no price at all is not visible to keep current.
-    const { data: unpriced } = await sb
-      .from("live_prices")
-      .select("external_id")
-      .eq("store", a.store)
-      .eq("status", "pending")
-      .limit(roomFor);
-
-    const firstRead: string[] = (unpriced ?? []).map((r) =>
-      r.external_id as string
-    );
-    if (firstRead.length) {
-      const seen = new Set(firstRead);
-      ids = firstRead.concat(ids.filter((i) => !seen.has(i))).slice(0, roomFor);
-      note += `${firstRead.length} never priced; `;
-    }
+    // There WAS a version of this logic here, selecting status='pending'
+    // separately. It was taken out on purpose: it made the repo claim
+    // behaviour the deployed function did not have, and a source file that
+    // disagrees with production is precisely the fault that cost 402 shelves
+    // earlier the same night. One mechanism, in one place, that is actually
+    // running.
+    //
+    // If this is ever moved back into the engine, remove the trigger in the
+    // same change -- two mechanisms doing one job is how they drift.
 
     // The ids a shopper sees first go to the FRONT of this run, on their own
     // much shorter clock. A deal on the homepage going stale is visible in a
@@ -456,14 +448,8 @@ Deno.serve(async (req: Request) => {
       try {
         const hot = await hotIds(sb, a);
         if (hot.length) {
-          // behind the never-priced ids, not in front of them
           const seen = new Set(hot);
-          const head = ids.slice(0, firstRead.length);
-          const tail = ids.slice(firstRead.length);
-          ids = head
-            .concat(hot.filter((i) => !head.includes(i)))
-            .concat(tail.filter((i) => !seen.has(i) && !head.includes(i)))
-            .slice(0, roomFor);
+          ids = hot.concat(ids.filter((i) => !seen.has(i))).slice(0, roomFor);
           note += `${hot.length} hot; `;
         }
       } catch {

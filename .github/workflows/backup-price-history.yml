@@ -1,0 +1,71 @@
+# Keep a copy of the one table that cannot be rebuilt.
+#
+# Almost everything in the database regenerates: products come from the
+# catalogue files, live prices come back from Amazon within a day. Lose those
+# and you lose API calls, not information.
+#
+# price_history is the exception. It is the record of what things HAVE cost,
+# accumulated one reading at a time, and nothing can recreate it. It is also
+# what build-price-badges.py reads to say "the lowest price we have
+# recorded" -- so losing it does not merely lose data, it makes a claim on
+# the site unprovable.
+#
+# NO SECRETS. The table reads through the same publishable key the site
+# itself ships, so there is nothing here to leak or rotate.
+#
+# Daily, and early. It takes seconds and the file only changes when the table
+# does -- rows are sorted and the gzip timestamp zeroed, so a quiet day
+# produces a byte-identical file and git records nothing. Without that a
+# daily backup of a slow-moving table would add a blob every day and bloat
+# the repo for no information, which is the same churn that killed the
+# Rakuten run on 22 Dec.
+name: Back up price history
+
+on:
+  schedule:
+    - cron: "43 4 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/backup-price-history.py
+      - .github/workflows/backup-price-history.yml
+
+permissions:
+  contents: write
+  issues: write     # for the notify job below
+
+concurrency:
+  group: commits-to-main
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # The script refuses to write an empty file over a good one: if the
+      # table reads back as empty, that is the emergency, not the backup.
+      - name: Read price_history and write the backup
+        run: python3 scripts/backup-price-history.py
+
+      - name: Commit it, if it changed
+        run: |
+          scripts/publish.sh "Backup: price history" "EBF price-history backup"
+
+      - name: Refuse to finish having built something and not committed it
+        if: always()
+        run: python3 scripts/check-all-committed.py
+
+  notify:
+    needs: [backup]
+    if: failure()
+    uses: ./.github/workflows/run-failed.yml
+    with:
+      workflow: "Back up price history"
+      run_url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

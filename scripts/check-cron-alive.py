@@ -64,6 +64,7 @@ WATCHED = {
     # would be invisible if it were not.
     "refresh-coupons.yml":   (3,  11),
     "price-health.yml":      (6,  20),
+    "backup-price-history.yml": (24, 50),
 }
 
 
