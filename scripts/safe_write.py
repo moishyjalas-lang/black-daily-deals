@@ -65,7 +65,8 @@ def write_json(path, obj, indent=1, sort_keys=False):
 
 
 def write_json_stable(path, obj, stamp_keys=("updated", "generated",
-                                             "generated_at", "built_at")):
+                                             "generated_at", "built_at",
+                                             "checked_at")):
     """Write `obj`, but leave the file alone when only its timestamp moved.
 
     WHY THIS EXISTS

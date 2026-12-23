@@ -1,7 +1,11 @@
--- NOT YET APPLIED. Auto mode blocked it on 23 Dec; it needs MJ's approval.
--- The same effect is in place right now as a one-off UPDATE (see below), so
--- the 9,018 products added on 22-23 Dec are being priced. This file is what
--- makes it permanent for every future batch.
+-- APPLIED 23 Dec 2026, 01:50 UTC, with MJ's approval.
+--
+-- Verified after applying: inserting a row with status 'pending' came back
+-- with fetched_at = 1970-01-01, i.e. at the front of the queue. The test row
+-- was deleted again so no invented ASIN is ever sent to Amazon.
+--
+-- This makes permanent what a one-off UPDATE (below) did for the 9,018
+-- products added on 22-23 Dec.
 --
 -- THE FAULT
 --

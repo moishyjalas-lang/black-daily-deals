@@ -37,6 +37,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import product_types as pt  # noqa: E402
+from safe_write import write_json_stable  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -138,7 +139,12 @@ def main() -> int:
     gaps.sort(key=lambda g: (-len(g["blocks_occasions"]),
                              -g["department_products"], g["name"]))
 
-    (DATA / "stock-gaps.json").write_text(json.dumps({
+    # write_json_stable: this is rebuilt on every run and the only thing
+    # that changed between most runs was its timestamp, which made it a
+    # rebase conflict waiting for two jobs to overlap. See the note in
+    # scripts/safe_write.py -- that is what killed the Rakuten run on
+    # 22 Dec, on a field nothing reads.
+    write_json_stable(DATA / "stock-gaps.json", {
         "note": "Kinds of product the type dictionary knows and the catalogue "
                 "does not stock. Our own stock only -- no advertiser or "
                 "application information belongs in this file.",
@@ -147,7 +153,7 @@ def main() -> int:
         "types_stocked": len(have),
         "gaps": len(gaps),
         "missing": gaps,
-    }, indent=1) + "\n")
+    })
 
     print(f"{len(pt.TYPES)} types known, {len(have)} stocked, {len(gaps)} missing\n")
     print("gaps that block a gift-plan occasion, worst first:")

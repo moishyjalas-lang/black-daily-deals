@@ -34,6 +34,7 @@ import datetime
 import json
 import pathlib
 import sys
+from safe_write import write_json_stable  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HIST = ROOT / "data" / "price-history.json"
@@ -92,14 +93,18 @@ def main():
             "text": "Lowest in the %d days we've tracked it" % span,
         }
 
-    OUT.write_text(json.dumps({
+    # write_json_stable: rebuilt every run, and the only thing that
+    # changed between most runs was its timestamp -- a rebase conflict
+    # waiting for two jobs to overlap. See scripts/safe_write.py; that
+    # is what killed the Rakuten run on 22 Dec, on a field nothing reads.
+    write_json_stable(OUT, {
         "note": "Our own measurement, not a merchant's was-price. Rules and "
                 "reasoning in scripts/build-price-badges.py.",
         "updated": datetime.datetime.now(datetime.timezone.utc)
                            .isoformat(timespec="seconds"),
         "window_days": max([b["days"] for b in badges.values()] or [0]),
         "badges": badges,
-    }, indent=1), encoding="utf-8")
+    })
 
     print("price badges: %d products are at the lowest price we have recorded"
           % len(badges))

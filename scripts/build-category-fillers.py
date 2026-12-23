@@ -60,6 +60,7 @@ import pathlib
 import re
 import sys
 import urllib.parse
+from safe_write import write_json_stable  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "category-fillers.json"
@@ -292,7 +293,12 @@ def main():
         },
         "categories": out,
     }
-    OUT.write_text(json.dumps(payload, indent=1, ensure_ascii=False), encoding="utf-8")
+    # write_json_stable: this is rebuilt on every run and the only thing
+    # that changed between most runs was its timestamp, which made it a
+    # rebase conflict waiting for two jobs to overlap. See the note in
+    # scripts/safe_write.py -- that is what killed the Rakuten run on
+    # 22 Dec, on a field nothing reads.
+    write_json_stable(OUT, payload)
 
     print("category fillers: %d subcategories" % len(out))
     print("  eBay listings placed into a subcategory: %d of %d picks"

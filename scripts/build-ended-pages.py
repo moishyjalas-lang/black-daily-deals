@@ -40,6 +40,7 @@ import sys
 import pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from site_config import ORIGIN  # noqa: E402
+from safe_write import write_json_stable  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "deal"
@@ -387,13 +388,17 @@ def main():
             p.unlink()                    # 404 from here on; see the note above
             removed += 1
 
-    ARCHIVE.write_text(json.dumps({
+    # write_json_stable: rebuilt every run, and the only thing that
+    # changed between most runs was its timestamp -- a rebase conflict
+    # waiting for two jobs to overlap. See scripts/safe_write.py; that
+    # is what killed the Rakuten run on 22 Dec, on a field nothing reads.
+    write_json_stable(ARCHIVE, {
         "checked_at": dt.datetime.now(dt.timezone.utc).isoformat(),
         "live": len(live_ids),
         "ended": sorted(
             [e for i, e in archive.items() if i not in live_ids],
             key=lambda x: x["noticed_at"], reverse=True),
-    }, indent=1))
+    })
 
     print(f"live deals: {len(live_ids)} | ended with history kept: {kept} "
           f"(new pages {written}, titles repaired {repaired}) "

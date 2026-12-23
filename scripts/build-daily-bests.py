@@ -241,7 +241,11 @@ def main() -> int:
 
     safe_write.write_text(PAGE, page)
 
-    safe_write.write_json(OUT_JSON, {
+    # write_json_stable: rebuilt every run, and the only thing that
+    # changed between most runs was its timestamp -- a rebase conflict
+    # waiting for two jobs to overlap. See scripts/safe_write.py; that
+    # is what killed the Rakuten run on 22 Dec, on a field nothing reads.
+    safe_write.write_json_stable(OUT_JSON, {
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "date": today.isoformat(),
         "title": "The EBF Daily Bests",
