@@ -248,6 +248,22 @@ STEPS = [
         "the absorb step: the check goes red and names all 400.",
     ),
     (
+        "No store has silently dropped out of the catalogue",
+        ["python3", "scripts/check-store-floors.py"],
+        "23 Dec 23:48: a GEEKBUYING refresh deleted 157 DIECAST deal pages. "
+        "Every store's refresh runs the same full rebuild, and "
+        "build-deal-pages.py removes the page of any product no longer in "
+        "the catalogue, so whichever store refreshes last decides what the "
+        "whole site contains. That is safe only while every other store's "
+        "feed file is on disk and complete -- and a feed file that is merely "
+        "ABSENT is reported '(absent)' and skipped. Corel has 20 products: it "
+        "could vanish entirely, every Corel deal page would be deleted, every "
+        "shelf card pointing at one would break, and build-catalog's 30% "
+        "global shrink guard would not move. MJ: 'every store every plugin we "
+        "add it shouldn't be taken away from the other one'. Proved by "
+        "deleting Corel from the catalogue: this goes red and names it.",
+    ),
+    (
         "Every live data file the browser reads has a job keeping it fresh",
         ["python3", "scripts/check-data-freshness.py"],
         "The coupon chips shipped on 22 Dec reading data/store-coupons.json, "

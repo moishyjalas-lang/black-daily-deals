@@ -59,6 +59,14 @@ class Step:
 
 STEPS = [
     Step("build-catalog.py"),
+    # Straight after the catalogue and BEFORE anything deletes a page.
+    # 23 Dec: a Geekbuying refresh deleted 157 Diecast deal pages, because
+    # every store's refresh runs this same rebuild and build-deal-pages.py
+    # removes the page of any product no longer in the catalogue. A feed
+    # file that is merely ABSENT is skipped with a log line, and one small
+    # store vanishing never moves build-catalog's 30% global shrink guard.
+    # This refuses the whole rebuild instead, naming the store that went.
+    Step("check-store-floors.py"),
     # A new store brings subcategories the browse list has never
     # heard of. Without this they hold products and have no chip,
     # which is invisible rather than broken. Runs on every refresh
