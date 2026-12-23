@@ -1132,6 +1132,45 @@
     return c;
   }
 
+  /* MJ, on the call: "if a coupon makes the price lower, why don't we just
+     show the low price to attract more attention?"
+
+     Good idea, with one rule attached: BESIDE the real price, never instead
+     of it. An Amazon clip coupon can be targeted at some shoppers, capped,
+     or simply gone by the time someone reaches the basket. If the card
+     showed only the lower figure and a shopper could not get it, that is
+     us misleading them -- which is the one thing this site is built not to
+     do. So the real price stays exactly where it is, in his gold, and the
+     coupon price sits under it saying plainly what it depends on. */
+  function couponPrice(card, amz) {
+    if (!card || card.querySelector('.ebf-coupon-price')) return;
+    var now = card.querySelector('.price-now') || card.querySelector('.price .now');
+    if (!now) return;
+    var paid = parseFloat(String(now.textContent).replace(/[^0-9.]/g, ''));
+    if (!isFinite(paid) || paid <= 0) return;
+
+    var after = (amz.kind === 'percent')
+      ? paid * (1 - amz.value / 100)
+      : paid - amz.value;
+
+    /* A coupon worth more than the item is a parse error, not a free
+       product. Say nothing rather than promise nothing-to-pay. */
+    if (!isFinite(after) || after <= 0 || after >= paid) return;
+
+    var line = d.createElement('span');
+    line.className = 'ebf-coupon-price';
+    line.textContent = '$' + after.toFixed(2) + ' with coupon';
+    line.setAttribute('title',
+      'Clip the coupon on Amazon to pay this. Coupons can be limited or ' +
+      'withdrawn, so the price above is what you pay without it.');
+    /* Appended to the CARD, not into .price. That row is flex with
+       flex-wrap:nowrap, so a child cannot break onto a second line there --
+       the first attempt sat beside REG. and ran 150px past the card's right
+       edge. As the card's own last child it is a plain block under the
+       price, which is where a conditional price belongs. */
+    card.appendChild(line);
+  }
+
   function couponChip(card) {
     if (!card || card.querySelector('.ebf-coupon')) return;
     var strip = card.querySelector('.ebf-strip');
@@ -1166,6 +1205,7 @@
         ? (Math.round(amz.value * 10) / 10) + '% coupon'
         : '$' + Number(amz.value).toFixed(2) + ' coupon';
       strip.appendChild(tag);
+      couponPrice(card, amz);
       return;
     }
 

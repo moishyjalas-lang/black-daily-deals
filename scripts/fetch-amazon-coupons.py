@@ -61,11 +61,14 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from safe_write import write_json  # noqa: E402
+import amazon_coupons as ac  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-ASINS = ROOT / "data" / "amazon-asins.json"
-OUT = ROOT / "data" / "amazon-coupons.json"
+# The same public endpoint and key the site itself reads, so the queue is
+# exactly what a shopper's browser would be shown -- not a private view that
+# could list products the site is not actually serving.
+BASE_REST = "https://ncdmhmgkurfphdrjvhin.supabase.co/rest/v1"
+REST_KEY = "sb_publishable_JlZwPcWeKy6vgN8LH8jSFw_zXZUx_2j"
 
 # One agent, fixed, saying exactly what this is and who to contact. Changing
 # this to look like a browser would be the thing MJ and I agreed not to do.
@@ -155,45 +158,61 @@ def coupon_in(doc):
     return None
 
 
+def live_and_wanted():
+    """The products a shopper can actually see right now, best first.
+
+    MJ, on the call: "I don't want to waste a coupon on that... how could we
+    make that the reach never get wasted?"
+
+    He is right, and it is the whole design. At ~150 reads an hour the budget
+    is the scarce thing, so every read has to land on a product that is on a
+    shelf today. live_prices_fresh is exactly that list -- the view the SITE
+    reads, filtered to rows that have not expired -- so a product that has
+    gone dead is not in it and never costs us a read.
+
+    Ordered by discount, biggest first, because those are the cards carrying
+    a gem pill at the top of every shelf and on the home page. That is what
+    "popular" means here: not a category, but what is in front of people.
+
+    Returns [] on any failure, which skips the run rather than falling back
+    to reading the whole catalogue blind.
+    """
+    url = (BASE_REST + "/live_prices_fresh"
+           "?select=external_id,discount"
+           "&discount=gte.15"
+           "&order=discount.desc"
+           "&limit=%d" % (PER_RUN * 6))
+    req = urllib.request.Request(url, headers={
+        "apikey": REST_KEY, "accept": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=45) as r:
+            rows = json.loads(r.read().decode())
+    except (urllib.error.URLError, OSError, ValueError) as e:
+        print("could not read the live product list: %s" % str(e)[:140])
+        print("skipping this run rather than reading the catalogue blind.")
+        return []
+    return [r["external_id"] for r in rows if r.get("external_id")]
+
+
 def main():
-    if not ASINS.exists():
-        print("no data/amazon-asins.json; nothing to read")
-        return 1
-    asins = [a["asin"] for a in json.load(ASINS.open())["asins"] if a.get("asin")]
-    if not asins:
-        print("the ASIN file is empty")
+    wanted = live_and_wanted()
+    if not wanted:
         return 1
 
-    old = {}
-    if OUT.exists():
-        try:
-            old = json.loads(OUT.read_text()).get("products", {}) or {}
-        except (ValueError, OSError):
-            old = {}
+    old = ac.load()
 
-    now = datetime.now(timezone.utc)
+    # Round and round, oldest-checked first, but only over products that are
+    # live. A product read an hour ago waits; one never read goes first.
+    def staleness(asin):
+        return ac.age_hours(old[asin]) if asin in old else 1e9
 
-    def age_hours(entry):
-        try:
-            seen = datetime.fromisoformat(entry["seen"].replace("Z", "+00:00"))
-            return (now - seen).total_seconds() / 3600
-        except (KeyError, ValueError, AttributeError):
-            return 1e9
+    order = sorted(wanted, key=lambda a: -staleness(a))[:PER_RUN]
 
-    # Oldest first, so a run always works on what it knows least about, and
-    # every product comes round in turn instead of the same few being read.
-    checked_at = {a: age_hours(old[a]) if a in old else 1e9 for a in asins}
-    order = sorted(asins, key=lambda a: -checked_at[a])[:PER_RUN]
-
-    kept = {a: e for a, e in old.items() if age_hours(e) < COUPON_MAX_AGE_H}
-    dropped = len(old) - len(kept)
-
-    read = blocked = found = 0
+    found, checked = {}, []
+    read = blocked = 0
     run = 0
     for asin in order:
         try:
-            # Deliberately NOT with_retry. See the note on PAUSE: retrying a
-            # throttle is what caused the refusals in the first place.
             doc = read_page(asin)
             read += 1
             run = 0
@@ -208,39 +227,30 @@ def main():
             time.sleep(PAUSE)
             continue
 
+        checked.append(asin)
         text = coupon_in(doc)
         if text:
             kind, value = amount_of(text)
-            if kind:
-                found += 1
-                kept[asin] = {
-                    "text": text,
-                    "kind": kind,
-                    "value": value,
-                    "seen": now.isoformat(timespec="seconds").replace("+00:00", "Z"),
-                }
-        else:
-            kept.pop(asin, None)      # it had one before and does not now
+            rec = ac.record(text, kind, value, "reader")
+            if rec:
+                found[asin] = rec
 
-        time.sleep(PAUSE + random.uniform(0, 0.4))
+        time.sleep(PAUSE + random.uniform(0, 0.6))
 
-    doc_out = {
-        "note": ("Amazon clip coupons, read from the product pages of items we "
-                 "already list. Each entry carries the time it was read and is "
-                 "dropped after %d hours." % COUPON_MAX_AGE_H),
-        "built": now.isoformat(timespec="seconds").replace("+00:00", "Z"),
-        "maxAgeHours": COUPON_MAX_AGE_H,
-        "products": kept,
-    }
-    write_json(OUT, doc_out)
+    products, expired = ac.merge(found, "reader", checked=checked)
+    ac.write(products, "reader")
 
-    print("read %d | refused %d | coupons found this run %d" % (read, blocked, found))
+    print("live products in the queue : %d" % len(wanted))
+    print("read %d | refused %d | coupons found this run %d"
+          % (read, blocked, len(found)))
     print("file now holds %d live coupon(s); %d expired and were dropped"
-          % (len(kept), dropped))
-    if read and blocked / max(1, read + blocked) > 0.5:
+          % (len(products), expired))
+
+    attempts = read + blocked
+    if attempts >= 10 and blocked / attempts > 0.5:
         print("::warning::more than half of the requests were refused.")
-        print("Amazon may be blocking this reader. It does not disguise itself,")
-        print("so the answer is to slow it down or stop it, not to hide it.")
+        print("Amazon is throttling this reader. It does not disguise itself,")
+        print("so the answer is to slow it down or stop it, never to hide it.")
         return 1
     return 0
 

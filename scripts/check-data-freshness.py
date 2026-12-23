@@ -79,9 +79,45 @@ def fetched_by_browser():
     return want
 
 
-def script_that_writes(rel):
-    """The script whose source names this path as something it writes."""
-    out = []
+# What a write looks like. write_json / write_json_stable were missing when
+# this was first written, because every script then wrote with write_text --
+# so when scripts/amazon_coupons.py started writing through safe_write, this
+# check reported "no script writes it" and went red on a file that had a
+# perfectly good writer. A check that is wrong about the thing it checks is
+# worse than no check, because it teaches you to override it.
+WRITES = re.compile(r"write_text|write_json|write_bytes"
+                    r"|open\([^)]*['\"]w|json\.dump")
+
+
+def code_only(text):
+    """The file with its comments and docstrings removed.
+
+    Without this, a path MENTIONED in prose counts as writing it. That
+    happened immediately: safe_write.py's docstring explains why
+    store-coupons.json must NOT use write_json_stable, and that mention
+    made safe_write a "writer" of it -- which then made every script
+    importing safe_write a writer too, and the check listed twenty of
+    them. A check whose output is obviously wrong is one people learn to
+    override.
+    """
+    for q in ('"' * 3, "'" * 3):
+        text = re.sub(q + r'(?:.|\n)*?' + q, '', text)
+    return '\n'.join(re.sub(r'#.*$', '', ln) for ln in text.split('\n'))
+
+def script_that_writes(rel, _depth=0):
+    """Scripts that write this path, directly or through a module they import.
+
+    The indirection matters. fetch-amazon-coupons.py never names the file: it
+    calls amazon_coupons.write(), and the path lives in that module. Looking
+    only for the literal filename finds the module, which no workflow runs,
+    and misses the script that every workflow DOES run -- so the file looked
+    unscheduled when it was not.
+
+    One level of import is followed, which covers every case here and stops
+    this becoming a dependency graph.
+    """
+    name = rel.split("/")[-1]
+    direct, via = [], []
     for f in sorted((ROOT / "scripts").glob("*.py")) + sorted(
         (ROOT / "scripts").glob("*.sh")
     ):
@@ -91,13 +127,22 @@ def script_that_writes(rel):
         # writer at all.
         if f.name.startswith(("check-", "test_")):
             continue
-        text = f.read_text(encoding="utf-8", errors="replace")
-        # a write looks like write_text / open(..., "w") / json.dump near the path
-        if rel.split("/")[-1] not in text:
-            continue
-        if re.search(r"write_text|open\([^)]*['\"]w|json\.dump", text):
-            out.append(f.name)
-    return out
+        text = code_only(f.read_text(encoding="utf-8", errors="replace"))
+        if name in text and WRITES.search(text):
+            direct.append(f.name)
+
+    if _depth == 0 and direct:
+        # anything importing a direct writer is also a writer of this file
+        mods = {d[:-3] for d in direct if d.endswith(".py")}
+        for f in sorted((ROOT / "scripts").glob("*.py")):
+            if f.name.startswith(("check-", "test_")) or f.name in direct:
+                continue
+            text = code_only(f.read_text(encoding="utf-8", errors="replace"))
+            if any(re.search(r"(?:^|\n)\s*(?:import|from)\s+%s\b" % re.escape(m),
+                             text) for m in mods):
+                via.append(f.name)
+
+    return direct + via
 
 
 def scheduled_scripts():

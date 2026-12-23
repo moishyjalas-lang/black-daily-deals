@@ -1,6 +1,22 @@
 {
- "note": "Amazon clip coupons, per product. EMPTY AND UNSOURCED on purpose: research on 23 Dec found no Amazon-sanctioned feed for a publisher, and the source is MJ's decision (Keepa at EUR 129/mo, PartnerBoost, reader submissions). The display side is built and tested; this file is the socket it reads.",
- "sourceChosen": false,
+ "note": "Amazon clip coupons for products we list. Each entry records when its SOURCE confirmed it; entries are dropped after 24 hours because Amazon withdraws these without notice.",
+ "built": "2026-12-23T05:25:35Z",
  "maxAgeHours": 24,
- "products": {}
+ "lastSource": "reader",
+ "products": {
+  "B07X7MC5LQ": {
+   "text": "Apply 10% coupon",
+   "kind": "percent",
+   "value": 10.0,
+   "seen": "2026-12-23T05:23:13Z",
+   "source": "reader"
+  },
+  "B0HSNNFF8V": {
+   "text": "Apply $10 coupon",
+   "kind": "money",
+   "value": 10.0,
+   "seen": "2026-12-23T05:24:33Z",
+   "source": "reader"
+  }
+ }
 }

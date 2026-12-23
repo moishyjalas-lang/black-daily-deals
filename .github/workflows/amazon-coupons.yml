@@ -1,0 +1,89 @@
+# Read Amazon's clip coupons for products that are on a shelf today.
+#
+# MJ asked for this directly and took the decision knowingly: his lawyer's
+# read is that it is a business risk against the Associates agreement, not an
+# illegal act, on his own account. The agreement's IP Licence excludes "any
+# use of data mining, robots, or similar data gathering and extraction
+# tools", so this is not sanctioned by Amazon. It is his call and he made it.
+#
+# WHAT IT WILL NOT DO
+#
+# It does not disguise itself. One fixed User-Agent naming the bot, the site
+# and a contact address. No rotating agents, no proxies, no fingerprints,
+# nothing whose purpose is to look like a person. If Amazon refuses it, it
+# gets refused, says so in the failure thread, and stops.
+#
+# WHY EVERY TWO HOURS AND NOT CONTINUOUSLY
+#
+# Measured on 23 Dec: one address sustains roughly 150 reads an hour before
+# Amazon starts refusing, and retrying a refusal makes it sharply worse (an
+# ~8% refusal rate became 64%). A run of 200 at six seconds is about 20
+# minutes of reading followed by a long gap, which is the shape the throttle
+# tolerates. Twelve runs a day is ~2,400 checks.
+#
+# At roughly one coupon per ten products, that is a few hundred live coupons
+# at any time, all on the cards people actually see. It is not the whole
+# catalogue and it was never going to be: covering 20,300 products daily
+# needs a paid feed (Keepa, EUR 129/mo) or more addresses, and more addresses
+# is the hiding we are not doing.
+name: Amazon coupons
+
+on:
+  schedule:
+    - cron: "27 */2 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/fetch-amazon-coupons.py
+      - scripts/amazon_coupons.py
+      - .github/workflows/amazon-coupons.yml
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: commits-to-main
+  cancel-in-progress: false
+
+jobs:
+  coupons:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # No secrets. The queue comes from the same public endpoint and key the
+      # site itself reads, so it is exactly the list of products a shopper is
+      # being served -- never a private view that could include products the
+      # site has stopped showing, which would spend reads on nothing.
+      - name: Read coupons for the products on today's shelves
+        env:
+          COUPON_BATCH: "200"
+        run: python3 scripts/fetch-amazon-coupons.py
+
+      # The script writes the merged file even on a short run, and merge()
+      # only drops an entry when the product was actually CHECKED and came
+      # back without a coupon. Silence is never treated as absence, so a run
+      # that Amazon cuts short cannot wipe what earlier runs found.
+      - name: Commit what it found
+        if: always()
+        run: |
+          scripts/publish.sh "Amazon coupons: refresh" "EBF Amazon coupon refresh"
+
+      - name: Refuse to finish having built something and not committed it
+        if: always()
+        run: python3 scripts/check-all-committed.py
+
+  notify:
+    needs: [coupons]
+    if: failure()
+    uses: ./.github/workflows/run-failed.yml
+    with:
+      workflow: "Amazon coupons"
+      run_url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

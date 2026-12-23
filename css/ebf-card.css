@@ -1503,3 +1503,33 @@ a.card[data-stale-hours] .off.on-shot .ebf-off-pill{
   font-size: 11px;
   opacity: .8;
 }
+
+/* The with-coupon price. Deliberately quieter than the real price above it:
+   section 22 gives .price-now MJ's gold gradient at 26px because that is the
+   figure we stand behind. This one is conditional -- clip the coupon and it
+   is yours -- so it reads as a note under the price, not a rival to it. */
+.ebf-coupon-price{
+  /* The price row is a flex line holding the gold price and REG., so an
+     appended span landed beside them and ran off the card's right edge.
+     flex-basis:100% breaks it onto its own row under both, which is where
+     a conditional price belongs anyway -- below the one we stand behind. */
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0 14px 10px;
+  margin-top: -4px;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #7ec96a;              /* green: a further saving, not the headline */
+  letter-spacing: .01em;
+}
+.ebf-coupon-price::before{
+  content: "\2702 ";
+  opacity: .75;
+}
+
+/* If we cannot stand behind the price, we cannot stand behind what a coupon
+   would take off it either. */
+.deal-card[data-stale-hours] .ebf-coupon-price,
+a.card[data-stale-hours] .ebf-coupon-price{ display: none; }
