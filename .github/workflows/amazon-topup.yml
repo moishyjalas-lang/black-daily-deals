@@ -183,10 +183,44 @@ jobs:
           # Seeding adds any ASIN the engine has not seen with an expiry in
           # the past, so the next five-minute run picks it up instead of
           # waiting a day for an existing row to age out.
-          curl -s --max-time 120 -X POST \
-            "https://ncdmhmgkurfphdrjvhin.supabase.co/functions/v1/price-engine?store=Amazon&seed=1" \
-            | head -c 400
-          echo
+          #
+          # IT MUST BE CHECKED, NOT FIRED AND FORGOTTEN.
+          #
+          # The engine reads data/amazon-asins.json from the published site,
+          # and this step runs seconds after the commit above pushes it. On
+          # 23 Dec the run added 5,927 products and then seeded "14368 ids"
+          # -- the count from BEFORE its own commit, because the new file had
+          # not propagated yet. Every step was green. The products were in
+          # the repo, on their shelves, and invisible, because nothing was
+          # ever going to fetch a price for them.
+          #
+          # A fire-and-forget call cannot notice that. So: read back how many
+          # ids it actually seeded, compare against the file we just
+          # committed, and try again if it is short. The engine is idempotent
+          # -- seeding an id it already has is a no-op -- so retrying is free.
+          want=$(python3 -I -c "import json;print(len(json.load(open('data/amazon-asins.json'))['asins']))")
+          echo "the file we committed holds $want ASINs"
+
+          for attempt in 1 2 3 4; do
+            out=$(curl -s --max-time 180 -X POST \
+              "https://ncdmhmgkurfphdrjvhin.supabase.co/functions/v1/price-engine?store=Amazon&seed=1")
+            echo "attempt $attempt: $(echo "$out" | head -c 300)"
+            got=$(echo "$out" | sed -n 's/.*seeded \([0-9]*\) ids.*/\1/p')
+            if [ -n "$got" ] && [ "$got" -ge "$want" ]; then
+              echo "seeded $got of $want -- every new product is queued for pricing"
+              exit 0
+            fi
+            echo "seeded ${got:-?} of $want; the published file is probably still"
+            echo "catching up. Waiting 60s."
+            sleep 60
+          done
+
+          echo "::error::Seeded $got of $want ASINs after four tries."
+          echo "The products are committed and on their shelves but will have"
+          echo "no price, so the cards cannot show them. Re-run this workflow,"
+          echo "or call the seed by hand:"
+          echo "  curl -X POST '.../price-engine?store=Amazon&seed=1'"
+          exit 1
 
   # One failure thread instead of one email per failed run. See
   # .github/workflows/run-failed.yml -- MJ, 22 Dec: "a lot of runs failed, a
