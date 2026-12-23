@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Body deals &mdash; Everyday Black Friday</title>
+<meta name="description" content="Dash cams and in-car electronics, where the resolution on the box is the least interesting number. 0 tracked, 0 with a verifiable previous price. Checked 23 December 2026.">
+<link rel="canonical" href="https://www.blackfridaydealseveryday.com/deals/auto/body/">
+<meta name="robots" content="noindex,follow">
+<link rel="icon" type="image/png" href="/assets/favicon-32.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Body deals">
+<meta property="og:description" content="Dash cams and in-car electronics, where the resolution on the box is the least interesting number. 0 tracked, 0 with a verifiable previous price. Checked 23 December 2026.">
+<meta property="og:url" content="https://www.blackfridaydealseveryday.com/deals/auto/body/">
+<meta property="og:site_name" content="Everyday Black Friday">
+<meta property="og:image" content="https://www.blackfridaydealseveryday.com/assets/hero-ebf.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  /* MJ, 8 Dec, looking at Health & Wellbeing: "Everywhere I go I see black
+     boxes on the top instead of the bottom. What's the point of having a
+     fancy background if you can't see anything?" He was right, and Beauty
+     was the only department I had fixed. Every dark slab on every department
+     is now warm translucent glass, so whatever sits behind the page shows
+     through it. */
+  :root{ --bg:#0f0c08; --card:#1a1613; --gold:#d5a047; --gold2:#f4d18b;
+         --ivory:#fff7e9; --text:#e3d9cb; --muted:#a89a8a;
+         --glass:linear-gradient(158deg,rgba(84,64,40,.56),rgba(50,38,27,.52));
+         --glass-edge:rgba(232,192,114,.42); }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font-family:'DM Sans',system-ui,-apple-system,sans-serif;line-height:1.7;}
+  a{color:var(--gold2);}
+  .wrap{max-width:900px;margin:0 auto;padding:28px 22px 80px;}
+  header.top{display:flex;align-items:center;justify-content:space-between;
+             padding:6px 0 26px;border-bottom:1px solid rgba(213,160,71,.14);
+             margin-bottom:30px;}
+  header.top img{height:38px;width:auto;
+                 filter:drop-shadow(0 0 10px rgba(237,170,64,.3));}
+  header.top a.home{color:var(--muted);text-decoration:none;font-size:14px;
+                    font-weight:600;}
+  .crumb{font-size:13px;color:var(--muted);margin:0 0 18px;}
+  .crumb a{color:var(--muted);text-decoration:none;}
+  .crumb a:hover{color:var(--gold2);}
+  h1{font-family:'Playfair Display',Georgia,serif;color:var(--gold2);
+     font-size:38px;font-weight:700;margin:0 0 8px;line-height:1.18;}
+  .updated{color:var(--muted);font-size:14px;margin-bottom:24px;}
+  /* The title block sits on the open showroom, above the first frosted
+     panel, and the sky behind it is the brightest part of the scene.
+     A shadow keeps it legible without putting a slab over the view. */
+  /* MJ's rule: never black out the background. The old shadow here was a
+     26px near-black glow at 85% and 60% behind every word, which reads as a
+     blackish tint sitting over the showroom -- exactly what he asked not to
+     see when opening a category. This is a tight 3px edge instead: enough
+     to keep the text crisp against a bright sky, too small to be visible as
+     a tint, so the showroom shows through. */
+  h1,.standfirst,.updated,.crumb{text-shadow:0 1px 3px rgba(8,6,4,.45);}
+  .standfirst{font-size:18.5px;color:var(--ivory);margin-bottom:30px;}
+  h2{font-family:'Playfair Display',Georgia,serif;color:var(--ivory);
+     font-size:24px;font-weight:700;margin:40px 0 12px;}
+  p,li{font-size:16px;}
+  .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+        gap:13px;margin:22px 0 6px;}
+  .fig{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
+       border-radius:16px;padding:16px 14px;text-align:center;}
+  .fig b{display:block;font-family:'Playfair Display',Georgia,serif;
+         color:var(--gold2);font-size:28px;line-height:1.1;margin-bottom:4px;}
+  .fig span{font-size:12.5px;color:var(--muted);}
+  /* ---- the shelf strip ------------------------------------------------
+     Scrolls right to left, with a visible arrow each side and a thin gold
+     bar underneath. Nielsen Norman's finding is that people miss sideways
+     content because they expect to scroll down -- their fix is exactly this:
+     arrows on screen at ALL times, never on hover, and something that shows
+     how much is left. The plain list of the same shelves sits further down
+     the page, because the research is equally clear that a sideways strip
+     must never be the only way in. */
+  .strip{position:relative;margin:4px 0 26px;}
+  .strip-rail{display:flex;gap:12px;overflow-x:auto;scroll-behavior:smooth;
+              padding:4px 2px 12px;scrollbar-width:thin;
+              scrollbar-color:var(--gold2) rgba(255,255,255,.08);}
+  .strip-rail::-webkit-scrollbar{height:6px;}
+  .strip-rail::-webkit-scrollbar-track{background:rgba(255,255,255,.08);border-radius:99px;}
+  .strip-rail::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#d5a047,#f0cd84);
+                                       border-radius:99px;}
+  /* A shelf tile is three REAL product photographs from the feed, built by
+     build-sub-collage.py. Nothing drawn, nothing generated. A shelf with no
+     tile shows its name on glass rather than an invented picture. */
+  .shelf-tile{flex:0 0 auto;width:246px;position:relative;display:block;
+              border-radius:16px;overflow:hidden;text-decoration:none;
+              border:1px solid var(--glass-edge);background:var(--glass);
+              backdrop-filter:blur(13px);}
+  .shelf-tile img{display:block;width:100%;height:152px;object-fit:cover;
+                  object-position:50% 78%;}
+  .shelf-tile:hover{border-color:rgba(213,160,71,.55);}
+  /* The shelf being viewed. Without this the row reads as ten identical
+     tiles and a shopper cannot tell where they are standing -- MJ opened
+     Audio and the top of the page looked like the whole department again. */
+  .shelf-tile.here{border-color:#e9c074;
+                   box-shadow:0 0 0 1px rgba(233,192,116,.55),
+                              0 0 22px rgba(233,192,116,.30);}
+  .shelf-tile.here .shelf-tile-cap{background:linear-gradient(180deg,
+      rgba(14,11,8,0),rgba(40,30,14,.82) 46%,rgba(46,34,15,.96));}
+  /* The caption sits over the foot of the photo as a gradient, not a slab,
+     so the photograph still reads through it. */
+  .shelf-tile-cap{position:absolute;left:0;right:0;bottom:0;padding:24px 12px 9px;
+                  display:flex;align-items:baseline;gap:7px;
+                  background:linear-gradient(to top,rgba(10,8,6,.85),rgba(10,8,6,0));}
+  .shelf-tile-cap b{color:var(--ivory);font-size:14px;font-weight:600;}
+  .shelf-tile-cap i{color:var(--gold2);font-size:12.5px;font-style:normal;}
+  .shelf-tile.noimg{height:152px;display:flex;align-items:flex-end;}
+  .shelf-tile.noimg .shelf-tile-cap{background:none;position:static;width:100%;}
+  /* MJ's gold-lettered shelf artwork, 21 Dec. The shelf name is painted
+     into the picture, so the tile prints no name of its own and lays no
+     dark fade over the lettering -- the fade is what the plain tiles use
+     to keep white text readable, and here there is no text to keep.
+
+     object-fit is CONTAIN, not cover, and that is the whole point. The
+     artwork is 738x456 and the strip tile is 246x152, the same ratio, so
+     cover looked right there. The grid tile is not: it stretches to its
+     row and carries min-height:168px, so cover scaled the picture up to
+     fill and sliced the lettering off both ends -- "TVs & Home Theater"
+     shipped reading "VS & HOME THEATER". Contain fits the whole picture
+     every time, whatever the tile does, and the words painted at its
+     edges survive. */
+  .brand-note{display:block;margin-top:8px;opacity:.75;font-size:12px;}
+  .shelf-tile.gold{background:#17120b;}
+  .shelf-tile.gold img{object-fit:contain;background:#17120b;}
+  .shelf-tile.gold .gold-cap{position:absolute;right:7px;top:7px;
+    left:auto;bottom:auto;width:auto;padding:0;background:none;}
+  .shelf-tile.gold .gold-cap i{display:inline-block;font-style:normal;
+    font-size:11px;font-weight:700;line-height:1;padding:4px 7px;
+    border-radius:999px;color:#1b1206;background:rgba(240,200,110,.94);
+    box-shadow:0 1px 4px rgba(0,0,0,.45);}
+  .shelf-tile.gold.here{outline:2px solid #f0c86e;outline-offset:2px;}
+
+  /* Same two fixes on the grid tile. The caption was left at width:100%
+     from the plain rule, so an absolute badge stretched into a gold bar
+     straight across the top of the artwork. */
+  /* width:100% matters as much as the ratio. Dropping min-height so the
+     artwork could set the height let the tile collapse to its content
+     instead of filling its grid column: on /deals/beauty/ every tile
+     came out 94x58 inside a 210px column -- correct shape, a tenth of
+     the area, with the count badge bigger than the picture. The tile
+     fills the column and the ratio sets the height from there. */
+  /* The picture carries the height, not the tile. A ratio on the tile did
+     nothing here: .sh-pic is position:absolute and the caption is a corner
+     badge, so the tile had NO in-flow content, the grid row sized itself
+     to almost nothing, and every tile came out 232 by 58 -- a letterboxed
+     sliver of MJ's artwork in a four-to-one box. Putting the picture back
+     in flow and giving IT the ratio means the tile is as tall as the art,
+     and the row follows it. */
+  .shelf.shot-tile.gold{display:block;min-height:0;width:100%;
+    align-self:start;height:auto;}
+  .shelf.shot-tile.gold .sh-pic{position:relative;inset:auto;width:100%;
+    aspect-ratio:246/152;flex:0 0 auto;}
+  .shelf.shot-tile.gold .sh-pic img{width:100%;height:100%;
+    object-fit:contain;background:#17120b;}
+  .shelf.shot-tile.gold .sh-cap{position:absolute;right:7px;top:7px;
+    left:auto;bottom:auto;width:auto;padding:0;background:none;}
+  .shelf.shot-tile.gold .sh-cap span{display:inline-block;font-size:11px;
+    font-weight:700;line-height:1;padding:4px 7px;border-radius:999px;
+    color:#1b1206;background:rgba(240,200,110,.94);
+    box-shadow:0 1px 4px rgba(0,0,0,.45);}
+  @media (max-width:560px){
+    .shelf-tile.gold .gold-cap i,
+    .shelf.shot-tile.gold .sh-cap span{font-size:10px;padding:3px 6px;}
+  }
+  /* The name is carried on every gold tile but stays out of sight while
+     the artwork is up -- the artwork already says it. If the picture ever
+     fails the tile gains .noimg and the name comes back, so a broken image
+     degrades to a readable tile instead of an empty brown box. */
+  .shelf-tile.gold .gold-fallback{position:absolute;width:1px;height:1px;
+    overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+  .shelf-tile.gold.noimg .gold-fallback{position:static;width:auto;
+    height:auto;overflow:visible;clip:auto;white-space:normal;}
+  .shelf-tile.gold.noimg .gold-cap{position:static;padding:24px 12px 9px;
+    width:100%;text-align:left;}
+  /* ---- MJ's four pins, as section headers ----------------------------
+     Where the Doorbusters band used to be. The pin heads the row of deals
+     that earned it; it is never stuck on a product card. */
+  /* Always on screen, never hover-only -- NN/g's own fix for sideways
+     scrolling, which people otherwise miss entirely. */
+  .strip-arrow{position:absolute;top:76px;transform:translateY(-50%);
+               width:38px;height:38px;border-radius:50%;cursor:pointer;z-index:4;
+               background:var(--glass);backdrop-filter:blur(13px);
+               border:1px solid rgba(213,160,71,.45);color:var(--gold2);
+               font-size:17px;line-height:1;display:flex;align-items:center;
+               justify-content:center;}
+  .strip-arrow:hover{border-color:var(--gold2);}
+  .strip-arrow.left{left:-6px;} .strip-arrow.right{right:-6px;}
+  .tier{margin:36px 0 10px;}
+  .tier-pin{display:block;height:auto;width:min(340px,78vw);margin:0 0 14px;
+            filter:drop-shadow(0 4px 10px rgba(8,6,4,.55));}
+  @media(max-width:640px){
+    .strip-arrow{display:none;}   /* a thumb swipes; the bar still shows */
+  }
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));
+        gap:16px;margin:22px 0 10px;}
+
+  /* MJ, 20 Dec call, item 4: "filters down the side of every shelf." The
+     rail sits beside the grid on a desktop and folds above it on a phone,
+     where a fixed side column would squeeze the cards to one per row.
+     It is built from the cards actually on the page, so a department with
+     one store shows no store group at all rather than a list of one. */
+  .shoprow{display:flex;gap:20px;align-items:flex-start;}
+  .gridwrap{flex:1 1 auto;min-width:0;}
+  .frail{flex:0 0 206px;position:sticky;top:84px;margin:22px 0 10px;
+         background:var(--glass);backdrop-filter:blur(13px);
+         border:1px solid var(--glass-edge);border-radius:16px;
+         padding:16px 15px 15px;}
+  .frail[hidden]{display:none !important;}
+  .frail h2{margin:0 0 11px;font-size:15px;letter-spacing:.06em;
+            text-transform:uppercase;color:#e9cf9b;}
+  .fgroup{margin:0 0 14px;}
+  .fgroup:last-of-type{margin-bottom:10px;}
+  .fgroup h3{margin:0 0 7px;font-size:12.5px;letter-spacing:.05em;
+             text-transform:uppercase;color:#bfae8e;font-weight:600;}
+  .fopt{display:flex;align-items:center;gap:8px;padding:3px 0;
+        font-size:14px;color:var(--text);cursor:pointer;}
+  .fopt input{accent-color:#d5a047;width:15px;height:15px;cursor:pointer;
+              flex:0 0 auto;}
+  .fopt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .fopt .fn{margin-left:auto;color:#9b8e75;font-size:12.5px;flex:0 0 auto;}
+  .fclear{width:100%;margin-top:4px;padding:8px 10px;cursor:pointer;
+          background:rgba(213,160,71,.14);color:#f0d9a7;font-family:inherit;
+          border:1px solid rgba(213,160,71,.42);border-radius:9px;
+          font-size:13.5px;}
+  .fclear:hover{background:rgba(213,160,71,.22);}
+  .fclear[hidden]{display:none !important;}
+  @media(max-width:900px){
+    .shoprow{display:block;}
+    .frail{position:static;margin:16px 0 0;flex:none;}
+    .frail h2{margin-bottom:9px;}
+    .fgroup{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;}
+    .fgroup h3{width:100%;margin-bottom:4px;}
+  }
+  .card{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
+        border-radius:16px;overflow:hidden;text-decoration:none;
+        color:var(--text);display:flex;flex-direction:column;}
+  /* The pin filter hides a card by setting its `hidden` attribute, which
+     the browser styles as display:none -- but only as a user-agent rule,
+     which ANY class selector outranks. `.card{display:flex}` above was
+     quietly beating it, so every pin changed the address, lit up, and
+     filtered nothing at all on every department and shelf page. Found by
+     the click crawler on 20 Dec: 288 cards before the tap, 288 after. */
+  .card[hidden],.pinb[hidden]{display:none !important;}
+  .card:hover{border-color:rgba(213,160,71,.5);}
+  /* A text-only card shares a grid row with photo cards, so it stretches
+     to their height. Centring its content makes that read as a tile
+     rather than a card with a hole in it. */
+  .card.noshot .info{padding:18px 14px;height:100%;display:flex;
+                     flex-direction:column;justify-content:center;}
+  .card.noshot .off{position:static;display:inline-block;margin-bottom:7px;}
+  .shot{position:relative;background:#fff;height:166px;display:flex;
+        align-items:center;justify-content:center;}
+  .shot img{max-width:100%;max-height:166px;object-fit:contain;}
+  .off{position:absolute;top:9px;left:9px;background:var(--gold2);
+       color:#1a1208;font-size:12px;font-weight:800;border-radius:7px;
+       padding:3px 8px;}
+  .info{padding:13px 14px 15px;}
+  .name{font-size:14.5px;font-weight:600;color:var(--ivory);line-height:1.35;
+        margin-bottom:5px;display:-webkit-box;-webkit-line-clamp:2;
+        -webkit-box-orient:vertical;overflow:hidden;}
+  .store{font-size:12.5px;color:var(--muted);margin-bottom:8px;}
+  .price{font-size:18px;font-weight:700;color:var(--gold2);}
+  .was{font-size:13.5px;color:var(--muted);text-decoration:line-through;
+       margin-left:8px;font-weight:400;}
+  .callout{background:var(--glass);backdrop-filter:blur(13px);border:1px solid var(--glass-edge);
+           border-radius:16px;padding:18px 20px;margin:24px 0;}
+  .callout strong{color:var(--gold2);}
+  .note{font-size:13px;color:var(--muted);}
+  .others{margin:18px 0 0;font-size:14px;padding:16px 20px;
+          background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
+          backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+          border:1px solid rgba(201,154,78,.18);border-radius:16px;}
+  /* The reading block under the products. Small, muted, and set apart with a
+     rule, so the page leads with deals and this is there for whoever wants it. */
+  /* Frosted, like the About and Guides pages. Bare prose on the bright
+     part of the showroom floor was close to unreadable. */
+  /* THE DOORWAY THAT WAS NEVER BUILT. The research produced 33 departments
+     and 224 categories inside them, and the stock was sorted into them --
+     but no department page ever showed them, so a shopper could not click
+     into one. MJ: "I don't even see a category in a category." The tree
+     existed; the door did not. */
+  .shelves{margin:26px 0 8px;}
+  .shelves h2{font-size:16px;margin:0 0 12px;color:var(--gold2);font-weight:600;}
+  .shelf-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));}
+  /* MJ, 20 Dec: "fix the subcategories ... subcategories of real images
+     everywhere." These were flat brown boxes. Each now carries a real
+     photograph of a product that is actually on that shelf -- never a drawn
+     or stock stand-in. A shelf we do not stock ourselves and that has no
+     partner photo keeps the plain tile: an empty frame would be worse than
+     no frame. */
+  .shelf{display:flex;flex-direction:column;gap:5px;padding:14px 16px;border-radius:14px;
+         background:var(--glass);backdrop-filter:blur(13px);
+         border:1px solid var(--glass-edge);text-decoration:none;color:var(--text);
+         box-shadow:0 10px 26px rgba(44,28,12,.28),inset 0 1px rgba(255,255,255,.10);}
+  .shelf:hover{border-color:var(--gold);}
+  .shelf b{font-size:14.5px;color:var(--ivory);font-weight:600;}
+  .shelf span{font-size:12.5px;color:var(--muted);}
+  .shelf.shot-tile{padding:0;overflow:hidden;position:relative;gap:0;
+                   min-height:168px;justify-content:flex-end;}
+  .shelf.shot-tile .sh-pic{position:absolute;inset:0;overflow:hidden;}
+  .shelf.shot-tile .sh-pic img{width:100%;height:100%;object-fit:cover;display:block;
+                               transition:transform .35s ease;}
+  .shelf.shot-tile:hover .sh-pic img{transform:scale(1.05);}
+  /* The words sit on a gradient rather than straight on the photograph, or
+     a pale product shot swallows them. */
+  .shelf.shot-tile .sh-cap{position:relative;z-index:2;width:100%;
+                           padding:30px 14px 11px;
+                           background:linear-gradient(180deg,rgba(14,11,8,0),
+                                      rgba(14,11,8,.72) 46%,rgba(12,10,7,.93));}
+  .shelf.shot-tile .sh-cap b{display:block;}
+  .shelf.shot-tile .sh-cap span{display:block;margin-top:2px;color:#d9c49b;}
+  .readmore{margin:40px 0 0;padding:22px 22px 24px;backdrop-filter:blur(13px);
+            background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
+            backdrop-filter:blur(16px) saturate(1.05);
+            -webkit-backdrop-filter:blur(16px) saturate(1.05);
+            border:1px solid rgba(201,154,78,.20);border-radius:18px;}
+  .readmore p,.readmore li{font-size:14px;color:var(--muted);}
+  .readmore h2{font-size:17px;margin:22px 0 7px;color:var(--gold2);}
+  .readmore h3{font-size:15px;margin:16px 0 5px;}
+  .readmore strong{color:var(--text);}
+  .readmore .figs{grid-template-columns:repeat(auto-fit,minmax(118px,1fr));
+                  gap:10px;margin:0 0 6px;}
+  .readmore .fig{padding:10px 10px;border-radius:12px;}
+  .readmore .fig b{font-size:19px;}
+  .readmore .fig span{font-size:11.5px;}
+  footer{margin-top:50px;padding-top:22px;
+         border-top:1px solid rgba(213,160,71,.14);color:var(--muted);
+         font-size:13px;
+          padding:18px 20px;border-radius:16px;
+          background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
+          backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+          border:1px solid rgba(201,154,78,.16);}
+  footer a{color:var(--muted);}
+  @media(max-width:600px){ h1{font-size:30px;} .standfirst{font-size:17px;} }
+
+  /* The pin bar: MJ's five badges under the subcategory strip. You land on
+     All Deals, so the page is never empty before you touch anything. */
+  /* MJ's pins, 20 Dec, third pass and his own words each time.
+
+     First they sat on the showroom and read "too light". I gave each a
+     dark plate: "they have no black blocking, it's just that itself
+     sticking out". I took the plates off and made them 62px: "it should
+     be literally as big as the Power and Solar underneath", and "I want
+     all of them to be a shiny golden deal over there" -- every pin gold,
+     not only the one you are on.
+
+     So a pin is now the width of a shelf tile, 246px, and every one of
+     them glows. The selected one is told apart by size and a ring rather
+     than by being the only lit object in the row. */
+  /* The page column is 900px and four tile-sized pins need about 1050, so
+     the bar breaks out of the column rather than wrapping three-and-one,
+     which left a single pin stranded on its own line. */
+  .pinbar{display:flex;flex-wrap:wrap;gap:22px;align-items:center;
+          justify-content:center;margin:18px 0 36px;padding:4px;
+          width:min(1140px,96vw);position:relative;
+          left:50%;transform:translateX(-50%);}
+  .pinb{background:none;border:none;padding:0;cursor:pointer;
+        border-radius:14px;line-height:0;
+        filter:drop-shadow(0 5px 16px rgba(0,0,0,.70))
+               drop-shadow(0 0 18px rgba(236,186,96,.42));
+        transition:transform .14s,filter .18s;}
+  .pinb:hover{transform:translateY(-2px);
+              filter:drop-shadow(0 6px 18px rgba(0,0,0,.7))
+                     drop-shadow(0 0 26px rgba(248,208,122,.72));}
+  .pinb:active{transform:translateY(1px);}
+  .pinb:focus-visible{outline:2px solid #f4d18b;outline-offset:7px;}
+  .pinb.on{transform:translateY(-3px) scale(1.05);
+           filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))
+                  drop-shadow(0 0 30px rgba(255,214,126,.95));}
+  .pinb img{display:block;width:246px;height:auto;}
+  .amz-note{display:block;margin-top:10px;font-size:11.5px;letter-spacing:.2px;
+            color:#8d8273;line-height:1.5;}
+  .amz-stamp{text-align:center;color:var(--muted);font-size:13px;
+             margin:16px 0 4px;}
+  .pincount{flex:1 0 100%;text-align:center;margin:14px 0 0;
+            color:#e0cda9;font-size:15px;letter-spacing:.3px;
+            text-shadow:0 1px 6px rgba(0,0,0,.8);}
+  .nohits{text-align:center;color:var(--muted);padding:26px 10px;}
+  @media(max-width:900px){ .pinb img{width:208px;} .pinbar{gap:16px;} }
+  @media(max-width:600px){ .pinb img{width:46vw;max-width:220px;}
+                           .pinbar{gap:12px;margin:12px 0 26px;} }
+</style>
+<link rel="stylesheet" href="/css/stage.css?v=1e50f730">
+<link rel="stylesheet" href="/css/ebf-card.css?v=0a26d297">
+<!-- The showroom hallway. It belongs behind these pages exactly as it
+     does behind the rest of the site -- flat black here while every
+     other page has the room behind it is the thing that looks wrong. -->
+<script src="/js/hallway.js?v=1e50f730" defer></script>
+<link rel="search" type="application/opensearchdescription+xml" title="EBF Daily Deals" href="/opensearch.xml">
+<link rel="manifest" href="/manifest.json">
+<script src="/js/cookie-consent.js?v=1e50f730" defer></script>
+<script src="/js/tracemark-notice.js?v=1e50f730" defer></script>
+<link rel="stylesheet" href="/css/subscribe.css?v=1e50f730">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.blackfridaydealseveryday.com/"}, {"@type": "ListItem", "position": 2, "name": "Departments", "item": "https://www.blackfridaydealseveryday.com/categories"}, {"@type": "ListItem", "position": 3, "name": "Auto"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "name": "Car and dash cam deals", "numberOfItems": 0, "itemListElement": []}</script>
+</head>
+<body data-dept="auto" data-sub="Body">
+<div class="wrap">
+  <header class="top">
+    <a href="/" aria-label="Everyday Black Friday &mdash; Home"><img src="/assets/logo-ebf-128.png" alt="Everyday Black Friday"></a>
+    <a class="home" href="/">&larr; All deals</a>
+  </header>
+
+  <p class="crumb"><a href="/">Home</a> &rsaquo; <a href="/categories">Departments</a> &rsaquo; <a href="/deals/auto/">Auto</a> &rsaquo; Body</p>
+
+  <h1>Body deals</h1>
+  <div class="updated">Prices checked 23 December 2026</div>
+
+  <!-- MJ, 7 Dec: "there shouldn't be like a message right by the
+       beginning... if there's a message, it's on the bottom." A shopper
+       opening a category came for the products, so the products are the
+       first thing. The sentence that used to sit here is below the grid. -->
+  <nav class="strip" aria-label="Shelves in this department">
+    <button class="strip-arrow left" type="button" aria-label="Scroll left">&lsaquo;</button>
+    <div class="strip-rail">
+      <a class="shelf-tile gold" href="/deals/auto/car-accessories/" aria-label="Car Accessories, 104 deals"><img src="/assets/categories/sub-gold/auto--car-accessories.webp" alt="Car Accessories" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Car Accessories</b><i>104</i></span></a>
+      <a class="shelf-tile noimg" href="/deals/auto/code-readers-scan-tools/" aria-label="Code Readers &amp; Scan Tools, 74 deals"><span class="shelf-tile-cap"><b>Code Readers &amp; Scan Tools</b><i>74</i></span></a>
+      <a class="shelf-tile gold" href="/deals/auto/batteries-jump-starters/" aria-label="Batteries &amp; Jump Starters, 66 deals"><img src="/assets/categories/sub-gold/auto--batteries-jump-starters.webp" alt="Batteries &amp; Jump Starters" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Batteries &amp; Jump Starters</b><i>66</i></span></a>
+      <a class="shelf-tile noimg" href="/deals/auto/car-care/" aria-label="Car Care, 59 deals"><span class="shelf-tile-cap"><b>Car Care</b><i>59</i></span></a>
+      <a class="shelf-tile noimg" href="/deals/auto/ice-scrapers-snow-brushes/" aria-label="Ice Scrapers &amp; Snow Brushes, 54 deals"><span class="shelf-tile-cap"><b>Ice Scrapers &amp; Snow Brushes</b><i>54</i></span></a>
+      <a class="shelf-tile gold" href="/deals/auto/motorcycle-powersports/" aria-label="Motorcycle &amp; Powersports, 54 deals"><img src="/assets/categories/sub-gold/auto--motorcycle-powersports.webp" alt="Motorcycle &amp; Powersports" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Motorcycle &amp; Powersports</b><i>54</i></span></a>
+      <a class="shelf-tile gold" href="/deals/auto/oil-fluids/" aria-label="Oil &amp; Fluids, 48 deals"><img src="/assets/categories/sub-gold/auto--oil-fluids.webp" alt="Oil &amp; Fluids" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Oil &amp; Fluids</b><i>48</i></span></a>
+      <a class="shelf-tile noimg" href="/deals/auto/windshield-snow-covers/" aria-label="Windshield Snow Covers, 46 deals"><span class="shelf-tile-cap"><b>Windshield Snow Covers</b><i>46</i></span></a>
+      <a class="shelf-tile noimg" href="/deals/auto/dash-mounted-holders/" aria-label="Dash-Mounted Holders, 45 deals"><span class="shelf-tile-cap"><b>Dash-Mounted Holders</b><i>45</i></span></a>
+      <a class="shelf-tile noimg" href="/deals/auto/boat-maintenance/" aria-label="Boat Maintenance, 43 deals"><span class="shelf-tile-cap"><b>Boat Maintenance</b><i>43</i></span></a>
+      <a class="shelf-tile noimg" href="/deals/auto/tire-gauges/" aria-label="Tire Gauges, 40 deals"><span class="shelf-tile-cap"><b>Tire Gauges</b><i>40</i></span></a>
+      <a class="shelf-tile gold" href="/deals/auto/tires-wheels/" aria-label="Tires &amp; Wheels, 40 deals"><img src="/assets/categories/sub-gold/auto--tires-wheels.webp" alt="Tires &amp; Wheels" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Tires &amp; Wheels</b><i>40</i></span></a>
+      <a class="shelf-tile noimg" href="/deals/auto/washes-waxes/" aria-label="Washes &amp; Waxes, 35 deals"><span class="shelf-tile-cap"><b>Washes &amp; Waxes</b><i>35</i></span></a>
+      <a class="shelf-tile noimg" href="/deals/auto/electric-blankets/" aria-label="Electric Blankets, 34 deals"><span class="shelf-tile-cap"><b>Electric Blankets</b><i>34</i></span></a>
+      <a class="shelf-tile noimg" href="/deals/auto/polishing-rubbing-compounds/" aria-label="Polishing &amp; Rubbing Compounds, 33 deals"><span class="shelf-tile-cap"><b>Polishing &amp; Rubbing Compounds</b><i>33</i></span></a>
+      <a class="shelf-tile noimg" href="/deals/auto/safety-kits/" aria-label="Safety Kits, 32 deals"><span class="shelf-tile-cap"><b>Safety Kits</b><i>32</i></span></a>
+      <a class="shelf-tile noimg" href="/deals/auto/interior-care/" aria-label="Interior Care, 30 deals"><span class="shelf-tile-cap"><b>Interior Care</b><i>30</i></span></a>
+      <a class="shelf-tile gold" href="/deals/auto/parts/" aria-label="Parts, 30 deals"><img src="/assets/categories/sub-gold/auto--parts.webp" alt="Parts" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Parts</b><i>30</i></span></a>
+      <a class="shelf-tile noimg" href="/deals/auto/car-wash-equipment/" aria-label="Car Wash Equipment, 29 deals"><span class="shelf-tile-cap"><b>Car Wash Equipment</b><i>29</i></span></a>
+      <a class="shelf-tile noimg here" href="/deals/auto/body/" aria-label="Body, 27 deals" aria-current="page"><span class="shelf-tile-cap"><b>Body</b><i>27</i></span></a>
+      <a class="shelf-tile noimg" href="/deals/auto/applicators/" aria-label="Applicators, 26 deals"><span class="shelf-tile-cap"><b>Applicators</b><i>26</i></span></a>
+      <a class="shelf-tile gold" href="/deals/auto/car-care-detailing/" aria-label="Car Care &amp; Detailing, 26 deals"><img src="/assets/categories/sub-gold/auto--car-care-detailing.webp" alt="Car Care &amp; Detailing" loading="lazy" decoding="async" onerror="this.closest('.shelf-tile').classList.add('noimg');this.remove()"><span class="shelf-tile-cap gold-cap"><b class="gold-fallback">Car Care &amp; Detailing</b><i>26</i></span></a>
+      <a class="shelf-tile noimg" href="/deals/auto/waterless-wash-treatments/" aria-label="Waterless Wash Treatments, 13 deals"><span class="shelf-tile-cap"><b>Waterless Wash Treatments</b><i>13</i></span></a>
+      <a class="shelf-tile noimg" href="/deals/auto/upholstery-care/" aria-label="Upholstery Care, 12 deals"><span class="shelf-tile-cap"><b>Upholstery Care</b><i>12</i></span></a>
+      <a class="shelf-tile noimg" href="/deals/auto/vinyl-care/" aria-label="Vinyl Care, 11 deals"><span class="shelf-tile-cap"><b>Vinyl Care</b><i>11</i></span></a>
+      <a class="shelf-tile noimg" href="/deals/auto/drying-mitts/" aria-label="Drying Mitts, 9 deals"><span class="shelf-tile-cap"><b>Drying Mitts</b><i>9</i></span></a>
+      <a class="shelf-tile noimg" href="/deals/auto/buckets-grit-guards-kits/" aria-label="Buckets, Grit Guards &amp; Kits, 7 deals"><span class="shelf-tile-cap"><b>Buckets, Grit Guards &amp; Kits</b><i>7</i></span></a>
+    </div>
+    <button class="strip-arrow right" type="button" aria-label="Scroll right">&rsaquo;</button>
+  </nav>
+
+<!-- MJ, 21 Dec: "you put the pins on bottom instead of all the way on the
+     top of the page ... underneath is meant to be the pins."
+     The pins are how a shopper picks a department apart, so they come first,
+     directly under the subcategory strip. On 20 Dec I put the shelf grid
+     above them and he saw the pins pushed below a block of tiles -- the pins
+     are the control, the tiles are a list, and the control goes first. -->
+  <nav class="pinbar" aria-label="How good the deal is">
+    <button class="pinb on" type="button" data-min="-1" aria-pressed="true" aria-label="All deals"><img src="/assets/badges/all-deals.png" alt="All Deals"></button>
+    <button class="pinb" type="button" data-min="50" aria-pressed="false" aria-label="Black Friday Steals, 50% off or more, 0 deals"><img src="/assets/badges/black-friday-steals.png" alt="Black Friday Steals, 50% off or more"></button>
+    <button class="pinb" type="button" data-min="30" data-max="49" aria-pressed="false" aria-label="Gold Deals, 30 to 49% off, 0 deals"><img src="/assets/badges/gold-deals.png" alt="Gold Deals, 30 to 49% off"></button>
+    <button class="pinb" type="button" data-min="15" data-max="29" aria-pressed="false" aria-label="Black Friday Prices, 15 to 29% off, 0 deals"><img src="/assets/badges/black-friday-prices.png" alt="Black Friday Prices, 15 to 29% off"></button>
+    <p class="pincount" role="status"></p>
+  </nav>
+
+
+
+  <div class="shoprow">
+  <aside class="frail filter-col" id="frail" hidden>
+    <h2>Filters</h2>
+    <div class="fgroup" id="fprice"></div>
+    <div class="fgroup" id="fstore"></div>
+    <button class="fclear" id="fclear" type="button" hidden>Clear filters</button>
+  </aside>
+  <div class="gridwrap">
+  <div class="grid" id="deals">
+
+  </div>
+
+  <p class="nohits" hidden>No deals at that level in this department right now.
+     Tap <strong>All Deals</strong> to see everything again.</p>
+  </div>
+  </div>
+
+  <section class="shelves">
+    <h2>Everything inside Auto</h2>
+    <div class="shelf-grid">
+      <a class="shelf shot-tile gold" href="/deals/auto/car-accessories/" aria-label="Car Accessories"><span class="sh-pic"><img src="/assets/categories/sub-gold/auto--car-accessories.webp" alt="Car Accessories" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>66 deals</span></span></a>
+      <a class="shelf shot-tile gold" href="/deals/auto/tires-wheels/" aria-label="Tires &amp; Wheels"><span class="sh-pic"><img src="/assets/categories/sub-gold/auto--tires-wheels.webp" alt="Tires &amp; Wheels" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>at our partners</span></span></a>
+      <a class="shelf shot-tile gold" href="/deals/auto/car-care-detailing/" aria-label="Car Care &amp; Detailing"><span class="sh-pic"><img src="/assets/categories/sub-gold/auto--car-care-detailing.webp" alt="Car Care &amp; Detailing" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>at our partners</span></span></a>
+      <a class="shelf shot-tile gold" href="/deals/auto/oil-fluids/" aria-label="Oil &amp; Fluids"><span class="sh-pic"><img src="/assets/categories/sub-gold/auto--oil-fluids.webp" alt="Oil &amp; Fluids" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>at our partners</span></span></a>
+      <a class="shelf shot-tile gold" href="/deals/auto/batteries-jump-starters/" aria-label="Batteries &amp; Jump Starters"><span class="sh-pic"><img src="/assets/categories/sub-gold/auto--batteries-jump-starters.webp" alt="Batteries &amp; Jump Starters" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>at our partners</span></span></a>
+      <a class="shelf shot-tile gold" href="/deals/auto/parts/" aria-label="Parts"><span class="sh-pic"><img src="/assets/categories/sub-gold/auto--parts.webp" alt="Parts" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>at our partners</span></span></a>
+      <a class="shelf shot-tile gold" href="/deals/auto/motorcycle-powersports/" aria-label="Motorcycle &amp; Powersports"><span class="sh-pic"><img src="/assets/categories/sub-gold/auto--motorcycle-powersports.webp" alt="Motorcycle &amp; Powersports" loading="lazy" onerror="this.closest('.shelf').classList.remove('shot-tile')"></span><span class="sh-cap gold-cap"><span>at our partners</span></span></a>
+      <a class="shelf" href="/deals/auto/applicators/" data-shelfpic="Applicators"><b>Applicators</b><span>at our partners</span></a>
+      <a class="shelf" href="/deals/auto/body/" data-shelfpic="Body"><b>Body</b><span>at our partners</span></a>
+      <a class="shelf" href="/deals/auto/car-care/" data-shelfpic="Car Care"><b>Car Care</b><span>at our partners</span></a>
+      <a class="shelf" href="/deals/auto/code-readers-scan-tools/" data-shelfpic="Code Readers &amp; Scan Tools"><b>Code Readers &amp; Scan Tools</b><span>at our partners</span></a>
+      <a class="shelf" href="/deals/auto/dash-mounted-holders/" data-shelfpic="Dash-Mounted Holders"><b>Dash-Mounted Holders</b><span>at our partners</span></a>
+      <a class="shelf" href="/deals/auto/drying-mitts/" data-shelfpic="Drying Mitts"><b>Drying Mitts</b><span>at our partners</span></a>
+      <a class="shelf" href="/deals/auto/electric-blankets/" data-shelfpic="Electric Blankets"><b>Electric Blankets</b><span>at our partners</span></a>
+      <a class="shelf" href="/deals/auto/ice-scrapers-snow-brushes/" data-shelfpic="Ice Scrapers &amp; Snow Brushes"><b>Ice Scrapers &amp; Snow Brushes</b><span>at our partners</span></a>
+      <a class="shelf" href="/deals/auto/safety-kits/" data-shelfpic="Safety Kits"><b>Safety Kits</b><span>at our partners</span></a>
+      <a class="shelf" href="/deals/auto/tire-gauges/" data-shelfpic="Tire Gauges"><b>Tire Gauges</b><span>at our partners</span></a>
+      <a class="shelf" href="/deals/auto/windshield-snow-covers/" data-shelfpic="Windshield Snow Covers"><b>Windshield Snow Covers</b><span>at our partners</span></a>
+      <a class="shelf" href="/deals/auto/boat-maintenance/" data-shelfpic="Boat Maintenance"><b>Boat Maintenance</b><span>at our partners</span></a>
+      <a class="shelf" href="/deals/auto/buckets-grit-guards-kits/" data-shelfpic="Buckets, Grit Guards &amp; Kits"><b>Buckets, Grit Guards &amp; Kits</b><span>at our partners</span></a>
+      <a class="shelf" href="/deals/auto/car-wash-equipment/" data-shelfpic="Car Wash Equipment"><b>Car Wash Equipment</b><span>at our partners</span></a>
+      <a class="shelf" href="/deals/auto/interior-care/" data-shelfpic="Interior Care"><b>Interior Care</b><span>at our partners</span></a>
+      <a class="shelf" href="/deals/auto/polishing-rubbing-compounds/" data-shelfpic="Polishing &amp; Rubbing Compounds"><b>Polishing &amp; Rubbing Compounds</b><span>at our partners</span></a>
+      <a class="shelf" href="/deals/auto/upholstery-care/" data-shelfpic="Upholstery Care"><b>Upholstery Care</b><span>at our partners</span></a>
+      <a class="shelf" href="/deals/auto/vinyl-care/" data-shelfpic="Vinyl Care"><b>Vinyl Care</b><span>at our partners</span></a>
+      <a class="shelf" href="/deals/auto/washes-waxes/" data-shelfpic="Washes &amp; Waxes"><b>Washes &amp; Waxes</b><span>at our partners</span></a>
+      <a class="shelf" href="/deals/auto/waterless-wash-treatments/" data-shelfpic="Waterless Wash Treatments"><b>Waterless Wash Treatments</b><span>at our partners</span></a>
+    </div>
+  </section>
+
+  <p class="note">Shelves here: <a href="/deals/auto/car-accessories/">Car Accessories</a> &middot; <a href="/deals/auto/code-readers-scan-tools/">Code Readers &amp; Scan Tools</a> &middot; <a href="/deals/auto/batteries-jump-starters/">Batteries &amp; Jump Starters</a> &middot; <a href="/deals/auto/car-care/">Car Care</a> &middot; <a href="/deals/auto/ice-scrapers-snow-brushes/">Ice Scrapers &amp; Snow Brushes</a> &middot; <a href="/deals/auto/motorcycle-powersports/">Motorcycle &amp; Powersports</a> &middot; <a href="/deals/auto/oil-fluids/">Oil &amp; Fluids</a> &middot; <a href="/deals/auto/windshield-snow-covers/">Windshield Snow Covers</a> &middot; <a href="/deals/auto/dash-mounted-holders/">Dash-Mounted Holders</a> &middot; <a href="/deals/auto/boat-maintenance/">Boat Maintenance</a> &middot; <a href="/deals/auto/tire-gauges/">Tire Gauges</a> &middot; <a href="/deals/auto/tires-wheels/">Tires &amp; Wheels</a> &middot; <a href="/deals/auto/washes-waxes/">Washes &amp; Waxes</a> &middot; <a href="/deals/auto/electric-blankets/">Electric Blankets</a> &middot; <a href="/deals/auto/polishing-rubbing-compounds/">Polishing &amp; Rubbing Compounds</a> &middot; <a href="/deals/auto/safety-kits/">Safety Kits</a> &middot; <a href="/deals/auto/interior-care/">Interior Care</a> &middot; <a href="/deals/auto/parts/">Parts</a> &middot; <a href="/deals/auto/car-wash-equipment/">Car Wash Equipment</a> &middot; <a href="/deals/auto/body/">Body</a> &middot; <a href="/deals/auto/applicators/">Applicators</a> &middot; <a href="/deals/auto/car-care-detailing/">Car Care &amp; Detailing</a> &middot; <a href="/deals/auto/waterless-wash-treatments/">Waterless Wash Treatments</a> &middot; <a href="/deals/auto/upholstery-care/">Upholstery Care</a> &middot; <a href="/deals/auto/vinyl-care/">Vinyl Care</a> &middot; <a href="/deals/auto/drying-mitts/">Drying Mitts</a> &middot; <a href="/deals/auto/buckets-grit-guards-kits/">Buckets, Grit Guards &amp; Kits</a></p>
+
+  <p class="standfirst">Dash cams and in-car electronics, where the resolution on the box is the least interesting number.</p>
+
+  <!-- Everything below is reading, and it sits under the products because
+       that is what a shopper came for. It is set small and quiet on purpose:
+       it used to open the page in full-size white text, which pushed the
+       products off the first screen entirely. -->
+  <div class="readmore">
+    <div class="figs">
+      <div class="fig"><b>0</b><span>deals tracked here</span></div>
+    </div>
+    <p class="note">Computed from our own catalogue when this page was built.</p>
+
+    <p>We are tracking 0 deals in this department. <strong>None of them arrived with a previous price</strong>, so there is nothing here we can honestly call a discount &mdash; only a price. That is worth knowing, and it is why we say so rather than printing a percentage.</p>
+
+
+<h2>Resolution is not the thing that reads a number plate</h2>
+<p>Dash cams are sold on resolution, and it is close to the wrong
+specification to shop on. What determines whether footage is usable in the
+only moment that matters &mdash; reading a plate on a moving car, at night
+&mdash; is the sensor and the bitrate, not the pixel count. A well-made 1080p
+camera routinely out-reads a cheap 4K one, because the cheap one is
+compressing hard to keep the file small.</p>
+<h2>The capacitor question</h2>
+<p>A dash cam lives on a windscreen, which in summer is one of the hottest
+places in a car. Lithium batteries age badly in that heat and are the usual
+reason a camera dies in its second year. Models built with a supercapacitor
+instead cost a little more and survive it. If the listing does not say, it is
+a battery.</p>
+<h2>Parking mode needs wiring</h2>
+<p>"Parking mode" means the camera keeps watching while the car is off, which
+requires permanent power &mdash; either a hardwire kit into the fuse box or an
+OBD adapter. The cigarette socket in most cars dies with the ignition. If
+parking surveillance is the reason you are buying, budget for the kit as part
+of the purchase rather than discovering it afterwards.</p>
+<p>We go through the rest of it in
+<a href="/guides/choosing-a-dash-cam">what actually matters in a dash
+cam</a>.</p>
+
+  </div>
+
+  <!-- The partner message lives at the bottom. MJ, twice: if there is a
+       message, it goes on the bottom. It used to sit between the title and
+       the products on every department. -->
+
+
+  <p class="others"><strong>Shopping for one thing?</strong>
+     <a href="/type/">Browse by product type</a> &mdash; crib, blender, dog
+     bed &mdash; and see our cheapest one of exactly that.</p>
+
+  <p class="others"><strong>Other departments:</strong> <a href="/deals/appliances/">Appliances</a> &middot; <a href="/deals/baby/">Baby</a> &middot; <a href="/deals/beauty/">Beauty</a> &middot; <a href="/deals/books/">Books</a> &middot; <a href="/deals/business-industrial/">Business &amp; Industrial</a> &middot; <a href="/deals/collectibles-art/">Collectibles &amp; Art</a> &middot; <a href="/deals/computers/">Computers</a> &middot; <a href="/deals/crafts/">Crafts</a> &middot; <a href="/deals/electronics/">Electronics</a> &middot; <a href="/deals/everyday/">Everyday</a> &middot; <a href="/deals/fashion/">Fashion</a> &middot; <a href="/deals/food/">Food &amp; drink</a> &middot; <a href="/deals/garden/">Garden</a> &middot; <a href="/deals/gift-cards/">Gift cards</a> &middot; <a href="/deals/health/">Health</a> &middot; <a href="/deals/home/">Home</a> &middot; <a href="/deals/home-improvement/">Home Improvement</a> &middot; <a href="/deals/jewelry-watches/">Jewelry &amp; watches</a> &middot; <a href="/deals/mattresses/">Mattresses &amp; bedding</a> &middot; <a href="/deals/mens-grooming/">Men&#x27;s Grooming</a> &middot; <a href="/deals/music/">Music</a> &middot; <a href="/deals/office-school/">Office &amp; school</a> &middot; <a href="/deals/outdoors/">Outdoors</a> &middot; <a href="/deals/pets/">Pets</a> &middot; <a href="/deals/power/">Power</a> &middot; <a href="/deals/seasonal/">Seasonal</a> &middot; <a href="/deals/shoes/">Shoes</a> &middot; <a href="/deals/sports/">Sports</a> &middot; <a href="/deals/tools/">Tools</a> &middot; <a href="/deals/toys/">Toys</a> &middot; <a href="/deals/travel/">Travel</a> &middot; <a href="/deals/videogames/">Video games</a></p>
+
+<section class="ebf-sub" aria-labelledby="ebfSubTitle">
+  <div class="ebf-sub__icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+  <div class="ebf-sub__text">
+    <div class="ebf-sub__title" id="ebfSubTitle">The week&rsquo;s best deals, by email</div>
+    <div class="ebf-sub__desc">One email a week, free &mdash; the biggest genuine price drops we have found, with what each one actually used to cost. Everyday Plus members get them daily. Unsubscribe in one click.</div>
+    <div class="ebf-sub__say" role="status" aria-live="polite"></div>
+  </div>
+  <form class="ebf-sub__form" novalidate>
+    <label class="ebf-sub__label" for="ebfSubEmail" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Your email address</label>
+    <input class="ebf-sub__input" id="ebfSubEmail" name="email" type="email" placeholder="Enter your email address" autocomplete="email" required>
+    <button class="ebf-sub__btn" type="submit">Subscribe<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
+  </form>
+</section>
+
+  <footer>
+    &copy; 2026 Everyday Black Friday &middot;
+    <a href="/standards.html">Our standards</a> &middot;
+    <a href="/privacy.html">Privacy</a><br>
+    As an Amazon Associate and affiliate partner we earn a commission when you
+    buy through our links, at no extra cost to you. That never changes which
+    deals appear here or what the numbers above say.
+    <!-- Required verbatim by the Amazon Associates Program Operating
+         Agreement, clause 2(k), on every page where Product Advertising
+         Content appears. Fifteen pages carried Amazon links on 20 Dec and
+         not one carried this. -->
+    <span class="amz-note">CERTAIN CONTENT THAT APPEARS ON THIS SITE COMES
+    FROM AMAZON. THIS CONTENT IS PROVIDED &lsquo;AS IS&rsquo; AND IS SUBJECT
+    TO CHANGE OR REMOVAL AT ANY TIME.</span>
+
+  </footer>
+</div>
+<script src="/js/subscribe.js?v=1e50f730" defer></script>
+<script src="/js/deal-score.js?v=v=1e50f730" defer></script>
+<script src="/js/shelf-more.js?v=v=1e50f730" defer></script>
+<script src="/js/amazon-feed.js?v=6d71390e" defer></script>
+<script src="/js/amazon-live.js?v=v=1e50f730" defer></script>
+<script>
+/* The pin bar filters the grid already on the page. MJ, 20 Dec: you land
+   on All Deals, and a pin narrows what is there -- it does not take you to
+   another page. Pressing the pin you are on returns you to All Deals. */
+(function(){
+  var bar = document.querySelector('.pinbar');
+  if (!bar) return;
+  var grid  = document.getElementById('deals');
+  var none  = document.querySelector('.nohits');
+  var count = bar.querySelector('.pincount');
+  if (!grid) return;
+  var cards = [].slice.call(grid.querySelectorAll('.card'));
+
+  function prune(){
+    // Hide a level nothing can reach. Runs again whenever cards arrive, so
+    // a department whose only deep discounts came from Amazon still gets its
+    // Steals pin.
+    var any = false;
+    [].forEach.call(bar.querySelectorAll('.pinb'), function(b){
+      var m = parseInt(b.getAttribute('data-min'), 10);
+      if (m < 0) return;
+      var x = b.hasAttribute('data-max')
+        ? parseInt(b.getAttribute('data-max'), 10) : null;
+      var n = cards.filter(function(c){
+        var o = parseInt(c.getAttribute('data-off'), 10);
+        return o >= m && (x === null || o <= x); }).length;
+      b.hidden = n === 0;
+      if (!b.hidden) any = true;
+      b.setAttribute('aria-label',
+        (b.getAttribute('aria-label') || '').replace(/, \d+ deals$/, '') +
+        ', ' + n + ' deals');
+    });
+    // All Deals on its own is the state you are already in, so if no level
+    // survives the whole bar goes.
+    bar.hidden = !any;
+  }
+
+  function apply(min, max){
+    var shown = 0;
+    // The side Filters rail narrows the same cards on another axis (price,
+    // store). Both verdicts are combined here on purpose: if the rail set
+    // `hidden` itself the two would fight, each undoing the other on every
+    // tap -- the same class of bug as the user-agent `hidden` rule above.
+    var extra = window.EBF_RAIL_OK || null;
+    cards.forEach(function(c){
+      var off = parseInt(c.getAttribute('data-off'), 10);
+      var ok  = ((min < 0) ||
+                 (off >= min && (max === null || off <= max)))
+                && (!extra || extra(c));
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (none) none.hidden = shown !== 0;
+    if (count) count.textContent = shown
+      ? shown + (shown === 1 ? ' deal' : ' deals')
+      : '';
+  }
+
+  // Amazon's cards arrive after this ran, fetched live rather than built
+  // into the page. Without this the first tap of a pin would hide every one
+  // of them, because they were not in the list when it was taken.
+  document.addEventListener('ebf:cards-added', function(){
+    cards = [].slice.call(grid.querySelectorAll('.card'));
+    prune();
+    // The pin asked for in the address may only have become fillable now
+    // that the live deals are in, so try it again before falling back.
+    if (want) {
+      var late = pinFor(want);
+      if (late && !late.hidden && !late.classList.contains('on')) {
+        [].forEach.call(bar.querySelectorAll('.pinb'), function(x){
+          var on2 = x === late;
+          x.classList.toggle('on', on2);
+          x.setAttribute('aria-pressed', on2 ? 'true' : 'false');
+        });
+      }
+    }
+    var on = bar.querySelector('.pinb.on');
+    apply(on ? parseInt(on.getAttribute('data-min'), 10) : -1,
+          on && on.hasAttribute('data-max')
+            ? parseInt(on.getAttribute('data-max'), 10) : null);
+  });
+
+  /* MJ: "pick Black Friday Steals on a department, open a shelf, and it
+     should still show only 50% off and up." A chosen pin is written into
+     the address as ?deal=, every shelf link on the page carries it, and the
+     shelf reads it on arrival. The address is also what makes a filtered
+     view shareable and survive a reload. */
+  function slugOf(b){
+    var i = b.querySelector('img');
+    var m = i && i.getAttribute('src').match(/badges\/([a-z0-9-]+)\.png/);
+    return m ? m[1] : 'all';
+  }
+
+  function carry(pick){
+    var tag = pick.getAttribute('data-min') === '-1' ? null : slugOf(pick);
+    try {
+      var u = new URL(location.href);
+      if (tag) u.searchParams.set('deal', tag);
+      else u.searchParams.delete('deal');
+      history.replaceState(null, '', u);
+    } catch (e) { /* an old browser just loses the deep link */ }
+
+    // every shelf link on this page keeps the shopper's choice
+    [].forEach.call(document.querySelectorAll(
+        'a.shelf-tile[href^="/deals/"], a.shelf[href^="/deals/"]'), function(a){
+      var h = a.getAttribute('href').split('?')[0];
+      a.setAttribute('href', tag ? h + '?deal=' + tag : h);
+    });
+  }
+
+  // The rail calls this after a tick box changes: it re-runs the current
+  // pin with the rail's new verdict folded in.
+  window.EBF_REAPPLY = function(){
+    var on = bar.querySelector('.pinb.on');
+    apply(on ? parseInt(on.getAttribute('data-min'), 10) : -1,
+          on && on.hasAttribute('data-max')
+            ? parseInt(on.getAttribute('data-max'), 10) : null);
+  };
+
+  bar.addEventListener('click', function(e){
+    var b = e.target.closest('.pinb');
+    if (!b) return;
+    var wasOn = b.classList.contains('on');
+    var all   = bar.querySelector('.pinb[data-min="-1"]');
+    var pick  = (wasOn && b !== all) ? all : b;
+    [].forEach.call(bar.querySelectorAll('.pinb'), function(x){
+      var on = x === pick;
+      x.classList.toggle('on', on);
+      x.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    apply(parseInt(pick.getAttribute('data-min'), 10),
+          pick.hasAttribute('data-max')
+            ? parseInt(pick.getAttribute('data-max'), 10) : null);
+    carry(pick);
+  });
+
+  prune();
+
+  // Arriving with a pin already chosen on the page before.
+  var want = null;
+  try { want = new URL(location.href).searchParams.get('deal'); } catch (e) {}
+
+  function pinFor(tag){
+    var hit = null;
+    [].forEach.call(bar.querySelectorAll('.pinb'), function(b){
+      if (slugOf(b) === tag) hit = b;
+    });
+    return hit;
+  }
+
+  // Do NOT require the pin to be showing yet. prune() runs before Amazon's
+  // deals arrive, so on a shelf whose only 30-49% deals come from Amazon
+  // the Gold pin is still hidden at this moment -- which is why arriving at
+  // a shelf with ?deal=gold-deals landed on All Deals instead.
+  var start = want ? pinFor(want) : null;
+  if (start) {
+    [].forEach.call(bar.querySelectorAll('.pinb'), function(x){
+      var on = x === start;
+      x.classList.toggle('on', on);
+      x.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    apply(parseInt(start.getAttribute('data-min'), 10),
+          start.hasAttribute('data-max')
+            ? parseInt(start.getAttribute('data-max'), 10) : null);
+    carry(start);
+  } else {
+    apply(-1, null);
+  }
+})();
+
+/* Shelf tiles with no photograph of our own.
+
+   MJ, 21 Dec: "take a item make a nice background for it." Most shelves are
+   Amazon-only now, and an Amazon picture cannot be written into the page: an
+   image link is Product Advertising Content, cacheable for 24 hours, and a
+   commit to a public repo keeps it for ever. So the tile carries only the
+   name of the shelf it needs and takes its background from the live feed
+   here, where nothing is stored. The best-discounted product on that shelf
+   wins, so the tile shows the shelf at its most worth opening -- the same
+   rule the built-in tiles follow. A shelf that returns nothing keeps the
+   plain tile rather than showing an empty frame. */
+(function () {
+  var want = [].slice.call(document.querySelectorAll('.shelf[data-shelfpic]'));
+  if (!want.length) return;
+  var dept = document.body.getAttribute('data-dept');
+  if (!dept) return;
+
+  // js/amazon-feed.js is deferred, so it has not run yet when this inline
+  // script does: checking window.EBFAmazon here and giving up made the whole
+  // thing a no-op, and the tiles that filled were the ones that already had
+  // a photograph of our own. Wait for it, briefly, then give up quietly.
+  function whenReady(go) {
+    if (window.EBFAmazon) return go();
+    var tries = 0;
+    var t = setInterval(function () {
+      if (window.EBFAmazon) { clearInterval(t); go(); }
+      else if (++tries > 40) { clearInterval(t); }   // ~8s, then leave it
+    }, 200);
+  }
+
+  whenReady(function () {
+  window.EBFAmazon.load({ category: dept, limit: 900 }).then(function (rows) {
+    if (!rows || !rows.length) return;
+    var best = {};
+    rows.forEach(function (r) {
+      if (!r.image || !r.subcategory) return;
+      var cur = best[r.subcategory];
+      if (!cur || (r.discount || 0) > (cur.discount || 0)) best[r.subcategory] = r;
+    });
+    want.forEach(function (tile) {
+      var row = best[tile.getAttribute('data-shelfpic')];
+      if (!row) return;
+      var b = tile.querySelector('b');
+      if (!b) return;
+      var sp = tile.querySelector('span');
+      var name = b.textContent, note = sp ? sp.textContent : '';
+      var img = document.createElement('img');
+      img.src = row.image;
+      img.alt = '';
+      img.loading = 'lazy';
+      img.onerror = function () { tile.classList.remove('shot-tile'); };
+      var pic = document.createElement('span');
+      pic.className = 'sh-pic';
+      pic.appendChild(img);
+      var cap = document.createElement('span');
+      cap.className = 'sh-cap';
+      var nb = document.createElement('b');
+      nb.textContent = name;
+      cap.appendChild(nb);
+      if (note) {
+        var ns = document.createElement('span');
+        ns.textContent = note;
+        cap.appendChild(ns);
+      }
+      tile.textContent = '';
+      tile.appendChild(pic);
+      tile.appendChild(cap);
+      tile.classList.add('shot-tile');
+    });
+  }).catch(function () {});
+  });
+})();
+
+/* MJ, 20 Dec call, item 4: the Filters rail down the side.
+
+   It narrows the same grid the pins narrow, on a different axis: price and
+   store. The pins own the discount axis already, so this does not repeat
+   them. Every option is built from the cards actually on the page -- a
+   department selling from one store shows no store group, and a price band
+   nothing falls into is never offered. If this script never runs the page is
+   complete and the rail simply stays hidden, same contract as the pins. */
+(function(){
+  var railEl = document.getElementById('frail');
+  var grid   = document.getElementById('deals');
+  var clear  = document.getElementById('fclear');
+  if (!railEl || !grid) return;
+
+  var BANDS = [
+    ['u25',   'Under $25',     0,    25],
+    ['25-50', '$25 to $50',    25,   50],
+    ['50-100','$50 to $100',   50,  100],
+    ['100-250','$100 to $250', 100, 250],
+    ['250',   '$250 and up',   250, null]
+  ];
+
+  var cards = [];
+  var picked = { price: {}, store: {} };
+
+  function priceOf(c){
+    var v = c.getAttribute('data-price');
+    if (v === null || v === '') return null;
+    var n = parseFloat(v);
+    return isNaN(n) ? null : n;
+  }
+  function bandOf(c){
+    var n = priceOf(c);
+    if (n === null) return null;
+    for (var i = 0; i < BANDS.length; i++){
+      var lo = BANDS[i][2], hi = BANDS[i][3];
+      if (n >= lo && (hi === null || n < hi)) return BANDS[i][0];
+    }
+    return null;
+  }
+  function storeOf(c){
+    return (c.getAttribute('data-store') || '').trim();
+  }
+
+  function anyPicked(){
+    return Object.keys(picked.price).length > 0 ||
+           Object.keys(picked.store).length > 0;
+  }
+
+  // The verdict the pin engine folds in beside its own.
+  window.EBF_RAIL_OK = function(c){
+    var pk = Object.keys(picked.price);
+    if (pk.length){
+      var b = bandOf(c);
+      if (!b || pk.indexOf(b) < 0) return false;
+    }
+    var sk = Object.keys(picked.store);
+    if (sk.length){
+      if (sk.indexOf(storeOf(c)) < 0) return false;
+    }
+    return true;
+  };
+
+  function redraw(){
+    if (window.EBF_REAPPLY) { window.EBF_REAPPLY(); return; }
+    // No pin bar on this page, so the rail is the only filter here.
+    var none = document.querySelector('.nohits'), shown = 0;
+    cards.forEach(function(c){
+      var ok = window.EBF_RAIL_OK(c);
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (none) none.hidden = shown !== 0;
+  }
+
+  function esc(t){
+    return String(t).replace(/[&<>"]/g, function(ch){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]; });
+  }
+
+  // Counts are of the whole page, not of what the other groups leave
+  // standing. Recomputing them against the current selection makes an
+  // option you just ticked read "0", which looks broken.
+  function group(host, title, kind, opts){
+    if (opts.length < 2) { host.innerHTML = ''; return 0; }
+    var h = '<h3>' + esc(title) + '</h3>';
+    opts.forEach(function(o){
+      var on = picked[kind][o.key] ? ' checked' : '';
+      h += '<label class="fopt"><input type="checkbox" data-kind="' + kind +
+           '" value="' + esc(o.key) + '"' + on + '>' +
+           '<span>' + esc(o.label) + '</span>' +
+           '<span class="fn">' + o.n + '</span></label>';
+    });
+    host.innerHTML = h;
+    return opts.length;
+  }
+
+  function build(){
+    cards = [].slice.call(grid.querySelectorAll('.card'));
+
+    var pc = {};
+    cards.forEach(function(c){
+      var b = bandOf(c); if (b) pc[b] = (pc[b] || 0) + 1; });
+    var popts = [];
+    BANDS.forEach(function(b){
+      if (pc[b[0]]) popts.push({ key: b[0], label: b[1], n: pc[b[0]] }); });
+
+    var sc = {};
+    cards.forEach(function(c){
+      var st = storeOf(c); if (st) sc[st] = (sc[st] || 0) + 1; });
+    var sopts = Object.keys(sc).sort(function(a, b){
+      return sc[b] - sc[a] || a.localeCompare(b); })
+      .slice(0, 8)
+      .map(function(k){ return { key: k, label: k, n: sc[k] }; });
+
+    // Drop a tick for an option that no longer exists, or the rail would
+    // filter the grid down to nothing with no visible reason why.
+    Object.keys(picked.price).forEach(function(k){ if (!pc[k]) delete picked.price[k]; });
+    Object.keys(picked.store).forEach(function(k){ if (!sc[k]) delete picked.store[k]; });
+
+    var n = group(document.getElementById('fprice'), 'Price', 'price', popts)
+          + group(document.getElementById('fstore'), 'Store', 'store', sopts);
+    railEl.hidden = n === 0;
+    if (clear) clear.hidden = !anyPicked();
+  }
+
+  railEl.addEventListener('change', function(e){
+    var box = e.target;
+    if (!box || box.type !== 'checkbox') return;
+    var kind = box.getAttribute('data-kind');
+    if (!kind || !picked[kind]) return;
+    if (box.checked) picked[kind][box.value] = 1;
+    else delete picked[kind][box.value];
+    if (clear) clear.hidden = !anyPicked();
+    redraw();
+  });
+
+  if (clear) clear.addEventListener('click', function(){
+    picked = { price: {}, store: {} };
+    [].forEach.call(railEl.querySelectorAll('input[type=checkbox]'),
+      function(b){ b.checked = false; });
+    clear.hidden = true;
+    redraw();
+  });
+
+  // Amazon's cards are fetched after the page loads, so the bands and the
+  // store list are rebuilt when they land -- otherwise a department whose
+  // Amazon deals are its cheapest would offer no "Under $25".
+  document.addEventListener('ebf:cards-added', function(){
+    build();
+    if (anyPicked()) redraw();
+  });
+
+  build();
+})();
+
+/* The strip arrows and the tier filter.
+
+   Everything this touches is ALREADY in the HTML: every product, every shelf
+   link, every pin. If this script never runs -- old browser, blocked JS, a
+   crawler that does not execute it -- the page is complete and nothing is
+   missing. That is on purpose: the products are what the page is for, and
+   they must never depend on JavaScript to exist. */
+(function () {
+  var rail = document.querySelector('.strip-rail');
+  if (rail) {
+    document.querySelectorAll('.strip-arrow').forEach(function (b) {
+      b.addEventListener('click', function () {
+        /* Advance by most of a screenful, which is what NN/g recommends over
+           nudging: people want the next page of tiles, not a few pixels. */
+        var step = Math.max(220, rail.clientWidth * 0.8);
+        rail.scrollBy({ left: b.classList.contains('left') ? -step : step,
+                        behavior: 'smooth' });
+      });
+    });
+    /* An arrow pointing at nothing is a dead control, so hide it at each end.
+       Tolerance raised from 4px to 24px so an arrow offering less than a
+       gap's worth of travel does not show. NOTE: the click crawler first
+       reported these arrows dead on Computers, gift-cards and Pets, which
+       was wrong -- it was measuring .shelf-strip, not the .strip-rail this
+       script scrolls, and so read a 6px padding artifact instead of the
+       real 168-1974px of travel. The arrows were never broken. */
+    var SLACK = 24;
+    var sync = function () {
+      var l = document.querySelector('.strip-arrow.left');
+      var r = document.querySelector('.strip-arrow.right');
+      if (l) l.style.visibility = rail.scrollLeft > SLACK ? 'visible' : 'hidden';
+      if (r) r.style.visibility =
+        (rail.scrollLeft + rail.clientWidth) < (rail.scrollWidth - SLACK)
+          ? 'visible' : 'hidden';
+    };
+    rail.addEventListener('scroll', sync);
+    window.addEventListener('resize', sync);
+    sync();
+  }
+
+})();
+</script>
+<script src="/js/ebf-card.js?v=f7478ffb" defer></script>
+</body>
+</html>
