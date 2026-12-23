@@ -1285,3 +1285,110 @@ a.card[data-stale-hours] .ebf-off-pill{
   opacity: .55;
   filter: saturate(.7);
 }
+
+/* ─────────────────────────────────────────────────────────────────────────
+   26. THE GEM PILL, LIFTED ONTO THE PHOTO — 23 Dec
+   ─────────────────────────────────────────────────────────────────────────
+   MJ: "the 50% off ... blends in you can't see it ... make like our percent
+   offs a little bit on the card a little bit."
+
+   He was right, and the screenshot showed why. His pills are deep sapphire,
+   emerald and ruby gems in gold settings. They were sitting inline in the
+   store row, which is dark brown — a 59px dark gem on a dark background,
+   beside the Amazon badge. The artwork was invisible because of WHERE it
+   was, not what it is.
+
+   Two changes, both about contrast and hierarchy:
+
+   1. It sits on the product photo, which is cream. Dark gem on light
+      ground is the contrast his artwork was drawn for.
+   2. It straddles the bottom edge of the photo — partly on the picture,
+      partly on the card body. That overlap is what makes it read as pinned
+      ON the card instead of printed into it, and it is what he asked for in
+      those words.
+
+   Bigger too: 59px was tuned for an inline tag squeezed next to a store
+   badge. Standing on its own it can carry its real detail. */
+/* The overhang must not be clipped. a.card .shot and .deal-card .shot both
+   set overflow:hidden to keep the photo inside the rounded corner, and both
+   outrank a bare .card .shot -- so this matches their specificity rather
+   than reaching for !important. */
+a.card .shot, .deal-card .shot, .bf-card .shot,
+.deal-card .card-img-wrap, .bf-card .card-img-wrap,
+a.card .card-img-wrap{ overflow: visible; }
+
+/* a.card .off (line 318) sets position:static and wins on specificity over a
+   bare .off.on-shot. These match it and add the extra class, so the override
+   is earned rather than forced. */
+a.card .off.on-shot,
+.deal-card .off.on-shot,
+.bf-card .off.on-shot{
+  position: absolute;
+  /* top:auto matters. The base a.card .off rule sets top:9px, and an
+     absolutely positioned box with BOTH top and bottom set stretches
+     between them -- which is why this was 141px tall around a 46px gem and
+     the straddle landed in the wrong place. */
+  top: auto;
+  right: auto;
+  left: 10px;
+  bottom: 0;
+  transform: translateY(42%);          /* the straddle: just under half over */
+  z-index: 4;
+  margin: 0;
+  padding: 0;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  line-height: 0;
+  pointer-events: none;                /* never steals the click from the card */
+
+  /* The base .off rule is an inline-flex pill with its own padding and
+     alignment, which left this box 141px tall around a 46px gem -- so
+     "bottom:0" was measuring from the wrong edge and the straddle landed
+     too high. Collapsed to the artwork's own size so the overhang below
+     is exactly the fraction set here. */
+  display: block;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  align-items: initial;
+  gap: 0;
+  font-size: 0;
+}
+
+a.card .off.on-shot .ebf-off-pill,
+.deal-card .off.on-shot .ebf-off-pill,
+.bf-card .off.on-shot .ebf-off-pill{
+  display: block;
+  width: 86px;                         /* was 59 inline */
+  height: auto;
+  /* His gems carry their own glow, so this is a cast shadow and not a halo:
+     it lifts the pill off the photo without competing with the artwork. */
+  filter: drop-shadow(0 3px 5px rgba(0,0,0,.55));
+}
+
+/* On a phone the card is narrower and 86px starts to crowd the photo. */
+@media (max-width: 560px){
+  a.card .off.on-shot .ebf-off-pill,
+  .deal-card .off.on-shot .ebf-off-pill{ width: 70px; }
+  a.card .off.on-shot, .deal-card .off.on-shot{ left: 7px; }
+}
+
+/* A card whose price we cannot stand behind already dims the pill (section
+   25). Keep that true in its new home. */
+.deal-card[data-stale-hours] .off.on-shot .ebf-off-pill,
+a.card[data-stale-hours] .off.on-shot .ebf-off-pill{
+  opacity: .55;
+  filter: saturate(.7) drop-shadow(0 2px 4px rgba(0,0,0,.45));
+}
+
+/* The home showcase rows are a compact list, not a photo card: their
+   thumbnail is 40x40, so an 86px gem would swallow it. The pill stays where
+   it is there and is lifted in place instead — bigger, with the same cast
+   shadow the photo-mounted ones get, so it reads as sitting on the row
+   rather than printed into the brown. */
+.ds-save.has-pill .ebf-off-pill{
+  width: 74px;
+  height: auto;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,.5));
+}

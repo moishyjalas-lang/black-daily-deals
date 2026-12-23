@@ -802,6 +802,37 @@
       'this.closest(\'.off\').classList.remove(\'has-pill\')">';
     tag.setAttribute('title', label);
     tag.classList.add('has-pill');
+
+    /* MJ, 23 Dec: "the 50% off ... blends in you can't see it ... make
+       like our percent offs a little bit on the card a little bit".
+
+       He was right and the screenshot showed why. The pill is a dark
+       sapphire gem and it was sitting inline in the store row, which is
+       dark brown -- 59px wide, dark on dark, next to the Amazon badge.
+       His artwork was doing nothing because of where it was, not because
+       of what it is.
+
+       So it moves onto the photo. The product shot is cream, the gem is
+       deep blue and gold, and the pill now straddles the bottom edge of
+       the shot -- partly on the picture, partly on the card body, which
+       is literally what he asked for. It reads as pinned ON the card
+       rather than printed INTO it.
+
+       The tag element moves rather than being redrawn, so a card that
+       has no .shot (the home-page tiles are built differently) simply
+       keeps it where it was and nothing breaks. */
+    /* Two card shapes carry a photo, and they name its wrapper
+       differently: the shelf and home cards use .shot, the search and
+       black-friday cards use .card-img-wrap. Checking only the first is how
+       a fix ends up live on three pages out of five, which MJ has had to
+       point out before. The home showcase rows (.ds-row) are a compact list
+       with a thumbnail rather than a photo card, so they keep the tag
+       inline -- there is no photo there to sit on. */
+    var shot = card.querySelector('.shot') || card.querySelector('.card-img-wrap');
+    if (shot && tag.parentNode !== shot) {
+      shot.appendChild(tag);
+      tag.classList.add('on-shot');
+    }
   }
 
   /* ---- Amazon's own deal badge, and its countdown --------------
