@@ -501,18 +501,80 @@ def recoveries(previous, ledger):
     return out
 
 
-def failure_hint(failures):
+# CJ's member site. During a maintenance window it answers 503 with a notice;
+# normally it answers 200. This is the only way to tell CJ's two very
+# different 403s apart -- see failure_hint().
+MEMBERS_URL = "https://members.cj.com/"
+
+
+def cj_in_maintenance(prober=None):
+    """True if CJ's member site is showing a maintenance notice.
+
+    None means "could not tell", which is a third answer and not a False.
+    `prober` exists so the tests can drive this without a network.
+    """
+    def default_prober(url):
+        r = subprocess.run(
+            ["curl", "-sS", "--max-time", "20", "-w", "\n%{http_code}", url],
+            capture_output=True, text=True)
+        if r.returncode != 0:
+            return None, ""
+        head, sep, tail = (r.stdout or "").rpartition("\n")
+        return (int(tail) if tail.strip().isdigit() else None), head
+
+    try:
+        status, body = (prober or default_prober)(MEMBERS_URL)
+    except Exception:                              # noqa: BLE001
+        return None
+    if status is None:
+        return None
+    low = (body or "").lower()
+    if status == 503:
+        return True
+    if "temporarily unavailable" in low or "routine maintenance" in low:
+        return True
+    if status == 200:
+        return False
+    return None
+
+
+def failure_hint(failures, maintenance=None):
     """One line telling a human what to DO about these failures, or "".
 
     Pure, so scripts/test_cj_transport.py can check that a token expiry is
     never described as a rate limit. The wording matters: "CJ_PAT has expired"
     sends MJ to a login page, "rate limited" tells him to wait, and getting
     those two the wrong way round wastes his night.
+
+    AND IT DID WASTE IT, 24 Dec. CJ answered 403 "Could not authenticate given
+    token" to every request, this said the token had expired, and MJ was on his
+    way to issue a new one when he found CJ's own notice: "Due to planned
+    routine maintenance, the CJ Account Manager and data feeds are temporarily
+    unavailable." Their maintenance window returns 403 rather than 503, so a
+    perfectly good token looks revoked.
+
+    A 403 alone cannot tell those apart, so this no longer pretends it can.
+    `maintenance` is what cj_in_maintenance() found: True, False, or None for
+    "could not tell", and each gets a different sentence. Guessing between two
+    causes with opposite actions -- "go and log in" versus "do nothing" -- is
+    worse than saying which one it is not sure about.
     """
     blob = " ".join(why for _, why in failures)
     if "401" in blob or "403" in blob:
-        return ("Every failure is an auth refusal. CJ_PAT has most likely expired. "
-                "That is a login on CJ's site -- no code change will fix it.")
+        if maintenance is True:
+            return ("CJ is in a maintenance window -- members.cj.com is "
+                    "answering 503. Their feeds return 403 while they are down, "
+                    "so this is NOT an expired token. Do nothing; the next run "
+                    "after they are back will pick it up.")
+        if maintenance is False:
+            return ("Every failure is an auth refusal and CJ's member site is "
+                    "up, so this is not maintenance. CJ_PAT has most likely "
+                    "expired -- that is a login on CJ's site, no code change "
+                    "will fix it.")
+        return ("Every failure is an auth refusal. That is EITHER an expired "
+                "CJ_PAT or a CJ maintenance window, which returns 403 as well. "
+                "Could not reach members.cj.com to tell which -- check whether "
+                "CJ is down before issuing a new token.")
     if "429" in blob:
         return ("Rate limited. Wait for the next scheduled run rather than firing "
                 "more by hand, which is what causes this.")
@@ -1192,7 +1254,8 @@ def main():
         print("=" * 62)
         for name, why in failures:
             print("  %-22s %s" % (name, why))
-        hint = failure_hint(failures)
+        # ask CJ whether it is down before blaming the token
+        hint = failure_hint(failures, cj_in_maintenance())
         if hint:
             print("\n  " + hint)
         if not out:

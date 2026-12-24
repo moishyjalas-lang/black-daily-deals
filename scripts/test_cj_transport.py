@@ -137,9 +137,9 @@ print("\nfailure_hint() -- does it send a human to the right place?\n")
 hint = icj.failure_hint
 
 
-def hint_check(label, failures, must_say, must_not_say=()):
+def hint_check(label, failures, must_say, must_not_say=(), maintenance=None):
     global passed, failed
-    got = hint(failures)
+    got = hint(failures, maintenance)
     ok = must_say.lower() in got.lower()
     for bad in must_not_say:
         if bad.lower() in got.lower():
@@ -179,6 +179,34 @@ hint_check("mixed, auth present -> still the token",
             ("B", "CJ answered HTTP 401: Unauthorized")],
            "expired")
 
+# ---------------------------------------------------------------------------
+# THE ONE THAT COST MJ A TRIP TO CJ'S LOGIN PAGE, 24 Dec.
+#
+# CJ's maintenance window answers 403 "Could not authenticate given token" --
+# the same words a revoked token produces. The hint said the token had expired
+# and he was most of the way to issuing a new one when he found CJ's notice:
+# "the CJ Account Manager and data feeds are temporarily unavailable."
+#
+# The two causes have OPPOSITE actions: go and log in, versus do nothing and
+# wait. So a 403 on its own must never pick one.
+# ---------------------------------------------------------------------------
+# must_not_say is the ACCUSATION, not the word: the maintenance line says
+# "this is NOT an expired token", so banning the bare word would fail a
+# correct message.
+hint_check("403 + CJ is down -> blames maintenance",
+           [("Tech For Less", "CJ answered HTTP 403: Could not authenticate given token")],
+           "maintenance window", must_not_say=("most likely expired",),
+           maintenance=True)
+hint_check("403 + CJ is down -> tells him to do nothing",
+           [("A", "CJ answered HTTP 403: x")], "do nothing", maintenance=True)
+
+hint_check("403 + CJ is up -> then it IS the token",
+           [("Tech For Less", "CJ answered HTTP 403: Could not authenticate given token")],
+           "expired", maintenance=False)
+hint_check("403 + cannot tell -> names BOTH, commits to neither",
+           [("Tech For Less", "CJ answered HTTP 403: x")],
+           "either")
+
 # nothing recognisable: say nothing rather than guess
 got = hint([("X", "something nobody has seen before")])
 if got == "":
@@ -188,6 +216,39 @@ else:
     failed += 1
     print("  FAIL  %-42s %r" % ("unknown failure", got))
 
+
+print("\ncj_in_maintenance() -- is CJ down, or is it us?\n")
+
+maint = icj.cj_in_maintenance
+
+
+def maint_check(label, prober, want):
+    global passed, failed
+    got = maint(prober)
+    if got is want:
+        passed += 1
+        print("  ok    %-46s %s" % (label, got))
+    else:
+        failed += 1
+        print("  FAIL  %-46s got %r want %r" % (label, got, want))
+
+
+maint_check("503 from members.cj.com = down",
+            lambda u: (503, "<h1>Maintenance</h1>"), True)
+maint_check("200 with the notice still counts as down",
+            lambda u: (200, "the CJ Account Manager and data feeds are "
+                            "temporarily unavailable"), True)
+maint_check("routine maintenance wording counts",
+            lambda u: (200, "Due to planned routine maintenance"), True)
+maint_check("plain 200 = CJ is up",
+            lambda u: (200, "<html>Sign in</html>"), False)
+# None is a THIRD answer: not knowing must never be read as "CJ is fine"
+maint_check("unreachable = cannot tell, not 'up'",
+            lambda u: (None, ""), None)
+maint_check("a prober that throws = cannot tell",
+            lambda u: (_ for _ in ()).throw(RuntimeError("boom")), None)
+maint_check("an odd status = cannot tell",
+            lambda u: (418, "teapot"), None)
 
 print("\nrun health -- how many runs IN A ROW has a store been dark?\n")
 
