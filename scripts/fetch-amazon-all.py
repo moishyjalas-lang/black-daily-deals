@@ -174,7 +174,19 @@ def has_real_was_price(item: dict) -> bool:
         return False
 
 
-TARGET = 30          # MJ: "at least 30 items of each thing from Amazon"
+# MJ, 24 Dec: "I thought that we have 50. If it's good, 50 could go per
+# subcategory, that's perfect." Both display bands already take 50, so 30
+# here meant a shelf could never fill the space the page gives it.
+#
+# CHECKED BEFORE RAISING, because this multiplies across 641 shelves:
+#   Amazon allows 8,640 requests a day at the starting rate.
+#   Today's real run spent 2,318 on the 503 shelves under 30 -- 4.6 each.
+#   At 50, 616 shelves are under target: about 2,839.
+#   The price engine takes roughly 3,456 (120 items every 5 minutes).
+#   2,839 + 3,456 = 6,295, leaving about 2,345 spare.
+# It fits. At 60 it would not, and the price engine must never be starved:
+# a stale price on a card is worse than a thin shelf.
+TARGET = 50
 
 
 # The live view the site itself reads. Same public read-only key the pages
