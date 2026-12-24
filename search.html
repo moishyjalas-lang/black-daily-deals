@@ -357,7 +357,9 @@ hr,.rule{border:0;height:1px;background:linear-gradient(90deg,
   .search-page{padding-top:12px;}
   .nav-links{display:none;}
 }
-@media(max-width:560px){.deals-grid{grid-template-columns:1fr;}.nav-search{display:none;}.toolbar,.results-hero-inner,.search-page{padding-left:16px;padding-right:16px;}}
+/* two on a phone, not one -- this page had its own 1fr rule that
+   undid the site-wide phone fix of 24 Dec on the busiest page */
+@media(max-width:560px){.deals-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}.nav-search{display:none;}.toolbar,.results-hero-inner,.search-page{padding-left:16px;padding-right:16px;}}
 </style>
 <link rel="stylesheet" href="css/stage.css?v=0716ac20">
 <link rel="stylesheet" href="css/showroom-pages.css?v=8e18f7d6">
@@ -1023,6 +1025,93 @@ function renderChips(){
 }
 
 /* ===== Render ===== */
+/* ===== Did-you-mean: typos and near-misses =====
+   MJ, 23 Dec: "why the hell our search bar doesn't work you have to make a
+   better search bar to understand like anything similar to be more
+   knowledgeable".
+
+   Measured on the live site that night: real words were fine --
+   "trash bags" 28, "batteries" 90, "earbuds" 38, "umbrella" 23 --
+   but one slip and the shopper hit a wall: "labtop" returned 0.
+
+   So this does not touch matching that already works. It only runs when a
+   search has found NOTHING, which is the only time a shopper is stuck.
+
+   It corrects in two ways, cheapest first:
+     1. a small table of the ways people actually type these words
+     2. the catalogue's own vocabulary -- every word in every title we hold,
+        scored by edit distance, so the fix improves as the stock does
+        rather than depending on a list anyone has to maintain. */
+const SEARCH_ALIASES = {
+  labtop:'laptop', laptap:'laptop', latop:'laptop',
+  airpod:'airpods', aripods:'airpods', airpodz:'airpods',
+  earbud:'earbuds', earbuts:'earbuds', earphone:'earphones',
+  headphone:'headphones', headfones:'headphones',
+  vacume:'vacuum', vaccum:'vacuum', vaccuum:'vacuum', hoover:'vacuum',
+  tolet:'toilet', tiolet:'toilet',
+  umberella:'umbrella', umbrela:'umbrella',
+  matress:'mattress', mattres:'mattress',
+  kitchin:'kitchen', freezr:'freezer', freidge:'fridge', fridge:'refrigerator',
+  telly:'television', tv:'television',
+  blender:'blender', mixor:'mixer',
+  charger:'charger', charing:'charging', chargr:'charger',
+  batterys:'batteries', batery:'battery', bateries:'batteries',
+  tissus:'tissue', napkin:'napkins', detergant:'detergent',
+  sneekers:'sneakers', sneaker:'sneakers', trainers:'sneakers',
+  stroler:'stroller', diapper:'diaper', diapers:'diapers'
+};
+
+let _vocab = null;
+function searchVocab(){
+  if (_vocab) return _vocab;
+  const seen = Object.create(null);
+  for (const d of ALL_DEALS) {
+    const words = String((d && d.title) || '').toLowerCase().split(/[^a-z0-9]+/);
+    for (const w of words) if (w.length >= 4 && w.length <= 18) seen[w] = (seen[w]||0) + 1;
+  }
+  _vocab = Object.keys(seen).filter(w => seen[w] >= 2);   // seen twice = a real word, not a typo in one title
+  return _vocab;
+}
+
+/* edit distance, stopped early once it cannot beat `max` -- a full matrix
+   over thousands of words on every empty search would be felt on a phone */
+function editDist(a, b, max){
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev = Array.from({length: b.length + 1}, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    let best = i;
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j-1] + 1,
+                        prev[j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+      if (cur[j] < best) best = cur[j];
+    }
+    if (best > max) return max + 1;
+    prev = cur;
+  }
+  return prev[b.length];
+}
+
+function suggestQuery(q){
+  const words = String(q).toLowerCase().trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return null;
+  let changed = false;
+  const fixed = words.map(w => {
+    if (SEARCH_ALIASES[w]) { changed = true; return SEARCH_ALIASES[w]; }
+    if (w.length < 4) return w;
+    const max = w.length >= 8 ? 2 : 1;
+    let best = null, bestD = max + 1;
+    for (const cand of searchVocab()) {
+      const d = editDist(w, cand, max);
+      if (d < bestD) { bestD = d; best = cand; if (d === 1) break; }
+    }
+    if (best && bestD <= max) { changed = true; return best; }
+    return w;
+  });
+  const out = fixed.join(' ');
+  return (changed && out !== String(q).toLowerCase().trim()) ? out : null;
+}
+
 function renderDeals(){
   if(!loaded){ return; }
   const deals=getFiltered();
@@ -1068,6 +1157,32 @@ function renderDeals(){
   renderSubNav(); renderLevelTabs();
 
   if(!deals.length){
+    /* Before showing a shopper nothing at all, see whether they simply
+       mistyped. Only on an empty result, and only once per query, so a
+       correction can never loop. */
+    if (searchQuery.trim() && !window._didYouMeanFor) {
+      const better = suggestQuery(searchQuery);
+      if (better) {
+        window._didYouMeanFor = searchQuery;
+        const was = searchQuery;
+        searchQuery = better;
+        const box = document.getElementById('results-crumb');
+        if (box) box.innerHTML = `showing results for <b>&ldquo;${esc(better)}&rdquo;</b> ` +
+          `&middot; <span style="color:var(--muted)">you searched for &ldquo;${esc(was)}&rdquo;</span>`;
+        if (window.EBFAmazon) {
+          window.EBFAmazon.load({ query: better, limit: 300 }).then(rows => {
+            if (rows && rows.length) {
+              const seen2 = new Set(ALL_DEALS.map(d => d.id));
+              ALL_DEALS = ALL_DEALS.concat(rows.filter(r => !seen2.has(r.id)));
+            }
+            renderDeals();
+          }).catch(() => renderDeals());
+          return;
+        }
+        renderDeals();
+        return;
+      }
+    }
     /* A department with no stock of ours is the single worst thing a visitor
        can land on -- it reads as a broken site. Show real Amazon products for
        that department instead, clearly labelled as Amazon and clearly not
