@@ -123,18 +123,18 @@
   footer a{color:var(--muted);}
   @media(max-width:600px){ h1{font-size:30px;} .standfirst{font-size:17px;} }
 </style>
-<link rel="stylesheet" href="/css/stage.css?v=82b97bff">
+<link rel="stylesheet" href="/css/stage.css?v=071596f3">
 <link rel="stylesheet" href="/css/ebf-card.css?v=1cde99f8">
-<script src="/js/hallway.js?v=82b97bff" defer></script>
+<script src="/js/hallway.js?v=071596f3" defer></script>
 <link rel="search" type="application/opensearchdescription+xml" title="EBF Daily Deals" href="/opensearch.xml">
 <link rel="manifest" href="/manifest.json">
-<script src="/js/cookie-consent.js?v=82b97bff" defer></script>
-<script src="/js/tracemark-notice.js?v=82b97bff" defer></script>
-<link rel="stylesheet" href="/css/subscribe.css?v=82b97bff">
+<script src="/js/cookie-consent.js?v=071596f3" defer></script>
+<script src="/js/tracemark-notice.js?v=071596f3" defer></script>
+<link rel="stylesheet" href="/css/subscribe.css?v=071596f3">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.blackfridaydealseveryday.com"}, {"@type": "ListItem", "position": 2, "name": "Product types", "item": "https://www.blackfridaydealseveryday.com/type/"}, {"@type": "ListItem", "position": 3, "name": "Cable", "item": "https://www.blackfridaydealseveryday.com/type/network-cable/"}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "name": "The best cable deals we have", "numberOfItems": 23, "itemListElement": [{"@type": "ListItem", "position": 1, "name": "C2G 757120039754 6-feet CAT6 Ethernet Network Patch Cable"}, {"@type": "ListItem", "position": 2, "name": "C2G 757120226017 6 Feet Slim 3.5 Millimeter AUX Audio Cable"}, {"@type": "ListItem", "position": 3, "name": "V7 V7E2HDMIDVID-02M-2N HDMI DVI Cable (M/M) HDMI/DVI-D Dual Link Black"}, {"@type": "ListItem", "position": 4, "name": "C2G 757120008095 2 Feet CAT6 Snagless Shielded STP Network Patch Cable"}, {"@type": "ListItem", "position": 5, "name": "C2G 28693 10 Feet Cat5e Molded Shielded (STP) Network Patch Cable"}, {"@type": "ListItem", "position": 6, "name": "C2G 757120546764 3 Feet Mini DisplayPort to VGA Adapter Cable"}, {"@type": "ListItem", "position": 7, "name": "Noble NG12T Cable Lock"}, {"@type": "ListItem", "position": 8, "name": "C2G 00647 757120006473 10 Feet Ethernet Network Patch Cable"}, {"@type": "ListItem", "position": 9, "name": "Dell VFF2J (Dell 450.07S05.0001) 13.3 inches Ribbon Cable"}, {"@type": "ListItem", "position": 10, "name": "10ft Mtp Om4 F To -4x Duplex Lc M Fanout Fiber Optic Cable"}, {"@type": "ListItem", "position": 11, "name": "ICC ICPCSK07BL 7 Feet Ethernet Patch Cable"}, {"@type": "ListItem", "position": 12, "name": "C2G 54330 10 Feet DisplayPort to DVI-D Adapter Cable"}, {"@type": "ListItem", "position": 13, "name": "Kensington Slim K68009WW Cable Lock"}, {"@type": "ListItem", "position": 14, "name": "Bull Creek HDMI2115F 15 Feet Ultra High Speed HDMI 2.1 Cable"}, {"@type": "ListItem", "position": 15, "name": "Left-side High-speed Passthrough Signal Cable For Motherboard To 24x"}, {"@type": "ListItem", "position": 16, "name": "Anker SOLIX Home Power Panel Cable"}, {"@type": "ListItem", "position": 17, "name": "Anker SOLIX Expansion Port Output Cable (3.3 ft / 1 m)"}, {"@type": "ListItem", "position": 18, "name": "Dell 57X79 SAS Cable For Poweredge R650 / R660 Servers"}, {"@type": "ListItem", "position": 19, "name": "Rexing J1772 32A Extension Cable"}, {"@type": "ListItem", "position": 20, "name": "Anker SOLIX BP5000 Battery Extension Cable (1.5 m) for S5000"}, {"@type": "ListItem", "position": 21, "name": "Rexing 48A Tesla Extension Cord"}, {"@type": "ListItem", "position": 22, "name": "Legrand C4747B35C7EMM2100F Fiber Optic Network Cable"}, {"@type": "ListItem", "position": 23, "name": "Mellanox MCP7Y00-N02A Splitter Direct Attach Copper Cable"}]}</script>
 </head>
-<body>
+<body data-ptype="network-cable">
 <div class="wrap">
   <header class="top">
     <a href="/" aria-label="Everyday Black Friday &mdash; Home"><img src="/assets/logo-ebf-128.png" alt="Everyday Black Friday"></a>
@@ -425,6 +425,17 @@
   </form>
 </section>
 
+  <!-- Filled live by js/type-amazon.js from data/amazon-types.json, which
+       holds ASINs and nothing else: Amazon allows a 24-hour cache of titles
+       and prices and this repo is the live web root. Starts hidden -- a
+       heading with nothing under it is worse than no heading, so the script
+       removes the whole band if the feed is silent, slow or thin. -->
+  <section class="section type-amazon" id="type-amazon" hidden>
+    <h2 class="type-amazon-head">More on Amazon</h2>
+    <p class="type-amazon-sub">Live prices, checked as this page opened.</p>
+    <div id="type-amazon-body"></div>
+  </section>
+
   <footer>
     &copy; 2026 Everyday Black Friday &middot;
     <a href="/standards.html">Our standards</a> &middot;
@@ -434,7 +445,9 @@
     deals appear here or what the numbers above say.
   </footer>
 </div>
-<script src="/js/subscribe.js?v=82b97bff" defer></script>
+<script src="/js/subscribe.js?v=071596f3" defer></script>
 <script src="/js/ebf-card.js?v=2d4e5459" defer></script>
+<script src="/js/amazon-feed.js?v=d8467a01" defer></script>
+<script src="/js/type-amazon.js?v=6395d71e" defer></script>
 </body>
 </html>

@@ -123,18 +123,18 @@
   footer a{color:var(--muted);}
   @media(max-width:600px){ h1{font-size:30px;} .standfirst{font-size:17px;} }
 </style>
-<link rel="stylesheet" href="/css/stage.css?v=82b97bff">
+<link rel="stylesheet" href="/css/stage.css?v=071596f3">
 <link rel="stylesheet" href="/css/ebf-card.css?v=1cde99f8">
-<script src="/js/hallway.js?v=82b97bff" defer></script>
+<script src="/js/hallway.js?v=071596f3" defer></script>
 <link rel="search" type="application/opensearchdescription+xml" title="EBF Daily Deals" href="/opensearch.xml">
 <link rel="manifest" href="/manifest.json">
-<script src="/js/cookie-consent.js?v=82b97bff" defer></script>
-<script src="/js/tracemark-notice.js?v=82b97bff" defer></script>
-<link rel="stylesheet" href="/css/subscribe.css?v=82b97bff">
+<script src="/js/cookie-consent.js?v=071596f3" defer></script>
+<script src="/js/tracemark-notice.js?v=071596f3" defer></script>
+<link rel="stylesheet" href="/css/subscribe.css?v=071596f3">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.blackfridaydealseveryday.com"}, {"@type": "ListItem", "position": 2, "name": "Product types", "item": "https://www.blackfridaydealseveryday.com/type/"}, {"@type": "ListItem", "position": 3, "name": "Face serum", "item": "https://www.blackfridaydealseveryday.com/type/serum/"}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "name": "The best face serum deals we have", "numberOfItems": 16, "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Bed Head by Tigi CONTROL FREAK SERUM NUMBER 3 FRIZZ CONTROL AND STRAIGHTENER 8.6 OZ for UNISEX"}, {"@type": "ListItem", "position": 2, "name": "Soy Wrinkle Fighting Serum Moisturizing Oil - 1 Oz"}, {"@type": "ListItem", "position": 3, "name": "Squalane Serum Moisturizing Oil - 1 Oz"}, {"@type": "ListItem", "position": 4, "name": "Clinique by Clinique All About Eye Serum De-Puffing Eye Massage -15ml/0.5OZ for WOMEN"}, {"@type": "ListItem", "position": 5, "name": "Iluma Intense Lightening Serum by Image for Unisex - 1 oz Serum - Default Title"}, {"@type": "ListItem", "position": 6, "name": "Darphin by Darphin Hydraskin Intensive Moisturizing Serum -30ml/1OZ for WOMEN"}, {"@type": "ListItem", "position": 7, "name": "Philosophy by Philosophy When Hope is Not Enough Firming & Lifting Serum-29.6ml/1OZ for WOMEN"}, {"@type": "ListItem", "position": 8, "name": "Clarins by Clarins Renew Plus Body Serum -200ml/6.7OZ for WOMEN"}, {"@type": "ListItem", "position": 9, "name": "Cosmedix by CosMedix Affirm Antioxidant Firming Serum -30ml/1OZ for WOMEN"}, {"@type": "ListItem", "position": 10, "name": "Guinot by GUINOT Serum Nutri Cellulaire Face Serum -30ml/1.05OZ for WOMEN"}, {"@type": "ListItem", "position": 11, "name": "Juvena by Juvena Specialists Skin Nova SC Eye Serum -15ml/0.5OZ for WOMEN"}, {"@type": "ListItem", "position": 12, "name": "Shiseido by Shiseido Benefiance NutriPerfect Eye Serum -15ml/0.5OZ for WOMEN"}, {"@type": "ListItem", "position": 13, "name": "Cellex-C by Cellex-c Sensitive Skin Serum -30ml/1OZ for WOMEN"}, {"@type": "ListItem", "position": 14, "name": "Juvena by Juvena Specialists Skin Nova SC Serum -30ml/1OZ for WOMEN"}, {"@type": "ListItem", "position": 15, "name": "Perricone Md by Perricone MD Neuropeptide Facial Conformer Serum -59ml/2OZ for WOMEN"}, {"@type": "ListItem", "position": 16, "name": "Revive by ReVive Intensite Volumizing Serum-30ml/1OZ for WOMEN"}]}</script>
 </head>
-<body>
+<body data-ptype="serum">
 <div class="wrap">
   <header class="top">
     <a href="/" aria-label="Everyday Black Friday &mdash; Home"><img src="/assets/logo-ebf-128.png" alt="Everyday Black Friday"></a>
@@ -355,6 +355,17 @@
   </form>
 </section>
 
+  <!-- Filled live by js/type-amazon.js from data/amazon-types.json, which
+       holds ASINs and nothing else: Amazon allows a 24-hour cache of titles
+       and prices and this repo is the live web root. Starts hidden -- a
+       heading with nothing under it is worse than no heading, so the script
+       removes the whole band if the feed is silent, slow or thin. -->
+  <section class="section type-amazon" id="type-amazon" hidden>
+    <h2 class="type-amazon-head">More on Amazon</h2>
+    <p class="type-amazon-sub">Live prices, checked as this page opened.</p>
+    <div id="type-amazon-body"></div>
+  </section>
+
   <footer>
     &copy; 2026 Everyday Black Friday &middot;
     <a href="/standards.html">Our standards</a> &middot;
@@ -364,7 +375,9 @@
     deals appear here or what the numbers above say.
   </footer>
 </div>
-<script src="/js/subscribe.js?v=82b97bff" defer></script>
+<script src="/js/subscribe.js?v=071596f3" defer></script>
 <script src="/js/ebf-card.js?v=2d4e5459" defer></script>
+<script src="/js/amazon-feed.js?v=d8467a01" defer></script>
+<script src="/js/type-amazon.js?v=6395d71e" defer></script>
 </body>
 </html>

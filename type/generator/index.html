@@ -123,18 +123,18 @@
   footer a{color:var(--muted);}
   @media(max-width:600px){ h1{font-size:30px;} .standfirst{font-size:17px;} }
 </style>
-<link rel="stylesheet" href="/css/stage.css?v=82b97bff">
+<link rel="stylesheet" href="/css/stage.css?v=071596f3">
 <link rel="stylesheet" href="/css/ebf-card.css?v=1cde99f8">
-<script src="/js/hallway.js?v=82b97bff" defer></script>
+<script src="/js/hallway.js?v=071596f3" defer></script>
 <link rel="search" type="application/opensearchdescription+xml" title="EBF Daily Deals" href="/opensearch.xml">
 <link rel="manifest" href="/manifest.json">
-<script src="/js/cookie-consent.js?v=82b97bff" defer></script>
-<script src="/js/tracemark-notice.js?v=82b97bff" defer></script>
-<link rel="stylesheet" href="/css/subscribe.css?v=82b97bff">
+<script src="/js/cookie-consent.js?v=071596f3" defer></script>
+<script src="/js/tracemark-notice.js?v=071596f3" defer></script>
+<link rel="stylesheet" href="/css/subscribe.css?v=071596f3">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.blackfridaydealseveryday.com"}, {"@type": "ListItem", "position": 2, "name": "Product types", "item": "https://www.blackfridaydealseveryday.com/type/"}, {"@type": "ListItem", "position": 3, "name": "Generator or backup power", "item": "https://www.blackfridaydealseveryday.com/type/generator/"}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "name": "The best generator or backup power deals we have", "numberOfItems": 11, "itemListElement": [{"@type": "ListItem", "position": 1, "name": "10-Circuit Manual Transfer Switch (120V/240V, 10-Circuit Transfer Switch + 30 Amp Cable, For S5000 & 2× F3000 "}, {"@type": "ListItem", "position": 2, "name": "10-Circuit Manual Transfer Switch(120V/240V, 50 Amp, For F3800, 2× F3800 Plus)"}, {"@type": "ListItem", "position": 3, "name": "Anker SOLIX Smart Generator 5500 (For S5000) Smart Generator 5500"}, {"@type": "ListItem", "position": 4, "name": "Anker SOLIX Smart Generator 5500 (Tri-Fuel) Smart Generator 5500"}, {"@type": "ListItem", "position": 5, "name": "Anker SOLIX Smart Generator 5500 Smart Generator 5500"}, {"@type": "ListItem", "position": 6, "name": "Anker SOLIX S5000 + Transfer Switch"}, {"@type": "ListItem", "position": 7, "name": "E10 (Power Module + Battery) + Transfer Switch"}, {"@type": "ListItem", "position": 8, "name": "E10 + Smart Generator 5500 (Tri-Fuel)"}, {"@type": "ListItem", "position": 9, "name": "E10 + Power Dock + Smart Generator 5500 (Tri-Fuel)"}, {"@type": "ListItem", "position": 10, "name": "E10 (Power Module + 2× Battery) + Smart Generator 5500"}, {"@type": "ListItem", "position": 11, "name": "E10 (Power Module + 2× Battery) + Power Dock + Smart Generator 5500"}]}</script>
 </head>
-<body>
+<body data-ptype="generator">
 <div class="wrap">
   <header class="top">
     <a href="/" aria-label="Everyday Black Friday &mdash; Home"><img src="/assets/logo-ebf-128.png" alt="Everyday Black Friday"></a>
@@ -305,6 +305,17 @@
   </form>
 </section>
 
+  <!-- Filled live by js/type-amazon.js from data/amazon-types.json, which
+       holds ASINs and nothing else: Amazon allows a 24-hour cache of titles
+       and prices and this repo is the live web root. Starts hidden -- a
+       heading with nothing under it is worse than no heading, so the script
+       removes the whole band if the feed is silent, slow or thin. -->
+  <section class="section type-amazon" id="type-amazon" hidden>
+    <h2 class="type-amazon-head">More on Amazon</h2>
+    <p class="type-amazon-sub">Live prices, checked as this page opened.</p>
+    <div id="type-amazon-body"></div>
+  </section>
+
   <footer>
     &copy; 2026 Everyday Black Friday &middot;
     <a href="/standards.html">Our standards</a> &middot;
@@ -314,7 +325,9 @@
     deals appear here or what the numbers above say.
   </footer>
 </div>
-<script src="/js/subscribe.js?v=82b97bff" defer></script>
+<script src="/js/subscribe.js?v=071596f3" defer></script>
 <script src="/js/ebf-card.js?v=2d4e5459" defer></script>
+<script src="/js/amazon-feed.js?v=d8467a01" defer></script>
+<script src="/js/type-amazon.js?v=6395d71e" defer></script>
 </body>
 </html>

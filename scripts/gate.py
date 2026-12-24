@@ -301,6 +301,19 @@ STEPS = [
         "keys, ASINs and cache stamps left alone.",
     ),
     (
+        "Give Amazon's products a route onto the type pages",
+        ["python3", "scripts/build-amazon-types.py"],
+        "build-type-pages.py reads four pool files and Amazon is in none of "
+        "them, so not one of its 20,282 products could reach a /type/ page. "
+        "122 types had nothing at all while the stock to fill them was "
+        "already fetched and already discounted -- Pillow 403, Router 108, "
+        "Mattress 60. The shelves were not empty because we have nothing. "
+        "This writes a type slug and a list of ASINs; titles are read to "
+        "decide the type and thrown away, because Amazon allows a 24-hour "
+        "cache and this repository is the live website root. The pages fetch "
+        "the titles live in the browser.",
+    ),
+    (
         "Rebuild the everyday-items band from today's staples",
         ["python3", "scripts/build-everyday-items.py"],
         "MJ, 24 Dec: 'when I said useful items ... I meant like toilet paper, "

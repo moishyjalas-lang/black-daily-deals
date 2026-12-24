@@ -123,18 +123,18 @@
   footer a{color:var(--muted);}
   @media(max-width:600px){ h1{font-size:30px;} .standfirst{font-size:17px;} }
 </style>
-<link rel="stylesheet" href="/css/stage.css?v=82b97bff">
+<link rel="stylesheet" href="/css/stage.css?v=071596f3">
 <link rel="stylesheet" href="/css/ebf-card.css?v=1cde99f8">
-<script src="/js/hallway.js?v=82b97bff" defer></script>
+<script src="/js/hallway.js?v=071596f3" defer></script>
 <link rel="search" type="application/opensearchdescription+xml" title="EBF Daily Deals" href="/opensearch.xml">
 <link rel="manifest" href="/manifest.json">
-<script src="/js/cookie-consent.js?v=82b97bff" defer></script>
-<script src="/js/tracemark-notice.js?v=82b97bff" defer></script>
-<link rel="stylesheet" href="/css/subscribe.css?v=82b97bff">
+<script src="/js/cookie-consent.js?v=071596f3" defer></script>
+<script src="/js/tracemark-notice.js?v=071596f3" defer></script>
+<link rel="stylesheet" href="/css/subscribe.css?v=071596f3">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.blackfridaydealseveryday.com"}, {"@type": "ListItem", "position": 2, "name": "Product types", "item": "https://www.blackfridaydealseveryday.com/type/"}, {"@type": "ListItem", "position": 3, "name": "Projector", "item": "https://www.blackfridaydealseveryday.com/type/projector/"}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "name": "The best projector deals we have", "numberOfItems": 13, "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ultimea Apollo P10 Portable Projector, 300 ANSI, 1080P Decoding, Native 720P, 2.4GHz/5GHz WiFi"}, {"@type": "ListItem", "position": 2, "name": "Lenovo Xiaoxin 100M Projector, 400 ANSI, 1080P, 210° Tilt Adjustable, 4K Decoding, WiFi 6, Auto Focus & Auto K"}, {"@type": "ListItem", "position": 3, "name": "[Netflix & Android TV Certified] ETOE Starfish Projector, Android TV 11.0, Dolby Digital, Touch Night Light, 1"}, {"@type": "ListItem", "position": 4, "name": "[Netflix & Google TV Certified] ETOE E3 Pro Projector, Dolby Digital Plus, Native 1080P, 600 ANSI, 1.5GB+8GB, "}, {"@type": "ListItem", "position": 5, "name": "ETOE Starfish Plus Projector, Built-in Google TV, 140° Rotation, Native 1080p, 300 ANSI, 4K Decoding, WideVine"}, {"@type": "ListItem", "position": 6, "name": "Lenovo Xiaoxin 100P Smart Projector, 850 ANSI, 1080P, HDR10, WiFi 6, 2*5W Speaker, Automatic Keystone Correcti"}, {"@type": "ListItem", "position": 7, "name": "Rexing PV6 Smart DLP Projector 600ANSI with 3D Projection, Wi-Fi, Bluetooth"}, {"@type": "ListItem", "position": 8, "name": "ETOE Whale Pro Smart Projector 2026, 1800 ANSI Lumens, Native 1080P, Android TV 14, Netflix Certified, 4K Deco"}, {"@type": "ListItem", "position": 9, "name": "Rexing PV7 Pro Smart DLP Projector 600ANSI with 3D Projection, Wi-Fi, Bluetooth"}, {"@type": "ListItem", "position": 10, "name": "soundcore Nebula Capsule 3 1080p Mini Google TV Projector NEBULA Capsule 3"}, {"@type": "ListItem", "position": 11, "name": "[ Netflix 1080P ] Ultimea Poseidon E40 Projector, 1000 ANSI Lumens, Android TV 11.0, 4K Decoding, Native 1080P"}, {"@type": "ListItem", "position": 12, "name": "soundcore Nebula Capsule 3 Laser Laser-Powered Mini Projector Nebula Capsule 3 Laser"}, {"@type": "ListItem", "position": 13, "name": "soundcore Nebula Mars 3 Outdoor Projector with 5H Long Playtime Mars 3 Projector"}]}</script>
 </head>
-<body>
+<body data-ptype="projector">
 <div class="wrap">
   <header class="top">
     <a href="/" aria-label="Everyday Black Friday &mdash; Home"><img src="/assets/logo-ebf-128.png" alt="Everyday Black Friday"></a>
@@ -325,6 +325,17 @@
   </form>
 </section>
 
+  <!-- Filled live by js/type-amazon.js from data/amazon-types.json, which
+       holds ASINs and nothing else: Amazon allows a 24-hour cache of titles
+       and prices and this repo is the live web root. Starts hidden -- a
+       heading with nothing under it is worse than no heading, so the script
+       removes the whole band if the feed is silent, slow or thin. -->
+  <section class="section type-amazon" id="type-amazon" hidden>
+    <h2 class="type-amazon-head">More on Amazon</h2>
+    <p class="type-amazon-sub">Live prices, checked as this page opened.</p>
+    <div id="type-amazon-body"></div>
+  </section>
+
   <footer>
     &copy; 2026 Everyday Black Friday &middot;
     <a href="/standards.html">Our standards</a> &middot;
@@ -334,7 +345,9 @@
     deals appear here or what the numbers above say.
   </footer>
 </div>
-<script src="/js/subscribe.js?v=82b97bff" defer></script>
+<script src="/js/subscribe.js?v=071596f3" defer></script>
 <script src="/js/ebf-card.js?v=2d4e5459" defer></script>
+<script src="/js/amazon-feed.js?v=d8467a01" defer></script>
+<script src="/js/type-amazon.js?v=6395d71e" defer></script>
 </body>
 </html>

@@ -122,17 +122,17 @@
   footer a{color:var(--muted);}
   @media(max-width:600px){ h1{font-size:30px;} .standfirst{font-size:17px;} }
 </style>
-<link rel="stylesheet" href="/css/stage.css?v=82b97bff">
+<link rel="stylesheet" href="/css/stage.css?v=071596f3">
 <link rel="stylesheet" href="/css/ebf-card.css?v=1cde99f8">
-<script src="/js/hallway.js?v=82b97bff" defer></script>
+<script src="/js/hallway.js?v=071596f3" defer></script>
 <link rel="search" type="application/opensearchdescription+xml" title="EBF Daily Deals" href="/opensearch.xml">
 <link rel="manifest" href="/manifest.json">
-<script src="/js/cookie-consent.js?v=82b97bff" defer></script>
-<script src="/js/tracemark-notice.js?v=82b97bff" defer></script>
-<link rel="stylesheet" href="/css/subscribe.css?v=82b97bff">
+<script src="/js/cookie-consent.js?v=071596f3" defer></script>
+<script src="/js/tracemark-notice.js?v=071596f3" defer></script>
+<link rel="stylesheet" href="/css/subscribe.css?v=071596f3">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.blackfridaydealseveryday.com/"}, {"@type": "ListItem", "position": 2, "name": "Product types", "item": "https://www.blackfridaydealseveryday.com/type/"}, {"@type": "ListItem", "position": 3, "name": "Webcam", "item": "https://www.blackfridaydealseveryday.com/type/webcam/"}]}</script>
 </head>
-<body>
+<body data-ptype="webcam">
 <div class="wrap">
   <header class="top">
     <a href="/" aria-label="Everyday Black Friday &mdash; Home"><img src="/assets/logo-ebf-128.png" alt="Everyday Black Friday"></a>
@@ -230,6 +230,19 @@
   </form>
 </section>
 
+  <!-- THIS is the page that matters most for this band.
+       122 types had nothing at all on 24 Dec while Amazon held the stock to
+       fill them -- Pillow 403, Router 108, Mattress 60 -- because
+       build-type-pages.py reads four pool files and Amazon is in none of
+       them. An out-of-stock page that can show live Amazon deals is not an
+       out-of-stock page any more. If the feed is silent the band removes
+       itself and this stays the honest "we have nothing" page it was. -->
+  <section class="section type-amazon" id="type-amazon" hidden>
+    <h2 class="type-amazon-head">On Amazon right now</h2>
+    <p class="type-amazon-sub">Live prices, checked as this page opened.</p>
+    <div id="type-amazon-body"></div>
+  </section>
+
   <footer>
     &copy; 2026 Everyday Black Friday &middot;
     <a href="/standards.html">Our standards</a> &middot;
@@ -239,7 +252,9 @@
     deals appear here or what the numbers above say.
   </footer>
 </div>
-<script src="/js/subscribe.js?v=82b97bff" defer></script>
+<script src="/js/subscribe.js?v=071596f3" defer></script>
 <script src="/js/ebf-card.js?v=2d4e5459" defer></script>
+<script src="/js/amazon-feed.js?v=d8467a01" defer></script>
+<script src="/js/type-amazon.js?v=6395d71e" defer></script>
 </body>
 </html>

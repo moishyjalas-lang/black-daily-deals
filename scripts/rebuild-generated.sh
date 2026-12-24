@@ -51,6 +51,11 @@ python3 scripts/build-sitemap.py
 # The everyday-items band. Searches every Amazon row by staple name, which
 # cannot be done in the browser: there are 14 toilet-paper products in 20,282
 # and they are never in the best 600 by discount. Writes ASINs only.
+# Amazon -> type mapping. MUST run before build-type-pages.py, which reads
+# the file it writes. ASINs only: titles are read to decide the type and
+# thrown away, because this repo is the live web root.
+python3 scripts/build-amazon-types.py
+
 python3 scripts/build-everyday-items.py
 
 python3 scripts/build-coupons-page.py

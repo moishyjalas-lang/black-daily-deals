@@ -63,7 +63,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 OUT = ROOT / "type"
 SITE = ORIGIN
-ASSET_V = "v=82b97bff"
+ASSET_V = "v=071596f3"
 
 POOLS = ["catalog.json", "products.json", "rakuten-products.json",
          "ebay-picks.json"]
@@ -527,7 +527,7 @@ def page(type_slug, spec, items, history, stamp, siblings, matches):
 <script type="application/ld+json">{json.dumps(crumb, ensure_ascii=False)}</script>
 <script type="application/ld+json">{json.dumps(itemlist, ensure_ascii=False)}</script>
 </head>
-<body>
+<body data-ptype="{type_slug}">
 <div class="wrap">
   <header class="top">
     <a href="/" aria-label="Everyday Black Friday &mdash; Home"><img src="/assets/logo-ebf-128.png" alt="Everyday Black Friday"></a>
@@ -559,6 +559,17 @@ def page(type_slug, spec, items, history, stamp, siblings, matches):
 
 {subscribe_block.block()}
 
+  <!-- Filled live by js/type-amazon.js from data/amazon-types.json, which
+       holds ASINs and nothing else: Amazon allows a 24-hour cache of titles
+       and prices and this repo is the live web root. Starts hidden -- a
+       heading with nothing under it is worse than no heading, so the script
+       removes the whole band if the feed is silent, slow or thin. -->
+  <section class="section type-amazon" id="type-amazon" hidden>
+    <h2 class="type-amazon-head">More on Amazon</h2>
+    <p class="type-amazon-sub">Live prices, checked as this page opened.</p>
+    <div id="type-amazon-body"></div>
+  </section>
+
   <footer>
     &copy; {stamp.year} Everyday Black Friday &middot;
     <a href="/standards.html">Our standards</a> &middot;
@@ -570,6 +581,8 @@ def page(type_slug, spec, items, history, stamp, siblings, matches):
 </div>
 {subscribe_block.script_tag(ASSET_V)}
 <script src="/js/ebf-card.js?v=2d4e5459" defer></script>
+<script src="/js/amazon-feed.js?v=d8467a01" defer></script>
+<script src="/js/type-amazon.js?v=6395d71e" defer></script>
 </body>
 </html>
 """
@@ -1006,7 +1019,7 @@ def out_of_stock_page(type_slug, spec, stamp, siblings,
 {subscribe_block.head_tags(ASSET_V)}
 <script type="application/ld+json">{json.dumps(crumb, ensure_ascii=False)}</script>
 </head>
-<body>
+<body data-ptype="{type_slug}">
 <div class="wrap">
   <header class="top">
     <a href="/" aria-label="Everyday Black Friday &mdash; Home"><img src="/assets/logo-ebf-128.png" alt="Everyday Black Friday"></a>
@@ -1029,6 +1042,19 @@ def out_of_stock_page(type_slug, spec, stamp, siblings,
 
 {subscribe_block.block()}
 
+  <!-- THIS is the page that matters most for this band.
+       122 types had nothing at all on 24 Dec while Amazon held the stock to
+       fill them -- Pillow 403, Router 108, Mattress 60 -- because
+       build-type-pages.py reads four pool files and Amazon is in none of
+       them. An out-of-stock page that can show live Amazon deals is not an
+       out-of-stock page any more. If the feed is silent the band removes
+       itself and this stays the honest "we have nothing" page it was. -->
+  <section class="section type-amazon" id="type-amazon" hidden>
+    <h2 class="type-amazon-head">On Amazon right now</h2>
+    <p class="type-amazon-sub">Live prices, checked as this page opened.</p>
+    <div id="type-amazon-body"></div>
+  </section>
+
   <footer>
     &copy; {stamp.year} Everyday Black Friday &middot;
     <a href="/standards.html">Our standards</a> &middot;
@@ -1040,6 +1066,8 @@ def out_of_stock_page(type_slug, spec, stamp, siblings,
 </div>
 {subscribe_block.script_tag(ASSET_V)}
 <script src="/js/ebf-card.js?v=2d4e5459" defer></script>
+<script src="/js/amazon-feed.js?v=d8467a01" defer></script>
+<script src="/js/type-amazon.js?v=6395d71e" defer></script>
 </body>
 </html>
 """
