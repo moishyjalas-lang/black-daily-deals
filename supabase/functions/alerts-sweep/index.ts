@@ -79,6 +79,9 @@ type Product = {
   id?: string; title?: string; price?: number | string; store?: string;
   category?: string; subcategory?: string; image?: string; affiliate_url?: string;
   brand?: string;
+  /* the feed's list price and its own percentage -- present on the rows
+     that are actually on offer, absent on the rest */
+  original_price?: number | string; discount?: number | string;
 };
 
 Deno.serve(async (req) => {
@@ -140,11 +143,29 @@ Deno.serve(async (req) => {
       const changed = priorPrice === null || priorPrice !== price;
       const low30 = priorLow === null ? price : Math.min(priorLow, price);
 
+      /* original_price and discount come straight from the network feed.
+         They were never written, and that was the whole reason a network
+         product could not be ranked: prev_price is the PREVIOUSLY SEEN
+         price, so on a stable row it equals price and yields no discount.
+         Of 25,152 rows, four had prev_price above price. Meanwhile the
+         feed had the real list price all along. */
+      const listPrice = p.original_price != null
+        ? Math.round(Number(p.original_price) * 100) / 100 : null;
+      const feedDiscount = p.discount != null && Number.isFinite(Number(p.discount))
+        ? Math.round(Number(p.discount)) : null;
+
       upserts.push({
         product_key: key, title: p.title, store: p.store ?? null,
         category: p.category ?? null, image: p.image ?? null,
         url: p.affiliate_url, price,
         prev_price: changed && priorPrice !== null ? priorPrice : (prior ? priorPrice : null),
+        original_price: listPrice,
+        /* trust the feed's own percentage when it gives one, and work it
+           out from the two prices when it does not -- never invent one
+           from prev_price */
+        discount: feedDiscount !== null ? feedDiscount
+          : (listPrice !== null && listPrice > price && listPrice > 0
+              ? Math.round(((listPrice - price) / listPrice) * 100) : null),
         low_30d: low30, updated_at: now,
         ...(changed ? { changed_at: now } : {}),
       });
