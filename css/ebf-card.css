@@ -1649,3 +1649,21 @@ a.card .bf-prices .bf-now{ color:var(--ebf-gold2,#e8b954) !important; }
   .ebf-everyday-cat{ margin-bottom:22px; }
   .ebf-everyday-head{ font-size:12px; margin-bottom:9px; }
 }
+
+/* 32. NO LINK UNDERLINE ON ANY CARD, ANYWHERE
+   The only rule that killed the underline was '.db-rail a.card' -- scoped
+   to the Daily Bests rail. Every other a.card on the site was relying on
+   something else, or on nothing: the everyday band added on 24 Dec came up
+   with text-decoration underline in rgb(0,0,238), the browser's default
+   link colour, drawn straight through the price and the product name.
+
+   Same root as the blue was-price earlier tonight: a card is an <a>, and
+   anything a rule does not explicitly style falls back to link defaults.
+   Scoping that rule to one container was the bug; this is the rule it
+   should always have been. */
+a.card,
+a.card *,
+a.bf-card,
+a.bf-card *{
+  text-decoration:none !important;
+}
