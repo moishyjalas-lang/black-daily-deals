@@ -30,4 +30,18 @@ set -euo pipefail
 echo "rebuilding generated pages (shared list)"
 python3 scripts/build-type-pages.py
 python3 scripts/build-sitemap.py
+
+# Stamp AFTER rebuilding and BEFORE staging, exactly as ship.sh does.
+#
+# This script existed so that every workflow rebuilds what the gate
+# rebuilds -- but it never stamped, and the gate's very next check asks
+# whether every page's ?v= matches the file it points at. So a workflow
+# could rebuild correctly, stage correctly, and still be failed by the
+# gate for a stamp it was never given a chance to write. That is what
+# killed "amazon shelf check" five times, most recently at 17:16 on
+# 23 Dec, after it had finished all of its real work.
+#
+# ship.sh gets this right by hand; every workflow now gets it from here.
+python3 scripts/stamp-assets.py
+
 echo "rebuild done"
