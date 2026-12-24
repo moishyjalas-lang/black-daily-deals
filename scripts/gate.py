@@ -225,6 +225,20 @@ STEPS = [
         "against the exact shapes probe run 51156955239 returned.",
     ),
     (
+        "Every department answers at the path a person types",
+        ["python3", "scripts/build-redirects.py", "--check"],
+        "Every department hub lives at /deals/<department>/. Checked live on "
+        "24 Dec, the bare path -- the one a person types and the one an old "
+        "link carries -- answered 404 for 32 of the 33. MJ reported two of "
+        "them, /electronics/ and /coupons/; /electronics/ turned out to be "
+        "one of thirty-two. _redirects now carries a generated block mapping "
+        "each bare path to its hub, and this refuses a push where that block "
+        "has drifted from the departments on disk, so adding a department "
+        "cannot quietly reintroduce a 404. /beauty/ is skipped on purpose: "
+        "it is a real page at the bare path and a redirect would take it "
+        "down.",
+    ),
+    (
         "Every ?v= stamp matches the file it stamps",
         ["python3", "scripts/stamp-assets.py", "--check"],
         "A stamp typed by hand is a promise to remember. On 22 Dec "

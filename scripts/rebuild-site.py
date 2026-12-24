@@ -217,6 +217,11 @@ STEPS = [
     # this step has: the sitemap reads each page's robots meta, so
     # the pages must exist and be final first.
     Step("build-type-pages.py"),
+    # Rewrites the bare-department block in _redirects from the hubs that now
+    # exist, so a department added by this very rebuild answers at
+    # /electronics/ and not only at /deals/electronics/. Cheap, and it must
+    # run wherever the gate runs it or check-rebuild-list.py goes red.
+    Step("build-redirects.py"),
     Step("build-sitemap.py"),
 ]
 

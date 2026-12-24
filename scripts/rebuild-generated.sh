@@ -42,6 +42,11 @@ python3 scripts/build-sitemap.py
 # 23 Dec, after it had finished all of its real work.
 #
 # ship.sh gets this right by hand; every workflow now gets it from here.
+# A department added here must answer at the bare path too -- /electronics/
+# as well as /deals/electronics/. Generated, because a hand-kept list of
+# thirty-two names drifts silently the first time someone adds a department.
+python3 scripts/build-redirects.py
+
 python3 scripts/stamp-assets.py
 
 echo "rebuild done"
