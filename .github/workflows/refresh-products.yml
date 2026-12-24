@@ -85,7 +85,16 @@ jobs:
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          if git diff --quiet -- data/cj-run-health.json 2>/dev/null; then
+          # git status, NOT git diff. The first attempt used
+          #   git diff --quiet -- data/cj-run-health.json
+          # which only looks at TRACKED files. The ledger had never been
+          # committed, so it was untracked, so git honestly reported no
+          # change, so the step printed "ledger unchanged" and exited 0 --
+          # and the file was never committed, so it stayed untracked, so the
+          # next run did exactly the same. It could not bootstrap itself.
+          # git status --porcelain reports an untracked file as ?? and a
+          # modified one as M, which is the question actually being asked.
+          if [ -z "$(git status --porcelain -- data/cj-run-health.json)" ]; then
             echo "ledger unchanged"
             exit 0
           fi
