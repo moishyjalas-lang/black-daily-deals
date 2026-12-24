@@ -47,7 +47,7 @@ OUT_DIR = ROOT / "coupons"
 OUT = OUT_DIR / "index.html"
 STORE_COUPONS = ROOT / "data" / "store-coupons.json"
 AMAZON_COUPONS = ROOT / "data" / "amazon-coupons.json"
-ASSET_V = "v=071596f3"      # stamp-assets.py rewrites this; it cannot add a missing one
+ASSET_V = "v=805d194c"      # stamp-assets.py rewrites this; it cannot add a missing one
 
 
 def esc(t) -> str:
@@ -169,6 +169,10 @@ def build():
     store = live_store_coupons()
     amazon, max_age = coupon_asins()
     checked = dt.datetime.now(dt.timezone.utc).strftime("%-d %B %Y, %H:%M UTC")
+    # Counted, not claimed. The hero says how many codes are really here, so
+    # the page cannot promise more than the list below it holds.
+    total_codes = len(store) + len(amazon)
+    plural = "" if total_codes == 1 else "s"
     desc = (f"Every working coupon code we hold: {len(store)} store-wide "
             f"codes plus Amazon clip coupons, checked {checked}.")
 
@@ -267,8 +271,16 @@ def build():
 {page_shell.overlay_tags(ASSET_V)}
 <script type="application/ld+json">{json.dumps(breadcrumb)}</script>
 <link rel="stylesheet" href="/css/ebf-card.css?{ASSET_V}">
+<!-- LAST on purpose. The copy buttons carry .ebf-coupon to inherit the
+     card's clipboard behaviour, and that class sets padding:0 and
+     line-height:0 for a button holding one <img>. A button holding TEXT
+     collapses to height 0 under it -- measured on the live site, which
+     is why nothing could be copied. This file takes the text case back. -->
+<link rel="stylesheet" href="/css/coupons-page.css?{ASSET_V}">
 </head>
 <body data-dept="coupons">
+<!-- Behind everything, pointer-events:none, never eats a click. -->
+<canvas id="ebf-confetti" aria-hidden="true"></canvas>
 <div class="wrap">
   <header class="top">
     <a href="/" aria-label="Everyday Black Friday &mdash; Home"><img src="/assets/logo-ebf-128.png" alt="Everyday Black Friday"></a>
@@ -277,10 +289,25 @@ def build():
 
   <p class="crumb"><a href="/">Home</a> &rsaquo; Coupons</p>
 
-  <h1>Coupon codes</h1>
-  <p class="standfirst">Every code we hold that still works. Tap one to copy
-  it, then paste it at the checkout. We drop a code the day it expires rather
-  than leaving it here to waste your time.</p>
+  <!-- The big coupon. Built to match MJ's own banner at
+       assets/design/card/coupon-copied-desktop.jpg: rainbow edge, gold
+       letters with depth, his ticket gem. -->
+  <section class="cp-hero">
+    <div class="cp-hero-row">
+      <div class="cp-hero-gem">
+        <img src="/assets/design/card/coupon-pill.png" alt="" width="92" height="27">
+      </div>
+      <div class="cp-hero-words">
+        <h1 class="cp-hero-h">Coupon codes</h1>
+        <p class="cp-hero-sub">
+          <span class="cp-hero-count">{total_codes}</span> working code{plural}
+          right now. Tap one to copy it, then paste it at the checkout.
+          We drop a code the day it expires rather than leaving it here to
+          waste your time.
+        </p>
+      </div>
+    </div>
+  </section>
   <div class="updated">Checked {checked}</div>
 
   <h2>Store-wide codes</h2>
@@ -296,6 +323,10 @@ def build():
 </div>
 <script src="/js/ebf-card.js?{ASSET_V}"></script>
 <script src="/js/amazon-feed.js?{ASSET_V}"></script>
+<!-- A slow fall always, a burst when a code is copied. ebf-card.js
+     still owns the clipboard and the COUPON COPIED banner, so there
+     is one copy implementation on the site, not two. -->
+<script src="/js/coupon-confetti.js?{ASSET_V}"></script>
 </body>
 </html>
 """
