@@ -243,5 +243,40 @@ led_check("all three escalate together", len(esc(l6)) == 3)
 led_check("missing ledger is survivable", upd(None, ["X"], [], T)["stores"]["X"]["consecutive_failures"] == 0)
 led_check("escalations on empty ledger", esc({}) == [] and esc(None) == [])
 
+
+print("\nthe COUPON importer has the same blind spot -- and the same fix\n")
+
+spec_c = importlib.util.spec_from_file_location("icc", HERE / "import-cj-coupons.py")
+icc = importlib.util.module_from_spec(spec_c)
+sys.modules["icc"] = icc
+spec_c.loader.exec_module(icc)
+describe = icc.describe
+
+
+def desc_check(label, args, want_body, want_err_has):
+    global passed, failed
+    body, err = describe(*args)
+    ok = (body.strip() == want_body) and (want_err_has.lower() in err.lower())
+    if ok:
+        passed += 1
+        print("  ok    %-44s %s" % (label, (err or "(no error)")[:44]))
+    else:
+        failed += 1
+        print("  FAIL  %-44s body=%r err=%r" % (label, body[:30], err[:50]))
+
+
+desc_check("good XML passes through",
+           (0, "<links><link/></links>\n200", ""), "<links><link/></links>", "")
+desc_check("403 is named, not swallowed",
+           (0, "Could not authenticate given token\n403", ""), "", "403")
+desc_check("401 is named",
+           (0, "Unauthorized\n401", ""), "", "401")
+desc_check("502 is named",
+           (0, "<html>502</html>\n502", ""), "", "502")
+desc_check("curl failure is named",
+           (6, "", "curl: (6) Could not resolve host"), "", "curl exited 6")
+desc_check("an empty 200 body is not an error",
+           (0, "\n200", ""), "", "")
+
 print("\n%d passed, %d failed" % (passed, failed))
 sys.exit(1 if failed else 0)

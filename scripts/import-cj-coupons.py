@@ -80,7 +80,7 @@ def token() -> str:
     sys.exit("No CJ token: set CJ_PAT, or create scripts/.cj-token")
 
 
-def fetch(tok: str, page: int) -> str:
+def fetch(tok: str, page: int):
     url = "%s?%s" % (LOOKUP, urllib.parse.urlencode({
         "website-id": PID,
         "advertiser-ids": "joined",
@@ -88,10 +88,40 @@ def fetch(tok: str, page: int) -> str:
         "records-per-page": PER_PAGE,
         "page-number": page,
     }))
-    r = subprocess.run(["curl", "-sS", "--max-time", "120", url,
+    r = subprocess.run(["curl", "-sS", "--max-time", "120",
+                        # the status on its own last line: without it a 403 and
+                        # an empty page are the same thing to the caller
+                        "-w", "\n%{http_code}", url,
                         "-H", "Authorization: Bearer " + tok],
                        capture_output=True, text=True)
-    return r.stdout
+    return describe(r.returncode, r.stdout, r.stderr)
+
+
+def describe(returncode, stdout, stderr=""):
+    """(body, error). Pure, so the failure paths can be tested.
+
+    24 Dec: the products importer went dark for four hours because its own
+    fetch returned bare stdout and nobody could tell a rejected token from an
+    empty feed. The cause here was the same -- CJ was answering
+    "403 Could not authenticate given token" to every request and this
+    function threw that away. It said "CJ did not answer with XML", which is
+    true and not actionable.
+    """
+    if returncode != 0:
+        why = (stderr or "").strip().splitlines()
+        return "", ("curl exited %d: %s"
+                    % (returncode, (why[-1][:160] if why else "no stderr")))
+    text = stdout if stdout is not None else ""
+    status = ""
+    head, sep, tail = text.rpartition("\n")
+    if sep and tail.strip().isdigit():
+        text, status = head, tail.strip()
+    elif text.strip().isdigit() and len(text.strip()) == 3:
+        text, status = "", text.strip()
+    if status and int(status) >= 400:
+        return "", ("CJ answered HTTP %s: %s"
+                    % (status, text.strip()[:200] or "(empty body)"))
+    return text, ""
 
 
 def when(raw: str):
@@ -120,7 +150,16 @@ def collect(tok: str, log=print):
     """Every live US coupon CJ will give us, newest promotion last."""
     rows, page = [], 1
     while page <= 10:                   # 1000 links is far past anything real
-        body = fetch(tok, page)
+        body, err = fetch(tok, page)
+        if err:
+            # The reason, not just the symptom. An auth refusal is a login on
+            # CJ's site; a 502 clears itself. Those need different actions and
+            # "CJ did not answer with XML" told us neither.
+            log("  page %d: %s" % (page, err))
+            if "403" in err or "401" in err:
+                log("  CJ_PAT has most likely expired -- that is a login on "
+                    "CJ's site, no code change will fix it.")
+            return None
         if not body.strip():
             log("  page %d: empty reply from CJ" % page)
             break
@@ -129,7 +168,8 @@ def collect(tok: str, log=print):
         except ET.ParseError:
             # Not XML. CJ is down or the token is wrong -- either way this is
             # NOT "no coupons", and must never be written as an empty file.
-            log("  page %d: CJ did not answer with XML" % page)
+            log("  page %d: CJ answered with something that is not XML: %s"
+                % (page, body.strip()[:140]))
             return None
         links = list(root.iter("link"))
         rows.extend(links)

@@ -67,6 +67,36 @@ jobs:
           fi
           python3 scripts/import-cj.py
 
+      # if: always() is the whole point of this step.
+      #
+      # The run-health ledger counts how many runs IN A ROW a store has been
+      # unreadable, and three in a row is what turns "CJ hiccuped" into "CJ is
+      # down, act". But the import EXITS 1 when every store fails, so every
+      # step after it is skipped -- including the commit. The counter was
+      # written to disk, thrown away with the runner, and started again at 1
+      # on the next run. A counter that can never reach 2 is not a counter.
+      #
+      # So the ledger is committed on its own, before anything else can fail,
+      # and on a failed run as readily as a good one. One small JSON file; it
+      # touches nothing the publish step touches.
+      - name: Keep the run-health ledger whatever happened
+        if: always()
+        continue-on-error: true
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet -- data/cj-run-health.json 2>/dev/null; then
+            echo "ledger unchanged"
+            exit 0
+          fi
+          git add data/cj-run-health.json
+          git commit -m "CJ run health $(date -u '+%Y-%m-%d %H:%M UTC')" || exit 0
+          for attempt in 1 2 3; do
+            if git push; then exit 0; fi
+            git pull --rebase origin main || git rebase --abort || true
+          done
+          echo "::warning::could not push the run-health ledger"
+
       - name: Refuse to publish an empty or broken file
         run: |
           python3 - <<'CHECK'
