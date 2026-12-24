@@ -47,7 +47,7 @@ OUT_DIR = ROOT / "coupons"
 OUT = OUT_DIR / "index.html"
 STORE_COUPONS = ROOT / "data" / "store-coupons.json"
 AMAZON_COUPONS = ROOT / "data" / "amazon-coupons.json"
-ASSET_V = "v=38b3102a"      # stamp-assets.py rewrites this; it cannot add a missing one
+ASSET_V = "v=82b97bff"      # stamp-assets.py rewrites this; it cannot add a missing one
 
 
 def esc(t) -> str:

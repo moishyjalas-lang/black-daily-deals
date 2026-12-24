@@ -301,6 +301,20 @@ STEPS = [
         "keys, ASINs and cache stamps left alone.",
     ),
     (
+        "Rebuild the everyday-items band from today's staples",
+        ["python3", "scripts/build-everyday-items.py"],
+        "MJ, 24 Dec: 'when I said useful items ... I meant like toilet paper, "
+        "tissues and all these type of stuff.' The old band asked a "
+        "department-shaped question and answered earbuds, trash bags and "
+        "chargers. This searches every Amazon row by staple NAME, on word "
+        "boundaries -- a substring search for 'ring' matched 1,277 products "
+        "when the true count was 173. ASINs only reach the repository; titles "
+        "and prices load in the browser, because Amazon's terms allow a "
+        "24-hour cache and a file here is published and kept. If the feed is "
+        "unreachable it leaves yesterday's file alone rather than writing a "
+        "thin one over a good one.",
+    ),
+    (
         "Rebuild the coupons page from today's codes",
         ["python3", "scripts/build-coupons-page.py"],
         "/coupons/ was a 404 until 24 Dec -- there had never been a coupons "

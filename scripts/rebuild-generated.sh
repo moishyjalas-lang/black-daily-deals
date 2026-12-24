@@ -48,6 +48,11 @@ python3 scripts/build-sitemap.py
 # The coupons page reads the two coupon files, which every store refresh
 # rewrites. Rebuilt here so a code that expired this morning is off the page
 # by the next refresh rather than sitting there wasting someone's time.
+# The everyday-items band. Searches every Amazon row by staple name, which
+# cannot be done in the browser: there are 14 toilet-paper products in 20,282
+# and they are never in the best 600 by discount. Writes ASINs only.
+python3 scripts/build-everyday-items.py
+
 python3 scripts/build-coupons-page.py
 
 python3 scripts/build-redirects.py
