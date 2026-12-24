@@ -385,17 +385,17 @@
   @media(max-width:600px){ .pinb img{width:46vw;max-width:220px;}
                            .pinbar{gap:12px;margin:12px 0 26px;} }
 </style>
-<link rel="stylesheet" href="/css/stage.css?v=2e0283c4">
+<link rel="stylesheet" href="/css/stage.css?v=0716ac20">
 <link rel="stylesheet" href="/css/ebf-card.css?v=1cde99f8">
 <!-- The showroom hallway. It belongs behind these pages exactly as it
      does behind the rest of the site -- flat black here while every
      other page has the room behind it is the thing that looks wrong. -->
-<script src="/js/hallway.js?v=2e0283c4" defer></script>
+<script src="/js/hallway.js?v=d7d4e834" defer></script>
 <link rel="search" type="application/opensearchdescription+xml" title="EBF Daily Deals" href="/opensearch.xml">
 <link rel="manifest" href="/manifest.json">
-<script src="/js/cookie-consent.js?v=2e0283c4" defer></script>
-<script src="/js/tracemark-notice.js?v=2e0283c4" defer></script>
-<link rel="stylesheet" href="/css/subscribe.css?v=2e0283c4">
+<script src="/js/cookie-consent.js?v=ffb948ff" defer></script>
+<script src="/js/tracemark-notice.js?v=862e7e42" defer></script>
+<link rel="stylesheet" href="/css/subscribe.css?v=e4ac674a">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.blackfridaydealseveryday.com/"}, {"@type": "ListItem", "position": 2, "name": "Departments", "item": "https://www.blackfridaydealseveryday.com/categories"}, {"@type": "ListItem", "position": 3, "name": "Computers"}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "name": "Computer and software deals", "numberOfItems": 8, "itemListElement": [{"@type": "ListItem", "position": 1, "url": "https://www.blackfridaydealseveryday.com/deal/data2pocket-2025-finds-and-saves-files-on-your-usb-device-l6260179-af09f6d2a0d5", "name": "Data2Pocket 2025 | Finds and saves files on your USB device"}, {"@type": "ListItem", "position": 2, "url": "https://www.blackfridaydealseveryday.com/deal/abelssoft-undeleter-2025-easily-restore-deleted-files-l6260179-78b5628ef969", "name": "Abelssoft Undeleter 2025 | Easily restore deleted files"}, {"@type": "ListItem", "position": 3, "url": "https://www.blackfridaydealseveryday.com/deal/findmyfiles-2025-finds-your-files-wherever-they-are-l6260179-c3611767ec30", "name": "FindMyFiles 2025 | Finds your files, wherever they are"}, {"@type": "ListItem", "position": 4, "url": "https://www.blackfridaydealseveryday.com/deal/abelssoft-file-organizer-2025-tidy-your-pc-up-l6260179-55329d14ea91", "name": "Abelssoft File Organizer 2025 | Tidy your PC up"}, {"@type": "ListItem", "position": 5, "url": "https://www.blackfridaydealseveryday.com/deal/easy-backup-2025-backup-without-previous-knowledge-for-begin-l6260179-66d283c9ca27", "name": "Easy Backup 2025 | Backup without previous knowledge | For beginners"}, {"@type": "ListItem", "position": 6, "url": "https://www.blackfridaydealseveryday.com/deal/everdoc-2025-bring-order-to-your-documents-l6260179-dd411b3f6ae4", "name": "EverDoc 2025 | Bring order to your documents"}, {"@type": "ListItem", "position": 7, "url": "https://www.blackfridaydealseveryday.com/deal/photosort-2025-easily-sort-your-photos-l6260179-cab7132dc9b7", "name": "PhotoSort 2025 | Easily sort your photos"}, {"@type": "ListItem", "position": 8, "url": "https://www.blackfridaydealseveryday.com/deal/syncmanager-2025-synchronize-your-files-the-easy-way-l6260179-6e92cbe67eb5", "name": "SyncManager 2025 | Synchronize your files the easy way"}]}</script>
 </head>
@@ -648,10 +648,16 @@ buying rather than after.</p>
 
   </footer>
 </div>
-<script src="/js/subscribe.js?v=2e0283c4" defer></script>
+<script src="/js/subscribe.js?v=cf36c8d7" defer></script>
 <script src="/js/deal-score.js?v=03b06374=2e0283c4" defer></script>
 <script src="/js/shelf-more.js?v=3f860a3f=2e0283c4" defer></script>
 <script src="/js/amazon-feed.js?v=d8467a01" defer></script>
+<!-- Hides a card whose Amazon deal has actually ended, checked live when
+     the page opens. It retires a card ONLY on proof -- out of stock, or
+     the price climbed back up -- and refuses the whole pass if the feed
+     looks unwell, so a glitch can never empty a shelf. See the comment
+     at the top of js/deal-swap.js. -->
+<script src="/js/deal-swap.js?v=5b43e37d" defer></script>
 <script src="/js/amazon-live.js?v=14e22443=2e0283c4" defer></script>
 <script>
 /* The pin bar filters the grid already on the page. MJ, 20 Dec: you land

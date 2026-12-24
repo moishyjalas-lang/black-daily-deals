@@ -239,6 +239,20 @@ STEPS = [
         "again be mistaken for hand-written source.",
     ),
     (
+        "A glitch can never empty a shelf",
+        ["node", "scripts/test_deal_swap.js"],
+        "MJ, 24 Dec: 'make sure that it just only goes [if] something glitch "
+        "happened ... don't go off the table, that would be very scary.' A "
+        "card is retired only on proof the deal died -- out of stock, or the "
+        "price climbed back up. Every kind of not-knowing keeps the card, and "
+        "a whole pass is refused if the feed answers for too few cards or "
+        "says too many are dead, because a sudden total loss is a bug until "
+        "proven otherwise -- the same instinct as check-store-floors.py. 42 "
+        "tests, and most of them are the ways this could wrongly empty a "
+        "shelf: feed silent, feed null, feed rejecting, feed hanging, feed "
+        "claiming everything is dead, a shelf of another store's cards.",
+    ),
+    (
         "A job that commits one file can still rebase",
         ["python3", "scripts/check-rebase-autostash.py"],
         "24 Dec: the step that keeps the CJ run-health ledger across a failed "
