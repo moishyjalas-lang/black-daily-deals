@@ -1361,7 +1361,32 @@
     hit = el.closest('.ebf-alert');
     if (hit) { e.preventDefault(); e.stopPropagation(); toggleAlert(hit); return; }
     hit = el.closest('.ebf-coupon');
-    if (hit) { e.preventDefault(); e.stopPropagation(); copyCoupon(hit); return; }
+    if (hit) {
+      /* ONLY hijack the click if there is something to copy.
+         ------------------------------------------------------------------
+         MJ, 24 Dec: "I copied it, nothing popped up, nothing came up. I'm
+         clicking the coupon."
+ 
+         He was clicking an Amazon CLIP coupon. Those carry no code -- you
+         tick them on Amazon's own page -- so the chip is deliberately a
+         <span> and not a button. But it still wears .ebf-coupon, so this
+         handler caught it, called preventDefault() and stopPropagation(),
+         and only THEN discovered there was nothing to copy and returned in
+         silence.
+ 
+         So the click did worse than nothing: it cancelled the card's own
+         link to Amazon, which is the one place the coupon can actually be
+         clipped. Eight of the twelve coupons on /coupons/ are this kind, so
+         he was twice as likely to hit a dead one as a working one.
+ 
+         Now the click is only swallowed when a code exists. With no code it
+         falls through to the card's link and the shopper lands on the
+         product page, which is exactly where they need to be. */
+      if (hit.getAttribute('data-coupon')) {
+        e.preventDefault(); e.stopPropagation(); copyCoupon(hit);
+      }
+      return;
+    }
   }, true);
 
   /* Cards arrive after this file runs (Amazon rows land async), so

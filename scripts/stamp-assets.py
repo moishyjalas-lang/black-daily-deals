@@ -8,7 +8,7 @@ one day -- the wish-list fix, the coupon chips, the effects rotation, the
 deal badge, MJ's gem pills, his button, the gold price. Every page asked for
 them as:
 
-    <script src="/js/ebf-card.js?v=2d4e5459">
+    <script src="/js/ebf-card.js?v=c038fc37">
 
 and that string never moved. The files at the origin were new; every browser
 that had loaded the page once that morning kept serving itself the morning's
@@ -118,7 +118,7 @@ def main() -> int:
     check = "--check" in sys.argv
     want = {rel: stamp_of(rel) for rel in ASSETS}
 
-    # /js/ebf-card.js?v=2d4e5459  ->  the hash of that file
+    # /js/ebf-card.js?v=c038fc37  ->  the hash of that file
     patterns = []
     for rel, h in want.items():
         name = re.escape(rel)
