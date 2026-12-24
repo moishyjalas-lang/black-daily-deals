@@ -156,12 +156,74 @@ def read_page(asin):
         return raw.decode("utf-8", "replace")
 
 
+# Spaces Amazon actually uses in that badge: the ordinary one, the
+# non-breaking space, the thin space and the narrow no-break space. All four
+# look identical to a shopper and none of them are interchangeable to a regex
+# written with a plain " ".
+SPACES = "[\\s\\u00a0\\u2009\\u202f]+"
+
+
+def flatten(doc):
+    """Decode entities and flatten every kind of space, BEFORE matching.
+
+    This is the bug that made the reader go blind on 24 Dec, and it was in
+    our code, not Amazon's.
+
+    coupon_in() used to run the patterns against the RAW document and unescape
+    only the fragment it had already matched. So the moment that badge is
+    written as
+
+        Apply&nbsp;$5&nbsp;coupon
+
+    -- which is what Amazon sends when it wants the amount to stay on one
+    line -- no pattern could match it, because \\s does not match the seven
+    literal characters "&nbsp;". The reader then read 176 pages, found
+    nothing, and reported a wording change at Amazon. The wording had not
+    changed; we were looking at the page's source instead of its words.
+
+    Decoding first makes the patterns see what a shopper sees.
+    """
+    return re.sub(SPACES, " ", H.unescape(doc))
+
+
 def coupon_in(doc):
+    flat = flatten(doc)
     for pat in PATTERNS:
-        m = re.search(pat, doc)
+        m = re.search(pat, flat)
         if m:
-            return re.sub(r"\s+", " ", H.unescape(m.group(1))).strip()
+            return re.sub(r"\s+", " ", m.group(1)).strip()
     return None
+
+
+def coupon_context(doc, width=90):
+    """What the page says around the word 'coupon' when nothing matched.
+
+    Amazon is robots-disallowed to every tool I have here, so I cannot open a
+    product page to read the new wording myself. The reader can -- it opens
+    176 of them every run -- so when it finds no coupon it reports the words
+    it DID see near "coupon", and the next run tells us the real phrasing
+    instead of me guessing at it.
+
+    These snippets are printed to the run log only. Amazon's terms allow a
+    24-hour cache of page text and this repository is the live site, kept
+    forever, so not one character of this is ever written to a file here.
+    """
+    flat = flatten(doc)
+    seen, out = set(), []
+    for m in re.finditer(r"(?i)coupon", flat):
+        s = max(0, m.start() - width)
+        snip = re.sub(r"<[^>]+>", " ", flat[s:m.end() + width // 2])
+        snip = re.sub(r"\s+", " ", snip).strip()
+        if len(snip) < 12:
+            continue
+        key = snip.lower()[:60]
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(snip)
+        if len(out) >= 3:
+            break
+    return out
 
 
 def live_and_wanted():
@@ -235,6 +297,25 @@ def clear_blind_flag():
         pass
 
 
+def report_wording(samples):
+    """Print how the pages were phrasing it, so a fix needs no guesswork.
+
+    Log only. Amazon's terms allow page text to be cached for 24 hours and
+    this repository is the live website, kept for good, so these lines are
+    never written to a file here.
+    """
+    if not samples:
+        print("No page even mentioned the word coupon, so this is not a "
+              "wording change -- more likely the pages served are not the "
+              "ones with offers on them.")
+        return
+    print("\nHow the pages were phrasing it (log only, never stored):")
+    for s in samples:
+        print("    %s" % s[:150])
+    print("Add the real shape to PATTERNS and add it to "
+          "scripts/test_coupon_patterns.py in the same change.")
+
+
 def main():
     wanted = live_and_wanted()
     if not wanted:
@@ -303,6 +384,8 @@ def main():
              len([a for a in order if a not in old])))
 
     found, checked = {}, []
+
+    wording = []
     read = blocked = 0
     run = 0
     for asin in order:
@@ -328,6 +411,15 @@ def main():
             rec = ac.record(text, kind, value, "reader")
             if rec:
                 found[asin] = rec
+        elif len(wording) < 6:
+            # Nothing matched, but the page may still be talking about a
+            # coupon. Keep a few samples of HOW it says it, so a genuine
+            # rewording at Amazon reports itself instead of needing someone
+            # to open a product page by hand -- which no tool here can do,
+            # because Amazon is robots-disallowed to all of them.
+            for snip in coupon_context(doc):
+                if snip not in wording:
+                    wording.append(snip)
 
         time.sleep(PAUSE + random.uniform(0, 0.6))
 
@@ -379,6 +471,7 @@ def main():
                   "Most likely Amazon reworded the coupon box." % (read, len(old)))
             print("Starting the clock. This run PASSES -- a reader that finds "
                   "nothing waits and looks again rather than failing.")
+            report_wording(wording)
             print("If it is still finding nothing in %d hours, it will say so "
                   "once." % BLIND_ALERT_H)
             return 0
@@ -392,6 +485,7 @@ def main():
                   "this is a wording change, not a block." % read)
             print("PATTERNS needs the new wording. Saying so ONCE; the next "
                   "runs stay quiet until coupons come back.")
+            report_wording(wording)
             return 1
 
         if blind_alerted:
