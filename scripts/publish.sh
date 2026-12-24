@@ -78,7 +78,15 @@ git commit -m "$MESSAGE"
 #
 # A RUN LOG IS NOT A GENERATED FILE. Do not add one here to make a job pass:
 # write it to $RUNNER_TEMP instead. gate.py check 25 enforces that.
-GENERATED='^(data/|deal/|deals/|api/|feeds/|js/|posts/|black-friday/|about/|guides/|type/|compare/|plans/|beauty/|assets/|sitemap[^/]*\.xml|categories\.html|index\.html|search\.html)'
+# glitch/ was missing from this list until 24 Dec, and the omission failed a
+# whole Rakuten refresh. glitch/index.html is written by build-glitch-shelf.py
+# like any other shelf, but because the pattern did not say so, the guard below
+# read it as hand-written source, refused to yield, and exited 1. The guard was
+# right to refuse what it thought it saw; the list it checks against was wrong.
+# Every other build-script output directory was already covered -- about,
+# assets, black-friday, data, deal, deals, feeds, guides, posts, type -- and
+# check-publish-generated.py now proves that stays true.
+GENERATED='^(data/|deal/|deals/|api/|feeds/|js/|posts/|black-friday/|about/|guides/|type/|compare/|plans/|beauty/|glitch/|assets/|sitemap[^/]*\.xml|categories\.html|index\.html|search\.html)'
 
 pushed=no
 for attempt in 1 2 3 4 5; do

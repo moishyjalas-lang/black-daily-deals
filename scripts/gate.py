@@ -225,6 +225,20 @@ STEPS = [
         "against the exact shapes probe run 51156955239 returned.",
     ),
     (
+        "A refresh can yield a push race without losing a shelf",
+        ["python3", "scripts/check-publish-generated.py"],
+        "publish.sh yields when another run has already published a complete "
+        "build, and refuses to yield if the commit carries anything outside "
+        "its GENERATED pattern -- the guard added on 22 Dec after a yield "
+        "destroyed three new source files. On 23 Dec that guard failed a "
+        "whole Rakuten refresh over glitch/index.html, which "
+        "build-glitch-shelf.py writes like any other shelf and which simply "
+        "was not in the pattern. The guard was right about what it saw; the "
+        "list it checks against was wrong. This proves every directory a "
+        "build script writes is in that list, so a generated file can never "
+        "again be mistaken for hand-written source.",
+    ),
+    (
         "Every department answers at the path a person types",
         ["python3", "scripts/build-redirects.py", "--check"],
         "Every department hub lives at /deals/<department>/. Checked live on "
