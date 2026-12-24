@@ -198,141 +198,34 @@ a.card.cp-prod{ position:relative; }
 .cp-hero-count{ color:#edaa40; font-weight:700; }
 @media (max-width:640px){ .cp-hero{ margin:10px auto 4px; } }
 
+
 /* ======================================================================
-   THE COUPON TICKET -- built to MJ's drawing, not invented.
+   MJ'S COUPON, AS HE DREW IT
    ----------------------------------------------------------------------
-   24 Dec: "I told you how the coupon was meant to look 100 times... take
-   the golden bar at the bottom and make sure you put the coupon."
+   24 Dec, after the fourth time of telling me: "I want you to create the
+   coupon thing how I designed it and how I built it."
 
-   The bar on the cards was a flat gold slab with the code and a faint
-   'tap to copy'. His drawing (assets/design/mj-originals/coupon-cards-
-   reference.png) is a TICKET, and the differences are the whole point:
+   Every version before this was me building a gold bar in CSS to carry the
+   code, because his picture has the word COUPON painted into it and I
+   could not see where a code would go. I never asked. He answered it in
+   one line: you don't have to put the words on it -- they tap, it copies,
+   and the banner shows them the code.
 
-     - notches bitten out of BOTH sides at mid-height
-     - heavy gold with a specular highlight across the top third
-     - the code large and black, not mono-grey
-     - a hairline divider after the code
-     - TAP TO COPY small and letterspaced
-     - a copy icon on the right
-
-   The notches are cut with a mask, not painted with the card's colour,
-   so the card art behind them shows through. Painting them would mean
-   guessing the background, and the background is his photograph.
+   So there is nothing of mine here. The button holds his picture at its
+   own proportions and that is the whole control. No gradient, no border,
+   no drawn icon, no text laid over his gold.
    ====================================================================== */
-.cp-code{
-  --notch:11px;
-  position:relative;
-  display:flex; align-items:center; gap:0;
-  width:100%; min-height:56px;
-  padding:0 16px;
-  /* .ebf-coupon sets line-height:0 for buttons holding one <img>. A text
-     ticket inherits it and every glyph collapses to zero height -- the
-     codes vanish and only the hint and icon survive. This is the SAME
-     fault that emptied the copy buttons earlier today; it came back the
-     moment the ticket was rebuilt from text instead of a picture. */
-  line-height:1.2;
-  cursor:pointer; border:0;
-  border-radius:12px;
-  /* These are not my golds. They are sampled straight down the middle of
-     the SAVE15 ticket in assets/design/mj-originals/coupon-cards-reference
-     .png, every 4px from its top edge to its bottom. I had been mixing a
-     gold by eye -- pale cream at the top, muddy brown at the bottom -- and
-     MJ kept saying the bar on the card was not his coupon. It was not: his
-     runs far more saturated, straight into amber, and it finishes on a
-     BRIGHT lit rim rather than a dark one. That last pixel row, #fff397,
-     is what makes the thing look like metal catching light from below. */
-  background:
-    linear-gradient(180deg,
-      #fdde78  0%, #fdda6f 14%, #fdce59 29%, #f8c44a 36%,
-      #f1b134 50%, #eeaa31 64%, #eca62b 71%, #eba425 79%,
-      #e69b18 86%, #eea31e 94%, #fff397 100%);
-  border:1.5px solid #c98f1d;
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.62),
-    0 5px 0 #9a6c1d,
-    0 10px 20px rgba(0,0,0,.42);
-  -webkit-mask-image:
-    radial-gradient(circle at left center,  transparent var(--notch), #000 calc(var(--notch) + .5px)),
-    radial-gradient(circle at right center, transparent var(--notch), #000 calc(var(--notch) + .5px));
-  -webkit-mask-composite:source-in;
-  mask-image:
-    radial-gradient(circle at left center,  transparent var(--notch), #000 calc(var(--notch) + .5px)),
-    radial-gradient(circle at right center, transparent var(--notch), #000 calc(var(--notch) + .5px));
-  mask-composite:intersect;
-  transition:transform .1s ease, box-shadow .1s ease, filter .14s ease;
+.cp-pill{
+  display:block; width:100%; padding:0; border:0; background:none;
+  line-height:0;                     /* correct here: this button IS an image */
+  cursor:pointer; border-radius:999px;
+  transition:transform .12s ease, filter .14s ease;
 }
-.cp-code:hover{ filter:brightness(1.05); }
-.cp-code:active{
-  transform:translateY(4px);
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.7),
-    0 1px 0 #8e6418,
-    0 5px 10px rgba(0,0,0,.4);
-}
+.cp-pill img{ display:block; width:100%; height:auto; }
+.cp-pill:hover{ transform:translateY(-1px) scale(1.015); filter:brightness(1.06); }
+.cp-pill:active{ transform:translateY(1px) scale(.995); }
+.cp-pill:focus-visible{ outline:2px solid #f4d18b; outline-offset:3px; }
+.cp-pill.copied{ filter:brightness(1.12) saturate(1.1); }
 
-/* the code: the thing a shopper is here to take away */
-.cp-val{
-  flex:1 1 auto; min-width:0;
-  font-family:"DM Sans",system-ui,sans-serif;
-  font-size:22px; font-weight:800; letter-spacing:.03em;
-  color:#15100a; text-align:center;
-  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
-  text-shadow:0 1px 0 rgba(255,255,255,.45);
-}
-.cp-hint{
-  flex:0 0 auto;
-  padding-left:12px; margin-left:12px;
-  border-left:1px solid rgba(86,58,12,.42);
-  font-family:"DM Sans",system-ui,sans-serif;
-  font-size:11px; font-weight:700; letter-spacing:.1em;
-  text-transform:uppercase; color:#4a3410;
-  white-space:nowrap;
-}
-.cp-code.copied .cp-hint{ color:#1f5c22; }
-.cp-ico{
-  flex:0 0 auto; width:19px; height:19px; margin-left:9px;
-  fill:none; stroke:#4a3410; stroke-width:1.9;
-  stroke-linecap:round; stroke-linejoin:round;
-}
-.cp-code.copied .cp-ico{ stroke:#1f5c22; }
-
-/* on a product card the ticket is smaller, same ticket */
-.cp-code-sm{ --notch:10px; min-height:50px; padding:0 13px; border-radius:10px;
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.72),
-    inset 0 -2px 0 rgba(120,80,20,.4),
-    0 4px 0 #8e6418,
-    0 8px 15px rgba(0,0,0,.36); }
-.cp-code-sm .cp-val{ font-size:17px; }
-.cp-code-sm .cp-hint{ font-size:10px; padding-left:9px; margin-left:9px; }
-.cp-code-sm .cp-ico{ width:16px; height:16px; margin-left:7px; }
-.cp-code-sm:active{ transform:translateY(3px);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.7), 0 1px 0 #8e6418, 0 4px 9px rgba(0,0,0,.36); }
-
-/* narrow cards: the hint goes, the code and the icon stay, because the
-   icon is what says "this copies" once the words no longer fit */
-@media (max-width:420px){
-  .cp-code .cp-hint{ display:none; }
-}
-
-/* "Copied" replaces "Tap to copy" in place. The word is swapped with a
-   pseudo-element rather than by script, so the ticket says the right thing
-   even on the path where the clipboard was refused and only the
-   celebration ran. */
-.cp-code.copied .cp-hint{ font-size:0; }
-.cp-code.copied .cp-hint::after{
-  content:"Copied"; font-size:11px; font-weight:700; letter-spacing:.1em;
-  color:#1f5c22;
-}
-.cp-code-sm.copied .cp-hint::after{ font-size:10px; }
-
-/* A long code shrinks; it is never cut. The code is the one string a
-   shopper must carry away exactly, so TAP TO COPY gives way before the
-   code does. The icon stays at every size -- once the words are gone it
-   is the only thing still saying "this copies". */
-.cp-long  .cp-val{ font-size:18px; letter-spacing:.01em; }
-.cp-xlong .cp-val{ font-size:16px; letter-spacing:0; }
-.cp-xlong .cp-hint{ display:none; }
-.cp-code-sm.cp-long  .cp-val{ font-size:14px; }
-.cp-code-sm.cp-xlong .cp-val{ font-size:13px; }
-.cp-code-sm.cp-long  .cp-hint{ display:none; }
+/* on a product card it sits under the price, full width of the card */
+.cp-prod .cp-pill{ margin-top:10px; }

@@ -47,7 +47,7 @@ OUT_DIR = ROOT / "coupons"
 OUT = OUT_DIR / "index.html"
 STORE_COUPONS = ROOT / "data" / "store-coupons.json"
 AMAZON_COUPONS = ROOT / "data" / "amazon-coupons.json"
-ASSET_V = "v=e4d48319"      # stamp-assets.py rewrites this; it cannot add a missing one
+ASSET_V = "v=f8c8e921"      # stamp-assets.py rewrites this; it cannot add a missing one
 
 
 def esc(t) -> str:
@@ -197,27 +197,12 @@ def store_card(c):
     return f"""      <li class="cp-card">
         <div class="cp-store">{esc(c["store"])}</div>
         {title}
-        <button type="button" class="ebf-coupon cp-code {codefit(c['code'])}" data-coupon="{esc(c["code"])}"
+        <button type="button" class="ebf-coupon cp-pill" data-coupon="{esc(c["code"])}"
                 aria-label="Copy coupon code {esc(c["code"])}"
-                title="Copy this code"><span class="cp-val">{esc(c["code"])}</span><span class="cp-hint">Tap to copy</span><svg class="cp-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.6"/><path d="M15.5 5.2A2.2 2.2 0 0 0 13.3 3H6.2A3.2 3.2 0 0 0 3 6.2v7.1a2.2 2.2 0 0 0 2.2 2.2"/></svg></button>
+                title="Copy this code"><img src="/assets/design/card/coupon-pill-wide.webp" srcset="/assets/design/card/coupon-pill-wide.webp 380w, /assets/design/card/coupon-pill@2x.webp 760w" sizes="(max-width: 640px) 90vw, 330px" alt="Coupon" width="380" height="115" decoding="async"></button>
         {ends}
         {link}
       </li>"""
-
-
-def codefit(code):
-    """How much room the code needs on its ticket.
-
-    MJ's drawing shows DH2026DECSAVE6 and SWITCHBOT20OFF in full. The first
-    build ellipsised both -- 'DH2026D...' -- because the code shared a fixed
-    row with TAP TO COPY and an icon. A truncated coupon code is worse than
-    useless: it is the one string on the page a shopper has to carry away
-    exactly. So the code never shrinks out of existence or gets cut; the
-    words beside it give way instead."""
-    n = len(code or "")
-    if n >= 14: return "cp-xlong"
-    if n >= 11: return "cp-long"
-    return ""
 
 
 def product_card(c):
@@ -238,10 +223,9 @@ def product_card(c):
           <div class="store">{esc(c["store"])}</div>
         </div>
         <div class="price"><span class="now">${c["price"]:.2f}</span>{was}</div>
-        <button type="button" class="ebf-coupon cp-code cp-code-sm {codefit(c['code'])}"
-                data-coupon="{esc(c["code"])}"
+        <button type="button" class="ebf-coupon cp-pill" data-coupon="{esc(c["code"])}"
                 aria-label="Copy coupon code {esc(c["code"])}"
-                title="Copy this code"><span class="cp-val">{esc(c["code"])}</span><span class="cp-hint">Tap to copy</span><svg class="cp-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.6"/><path d="M15.5 5.2A2.2 2.2 0 0 0 13.3 3H6.2A3.2 3.2 0 0 0 3 6.2v7.1a2.2 2.2 0 0 0 2.2 2.2"/></svg></button>
+                title="Copy this code"><img src="/assets/design/card/coupon-pill-wide.webp" srcset="/assets/design/card/coupon-pill-wide.webp 380w, /assets/design/card/coupon-pill@2x.webp 760w" sizes="(max-width: 640px) 90vw, 330px" alt="Coupon" width="380" height="115" decoding="async"></button>
       </a>"""
 
 
