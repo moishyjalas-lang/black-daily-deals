@@ -85,7 +85,21 @@ def live_store_coupons():
 
 
 PRODUCT_FEEDS = [("Geekbuying", ROOT / "data" / "geekbuying-products.json")]
-MAX_PRODUCT_CODES = 24
+# 24 Dec, MJ: "I want a lot more coupons on our site."
+#
+# This was 24, and that number was never a judgement about the page -- it
+# was a safety rail from the first build, when nobody knew how many of
+# Geekbuying's codes would survive the join to the catalogue. Measured
+# today: the feed carries 271 codes, all 271 are unexpired, and all 271
+# join to a catalogue row that has a title, an image and a real price. The
+# rail was throwing away 247 working coupons to guard against a problem
+# that does not exist.
+#
+# It stays a number rather than becoming unlimited, because the page builds
+# a card per code and a feed that suddenly returns thousands should not
+# silently become a thousand-card page. 400 is well above what the feed has
+# ever carried and well below anything that would hurt.
+MAX_PRODUCT_CODES = 400
 
 
 def product_coupons():
