@@ -11,6 +11,11 @@ Run:  python3 scripts/import-cj.py
 Token: scripts/.cj-token  (gitignored, never committed)
 """
 import json
+import datetime as dt      # module level: the outage helpers below need it,
+                           # and the two local 'import datetime as _dt' lines
+                           # further down only existed inside their own
+                           # functions. Writing dt.* outside them raised
+                           # NameError the first time CJ went dark.
 import offer_rules, subprocess, sys, os, re, html, hashlib
 from pathlib import Path
 from collections import Counter
@@ -481,6 +486,43 @@ def update_run_health(previous, ok_stores, failed_stores, now_iso):
         }
     return {"updated": now_iso, "escalate_at": ESCALATE_AT, "stores": stores}
 
+
+# One alert per CJ outage. See the note at the sys.exit below.
+OUTAGE_FLAG = ROOT / "data" / "cj-outage.json"
+
+
+def read_outage_flag():
+    """(since, alerted) for the outage in progress, or (None, False)."""
+    try:
+        d = json.loads(OUTAGE_FLAG.read_text(encoding="utf-8"))
+        return dt.datetime.fromisoformat(d["since"]), bool(d.get("alerted"))
+    except (OSError, ValueError, KeyError):
+        return None, False
+
+
+def write_outage_flag(since, alerted):
+    try:
+        OUTAGE_FLAG.parent.mkdir(parents=True, exist_ok=True)
+        OUTAGE_FLAG.write_text(json.dumps(
+            {"since": since.isoformat(), "alerted": bool(alerted),
+             "note": "Set while CJ cannot be read at all. It exists so an "
+                     "outage costs one email at the start and one at the "
+                     "end, instead of one every three hours."}) + "\n",
+            encoding="utf-8")
+    except OSError:
+        pass
+
+
+def clear_outage_flag():
+    """Called the moment any store reads again."""
+    try:
+        since, alerted = read_outage_flag()
+        OUTAGE_FLAG.unlink()
+        if alerted and since is not None:
+            down = (dt.datetime.now(dt.timezone.utc) - since).total_seconds() / 3600
+            print("\n  CJ IS BACK after about %.0f hours." % down)
+    except OSError:
+        pass
 
 def escalations(ledger):
     """[(name, runs_in_a_row, why)] for stores that are past a blip."""
@@ -1263,9 +1305,33 @@ def main():
                   "site keeps\n  yesterday's catalogue, which is the right "
                   "outcome -- but it is now\n  going stale, and the reason is "
                   "the line(s) above.")
-            sys.exit(1)
+
+            # ONE EMAIL PER OUTAGE, NOT ONE PER RUN.
+            #
+            # MJ, 24 Dec: "I want my things to always spin... why can't you
+            # design our system so it doesn't break every time something goes
+            # wrong?"
+            #
+            # CJ went into planned maintenance and this exited 1 every three
+            # hours, so he got the same failed-run email over and over about
+            # somebody else's scheduled downtime. The outage is real and he
+            # should hear about it -- once, when it starts, and once when it
+            # ends. In between the run keeps the last good catalogue and says
+            # so in the log, where it costs nobody anything to look.
+            since, alerted = read_outage_flag()
+            if not alerted:
+                write_outage_flag(since or dt.datetime.now(dt.timezone.utc), True)
+                print("\n  Saying this ONCE. While it stays down these runs "
+                      "will pass\n  quietly and the log will keep the detail; "
+                      "you get one more\n  line when it starts reading again.")
+                sys.exit(1)
+            down_h = (dt.datetime.now(dt.timezone.utc) - since).total_seconds() / 3600
+            print("\n  Already reported %.0fh ago, so this run passes quietly. "
+                  "Nothing\n  new to tell you until CJ answers again." % down_h)
+            sys.exit(0)
         print("\n  %d product(s) did import, so the good stores still publish."
               % len(out))
+        clear_outage_flag()
 
 if __name__ == "__main__":
     # The token comes from the environment first, so GitHub Actions can

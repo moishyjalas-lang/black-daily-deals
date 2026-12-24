@@ -200,6 +200,41 @@ def live_and_wanted():
     return [r["external_id"] for r in rows if r.get("external_id")]
 
 
+# How long the reader may find nothing before it is worth telling anyone.
+# Runs every 2h, so this is twelve quiet retries before one word is said.
+BLIND_ALERT_H = 24
+BLIND_FLAG = pathlib.Path(__file__).resolve().parent.parent / "data" / "amazon-coupon-blind.json"
+
+
+def read_blind_flag():
+    """(since, alerted) for the current dry spell, or (None, False)."""
+    try:
+        d = json.loads(BLIND_FLAG.read_text(encoding="utf-8"))
+        return dt.datetime.fromisoformat(d["since"]), bool(d.get("alerted"))
+    except (OSError, ValueError, KeyError):
+        return None, False
+
+
+def write_blind_flag(since, alerted):
+    try:
+        BLIND_FLAG.parent.mkdir(parents=True, exist_ok=True)
+        BLIND_FLAG.write_text(json.dumps(
+            {"since": since.isoformat(), "alerted": bool(alerted),
+             "note": "Set when the coupon reader reads plenty and finds none. "
+                     "It times the dry spell so a wording change at Amazon "
+                     "costs one alert a day, not one every two hours."}) + "\n",
+            encoding="utf-8")
+    except OSError:
+        pass
+
+
+def clear_blind_flag():
+    try:
+        BLIND_FLAG.unlink()
+    except OSError:
+        pass
+
+
 def main():
     wanted = live_and_wanted()
     if not wanted:
@@ -317,14 +352,60 @@ def main():
     # That is the exact shape of the five faults found on 22 Dec: working
     # correctly, reporting success, and wrong. So: reading plenty and finding
     # nothing, when we were holding coupons before, is an alarm.
+    # FINDING NOTHING IS NOT A CRASH.
+    #
+    # MJ, 24 Dec: "It's just built to find the coupon, and if it doesn't, it
+    # just looks again... why can't you design our system so it doesn't break
+    # every time something goes wrong?"
+    #
+    # He is right, and the old behaviour was indefensible. Amazon reworded its
+    # coupon box, every pattern started missing, and this returned 1 on EVERY
+    # run -- a failed-run email every two hours, six in one morning, all
+    # saying the same thing about a problem that is not ours and that he can
+    # do nothing about at 3am.
+    #
+    # An empty read still means something is wrong, so it is not ignored. It
+    # is TIMED instead. The first empty run starts a clock and says so in the
+    # log. The run passes. Only when the reader has found nothing for a full
+    # day does it raise its hand, once, and then go quiet again. The site is
+    # never affected either way: the guards above refuse to publish an empty
+    # file, so the last good coupons stay up and age out on their own.
+    blind_since, blind_alerted = read_blind_flag()
     if read >= 60 and not found and len(old) >= 5:
-        print("::warning::read %d products and found no coupon at all, while "
-              "holding %d before this run." % (read, len(old)))
-        print("Most likely Amazon reworded the coupon box and every pattern in")
-        print("PATTERNS now misses. Check one product page by hand before")
-        print("trusting the next few runs -- left alone, this empties the file")
-        print("while every run reports success.")
-        return 1
+        now = dt.datetime.now(dt.timezone.utc)
+        if blind_since is None:
+            write_blind_flag(now, False)
+            print("Read %d products and found no coupon, while holding %d. "
+                  "Most likely Amazon reworded the coupon box." % (read, len(old)))
+            print("Starting the clock. This run PASSES -- a reader that finds "
+                  "nothing waits and looks again rather than failing.")
+            print("If it is still finding nothing in %d hours, it will say so "
+                  "once." % BLIND_ALERT_H)
+            return 0
+
+        hours = (now - blind_since).total_seconds() / 3600
+        if hours >= BLIND_ALERT_H and not blind_alerted:
+            write_blind_flag(blind_since, True)
+            print("::warning::the coupon reader has found nothing for %.0f "
+                  "hours (since %s)." % (hours, blind_since.isoformat()))
+            print("It reads Amazon's pages fine -- %d of them this run -- so "
+                  "this is a wording change, not a block." % read)
+            print("PATTERNS needs the new wording. Saying so ONCE; the next "
+                  "runs stay quiet until coupons come back.")
+            return 1
+
+        if blind_alerted:
+            print("Still finding nothing (%.1fh). Quiet: already reported "
+                  "once, and repeating it helps nobody." % hours)
+        else:
+            print("Still finding nothing (%.1fh of %dh before this is worth "
+                  "an alert)." % (hours, BLIND_ALERT_H))
+        return 0
+
+    if blind_since is not None and found:
+        clear_blind_flag()
+        print("Coupons are being found again -- clearing the blind clock. "
+              "The next dry spell starts its own.")
 
     # Amazon refusing us is REAL, but it is not NEW, and a run that fails
     # every two hours for the same known reason is the thing MJ has asked
