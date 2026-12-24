@@ -230,8 +230,8 @@ AMZ_MAX = 6             # how many Amazon candidates to consider
 def amazon_candidates() -> list:
     """The best live Amazon deals, as post candidates. [] on any failure."""
     url = (f"{LIVE_API}?select=external_id,title,price,original_price,discount,"
-           f"image_url,affiliate_url&store=eq.Amazon&in_stock=is.true"
-           f"&discount=gte.{AMZ_MIN_OFF}&order=discount.desc&limit={AMZ_MAX}")
+           f"image_url,affiliate_url,deal_ends&store=eq.Amazon&in_stock=is.true"
+           f"&discount=gte.{AMZ_MIN_OFF}&order=discount.desc&limit={AMZ_MAX * 10}")
     req = urllib.request.Request(
         url, headers={"apikey": LIVE_KEY, "accept": "application/json"})
     try:
@@ -242,7 +242,9 @@ def amazon_candidates() -> list:
         return []
 
     out = []
-    for row in rows:
+    # Ask for more than we need: some of the top rows can be past Amazon's own
+    # end time, and a post cannot be taken back once people have seen it.
+    for row in [r for r in rows if not deal_score.has_ended(r)][:AMZ_MAX]:
         price, was = row.get("price"), row.get("original_price")
         off = row.get("discount")
         link = row.get("affiliate_url")

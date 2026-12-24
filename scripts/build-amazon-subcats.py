@@ -49,6 +49,8 @@ import urllib.error
 import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+from deal_score import has_ended                              # noqa: E402
 
 OUT = ROOT / "data" / "amazon-subcats.json"
 BASE_REST = "https://ncdmhmgkurfphdrjvhin.supabase.co/rest/v1"
@@ -140,14 +142,14 @@ def pattern_for(words):
 def main():
     try:
         rows = get_all("/live_prices_fresh?store=eq.Amazon"
-                       "&select=external_id,title,price,discount,in_stock")
+                       "&select=external_id,title,price,discount,in_stock,deal_ends")
     except (urllib.error.URLError, urllib.error.HTTPError, OSError) as e:
         print("  could not reach the price feed: %s" % e)
         print("  leaving data/amazon-subcats.json as it is")
         return 0
 
     live = [r for r in rows
-            if r.get("in_stock")
+            if not has_ended(r) and r.get("in_stock")
             and (r.get("title") or "").strip()
             and (r.get("external_id") or "").strip()]
     try:

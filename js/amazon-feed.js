@@ -122,8 +122,18 @@
     return (o - p) / o * 100;
   }
 
+  /* Amazon gives some deals an end time, and our price can stay in its
+     23-hour window long after it. Past that time the deal price is no longer
+     a fact, so the row is not shown until the price engine reads it again.
+     No end time, or one we cannot read, means we do not know: leave it. */
+  function hasEnded(row) {
+    var ends = Date.parse(row.deal_ends || '');
+    return !isNaN(ends) && ends <= Date.now();
+  }
+
   function isDeal(row) {
     if (row.in_stock !== true) return false;
+    if (hasEnded(row)) return false;
     var d = discountOf(row);
     return d !== null && d >= MIN_DISCOUNT;
   }
@@ -245,6 +255,9 @@
      that 600. Rendering the page before shipping it showed the section
      simply empty, with no error anywhere.
 
+     A deal past Amazon's own end time is left out here, so every shelf
+     built on this call drops it without needing its own copy of the rule.
+
      This asks for exactly the ASINs wanted, with the same COLS every other
      card is built from. Nothing is cached: the caller is a page that holds
      ASINs only, because Amazon's terms allow a 24-hour cache of titles and
@@ -259,7 +272,7 @@
     }
     return Promise.all(jobs).then(function (sets) {
       var out = [];
-      sets.forEach(function (rows) { (rows || []).forEach(function (r) { out.push(r); }); });
+      sets.forEach(function (rows) { (rows || []).forEach(function (r) { if (!hasEnded(r)) out.push(r); }); });
       return out;
     });
   }
