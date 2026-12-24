@@ -63,7 +63,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 OUT = ROOT / "type"
 SITE = ORIGIN
-ASSET_V = "v=7c56e3a6"
+ASSET_V = "v=1187c311"
 
 POOLS = ["catalog.json", "products.json", "rakuten-products.json",
          "ebay-picks.json"]

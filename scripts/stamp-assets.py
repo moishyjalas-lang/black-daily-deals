@@ -44,28 +44,47 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # Every shared file whose URL carries a ?v= stamp. A file listed here must
 # exist; a missing one is a fault, not something to skip quietly.
-ASSETS = [
-    "js/ebf-card.js",
-    "css/ebf-card.css",
-    "js/amazon-live.js",
-    "js/amazon-feed.js",
-    "js/shared.js",
-    "js/deal-score.js",
-    "js/shelf-more.js",
-    "css/stage.css",
-    "css/showroom-pages.css",
-    "css/subscribe.css",
-    "js/cookie-consent.js",
-    "js/hallway.js",
-    "js/subscribe.js",
-    "js/tracemark-notice.js",
-    "js/type-search.js",
-]
+# Every js/*.js and css/*.css, found automatically.
+#
+# This used to be a hand-kept list of 15 names, and that is exactly how six
+# files ended up frozen in every returning visitor's browser:
+#
+#     supabase-client, supabase-config, signin-extras, one-tap,
+#     catalog and one strip script -- each frozen on a typed date
+#     stamp from early December.
+#
+# They were never on the list, so they kept whatever date somebody typed,
+# and changing any of them reached nobody who had visited before. One
+# still carried the 22 Dec date stamp -- the very one whose failure this
+# script's own gate message was written about.
+#
+# A list you have to remember to update is the bug. Discovery is the fix:
+# a new stylesheet or script is covered the moment it exists. Including a
+# file that nothing references costs nothing, because the rewrite only
+# touches places where a "?v=" reference actually appears.
+def _discover():
+    out = []
+    for sub, ext in (("js", "*.js"), ("css", "*.css")):
+        d = ROOT / sub
+        if not d.is_dir():
+            continue
+        for f in sorted(d.glob(ext)):
+            if f.is_file() and not f.name.startswith("."):
+                out.append(f"{sub}/{f.name}")
+    return out
+
+
+ASSETS = _discover()
 
 # Where a stamp can appear: the built pages, and the builders that write them.
 SEARCH = ["*.html", "deal/*.html", "deals/**/*.html", "type/**/*.html",
           "compare/**/*.html", "guides/**/*.html", "about/**/*.html",
           "black-friday/**/*.html", "plans/**/*.html", "beauty/**/*.html",
+          # showroom/ was missing, so showroom/booklet.html kept a typed
+          # stamp after every other page had been converted. Any folder of
+          # built pages left out here is a folder the stamper cannot reach.
+          "showroom/**/*.html", "glitch/**/*.html", "posts/**/*.html",
+          "api/**/*.html", "preview/**/*.html",
           "scripts/*.py", "js/*.js"]
 
 SKIP_DIRS = {"claude", "node_modules", ".git", "preview", "build"}

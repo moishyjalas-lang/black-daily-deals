@@ -459,7 +459,7 @@ def page(p, cat_name: str, history: dict | None = None,
 <!-- Consent gate. Loads Google Analytics only if the visitor allows it. -->
 <script defer src="/js/cookie-consent.js"></script>
 <script defer src="/js/tracemark-notice.js?v=862e7e42"></script>
-<script defer src="/js/signin-extras.js?v=20261202a"></script>
+<script defer src="/js/signin-extras.js?v=46d71800"></script>
 {subscribe_block.script_tag()}
 <script>
 /* The Back button. It is already a working link to the shelf before this

@@ -67,7 +67,7 @@ def bump_cache_version():
 
     Found 20 Dec. Five dead tile paths were removed from catalog.js, the
     file on the server was correct, and every shopper still got the broken
-    one: search.html asked for catalog.js?v=20261210i, the version string
+    one: search.html asked for catalog.js?v=67ea219b, the version string
     had not moved, and the CDN happily served its cached copy. The fix was
     live and unreachable.
 

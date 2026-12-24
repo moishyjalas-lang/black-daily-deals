@@ -58,7 +58,7 @@ from site_config import ORIGIN         # noqa: E402
 OUT_DIR = ROOT / "glitch"
 OUT = OUT_DIR / "index.html"
 CATALOG = ROOT / "data" / "catalog.json"
-ASSET_V = "v=7c56e3a6"
+ASSET_V = "v=1187c311"
 
 # The band. 80% is where the checklist puts "free and glitch", above Black
 # Friday Steals at 50.
