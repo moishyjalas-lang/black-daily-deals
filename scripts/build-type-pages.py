@@ -63,7 +63,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 OUT = ROOT / "type"
 SITE = ORIGIN
-ASSET_V = "v=1ca4d0b8"
+ASSET_V = "v=2074bda6"
 
 POOLS = ["catalog.json", "products.json", "rakuten-products.json",
          "ebay-picks.json"]
@@ -524,7 +524,7 @@ def page(type_slug, spec, items, history, stamp, siblings, matches):
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>{CSS}</style>
 <link rel="stylesheet" href="/css/stage.css?{ASSET_V}">
-<link rel="stylesheet" href="/css/ebf-card.css?v=0c557385">
+<link rel="stylesheet" href="/css/ebf-card.css?v=d267fd5a">
 <script src="/js/hallway.js?{ASSET_V}" defer></script>
 {page_shell.overlay_tags(ASSET_V)}
 {subscribe_block.head_tags(ASSET_V)}
@@ -638,7 +638,7 @@ def index_page(built, stamp):
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>{CSS}</style>
 <link rel="stylesheet" href="/css/stage.css?{ASSET_V}">
-<link rel="stylesheet" href="/css/ebf-card.css?v=0c557385">
+<link rel="stylesheet" href="/css/ebf-card.css?v=d267fd5a">
 <script src="/js/hallway.js?{ASSET_V}" defer></script>
 {page_shell.overlay_tags(ASSET_V)}
 {subscribe_block.head_tags(ASSET_V)}
@@ -862,7 +862,7 @@ def compare_page(stamp):
           letter-spacing:.03em;text-transform:uppercase;font-weight:700;}}
 </style>
 <link rel="stylesheet" href="/css/stage.css?{ASSET_V}">
-<link rel="stylesheet" href="/css/ebf-card.css?v=0c557385">
+<link rel="stylesheet" href="/css/ebf-card.css?v=d267fd5a">
 <script src="/js/hallway.js?{ASSET_V}" defer></script>
 {page_shell.overlay_tags(ASSET_V)}
 {subscribe_block.head_tags(ASSET_V)}
@@ -927,6 +927,46 @@ def compare_page(stamp):
     return len(groups)
 
 
+# Our own buying guides, keyed by type slug. Loaded once.
+#
+# MIN_GUIDE_WORDS is the whole editorial policy in one number. A page with a
+# real guide on it is worth indexing; a page whose only content arrives by
+# JavaScript is empty to a crawler and gets noindex, as before. Google calls
+# mass-produced thin pages "scaled content abuse" and acts on them, so the
+# bar is a written guide, not a sentence of filler -- and the guides are
+# written by hand, a few at a time, not generated for all 112 at once.
+MIN_GUIDE_WORDS = 250
+
+
+def _load_guides():
+    try:
+        doc = json.loads((ROOT / "data" / "type-guides.json")
+                         .read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return doc.get("guides", {})
+
+
+GUIDES = _load_guides()
+
+
+def guide_words(type_slug):
+    g = GUIDES.get(type_slug)
+    if not g:
+        return 0
+    return sum(len(para.split()) for para in g.get("p", []))
+
+
+def guide_html(type_slug):
+    """The written guide, or nothing. Our words, so it is safe to keep."""
+    g = GUIDES.get(type_slug)
+    if not g or guide_words(type_slug) < MIN_GUIDE_WORDS:
+        return ""
+    paras = "\n".join("    <p>%s</p>" % esc(para) for para in g["p"])
+    return ('\n  <section class="type-guide">\n    <h2>%s</h2>\n%s\n  </section>'
+            % (esc(g.get("h", "What to look for")), paras))
+
+
 def type_art(type_slug):
     """MJ's own picture for this type, or nothing.
 
@@ -971,6 +1011,14 @@ def out_of_stock_page(type_slug, spec, stamp, siblings,
     When stock returns, page() overwrites this with the real thing and the
     index,follow tag comes back. Nothing has to remember that this happened.
     """
+
+    # A written guide earns the page its place in Google. Without one the
+    # page is empty to a crawler -- the deals arrive by JavaScript -- so it
+    # stays noindex and build-sitemap.py leaves it out, which is what keeps
+    # Search Console quiet.
+    guide = guide_html(type_slug)
+    robots_tag = ('<meta name="robots" content="index,follow">' if guide
+                  else '<meta name="robots" content="noindex,follow">')
     name = spec["name"]
     title_h = f"{name} deals"
     desc = (f"We have no {name.lower()} deals in stock right now. "
@@ -1024,7 +1072,7 @@ def out_of_stock_page(type_slug, spec, stamp, siblings,
 <title>{esc(title_h)} &mdash; Everyday Black Friday</title>
 <meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{SITE}/type/{type_slug}/">
-<meta name="robots" content="noindex,follow">
+{robots_tag}
 <link rel="icon" type="image/png" href="/assets/favicon-32.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{esc(title_h)}">
@@ -1037,7 +1085,7 @@ def out_of_stock_page(type_slug, spec, stamp, siblings,
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>{CSS}</style>
 <link rel="stylesheet" href="/css/stage.css?{ASSET_V}">
-<link rel="stylesheet" href="/css/ebf-card.css?v=0c557385">
+<link rel="stylesheet" href="/css/ebf-card.css?v=d267fd5a">
 <script src="/js/hallway.js?{ASSET_V}" defer></script>
 {page_shell.overlay_tags(ASSET_V)}
 {subscribe_block.head_tags(ASSET_V)}
@@ -1066,6 +1114,7 @@ def out_of_stock_page(type_slug, spec, stamp, siblings,
      When a {esc(name.lower())} worth listing turns up, it will appear here.</p>
 
   {f'<p class="others"><strong>Browse the department:</strong> {depts}</p>' if depts else ''}
+{guide}
 {cards_html}
 
   <p class="others"><strong>Or try a related type:</strong> {sib}

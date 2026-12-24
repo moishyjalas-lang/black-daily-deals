@@ -444,7 +444,7 @@ def build(key: str, shelf: dict) -> str:
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
 <style>{CSS}</style>
 <link rel="stylesheet" href="/css/stage.css?v=0716ac20">
-<link rel="stylesheet" href="/css/ebf-card.css?v=0c557385">
+<link rel="stylesheet" href="/css/ebf-card.css?v=d267fd5a">
 <script src="/js/hallway.js?v=d7d4e834" defer></script>
 </head>
 <body>
