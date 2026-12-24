@@ -99,6 +99,37 @@ def amazon_hosted_image(url: str) -> bool:
         return False
     return any(host == h or host.endswith("." + h) for h in AMAZON_IMG_HOSTS)
 
+
+# Hosts that hand out links which expire. lh3.googleusercontent.com is the
+# proxy Google Sheets serves embedded images through, and Geekbuying's feed
+# arrives as a Google coupon sheet, so every import brings a fresh batch of
+# them. recover-geekbuying-images.py swaps them for Geekbuying's own permanent
+# CDN and it works -- but it is `continue-on-error: true` in the workflow with
+# a 15-minute cap, because a slow product page must not block a whole store
+# refresh. That is the right call for the step and the wrong outcome for the
+# site: when recovery times out, the expiring links publish anyway.
+#
+# That is what happened. Nine products (gb531219 through gb532297, all newer
+# than the 262 the first recovery run fixed) were live on 24 Dec with dead
+# photographs, four of them on the home page, and nothing reported it because
+# pages hide a broken image. So the drop happens here too, where it cannot be
+# skipped: recovery still runs and still fixes almost everything, and anything
+# it misses never reaches a shelf instead of reaching one invisibly.
+EXPIRING_IMG_HOSTS = (
+    "lh3.googleusercontent.com",
+    "lh4.googleusercontent.com",
+    "lh5.googleusercontent.com",
+    "lh6.googleusercontent.com",
+)
+
+
+def expiring_image(url: str) -> bool:
+    try:
+        host = str(url).split("/")[2].lower()
+    except IndexError:
+        return False
+    return any(host == h or host.endswith("." + h) for h in EXPIRING_IMG_HOSTS)
+
 # Refuse a catalogue this much smaller than the last good one.
 SHRINK_LIMIT = 0.30
 
@@ -119,7 +150,7 @@ def load(rel, label):
         print(f"::error::{rel} is not a list of products")
         raise SystemExit(1)
 
-    good, dropped = [], 0
+    good, dropped, expired_imgs = [], 0, 0
     for row in rows:
         if not isinstance(row, dict):
             dropped += 1
@@ -142,6 +173,12 @@ def load(rel, label):
         if not ours and amazon_hosted_image(row.get("image")):
             dropped += 1
             continue
+        # a photograph on a host whose links expire is a broken picture waiting
+        # to happen, and the pages hide it rather than showing anything wrong
+        if expiring_image(row.get("image")):
+            dropped += 1
+            expired_imgs += 1
+            continue
         try:
             if float(row["price"]) <= 0:
                 dropped += 1
@@ -151,6 +188,11 @@ def load(rel, label):
             continue
         good.append(row)
     note = f"  ({dropped} incomplete)" if dropped else ""
+    # said out loud: a silent drop here is how nine dead photographs stayed
+    # live for days. If this number is not zero, recovery did not finish.
+    if expired_imgs:
+        print(f"  {expired_imgs} row(s) dropped: photograph on a host whose links expire")
+        print("     recover-geekbuying-images.py fixes these; it is allowed to time out")
     print(f"  {label:22s} {rel:32s} {len(good):5d} products{note}")
     return good
 
