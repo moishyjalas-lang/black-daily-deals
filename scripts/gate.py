@@ -239,6 +239,41 @@ STEPS = [
         "again be mistaken for hand-written source.",
     ),
     (
+        "A silent zero and a rejected token never look the same",
+        ["python3", "scripts/test_cj_transport.py"],
+        "24 Dec: CJ returned 0 products on three runs running. Every store "
+        "printed '0  0' with the reason column blank, because gql() caught "
+        "every exception and looked at neither curl's exit code nor the HTTP "
+        "status -- so a dead network, an expired token, a rate-limit and a "
+        "502 HTML page were all indistinguishable from an empty shelf. Four "
+        "hours passed with the catalogue going stale and nothing able to say "
+        "why. These drive the interpreter with fake replies (CJ_PAT is a "
+        "GitHub secret, so the real API cannot be called from a workstation) "
+        "and check both halves: every failure mode is reported, and a "
+        "genuinely empty feed is NOT -- because an alarm that cries wolf on "
+        "quiet stores is one nobody reads.",
+    ),
+    (
+        "No key is in the repository",
+        ["python3", "scripts/check-no-secrets.py"],
+        "This repository IS the live web root on Cloudflare Pages, so a "
+        "committed file is a published URL the same minute -- /claude/*.md "
+        "and /scripts/*.py both answered 200 on the live site until 27 Nov. "
+        "They are 301'd now, but a redirect is not a secret store. This reads "
+        "every tracked file and judges a Supabase JWT by the role in its own "
+        "payload, so the publishable anon key that every front end ships "
+        "stays quiet and a service-role key is refused.",
+    ),
+    (
+        "The secret scanner catches keys and ignores the public one",
+        ["python3", "scripts/test_no_secrets.py"],
+        "Half of this check is that it stays QUIET. A scanner that flags "
+        "js/supabase-config.js on every push is one someone switches off "
+        "within a week, after which it catches nothing. So both halves are "
+        "proved: ten real key shapes caught, and the anon JWT, Stripe test "
+        "keys, ASINs and cache stamps left alone.",
+    ),
+    (
         "Rebuild the coupons page from today's codes",
         ["python3", "scripts/build-coupons-page.py"],
         "/coupons/ was a 404 until 24 Dec -- there had never been a coupons "

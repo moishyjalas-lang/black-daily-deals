@@ -1,0 +1,247 @@
+#!/usr/bin/env python3
+"""A silent zero and a rejected token must never look the same.
+
+WHAT WENT WRONG, 24 Dec 2026
+
+CJ returned 0 products on three consecutive runs. Every store printed
+
+    Tech For Less               0        0
+
+with the reason column blank, and the run failed on "Only 0 products came back
+-- refusing to overwrite the site." The guard did its job. Nobody could tell
+why, and that is the bug: the catalogue was going stale while every workflow
+reported honestly and said nothing useful.
+
+The cause was in gql():
+
+    try:    return json.loads(r.stdout)
+    except: return {"_raw": r.stdout[:400]}
+
+curl's exit code was never looked at, the HTTP status was never asked for, and
+a non-JSON body became a dict with no "data" and no "errors" -- which the
+caller read as "this store has no products" and broke out of the loop with no
+reason recorded. A dead network, a rejected token, a rate-limit and a 502 HTML
+page were all indistinguishable from an empty shelf.
+
+WHAT THIS TESTS
+
+interpret_cj_response() is the pure half, split out so it can be driven with
+fake replies. CJ_PAT is a GitHub secret and is not on this machine, so the real
+API cannot be called from here -- which is exactly why the failure modes have
+to be testable without it.
+
+The last two cases matter as much as the first five: a genuinely empty result
+must NOT be reported as a failure, or every quiet store would cry wolf.
+"""
+import importlib.util
+import json
+import pathlib
+import sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+spec = importlib.util.spec_from_file_location("icj", HERE / "import-cj.py")
+icj = importlib.util.module_from_spec(spec)
+sys.modules["icj"] = icj
+spec.loader.exec_module(icj)
+
+interpret = icj.interpret_cj_response
+
+passed = failed = 0
+
+
+def check(label, got, want_error, must_mention=()):
+    """want_error: True if this reply must be reported as a failure."""
+    global passed, failed
+    is_error = "_error" in got
+    ok = (is_error == want_error)
+    if ok and want_error:
+        blob = got["_error"].lower()
+        for word in must_mention:
+            if word.lower() not in blob:
+                ok = False
+                break
+    if ok:
+        passed += 1
+        detail = (got.get("_error") or "")[:58]
+        print("  ok    %-42s %s" % (label, detail))
+    else:
+        failed += 1
+        print("  FAIL  %-42s got=%s" % (label, json.dumps(got)[:80]))
+
+
+def body(payload, status="200"):
+    """curl is asked for the status on its own last line (-w)."""
+    return payload + "\n" + status
+
+
+print("interpret_cj_response() -- what did CJ actually say?\n")
+
+# 1. the network never answered
+check("curl exited non-zero",
+      interpret(6, "", "curl: (6) Could not resolve host: ads.api.cj.com"),
+      True, ("curl", "6"))
+
+# 2. the token was rejected -- the one that needs a human
+check("HTTP 401, token rejected",
+      interpret(0, body('{"message":"Unauthorized"}', "401")),
+      True, ("401",))
+
+check("HTTP 403, forbidden",
+      interpret(0, body('{"message":"Forbidden"}', "403")),
+      True, ("403",))
+
+# 3. rate limited -- retryable, but must still be said out loud
+check("HTTP 429, rate limited",
+      interpret(0, body('{"message":"Too Many Requests"}', "429")),
+      True, ("429",))
+
+# 4. a gateway or firewall page instead of JSON
+check("HTTP 502 with an HTML body",
+      interpret(0, body("<html><head><title>502 Bad Gateway</title></head></html>", "502")),
+      True, ("502",))
+
+check("HTTP 200 but the body is HTML",
+      interpret(0, body("<!DOCTYPE html><html>Checking your browser</html>", "200")),
+      True, ("json",))
+
+# 5. CJ answered properly and said no
+check("GraphQL errors array",
+      interpret(0, body('{"errors":[{"message":"Invalid partnerId"}]}', "200")),
+      True, ("invalid partnerid",))
+
+# 6. AND THE OTHER HALF: a real, empty, successful answer is NOT a failure
+check("valid reply, genuinely no products",
+      interpret(0, body('{"data":{"products":{"totalCount":0,"count":0,"resultList":[]}}}', "200")),
+      False)
+
+check("valid reply with products",
+      interpret(0, body('{"data":{"products":{"totalCount":1,"count":1,'
+                        '"resultList":[{"title":"A thing"}]}}}', "200")),
+      False)
+
+# 7. the shape the caller depends on survives
+good = interpret(0, body('{"data":{"products":{"resultList":[{"title":"A thing"}]}}}', "200"))
+rows = ((good.get("data") or {}).get("products") or {}).get("resultList") or []
+check("caller can still read resultList", {} if len(rows) == 1 else {"_error": "shape changed"}, False)
+
+# 8. an empty body with a good status is still not JSON
+check("empty body",
+      interpret(0, body("", "200")),
+      True, ("json",))
+
+
+print("\nfailure_hint() -- does it send a human to the right place?\n")
+
+hint = icj.failure_hint
+
+
+def hint_check(label, failures, must_say, must_not_say=()):
+    global passed, failed
+    got = hint(failures)
+    ok = must_say.lower() in got.lower()
+    for bad in must_not_say:
+        if bad.lower() in got.lower():
+            ok = False
+    if ok:
+        passed += 1
+        print("  ok    %-42s %s" % (label, got[:50]))
+    else:
+        failed += 1
+        print("  FAIL  %-42s %r" % (label, got[:70]))
+
+
+# The one that matters most: an expired token must send him to a LOGIN,
+# and must never be described as a rate limit he should wait out.
+hint_check("401 -> says the token expired",
+           [("Tech For Less", "CJ answered HTTP 401: Unauthorized")],
+           "expired", must_not_say=("rate limited", "wait"))
+hint_check("403 -> same",
+           [("GameFly", "CJ answered HTTP 403: Forbidden")],
+           "expired")
+hint_check("429 -> says wait, not expired",
+           [("Diecast", "CJ answered HTTP 429: Too Many Requests")],
+           "rate limited", must_not_say=("expired",))
+hint_check("HTML body -> says it is their end",
+           [("DHGate", "CJ did not return JSON (HTTP 200): <html>")],
+           "their end", must_not_say=("expired",))
+hint_check("curl exit -> says the network",
+           [("UNice", "curl exited 6: could not resolve host")],
+           "network", must_not_say=("expired",))
+hint_check("graphql -> says the query was rejected",
+           [("Torras", "CJ GraphQL error: Invalid partnerId")],
+           "rejected the query", must_not_say=("expired",))
+
+# a mixed batch where auth is present must still lead with the token
+hint_check("mixed, auth present -> still the token",
+           [("A", "CJ answered HTTP 429: slow down"),
+            ("B", "CJ answered HTTP 401: Unauthorized")],
+           "expired")
+
+# nothing recognisable: say nothing rather than guess
+got = hint([("X", "something nobody has seen before")])
+if got == "":
+    passed += 1
+    print("  ok    %-42s (stays quiet)" % "unknown failure -> no invented advice")
+else:
+    failed += 1
+    print("  FAIL  %-42s %r" % ("unknown failure", got))
+
+
+print("\nrun health -- how many runs IN A ROW has a store been dark?\n")
+
+upd, esc, rec = icj.update_run_health, icj.escalations, icj.recoveries
+T = "2026-12-24T04:00:00Z"
+
+
+def led_check(label, cond):
+    global passed, failed
+    if cond:
+        passed += 1
+        print("  ok    %s" % label)
+    else:
+        failed += 1
+        print("  FAIL  %s" % label)
+
+
+# a first failure is a blip and must NOT shout
+l1 = upd({}, ["GameFly"], [("Tech For Less", "CJ answered HTTP 502: ...")], T)
+led_check("1st failure counts 1", l1["stores"]["Tech For Less"]["consecutive_failures"] == 1)
+led_check("1st failure does not escalate", esc(l1) == [])
+led_check("a healthy store sits at 0", l1["stores"]["GameFly"]["consecutive_failures"] == 0)
+
+# second still a blip
+l2 = upd(l1, ["GameFly"], [("Tech For Less", "CJ answered HTTP 502: ...")], T)
+led_check("2nd failure counts 2", l2["stores"]["Tech For Less"]["consecutive_failures"] == 2)
+led_check("2nd failure does not escalate", esc(l2) == [])
+
+# third is nine hours dark: shout
+l3 = upd(l2, ["GameFly"], [("Tech For Less", "CJ answered HTTP 401: Unauthorized")], T)
+led_check("3rd failure counts 3", l3["stores"]["Tech For Less"]["consecutive_failures"] == 3)
+e = esc(l3)
+led_check("3rd failure DOES escalate", len(e) == 1 and e[0][0] == "Tech For Less" and e[0][1] == 3)
+led_check("escalation carries the latest reason", "401" in e[0][2])
+
+# one good run clears it completely -- no lingering alarm
+l4 = upd(l3, ["Tech For Less", "GameFly"], [], T)
+led_check("a success resets the count", l4["stores"]["Tech For Less"]["consecutive_failures"] == 0)
+led_check("alarm stops immediately", esc(l4) == [])
+led_check("recovery is reported once", rec(l3, l4) == [("Tech For Less", 3)])
+
+# and does not keep reporting the recovery forever
+l5 = upd(l4, ["Tech For Less", "GameFly"], [], T)
+led_check("recovery is not repeated next run", rec(l4, l5) == [])
+
+# several stores at once, which is what a dead CJ looks like
+l6 = upd({}, [], [("A", "HTTP 401"), ("B", "HTTP 401"), ("C", "HTTP 401")], T)
+for _ in range(2):
+    l6 = upd(l6, [], [("A", "HTTP 401"), ("B", "HTTP 401"), ("C", "HTTP 401")], T)
+led_check("all three escalate together", len(esc(l6)) == 3)
+
+# a ledger that has never been written must not crash
+led_check("missing ledger is survivable", upd(None, ["X"], [], T)["stores"]["X"]["consecutive_failures"] == 0)
+led_check("escalations on empty ledger", esc({}) == [] and esc(None) == [])
+
+print("\n%d passed, %d failed" % (passed, failed))
+sys.exit(1 if failed else 0)

@@ -373,17 +373,163 @@ SUBMAP = {
     },
 }
 
+# How much of a non-JSON body to quote back. Enough to recognise a Cloudflare
+# interstitial or a gateway page; not so much that a run log becomes unreadable.
+BODY_SNIPPET = 200
+
+
+def interpret_cj_response(returncode, stdout, stderr=""):
+    """What did CJ actually say? Returns the parsed reply, or {"_error": why}.
+
+    Split out from gql() so it can be driven with fake replies: CJ_PAT is a
+    GitHub secret, so the real API cannot be reached from a workstation, and
+    these are exactly the paths that need testing. scripts/test_cj_transport.py
+    covers all of them.
+
+    The old code did `try: json.loads(stdout) except: {"_raw": ...}` and looked
+    at neither curl's exit code nor the HTTP status. On 24 Dec that turned a
+    dead CJ into three runs of "0 products" with a blank reason column, because
+    a dict with no "data" and no "errors" reads to the caller exactly like an
+    empty shelf.
+
+    An EMPTY-BUT-VALID reply is deliberately not an error. Most stores are
+    quiet most of the time, and crying wolf on those would train us to ignore
+    the alarm that matters.
+    """
+    if returncode != 0:
+        why = (stderr or "").strip().splitlines()
+        return {"_error": "curl exited %d: %s"
+                % (returncode, (why[-1][:160] if why else "no stderr"))}
+
+    text = stdout if stdout is not None else ""
+    status = ""
+    head, sep, tail = text.rpartition("\n")
+    if sep and tail.strip().isdigit():
+        text, status = head, tail.strip()      # curl -w put the code last
+    elif text.strip().isdigit() and len(text.strip()) == 3:
+        text, status = "", text.strip()        # body was empty
+
+    if status and status.isdigit() and int(status) >= 400:
+        return {"_error": "CJ answered HTTP %s: %s"
+                % (status, text.strip()[:BODY_SNIPPET] or "(empty body)")}
+
+    try:
+        data = json.loads(text)
+    except Exception:                          # noqa: BLE001
+        return {"_error": "CJ did not return JSON%s: %s"
+                % (" (HTTP %s)" % status if status else "",
+                   text.strip()[:BODY_SNIPPET] or "(empty body)")}
+
+    if not isinstance(data, dict):
+        return {"_error": "CJ returned %s, not an object" % type(data).__name__}
+
+    if data.get("errors") and not data.get("data"):
+        msgs = []
+        for e in data["errors"]:
+            if isinstance(e, dict) and e.get("message"):
+                msgs.append(str(e["message"]))
+            else:
+                msgs.append(json.dumps(e))
+        return {"_error": "CJ GraphQL error: " + "; ".join(msgs)[:BODY_SNIPPET]}
+
+    return data
+
+
+# How many runs in a row a store may fail before this stops calling it a
+# blip. Three, because CJ refreshes every three hours: one failure is noise,
+# three is nine hours of a store being dark and is no longer self-correcting.
+ESCALATE_AT = 3
+RUN_HEALTH = ROOT / "data" / "cj-run-health.json"
+
+
+def update_run_health(previous, ok_stores, failed_stores, now_iso):
+    """Fold this run's outcome into the ledger. Pure, so it can be tested.
+
+    MJ, 24 Dec: "make sure that it works the whole time and it does what it
+    has to do." A single failed run tells you almost nothing -- CJ hiccups.
+    The number that means something is how many runs IN A ROW a store has
+    failed, and nothing was counting it, so three failures in a row looked
+    exactly like the first one.
+
+    previous:      the ledger as last written, or {}
+    ok_stores:     [name, ...] that returned a readable feed this run
+    failed_stores: [(name, why), ...] that did not
+    """
+    stores = dict((previous or {}).get("stores") or {})
+    for name in ok_stores:
+        was = stores.get(name) or {}
+        stores[name] = {"consecutive_failures": 0,
+                        "last_ok": now_iso,
+                        "last_error": ""}
+        # a store that was shouting and has recovered keeps its history out of
+        # the file entirely: the alarm is over and the clutter helps nobody
+        if was.get("consecutive_failures"):
+            stores[name]["recovered_after"] = was["consecutive_failures"]
+    for name, why in failed_stores:
+        was = stores.get(name) or {}
+        stores[name] = {
+            "consecutive_failures": int(was.get("consecutive_failures") or 0) + 1,
+            "last_ok": was.get("last_ok", ""),
+            "last_error": str(why)[:200],
+        }
+    return {"updated": now_iso, "escalate_at": ESCALATE_AT, "stores": stores}
+
+
+def escalations(ledger):
+    """[(name, runs_in_a_row, why)] for stores that are past a blip."""
+    out = []
+    for name, s in sorted((ledger or {}).get("stores", {}).items()):
+        n = int(s.get("consecutive_failures") or 0)
+        if n >= ESCALATE_AT:
+            out.append((name, n, s.get("last_error") or ""))
+    return out
+
+
+def recoveries(previous, ledger):
+    """[(name, runs_it_had_failed)] for stores that just came back."""
+    out = []
+    for name, s in sorted((ledger or {}).get("stores", {}).items()):
+        if s.get("recovered_after"):
+            out.append((name, int(s["recovered_after"])))
+    return out
+
+
+def failure_hint(failures):
+    """One line telling a human what to DO about these failures, or "".
+
+    Pure, so scripts/test_cj_transport.py can check that a token expiry is
+    never described as a rate limit. The wording matters: "CJ_PAT has expired"
+    sends MJ to a login page, "rate limited" tells him to wait, and getting
+    those two the wrong way round wastes his night.
+    """
+    blob = " ".join(why for _, why in failures)
+    if "401" in blob or "403" in blob:
+        return ("Every failure is an auth refusal. CJ_PAT has most likely expired. "
+                "That is a login on CJ's site -- no code change will fix it.")
+    if "429" in blob:
+        return ("Rate limited. Wait for the next scheduled run rather than firing "
+                "more by hand, which is what causes this.")
+    if "did not return JSON" in blob:
+        return ("CJ answered with something that is not JSON -- usually a gateway "
+                "or firewall page. Their end, not ours. It normally clears itself.")
+    if "curl exited" in blob:
+        return "The network never reached CJ. Their end or GitHub's."
+    if "GraphQL error" in blob:
+        return ("CJ accepted the request and rejected the query. A merchant id or "
+                "the query shape has changed on their side.")
+    return ""
+
+
 def gql(query):
     r = subprocess.run(
-        ["curl", "-sS", "--max-time", "120", ENDPOINT,
+        # -w puts the HTTP status on its own last line. Without it a 401 and a
+        # 200 were the same thing to this function.
+        ["curl", "-sS", "--max-time", "120", "-w", "\n%{http_code}", ENDPOINT,
          "-H", "Authorization: Bearer " + TOKEN,
          "-H", "Content-Type: application/json",
          "--data-binary", json.dumps({"query": query})],
         capture_output=True, text=True)
-    try:
-        return json.loads(r.stdout)
-    except Exception:
-        return {"_raw": r.stdout[:400]}
+    return interpret_cj_response(r.returncode, r.stdout, r.stderr)
 
 QUERY = """{ products(companyId:"%s", partnerStatus:JOINED, partnerIds:["%s"],
   limit:%d, offset:%d){
@@ -773,6 +919,9 @@ def auto_discovered(existing_ids):
 def main():
     unplaced, placed_how = [], Counter()
     out, seen, report = [], set(), []
+    # stores whose feed could not be READ, as opposed to stores that
+    # genuinely had nothing today. The two must never be confused.
+    failures = []
     auto = auto_discovered({str(r[1]) for r in STORES})
     if auto:
         print("auto-added from the approved list (no department forced):")
@@ -788,8 +937,14 @@ def main():
         kept, offset, scanned = 0, 0, 0
         while kept < cap and offset < scan_budget:
             d = gql(QUERY % (CID, adv_id, 100, offset, PID))
-            if "errors" in d and not d.get("data"):
-                report.append((name, 0, 0, json.dumps(d["errors"])[:120]))
+            # A reason, every time. Before 24 Dec a dead network, a rejected
+            # token and a 502 HTML page all fell through to `rows = []` and
+            # broke out of this loop recording nothing, so the run printed
+            # "0        0" with the reason column blank and the catalogue went
+            # stale with no way to tell why.
+            if d.get("_error"):
+                report.append((name, 0, 0, d["_error"]))
+                failures.append((name, d["_error"]))
                 break
             rows = ((d.get("data") or {}).get("products") or {}).get("resultList") or []
             if not rows:
@@ -967,6 +1122,66 @@ def main():
     print("\nTOTAL PRODUCTS: %d  across %d departments" % (len(out), len(by)))
     for k, v in sorted(by.items(), key=lambda kv: -kv[1]):
         print("  %-14s %d" % (k, v))
+
+    # ------------------------------------------------------------------
+    # SAY IT OUT LOUD.
+    #
+    # 24 Dec: CJ returned nothing on three runs running. The downstream guard
+    # refused to publish an empty file -- correctly -- and the error it printed
+    # was "Only 0 products came back". True, and useless: it could not say
+    # whether CJ was down, the token had expired, or every merchant had
+    # genuinely sold out. Four hours passed before anyone could tell.
+    #
+    # A feed that could not be READ is a different event from a feed that was
+    # read and was empty, and the two get different endings here.
+    # ------------------------------------------------------------------
+    # ------------------------------------------------------------------
+    # The ledger runs on EVERY run, not only a bad one: a good run is what
+    # clears the alarm, and an alarm nothing can switch off is one everybody
+    # learns to ignore.
+    # ------------------------------------------------------------------
+    import datetime as _dt
+    now_iso = _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    try:
+        was = json.loads(RUN_HEALTH.read_text()) if RUN_HEALTH.exists() else {}
+    except Exception:                               # noqa: BLE001
+        was = {}
+    ok_names = [n for n, _k, _s, err in report if not err]
+    ledger = update_run_health(was, ok_names, failures, now_iso)
+    write_text(RUN_HEALTH, json.dumps(ledger, indent=1) + "\n")
+
+    for name, n in recoveries(was, ledger):
+        print("\n  RECOVERED: %s is reading again after %d failed run(s)." % (name, n))
+
+    hot = escalations(ledger)
+    if hot:
+        print("\n" + "!" * 62)
+        print("NOT A BLIP -- %d STORE(S) DARK FOR %d RUNS OR MORE"
+              % (len(hot), ESCALATE_AT))
+        print("!" * 62)
+        for name, n, why in hot:
+            print("  %-22s %d runs in a row   %s" % (name, n, why[:70]))
+        print("\n  CJ refreshes every three hours, so %d runs is about %d hours"
+              % (ESCALATE_AT, ESCALATE_AT * 3))
+        print("  of these shops being dark. This will not fix itself.")
+
+    if failures:
+        print("\n" + "=" * 62)
+        print("COULD NOT READ %d OF %d STORE FEED(S)" % (len(failures), len(report)))
+        print("=" * 62)
+        for name, why in failures:
+            print("  %-22s %s" % (name, why))
+        hint = failure_hint(failures)
+        if hint:
+            print("\n  " + hint)
+        if not out:
+            print("\n  Nothing was imported, so nothing will be published. The "
+                  "site keeps\n  yesterday's catalogue, which is the right "
+                  "outcome -- but it is now\n  going stale, and the reason is "
+                  "the line(s) above.")
+            sys.exit(1)
+        print("\n  %d product(s) did import, so the good stores still publish."
+              % len(out))
 
 if __name__ == "__main__":
     # The token comes from the environment first, so GitHub Actions can
