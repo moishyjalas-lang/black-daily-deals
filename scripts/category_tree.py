@@ -102,10 +102,12 @@ def _slug(name):
 TREE = [
     D("electronics", "Electronics", [
         ("Audio", ["headphones", "earbuds", "bluetooth speakers", "soundbars"]),           # live
-        ("Cameras", ["mirrorless", "action cameras", "drones", "lenses"]),                 # live
+        ("Cameras", ["mirrorless", "action cameras", "drones", "lenses",
+                "camera lens"]),                 # live
         ("Smart Home", ["video doorbells", "security cameras", "smart plugs", "mesh wifi"]),  # live
         ("Displays & Printing", ["projectors", "monitors", "printers", "ink"]),            # live
-        ("Storage & Networking", ["external drives", "routers", "memory cards"]),          # live
+        ("Storage & Networking", ["external drives", "routers", "memory cards",
+                "external hard drive"]),          # live
         ("Power & Solar", ["power stations", "solar panels", "power banks", "chargers"]),  # live
         ("TVs & Home Theater", ["tvs", "streaming devices", "av receivers"]),
         ("Phones & Wearables", ["unlocked phones", "cases", "smartwatches", "trackers"]),
@@ -178,13 +180,17 @@ TREE = [
         ("Water Filters", ["under-sink systems", "countertop systems",
                            "whole-house systems", "replacement filters"]),                 # live
         ("Bedding & Bath", ["sheet sets", "comforters", "towels", "bath mats"]),           # live
-        ("Home Décor & Lighting", ["lamps", "rugs", "wall art", "mirrors", "curtains"]),   # live
+        ("Home Décor & Lighting", ["lamps", "rugs", "wall art", "mirrors", "curtains",
+                "vase"]),   # live
         ("Furniture", ["sofas", "beds", "dining tables", "desks", "tv stands"]),           # live
-        ("Cleaning & Organization", ["storage bins", "shelving", "closet systems"]),       # live
-        ("Kitchen & Dining", ["cookware", "knives", "dinnerware", "food storage"]),        # live
+        ("Cleaning & Organization", ["storage bins", "shelving", "closet systems",
+                "dish soap"]),       # live
+        ("Kitchen & Dining", ["cookware", "knives", "dinnerware", "food storage",
+                "dutch oven", "saucepan", "chef knife", "wine glasses"]),        # live
         ("Home Improvement", ["faucets", "paint", "flooring", "door hardware"]),           # live
         ("Small Kitchen Appliances", ["air fryers", "blenders", "coffee makers",
-                                      "espresso machines", "toasters", "mixers"]),
+                                      "espresso machines", "toasters", "mixers",
+                "electric kettle", "hand mixer", "food processor"]),
         ("Candles & Home Fragrance", ["candles", "diffusers", "room sprays"]),
     ]),
     D("mattresses", "Mattresses", [
@@ -339,8 +345,10 @@ TREE = [
         ("Car Seats", ["infant seats", "convertible seats", "boosters"]),
         ("Diapering", ["diapers", "wipes", "changing pads", "diaper bags"]),
         ("Feeding", ["bottles", "high chairs", "breast pumps", "formula"]),
-        ("Nursery", ["cribs", "gliders", "dressers", "crib mattresses"]),
-        ("Baby Gear", ["carriers", "swings", "play yards", "bouncers"]),
+        ("Nursery", ["cribs", "gliders", "dressers", "crib mattresses",
+                "crib mattress", "changing table", "nursing pillow", "glider chair"]),
+        ("Baby Gear", ["carriers", "swings", "play yards", "bouncers",
+                "baby bathtub", "activity gym", "play mat"]),
         ("Monitors & Safety", ["baby monitors", "safety gates", "outlet covers"]),
     ]),
     D("toys", "Toys & Games", [
@@ -380,15 +388,19 @@ TREE = [
     D("pets", "Pet Supplies", [
         ("Travel & Carriers", ["pet carriers", "dog car seats", "travel crates",
                                "pet strollers"]),
-        ("Dog", ["dog food", "dog treats", "dog beds", "leashes", "crates", "dog toys"]),  # live
-        ("Cat", ["cat food", "cat litter", "cat trees", "cat toys"]),                      # live
-        ("Food & Treats", ["dry food", "wet food", "treats"]),                             # live
+        ("Dog", ["dog food", "dog treats", "dog beds", "leashes", "crates", "dog toys",
+                "dog collar", "dog harness", "dog crate", "puppy pads"]),  # live
+        ("Cat", ["cat food", "cat litter", "cat trees", "cat toys",
+                "cat litter box"]),                      # live
+        ("Food & Treats", ["dry food", "wet food", "treats",
+                "pet bowl"]),                             # live
         ("Fish & Aquatic", ["aquariums", "filters", "fish food"]),
         ("Small Pets", ["cages", "bedding", "small pet food"]),
         ("Birds", ["bird cages", "bird seed", "wild bird feeders"]),
         ("Reptiles", ["terrariums", "heat lamps"]),
         ("Horse & Farm", ["horse care", "chicken supplies", "livestock feed"]),
-        ("Pet Health", ["flea and tick", "joint supplements", "grooming"]),
+        ("Pet Health", ["flea and tick", "joint supplements", "grooming",
+                "pet shampoo", "pet grooming brush", "pet nail clippers", "pet clippers"]),
     ]),
     D("food", "Grocery & Snacks", [
         ("Snacks", ["chips", "protein bars", "nuts", "jerky"]),
