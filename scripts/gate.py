@@ -239,6 +239,17 @@ STEPS = [
         "again be mistaken for hand-written source.",
     ),
     (
+        "Rebuild the coupons page from today's codes",
+        ["python3", "scripts/build-coupons-page.py"],
+        "/coupons/ was a 404 until 24 Dec -- there had never been a coupons "
+        "page. The codes themselves were live on the cards all along. This "
+        "rebuilds the page from the two coupon files so an expired code "
+        "leaves it, and so a code added by a refresh appears. Amazon's half "
+        "is ASINs only: titles and prices arrive in the browser, because a "
+        "file in this repository is published and kept and Amazon's terms "
+        "allow a 24-hour cache.",
+    ),
+    (
         "Every department answers at the path a person types",
         ["python3", "scripts/build-redirects.py", "--check"],
         "Every department hub lives at /deals/<department>/. Checked live on "

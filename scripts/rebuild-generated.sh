@@ -45,6 +45,11 @@ python3 scripts/build-sitemap.py
 # A department added here must answer at the bare path too -- /electronics/
 # as well as /deals/electronics/. Generated, because a hand-kept list of
 # thirty-two names drifts silently the first time someone adds a department.
+# The coupons page reads the two coupon files, which every store refresh
+# rewrites. Rebuilt here so a code that expired this morning is off the page
+# by the next refresh rather than sitting there wasting someone's time.
+python3 scripts/build-coupons-page.py
+
 python3 scripts/build-redirects.py
 
 python3 scripts/stamp-assets.py

@@ -86,7 +86,7 @@ git commit -m "$MESSAGE"
 # Every other build-script output directory was already covered -- about,
 # assets, black-friday, data, deal, deals, feeds, guides, posts, type -- and
 # check-publish-generated.py now proves that stays true.
-GENERATED='^(data/|deal/|deals/|api/|feeds/|js/|posts/|black-friday/|about/|guides/|type/|compare/|plans/|beauty/|glitch/|assets/|sitemap[^/]*\.xml|categories\.html|index\.html|search\.html)'
+GENERATED='^(data/|deal/|deals/|api/|feeds/|js/|posts/|black-friday/|about/|guides/|type/|compare/|plans/|beauty/|glitch/|coupons/|assets/|sitemap[^/]*\.xml|categories\.html|index\.html|search\.html)'
 
 pushed=no
 for attempt in 1 2 3 4 5; do

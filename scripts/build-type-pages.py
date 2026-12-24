@@ -63,7 +63,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 OUT = ROOT / "type"
 SITE = ORIGIN
-ASSET_V = "v=a82967ee"
+ASSET_V = "v=2e0283c4"
 
 POOLS = ["catalog.json", "products.json", "rakuten-products.json",
          "ebay-picks.json"]
@@ -569,7 +569,7 @@ def page(type_slug, spec, items, history, stamp, siblings, matches):
   </footer>
 </div>
 {subscribe_block.script_tag(ASSET_V)}
-<script src="/js/ebf-card.js?v=4c76400a" defer></script>
+<script src="/js/ebf-card.js?v=2d4e5459" defer></script>
 </body>
 </html>
 """
@@ -673,7 +673,7 @@ def index_page(built, stamp):
   </footer>
 </div>
 {subscribe_block.script_tag(ASSET_V)}
-<script src="/js/ebf-card.js?v=4c76400a" defer></script>
+<script src="/js/ebf-card.js?v=2d4e5459" defer></script>
 </body>
 </html>
 """
@@ -900,7 +900,7 @@ def compare_page(stamp):
   </footer>
 </div>
 {subscribe_block.script_tag(ASSET_V)}
-<script src="/js/ebf-card.js?v=4c76400a" defer></script>
+<script src="/js/ebf-card.js?v=2d4e5459" defer></script>
 </body>
 </html>
 """
@@ -1039,7 +1039,7 @@ def out_of_stock_page(type_slug, spec, stamp, siblings,
   </footer>
 </div>
 {subscribe_block.script_tag(ASSET_V)}
-<script src="/js/ebf-card.js?v=4c76400a" defer></script>
+<script src="/js/ebf-card.js?v=2d4e5459" defer></script>
 </body>
 </html>
 """

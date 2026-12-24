@@ -236,5 +236,33 @@
     });
   }
 
-  root.EBFAmazon = { load: load, toDeal: toDeal, byIds: byIds };
+  /* Full rows for a NAMED set of ASINs.
+     ------------------------------------------------------------------
+     byIds above answers "what does this cost now" and selects two columns
+     for it. The /coupons/ page needs whole cards for eight particular
+     products, and load() could not give them: load() returns the best 600
+     by discount, and a product with a clip coupon is not necessarily in
+     that 600. Rendering the page before shipping it showed the section
+     simply empty, with no error anywhere.
+
+     This asks for exactly the ASINs wanted, with the same COLS every other
+     card is built from. Nothing is cached: the caller is a page that holds
+     ASINs only, because Amazon's terms allow a 24-hour cache of titles and
+     prices and a file in this repository is published and kept. */
+  function rowsByIds(ids) {
+    var want = (ids || []).filter(Boolean).slice(0, 600);
+    if (!want.length) return Promise.resolve([]);
+    var jobs = [];
+    for (var i = 0; i < want.length; i += BATCH) {
+      jobs.push(get(API + '?select=' + COLS + '&store=eq.Amazon' +
+        '&external_id=in.(' + want.slice(i, i + BATCH).join(',') + ')'));
+    }
+    return Promise.all(jobs).then(function (sets) {
+      var out = [];
+      sets.forEach(function (rows) { (rows || []).forEach(function (r) { out.push(r); }); });
+      return out;
+    });
+  }
+
+  root.EBFAmazon = { load: load, toDeal: toDeal, byIds: byIds, rowsByIds: rowsByIds };
 })(window);

@@ -90,44 +90,14 @@
     return false;
   }
 
-  function money(n) {
-    var v = Number(n);
-    return isFinite(v) ? '$' + v.toFixed(2) : '';
-  }
-
   /* The site's own card markup, so this inherits every card rule already
      written -- the gold price, the gem pill, and the two-up phone layout.
      Building a second card shape here is how the blue price happened. */
+  /* One builder for every card on the site now lives in ebf-card.js.
+     This file had its own copy, and /coupons/ would have made a third --
+     D5 on the checklist, the doubling MJ called out on 22 Dec. */
   function card(row) {
-    var a = document.createElement('a');
-    a.className = 'card';
-    a.href = row.url || '#';
-    a.target = '_blank';
-    a.rel = 'sponsored nofollow noopener';
-    if (row.discount) a.setAttribute('data-off', row.discount);
-    if (row.price) a.setAttribute('data-price', row.price);
-    if (row.store) a.setAttribute('data-store', row.store);
-
-    var shot = '';
-    if (row.image) {
-      shot = '<div class="shot"><img src="' + String(row.image).replace(/"/g, '&quot;') +
-             '" alt="" loading="lazy" onerror="this.closest(\'.card\').style.display=\'none\'">' +
-             (row.discount ? '<span class="off">' + row.discount + '% off</span>' : '') +
-             '</div>';
-    }
-    var was = (row.original_price && Number(row.original_price) > Number(row.price))
-      ? '<span class="was">' + money(row.original_price) + '</span>' : '';
-
-    a.innerHTML = shot +
-      '<div class="info">' +
-        '<div class="name"></div>' +
-        '<div class="store"></div>' +
-      '</div>' +
-      '<div class="price"><span class="now">' + money(row.price) + '</span>' + was + '</div>';
-    /* textContent, never innerHTML, for anything that came from a feed */
-    a.querySelector('.name').textContent = row.title || '';
-    a.querySelector('.store').textContent = row.store || '';
-    return a;
+    return window.EBFCard.make(row);
   }
 
   function loadCategory(cat) {

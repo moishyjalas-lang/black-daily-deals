@@ -1393,9 +1393,71 @@
     }).observe(d.body, { childList: true, subtree: true });
   });
 
+  /* ONE CARD BUILDER.
+     ------------------------------------------------------------------
+     D5 on the checklist: the home page built .bf-card markup inline,
+     search.html built .card-img-wrap/.card-body, the shelves built a
+     third shape, and a change to one never reached the other two. That
+     is the doubling MJ called out on 22 Dec.
+
+     js/everyday.js was written against the shelf shape and kept its own
+     copy of this function. Building the /coupons/ page on 24 Dec would
+     have made a third copy, so the function moved here instead and both
+     callers use it. Anything that needs a card from a data row calls
+     EBFCard.make(row) and gets the same element the shelves use.
+
+     row: {title, url, image, price, original_price, discount, store}
+     opts.note: a short line under the price (the coupon pages use it for
+     "Apply 10% coupon", which is a tick box on Amazon, not a code).
+
+     Feed text goes in with textContent, never innerHTML. A title is a
+     merchant's string and it only takes one with a tag in it. */
+  function makeCard(row, opts) {
+    opts = opts || {};
+    var a = document.createElement('a');
+    a.className = 'card';
+    a.href = row.url || row.affiliate_url || '#';
+    a.target = '_blank';
+    a.rel = 'sponsored nofollow noopener';
+    if (row.id) a.setAttribute('data-id', row.id);
+    if (row.discount) a.setAttribute('data-off', row.discount);
+    if (row.price) a.setAttribute('data-price', row.price);
+    if (row.store) a.setAttribute('data-store', row.store);
+
+    var shot = '';
+    if (row.image) {
+      /* a dead photograph hides its whole card rather than showing a
+         broken-image box -- see the 9 Geekbuying rows found on 24 Dec */
+      shot = '<div class="shot"><img src="' + String(row.image).replace(/"/g, '&quot;') +
+             '" alt="" loading="lazy" onerror="this.closest(\'.card\').style.display=\'none\'">' +
+             (row.discount ? '<span class="off">' + row.discount + '% off</span>' : '') +
+             '</div>';
+    }
+    var was = (row.original_price && Number(row.original_price) > Number(row.price))
+      ? '<span class="was">' + cardMoney(row.original_price) + '</span>' : '';
+
+    a.innerHTML = shot +
+      '<div class="info">' +
+        '<div class="name"></div>' +
+        '<div class="store"></div>' +
+      '</div>' +
+      '<div class="price"><span class="now">' + cardMoney(row.price) + '</span>' + was + '</div>' +
+      (opts.note ? '<div class="cp-note-line"></div>' : '');
+    a.querySelector('.name').textContent = row.title || '';
+    a.querySelector('.store').textContent = row.store || '';
+    if (opts.note) a.querySelector('.cp-note-line').textContent = opts.note;
+    return a;
+  }
+
+  function cardMoney(n) {
+    var v = Number(n);
+    return isFinite(v) ? '$' + v.toFixed(2) : '';
+  }
+
   w.EBFCard = {
     getWishlist: getWishlist, wishIds: wishIds,
     getAlerts: function () { return read(ALERTS); },
-    isMember: isMember, upsell: upsell, paint: paintNew, upgrade: upgradeAll
+    isMember: isMember, upsell: upsell, paint: paintNew, upgrade: upgradeAll,
+    make: makeCard
   };
 })(window, document);

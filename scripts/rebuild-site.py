@@ -221,6 +221,7 @@ STEPS = [
     # exist, so a department added by this very rebuild answers at
     # /electronics/ and not only at /deals/electronics/. Cheap, and it must
     # run wherever the gate runs it or check-rebuild-list.py goes red.
+    Step("build-coupons-page.py"),
     Step("build-redirects.py"),
     Step("build-sitemap.py"),
 ]
