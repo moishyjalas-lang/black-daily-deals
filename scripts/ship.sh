@@ -96,9 +96,14 @@ echo
 echo "=== staging what the gate rebuilt ==="
 git add -A
 if ! git diff --quiet || ! git diff --cached --quiet; then
-  git diff --cached --name-only | sed 's/^/    /' | head -8
-  n=$(git diff --cached --name-only | wc -l)
-  echo "    ($n file(s) the gate regenerated, now staged)"
+  # NB: no `| head`. Piping git into head closes the pipe early, git takes
+  # SIGPIPE, and under `set -o pipefail` that killed ship.sh with exit 141
+  # AFTER the gate had gone green -- the work was staged and never shipped,
+  # twice, before I noticed. Truncate with awk, which reads to the end.
+  staged=$(git diff --cached --name-only)
+  n=$(printf '%s\n' "$staged" | grep -c . || true)
+  printf '%s\n' "$staged" | awk 'NR<=8 {print "    " $0}'
+  echo "    ($n file(s) staged, including anything the gate regenerated)"
 fi
 if ! git diff --quiet; then
   echo

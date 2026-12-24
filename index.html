@@ -898,7 +898,7 @@ footer{
 <script src="js/hallway.js?v=d7d4e834" defer></script>
 <script src="js/supabase-config.js?v=c887ca27"></script>
 <script src="js/supabase-client.js?v=825bf4da"></script>
-  <link rel="stylesheet" href="/css/ebf-card.css?v=298ce215">
+  <link rel="stylesheet" href="/css/ebf-card.css?v=6a3a8069">
 </head>
 <body>
 
@@ -1069,6 +1069,25 @@ footer{
      row of deals, not a different kind of thing, and a second visual
      language on one page is how a home page starts looking assembled rather
      than designed. -->
+<!-- The everyday things people actually need.
+     MJ, 23 Dec: "there should be like a section ... where people need
+     everyday items like toilet paper paper towels like umbrellas these
+     type of styles and also like earpods gadgets phones".
+
+     Starts HIDDEN and is only revealed by js/everyday.js once a category
+     has at least four genuine matches. Measured 24 Dec: earbuds 25, trash
+     bags 15, chargers 6 -- and toilet paper, laundry and dish soap all
+     ZERO, because the site does not stock them yet. A band that announced
+     itself and then showed a toilet paper HOLDER is worse than no band.
+     It fills itself in as the stock arrives. -->
+<section class="section ebf-everyday" id="ebf-everyday" aria-labelledby="eday-h" hidden>
+  <div class="ebf-everyday-inner">
+    <h2 class="ebf-everyday-title" id="eday-h">Everyday things, cheaper today</h2>
+    <p class="ebf-everyday-sub">The stuff that runs out. Only where we have a real saving on it.</p>
+    <div id="ebf-everyday-body"></div>
+  </div>
+</section>
+
 <section class="bf-spotlight" id="ee-section" hidden>
   <div class="bf-panel">
     <div class="bf-head">
@@ -1865,5 +1884,6 @@ document.addEventListener('DOMContentLoaded', function() {
 })();
 </script>
 <script src="/js/ebf-card.js?v=4c76400a" defer></script>
+<script src="/js/everyday.js"></script>
 </body>
 </html>

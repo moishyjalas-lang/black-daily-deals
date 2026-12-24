@@ -1619,3 +1619,33 @@ a.bf-card .bf-prices .was{
 }
 a.bf-card .bf-prices .bf-now,
 a.card .bf-prices .bf-now{ color:var(--ebf-gold2,#e8b954) !important; }
+
+/* 31. THE EVERYDAY BAND
+   The things that run out -- trash bags, batteries, earbuds, chargers.
+   js/everyday.js reveals the section only once a category has four real
+   matches, so this styling is never seen wrapped around an empty shelf.
+   It deliberately reuses .deals-grid and a.card: one card everywhere, so
+   it inherits the gold price, the gem pill and the two-up phone layout
+   without a line of its own. */
+.ebf-everyday{ padding:34px 0 10px; }
+.ebf-everyday-inner{ max-width:1400px; margin:0 auto; padding:0 32px; }
+.ebf-everyday-title{
+  font-family:'Playfair Display',Georgia,serif;
+  font-size:clamp(23px,2.6vw,33px); font-weight:600;
+  color:var(--ebf-gold2,#e8b954); margin:0 0 4px;
+  text-shadow:0 0 18px rgba(217,169,79,.18);
+}
+.ebf-everyday-sub{ color:#9a9088; font-size:14px; margin:0 0 20px; }
+.ebf-everyday-cat{ margin:0 0 30px; }
+.ebf-everyday-head{
+  font-size:14px; font-weight:800; letter-spacing:.07em; text-transform:uppercase;
+  color:#c78b36; margin:0 0 12px;
+  padding-bottom:7px; border-bottom:1px solid rgba(139,99,47,.3);
+}
+@media (max-width:640px){
+  .ebf-everyday{ padding:22px 0 6px; }
+  .ebf-everyday-inner{ padding:0 14px; }
+  .ebf-everyday-sub{ font-size:12.5px; margin-bottom:14px; }
+  .ebf-everyday-cat{ margin-bottom:22px; }
+  .ebf-everyday-head{ font-size:12px; margin-bottom:9px; }
+}
