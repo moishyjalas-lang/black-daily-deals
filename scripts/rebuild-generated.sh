@@ -55,6 +55,7 @@ python3 scripts/build-sitemap.py
 # the file it writes. ASINs only: titles are read to decide the type and
 # thrown away, because this repo is the live web root.
 python3 scripts/build-amazon-types.py
+python3 scripts/build-amazon-subcats.py
 
 python3 scripts/build-everyday-items.py
 

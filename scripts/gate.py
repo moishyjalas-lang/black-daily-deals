@@ -301,6 +301,19 @@ STEPS = [
         "keys, ASINs and cache stamps left alone.",
     ),
     (
+        "Give Amazon's products a route onto the subcategory shelves",
+        ["python3", "scripts/build-amazon-subcats.py"],
+        "The same gap as the type pages, one level up. 326 of the 402 "
+        "subcategory shelves were empty and 50 more were under the 25-item "
+        "bar the hub builder needs before it will let Google index a page -- "
+        "so most of MJ's shelves were pages nobody could find, holding "
+        "nothing. Amazon had 12,331 products in stock at 15% off or better. "
+        "MJ, 24 Dec: 'why don't you ask the Amazon thing to pull from it as "
+        "well... I want at least 50, with the 50 with the best deals.' Writes "
+        "ASINs only: Operating Agreement 2(h) allows titles and prices to be "
+        "cached 24 hours, and this repository is the live site and is kept.",
+    ),
+    (
         "Give Amazon's products a route onto the type pages",
         ["python3", "scripts/build-amazon-types.py"],
         "build-type-pages.py reads four pool files and Amazon is in none of "

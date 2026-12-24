@@ -155,7 +155,7 @@ def _has_own_data(pid) -> bool:
     except Exception:
         return False
 SITE = ORIGIN
-ASSET_V = "v=f8c8e921"
+ASSET_V = "v=8b48a967"
 
 # Below this, a "department" is a handful of products and an indexable page
 # for it would be a thin page with a nicer URL. See the note above.
@@ -2662,6 +2662,26 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
     # straight to the next shelf.
     strip_html, shelf_links = shelf_strip(key, dept_items, current=only_sub)
 
+    # The band belongs to a SHELF, not a department. A department page has its
+    # own stock and is not short of anything, and emitting the markup there
+    # left 33 pages carrying a section the script only removed again at
+    # runtime -- dead weight in the HTML and one more thing to go wrong.
+    subcat_band = """  <!-- Amazon stock for this shelf, fetched live. Hidden until it has
+       something; js/subcat-amazon.js removes the whole band if the feed is
+       silent or thin, so a heading never stands over nothing.
+
+       24 Dec: 326 of 402 shelves were empty while 12,331 discounted Amazon
+       products sat in the database. This does not touch the pins, the
+       subcategory strip, the cards or the page's own stock -- MJ: "don't
+       break the pins or change the designs. I like the way it is." -->
+  <section class="subcat-amazon" hidden>
+    <h2>More in this aisle</h2>
+    <p class="sub">Live from Amazon, best discounts first. Prices and stock
+       are checked the moment this page opens.</p>
+    <div id="subcat-amazon-body"></div>
+  </section>
+""" if only_sub else ""
+
     # The landing grid already showed these; a band must not repeat them.
     shown_ids = [id(i) for i in items][:12]
     tiers_html = tier_sections(items, lambda i: card_html.get(id(i), ""),
@@ -2887,6 +2907,11 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
     brand_disclosure = "\n".join(_disc)
 
     sub_attr = f' data-sub="{esc(only_sub)}"' if only_sub else ""
+    # The key js/subcat-amazon.js looks the shelf up by, matching the keys
+    # scripts/build-amazon-subcats.py writes. Only on a subcategory page: a
+    # department page has its own stock and is not short of anything.
+    if only_sub:
+        sub_attr += f' data-subcat="{esc(key)}/{esc(slug(only_sub))}"'
     # Job 5: where the rest of this shelf lives, and how many there are. Both
     # on the body so shelf-more.js needs no lookup table, and the count is
     # there so a page with no overflow can skip the fetch entirely rather
@@ -3006,7 +3031,7 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
        the products on every department. -->
 {offer_line}
 
-  <p class="others"><strong>Shopping for one thing?</strong>
+{subcat_band}  <p class="others"><strong>Shopping for one thing?</strong>
      <a href="/type/">Browse by product type</a> &mdash; crib, blender, dog
      bed &mdash; and see our cheapest one of exactly that.</p>
 
@@ -3032,8 +3057,8 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
   </footer>
 </div>
 {subscribe_block.script_tag(ASSET_V)}
-<script src="/js/deal-score.js?v={ASSET_V}" defer></script>
-<script src="/js/shelf-more.js?v={ASSET_V}" defer></script>
+<script src="/js/deal-score.js?{ASSET_V}" defer></script>
+<script src="/js/shelf-more.js?{ASSET_V}" defer></script>
 <script src="/js/amazon-feed.js?v=d8467a01" defer></script>
 <!-- Hides a card whose Amazon deal has actually ended, checked live when
      the page opens. It retires a card ONLY on proof -- out of stock, or
@@ -3041,7 +3066,8 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
      looks unwell, so a glitch can never empty a shelf. See the comment
      at the top of js/deal-swap.js. -->
 <script src="/js/deal-swap.js?v=5b43e37d" defer></script>
-<script src="/js/amazon-live.js?v={ASSET_V}" defer></script>
+<script src="/js/amazon-live.js?{ASSET_V}" defer></script>
+<script src="/js/subcat-amazon.js?{ASSET_V}" defer></script>
 {PAGE_JS}<script src="/js/ebf-card.js?v=ba582416" defer></script>
 </body>
 </html>
