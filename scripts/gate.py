@@ -248,6 +248,21 @@ STEPS = [
         "the absorb step: the check goes red and names all 400.",
     ),
     (
+        "Every page stamps the shared files it loads",
+        ["python3", "scripts/check-assets-stamped.py"],
+        "24 Dec, hours after fixing six scripts frozen in every returning "
+        "visitor's browser AND making the stamper discover every js and css "
+        "file automatically, I added js/everyday.js to the home page as "
+        "<script src=\"/js/everyday.js\"> -- with no ?v= at all. The stamper "
+        "REWRITES an existing stamp; it cannot add one that was never there. "
+        "So the new file was discovered, hashed, reported as covered, and "
+        "still shipped with no cache-busting at all. Running this check for "
+        "the first time also found /js/cookie-consent.js unstamped on every "
+        "deal page the site builds, and three more on hq.html. "
+        "stamp-assets.py --check asks whether the stamps that exist are "
+        "right; this asks whether one is missing.",
+    ),
+    (
         "No store has silently dropped out of the catalogue",
         ["python3", "scripts/check-store-floors.py"],
         "23 Dec 23:48: a GEEKBUYING refresh deleted 157 DIECAST deal pages. "
