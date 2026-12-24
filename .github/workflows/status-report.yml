@@ -1,0 +1,109 @@
+# Every five hours, say whether the site is working -- green or red.
+#
+# MJ, 24 Dec, after two "Run failed: Pull request check" emails that carried
+# nothing but a commit hash:
+#
+#   "our system should be able to send more emails more detailed emails and
+#    full reports every single five hours if it's going do we see if it's
+#    going it's green if not it should send emails in red I should tell us
+#    clearly what the fix"
+#
+# GitHub's own email says a run failed. It does not say what broke, whether
+# the site is still serving shoppers, or what to do about it. Five of those
+# in one night taught everyone to ignore all five.
+#
+# HOW THE EMAIL HAPPENS, with no new secret: this comments on a GitHub
+# issue. GitHub emails the repository owner the whole comment body, so the
+# report itself arrives in the inbox rather than a link to a log.
+#
+# One issue, "EBF status", commented every run, so the history reads as a
+# thread instead of a pile. A RED report also puts RED in the comment's
+# first line, which is what shows in the email preview.
+#
+# GitHub's own schedule is NOT used here. Measured 23 Dec: it fired the
+# frequent jobs 0 of 4, 1 of 5 and 1 of 2 times. Supabase Cron fires this
+# through ops.fire_workflow, the same way refresh-products and health-check
+# are fired.
+
+name: Status report
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: status-report
+  cancel-in-progress: false
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Write the report
+        id: report
+        # Never fails the run. A reporter that can break the thing it
+        # reports on is worse than no reporter.
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          python3 scripts/status-report.py > "$RUNNER_TEMP/report.txt" 2>&1 || true
+          cat "$RUNNER_TEMP/report.txt"
+          verdict=$(grep -E '^STATUS: (GREEN|RED)$' "$RUNNER_TEMP/report.txt" | tail -1 | awk '{print $2}')
+          echo "verdict=${verdict:-UNKNOWN}" >> "$GITHUB_OUTPUT"
+          {
+            echo "## EBF status: ${verdict:-UNKNOWN}"
+            echo '```'
+            cat "$RUNNER_TEMP/report.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Post it where it becomes an email
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERDICT: ${{ steps.report.outputs.verdict }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          BODY="$RUNNER_TEMP/body.md"
+          {
+            if [ "${VERDICT:-}" = "RED" ]; then
+              echo "## 🔴 RED — something needs attention"
+            elif [ "${VERDICT:-}" = "GREEN" ]; then
+              echo "## 🟢 GREEN — the site is working"
+            else
+              echo "## ⚠️ The report could not finish"
+            fi
+            echo
+            echo '```'
+            cat "$RUNNER_TEMP/report.txt"
+            echo '```'
+            echo
+            echo "[full run]($RUN_URL)"
+          } > "$BODY"
+
+          # one long-lived thread, found by its label
+          n=$(gh issue list --repo "$GITHUB_REPOSITORY" --label ebf-status \
+                --state open --limit 1 --json number --jq '.[0].number // empty')
+          if [ -n "$n" ]; then
+            gh issue comment "$n" --repo "$GITHUB_REPOSITORY" --body-file "$BODY"
+            echo "commented on issue #$n"
+          else
+            gh label create ebf-status --repo "$GITHUB_REPOSITORY" \
+              --description "Five-hourly status report" --color 0E8A16 2>/dev/null || true
+            gh issue create --repo "$GITHUB_REPOSITORY" \
+              --title "EBF status" --label ebf-status --body-file "$BODY"
+            echo "opened the status thread"
+          fi
