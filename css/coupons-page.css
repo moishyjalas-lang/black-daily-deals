@@ -233,14 +233,23 @@ a.card.cp-prod{ position:relative; }
   line-height:1.2;
   cursor:pointer; border:0;
   border-radius:12px;
+  /* These are not my golds. They are sampled straight down the middle of
+     the SAVE15 ticket in assets/design/mj-originals/coupon-cards-reference
+     .png, every 4px from its top edge to its bottom. I had been mixing a
+     gold by eye -- pale cream at the top, muddy brown at the bottom -- and
+     MJ kept saying the bar on the card was not his coupon. It was not: his
+     runs far more saturated, straight into amber, and it finishes on a
+     BRIGHT lit rim rather than a dark one. That last pixel row, #fff397,
+     is what makes the thing look like metal catching light from below. */
   background:
     linear-gradient(180deg,
-      #fff4d2 0%, #f7dfa4 18%, #f0cd80 34%, #e8bd63 52%,
-      #d9a442 74%, #b8832c 100%);
+      #fdde78  0%, #fdda6f 14%, #fdce59 29%, #f8c44a 36%,
+      #f1b134 50%, #eeaa31 64%, #eca62b 71%, #eba425 79%,
+      #e69b18 86%, #eea31e 94%, #fff397 100%);
+  border:1.5px solid #c98f1d;
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.75),
-    inset 0 -2px 0 rgba(120,80,20,.45),
-    0 5px 0 #8e6418,
+    inset 0 1px 0 rgba(255,255,255,.62),
+    0 5px 0 #9a6c1d,
     0 10px 20px rgba(0,0,0,.42);
   -webkit-mask-image:
     radial-gradient(circle at left center,  transparent var(--notch), #000 calc(var(--notch) + .5px)),
@@ -266,7 +275,7 @@ a.card.cp-prod{ position:relative; }
   flex:1 1 auto; min-width:0;
   font-family:"DM Sans",system-ui,sans-serif;
   font-size:22px; font-weight:800; letter-spacing:.03em;
-  color:#241a09; text-align:center;
+  color:#15100a; text-align:center;
   overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
   text-shadow:0 1px 0 rgba(255,255,255,.45);
 }
