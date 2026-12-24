@@ -50,6 +50,8 @@ being shown rather than lingering -- the same rule the CJ coupons follow.
 import html as H
 import gzip
 import json
+import datetime as dt
+import pathlib
 import os
 import random
 import re
@@ -101,6 +103,10 @@ COUPON_MAX_AGE_H = 24
 # Stop the whole run if Amazon is clearly refusing us, rather than hammering
 # a door that is shut. Measured normal is about 8%.
 GIVE_UP_AFTER_CONSECUTIVE_BLOCKS = 12
+
+# Remembers that Amazon is already refusing us, so the same refusal does not
+# email MJ every two hours. Cleared the moment the reader gets through.
+THROTTLE_FLAG = pathlib.Path(__file__).resolve().parent.parent / "data" / "amazon-throttled.json"
 
 PATTERNS = [
     r'(?i)(save\s+(?:an\s+extra\s+)?(?:US)?\$\s?[\d,.]+\s+with\s+coupon)',
@@ -320,12 +326,52 @@ def main():
         print("while every run reports success.")
         return 1
 
+    # Amazon refusing us is REAL, but it is not NEW, and a run that fails
+    # every two hours for the same known reason is the thing MJ has asked
+    # to stop. On 23 Dec this emailed him at 14:50, 16:32, 18:49 and 22:29 --
+    # four identical "Run failed: Amazon coupons" notices in one day, none of
+    # which told him anything the first had not.
+    #
+    # So it alarms the FIRST time the refusals start, and then keeps saying
+    # so without failing the run, until the reader gets through again. If it
+    # recovers and is later refused afresh, that is new, and it alarms again.
+    #
+    # Nothing is hidden: every run still prints the refusal rate, and the
+    # five-hourly status report carries the coupon file's age in red.
+    #
+    # The markup-change alarm above is deliberately NOT given this treatment.
+    # That one means the file is quietly emptying itself while every run
+    # reports success, and it must shout every single time.
     attempts = read + blocked
-    if attempts >= 10 and blocked / attempts > 0.5:
-        print("::warning::more than half of the requests were refused.")
+    throttled = attempts >= 10 and blocked / attempts > 0.5
+    was_throttled = THROTTLE_FLAG.exists()
+
+    if throttled:
+        print("::warning::more than half of the requests were refused "
+              "(%d of %d)." % (blocked, attempts))
         print("Amazon is throttling this reader. It does not disguise itself,")
         print("so the answer is to slow it down or stop it, never to hide it.")
+        if was_throttled:
+            print("Already reported, so this run does not fail again. The")
+            print("five-hourly status report keeps showing the coupon file's age.")
+            return 0
+        try:
+            THROTTLE_FLAG.write_text(
+                json.dumps({"since": dt.datetime.now(dt.timezone.utc).isoformat(),
+                            "blocked": blocked, "attempts": attempts}) + "\n",
+                encoding="utf-8")
+        except OSError:
+            pass
+        print("This is the FIRST run refused like this, which is why it fails.")
         return 1
+
+    if was_throttled:
+        try:
+            THROTTLE_FLAG.unlink()
+            print("Amazon is answering this reader again -- clearing the "
+                  "throttle flag. The next refusal will alarm afresh.")
+        except OSError:
+            pass
     return 0
 
 
