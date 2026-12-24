@@ -225,6 +225,12 @@ a.card.cp-prod{ position:relative; }
   display:flex; align-items:center; gap:0;
   width:100%; min-height:56px;
   padding:0 16px;
+  /* .ebf-coupon sets line-height:0 for buttons holding one <img>. A text
+     ticket inherits it and every glyph collapses to zero height -- the
+     codes vanish and only the hint and icon survive. This is the SAME
+     fault that emptied the copy buttons earlier today; it came back the
+     moment the ticket was rebuilt from text instead of a picture. */
+  line-height:1.2;
   cursor:pointer; border:0;
   border-radius:12px;
   background:
