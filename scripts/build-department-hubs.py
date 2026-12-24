@@ -155,7 +155,7 @@ def _has_own_data(pid) -> bool:
     except Exception:
         return False
 SITE = ORIGIN
-ASSET_V = "v=2074bda6"
+ASSET_V = "v=ffc2f6e0"
 
 # Below this, a "department" is a handful of products and an indexable page
 # for it would be a thin page with a nicer URL. See the note above.
@@ -3059,7 +3059,7 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
 {subscribe_block.script_tag(ASSET_V)}
 <script src="/js/deal-score.js?{ASSET_V}" defer></script>
 <script src="/js/shelf-more.js?{ASSET_V}" defer></script>
-<script src="/js/amazon-feed.js?v=d8467a01" defer></script>
+<script src="/js/amazon-feed.js?v=b78eecfd" defer></script>
 <!-- Hides a card whose Amazon deal has actually ended, checked live when
      the page opens. It retires a card ONLY on proof -- out of stock, or
      the price climbed back up -- and refuses the whole pass if the feed
