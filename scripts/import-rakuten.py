@@ -940,7 +940,16 @@ def main():
     # The holding bin. Written out every run, never published, so a gap in the
     # mapping table is something you can read rather than something you only
     # notice as a thin department months later.
-    hold_path = pathlib.Path("data/holding-bin.json")
+    # ROOT-anchored, like every other path in this file. It was relative,
+    # so the holding bin could only be written when the importer happened to
+    # be run from the repository root. Run from anywhere else -- which is
+    # exactly what scripts/test_problem_tray.py does -- it died with
+    # FileNotFoundError on data/holding-bin.json and took the whole import
+    # down with it, AFTER the products had already been parsed. In Actions
+    # the cwd is the root so it never showed, which is the worst kind of
+    # bug: invisible until the day something runs it from somewhere else.
+    hold_path = ROOT / "data" / "holding-bin.json"
+    hold_path.parent.mkdir(parents=True, exist_ok=True)
     hold_path.write_text(json.dumps({
         "note": "Real products no mapping row placed. Not on the site. Add "
                 "rows to the merchant's map in scripts/import-rakuten.py, or "
