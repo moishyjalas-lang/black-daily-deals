@@ -174,7 +174,7 @@ jobs:
           n=$(python3 -c "import json;print(len(json.load(open('data/amazon-asins.json'))['asins']))")
           git add data/amazon-asins.json
           git commit -m "Top up Amazon deals: $n ASINs across the shelves"
-          git pull --rebase origin main
+          git -c rebase.autoStash=true pull --rebase origin main
           git push
 
       - name: Start pricing the new ASINs

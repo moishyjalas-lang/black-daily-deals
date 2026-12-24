@@ -345,7 +345,7 @@ jobs:
               git commit -m "IndexNow: record what was submitted"
               for attempt in 1 2 3; do
                 git push && break
-                git pull --rebase --autostash origin main || exit 0
+                git -c rebase.autoStash=true pull --rebase --autostash origin main || exit 0
               done
             fi
           else

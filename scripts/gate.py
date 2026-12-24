@@ -239,6 +239,19 @@ STEPS = [
         "again be mistaken for hand-written source.",
     ),
     (
+        "A job that commits one file can still rebase",
+        ["python3", "scripts/check-rebase-autostash.py"],
+        "24 Dec: the step that keeps the CJ run-health ledger across a failed "
+        "import committed the ledger, lost the push race, and then could not "
+        "rebase -- 'cannot pull with rebase: You have unstaged changes', "
+        "because the failed import had left a dozen other files dirty and the "
+        "step deliberately commits only the one. The single file worth "
+        "keeping from that run was thrown away. Four other workflows had the "
+        "same latent flaw and had simply not lost a race yet. A job that "
+        "stages everything is fine; a job that commits one path must rebase "
+        "with autoStash.",
+    ),
+    (
         "A silent zero and a rejected token never look the same",
         ["python3", "scripts/test_cj_transport.py"],
         "24 Dec: CJ returned 0 products on three runs running. Every store "

@@ -72,7 +72,7 @@ jobs:
           git add data/facebook-posted.json
           git commit -m "Record the deal posted to Facebook"
           # Another job may have pushed while this one ran.
-          git pull --rebase --autostash origin main
+          git -c rebase.autoStash=true pull --rebase --autostash origin main
           git push origin HEAD:main
 
   # One failure thread instead of one email per failed run. See

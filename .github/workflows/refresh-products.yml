@@ -100,9 +100,23 @@ jobs:
           fi
           git add data/cj-run-health.json
           git commit -m "CJ run health $(date -u '+%Y-%m-%d %H:%M UTC')" || exit 0
+          # autoStash is the whole reason this works.
+          #
+          # First attempt failed with "cannot pull with rebase: You have
+          # unstaged changes." The import writes products.json, catalog.json
+          # and the rest before it fails, and this step deliberately commits
+          # ONLY the ledger -- so everything else is sitting there unstaged
+          # and git refuses to rebase over it. The push was rejected (the
+          # remote had moved on), the rebase could not run, and the ledger was
+          # lost on a run where it was the only thing worth keeping.
+          #
+          # autoStash sets the other files aside for the rebase and puts them
+          # back after, which is exactly what is wanted: they are about to be
+          # thrown away with the runner anyway.
           for attempt in 1 2 3; do
             if git push; then exit 0; fi
-            git pull --rebase origin main || git rebase --abort || true
+            git -c rebase.autoStash=true pull --rebase origin main \
+              || git rebase --abort 2>/dev/null || true
           done
           echo "::warning::could not push the run-health ledger"
 
