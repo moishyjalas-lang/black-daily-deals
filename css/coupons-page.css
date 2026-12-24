@@ -316,3 +316,14 @@ a.card.cp-prod{ position:relative; }
   color:#1f5c22;
 }
 .cp-code-sm.copied .cp-hint::after{ font-size:10px; }
+
+/* A long code shrinks; it is never cut. The code is the one string a
+   shopper must carry away exactly, so TAP TO COPY gives way before the
+   code does. The icon stays at every size -- once the words are gone it
+   is the only thing still saying "this copies". */
+.cp-long  .cp-val{ font-size:18px; letter-spacing:.01em; }
+.cp-xlong .cp-val{ font-size:16px; letter-spacing:0; }
+.cp-xlong .cp-hint{ display:none; }
+.cp-code-sm.cp-long  .cp-val{ font-size:14px; }
+.cp-code-sm.cp-xlong .cp-val{ font-size:13px; }
+.cp-code-sm.cp-long  .cp-hint{ display:none; }
