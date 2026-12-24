@@ -239,6 +239,19 @@ for _ in range(2):
     l6 = upd(l6, [], [("A", "HTTP 401"), ("B", "HTTP 401"), ("C", "HTTP 401")], T)
 led_check("all three escalate together", len(esc(l6)) == 3)
 
+# THE BUG THAT SHIPPED, 24 Dec: a failed store was appended to `report` twice
+# -- once with its error, once clean -- so it reached the ledger as BOTH ok and
+# failed. The ok pass reset the count to 0 and the failure pass raised it to 1,
+# every single run. Twenty-two stores sat at 1 through a wall of 403s and the
+# escalation could never fire. If a name is in both lists, failure wins.
+both = upd({"stores": {"A": {"consecutive_failures": 2, "last_ok": "earlier"}}},
+           ["A"], [("A", "CJ answered HTTP 403: ...")], T)
+led_check("a store in BOTH lists counts as failed",
+          both["stores"]["A"]["consecutive_failures"] == 3)
+led_check("...and keeps its real last_ok, not now",
+          both["stores"]["A"]["last_ok"] != T)
+led_check("...and escalates", len(esc(both)) == 1)
+
 # a ledger that has never been written must not crash
 led_check("missing ledger is survivable", upd(None, ["X"], [], T)["stores"]["X"]["consecutive_failures"] == 0)
 led_check("escalations on empty ledger", esc({}) == [] and esc(None) == [])

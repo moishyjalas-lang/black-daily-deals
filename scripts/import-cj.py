@@ -456,7 +456,14 @@ def update_run_health(previous, ok_stores, failed_stores, now_iso):
     failed_stores: [(name, why), ...] that did not
     """
     stores = dict((previous or {}).get("stores") or {})
-    for name in ok_stores:
+    # FAILURE WINS. On 24 Dec a failed store reached here in both lists,
+    # because it was appended to `report` twice -- once with its error and
+    # once clean. The ok pass reset its count to 0 and the failure pass put it
+    # back to 1, on every run, so twenty-two stores sat at 1 through a wall of
+    # 403s and nothing ever escalated. The caller was fixed; this is fixed too,
+    # because the next caller will not know about that.
+    failed_names = {n for n, _why in (failed_stores or [])}
+    for name in [n for n in (ok_stores or []) if n not in failed_names]:
         was = stores.get(name) or {}
         stores[name] = {"consecutive_failures": 0,
                         "last_ok": now_iso,
@@ -935,6 +942,7 @@ def main():
         only = row[4] if len(row) > 4 else None
         scan_budget = row[5] if len(row) > 5 else 1000
         kept, offset, scanned = 0, 0, 0
+        store_failed = False
         while kept < cap and offset < scan_budget:
             d = gql(QUERY % (CID, adv_id, 100, offset, PID))
             # A reason, every time. Before 24 Dec a dead network, a rejected
@@ -945,6 +953,7 @@ def main():
             if d.get("_error"):
                 report.append((name, 0, 0, d["_error"]))
                 failures.append((name, d["_error"]))
+                store_failed = True
                 break
             rows = ((d.get("data") or {}).get("products") or {}).get("resultList") or []
             if not rows:
@@ -1063,7 +1072,14 @@ def main():
                 if kept >= cap:
                     break
             offset += len(rows)
-        report.append((name, kept, scanned, ""))
+        # Only if it did not already report a failure. Without this guard the
+        # store lands in `report` TWICE -- once with its error and once clean
+        # -- and the clean row made it look successful to the run-health
+        # ledger, which reset the counter to 0 and then raised it to 1 again
+        # on every single run. Another counter that could never count: it
+        # would have sat at 1 through a week of 403s and never escalated.
+        if not store_failed:
+            report.append((name, kept, scanned, ""))
 
     # discounted products first, so the best deals lead each department
     out.sort(key=lambda p: (-(p["discount"] or 0), p["title"]))
@@ -1146,7 +1162,12 @@ def main():
         was = json.loads(RUN_HEALTH.read_text()) if RUN_HEALTH.exists() else {}
     except Exception:                               # noqa: BLE001
         was = {}
-    ok_names = [n for n, _k, _s, err in report if not err]
+    failed_names = {n for n, _why in failures}
+    # belt and braces. The report shape has fooled this once already;
+    # a store that reported a failure is not ok, whatever else is in
+    # the list.
+    ok_names = [n for n, _k, _s, err in report
+                if not err and n not in failed_names]
     ledger = update_run_health(was, ok_names, failures, now_iso)
     write_text(RUN_HEALTH, json.dumps(ledger, indent=1) + "\n")
 
