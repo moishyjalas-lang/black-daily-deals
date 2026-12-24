@@ -47,7 +47,7 @@ OUT_DIR = ROOT / "coupons"
 OUT = OUT_DIR / "index.html"
 STORE_COUPONS = ROOT / "data" / "store-coupons.json"
 AMAZON_COUPONS = ROOT / "data" / "amazon-coupons.json"
-ASSET_V = "v=82c0ffe2"      # stamp-assets.py rewrites this; it cannot add a missing one
+ASSET_V = "v=73536694"      # stamp-assets.py rewrites this; it cannot add a missing one
 
 
 def esc(t) -> str:
@@ -82,6 +82,88 @@ def live_store_coupons():
         })
     out.sort(key=lambda c: c["store"].lower())
     return out
+
+
+PRODUCT_FEEDS = [("Geekbuying", ROOT / "data" / "geekbuying-products.json")]
+MAX_PRODUCT_CODES = 24
+
+
+def product_coupons():
+    """Per-product codes from the store feeds that carry them.
+
+    MJ, 24 Dec: "we got an email from Geekbuying, something also from their
+    coupons ... the coupons page doesn't have them."
+
+    He was right. Every one of Geekbuying's 272 products carries its own
+    coupon_code -- 272 distinct codes, none expired -- and this page read
+    only store-coupons.json and amazon-coupons.json. Not one of them reached
+    a shopper looking for a code.
+
+    These are not store-wide: each code belongs to one product, so they are
+    shown as product cards with the code on them rather than as tickets.
+
+    The title, price and image come from catalog.json, which is where the
+    store's own feed already lives. Nothing here is Amazon, so there is no
+    24-hour caching question -- these are the merchant's own feed values and
+    ours to publish.
+    """
+    cat_path = ROOT / "data" / "catalog.json"
+    if not cat_path.exists():
+        return []
+    try:
+        cat = json.loads(cat_path.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    cat = cat if isinstance(cat, list) else (cat.get("products") or [])
+    by_id = {str(r.get("id")): r for r in cat if r.get("id") is not None}
+
+    now = dt.datetime.now(dt.timezone.utc)
+    out = []
+    for store, path in PRODUCT_FEEDS:
+        if not path.exists():
+            continue
+        try:
+            rows = json.loads(path.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        rows = rows if isinstance(rows, list) else (rows.get("products") or [])
+        for r in rows:
+            code = (r.get("coupon_code") or "").strip()
+            if not code:
+                continue
+            ends = (r.get("coupon_ends") or "").strip()
+            if ends:
+                try:
+                    when = dt.datetime.fromisoformat(ends.replace("Z", "+00:00"))
+                    if when.tzinfo is None:
+                        when = when.replace(tzinfo=dt.timezone.utc)
+                    if when <= now:
+                        continue            # expired: it does not go on the page
+                except ValueError:
+                    pass
+            full = by_id.get(str(r.get("id")))
+            if not full or not full.get("title") or not full.get("image"):
+                continue                     # no picture, no card
+            try:
+                price = float(full.get("price") or 0)
+            except (TypeError, ValueError):
+                continue
+            if price <= 0:
+                continue
+            try:
+                was = float(full.get("original_price") or 0)
+            except (TypeError, ValueError):
+                was = 0.0
+            off = 0
+            if was > price:
+                off = int(round((1 - price / was) * 100))
+            out.append({"store": store, "code": code, "title": full["title"],
+                        "image": full["image"], "price": price,
+                        "was": was if was > price else 0, "off": off,
+                        "url": full.get("affiliate_url") or r.get("affiliate_url") or ""})
+    # biggest saving first, so the page leads with the strongest code
+    out.sort(key=lambda x: (-(x["off"] or 0), x["price"]))
+    return out[:MAX_PRODUCT_CODES]
 
 
 def coupon_asins():
@@ -121,6 +203,31 @@ def store_card(c):
         {ends}
         {link}
       </li>"""
+
+
+def product_card(c):
+    """A product card carrying its own code.
+
+    The same .card shape the shelves use, so it inherits every style and the
+    copy handler, with the code button where the price strip would sit.
+    """
+    was = (f'<span class="was">${c["was"]:.2f}</span>') if c["was"] else ""
+    off = (f'<span class="off">{c["off"]}% off</span>') if c["off"] else ""
+    return f"""      <a class="card cp-prod" href="{esc(c["url"])}" target="_blank"
+         rel="sponsored nofollow noopener"
+         data-store="{esc(c["store"])}" data-price="{c["price"]:.2f}">
+        <div class="shot"><img src="{esc(c["image"])}" alt="" loading="lazy"
+             onerror="this.closest('.card').style.display='none'">{off}</div>
+        <div class="info">
+          <div class="name">{esc(c["title"])}</div>
+          <div class="store">{esc(c["store"])}</div>
+        </div>
+        <div class="price"><span class="now">${c["price"]:.2f}</span>{was}</div>
+        <button type="button" class="ebf-coupon cp-code cp-code-sm"
+                data-coupon="{esc(c["code"])}"
+                aria-label="Copy coupon code {esc(c["code"])}"
+                title="Copy this code">{esc(c["code"])}</button>
+      </a>"""
 
 
 CSS = """
@@ -168,10 +275,11 @@ footer a{color:var(--gold);}
 def build():
     store = live_store_coupons()
     amazon, max_age = coupon_asins()
+    products = product_coupons()
     checked = dt.datetime.now(dt.timezone.utc).strftime("%-d %B %Y, %H:%M UTC")
     # Counted, not claimed. The hero says how many codes are really here, so
     # the page cannot promise more than the list below it holds.
-    total_codes = len(store) + len(amazon)
+    total_codes = len(store) + len(amazon) + len(products)
     plural = "" if total_codes == 1 else "s"
     desc = (f"Every working coupon code we hold: {len(store)} store-wide "
             f"codes plus Amazon clip coupons, checked {checked}.")
@@ -194,6 +302,17 @@ def build():
         store_html = ('    <p class="cp-note">No store-wide codes are live right '
                       'now. They come and go; this page is rebuilt on every '
                       'refresh, so it is worth another look later.</p>')
+
+    product_section = ""
+    if products:
+        cards = "\n".join(product_card(c) for c in products)
+        product_section = f"""
+  <h2>Codes for one product</h2>
+  <p class="sub">{len(products)} code{"s" if len(products) != 1 else ""} that
+  work on the item shown, not across the shop. Tap the code to copy it.</p>
+  <div class="deals-grid cp-prod-grid">
+{cards}
+  </div>"""
 
     amazon_section = ""
     if amazon:
@@ -313,6 +432,7 @@ def build():
   <h2>Store-wide codes</h2>
   <p class="sub">These work across the whole shop, not on one product.</p>
 {store_html}
+{product_section}
 {amazon_section}
 
   <footer>
@@ -333,6 +453,7 @@ def build():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     OUT.write_text(body, encoding="utf-8")
     print(f"  /coupons/  {len(store)} store-wide code(s), "
+          f"{len(products)} product code(s), "
           f"{len(amazon)} Amazon clip coupon(s) (ASINs only)")
     return 0
 
