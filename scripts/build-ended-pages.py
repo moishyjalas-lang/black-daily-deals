@@ -41,6 +41,10 @@ import pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from site_config import ORIGIN  # noqa: E402
 from safe_write import write_json_stable  # noqa: E402
+# "What kind of thing is this", from the title alone -- the same classifier
+# stamp-types.py and build-amazon-types.py use, so an ended page offers the
+# same type a live shelf would.
+import product_types as pt  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "deal"
@@ -310,7 +314,7 @@ PAGE = """<!doctype html>
  footer{{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:var(--mut);font-size:13px}}
 </style>
 </head>
-<body>
+<body data-ptype="{ptype}">
 <div class="wrap">
   <a href="{site}/"><img class="logo" src="/assets/logo-ebf-128.png" alt="Everyday Black Friday"></a>
   <h1>This deal has ended</h1>
@@ -320,6 +324,22 @@ PAGE = """<!doctype html>
     <a class="btn" href="/">See today's deals</a>
     <a class="alt" href="/categories">Browse categories</a>
   </p>
+
+  <!-- MJ, 24 Dec: "they don't get a 404. They see 'this one's gone, here are
+       similar deals on sale now.' Then they stay on the site instead of
+       leaving."
+
+       The page was already honest and already answered 200 rather than 404 --
+       but it was a dead end: zero cards and four links. This fills it with
+       live deals of the SAME TYPE, classified from the product's own title,
+       using the block already built for the type pages. If the feed is silent
+       the section removes itself and this is the plain page it was. -->
+  <section class="section type-amazon" id="type-amazon" hidden>
+    <h2 class="type-amazon-head">Still on sale</h2>
+    <p class="type-amazon-sub">Live prices, checked as this page opened.</p>
+    <div id="type-amazon-body"></div>
+  </section>
+
   <footer>
     &copy; 2026 Everyday Black Friday. As an Amazon Associate and affiliate partner, we may earn a
     commission when you buy through our links — at no extra cost to you.
@@ -329,6 +349,10 @@ PAGE = """<!doctype html>
 <script defer src="/js/cookie-consent.js?v=ffb948ff"></script>
 <script defer src="/js/tracemark-notice.js?v=862e7e42"></script>
 <script defer src="/js/signin-extras.js?v=46d71800"></script>
+<link rel="stylesheet" href="/css/ebf-card.css?v=1cde99f8">
+<script defer src="/js/ebf-card.js?v=c038fc37"></script>
+<script defer src="/js/amazon-feed.js?v=d8467a01"></script>
+<script defer src="/js/type-amazon.js?v=6395d71e"></script>
 </body>
 </html>
 """
@@ -371,7 +395,19 @@ def main():
         p = OUT / e["file"]
         if worth_keeping(did):
             kept += 1
-            want = PAGE.format(title=e["title"], site=SITE)
+            # Classify the product's own title so the page can offer live
+            # deals of the same TYPE rather than a generic "browse" link.
+            # The record keeps only id, file, title and noticed_at, so the
+            # title is all there is to go on -- which is enough, because it
+            # is what the type classifier reads anyway.
+            ptype = ""
+            try:
+                got = pt.classify_type(e["title"], None, None, None)
+                if got and got.get("type"):
+                    ptype = got["type"]
+            except Exception:                       # noqa: BLE001
+                ptype = ""
+            want = PAGE.format(title=e["title"], site=SITE, ptype=ptype)
             if not p.exists():
                 p.write_text(want, encoding="utf-8")
                 written += 1
