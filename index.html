@@ -852,7 +852,10 @@ footer{
 .bf-all:hover{color:var(--ivory);}
 .bf-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
 @media(max-width:900px){.bf-grid{grid-template-columns:repeat(2,1fr);}}
-@media(max-width:560px){.bf-grid{grid-template-columns:1fr;}}
+/* two on a phone, not one -- the same fix the deal grids got on
+   24 Dec. One full-width card per row is what made the phone
+   version look like scrolling one deal at a time. */
+@media(max-width:560px){.bf-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}}
 .bf-card{position:relative;display:flex;flex-direction:column;text-decoration:none;
   background:linear-gradient(180deg,#201a14,#17130e);border:1px solid var(--line);
   border-radius:16px;overflow:hidden;transition:transform .18s,border-color .18s,box-shadow .18s;}
@@ -1138,21 +1141,77 @@ footer{
       sec.hidden = false;      // only ever shown once it has something in it
     }
 
+    /* MJ, 23 Dec: "the homepage has to update every single hour with
+       different deals people come just to browse", and "only good deals on
+       the home page. Cheap junk and weak deals stay off."
+
+       Those pull against each other, and the obvious fix breaks one of
+       them. Showing a random six is fresh but puts filler on the front
+       page. Showing the top six is always the best deals, but it is the
+       SAME six all day, so there is nothing to come back for -- which is
+       what the page did before this.
+
+       So: rank everything, keep the best POOL of them, and then take the
+       six the current hour points at. Everything shown is from the good
+       pool; which good ones you see depends on the hour. Rotating, not
+       random: the same hour always shows the same six, so a shopper who
+       reloads does not get a reshuffle, and two people looking at the same
+       time see the same page. */
+    var POOL = 36;      // how deep the "good enough for the front page" pool goes
+
     function pick(rows) {
-      var out = [], per = {}, seen = {};
-      rows.sort(function (a, b) { return (b.discount || 0) - (a.discount || 0); });
-      for (var i = 0; i < rows.length && out.length < SLOTS; i++) {
+      var good = [], per = {}, seen = {};
+      /* the same weighting the shelves use: a big percentage off a cheap
+         thing is not a better deal than real money off a real one */
+      rows.sort(function (a, b) {
+        var sa = score(a), sb = score(b);
+        return sb - sa;
+      });
+      for (var i = 0; i < rows.length && good.length < POOL; i++) {
         var d = rows[i];
         if (!d.title || !d.price || !d.image) continue;
         if ((d.discount || 0) < MIN_OFF) continue;
         var key = String(d.title).trim().toLowerCase();
         if (seen[key]) continue;
-        var c = d.category || 'other';
-        if ((per[c] || 0) >= PER_DEPT) continue;   // not six of one shelf
-        seen[key] = 1; per[c] = (per[c] || 0) + 1;
-        out.push(d);
+        seen[key] = 1;
+        good.push(d);
+      }
+      if (good.length <= SLOTS) return good;      // too few to rotate
+
+      /* Hours since the epoch -> a stable offset that moves once an hour.
+         The step is 7, not SLOTS: stepping by the slot count walks the pool
+         in blocks and returns to the start after good.length/SLOTS hours --
+         with a pool of 36 that is a repeat every six hours. 7 is coprime
+         with almost any pool size, so the window walks the whole pool
+         before coming back round: 36 hours on a 36-deep pool. */
+      var hour = Math.floor(Date.now() / 3600000);
+      var start = (hour * 7) % good.length;
+      var out = [];
+      for (var n = 0; n < good.length && out.length < SLOTS; n++) {
+        var item = good[(start + n) % good.length];
+        var c = item.category || 'other';
+        if ((per[c] || 0) >= PER_DEPT) continue;  // not six of one shelf
+        per[c] = (per[c] || 0) + 1;
+        out.push(item);
       }
       return out;
+    }
+
+    /* Mirrors deal_score() in scripts/build-department-hubs.py. The two must
+       agree, or the front page would disagree with the shelf a shopper lands
+       on -- depth, flattened above 80% because a claimed 95% off is usually
+       an inflated was-price; money actually saved; and anything under $5
+       pushed down because it is filler. */
+    function score(d) {
+      var price = Number(d.price), pct = Number(d.discount) || 0;
+      var orig = Number(d.original_price) || (pct > 0 && pct < 100
+                   ? price / (1 - pct / 100) : 0);
+      if (!price || !orig || orig <= price) return 0;
+      var depth = Math.min(pct, 80) + Math.max(0, pct - 80) * 0.15;
+      var size = Math.log(1 + (orig - price)) / Math.LN10 * 12;
+      var s = depth + size;
+      if (price < 5) s *= 0.45;
+      return s;
     }
 
     function go() {
