@@ -828,10 +828,76 @@ a.card .store .off{ max-width:100%; white-space:normal; }
   }
 }
 @media (max-width:640px){
+  /* TWO on a phone, not one.
+     MJ, 23 Dec: "the card should be a lot smaller. You shouldn't be like
+     scrolling one card at a time. That looks horrible, not professional.
+     But shouldn't be too small."
+     One column meant one FULL-WIDTH card per row -- that is what made them
+     massive, and why a phone showed roughly one deal per screen. Two gives
+     about 175px a card on a 390px phone: small enough to browse, big enough
+     to read, and a shopper sees four deals at once instead of one. */
   .deals-grid, .ebf-grid, #deals, .shelf-grid, .saved-grid, .grid-deals{
-    grid-template-columns:1fr !important;
-    gap:16px !important;
+    grid-template-columns:repeat(2, minmax(0, 1fr)) !important;
+    gap:10px !important;
   }
+}
+
+/* 30. THE CARD AT TWO-UP ON A PHONE
+   MJ, 23 Dec: "the card should be a lot smaller. You shouldn't be like
+   scrolling one card at a time. That looks horrible, not professional. But
+   shouldn't be too small."
+
+   MEASURED in a 390px frame on the live shelf before and after:
+     before   1 column, card 326 x 555   -> one deal fills the screen
+     after    2 columns, card 158 x 394  -> four deals on screen, 0 overflow
+
+   Three things had to shrink together, or the card broke rather than
+   scaled. The photo was fixed at 166px tall. The price row is
+   flex-wrap:nowrap, so at 125px of inner width the was-price hung 40px
+   outside the card. And two secondary lines -- the "limited time deal"
+   banner and "price checked N hours ago" -- took 91px between them, more
+   than half the card's width in height alone. Each is clamped to one line
+   here rather than hidden: a shopper still sees both facts. */
+@media (max-width:640px){
+  a.card .shot, a.card .card-img-wrap{ height:104px !important; }
+  a.card .shot img, a.card .card-img-wrap img{ height:104px !important; object-fit:contain; }
+
+  a.card .info{ padding:7px 8px 8px !important; }
+  a.card .name{ font-size:12px; line-height:1.28; min-height:0 !important;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  a.card .store{ font-size:10px; margin-bottom:4px !important; }
+
+  a.card .ebf-deal{ font-size:9.5px !important; line-height:1.25 !important;
+    margin:0 0 4px !important; padding:2px 4px !important;
+    display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden; }
+  a.card .ebf-checked{ font-size:9px !important; line-height:1.2 !important;
+    margin:2px 0 0 !important;
+    display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden; }
+
+  a.card .ebf-strip{ height:30px !important; }
+  a.card .ebf-see{ height:26px !important; font-size:10px !important; }
+
+  a.card .price{ padding:5px 6px !important; gap:5px !important; }
+  a.card .price .now{ font-size:15.5px !important; }
+  a.card .price .was,
+  a.card .bf-prices .was{ font-size:10px !important; }
+  a.card .price .was::before{ content:none !important; }
+  a.card .ebf-reg{ display:none !important; }
+
+  a.card .off.on-shot{ width:56px; left:5px; }
+  a.card .ebf-store-badge{ height:16px; }
+  a.card .ebf-coupon-clip{ font-size:10px; padding:3px 5px; }
+}
+
+/* Very small phones (SE and narrower): still TWO columns -- one column is
+   the thing being fixed -- tightening only the gap and the two largest
+   type sizes, so a card never falls far below 150px. */
+@media (max-width:360px){
+  .deals-grid, .ebf-grid, #deals, .shelf-grid, .saved-grid, .grid-deals{
+    gap:7px !important;
+  }
+  a.card .name{ font-size:11.5px; }
+  a.card .price .now{ font-size:14.5px !important; }
 }
 
 /* ---- the shelf page's column was too narrow for his card ----
