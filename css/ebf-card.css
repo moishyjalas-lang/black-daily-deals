@@ -1667,3 +1667,11 @@ a.bf-card,
 a.bf-card *{
   text-decoration:none !important;
 }
+
+/* MJ's category artwork at the top of a type page. 24 Dec: 102 pictures
+   from his zip. Shown at its own 738x456 proportions, never cropped or
+   recoloured, and the page keeps its heading above it exactly as before. */
+.type-art{
+  display:block; width:100%; height:auto; max-width:738px;
+  margin:10px 0 18px; border-radius:14px;
+}

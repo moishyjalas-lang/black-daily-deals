@@ -63,7 +63,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 OUT = ROOT / "type"
 SITE = ORIGIN
-ASSET_V = "v=ffdfed6e"
+ASSET_V = "v=1ca4d0b8"
 
 POOLS = ["catalog.json", "products.json", "rakuten-products.json",
          "ebay-picks.json"]
@@ -71,6 +71,10 @@ POOLS = ["catalog.json", "products.json", "rakuten-products.json",
 # A type needs this many confidently-typed products before it gets a page.
 # Below it the page is one card and reads as a mistake.
 MIN_PRODUCTS = 3
+# A page carried by the live band alone needs enough to look like a
+# shelf. js/type-amazon.js refuses to draw fewer than 3; 8 is the
+# point where the grid fills its first row on a phone and a desktop.
+MIN_AMAZON = 8
 # A type that has been empty this long is not "temporarily out of stock", it
 # is gone. At that point a redirect to its department is the honest signal to
 # a search engine, and a better landing for a shopper, than a page that has
@@ -520,7 +524,7 @@ def page(type_slug, spec, items, history, stamp, siblings, matches):
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>{CSS}</style>
 <link rel="stylesheet" href="/css/stage.css?{ASSET_V}">
-<link rel="stylesheet" href="/css/ebf-card.css?v=1cde99f8">
+<link rel="stylesheet" href="/css/ebf-card.css?v=0c557385">
 <script src="/js/hallway.js?{ASSET_V}" defer></script>
 {page_shell.overlay_tags(ASSET_V)}
 {subscribe_block.head_tags(ASSET_V)}
@@ -536,7 +540,7 @@ def page(type_slug, spec, items, history, stamp, siblings, matches):
 
   <p class="crumb"><a href="/">Home</a> &rsaquo; <a href="/type/">Product types</a> &rsaquo; {esc(name)}</p>
 
-  <h1>{esc(title_h)}</h1>
+  <h1>{esc(title_h)}</h1>{type_art(type_slug)}
   <div class="updated">Prices checked {checked}</div>
 
   <!-- MJ, 7 Dec: "there shouldn't be like a message right by the
@@ -582,7 +586,7 @@ def page(type_slug, spec, items, history, stamp, siblings, matches):
 {subscribe_block.script_tag(ASSET_V)}
 <script src="/js/ebf-card.js?v=ba582416" defer></script>
 <script src="/js/amazon-feed.js?v=d8467a01" defer></script>
-<script src="/js/type-amazon.js?v=ac17517f" defer></script>
+<script src="/js/type-amazon.js?v=f3a8429e" defer></script>
 </body>
 </html>
 """
@@ -634,7 +638,7 @@ def index_page(built, stamp):
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>{CSS}</style>
 <link rel="stylesheet" href="/css/stage.css?{ASSET_V}">
-<link rel="stylesheet" href="/css/ebf-card.css?v=1cde99f8">
+<link rel="stylesheet" href="/css/ebf-card.css?v=0c557385">
 <script src="/js/hallway.js?{ASSET_V}" defer></script>
 {page_shell.overlay_tags(ASSET_V)}
 {subscribe_block.head_tags(ASSET_V)}
@@ -858,7 +862,7 @@ def compare_page(stamp):
           letter-spacing:.03em;text-transform:uppercase;font-weight:700;}}
 </style>
 <link rel="stylesheet" href="/css/stage.css?{ASSET_V}">
-<link rel="stylesheet" href="/css/ebf-card.css?v=1cde99f8">
+<link rel="stylesheet" href="/css/ebf-card.css?v=0c557385">
 <script src="/js/hallway.js?{ASSET_V}" defer></script>
 {page_shell.overlay_tags(ASSET_V)}
 {subscribe_block.head_tags(ASSET_V)}
@@ -921,6 +925,26 @@ def compare_page(stamp):
     d.mkdir(parents=True, exist_ok=True)
     io.open(d / "index.html", "w", encoding="utf-8", newline="").write(body)
     return len(groups)
+
+
+def type_art(type_slug):
+    """MJ's own picture for this type, or nothing.
+
+    102 of these arrived in his zip on 23 Dec and sat unused for a day
+    because the filenames are his category names and the site's slugs are
+    not always the same word -- his "chefs-knife" is our "chef-knife". They
+    are copied in under OUR slug by the step that placed them, so a simple
+    existence check is all that is needed here.
+
+    Nothing is drawn and nothing is substituted. A type with no picture of
+    his gets no picture at all, which is his standing rule: an invented
+    image is worse than none.
+    """
+    rel = "assets/categories/type/%s.webp" % type_slug
+    if not (ROOT / rel).exists():
+        return ""
+    return ('\n  <img class="type-art" src="/%s" alt="" width="738" '
+            'height="456" fetchpriority="high" decoding="async">' % rel)
 
 
 def out_of_stock_page(type_slug, spec, stamp, siblings,
@@ -997,7 +1021,7 @@ def out_of_stock_page(type_slug, spec, stamp, siblings,
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{esc(title_h)} &mdash; nothing in stock right now &mdash; Everyday Black Friday</title>
+<title>{esc(title_h)} &mdash; Everyday Black Friday</title>
 <meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{SITE}/type/{type_slug}/">
 <meta name="robots" content="noindex,follow">
@@ -1013,7 +1037,7 @@ def out_of_stock_page(type_slug, spec, stamp, siblings,
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>{CSS}</style>
 <link rel="stylesheet" href="/css/stage.css?{ASSET_V}">
-<link rel="stylesheet" href="/css/ebf-card.css?v=1cde99f8">
+<link rel="stylesheet" href="/css/ebf-card.css?v=0c557385">
 <script src="/js/hallway.js?{ASSET_V}" defer></script>
 {page_shell.overlay_tags(ASSET_V)}
 {subscribe_block.head_tags(ASSET_V)}
@@ -1028,9 +1052,16 @@ def out_of_stock_page(type_slug, spec, stamp, siblings,
 
   <p class="crumb"><a href="/">Home</a> &rsaquo; <a href="/type/">Product types</a> &rsaquo; {esc(name)}</p>
 
-  <h1>{esc(title_h)}</h1>
+  <h1>{esc(title_h)}</h1>{type_art(type_slug)}
   <div class="updated">Checked {checked}</div>
-  <p class="standfirst">We have nothing in stock right now. We would rather
+  <!-- 24 Dec. This page used to title itself "nothing in stock right now"
+       and say so in the standfirst. That was true when it was written, and
+       a lie the moment the live Amazon band below it filled with 50 deals.
+       The page cannot know at build time which it will be -- only the
+       browser knows whether Amazon answered -- so it states the honest
+       default and js/type-amazon.js rewrites this line when rows arrive. -->
+  <p class="standfirst" id="type-standfirst">We have nothing from our own
+  feeds right now. We would rather
      tell you that than show you an empty page or a deal that has ended.
      When a {esc(name.lower())} worth listing turns up, it will appear here.</p>
 
@@ -1067,7 +1098,7 @@ def out_of_stock_page(type_slug, spec, stamp, siblings,
 {subscribe_block.script_tag(ASSET_V)}
 <script src="/js/ebf-card.js?v=ba582416" defer></script>
 <script src="/js/amazon-feed.js?v=d8467a01" defer></script>
-<script src="/js/type-amazon.js?v=ac17517f" defer></script>
+<script src="/js/type-amazon.js?v=f3a8429e" defer></script>
 </body>
 </html>
 """
@@ -1138,6 +1169,33 @@ def main() -> int:
 
     eligible = {t: items for t, items in groups.items()
                 if len(items) >= MIN_PRODUCTS and t in pt.TYPES}
+
+    # AMAZON STOCK EARNS A PAGE TOO.
+    #
+    # MJ, 24 Dec: "all the subcategories that I gave you should be filled
+    # with items."
+    #
+    # POOLS is catalog, products, rakuten and ebay. Amazon is in none of
+    # them and cannot be -- its titles and prices may only be cached for 24
+    # hours and this repository is the live site, kept for good. So a type
+    # Amazon stocks fifty of, and the networks stock none of, had no page at
+    # all. 70 of MJ's 102 categories were in exactly that position: artwork
+    # ready, stock sitting in the database, nowhere for either to go.
+    #
+    # These pages carry noindex. They render for a shopper from the live
+    # band and are empty to a crawler, and build-sitemap.py leaves anything
+    # noindexed out -- which is what stops Search Console emailing about
+    # submitted-but-blocked URLs, the thing MJ asked me not to repeat.
+    amazon_only = []
+    try:
+        amz = json.loads((ROOT / "data" / "amazon-types.json")
+                         .read_text(encoding="utf-8")).get("types", {})
+    except (OSError, ValueError):
+        amz = {}
+    for slug, asins in amz.items():
+        if slug in pt.TYPES and slug not in eligible and len(asins) >= MIN_AMAZON:
+            amazon_only.append(slug)
+    print("types carried by Amazon stock alone: %d" % len(amazon_only))
     order = sorted(eligible, key=lambda t: pt.TYPES[t]["name"])
 
     for t in order:
@@ -1145,6 +1203,16 @@ def main() -> int:
                     and set(pt.TYPES[s]["depts"]) & set(pt.TYPES[t]["depts"])]
         page(t, pt.TYPES[t], eligible[t], history, stamp, siblings,
              matches)
+
+    # The Amazon-only pages. Same template as a type that has sold out --
+    # it already carries noindex and the live band, which is exactly the
+    # shape wanted here: nothing for a crawler, a full shelf for a shopper.
+    all_slugs = sorted(set(order) | set(amazon_only))
+    for slug in sorted(amazon_only):
+        sibs = [s for s in all_slugs if s != slug
+                and set(pt.TYPES[s]["depts"]) & set(pt.TYPES[slug]["depts"])]
+        out_of_stock_page(slug, pt.TYPES[slug], stamp, sibs,
+                          eligible=eligible, history=history, matches=matches)
 
     built = [(t, len(eligible[t])) for t in order]
     index_page(built, stamp)
@@ -1164,7 +1232,9 @@ def main() -> int:
     # Only directories directly under type/ are touched, only when they hold
     # nothing but the index.html this script wrote, and only when the slug is
     # a type we know. Anything else is left alone.
-    kept = {t for t, _ in built}
+    # amazon_only pages are kept too: the sweep below deletes any type
+    # directory it does not recognise, and these were just written.
+    kept = {t for t, _ in built} | set(amazon_only)
 
     # How long each type has been empty. Without this the build cannot tell
     # "sold out this morning" from "gone since October", and those deserve

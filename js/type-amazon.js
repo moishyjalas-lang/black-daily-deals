@@ -63,6 +63,16 @@
           });
           host.appendChild(grid);
           if (band) band.hidden = false;
+
+          /* The page was written before anyone knew whether Amazon would
+             answer, so it says we have nothing from our own feeds. Now we
+             know otherwise, correct it -- a page showing fifty live deals
+             must not also be telling the shopper it has nothing. */
+          var sf = document.getElementById('type-standfirst');
+          if (sf) {
+            sf.textContent = 'Live from Amazon, biggest discounts first. '
+              + 'Prices and stock are checked the moment this page opens.';
+          }
           if (window.EBFCard && typeof window.EBFCard.upgrade === 'function') {
             try { window.EBFCard.upgrade(host); } catch (e) {}
           }
