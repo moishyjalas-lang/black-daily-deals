@@ -41,6 +41,7 @@ from datetime import datetime, timezone
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import product_types as pt                                    # noqa: E402
+from deal_score import has_ended                              # noqa: E402
 
 OUT = ROOT / "data" / "amazon-types.json"
 BASE_REST = "https://ncdmhmgkurfphdrjvhin.supabase.co/rest/v1"
@@ -94,14 +95,14 @@ def score(price, pct):
 def main():
     try:
         rows = get_all("/live_prices_fresh?store=eq.Amazon"
-                       "&select=external_id,title,price,discount,in_stock")
+                       "&select=external_id,title,price,discount,in_stock,deal_ends")
     except (urllib.error.URLError, urllib.error.HTTPError, OSError) as e:
         print("  could not reach the price feed: %s" % e)
         print("  leaving data/amazon-types.json as it is")
         return 0
 
     usable = [r for r in rows
-              if r.get("in_stock") and r.get("external_id") and r.get("title")
+              if not has_ended(r) and r.get("in_stock") and r.get("external_id") and r.get("title")
               and (r.get("discount") or 0) >= MIN_DISCOUNT]
     print("  %d Amazon rows, %d in stock at %d%%+ off" %
           (len(rows), len(usable), MIN_DISCOUNT))

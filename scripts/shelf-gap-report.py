@@ -60,6 +60,7 @@ OUT = ROOT / "data" / "shelf-gaps.json"
 
 from category_tree import TREE                     # noqa: E402
 import amazon_browse_nodes as abn                  # noqa: E402
+from deal_score import has_ended                   # noqa: E402
 
 # Amazon's merchandising and navigation nodes. These are not product
 # categories and no shelf should ever be created from one. Matched whole or as
@@ -154,7 +155,7 @@ def live_deals_per_shelf() -> dict:
     got = set()
     step = 1000
     for start in range(0, 40000, step):
-        url = (f"{LIVE_API}?select=external_id,price,original_price"
+        url = (f"{LIVE_API}?select=external_id,price,original_price,deal_ends"
                f"&store=eq.Amazon&in_stock=is.true&original_price=not.is.null"
                f"&order=external_id.asc&limit={step}&offset={start}")
         req = urllib.request.Request(
@@ -169,6 +170,8 @@ def live_deals_per_shelf() -> dict:
         if not rows:
             break
         for row in rows:
+            if has_ended(row):
+                continue
             try:
                 p, o = float(row["price"]), float(row["original_price"])
             except (TypeError, ValueError, KeyError):

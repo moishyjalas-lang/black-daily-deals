@@ -24,6 +24,7 @@ both entry points exist and agree.
 from __future__ import annotations
 
 import math
+from datetime import datetime, timezone
 
 NO_DEAL = -1.0
 
@@ -39,6 +40,23 @@ def score(off_percent, price) -> float:
         return NO_DEAL
     saved = p * off / (100.0 - off)
     return off * math.sqrt(saved)
+
+
+def has_ended(row) -> bool:
+    """True once Amazon's own end time for this deal has passed.
+
+    Our cached price can outlive the deal by most of a day. No end time, or
+    one we cannot read, means we do not know, and that is not "ended".
+    The twin of hasEnded() in js/amazon-live.js.
+    """
+    try:
+        ends = datetime.fromisoformat(
+            str(row.get("deal_ends") or "").replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    if ends.tzinfo is None:
+        ends = ends.replace(tzinfo=timezone.utc)
+    return ends <= datetime.now(timezone.utc)
 
 
 def saved_of(price, original_price) -> float | None:
