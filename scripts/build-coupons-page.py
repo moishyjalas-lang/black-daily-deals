@@ -47,7 +47,7 @@ OUT_DIR = ROOT / "coupons"
 OUT = OUT_DIR / "index.html"
 STORE_COUPONS = ROOT / "data" / "store-coupons.json"
 AMAZON_COUPONS = ROOT / "data" / "amazon-coupons.json"
-ASSET_V = "v=73536694"      # stamp-assets.py rewrites this; it cannot add a missing one
+ASSET_V = "v=31fdf14a"      # stamp-assets.py rewrites this; it cannot add a missing one
 
 
 def esc(t) -> str:
@@ -408,24 +408,25 @@ def build():
 
   <p class="crumb"><a href="/">Home</a> &rsaquo; Coupons</p>
 
-  <!-- The big coupon. Built to match MJ's own banner at
-       assets/design/card/coupon-copied-desktop.jpg: rainbow edge, gold
-       letters with depth, his ticket gem. -->
+  <!-- MJ's header banner, used as the file he drew. 24 Dec: the hero here
+       was a CSS coupon I had built "to match" his artwork, and then a badge
+       I had placed myself. He sent the finished header and said plainly:
+       don't design, use it. Nothing is drawn, cropped or overlaid -- the
+       words are part of his image, so no text sits on top of it. -->
   <section class="cp-hero">
-    <div class="cp-hero-row">
-      <div class="cp-hero-gem">
-        <img src="/assets/design/card/coupon-pill.png" alt="" width="92" height="27">
-      </div>
-      <div class="cp-hero-words">
-        <h1 class="cp-hero-h">Coupon codes</h1>
-        <p class="cp-hero-sub">
-          <span class="cp-hero-count">{total_codes}</span> working code{plural}
-          right now. Tap one to copy it, then paste it at the checkout.
-          We drop a code the day it expires rather than leaving it here to
-          waste your time.
-        </p>
-      </div>
-    </div>
+    <img class="cp-hero-img"
+         src="/assets/design/card/coupons-here-header.webp"
+         srcset="/assets/design/card/coupons-here-header@sm.webp 900w,
+                 /assets/design/card/coupons-here-header.webp 1600w"
+         sizes="(max-width: 900px) 100vw, 1100px"
+         alt="Coupons here &mdash; copy a code, save a little more"
+         width="1600" height="533" fetchpriority="high">
+    <p class="cp-hero-sub">
+      <span class="cp-hero-count">{total_codes}</span> working code{plural}
+      right now. Tap one to copy it, then paste it at the checkout.
+      We drop a code the day it expires rather than leaving it here to
+      waste your time.
+    </p>
   </section>
   <div class="updated">Checked {checked}</div>
 

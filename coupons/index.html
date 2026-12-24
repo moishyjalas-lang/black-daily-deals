@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Coupon codes &mdash; Everyday Black Friday</title>
-<meta name="description" content="Every working coupon code we hold: 4 store-wide codes plus Amazon clip coupons, checked 24 December 2026, 07:50 UTC.">
+<meta name="description" content="Every working coupon code we hold: 4 store-wide codes plus Amazon clip coupons, checked 24 December 2026, 08:34 UTC.">
 <link rel="canonical" href="https://www.blackfridaydealseveryday.com/coupons/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="icon" type="image/png" href="/assets/favicon-32.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Coupon codes">
-<meta property="og:description" content="Every working coupon code we hold: 4 store-wide codes plus Amazon clip coupons, checked 24 December 2026, 07:50 UTC.">
+<meta property="og:description" content="Every working coupon code we hold: 4 store-wide codes plus Amazon clip coupons, checked 24 December 2026, 08:34 UTC.">
 <meta property="og:url" content="https://www.blackfridaydealseveryday.com/coupons/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -57,16 +57,16 @@ footer a{color:var(--gold);}
 </style>
 <link rel="search" type="application/opensearchdescription+xml" title="EBF Daily Deals" href="/opensearch.xml">
 <link rel="manifest" href="/manifest.json">
-<script src="/js/cookie-consent.js?v=73536694" defer></script>
-<script src="/js/tracemark-notice.js?v=73536694" defer></script>
+<script src="/js/cookie-consent.js?v=31fdf14a" defer></script>
+<script src="/js/tracemark-notice.js?v=31fdf14a" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.blackfridaydealseveryday.com/"}, {"@type": "ListItem", "position": 2, "name": "Coupons", "item": "https://www.blackfridaydealseveryday.com/coupons/"}]}</script>
-<link rel="stylesheet" href="/css/ebf-card.css?v=73536694">
+<link rel="stylesheet" href="/css/ebf-card.css?v=31fdf14a">
 <!-- LAST on purpose. The copy buttons carry .ebf-coupon to inherit the
      card's clipboard behaviour, and that class sets padding:0 and
      line-height:0 for a button holding one <img>. A button holding TEXT
      collapses to height 0 under it -- measured on the live site, which
      is why nothing could be copied. This file takes the text case back. -->
-<link rel="stylesheet" href="/css/coupons-page.css?v=73536694">
+<link rel="stylesheet" href="/css/coupons-page.css?v=31fdf14a">
 </head>
 <body data-dept="coupons">
 <!-- Behind everything, pointer-events:none, never eats a click. -->
@@ -79,26 +79,27 @@ footer a{color:var(--gold);}
 
   <p class="crumb"><a href="/">Home</a> &rsaquo; Coupons</p>
 
-  <!-- The big coupon. Built to match MJ's own banner at
-       assets/design/card/coupon-copied-desktop.jpg: rainbow edge, gold
-       letters with depth, his ticket gem. -->
+  <!-- MJ's header banner, used as the file he drew. 24 Dec: the hero here
+       was a CSS coupon I had built "to match" his artwork, and then a badge
+       I had placed myself. He sent the finished header and said plainly:
+       don't design, use it. Nothing is drawn, cropped or overlaid -- the
+       words are part of his image, so no text sits on top of it. -->
   <section class="cp-hero">
-    <div class="cp-hero-row">
-      <div class="cp-hero-gem">
-        <img src="/assets/design/card/coupon-pill.png" alt="" width="92" height="27">
-      </div>
-      <div class="cp-hero-words">
-        <h1 class="cp-hero-h">Coupon codes</h1>
-        <p class="cp-hero-sub">
-          <span class="cp-hero-count">36</span> working codes
-          right now. Tap one to copy it, then paste it at the checkout.
-          We drop a code the day it expires rather than leaving it here to
-          waste your time.
-        </p>
-      </div>
-    </div>
+    <img class="cp-hero-img"
+         src="/assets/design/card/coupons-here-header.webp"
+         srcset="/assets/design/card/coupons-here-header@sm.webp 900w,
+                 /assets/design/card/coupons-here-header.webp 1600w"
+         sizes="(max-width: 900px) 100vw, 1100px"
+         alt="Coupons here &mdash; copy a code, save a little more"
+         width="1600" height="533" fetchpriority="high">
+    <p class="cp-hero-sub">
+      <span class="cp-hero-count">29</span> working codes
+      right now. Tap one to copy it, then paste it at the checkout.
+      We drop a code the day it expires rather than leaving it here to
+      waste your time.
+    </p>
   </section>
-  <div class="updated">Checked 24 December 2026, 07:50 UTC</div>
+  <div class="updated">Checked 24 December 2026, 08:34 UTC</div>
 
   <h2>Store-wide codes</h2>
   <p class="sub">These work across the whole shop, not on one product.</p>
@@ -508,10 +509,10 @@ footer a{color:var(--gold);}
   </div>
 
   <h2>Amazon clip coupons</h2>
-  <p class="sub">8 products with a
+  <p class="sub">1 product with a
   coupon to tick on Amazon's own page &mdash; no code to type. Amazon withdraws
   these without notice, so we drop any we have not re-checked within
-  24 hours.</p>
+  6 hours.</p>
   <div class="deals-grid" id="cp-amazon"></div>
   <p class="cp-note" id="cp-amazon-note">Loading today's prices&hellip;</p>
 
@@ -526,7 +527,7 @@ footer a{color:var(--gold);}
      the document. Caught by rendering the page before shipping it -- the
      section was simply empty, with no error anywhere. */
   document.addEventListener('DOMContentLoaded', function () {
-    var ASINS = ["125034493X", "B07X7MC5LQ", "B0GXFFC8G5", "B0HGMJJ5XK", "B0HP9R3C5R", "B0HP9V9ZGJ", "B0HSJ9F7H8", "B0HSNNFF8V"];
+    var ASINS = ["B0HSJ9F7H8"];
     var grid = document.getElementById('cp-amazon');
     var note = document.getElementById('cp-amazon-note');
     function give_up(msg) { if (note) note.textContent = msg; }
@@ -564,11 +565,11 @@ footer a{color:var(--gold);}
     &mdash; <a href="/">browse today's deals</a> instead.
   </footer>
 </div>
-<script src="/js/ebf-card.js?v=73536694"></script>
-<script src="/js/amazon-feed.js?v=73536694"></script>
+<script src="/js/ebf-card.js?v=31fdf14a"></script>
+<script src="/js/amazon-feed.js?v=31fdf14a"></script>
 <!-- A slow fall always, a burst when a code is copied. ebf-card.js
      still owns the clipboard and the COUPON COPIED banner, so there
      is one copy implementation on the site, not two. -->
-<script src="/js/coupon-confetti.js?v=73536694"></script>
+<script src="/js/coupon-confetti.js?v=31fdf14a"></script>
 </body>
 </html>

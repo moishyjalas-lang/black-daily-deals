@@ -1,3 +1,34 @@
+/* ---- MJ's coupon-page background -----------------------------------
+   His artwork, used as the file he drew: the gold/rainbow tunnel with
+   his EBF coupon badges and COUPON pills.
+
+   It is FIXED, so the tunnel stays put while the codes scroll over it --
+   the vanishing point stays where he drew it instead of sliding away.
+
+   The dark wash sits BETWEEN the picture and the text, never on the
+   picture alone: the cards are already dark panels, and this only keeps
+   the headings readable where they cross the bright gold rings. The
+   artwork itself is not cropped, recoloured or covered by anything. */
+body{
+  background-image:
+    linear-gradient(rgba(6,4,10,.62), rgba(6,4,10,.62)),
+    image-set(url("/assets/design/card/coupon-page-bg.webp") 1x);
+  background-repeat:no-repeat;
+  background-position:center top;
+  background-size:cover;
+  background-attachment:fixed;
+  background-color:#06040a;
+}
+@media (max-width:900px){
+  body{
+    background-image:
+      linear-gradient(rgba(6,4,10,.66), rgba(6,4,10,.66)),
+      url("/assets/design/card/coupon-page-bg@sm.webp");
+    /* fixed attachment is janky on phones and iOS ignores it */
+    background-attachment:scroll;
+  }
+}
+
 /* The coupons page: one big coupon, gold letters, confetti.
  * ---------------------------------------------------------------------------
  * MJ, 24 Dec: "a big coupon like of ours ... confetti always falling from the
@@ -64,25 +95,15 @@
   0%,100%{ background-position:0% 50%; }
   50%    { background-position:100% 50%; }
 }
-.cp-hero-row{
-  display:flex; align-items:center; gap:22px; flex-wrap:wrap;
-  justify-content:center; text-align:center;
-}
-.cp-hero-gem{ flex:0 0 auto; }
-.cp-hero-gem img{ width:92px; height:auto; display:block;
-  filter:drop-shadow(0 0 14px rgba(237,170,64,.45)); }
+
+
+/* MJ's coupon badge, shown whole. The glow sits OUTSIDE the art --
+   drop-shadow follows the alpha edge, so it never lies over his gold. */
+
 .cp-hero-words{ flex:1 1 320px; min-width:260px; }
 
 /* MJ's gold letters: depth, not a flat colour */
-.cp-hero-h{
-  font-family:"Playfair Display",Georgia,serif;
-  font-size:clamp(28px,5vw,46px); font-weight:700; margin:0 0 6px;
-  letter-spacing:.5px; line-height:1.06;
-  background:linear-gradient(180deg,#fff6dd 0%,#f4d18b 38%,#e0a63f 70%,#b87d24 100%);
-  -webkit-background-clip:text; background-clip:text; color:transparent;
-  -webkit-text-fill-color:transparent;
-  filter:drop-shadow(0 2px 0 rgba(90,58,10,.55)) drop-shadow(0 7px 18px rgba(0,0,0,.5));
-}
+
 .cp-hero-sub{ font-size:16px; line-height:1.55; color:#e3d9cb; margin:0; }
 .cp-hero-count{ color:#f4d18b; font-weight:700; }
 
@@ -140,7 +161,7 @@
 
 @media(max-width:560px){
   .cp-hero{ padding:24px 18px 22px; }
-  .cp-hero-gem img{ width:70px; }
+  
   .cp-list{ grid-template-columns:1fr; }
 }
 
@@ -159,3 +180,42 @@ a.card.cp-prod{ position:relative; }
 .cp-code-sm::after{ font-size:10px; }
 .cp-code-sm:active{ transform:translateY(3px);
   box-shadow:0 1px 0 #9a6c1d, 0 4px 10px rgba(0,0,0,.35); }
+
+/* ---- Amazon clip chips: a link, not a copy button -------------------
+   24 Dec, MJ: "the whole button send you instantly to the link instead of
+   the whole coupon effect".
+
+   He was right, and the cause was visual, not logical. An Amazon clip
+   coupon has NO code -- you tick it on Amazon's own page -- so the chip
+   deliberately falls through to the product link. But on this page it sat
+   directly under 28 gold TAP-TO-COPY buttons wearing the same gold fill,
+   so it promised a copy and delivered a redirect.
+
+   Same behaviour, honest clothes: outlined rather than filled, and it says
+   where it goes. Nothing here covers or recolours MJ's gem. */
+#cp-amazon .ebf-coupon-clip{
+  background:transparent;
+  border:1px solid rgba(237,170,64,.55);
+  color:#edaa40;
+  box-shadow:none;
+}
+#cp-amazon .ebf-coupon-clip::after{
+  content:" \2014 clip on Amazon \2192";
+  font-size:.78em;
+  letter-spacing:.01em;
+  opacity:.85;
+  white-space:nowrap;
+}
+@media (max-width:640px){
+  #cp-amazon .ebf-coupon-clip::after{ content:" \2192"; }
+}
+
+/* MJ's header image is the hero. It carries its own frame, glow and
+   wording, so nothing is drawn around it and no text sits over it. */
+.cp-hero{ max-width:1100px; margin:18px auto 6px; padding:0; border:0;
+  background:none; box-shadow:none; }
+.cp-hero-img{ display:block; width:100%; height:auto; border-radius:14px; }
+.cp-hero-sub{ max-width:760px; margin:14px auto 0; text-align:center;
+  color:#d8cfc0; font-size:.98rem; line-height:1.55; }
+.cp-hero-count{ color:#edaa40; font-weight:700; }
+@media (max-width:640px){ .cp-hero{ margin:10px auto 4px; } }

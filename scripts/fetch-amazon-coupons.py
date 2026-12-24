@@ -98,7 +98,7 @@ PER_RUN = int(os.environ.get("COUPON_BATCH", "300"))
 
 # A coupon older than this is dropped. Amazon withdraws these without notice
 # and the only signal is that it stops appearing, exactly like CJ.
-COUPON_MAX_AGE_H = 24
+COUPON_MAX_AGE_H = 6          # see MAX_AGE_HOURS in amazon_coupons.py
 
 # Stop the whole run if Amazon is clearly refusing us, rather than hammering
 # a door that is shut. Measured normal is about 8%.

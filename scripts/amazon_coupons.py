@@ -45,7 +45,20 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 FILE = ROOT / "data" / "amazon-coupons.json"
 
-MAX_AGE_HOURS = 24
+# 6, not 24. 24 Dec, MJ clicked a clip coupon and found nothing on Amazon.
+#
+# The 8 coupons on the page had last been CONFIRMED at 20:27 the night
+# before -- twelve hours earlier -- and every reader run since had come back
+# with none, because Amazon reworded the coupon box and the patterns stopped
+# matching. The file refuses to delete an entry without proof, which is
+# right, so the stale 8 simply sat there being advertised.
+#
+# A 24-hour window is far too generous for an offer Amazon withdraws without
+# notice. The reader runs every two hours, so 6 hours gives an entry three
+# chances to be seen again before it expires. Expiry is not deletion-on-false-
+# evidence: it is us declining to keep promising something we have not been
+# able to stand behind since this morning.
+MAX_AGE_HOURS = 6
 
 # Sources allowed to write, so a typo in an adapter cannot invent one.
 SOURCES = ("keepa", "partnerboost", "reader", "submission")

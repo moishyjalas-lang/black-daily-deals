@@ -73,7 +73,22 @@ async function restJson<T>(path: string, init: RequestInit = {}): Promise<T> {
   return (t ? JSON.parse(t) : []) as T;
 }
 
-type Known = { product_key: string; price: string; low_30d: string | null };
+/* changed_at is read back as well as written. PostgREST requires every object
+   in a bulk insert to carry an IDENTICAL set of keys, and an earlier version
+   of this job added changed_at only to rows whose price had moved -- so the
+   moment one run held both a moved and an unmoved price, PostgREST rejected
+   the whole batch with PGRST102 "All object keys must match" and the sweep
+   wrote nothing. It only ever succeeded on its first run, when every product
+   was new and therefore every row counted as changed.
+
+   The deployed function was fixed for this. The copy in the repo was not, and
+   deploying it unchanged on 24 Dec would have reintroduced the bug while
+   fixing a different one. Carrying the existing value forward keeps the key
+   present on every row without overwriting the date a price really moved. */
+type Known = {
+  product_key: string; price: string; low_30d: string | null;
+  changed_at: string | null;
+};
 
 type Product = {
   id?: string; title?: string; price?: number | string; store?: string;
@@ -115,7 +130,7 @@ Deno.serve(async (req) => {
       const PAGE = 1000;
       for (let from = 0; from < 500000; from += PAGE) {
         const r = await rest(
-          "product_prices?select=product_key,price,low_30d&order=product_key.asc",
+          "product_prices?select=product_key,price,low_30d,changed_at&order=product_key.asc",
           { headers: { "Range-Unit": "items", Range: `${from}-${from + PAGE - 1}` } });
         if (!r.ok) throw new Error(`product_prices -> ${r.status} ${await r.text()}`);
         const rows: Known[] = await r.json();
@@ -167,7 +182,8 @@ Deno.serve(async (req) => {
           : (listPrice !== null && listPrice > price && listPrice > 0
               ? Math.round(((listPrice - price) / listPrice) * 100) : null),
         low_30d: low30, updated_at: now,
-        ...(changed ? { changed_at: now } : {}),
+        // always present, so every object in the batch has matching keys
+        changed_at: changed ? now : (prior ? prior.changed_at : null),
       });
 
       if (changed) history.push({ product_key: key, price });
@@ -248,25 +264,31 @@ Deno.serve(async (req) => {
 
     /* ---- 4. send, once each ---- */
     await vapidPrivateKey();
-    let sent = 0, skipped = 0, retired = 0;
+    let sent = 0, skipped = 0, retired = 0, queued = 0, undelivered = 0;
     for (const m of matches) {
-      // Claim the send first. The unique index means a second attempt for the
-      // same (watcher, product) is rejected here, so a crash halfway through
-      // can never double-send on the next run.
+      /* A daily or weekly watcher cannot be pushed to right now -- that needs
+         a digest, which is still to build. Their match is claimed as 'pending'
+         so the drop is not lost: the drop exists only on the run where the
+         price moved, so a claim marked sent is an alert destroyed in silence. */
+      const instant = m.watcher.frequency === "instant";
+      /* Claimed as 'pending', never as 'sent'. The claim's job is to stop a
+         crash mid-run from double-sending, and the unique index makes it
+         permanent -- so recording it as 'sent' before anything has actually
+         been delivered destroys the alert outright. That is not theoretical:
+         the first run of this fixed sweep matched 7 drops for the "dash cam"
+         watcher, whose owner has no push subscription at all, and burned 6 of
+         them. Only a delivered push promotes a row to 'sent'. */
       const claim = await rest("watcher_sends", {
         method: "POST",
         headers: { Prefer: "return=minimal" },
         body: JSON.stringify({
           watcher_id: m.watcher.id, product_key: String(m.p.id), price_sent: m.p._now,
+          status: "pending",
         }),
       });
       if (claim.status === 409) { skipped++; continue; }   // already told them
       if (!claim.ok) { skipped++; continue; }
-
-      // Instant only for now. Daily and weekly need a digest, which is the
-      // next piece of work; their sends are recorded but not pushed, so they
-      // are not lost and will not be re-sent as instant later.
-      if (m.watcher.frequency !== "instant") { skipped++; continue; }
+      if (!instant) { queued++; continue; }
 
       const subs = await restJson<Array<{ id: number } & PushSub>>(
         `push_subscriptions?select=id,endpoint,p256dh,auth&user_id=eq.${m.watcher.user_id}`);
@@ -280,6 +302,7 @@ Deno.serve(async (req) => {
         data: { url: m.p.affiliate_url, product_key: String(m.p.id) },
       });
 
+      let delivered = 0;
       for (const s of subs) {
         try {
           const status = await sendPush(s, payload, VAPID);
@@ -288,7 +311,7 @@ Deno.serve(async (req) => {
             await rest(`push_subscriptions?id=eq.${s.id}`, { method: "DELETE" });
             retired++;
           } else if (status >= 200 && status < 300) {
-            sent++;
+            sent++; delivered++;
             await rest(`push_subscriptions?id=eq.${s.id}`, {
               method: "PATCH",
               headers: { Prefer: "return=minimal" },
@@ -298,14 +321,30 @@ Deno.serve(async (req) => {
         } catch (_e) { /* one bad endpoint must not stop the sweep */ }
       }
 
-      await rest(`watchers?id=eq.${m.watcher.id}`, {
-        method: "PATCH",
-        headers: { Prefer: "return=minimal" },
-        body: JSON.stringify({ last_sent_at: new Date().toISOString() }),
-      });
+      /* Only now, with a push genuinely accepted by a browser's push service,
+         does the claim become a send. A watcher with no subscription, or whose
+         every endpoint failed, keeps a 'pending' row that a digest or a retry
+         can still honour once they have somewhere to receive it. */
+      if (delivered > 0) {
+        await rest(`watcher_sends?watcher_id=eq.${m.watcher.id}` +
+                   `&product_key=eq.${encodeURIComponent(String(m.p.id))}`, {
+          method: "PATCH",
+          headers: { Prefer: "return=minimal" },
+          body: JSON.stringify({
+            status: "sent", delivered_at: new Date().toISOString() }),
+        });
+        await rest(`watchers?id=eq.${m.watcher.id}`, {
+          method: "PATCH",
+          headers: { Prefer: "return=minimal" },
+          body: JSON.stringify({ last_sent_at: new Date().toISOString() }),
+        });
+      } else {
+        undelivered++;
+      }
     }
 
     log.sent = sent; log.skipped = skipped; log.retiredSubscriptions = retired;
+    log.queuedForDigest = queued; log.pendingNoDelivery = undelivered;
     log.ms = Date.now() - started;
     return new Response(JSON.stringify({ ok: true, ...log }),
       { headers: { "Content-Type": "application/json" } });

@@ -58,7 +58,7 @@ from site_config import ORIGIN         # noqa: E402
 OUT_DIR = ROOT / "glitch"
 OUT = OUT_DIR / "index.html"
 CATALOG = ROOT / "data" / "catalog.json"
-ASSET_V = "v=73536694"
+ASSET_V = "v=31fdf14a"
 
 # The band. 80% is where the checklist puts "free and glitch", above Black
 # Friday Steals at 50.
@@ -222,6 +222,7 @@ footer{margin-top:50px;color:#8d8372;font-size:13px;line-height:1.6;}
 {page_shell.overlay_tags(ASSET_V)}
 <script type="application/ld+json">{json.dumps(breadcrumb)}</script>
 <link rel="stylesheet" href="/css/ebf-card.css?v=1cde99f8">
+<link rel="stylesheet" href="/css/glitch-page.css?v=46c94efb">
 </head>
 <body data-dept="glitch">
 <div class="wrap">
@@ -232,7 +233,15 @@ footer{margin-top:50px;color:#8d8372;font-size:13px;line-height:1.6;}
 
   <p class="crumb"><a href="/">Home</a> &rsaquo; Free and glitch prices</p>
 
-  <h1>Free and glitch prices</h1>
+  <h1 class="gl-hero">
+    <img src="/assets/design/card/glitch-header.webp"
+         srcset="/assets/design/card/glitch-header@sm.webp 900w,
+                 /assets/design/card/glitch-header.webp 1600w"
+         sizes="(max-width: 900px) 100vw, 1100px"
+         alt="Free and glitch prices &mdash; rare price drops, glitch prices may not last"
+         width="1600" height="533" fetchpriority="high">
+    <span class="sr">Free and glitch prices</span>
+  </h1>
   <div class="updated">Checked {checked}</div>
 
   <p class="standfirst">Everything here is 80% off or more &mdash; the band
