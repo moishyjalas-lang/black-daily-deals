@@ -131,6 +131,20 @@ jobs:
         if: always()
         run: python3 scripts/content-check.py
 
+      - name: Check no store's feed has gone quiet
+        # 23 Dec, MJ: "why don't I see other items anymore, only Amazon?
+        # ... or it's basically our other plugins turned off?" Two were:
+        # SwitchBot had not moved in 28 days, UNice in 14. Every product
+        # was still in the database, so nothing looked empty, no page broke
+        # and no job failed -- the site simply kept showing prices nobody
+        # had confirmed for a fortnight.
+        #
+        # check-store-floors.py (in the gate) catches a store that VANISHES.
+        # It cannot catch this, because the store is all still there. This
+        # asks the other question: is it moving.
+        if: always()
+        run: python3 scripts/check-feed-freshness.py
+
       - name: One report, in plain words
         # MJ's complaint was five emails in one night, each saying "Run
         # failed" and a commit hash, none saying what broke or whether it
