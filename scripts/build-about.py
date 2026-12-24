@@ -59,7 +59,7 @@ CATALOG = ROOT / "data" / "catalog.json"
 HISTORY = ROOT / "data" / "price-history.json"
 OUT = ROOT / "about"
 SITE = ORIGIN
-ASSET_V = "v=c28f3795"
+ASSET_V = "v=604144d1"
 CONTACT = "hello@blackfridaydealseveryday.com"
 
 
@@ -327,7 +327,7 @@ def main() -> int:
     buy through our links, at no extra cost to you.
   </footer>
 </div>
-<script src="/js/ebf-card.js?v=c038fc37" defer></script>
+<script src="/js/ebf-card.js?v=ba582416" defer></script>
 </body>
 </html>
 """

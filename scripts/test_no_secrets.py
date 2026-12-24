@@ -72,7 +72,7 @@ check("a Stripe TEST key", "sk_test_" + "9" * 24, False)
 check("a short sk- string in prose", "sk-12", False)
 check("a hex colour", "background:#e9bf72; color:#AKIA00;", False)
 check("an ASIN", "B07X7MC5LQ and B0HSNNFF8V", False)
-check("a cache stamp", "/js/ebf-card.js?v=c038fc37", False)
+check("a cache stamp", "/js/ebf-card.js?v=ba582416", False)
 
 # the real file this repo ships must stay quiet
 cfg = (HERE.parent / "js" / "supabase-config.js")

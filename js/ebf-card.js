@@ -376,12 +376,24 @@
       ? btn.getBoundingClientRect()
       : { left: w.innerWidth / 2, top: w.innerHeight / 2, width: 0, height: 0 };
     var x = r.left + r.width / 2, y = r.top + r.height / 2;
-    switch (nextEffect()) {
-      case 'coins':    fxCoins(); break;
-      case 'sparkles': fxSparkles(x, y); break;
-      case 'shimmer':  fxShimmer(cardOf(btn)); break;
-      default:         fxConfetti(x, y);
-    }
+
+    /* 24 Dec. MJ: "when someone presses it has a big personal effect of
+       confetti WITH coins."
+ 
+       This used to rotate: one press got confetti, the next got coins, the
+       next a shimmer. Rotating was a way of keeping the page from feeling
+       repetitive, but it meant the celebration he designed -- confetti and
+       coins together -- was never what a shopper actually saw. Copying a
+       code is the single thing this page is for, and it happens once or
+       twice a visit, so it gets the whole effect every time.
+ 
+       Sparkles and shimmer stay as the garnish on top, alternating, so
+       there is still some variety inside a celebration that is always
+       recognisably the same one. */
+    fxConfetti(x, y);
+    fxCoins();
+    if (nextEffect() === 'sparkles') fxSparkles(x, y);
+    else fxShimmer(cardOf(btn));
   }
 
   /* ---- the coupon-copied pop-up ------------------------------

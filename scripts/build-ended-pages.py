@@ -350,7 +350,7 @@ PAGE = """<!doctype html>
 <script defer src="/js/tracemark-notice.js?v=862e7e42"></script>
 <script defer src="/js/signin-extras.js?v=46d71800"></script>
 <link rel="stylesheet" href="/css/ebf-card.css?v=1cde99f8">
-<script defer src="/js/ebf-card.js?v=c038fc37"></script>
+<script defer src="/js/ebf-card.js?v=ba582416"></script>
 <script defer src="/js/amazon-feed.js?v=d8467a01"></script>
 <script defer src="/js/type-amazon.js?v=6395d71e"></script>
 </body>
