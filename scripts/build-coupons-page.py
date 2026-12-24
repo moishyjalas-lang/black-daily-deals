@@ -47,7 +47,7 @@ OUT_DIR = ROOT / "coupons"
 OUT = OUT_DIR / "index.html"
 STORE_COUPONS = ROOT / "data" / "store-coupons.json"
 AMAZON_COUPONS = ROOT / "data" / "amazon-coupons.json"
-ASSET_V = "v=d3056add"      # stamp-assets.py rewrites this; it cannot add a missing one
+ASSET_V = "v=f8b31d88"      # stamp-assets.py rewrites this; it cannot add a missing one
 
 
 def esc(t) -> str:
@@ -199,7 +199,7 @@ def store_card(c):
         {title}
         <button type="button" class="ebf-coupon cp-code" data-coupon="{esc(c["code"])}"
                 aria-label="Copy coupon code {esc(c["code"])}"
-                title="Copy this code">{esc(c["code"])}</button>
+                title="Copy this code"><span class="cp-val">{esc(c["code"])}</span><span class="cp-hint">Tap to copy</span><svg class="cp-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.6"/><path d="M15.5 5.2A2.2 2.2 0 0 0 13.3 3H6.2A3.2 3.2 0 0 0 3 6.2v7.1a2.2 2.2 0 0 0 2.2 2.2"/></svg></button>
         {ends}
         {link}
       </li>"""
@@ -226,7 +226,7 @@ def product_card(c):
         <button type="button" class="ebf-coupon cp-code cp-code-sm"
                 data-coupon="{esc(c["code"])}"
                 aria-label="Copy coupon code {esc(c["code"])}"
-                title="Copy this code">{esc(c["code"])}</button>
+                title="Copy this code"><span class="cp-val">{esc(c["code"])}</span><span class="cp-hint">Tap to copy</span><svg class="cp-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.6"/><path d="M15.5 5.2A2.2 2.2 0 0 0 13.3 3H6.2A3.2 3.2 0 0 0 3 6.2v7.1a2.2 2.2 0 0 0 2.2 2.2"/></svg></button>
       </a>"""
 
 

@@ -136,28 +136,11 @@ body{
 /* ---- THE FIX: a copy button that is actually clickable ----
    Beats .ebf-coupon's padding:0; line-height:0, which is correct for a
    button holding an image and fatal for one holding text. */
-.cp-card .cp-code,
-.cp-code{
-  display:flex; align-items:center; justify-content:center; gap:8px;
-  width:100%; min-height:52px;
-  padding:14px 16px; line-height:1.2;
-  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
-  font-size:17px; font-weight:700; letter-spacing:.08em;
-  color:#2a2012; cursor:pointer; border:0;
-  border-radius:12px;
-  background:linear-gradient(180deg,#f9e3b0,#f4d18b 45%,#e0a63f);
-  box-shadow:0 6px 0 #9a6c1d, 0 12px 22px rgba(0,0,0,.4);
-  transition:transform .1s ease, box-shadow .1s ease, filter .14s ease;
-}
-.cp-code:hover{ filter:brightness(1.05); }
-.cp-code:active{ transform:translateY(4px);
-  box-shadow:0 2px 0 #9a6c1d, 0 6px 12px rgba(0,0,0,.4); }
-.cp-code::after{
-  content:"Tap to copy"; font-family:"DM Sans",system-ui,sans-serif;
-  font-size:11px; font-weight:700; letter-spacing:.06em;
-  text-transform:uppercase; opacity:.62;
-}
-.cp-code.copied::after{ content:"Copied"; }
+
+
+
+
+
 
 @media(max-width:560px){
   .cp-hero{ padding:24px 18px 22px; }
@@ -172,14 +155,9 @@ body{
    as product cards with the code on the card rather than as tickets. */
 .cp-prod-grid{ margin-top:4px; }
 a.card.cp-prod{ position:relative; }
-.cp-code-sm{
-  min-height:42px; padding:10px 12px; font-size:14px; letter-spacing:.06em;
-  border-radius:10px; margin-top:8px;
-  box-shadow:0 4px 0 #9a6c1d, 0 8px 16px rgba(0,0,0,.35);
-}
-.cp-code-sm::after{ font-size:10px; }
-.cp-code-sm:active{ transform:translateY(3px);
-  box-shadow:0 1px 0 #9a6c1d, 0 4px 10px rgba(0,0,0,.35); }
+
+
+
 
 /* ---- Amazon clip chips: a link, not a copy button -------------------
    24 Dec, MJ: "the whole button send you instantly to the link instead of
@@ -219,3 +197,116 @@ a.card.cp-prod{ position:relative; }
   color:#d8cfc0; font-size:.98rem; line-height:1.55; }
 .cp-hero-count{ color:#edaa40; font-weight:700; }
 @media (max-width:640px){ .cp-hero{ margin:10px auto 4px; } }
+
+/* ======================================================================
+   THE COUPON TICKET -- built to MJ's drawing, not invented.
+   ----------------------------------------------------------------------
+   24 Dec: "I told you how the coupon was meant to look 100 times... take
+   the golden bar at the bottom and make sure you put the coupon."
+
+   The bar on the cards was a flat gold slab with the code and a faint
+   'tap to copy'. His drawing (assets/design/mj-originals/coupon-cards-
+   reference.png) is a TICKET, and the differences are the whole point:
+
+     - notches bitten out of BOTH sides at mid-height
+     - heavy gold with a specular highlight across the top third
+     - the code large and black, not mono-grey
+     - a hairline divider after the code
+     - TAP TO COPY small and letterspaced
+     - a copy icon on the right
+
+   The notches are cut with a mask, not painted with the card's colour,
+   so the card art behind them shows through. Painting them would mean
+   guessing the background, and the background is his photograph.
+   ====================================================================== */
+.cp-code{
+  --notch:11px;
+  position:relative;
+  display:flex; align-items:center; gap:0;
+  width:100%; min-height:56px;
+  padding:0 16px;
+  cursor:pointer; border:0;
+  border-radius:12px;
+  background:
+    linear-gradient(180deg,
+      #fff4d2 0%, #f7dfa4 18%, #f0cd80 34%, #e8bd63 52%,
+      #d9a442 74%, #b8832c 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.75),
+    inset 0 -2px 0 rgba(120,80,20,.45),
+    0 5px 0 #8e6418,
+    0 10px 20px rgba(0,0,0,.42);
+  -webkit-mask-image:
+    radial-gradient(circle at left center,  transparent var(--notch), #000 calc(var(--notch) + .5px)),
+    radial-gradient(circle at right center, transparent var(--notch), #000 calc(var(--notch) + .5px));
+  -webkit-mask-composite:source-in;
+  mask-image:
+    radial-gradient(circle at left center,  transparent var(--notch), #000 calc(var(--notch) + .5px)),
+    radial-gradient(circle at right center, transparent var(--notch), #000 calc(var(--notch) + .5px));
+  mask-composite:intersect;
+  transition:transform .1s ease, box-shadow .1s ease, filter .14s ease;
+}
+.cp-code:hover{ filter:brightness(1.05); }
+.cp-code:active{
+  transform:translateY(4px);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.7),
+    0 1px 0 #8e6418,
+    0 5px 10px rgba(0,0,0,.4);
+}
+
+/* the code: the thing a shopper is here to take away */
+.cp-val{
+  flex:1 1 auto; min-width:0;
+  font-family:"DM Sans",system-ui,sans-serif;
+  font-size:19px; font-weight:800; letter-spacing:.04em;
+  color:#241a09; text-align:center;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  text-shadow:0 1px 0 rgba(255,255,255,.45);
+}
+.cp-hint{
+  flex:0 0 auto;
+  padding-left:12px; margin-left:12px;
+  border-left:1px solid rgba(86,58,12,.42);
+  font-family:"DM Sans",system-ui,sans-serif;
+  font-size:11px; font-weight:700; letter-spacing:.1em;
+  text-transform:uppercase; color:#4a3410;
+  white-space:nowrap;
+}
+.cp-code.copied .cp-hint{ color:#1f5c22; }
+.cp-ico{
+  flex:0 0 auto; width:19px; height:19px; margin-left:9px;
+  fill:none; stroke:#4a3410; stroke-width:1.9;
+  stroke-linecap:round; stroke-linejoin:round;
+}
+.cp-code.copied .cp-ico{ stroke:#1f5c22; }
+
+/* on a product card the ticket is smaller, same ticket */
+.cp-code-sm{ --notch:9px; min-height:46px; padding:0 13px; border-radius:10px;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.72),
+    inset 0 -2px 0 rgba(120,80,20,.4),
+    0 4px 0 #8e6418,
+    0 8px 15px rgba(0,0,0,.36); }
+.cp-code-sm .cp-val{ font-size:15px; }
+.cp-code-sm .cp-hint{ font-size:10px; padding-left:9px; margin-left:9px; }
+.cp-code-sm .cp-ico{ width:16px; height:16px; margin-left:7px; }
+.cp-code-sm:active{ transform:translateY(3px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7), 0 1px 0 #8e6418, 0 4px 9px rgba(0,0,0,.36); }
+
+/* narrow cards: the hint goes, the code and the icon stay, because the
+   icon is what says "this copies" once the words no longer fit */
+@media (max-width:420px){
+  .cp-code .cp-hint{ display:none; }
+}
+
+/* "Copied" replaces "Tap to copy" in place. The word is swapped with a
+   pseudo-element rather than by script, so the ticket says the right thing
+   even on the path where the clipboard was refused and only the
+   celebration ran. */
+.cp-code.copied .cp-hint{ font-size:0; }
+.cp-code.copied .cp-hint::after{
+  content:"Copied"; font-size:11px; font-weight:700; letter-spacing:.1em;
+  color:#1f5c22;
+}
+.cp-code-sm.copied .cp-hint::after{ font-size:10px; }
