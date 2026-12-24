@@ -160,7 +160,17 @@ ASSET_V = "v=a82967ee"
 # Below this, a "department" is a handful of products and an indexable page
 # for it would be a thin page with a nicer URL. See the note above.
 MIN_ITEMS = 20
-MAX_CARDS = 48
+# MJ, 23 Dec: "every subcategory holds the 100 BEST deals in it, ranked".
+#
+# This was 48, and measured on 24 Dec that was cutting half the site short:
+# of 418 subcategories (Amazon and the other 27 stores combined), 29 hold
+# 100 or more and another 179 hold 50 to 99. So 208 shelves -- almost
+# exactly half -- had deals that no shopper could reach.
+#
+# It is NOT 100 everywhere, and it cannot be: only 7% of subcategories have
+# 100 products to show. The cap is a ceiling, not a target. What fixes the
+# rest is stock, not code -- see claude/STOCK-GAPS-what-we-dont-sell.md.
+MAX_CARDS = 100
 PICK_RESERVE = 6  # minimum curated eBay/Amazon picks guaranteed to show,
                   # even in a department crowded with real discounts
 
@@ -2175,6 +2185,42 @@ def _gold_tiles():
 GOLD_TILES = _gold_tiles()
 
 
+def deal_score(price: float, original: float, pct: float) -> float:
+    """How good a deal actually is, not just how big its percentage looks.
+
+    MJ asked for the 100 BEST in each subcategory, ranked. Ranking on the
+    raw percentage alone puts 60% off a $4 trinket above 50% off a $200
+    laptop, and it rewards a merchant who inflates the was-price, which is
+    the oldest trick in retail.
+
+    Three things decide it:
+
+      depth    the percentage, but its value flattens above 80%. A
+               claimed 95% off is far more often an inflated RRP than a
+               real bargain, so it is not allowed to beat an honest 70%.
+
+      size     what the shopper actually saves, on a log scale so $100 off
+               beats $10 off without $1,000 off swamping the whole shelf.
+
+      floor    anything under $5 is pushed down. There are 417 of them,
+               they are almost all filler, and they crowd out real deals.
+
+    The numbers are deliberately plain: this has to stay readable, because
+    the day it needs changing is the day someone is looking at a shelf and
+    disagreeing with the order.
+    """
+    import math
+    if not price or not original or original <= price:
+        return 0.0
+    depth = min(pct, 80.0) + max(0.0, pct - 80.0) * 0.15
+    saving = max(0.0, original - price)
+    size = math.log10(1.0 + saving) * 12.0
+    score = depth + size
+    if price < 5:
+        score *= 0.45
+    return score
+
+
 def shelf_strip(key, items, current=None):
     """The scrolling shelf strip, and the tier filter above the grid.
 
@@ -2478,7 +2524,7 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
     # Discounted items first, since they are what the page is for, then the
     # rest. Never random: a page that reorders itself every build asks Google
     # to re-evaluate it for no reason.
-    disc = [i for i, _, _, _ in sorted(checkable, key=lambda x: -x[3])]
+    disc = [i for i, _, _, _ in sorted(checkable, key=lambda x: -deal_score(*x[1:]))]
     disc_ids = {id(x) for x in disc}
     rest = sorted((i for i in items if id(i) not in disc_ids),
                   key=lambda i: (num(i.get("price")) or 0))
@@ -2913,7 +2959,7 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
      directly under the subcategory strip. On 20 Dec I put the shelf grid
      above them and he saw the pins pushed below a block of tiles -- the pins
      are the control, the tiles are a list, and the control goes first. -->
-{pin_bar(card_offs[:60])}
+{pin_bar(card_offs[:MAX_CARDS])}
 
 {shelf_line if not only_sub else ""}
 
@@ -2926,7 +2972,7 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
   </aside>
   <div class="gridwrap">
   <div class="grid" id="deals">
-{chr(10).join(cards[:60])}
+{chr(10).join(cards[:MAX_CARDS])}
   </div>
 
   <p class="nohits" hidden>No deals at that level in this department right now.
