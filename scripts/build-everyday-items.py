@@ -46,6 +46,8 @@ import urllib.request
 from datetime import datetime, timezone
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+from deal_score import has_ended                              # noqa: E402
 OUT = ROOT / "data" / "everyday-items.json"
 
 BASE_REST = "https://ncdmhmgkurfphdrjvhin.supabase.co/rest/v1"
@@ -138,7 +140,7 @@ def score(row):
 def main():
     try:
         rows = get_all("/live_prices_fresh?store=eq.Amazon"
-                       "&select=external_id,title,price,discount,in_stock")
+                       "&select=external_id,title,price,discount,in_stock,deal_ends")
     except (urllib.error.URLError, urllib.error.HTTPError, OSError) as e:
         # Never write a thin file over a good one just because the network
         # blinked -- the same rule every importer here follows.
@@ -147,7 +149,7 @@ def main():
         return 0
 
     usable = [r for r in rows
-              if r.get("in_stock")
+              if not has_ended(r) and r.get("in_stock")
               and (r.get("discount") or 0) >= MIN_DISCOUNT
               and r.get("external_id") and r.get("title")]
     print("  %d Amazon rows, %d in stock at %d%% off or better"
