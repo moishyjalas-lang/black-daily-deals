@@ -31,7 +31,10 @@
 
   var FEED = '/data/amazon-types.json';
   var MIN_ITEMS = 3;     // fewer than this reads as a mistake, not a shelf
-  var MAX_ITEMS = 24;
+  /* 50, not 24. MJ, 24 Dec: "every subcategory gets the 50, it pulls in
+     50 automatic, right?" The shelf band already took 50; this one was
+     still on the old 24 and the two disagreed on the same question. */
+  var MAX_ITEMS = 50;
 
   function start() {
     var host = document.getElementById('type-amazon-body');

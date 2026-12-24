@@ -352,7 +352,7 @@ PAGE = """<!doctype html>
 <link rel="stylesheet" href="/css/ebf-card.css?v=1cde99f8">
 <script defer src="/js/ebf-card.js?v=ba582416"></script>
 <script defer src="/js/amazon-feed.js?v=d8467a01"></script>
-<script defer src="/js/type-amazon.js?v=6395d71e"></script>
+<script defer src="/js/type-amazon.js?v=ac17517f"></script>
 </body>
 </html>
 """
