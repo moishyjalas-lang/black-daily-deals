@@ -79,6 +79,35 @@ if ! python3 scripts/gate.py; then
   exit 1
 fi
 
+# The gate REBUILDS before it checks -- build-type-pages.py, the sitemaps,
+# and anything else on the shared rebuild list. Those writes land after the
+# `git add -A` above, so without this they are not in the commit.
+#
+# That is exactly how commit 2d254188fc shipped with ZERO type/ pages while
+# the same night's 68d2f3d2dc carried 128 of them. CI then rebuilt what the
+# commit was missing, found 115 files nobody had staged, and emailed MJ
+# "Run failed: Pull request check". The work was fine; the commit was
+# incomplete.
+#
+# Stage again, then refuse to go on if a rebuild STILL dirties the tree --
+# that would mean a builder is not a pure function of its input, which is a
+# real fault and must not be papered over by staging in a loop.
+echo
+echo "=== staging what the gate rebuilt ==="
+git add -A
+if ! git diff --quiet || ! git diff --cached --quiet; then
+  git diff --cached --name-only | sed 's/^/    /' | head -8
+  n=$(git diff --cached --name-only | wc -l)
+  echo "    ($n file(s) the gate regenerated, now staged)"
+fi
+if ! git diff --quiet; then
+  echo
+  echo "UNSTAGED CHANGES REMAIN after staging twice -- a builder is writing"
+  echo "something that is not a pure function of its input. Not shipping."
+  git diff --name-only | sed 's/^/    /' | head -10
+  exit 1
+fi
+
 if [ "$DRY" = "1" ]; then
   echo
   echo "--dry-run: gate is green, stopping before the commit."

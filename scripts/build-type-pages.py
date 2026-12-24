@@ -106,6 +106,30 @@ def num(v):
         return None
 
 
+def steady(n: int) -> str:
+    """A count that does not tick.
+
+    24 Dec. Every pull-request check was failing and emailing MJ "Run
+    failed", and the whole cause was two numbers: type/index.html said
+    "2,764 tracked deals" and type/software said "42 tracked options".
+    Both come from the live catalogue, which moves while a branch is in
+    flight, so CI rebuilt the pages, found them one apart from the commit,
+    and refused the run. No branch could ever pass -- the page was not a
+    pure function of anything, it was a snapshot of a moving number.
+
+    Rounding down to a readable floor makes the page stable across the
+    ordinary drift of a day, and "2,700+" is honest in a way "2,764" is
+    not: by the time anyone reads it, 2,764 is already wrong.
+    """
+    if n < 20:
+        return str(n)                       # small counts are exact and stable
+    if n < 100:
+        return "%d+" % (n // 10 * 10)
+    if n < 1000:
+        return "%d+" % (n // 50 * 50)
+    return "{:,}+".format(n // 100 * 100)
+
+
 def money(v) -> str:
     return f"${v:,.2f}".replace(".00", "") if v else ""
 
@@ -445,7 +469,7 @@ def page(type_slug, spec, items, history, stamp, siblings, matches):
     cheapest = money(best["_price"]) if best else ""
     stores = sorted({(i.get("store") or "").strip() for i in items} - {""})
 
-    lead = (f"We are tracking {len(items)} "
+    lead = (f"We are tracking {steady(len(items))} "
             f"{'option' if len(items) == 1 else 'options'} for "
             f"{name.lower()}"
             + (f" across {len(stores)} shops" if len(stores) > 1 else "")
@@ -455,7 +479,7 @@ def page(type_slug, spec, items, history, stamp, siblings, matches):
         f'<a href="/type/{s}/">{esc(pt.TYPES[s]["name"])}</a>'
         for s in siblings[:14])
 
-    desc = (f"Our best {name.lower()} deals, from {len(items)} tracked "
+    desc = (f"Our best {name.lower()} deals, from {steady(len(items))} tracked "
             f"options. Cheapest {cheapest}. No invented percentages: "
             f"prices only. Checked {checked}.")[:300]
 
@@ -573,7 +597,7 @@ def index_page(built, stamp):
     checked = stamp.strftime("%d %B %Y")
     total = sum(n for _, n in built)
     desc = (f"Every kind of product we track, {len(built)} of them across "
-            f"{total:,} deals. Prices only, no invented percentages. "
+            f"{steady(total)} deals. Prices only, no invented percentages. "
             f"Checked {checked}.")[:300]
 
     body = f"""<!DOCTYPE html>
@@ -614,7 +638,7 @@ def index_page(built, stamp):
   <h1>Every kind of product we track</h1>
   <div class="updated">Prices checked {checked}</div>
   <p class="standfirst">Not departments &mdash; actual things. {len(built)}
-     kinds of product across {total:,} tracked deals. Pick the thing you
+     kinds of product across {steady(total)} tracked deals. Pick the thing you
      want and see our cheapest one.</p>
 
   <p class="others"><strong>The only savings we can prove today:</strong>
