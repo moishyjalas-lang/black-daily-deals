@@ -19,7 +19,10 @@ shell = (root / "scripts" / "rebuild-generated.sh").read_text()
 
 # every builder the gate runs as a step
 in_gate = set(re.findall(r'"python3",\s*"(scripts/build-[a-z0-9-]+\.py)"', gate))
-in_shell = set(re.findall(r'python3\s+(scripts/build-[a-z0-9-]+\.py)', shell))
+# fetch_build is the wrapper that EBF_NO_FETCH switches off, so a builder
+# called through it is still 'run by the shell script' for this check.
+in_shell = set(re.findall(
+    r'(?:python3|fetch_build)\s+(scripts/build-[a-z0-9-]+\.py)', shell))
 
 # the heavy full-site rebuild the three store refreshes use must also
 # cover everything the gate rebuilds, for the same reason

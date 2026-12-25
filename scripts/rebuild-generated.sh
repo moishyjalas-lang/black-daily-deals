@@ -58,13 +58,35 @@ python3 scripts/build-sitemap.py
 # MJ, 25 Dec: "Automatic. So when I give you more subcategories, you
 # also fill." It reads the committed category tree, so it is
 # deterministic and adds nothing once a shelf already has a type.
+# THE FOUR BUILDERS BELOW FETCH FROM AMAZON.
+#
+# 25 Dec: pr-check.yml ran this script and then the gate, which rebuilds and
+# asks what changed. Because these four re-fetched the live catalogue at CI
+# time -- minutes or hours after the commit -- the pages built from the newer
+# stock never matched the committed ones, and the run went red on work that
+# was correct. MJ had a failure email for nearly every push.
+#
+# EBF_NO_FETCH=1 skips them, so a checker can rebuild the pages from the
+# COMMITTED data and prove those two agree. The nightly refreshes leave it
+# unset and fetch as before, which is where refreshing belongs.
+if [ "${EBF_NO_FETCH:-0}" = "1" ]; then
+  echo "EBF_NO_FETCH=1: rebuilding from committed data, not fetching Amazon"
+fi
+fetch_build () {
+  if [ "${EBF_NO_FETCH:-0}" = "1" ]; then
+    echo "  skipped (EBF_NO_FETCH): $1"
+  else
+    python3 "$1"
+  fi
+}
+
 python3 scripts/autofill-types.py
-python3 scripts/build-amazon-types.py
-python3 scripts/build-amazon-subcats.py
+fetch_build scripts/build-amazon-types.py
+fetch_build scripts/build-amazon-subcats.py
 
-python3 scripts/build-everyday-items.py
+fetch_build scripts/build-everyday-items.py
 
-python3 scripts/build-coupons-page.py
+fetch_build scripts/build-coupons-page.py
 
 python3 scripts/build-redirects.py
 
