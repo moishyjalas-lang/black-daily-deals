@@ -63,7 +63,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 OUT = ROOT / "type"
 SITE = ORIGIN
-ASSET_V = "v=ffc2f6e0"
+ASSET_V = "v=5e2cbdb4"
 
 POOLS = ["catalog.json", "products.json", "rakuten-products.json",
          "ebay-picks.json"]
@@ -446,6 +446,8 @@ HOW_WE_PICK = """
 
 
 def page(type_slug, spec, items, history, stamp, siblings, matches):
+    # Our own buying guide for this type, or an empty string.
+    guide = guide_html(type_slug)
     items = sorted(items, key=lambda i: i["_price"])
     shown = items[:MAX_CARDS]
 
@@ -524,7 +526,7 @@ def page(type_slug, spec, items, history, stamp, siblings, matches):
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>{CSS}</style>
 <link rel="stylesheet" href="/css/stage.css?{ASSET_V}">
-<link rel="stylesheet" href="/css/ebf-card.css?v=d267fd5a">
+<link rel="stylesheet" href="/css/ebf-card.css?v=febd3b72">
 <script src="/js/hallway.js?{ASSET_V}" defer></script>
 {page_shell.overlay_tags(ASSET_V)}
 {subscribe_block.head_tags(ASSET_V)}
@@ -574,6 +576,7 @@ def page(type_slug, spec, items, history, stamp, siblings, matches):
     <p class="type-amazon-sub">Live prices, checked as this page opened.</p>
     <div id="type-amazon-body"></div>
   </section>
+{guide}
 
   <footer>
     &copy; {stamp.year} Everyday Black Friday &middot;
@@ -639,7 +642,7 @@ def index_page(built, stamp):
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>{CSS}</style>
 <link rel="stylesheet" href="/css/stage.css?{ASSET_V}">
-<link rel="stylesheet" href="/css/ebf-card.css?v=d267fd5a">
+<link rel="stylesheet" href="/css/ebf-card.css?v=febd3b72">
 <script src="/js/hallway.js?{ASSET_V}" defer></script>
 {page_shell.overlay_tags(ASSET_V)}
 {subscribe_block.head_tags(ASSET_V)}
@@ -863,7 +866,7 @@ def compare_page(stamp):
           letter-spacing:.03em;text-transform:uppercase;font-weight:700;}}
 </style>
 <link rel="stylesheet" href="/css/stage.css?{ASSET_V}">
-<link rel="stylesheet" href="/css/ebf-card.css?v=d267fd5a">
+<link rel="stylesheet" href="/css/ebf-card.css?v=febd3b72">
 <script src="/js/hallway.js?{ASSET_V}" defer></script>
 {page_shell.overlay_tags(ASSET_V)}
 {subscribe_block.head_tags(ASSET_V)}
@@ -1086,7 +1089,7 @@ def out_of_stock_page(type_slug, spec, stamp, siblings,
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>{CSS}</style>
 <link rel="stylesheet" href="/css/stage.css?{ASSET_V}">
-<link rel="stylesheet" href="/css/ebf-card.css?v=d267fd5a">
+<link rel="stylesheet" href="/css/ebf-card.css?v=febd3b72">
 <script src="/js/hallway.js?{ASSET_V}" defer></script>
 {page_shell.overlay_tags(ASSET_V)}
 {subscribe_block.head_tags(ASSET_V)}
@@ -1115,7 +1118,6 @@ def out_of_stock_page(type_slug, spec, stamp, siblings,
      When a {esc(name.lower())} worth listing turns up, it will appear here.</p>
 
   {f'<p class="others"><strong>Browse the department:</strong> {depts}</p>' if depts else ''}
-{guide}
 {cards_html}
 
   <p class="others"><strong>Or try a related type:</strong> {sib}
@@ -1135,6 +1137,7 @@ def out_of_stock_page(type_slug, spec, stamp, siblings,
     <p class="type-amazon-sub">Live prices, checked as this page opened.</p>
     <div id="type-amazon-body"></div>
   </section>
+{guide}
 
   <footer>
     &copy; {stamp.year} Everyday Black Friday &middot;

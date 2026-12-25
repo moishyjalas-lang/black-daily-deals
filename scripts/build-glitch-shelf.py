@@ -58,7 +58,7 @@ from site_config import ORIGIN         # noqa: E402
 OUT_DIR = ROOT / "glitch"
 OUT = OUT_DIR / "index.html"
 CATALOG = ROOT / "data" / "catalog.json"
-ASSET_V = "v=ffc2f6e0"
+ASSET_V = "v=5e2cbdb4"
 
 # The band. 80% is where the checklist puts "free and glitch", above Black
 # Friday Steals at 50.
@@ -221,7 +221,7 @@ footer{margin-top:50px;color:#8d8372;font-size:13px;line-height:1.6;}
 <style>{css}</style>
 {page_shell.overlay_tags(ASSET_V)}
 <script type="application/ld+json">{json.dumps(breadcrumb)}</script>
-<link rel="stylesheet" href="/css/ebf-card.css?v=d267fd5a">
+<link rel="stylesheet" href="/css/ebf-card.css?v=febd3b72">
 <link rel="stylesheet" href="/css/glitch-page.css?v=46c94efb">
 </head>
 <body data-dept="glitch">
