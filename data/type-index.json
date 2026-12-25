@@ -1,6 +1,6 @@
 {
  "note": "Search index for the product-type box. 'have' is how many products we carry; 0 means we stock none and the box says so instead of pretending.",
- "updated": "2026-12-25T05:37:11+00:00",
+ "updated": "2026-12-25T07:48:09+00:00",
  "types": [
   {
    "slug": "perfume",
@@ -20,7 +20,7 @@
     "perfume or cologne",
     "unisex fragrance"
    ],
-   "have": 1332,
+   "have": 1349,
    "url": "/type/perfume/"
   },
   {
@@ -33,7 +33,7 @@
     "moisturizer",
     "night cream"
    ],
-   "have": 280,
+   "have": 276,
    "url": "/type/moisturizer/"
   },
   {
@@ -69,7 +69,7 @@
     "vectra",
     "vectra 3d"
    ],
-   "have": 95,
+   "have": 100,
    "url": "/type/flea-tick/"
   },
   {
@@ -86,8 +86,24 @@
     "succulent",
     "succulent plant"
    ],
-   "have": 84,
+   "have": 83,
    "url": "/type/live-plant/"
+  },
+  {
+   "slug": "fresh-flowers",
+   "name": "Fresh flowers",
+   "words": [
+    "bouquet",
+    "centerpiece",
+    "floor basket",
+    "flower arrangement",
+    "flower basket",
+    "fresh flowers",
+    "orchid with pick",
+    "roses delivered"
+   ],
+   "have": 59,
+   "url": "/type/fresh-flowers/"
   },
   {
    "slug": "shampoo",
@@ -112,44 +128,6 @@
    "url": "/type/solar-generator/"
   },
   {
-   "slug": "fresh-flowers",
-   "name": "Fresh flowers",
-   "words": [
-    "bouquet",
-    "centerpiece",
-    "floor basket",
-    "flower arrangement",
-    "flower basket",
-    "fresh flowers",
-    "orchid with pick",
-    "roses delivered"
-   ],
-   "have": 55,
-   "url": "/type/fresh-flowers/"
-  },
-  {
-   "slug": "dewormer",
-   "name": "Dewormer",
-   "words": [
-    "allwormer",
-    "allwormers",
-    "dewormer",
-    "deworming",
-    "drontal",
-    "heartworm",
-    "interceptor",
-    "milprazon",
-    "panacur",
-    "profender",
-    "wormer",
-    "wormers",
-    "worming paste",
-    "worming tablets"
-   ],
-   "have": 54,
-   "url": "/type/dewormer/"
-  },
-  {
    "slug": "pet-medication",
    "name": "Pet medication",
    "words": [
@@ -172,6 +150,28 @@
    ],
    "have": 47,
    "url": "/type/pet-medication/"
+  },
+  {
+   "slug": "dewormer",
+   "name": "Dewormer",
+   "words": [
+    "allwormer",
+    "allwormers",
+    "dewormer",
+    "deworming",
+    "drontal",
+    "heartworm",
+    "interceptor",
+    "milprazon",
+    "panacur",
+    "profender",
+    "wormer",
+    "wormers",
+    "worming paste",
+    "worming tablets"
+   ],
+   "have": 46,
+   "url": "/type/dewormer/"
   },
   {
    "slug": "deodorant",
@@ -201,7 +201,7 @@
     "software",
     "video converter"
    ],
-   "have": 42,
+   "have": 43,
    "url": "/type/software/"
   },
   {
@@ -249,40 +249,18 @@
     "vacuum",
     "vacuum cleaner"
    ],
-   "have": 32,
+   "have": 33,
    "url": "/type/vacuum/"
   },
   {
-   "slug": "video-game",
-   "name": "Video game",
+   "slug": "water-filter",
+   "name": "Water filter",
    "words": [
-    "pc game",
-    "ps5 game",
-    "switch game",
-    "video game",
-    "xbox game"
+    "water filter",
+    "water filters"
    ],
-   "have": 32,
-   "url": "/type/video-game/"
-  },
-  {
-   "slug": "vitamins",
-   "name": "Vitamins or supplements",
-   "words": [
-    "capsules",
-    "collagen powder",
-    "fish oil",
-    "multivitamin",
-    "omega 3",
-    "probiotic",
-    "softgels",
-    "supplement",
-    "vitamin",
-    "vitamins",
-    "vitamins or supplements"
-   ],
-   "have": 32,
-   "url": "/type/vitamins/"
+   "have": 31,
+   "url": "/type/water-filter/"
   },
   {
    "slug": "home-battery",
@@ -301,6 +279,52 @@
    "url": "/type/home-battery/"
   },
   {
+   "slug": "vitamins",
+   "name": "Vitamins or supplements",
+   "words": [
+    "capsules",
+    "collagen powder",
+    "fish oil",
+    "multivitamin",
+    "omega 3",
+    "probiotic",
+    "softgels",
+    "supplement",
+    "vitamin",
+    "vitamins",
+    "vitamins or supplements"
+   ],
+   "have": 28,
+   "url": "/type/vitamins/"
+  },
+  {
+   "slug": "video-game",
+   "name": "Video game",
+   "words": [
+    "pc game",
+    "ps5 game",
+    "switch game",
+    "video game",
+    "xbox game"
+   ],
+   "have": 27,
+   "url": "/type/video-game/"
+  },
+  {
+   "slug": "diecast-model",
+   "name": "Die-cast model",
+   "words": [
+    "die-cast",
+    "die-cast model",
+    "diecast",
+    "model car",
+    "model kit",
+    "scale model"
+   ],
+   "have": 26,
+   "url": "/type/diecast-model/"
+  },
+  {
    "slug": "cleanser",
    "name": "Face cleanser",
    "words": [
@@ -310,19 +334,8 @@
     "facial cleanser",
     "micellar water"
    ],
-   "have": 24,
+   "have": 25,
    "url": "/type/cleanser/"
-  },
-  {
-   "slug": "knee-brace",
-   "name": "Knee brace",
-   "words": [
-    "knee brace",
-    "knee sleeve",
-    "knee support"
-   ],
-   "have": 24,
-   "url": "/type/knee-brace/"
   },
   {
    "slug": "network-cable",
@@ -344,30 +357,30 @@
    "url": "/type/network-cable/"
   },
   {
-   "slug": "diecast-model",
-   "name": "Die-cast model",
+   "slug": "knee-brace",
+   "name": "Knee brace",
    "words": [
-    "die-cast",
-    "die-cast model",
-    "diecast",
-    "model car",
-    "model kit",
-    "scale model"
+    "knee brace",
+    "knee sleeve",
+    "knee support"
    ],
    "have": 23,
-   "url": "/type/diecast-model/"
+   "url": "/type/knee-brace/"
   },
   {
-   "slug": "beauty-gift-set",
-   "name": "Beauty gift set",
+   "slug": "action-figure",
+   "name": "Action figure",
    "words": [
-    "beauty gift set",
-    "fragrance set",
-    "gift set",
-    "pc gift set"
+    "action figure",
+    "figure",
+    "figurine",
+    "funko pop",
+    "statue",
+    "statue collectible",
+    "vinyl figure"
    ],
    "have": 22,
-   "url": "/type/beauty-gift-set/"
+   "url": "/type/action-figure/"
   },
   {
    "slug": "body-wash",
@@ -388,34 +401,32 @@
     "dash camera",
     "dashcam"
    ],
-   "have": 21,
+   "have": 22,
    "url": "/type/dash-cam/"
   },
   {
-   "slug": "action-figure",
-   "name": "Action figure",
+   "slug": "movie",
+   "name": "Film",
    "words": [
-    "action figure",
-    "figure",
-    "figurine",
-    "funko pop",
-    "statue",
-    "statue collectible",
-    "vinyl figure"
+    "4k ultra hd",
+    "blu-ray",
+    "dvd",
+    "film"
    ],
-   "have": 17,
-   "url": "/type/action-figure/"
+   "have": 21,
+   "url": "/type/movie/"
   },
   {
-   "slug": "back-brace",
-   "name": "Back brace",
+   "slug": "beauty-gift-set",
+   "name": "Beauty gift set",
    "words": [
-    "back brace",
-    "back support belt",
-    "lumbar brace"
+    "beauty gift set",
+    "fragrance set",
+    "gift set",
+    "pc gift set"
    ],
-   "have": 15,
-   "url": "/type/back-brace/"
+   "have": 16,
+   "url": "/type/beauty-gift-set/"
   },
   {
    "slug": "serum",
@@ -428,6 +439,17 @@
    ],
    "have": 15,
    "url": "/type/serum/"
+  },
+  {
+   "slug": "back-brace",
+   "name": "Back brace",
+   "words": [
+    "back brace",
+    "back support belt",
+    "lumbar brace"
+   ],
+   "have": 14,
+   "url": "/type/back-brace/"
   },
   {
    "slug": "projector",
@@ -446,7 +468,7 @@
     "portable charger",
     "power bank"
    ],
-   "have": 12,
+   "have": 13,
    "url": "/type/power-bank/"
   },
   {
@@ -484,16 +506,20 @@
    "url": "/type/pet-supplement/"
   },
   {
-   "slug": "movie",
-   "name": "Film",
+   "slug": "charger",
+   "name": "Charger or cable",
    "words": [
-    "4k ultra hd",
-    "blu-ray",
-    "dvd",
-    "film"
+    "charger or cable",
+    "charging cable",
+    "charging dock",
+    "charging station",
+    "lightning cable",
+    "usb c cable",
+    "usb charger",
+    "wall charger"
    ],
    "have": 10,
-   "url": "/type/movie/"
+   "url": "/type/charger/"
   },
   {
    "slug": "treadmill",
@@ -517,20 +543,14 @@
    "url": "/type/bluetooth-speaker/"
   },
   {
-   "slug": "charger",
-   "name": "Charger or cable",
+   "slug": "keyboard",
+   "name": "Keyboard",
    "words": [
-    "charger or cable",
-    "charging cable",
-    "charging dock",
-    "charging station",
-    "lightning cable",
-    "usb c cable",
-    "usb charger",
-    "wall charger"
+    "keyboard",
+    "mechanical keyboard"
    ],
-   "have": 9,
-   "url": "/type/charger/"
+   "have": 8,
+   "url": "/type/keyboard/"
   },
   {
    "slug": "internal-drive",
@@ -547,16 +567,6 @@
    "url": "/type/internal-drive/"
   },
   {
-   "slug": "keyboard",
-   "name": "Keyboard",
-   "words": [
-    "keyboard",
-    "mechanical keyboard"
-   ],
-   "have": 7,
-   "url": "/type/keyboard/"
-  },
-  {
    "slug": "headphones",
    "name": "Headphones",
    "words": [
@@ -568,41 +578,26 @@
    "url": "/type/headphones/"
   },
   {
-   "slug": "car-battery-charger",
-   "name": "Battery charger or jump starter",
+   "slug": "trail-camera",
+   "name": "Trail camera",
    "words": [
-    "battery charger car",
-    "battery charger or jump starter",
-    "battery maintainer",
-    "jump starter",
-    "trickle charger"
+    "game camera",
+    "trail cam",
+    "trail camera"
    ],
-   "have": 4,
-   "url": "/type/car-battery-charger/"
+   "have": 5,
+   "url": "/type/trail-camera/"
   },
   {
-   "slug": "bicycle",
-   "name": "Bicycle",
+   "slug": "ankle-brace",
+   "name": "Ankle brace",
    "words": [
-    "bicycle",
-    "e-bike",
-    "electric bike",
-    "mountain bike",
-    "road bike"
+    "ankle brace",
+    "ankle sleeve",
+    "ankle support"
    ],
    "have": 4,
-   "url": "/type/bicycle/"
-  },
-  {
-   "slug": "chocolate",
-   "name": "Chocolate",
-   "words": [
-    "chocolate",
-    "chocolate box",
-    "truffles"
-   ],
-   "have": 4,
-   "url": "/type/chocolate/"
+   "url": "/type/ankle-brace/"
   },
   {
    "slug": "earbuds",
@@ -678,17 +673,6 @@
    "url": "/type/surge-protector/"
   },
   {
-   "slug": "trail-camera",
-   "name": "Trail camera",
-   "words": [
-    "game camera",
-    "trail cam",
-    "trail camera"
-   ],
-   "have": 4,
-   "url": "/type/trail-camera/"
-  },
-  {
    "slug": "transceiver",
    "name": "Transceiver",
    "words": [
@@ -700,15 +684,17 @@
    "url": "/type/transceiver/"
   },
   {
-   "slug": "ankle-brace",
-   "name": "Ankle brace",
+   "slug": "bicycle",
+   "name": "Bicycle",
    "words": [
-    "ankle brace",
-    "ankle sleeve",
-    "ankle support"
+    "bicycle",
+    "e-bike",
+    "electric bike",
+    "mountain bike",
+    "road bike"
    ],
    "have": 3,
-   "url": "/type/ankle-brace/"
+   "url": "/type/bicycle/"
   },
   {
    "slug": "binoculars",
@@ -734,18 +720,6 @@
    "url": "/type/coffee-grinder/"
   },
   {
-   "slug": "curtains",
-   "name": "Curtains",
-   "words": [
-    "blackout curtain",
-    "curtain",
-    "curtains",
-    "drapes"
-   ],
-   "have": 3,
-   "url": "/type/curtains/"
-  },
-  {
    "slug": "desk",
    "name": "Desk",
    "words": [
@@ -769,6 +743,23 @@
    ],
    "have": 3,
    "url": "/type/docking-station/"
+  },
+  {
+   "slug": "ev-charging",
+   "name": "EV charging",
+   "words": [
+    "ccs to tesla",
+    "charging adapter",
+    "ev charger",
+    "ev charging",
+    "ev charging cable",
+    "j1772",
+    "level 2 charger",
+    "nacs adapter",
+    "tesla to j1772"
+   ],
+   "have": 3,
+   "url": "/type/ev-charging/"
   },
   {
    "slug": "monitor",
@@ -1265,6 +1256,19 @@
    "words": [
     "batteries bulbs",
     "battery bulb"
+   ],
+   "have": 0,
+   "url": ""
+  },
+  {
+   "slug": "car-battery-charger",
+   "name": "Battery charger or jump starter",
+   "words": [
+    "battery charger car",
+    "battery charger or jump starter",
+    "battery maintainer",
+    "jump starter",
+    "trickle charger"
    ],
    "have": 0,
    "url": ""
@@ -2044,6 +2048,17 @@
    "url": ""
   },
   {
+   "slug": "chocolate",
+   "name": "Chocolate",
+   "words": [
+    "chocolate",
+    "chocolate box",
+    "truffles"
+   ],
+   "have": 0,
+   "url": ""
+  },
+  {
    "slug": "circuit-tester",
    "name": "Circuit tester",
    "words": [
@@ -2395,6 +2410,18 @@
     "crib bedding",
     "crib sheet",
     "crib sheets"
+   ],
+   "have": 0,
+   "url": ""
+  },
+  {
+   "slug": "curtains",
+   "name": "Curtains",
+   "words": [
+    "blackout curtain",
+    "curtain",
+    "curtains",
+    "drapes"
    ],
    "have": 0,
    "url": ""
@@ -2932,23 +2959,6 @@
    "words": [
     "dvi-hdmi adapter",
     "dvi-hdmi adapters"
-   ],
-   "have": 0,
-   "url": ""
-  },
-  {
-   "slug": "ev-charging",
-   "name": "EV charging",
-   "words": [
-    "ccs to tesla",
-    "charging adapter",
-    "ev charger",
-    "ev charging",
-    "ev charging cable",
-    "j1772",
-    "level 2 charger",
-    "nacs adapter",
-    "tesla to j1772"
    ],
    "have": 0,
    "url": ""
@@ -6972,16 +6982,6 @@
    "words": [
     "water bottle cage",
     "water bottle cages"
-   ],
-   "have": 0,
-   "url": ""
-  },
-  {
-   "slug": "water-filter",
-   "name": "Water filter",
-   "words": [
-    "water filter",
-    "water filters"
    ],
    "have": 0,
    "url": ""
