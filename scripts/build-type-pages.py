@@ -1048,6 +1048,28 @@ def out_of_stock_page(type_slug, spec, stamp, siblings,
             if len(related) >= 6:
                 break
     related = related[:6]
+
+    # MJ, 25 Dec: "And also pillows. I don't understand. You think Amazon
+    # doesn't sell pillows?"
+    #
+    # /type/pillow/ carried 60 live Amazon pillow deals AND a block headed
+    # "Related deals we do have" holding an espresso machine and lace
+    # curtains. Those came from our own pools: we stock no pillows there, so
+    # the block reached for anything sharing a department and found coffee.
+    # It read as if the site had no pillows, directly above sixty of them.
+    #
+    # This template is only ever used for a type our own pools cannot fill.
+    # Such a page either has Amazon stock, and needs no padding, or has
+    # nothing, and should say so honestly. Either way unrelated products are
+    # the wrong answer, so the block goes entirely.
+    #
+    # Deciding this by counting live Amazon rows, as the first version did,
+    # also made the page non-deterministic: the count moves every rebuild,
+    # so the page differed from its committed copy on every CI run and the
+    # gate went red each time. That is what has been mailing him failure
+    # notices. A rule with no live data in it cannot do that.
+    related = []
+
     cards_html = ""
     if related:
         rendered = [card(it, history or {}, False, matches) for _, it in related]
@@ -1260,7 +1282,15 @@ def main() -> int:
     # The Amazon-only pages. Same template as a type that has sold out --
     # it already carries noindex and the live band, which is exactly the
     # shape wanted here: nothing for a crawler, a full shelf for a shopper.
-    all_slugs = sorted(set(order) | set(amazon_only))
+    # Siblings come from the pool-backed types ONLY, never from the
+    # Amazon-carried set.
+    #
+    # amazon_only is derived from live stock, so it shifts on every rebuild.
+    # Feeding it into sibling lists made every page on the site differ from
+    # its committed copy on every run, which is what turned gate check 42
+    # red again and again and mailed MJ a failure notice each time. `order`
+    # comes from the committed pool files and holds still.
+    all_slugs = sorted(order)
     for slug in sorted(amazon_only):
         sibs = [s for s in all_slugs if s != slug
                 and set(pt.TYPES[s]["depts"]) & set(pt.TYPES[slug]["depts"])]
