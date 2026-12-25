@@ -901,7 +901,7 @@ footer{
 <script src="js/hallway.js?v=d7d4e834" defer></script>
 <script src="js/supabase-config.js?v=c887ca27"></script>
 <script src="js/supabase-client.js?v=825bf4da"></script>
-  <link rel="stylesheet" href="/css/ebf-card.css?v=febd3b72">
+  <link rel="stylesheet" href="/css/ebf-card.css?v=8689ded4">
 </head>
 <body>
 
@@ -1759,22 +1759,20 @@ footer{
 </div>
 
 <!-- ══ NEWSLETTER ══ -->
-<div class="newsletter">
-  <div class="nl-icon">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
-    </svg>
-  </div>
-  <div class="nl-text">
-    <div class="nl-title">Free Weekly Newsletter</div>
-    <div class="nl-desc">The best new deals and top picks from Everyday Black Friday — one email a week, free. Everyday Plus members get the deals daily.</div>
-  </div>
-  <form class="nl-form" onsubmit="subscribeNewsletter(event)">
-    <input class="nl-input" type="email" id="nlEmail" placeholder="Enter your email address" required autocomplete="email">
-    <button class="nl-btn" type="submit">
-      Subscribe
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-    </button>
+<!-- MJ's EBF Weekly bar, 25 Dec. His artwork, cropped to the glowing rim
+     and nothing outside it. The email box and Subscribe button are painted
+     into the picture, so the real input and button sit exactly on them and
+     are invisible; the existing handler and toast are unchanged. This
+     replaces the hand-built block that used a drawn envelope icon. -->
+<div class="ebf-weekly">
+  <img src="/assets/design/card/ebf-weekly-bar.webp" width="2109" height="229"
+       alt="The EBF Weekly — a free weekly roundup of standout deals and price drops"
+       loading="lazy" decoding="async">
+  <form onsubmit="subscribeNewsletter(event)">
+    <label class="sr-only" for="nlEmail">Your email address</label>
+    <input type="email" id="nlEmail" placeholder="Your email address" required
+           autocomplete="email" aria-label="Your email address">
+    <button type="submit" aria-label="Subscribe to the EBF Weekly">Subscribe</button>
   </form>
 </div>
 
