@@ -87,7 +87,11 @@ jobs:
           # build-type-pages.py, so the gate wrote type/*.html itself and
           # failed the run for its own output. One shared list now, guarded
           # by scripts/check-rebuild-list.py.
-          scripts/rebuild-generated.sh
+          # EBF_NO_FETCH: rebuild from the data in this commit rather than
+          # re-fetching Amazon. A checker that fetches compares today's
+          # catalogue against an older commit and can only go red. See
+          # the comment in scripts/rebuild-generated.sh.
+          EBF_NO_FETCH=1 scripts/rebuild-generated.sh
       - name: Stage before the gate
         run: |
           git add -A

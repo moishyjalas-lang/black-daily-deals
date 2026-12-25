@@ -78,7 +78,32 @@ if extra:
         print("  !   %s" % e)
     print("  ! harmless, but it means the two lists have drifted.")
 
-if missing or extra or site_missing or orphaned:
+# ANY WORKFLOW THAT RUNS THE GATE MUST NOT FETCH FIRST.
+#
+# 25 Dec: pr-check.yml was fixed and two others were not, so the failure
+# emails carried on from amazon-shelf-check.yml. A checker that re-fetches
+# Amazon is comparing today's catalogue against an older commit, and can only
+# go red. Fixing the three by hand fixes today; this stops a fourth.
+wf = root / ".github" / "workflows"
+fetching = []
+for f in sorted(wf.glob("*.yml")):
+    body = f.read_text()
+    if "gate.py" in body and "rebuild-generated.sh" in body:
+        for line in body.splitlines():
+            bare = line.strip()
+            if bare.startswith("#"):
+                continue          # a comment mentioning it is not running it
+            if "rebuild-generated.sh" in bare and "EBF_NO_FETCH" not in bare:
+                fetching.append("%s: %s" % (f.name, line.strip()))
+
+if fetching:
+    print("  ! these run the gate but refresh from Amazon first:")
+    for x in fetching:
+        print("  !   %s" % x)
+    print("  ! the gate would judge today's stock against an older commit.")
+    print("  ! prefix the command with EBF_NO_FETCH=1.")
+
+if missing or extra or site_missing or orphaned or fetching:
     sys.exit(1)
 
 print("  gate, rebuild-generated.sh and rebuild-site.py agree on all %d builders" % len(in_gate))
