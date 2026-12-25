@@ -125,7 +125,12 @@ def main():
             name = (sub.get("name") or "").strip()
             if not name:
                 continue
-            words = re.sub(r"[^a-z0-9 ]+", " ", name.lower()).split()
+            # Hyphens count as spaces. "Tip-Ups" and "Air-Dried" passed the
+            # two-word test as single words and became types with a one-word
+            # phrase, which is exactly what that test exists to stop. They
+            # happened to be harmless (0, 0 and 7 products), but the next one
+            # might not be.
+            words = re.sub(r"[^a-z0-9]+", " ", name.lower()).split()
             if (len(words) < 2
                     or any(w in VAGUE for w in words)
                     or name.lower() in VAGUE):
