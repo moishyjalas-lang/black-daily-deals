@@ -314,6 +314,19 @@ STEPS = [
         "cached 24 hours, and this repository is the live site and is kept.",
     ),
     (
+        "Give every shelf a product type before anything classifies stock",
+        ["python3", "scripts/autofill-types.py"],
+        "A shelf fills by: search Amazon for its name, classify what comes "
+        "back, match the type to the shelf. The middle step knew 264 things "
+        "and had no type for a hammer, pliers, a hex key, a sander or a "
+        "nailer, and 'grinder' meant only a coffee grinder, so stock fetched "
+        "for those shelves had nowhere to land. MJ, 25 Dec: 'Automatic. So "
+        "when I give you more subcategories, you also fill.' This runs first "
+        "so a shelf added today has a type before classification. It reads "
+        "the committed category tree and adds nothing once a shelf has a "
+        "type, so it cannot churn the build.",
+    ),
+    (
         "Give Amazon's products a route onto the type pages",
         ["python3", "scripts/build-amazon-types.py"],
         "build-type-pages.py reads four pool files and Amazon is in none of "

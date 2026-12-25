@@ -54,6 +54,11 @@ python3 scripts/build-sitemap.py
 # Amazon -> type mapping. MUST run before build-type-pages.py, which reads
 # the file it writes. ASINs only: titles are read to decide the type and
 # thrown away, because this repo is the live web root.
+# Give any new shelf a product type BEFORE anything classifies stock.
+# MJ, 25 Dec: "Automatic. So when I give you more subcategories, you
+# also fill." It reads the committed category tree, so it is
+# deterministic and adds nothing once a shelf already has a type.
+python3 scripts/autofill-types.py
 python3 scripts/build-amazon-types.py
 python3 scripts/build-amazon-subcats.py
 

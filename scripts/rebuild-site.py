@@ -221,6 +221,7 @@ STEPS = [
     # exist, so a department added by this very rebuild answers at
     # /electronics/ and not only at /deals/electronics/. Cheap, and it must
     # run wherever the gate runs it or check-rebuild-list.py goes red.
+    Step("autofill-types.py"),
     Step("build-amazon-types.py"),
     Step("build-amazon-subcats.py"),
     Step("build-everyday-items.py"),
