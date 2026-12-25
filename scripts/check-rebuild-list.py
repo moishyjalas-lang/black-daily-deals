@@ -26,8 +26,35 @@ in_shell = set(re.findall(r'python3\s+(scripts/build-[a-z0-9-]+\.py)', shell))
 site = (root / "scripts" / "rebuild-site.py").read_text()
 in_site = set("scripts/" + m for m in re.findall(r'Step\("(build-[a-z0-9-]+\.py)"', site))
 
+# Builders that FETCH FROM AMAZON. These must run before staging and must
+# NOT run inside the gate.
+#
+# 25 Dec: the gate ran them, so every CI run re-fetched Amazon, rebuilt the
+# data from whatever was in stock at that moment, and then found that the
+# pages built from it differed from the ones committed minutes earlier. Check
+# 43 went red and mailed MJ a failure notice for work that was entirely
+# correct -- the live catalogue had simply moved underneath it.
+#
+# The gate's job is to prove the committed pages match the committed DATA.
+# Refreshing the data is the nightly jobs' job. Keeping the two apart is what
+# makes the gate deterministic.
+LIVE_DATA_BUILDERS = {
+    "scripts/build-amazon-subcats.py",
+    "scripts/build-amazon-types.py",
+    "scripts/build-coupons-page.py",
+    "scripts/build-everyday-items.py",
+}
+
 missing = sorted(in_gate - in_shell)
-extra = sorted(in_shell - in_gate)
+extra = sorted(in_shell - in_gate - LIVE_DATA_BUILDERS)
+
+# they still have to run somewhere, or the data would never refresh at all
+orphaned = sorted(LIVE_DATA_BUILDERS - in_shell) + sorted(LIVE_DATA_BUILDERS - in_site)
+if orphaned:
+    print("  ! these fetch from Amazon and nothing refreshes them any more:")
+    for o in sorted(set(orphaned)):
+        print("  !   %s" % o)
+    print("  ! add them back to rebuild-generated.sh and rebuild-site.py.")
 site_missing = sorted(in_gate - in_site)
 
 if site_missing:
@@ -48,7 +75,7 @@ if extra:
         print("  !   %s" % e)
     print("  ! harmless, but it means the two lists have drifted.")
 
-if missing or extra or site_missing:
+if missing or extra or site_missing or orphaned:
     sys.exit(1)
 
 print("  gate, rebuild-generated.sh and rebuild-site.py agree on all %d builders" % len(in_gate))

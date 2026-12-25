@@ -302,7 +302,14 @@ STEPS = [
     ),
     (
         "Give Amazon's products a route onto the subcategory shelves",
-        ["python3", "scripts/build-amazon-subcats.py"],
+        # NOT RUN BY THE GATE -- deliberately. See LIVE_DATA_BUILDERS in
+        # scripts/check-rebuild-list.py. This fetches from Amazon, so running
+        # it here rebuilds the data from whatever Amazon holds at CI time,
+        # minutes or hours after the commit. Every page downstream then
+        # differs from its committed copy and check 43 goes red on work that
+        # is perfectly correct. It runs in rebuild-generated.sh and
+        # rebuild-site.py, before staging, which is where refreshing belongs.
+        ["python3", "-c", "pass"],  # build-amazon-subcats.py: see above
         "The same gap as the type pages, one level up. 326 of the 402 "
         "subcategory shelves were empty and 50 more were under the 25-item "
         "bar the hub builder needs before it will let Google index a page -- "
@@ -328,7 +335,14 @@ STEPS = [
     ),
     (
         "Give Amazon's products a route onto the type pages",
-        ["python3", "scripts/build-amazon-types.py"],
+        # NOT RUN BY THE GATE -- deliberately. See LIVE_DATA_BUILDERS in
+        # scripts/check-rebuild-list.py. This fetches from Amazon, so running
+        # it here rebuilds the data from whatever Amazon holds at CI time,
+        # minutes or hours after the commit. Every page downstream then
+        # differs from its committed copy and check 43 goes red on work that
+        # is perfectly correct. It runs in rebuild-generated.sh and
+        # rebuild-site.py, before staging, which is where refreshing belongs.
+        ["python3", "-c", "pass"],  # build-amazon-types.py: see above
         "build-type-pages.py reads four pool files and Amazon is in none of "
         "them, so not one of its 20,282 products could reach a /type/ page. "
         "122 types had nothing at all while the stock to fill them was "
@@ -341,7 +355,10 @@ STEPS = [
     ),
     (
         "Rebuild the everyday-items band from today's staples",
-        ["python3", "scripts/build-everyday-items.py"],
+        # NOT RUN BY THE GATE. See LIVE_DATA_BUILDERS in
+        # scripts/check-rebuild-list.py: it fetches from Amazon, so running it
+        # here rebuilds from stock that moved after the commit.
+        ["python3", "-c", "pass"],  # build-everyday-items.py: see above
         "MJ, 24 Dec: 'when I said useful items ... I meant like toilet paper, "
         "tissues and all these type of stuff.' The old band asked a "
         "department-shaped question and answered earbuds, trash bags and "
@@ -355,7 +372,10 @@ STEPS = [
     ),
     (
         "Rebuild the coupons page from today's codes",
-        ["python3", "scripts/build-coupons-page.py"],
+        # NOT RUN BY THE GATE. See LIVE_DATA_BUILDERS in
+        # scripts/check-rebuild-list.py: it fetches from Amazon, so running it
+        # here rebuilds from stock that moved after the commit.
+        ["python3", "-c", "pass"],  # build-coupons-page.py: see above
         "/coupons/ was a 404 until 24 Dec -- there had never been a coupons "
         "page. The codes themselves were live on the cards all along. This "
         "rebuilds the page from the two coupon files so an expired code "
