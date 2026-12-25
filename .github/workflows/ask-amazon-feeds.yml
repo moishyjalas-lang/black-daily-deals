@@ -1,0 +1,26 @@
+
+# Ask Amazon which Creators API feeds this account has.
+#
+# Read-only and manual. It downloads no feed and writes nothing. It exists
+# because the answer to "do we have the deals feed?" is one request away and
+# nobody has to speculate about it.
+name: Ask Amazon which feeds we have
+
+on:
+  workflow_dispatch:
+
+jobs:
+  ask:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Ask Amazon
+        env:
+          AMAZON_CREATORS_CLIENT_ID: ${{ secrets.AMAZON_CREATORS_CLIENT_ID }}
+          AMAZON_CREATORS_CLIENT_SECRET: ${{ secrets.AMAZON_CREATORS_CLIENT_SECRET }}
+        run: python3 scripts/ask-amazon-feeds.py
