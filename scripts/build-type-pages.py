@@ -553,6 +553,7 @@ def page(type_slug, spec, items, history, stamp, siblings, matches):
   </div>
 
   <p class="standfirst">{lead}</p>
+{guide_html(type_slug)}
 
   <div class="readmore">
 {HOW_WE_PICK}
