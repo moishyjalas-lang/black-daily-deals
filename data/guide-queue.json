@@ -6,24 +6,12 @@
     "router"
   ],
   "next_up": [
-    "perfume",
     "vitamins",
-    "moisturizer"
+    "perfume",
+    "plush-toy"
   ],
-  "waiting": 103,
+  "waiting": 97,
   "queue": [
-    {
-      "slug": "perfume",
-      "name": "Perfume or cologne",
-      "departments": [
-        "beauty"
-      ],
-      "live_in_stock": 59,
-      "at_25_or_more": 59,
-      "best_discount": 57,
-      "score": 118.0,
-      "rank": 1
-    },
     {
       "slug": "vitamins",
       "name": "Vitamins or supplements",
@@ -31,11 +19,36 @@
         "health",
         "food"
       ],
-      "live_in_stock": 57,
-      "at_25_or_more": 57,
+      "live_in_stock": 60,
+      "at_25_or_more": 60,
       "best_discount": 67,
-      "score": 114.0,
+      "score": 120.0,
+      "rank": 1
+    },
+    {
+      "slug": "perfume",
+      "name": "Perfume or cologne",
+      "departments": [
+        "beauty"
+      ],
+      "live_in_stock": 60,
+      "at_25_or_more": 59,
+      "best_discount": 57,
+      "score": 119.0,
       "rank": 2
+    },
+    {
+      "slug": "plush-toy",
+      "name": "Plush toy",
+      "departments": [
+        "toys",
+        "baby"
+      ],
+      "live_in_stock": 59,
+      "at_25_or_more": 53,
+      "best_discount": 68,
+      "score": 112.0,
+      "rank": 3
     },
     {
       "slug": "moisturizer",
@@ -45,48 +58,10 @@
         "health"
       ],
       "live_in_stock": 59,
-      "at_25_or_more": 54,
-      "best_discount": 50,
-      "score": 113.0,
-      "rank": 3
-    },
-    {
-      "slug": "pet-medication",
-      "name": "Pet medication",
-      "departments": [
-        "pets"
-      ],
-      "live_in_stock": 58,
-      "at_25_or_more": 54,
-      "best_discount": 53,
-      "score": 112.0,
-      "rank": 4
-    },
-    {
-      "slug": "diecast-model",
-      "name": "Die-cast model",
-      "departments": [
-        "collectibles-art",
-        "toys"
-      ],
-      "live_in_stock": 57,
-      "at_25_or_more": 52,
-      "best_discount": 64,
+      "at_25_or_more": 50,
+      "best_discount": 62,
       "score": 109.0,
-      "rank": 5
-    },
-    {
-      "slug": "headphones",
-      "name": "Headphones",
-      "departments": [
-        "electronics",
-        "computers"
-      ],
-      "live_in_stock": 60,
-      "at_25_or_more": 44,
-      "best_discount": 79,
-      "score": 104.0,
-      "rank": 6
+      "rank": 4
     },
     {
       "slug": "luggage",
@@ -97,23 +72,23 @@
         "sports"
       ],
       "live_in_stock": 60,
-      "at_25_or_more": 44,
+      "at_25_or_more": 43,
       "best_discount": 67,
-      "score": 104.0,
-      "rank": 7
+      "score": 103.0,
+      "rank": 5
     },
     {
-      "slug": "plush-toy",
-      "name": "Plush toy",
+      "slug": "puzzle",
+      "name": "Puzzle",
       "departments": [
         "toys",
-        "baby"
+        "collectibles-art"
       ],
       "live_in_stock": 60,
       "at_25_or_more": 42,
-      "best_discount": 68,
+      "best_discount": 60,
       "score": 102.0,
-      "rank": 8
+      "rank": 6
     },
     {
       "slug": "lipstick",
@@ -125,7 +100,7 @@
       "at_25_or_more": 41,
       "best_discount": 50,
       "score": 101.0,
-      "rank": 9
+      "rank": 7
     },
     {
       "slug": "live-plant",
@@ -138,7 +113,7 @@
       "at_25_or_more": 42,
       "best_discount": 63,
       "score": 100.0,
-      "rank": 10
+      "rank": 8
     },
     {
       "slug": "sunscreen",
@@ -148,10 +123,197 @@
         "health"
       ],
       "live_in_stock": 60,
-      "at_25_or_more": 39,
+      "at_25_or_more": 40,
       "best_discount": 57,
-      "score": 99.0,
+      "score": 100.0,
+      "rank": 9
+    },
+    {
+      "slug": "bicycle",
+      "name": "Bicycle",
+      "departments": [
+        "sports",
+        "auto"
+      ],
+      "live_in_stock": 60,
+      "at_25_or_more": 38,
+      "best_discount": 67,
+      "score": 98.0,
+      "rank": 10
+    },
+    {
+      "slug": "pet-medication",
+      "name": "Pet medication",
+      "departments": [
+        "pets"
+      ],
+      "live_in_stock": 55,
+      "at_25_or_more": 40,
+      "best_discount": 63,
+      "score": 95.0,
       "rank": 11
+    },
+    {
+      "slug": "board-game",
+      "name": "Board game",
+      "departments": [
+        "toys",
+        "videogames"
+      ],
+      "live_in_stock": 58,
+      "at_25_or_more": 36,
+      "best_discount": 53,
+      "score": 94.0,
+      "rank": 12
+    },
+    {
+      "slug": "comforter",
+      "name": "Comforter or duvet",
+      "departments": [
+        "home",
+        "mattresses"
+      ],
+      "live_in_stock": 58,
+      "at_25_or_more": 35,
+      "best_discount": 76,
+      "score": 93.0,
+      "rank": 13
+    },
+    {
+      "slug": "backpack",
+      "name": "Backpack",
+      "departments": [
+        "office-school",
+        "travel",
+        "everyday",
+        "sports"
+      ],
+      "live_in_stock": 57,
+      "at_25_or_more": 35,
+      "best_discount": 68,
+      "score": 92.0,
+      "rank": 14
+    },
+    {
+      "slug": "hair-straightener",
+      "name": "Straightener or curler",
+      "departments": [
+        "beauty",
+        "electronics"
+      ],
+      "live_in_stock": 59,
+      "at_25_or_more": 33,
+      "best_discount": 57,
+      "score": 92.0,
+      "rank": 15
+    },
+    {
+      "slug": "mirror",
+      "name": "Mirror",
+      "departments": [
+        "home",
+        "beauty"
+      ],
+      "live_in_stock": 56,
+      "at_25_or_more": 28,
+      "best_discount": 50,
+      "score": 84.0,
+      "rank": 16
+    },
+    {
+      "slug": "cleanser",
+      "name": "Face cleanser",
+      "departments": [
+        "beauty",
+        "health"
+      ],
+      "live_in_stock": 49,
+      "at_25_or_more": 34,
+      "best_discount": 49,
+      "score": 83.0,
+      "rank": 17
+    },
+    {
+      "slug": "lego-set",
+      "name": "Building set",
+      "departments": [
+        "toys",
+        "collectibles-art"
+      ],
+      "live_in_stock": 57,
+      "at_25_or_more": 24,
+      "best_discount": 60,
+      "score": 81.0,
+      "rank": 18
+    },
+    {
+      "slug": "power-bank",
+      "name": "Power bank",
+      "departments": [
+        "electronics",
+        "computers",
+        "power",
+        "travel"
+      ],
+      "live_in_stock": 50,
+      "at_25_or_more": 30,
+      "best_discount": 62,
+      "score": 80.0,
+      "rank": 19
+    },
+    {
+      "slug": "diecast-model",
+      "name": "Die-cast model",
+      "departments": [
+        "collectibles-art",
+        "toys"
+      ],
+      "live_in_stock": 42,
+      "at_25_or_more": 35,
+      "best_discount": 64,
+      "score": 77.0,
+      "rank": 20
+    },
+    {
+      "slug": "desk",
+      "name": "Desk",
+      "departments": [
+        "office-school",
+        "home",
+        "computers"
+      ],
+      "live_in_stock": 53,
+      "at_25_or_more": 21,
+      "best_discount": 58,
+      "score": 74.0,
+      "rank": 21
+    },
+    {
+      "slug": "conditioner",
+      "name": "Conditioner",
+      "departments": [
+        "beauty",
+        "health"
+      ],
+      "live_in_stock": 53,
+      "at_25_or_more": 19,
+      "best_discount": 56,
+      "score": 72.0,
+      "rank": 22
+    },
+    {
+      "slug": "storage-bins",
+      "name": "Storage bins",
+      "departments": [
+        "home",
+        "everyday",
+        "office-school"
+      ],
+      "live_in_stock": 49,
+      "at_25_or_more": 23,
+      "best_discount": 50,
+      "score": 72.0,
+      "rank": 23
     },
     {
       "slug": "network-cable",
@@ -163,147 +325,11 @@
         "power",
         "auto"
       ],
-      "live_in_stock": 56,
-      "at_25_or_more": 39,
+      "live_in_stock": 43,
+      "at_25_or_more": 28,
       "best_discount": 61,
-      "score": 95.0,
-      "rank": 12
-    },
-    {
-      "slug": "backpack",
-      "name": "Backpack",
-      "departments": [
-        "office-school",
-        "travel",
-        "everyday",
-        "sports"
-      ],
-      "live_in_stock": 60,
-      "at_25_or_more": 34,
-      "best_discount": 50,
-      "score": 94.0,
-      "rank": 13
-    },
-    {
-      "slug": "power-bank",
-      "name": "Power bank",
-      "departments": [
-        "electronics",
-        "computers",
-        "power",
-        "travel"
-      ],
-      "live_in_stock": 60,
-      "at_25_or_more": 34,
-      "best_discount": 62,
-      "score": 94.0,
-      "rank": 14
-    },
-    {
-      "slug": "comforter",
-      "name": "Comforter or duvet",
-      "departments": [
-        "home",
-        "mattresses"
-      ],
-      "live_in_stock": 53,
-      "at_25_or_more": 36,
-      "best_discount": 76,
-      "score": 89.0,
-      "rank": 15
-    },
-    {
-      "slug": "mirror",
-      "name": "Mirror",
-      "departments": [
-        "home",
-        "beauty"
-      ],
-      "live_in_stock": 60,
-      "at_25_or_more": 26,
-      "best_discount": 50,
-      "score": 86.0,
-      "rank": 16
-    },
-    {
-      "slug": "game-controller",
-      "name": "Game controller",
-      "departments": [
-        "videogames",
-        "electronics"
-      ],
-      "live_in_stock": 55,
-      "at_25_or_more": 30,
-      "best_discount": 77,
-      "score": 85.0,
-      "rank": 17
-    },
-    {
-      "slug": "hair-straightener",
-      "name": "Straightener or curler",
-      "departments": [
-        "beauty",
-        "electronics"
-      ],
-      "live_in_stock": 55,
-      "at_25_or_more": 29,
-      "best_discount": 57,
-      "score": 84.0,
-      "rank": 18
-    },
-    {
-      "slug": "lego-set",
-      "name": "Building set",
-      "departments": [
-        "toys",
-        "collectibles-art"
-      ],
-      "live_in_stock": 59,
-      "at_25_or_more": 23,
-      "best_discount": 50,
-      "score": 82.0,
-      "rank": 19
-    },
-    {
-      "slug": "cleanser",
-      "name": "Face cleanser",
-      "departments": [
-        "beauty",
-        "health"
-      ],
-      "live_in_stock": 48,
-      "at_25_or_more": 32,
-      "best_discount": 49,
-      "score": 80.0,
-      "rank": 20
-    },
-    {
-      "slug": "desk",
-      "name": "Desk",
-      "departments": [
-        "office-school",
-        "home",
-        "computers"
-      ],
-      "live_in_stock": 54,
-      "at_25_or_more": 23,
-      "best_discount": 58,
-      "score": 77.0,
-      "rank": 21
-    },
-    {
-      "slug": "storage-bins",
-      "name": "Storage bins",
-      "departments": [
-        "home",
-        "everyday",
-        "office-school"
-      ],
-      "live_in_stock": 52,
-      "at_25_or_more": 25,
-      "best_discount": 50,
-      "score": 77.0,
-      "rank": 22
+      "score": 71.0,
+      "rank": 24
     },
     {
       "slug": "mattress-topper",
@@ -312,11 +338,75 @@
         "home",
         "mattresses"
       ],
-      "live_in_stock": 46,
-      "at_25_or_more": 27,
+      "live_in_stock": 48,
+      "at_25_or_more": 22,
       "best_discount": 50,
-      "score": 73.0,
-      "rank": 23
+      "score": 70.0,
+      "rank": 25
+    },
+    {
+      "slug": "pet-treats",
+      "name": "Pet treats",
+      "departments": [
+        "pets"
+      ],
+      "live_in_stock": 47,
+      "at_25_or_more": 19,
+      "best_discount": 57,
+      "score": 66.0,
+      "rank": 26
+    },
+    {
+      "slug": "vacuum",
+      "name": "Vacuum",
+      "departments": [
+        "home",
+        "electronics",
+        "appliances"
+      ],
+      "live_in_stock": 36,
+      "at_25_or_more": 30,
+      "best_discount": 76,
+      "score": 66.0,
+      "rank": 27
+    },
+    {
+      "slug": "exercise-bike",
+      "name": "Exercise bike",
+      "departments": [
+        "sports"
+      ],
+      "live_in_stock": 50,
+      "at_25_or_more": 14,
+      "best_discount": 43,
+      "score": 64.0,
+      "rank": 28
+    },
+    {
+      "slug": "game-controller",
+      "name": "Game controller",
+      "departments": [
+        "videogames",
+        "electronics"
+      ],
+      "live_in_stock": 41,
+      "at_25_or_more": 23,
+      "best_discount": 77,
+      "score": 64.0,
+      "rank": 29
+    },
+    {
+      "slug": "shampoo",
+      "name": "Shampoo",
+      "departments": [
+        "beauty",
+        "health"
+      ],
+      "live_in_stock": 44,
+      "at_25_or_more": 20,
+      "best_discount": 50,
+      "score": 64.0,
+      "rank": 30
     },
     {
       "slug": "charger",
@@ -328,101 +418,10 @@
         "power",
         "travel"
       ],
-      "live_in_stock": 53,
-      "at_25_or_more": 18,
+      "live_in_stock": 45,
+      "at_25_or_more": 15,
       "best_discount": 52,
-      "score": 71.0,
-      "rank": 24
-    },
-    {
-      "slug": "obd-scanner",
-      "name": "OBD scanner",
-      "departments": [
-        "auto"
-      ],
-      "live_in_stock": 50,
-      "at_25_or_more": 20,
-      "best_discount": 45,
-      "score": 70.0,
-      "rank": 25
-    },
-    {
-      "slug": "mattress",
-      "name": "Mattress",
-      "departments": [
-        "home",
-        "mattresses"
-      ],
-      "live_in_stock": 43,
-      "at_25_or_more": 26,
-      "best_discount": 45,
-      "score": 69.0,
-      "rank": 26
-    },
-    {
-      "slug": "conditioner",
-      "name": "Conditioner",
-      "departments": [
-        "beauty",
-        "health"
-      ],
-      "live_in_stock": 49,
-      "at_25_or_more": 19,
-      "best_discount": 56,
-      "score": 68.0,
-      "rank": 27
-    },
-    {
-      "slug": "shampoo",
-      "name": "Shampoo",
-      "departments": [
-        "beauty",
-        "health"
-      ],
-      "live_in_stock": 46,
-      "at_25_or_more": 21,
-      "best_discount": 50,
-      "score": 67.0,
-      "rank": 28
-    },
-    {
-      "slug": "electric-razor",
-      "name": "Electric razor",
-      "departments": [
-        "beauty",
-        "electronics"
-      ],
-      "live_in_stock": 48,
-      "at_25_or_more": 18,
-      "best_discount": 67,
-      "score": 66.0,
-      "rank": 29
-    },
-    {
-      "slug": "picture-frame",
-      "name": "Picture frame",
-      "departments": [
-        "home",
-        "seasonal"
-      ],
-      "live_in_stock": 44,
-      "at_25_or_more": 22,
-      "best_discount": 44,
-      "score": 66.0,
-      "rank": 30
-    },
-    {
-      "slug": "mouse",
-      "name": "Mouse",
-      "departments": [
-        "computers",
-        "electronics",
-        "office-school"
-      ],
-      "live_in_stock": 38,
-      "at_25_or_more": 27,
-      "best_discount": 50,
-      "score": 65.0,
+      "score": 60.0,
       "rank": 31
     },
     {
@@ -436,88 +435,49 @@
         "power"
       ],
       "live_in_stock": 50,
-      "at_25_or_more": 12,
+      "at_25_or_more": 10,
       "best_discount": 50,
-      "score": 62.0,
+      "score": 60.0,
       "rank": 32
     },
     {
-      "slug": "monitor",
-      "name": "Monitor",
+      "slug": "serum",
+      "name": "Face serum",
       "departments": [
-        "computers",
-        "electronics",
-        "office-school"
+        "beauty",
+        "health"
       ],
-      "live_in_stock": 40,
-      "at_25_or_more": 18,
-      "best_discount": 52,
-      "score": 58.0,
+      "live_in_stock": 37,
+      "at_25_or_more": 22,
+      "best_discount": 67,
+      "score": 59.0,
       "rank": 33
     },
     {
-      "slug": "vacuum",
-      "name": "Vacuum",
+      "slug": "baby-wipes",
+      "name": "Baby wipes",
       "departments": [
-        "home",
-        "electronics",
-        "appliances"
+        "baby",
+        "health",
+        "pets"
       ],
-      "live_in_stock": 33,
-      "at_25_or_more": 25,
-      "best_discount": 76,
-      "score": 58.0,
+      "live_in_stock": 42,
+      "at_25_or_more": 13,
+      "best_discount": 50,
+      "score": 55.0,
       "rank": 34
     },
     {
-      "slug": "pet-treats",
-      "name": "Pet treats",
+      "slug": "book",
+      "name": "Book",
       "departments": [
-        "pets"
+        "books"
       ],
-      "live_in_stock": 45,
-      "at_25_or_more": 12,
-      "best_discount": 50,
-      "score": 57.0,
+      "live_in_stock": 35,
+      "at_25_or_more": 19,
+      "best_discount": 64,
+      "score": 54.0,
       "rank": 35
-    },
-    {
-      "slug": "screwdriver",
-      "name": "Screwdriver",
-      "departments": [
-        "tools"
-      ],
-      "live_in_stock": 42,
-      "at_25_or_more": 15,
-      "best_discount": 65,
-      "score": 57.0,
-      "rank": 36
-    },
-    {
-      "slug": "candle",
-      "name": "Candle",
-      "departments": [
-        "home",
-        "everyday",
-        "seasonal"
-      ],
-      "live_in_stock": 36,
-      "at_25_or_more": 18,
-      "best_discount": 50,
-      "score": 54.0,
-      "rank": 37
-    },
-    {
-      "slug": "heating-pad",
-      "name": "Heating pad",
-      "departments": [
-        "health"
-      ],
-      "live_in_stock": 33,
-      "at_25_or_more": 21,
-      "best_discount": 70,
-      "score": 54.0,
-      "rank": 38
     },
     {
       "slug": "water-bottle",
@@ -529,24 +489,51 @@
         "everyday",
         "travel"
       ],
-      "live_in_stock": 35,
-      "at_25_or_more": 19,
+      "live_in_stock": 36,
+      "at_25_or_more": 18,
       "best_discount": 52,
       "score": 54.0,
-      "rank": 39
+      "rank": 36
     },
     {
-      "slug": "knife-set",
-      "name": "Knife set",
+      "slug": "mouse",
+      "name": "Mouse",
       "departments": [
-        "home",
-        "tools"
+        "computers",
+        "electronics",
+        "office-school"
       ],
       "live_in_stock": 30,
-      "at_25_or_more": 22,
-      "best_discount": 57,
+      "at_25_or_more": 23,
+      "best_discount": 50,
+      "score": 53.0,
+      "rank": 37
+    },
+    {
+      "slug": "electric-razor",
+      "name": "Electric razor",
+      "departments": [
+        "beauty",
+        "electronics"
+      ],
+      "live_in_stock": 38,
+      "at_25_or_more": 14,
+      "best_discount": 67,
       "score": 52.0,
-      "rank": 40
+      "rank": 38
+    },
+    {
+      "slug": "sheet-set",
+      "name": "Sheet set",
+      "departments": [
+        "home",
+        "mattresses"
+      ],
+      "live_in_stock": 36,
+      "at_25_or_more": 14,
+      "best_discount": 43,
+      "score": 50.0,
+      "rank": 39
     },
     {
       "slug": "cookbook",
@@ -555,11 +542,11 @@
         "books",
         "food"
       ],
-      "live_in_stock": 28,
-      "at_25_or_more": 23,
+      "live_in_stock": 27,
+      "at_25_or_more": 22,
       "best_discount": 66,
-      "score": 51.0,
-      "rank": 41
+      "score": 49.0,
+      "rank": 40
     },
     {
       "slug": "food-storage",
@@ -569,64 +556,36 @@
         "food",
         "everyday"
       ],
-      "live_in_stock": 37,
-      "at_25_or_more": 14,
+      "live_in_stock": 36,
+      "at_25_or_more": 13,
       "best_discount": 34,
-      "score": 51.0,
+      "score": 49.0,
+      "rank": 41
+    },
+    {
+      "slug": "heating-pad",
+      "name": "Heating pad",
+      "departments": [
+        "health"
+      ],
+      "live_in_stock": 30,
+      "at_25_or_more": 19,
+      "best_discount": 70,
+      "score": 49.0,
       "rank": 42
     },
     {
-      "slug": "sheet-set",
-      "name": "Sheet set",
+      "slug": "knife-set",
+      "name": "Knife set",
       "departments": [
         "home",
-        "mattresses"
+        "tools"
       ],
-      "live_in_stock": 37,
-      "at_25_or_more": 14,
-      "best_discount": 43,
-      "score": 51.0,
-      "rank": 43
-    },
-    {
-      "slug": "vinyl-record",
-      "name": "Vinyl record",
-      "departments": [
-        "music",
-        "collectibles-art"
-      ],
-      "live_in_stock": 39,
-      "at_25_or_more": 12,
-      "best_discount": 47,
-      "score": 51.0,
-      "rank": 44
-    },
-    {
-      "slug": "microwave",
-      "name": "Microwave",
-      "departments": [
-        "home",
-        "electronics",
-        "appliances"
-      ],
-      "live_in_stock": 39,
-      "at_25_or_more": 10,
-      "best_discount": 44,
+      "live_in_stock": 29,
+      "at_25_or_more": 20,
+      "best_discount": 57,
       "score": 49.0,
-      "rank": 45
-    },
-    {
-      "slug": "bed-frame",
-      "name": "Bed frame",
-      "departments": [
-        "mattresses",
-        "home"
-      ],
-      "live_in_stock": 38,
-      "at_25_or_more": 10,
-      "best_discount": 38,
-      "score": 48.0,
-      "rank": 46
+      "rank": 43
     },
     {
       "slug": "changing-pad",
@@ -638,69 +597,60 @@
       "at_25_or_more": 14,
       "best_discount": 50,
       "score": 48.0,
+      "rank": 44
+    },
+    {
+      "slug": "action-figure",
+      "name": "Action figure",
+      "departments": [
+        "toys",
+        "collectibles-art"
+      ],
+      "live_in_stock": 29,
+      "at_25_or_more": 16,
+      "best_discount": 50,
+      "score": 45.0,
+      "rank": 45
+    },
+    {
+      "slug": "headphones",
+      "name": "Headphones",
+      "departments": [
+        "electronics",
+        "computers"
+      ],
+      "live_in_stock": 28,
+      "at_25_or_more": 17,
+      "best_discount": 79,
+      "score": 45.0,
+      "rank": 46
+    },
+    {
+      "slug": "mattress",
+      "name": "Mattress",
+      "departments": [
+        "home",
+        "mattresses"
+      ],
+      "live_in_stock": 28,
+      "at_25_or_more": 17,
+      "best_discount": 45,
+      "score": 45.0,
       "rank": 47
     },
     {
-      "slug": "bracelet",
-      "name": "Bracelet",
+      "slug": "microwave",
+      "name": "Microwave",
       "departments": [
-        "jewelry-watches"
-      ],
-      "live_in_stock": 30,
-      "at_25_or_more": 17,
-      "best_discount": 85,
-      "score": 47.0,
-      "rank": 48
-    },
-    {
-      "slug": "serum",
-      "name": "Face serum",
-      "departments": [
-        "beauty",
-        "health"
-      ],
-      "live_in_stock": 29,
-      "at_25_or_more": 18,
-      "best_discount": 67,
-      "score": 47.0,
-      "rank": 49
-    },
-    {
-      "slug": "stroller",
-      "name": "Stroller",
-      "departments": [
-        "baby"
+        "home",
+        "electronics",
+        "appliances"
       ],
       "live_in_stock": 35,
       "at_25_or_more": 10,
-      "best_discount": 45,
+      "best_discount": 44,
       "score": 45.0,
-      "rank": 50
-    },
-    {
-      "slug": "beauty-gift-set",
-      "name": "Beauty gift set",
-      "departments": [
-        "beauty"
-      ],
-      "live_in_stock": 29,
-      "at_25_or_more": 15,
-      "best_discount": 50,
-      "score": 44.0,
-      "rank": 51
-    },
-    {
-      "slug": "binoculars",
-      "name": "Binoculars or night vision",
-      "departments": [
-        "electronics",
-        "sports"
-      ],
-      "live_in_stock": 28,
-      "at_25_or_more": 15,
-      "best_discount": 40,
-      "score": 43.0,
-      "rank": 52
+      "rank": 48
     },
     {
       "slug": "grill",
@@ -714,21 +664,44 @@
       "at_25_or_more": 10,
       "best_discount": 60,
       "score": 43.0,
-      "rank": 53
+      "rank": 49
     },
     {
-      "slug": "tv-mount",
-      "name": "TV mount",
+      "slug": "beauty-gift-set",
+      "name": "Beauty gift set",
+      "departments": [
+        "beauty"
+      ],
+      "live_in_stock": 27,
+      "at_25_or_more": 15,
+      "best_discount": 50,
+      "score": 42.0,
+      "rank": 50
+    },
+    {
+      "slug": "binoculars",
+      "name": "Binoculars or night vision",
       "departments": [
         "electronics",
-        "computers",
-        "home"
+        "sports"
       ],
-      "live_in_stock": 30,
-      "at_25_or_more": 13,
-      "best_discount": 38,
-      "score": 43.0,
-      "rank": 54
+      "live_in_stock": 27,
+      "at_25_or_more": 15,
+      "best_discount": 40,
+      "score": 42.0,
+      "rank": 51
+    },
+    {
+      "slug": "bracelet",
+      "name": "Bracelet",
+      "departments": [
+        "jewelry-watches"
+      ],
+      "live_in_stock": 26,
+      "at_25_or_more": 16,
+      "best_discount": 85,
+      "score": 42.0,
+      "rank": 52
     },
     {
       "slug": "table-lamp",
@@ -742,58 +715,57 @@
       "at_25_or_more": 9,
       "best_discount": 38,
       "score": 42.0,
+      "rank": 53
+    },
+    {
+      "slug": "dog-collar",
+      "name": "Dog collar",
+      "departments": [
+        "pets"
+      ],
+      "live_in_stock": 20,
+      "at_25_or_more": 20,
+      "best_discount": 60,
+      "score": 40.0,
+      "rank": 54
+    },
+    {
+      "slug": "doll",
+      "name": "Doll",
+      "departments": [
+        "toys"
+      ],
+      "live_in_stock": 28,
+      "at_25_or_more": 12,
+      "best_discount": 63,
+      "score": 40.0,
       "rank": 55
     },
     {
-      "slug": "board-game",
-      "name": "Board game",
+      "slug": "stroller",
+      "name": "Stroller",
       "departments": [
-        "toys",
-        "videogames"
+        "baby"
       ],
-      "live_in_stock": 25,
-      "at_25_or_more": 14,
-      "best_discount": 53,
+      "live_in_stock": 30,
+      "at_25_or_more": 9,
+      "best_discount": 45,
       "score": 39.0,
       "rank": 56
     },
     {
-      "slug": "necklace",
-      "name": "Necklace",
+      "slug": "monitor",
+      "name": "Monitor",
       "departments": [
-        "jewelry-watches"
-      ],
-      "live_in_stock": 27,
-      "at_25_or_more": 12,
-      "best_discount": 50,
-      "score": 39.0,
-      "rank": 57
-    },
-    {
-      "slug": "earbuds",
-      "name": "Earbuds",
-      "departments": [
+        "computers",
         "electronics",
-        "computers"
+        "office-school"
       ],
-      "live_in_stock": 21,
-      "at_25_or_more": 17,
-      "best_discount": 92,
-      "score": 38.0,
-      "rank": 58
-    },
-    {
-      "slug": "action-figure",
-      "name": "Action figure",
-      "departments": [
-        "toys",
-        "collectibles-art"
-      ],
-      "live_in_stock": 24,
+      "live_in_stock": 25,
       "at_25_or_more": 13,
-      "best_discount": 50,
-      "score": 37.0,
-      "rank": 59
+      "best_discount": 52,
+      "score": 38.0,
+      "rank": 57
     },
     {
       "slug": "makeup-brush",
@@ -805,20 +777,20 @@
       "at_25_or_more": 11,
       "best_discount": 61,
       "score": 37.0,
-      "rank": 60
+      "rank": 58
     },
     {
-      "slug": "car-battery-charger",
-      "name": "Battery charger or jump starter",
+      "slug": "picture-frame",
+      "name": "Picture frame",
       "departments": [
-        "auto",
-        "power"
+        "home",
+        "seasonal"
       ],
-      "live_in_stock": 20,
-      "at_25_or_more": 16,
-      "best_discount": 55,
-      "score": 36.0,
-      "rank": 61
+      "live_in_stock": 23,
+      "at_25_or_more": 14,
+      "best_discount": 44,
+      "score": 37.0,
+      "rank": 59
     },
     {
       "slug": "foundation",
@@ -830,58 +802,34 @@
       "at_25_or_more": 16,
       "best_discount": 46,
       "score": 36.0,
-      "rank": 62
+      "rank": 60
     },
     {
-      "slug": "book",
-      "name": "Book",
-      "departments": [
-        "books"
-      ],
-      "live_in_stock": 21,
-      "at_25_or_more": 14,
-      "best_discount": 64,
-      "score": 35.0,
-      "rank": 63
-    },
-    {
-      "slug": "deodorant",
-      "name": "Deodorant",
+      "slug": "hair-dryer",
+      "name": "Hair dryer",
       "departments": [
         "beauty",
-        "health"
+        "electronics"
       ],
-      "live_in_stock": 24,
-      "at_25_or_more": 11,
-      "best_discount": 39,
-      "score": 35.0,
-      "rank": 64
+      "live_in_stock": 22,
+      "at_25_or_more": 14,
+      "best_discount": 40,
+      "score": 36.0,
+      "rank": 61
     },
     {
-      "slug": "doll",
-      "name": "Doll",
+      "slug": "tv-mount",
+      "name": "TV mount",
       "departments": [
-        "toys"
-      ],
-      "live_in_stock": 26,
-      "at_25_or_more": 9,
-      "best_discount": 63,
-      "score": 35.0,
-      "rank": 65
-    },
-    {
-      "slug": "batteries",
-      "name": "Batteries",
-      "departments": [
-        "everyday",
         "electronics",
-        "power"
+        "computers",
+        "home"
       ],
-      "live_in_stock": 21,
-      "at_25_or_more": 13,
-      "best_discount": 47,
+      "live_in_stock": 23,
+      "at_25_or_more": 11,
+      "best_discount": 38,
       "score": 34.0,
-      "rank": 66
+      "rank": 62
     },
     {
       "slug": "tool-set",
@@ -890,91 +838,61 @@
         "tools",
         "auto"
       ],
-      "live_in_stock": 25,
-      "at_25_or_more": 9,
+      "live_in_stock": 21,
+      "at_25_or_more": 12,
       "best_discount": 46,
-      "score": 34.0,
-      "rank": 67
-    },
-    {
-      "slug": "laundry-hamper",
-      "name": "Laundry hamper",
-      "departments": [
-        "home",
-        "everyday"
-      ],
-      "live_in_stock": 25,
-      "at_25_or_more": 8,
-      "best_discount": 53,
       "score": 33.0,
-      "rank": 68
+      "rank": 63
     },
     {
-      "slug": "bicycle",
-      "name": "Bicycle",
+      "slug": "car-battery-charger",
+      "name": "Battery charger or jump starter",
       "departments": [
-        "sports",
-        "auto"
-      ],
-      "live_in_stock": 21,
-      "at_25_or_more": 11,
-      "best_discount": 67,
-      "score": 32.0,
-      "rank": 69
-    },
-    {
-      "slug": "keyboard",
-      "name": "Keyboard",
-      "departments": [
-        "computers",
-        "electronics",
-        "music",
-        "office-school"
-      ],
-      "live_in_stock": 21,
-      "at_25_or_more": 11,
-      "best_discount": 50,
-      "score": 32.0,
-      "rank": 70
-    },
-    {
-      "slug": "security-camera",
-      "name": "Security camera",
-      "departments": [
-        "electronics",
-        "home"
+        "auto",
+        "power"
       ],
       "live_in_stock": 18,
       "at_25_or_more": 14,
-      "best_discount": 77,
+      "best_discount": 55,
       "score": 32.0,
-      "rank": 71
+      "rank": 64
     },
     {
-      "slug": "pruning-shears",
-      "name": "Pruning shears",
+      "slug": "dog-food",
+      "name": "Dog food",
       "departments": [
-        "garden",
-        "tools"
+        "pets"
+      ],
+      "live_in_stock": 20,
+      "at_25_or_more": 11,
+      "best_discount": 67,
+      "score": 31.0,
+      "rank": 65
+    },
+    {
+      "slug": "trading-cards",
+      "name": "Trading cards",
+      "departments": [
+        "collectibles-art",
+        "toys"
+      ],
+      "live_in_stock": 18,
+      "at_25_or_more": 11,
+      "best_discount": 30,
+      "score": 29.0,
+      "rank": 66
+    },
+    {
+      "slug": "flea-tick",
+      "name": "Flea and tick",
+      "departments": [
+        "pets"
       ],
       "live_in_stock": 19,
-      "at_25_or_more": 12,
-      "best_discount": 56,
-      "score": 31.0,
-      "rank": 72
-    },
-    {
-      "slug": "puzzle",
-      "name": "Puzzle",
-      "departments": [
-        "toys",
-        "collectibles-art"
-      ],
-      "live_in_stock": 21,
       "at_25_or_more": 9,
-      "best_discount": 60,
-      "score": 30.0,
-      "rank": 73
+      "best_discount": 67,
+      "score": 28.0,
+      "rank": 67
     },
     {
       "slug": "laptop",
@@ -984,10 +902,34 @@
         "electronics"
       ],
       "live_in_stock": 20,
-      "at_25_or_more": 9,
+      "at_25_or_more": 8,
       "best_discount": 52,
-      "score": 29.0,
-      "rank": 74
+      "score": 28.0,
+      "rank": 68
+    },
+    {
+      "slug": "necklace",
+      "name": "Necklace",
+      "departments": [
+        "jewelry-watches"
+      ],
+      "live_in_stock": 19,
+      "at_25_or_more": 9,
+      "best_discount": 50,
+      "score": 28.0,
+      "rank": 69
+    },
+    {
+      "slug": "notebook-paper",
+      "name": "Notebooks and paper",
+      "departments": [
+        "office-school"
+      ],
+      "live_in_stock": 19,
+      "at_25_or_more": 8,
+      "best_discount": 42,
+      "score": 27.0,
+      "rank": 70
     },
     {
       "slug": "bluetooth-speaker",
@@ -996,10 +938,23 @@
         "electronics"
       ],
       "live_in_stock": 16,
-      "at_25_or_more": 11,
+      "at_25_or_more": 10,
       "best_discount": 50,
-      "score": 27.0,
-      "rank": 75
+      "score": 26.0,
+      "rank": 71
+    },
+    {
+      "slug": "pruning-shears",
+      "name": "Pruning shears",
+      "departments": [
+        "garden",
+        "tools"
+      ],
+      "live_in_stock": 16,
+      "at_25_or_more": 10,
+      "best_discount": 56,
+      "score": 26.0,
+      "rank": 72
     },
     {
       "slug": "hangers",
@@ -1008,90 +963,11 @@
         "home",
         "everyday"
       ],
-      "live_in_stock": 19,
-      "at_25_or_more": 8,
-      "best_discount": 48,
-      "score": 27.0,
-      "rank": 76
-    },
-    {
-      "slug": "saw",
-      "name": "Saw",
-      "departments": [
-        "tools",
-        "garden"
-      ],
-      "live_in_stock": 21,
-      "at_25_or_more": 5,
-      "best_discount": 51,
-      "score": 26.0,
-      "rank": 77
-    },
-    {
-      "slug": "trading-cards",
-      "name": "Trading cards",
-      "departments": [
-        "collectibles-art",
-        "toys"
-      ],
-      "live_in_stock": 17,
-      "at_25_or_more": 9,
-      "best_discount": 29,
-      "score": 26.0,
-      "rank": 78
-    },
-    {
-      "slug": "wrist-brace",
-      "name": "Wrist brace",
-      "departments": [
-        "health",
-        "sports"
-      ],
-      "live_in_stock": 15,
-      "at_25_or_more": 11,
-      "best_discount": 50,
-      "score": 26.0,
-      "rank": 79
-    },
-    {
-      "slug": "baby-clothes",
-      "name": "Baby clothes",
-      "departments": [
-        "baby"
-      ],
-      "live_in_stock": 15,
-      "at_25_or_more": 10,
-      "best_discount": 59,
-      "score": 25.0,
-      "rank": 80
-    },
-    {
-      "slug": "blender",
-      "name": "Blender",
-      "departments": [
-        "home",
-        "food",
-        "electronics",
-        "appliances"
-      ],
-      "live_in_stock": 17,
-      "at_25_or_more": 8,
-      "best_discount": 72,
-      "score": 25.0,
-      "rank": 81
-    },
-    {
-      "slug": "lawn-mower",
-      "name": "Lawn mower",
-      "departments": [
-        "garden",
-        "tools"
-      ],
       "live_in_stock": 17,
       "at_25_or_more": 8,
       "best_discount": 48,
       "score": 25.0,
-      "rank": 82
+      "rank": 73
     },
     {
       "slug": "baby-carrier",
@@ -1103,34 +979,32 @@
       "at_25_or_more": 9,
       "best_discount": 43,
       "score": 24.0,
-      "rank": 83
+      "rank": 74
     },
     {
-      "slug": "baby-wipes",
-      "name": "Baby wipes",
+      "slug": "bed-frame",
+      "name": "Bed frame",
       "departments": [
-        "baby",
-        "health",
+        "mattresses",
+        "home"
+      ],
+      "live_in_stock": 18,
+      "at_25_or_more": 6,
+      "best_discount": 38,
+      "score": 24.0,
+      "rank": 75
+    },
+    {
+      "slug": "puppy-pads",
+      "name": "Puppy pads",
+      "departments": [
         "pets"
       ],
       "live_in_stock": 19,
       "at_25_or_more": 5,
-      "best_discount": 33,
+      "best_discount": 47,
       "score": 24.0,
-      "rank": 84
-    },
-    {
-      "slug": "patio-furniture",
-      "name": "Patio furniture",
-      "departments": [
-        "garden",
-        "home"
-      ],
-      "live_in_stock": 17,
-      "at_25_or_more": 7,
-      "best_discount": 40,
-      "score": 24.0,
-      "rank": 85
+      "rank": 76
     },
     {
       "slug": "flatware-set",
@@ -1143,7 +1017,35 @@
       "at_25_or_more": 5,
       "best_discount": 44,
       "score": 23.0,
-      "rank": 86
+      "rank": 77
+    },
+    {
+      "slug": "batteries",
+      "name": "Batteries",
+      "departments": [
+        "everyday",
+        "electronics",
+        "power"
+      ],
+      "live_in_stock": 14,
+      "at_25_or_more": 8,
+      "best_discount": 47,
+      "score": 22.0,
+      "rank": 78
+    },
+    {
+      "slug": "candle",
+      "name": "Candle",
+      "departments": [
+        "home",
+        "everyday",
+        "seasonal"
+      ],
+      "live_in_stock": 17,
+      "at_25_or_more": 5,
+      "best_discount": 50,
+      "score": 22.0,
+      "rank": 79
     },
     {
       "slug": "gift-basket",
@@ -1154,38 +1056,23 @@
         "beauty",
         "seasonal"
       ],
-      "live_in_stock": 15,
+      "live_in_stock": 14,
       "at_25_or_more": 8,
       "best_discount": 50,
-      "score": 23.0,
-      "rank": 87
+      "score": 22.0,
+      "rank": 80
     },
     {
-      "slug": "printer",
-      "name": "Printer",
+      "slug": "pet-supplement",
+      "name": "Pet supplement",
       "departments": [
-        "computers",
-        "electronics",
-        "office-school"
+        "pets"
       ],
       "live_in_stock": 15,
-      "at_25_or_more": 8,
-      "best_discount": 56,
-      "score": 23.0,
-      "rank": 88
-    },
-    {
-      "slug": "teether",
-      "name": "Teether",
-      "departments": [
-        "baby",
-        "toys"
-      ],
-      "live_in_stock": 14,
-      "at_25_or_more": 9,
-      "best_discount": 58,
-      "score": 23.0,
-      "rank": 89
+      "at_25_or_more": 7,
+      "best_discount": 54,
+      "score": 22.0,
+      "rank": 81
     },
     {
       "slug": "thermometer",
@@ -1199,7 +1086,7 @@
       "at_25_or_more": 3,
       "best_discount": 42,
       "score": 22.0,
-      "rank": 90
+      "rank": 82
     },
     {
       "slug": "treadmill",
@@ -1211,62 +1098,71 @@
       "at_25_or_more": 6,
       "best_discount": 38,
       "score": 22.0,
-      "rank": 91
+      "rank": 83
     },
     {
-      "slug": "microphone",
-      "name": "Microphone",
+      "slug": "baby-clothes",
+      "name": "Baby clothes",
       "departments": [
-        "music",
-        "electronics",
-        "computers"
-      ],
-      "live_in_stock": 16,
-      "at_25_or_more": 5,
-      "best_discount": 50,
-      "score": 21.0,
-      "rank": 92
-    },
-    {
-      "slug": "tripod",
-      "name": "Tripod",
-      "departments": [
-        "electronics"
+        "baby"
       ],
       "live_in_stock": 13,
       "at_25_or_more": 8,
-      "best_discount": 52,
+      "best_discount": 59,
       "score": 21.0,
-      "rank": 93
+      "rank": 84
     },
     {
-      "slug": "ankle-brace",
-      "name": "Ankle brace",
+      "slug": "curtains",
+      "name": "Curtains",
       "departments": [
-        "health",
-        "sports"
+        "home"
       ],
-      "live_in_stock": 12,
+      "live_in_stock": 15,
+      "at_25_or_more": 6,
+      "best_discount": 50,
+      "score": 21.0,
+      "rank": 85
+    },
+    {
+      "slug": "teether",
+      "name": "Teether",
+      "departments": [
+        "baby",
+        "toys"
+      ],
+      "live_in_stock": 13,
       "at_25_or_more": 8,
-      "best_discount": 60,
-      "score": 20.0,
-      "rank": 94
+      "best_discount": 58,
+      "score": 21.0,
+      "rank": 86
     },
     {
-      "slug": "first-aid-kit",
-      "name": "First aid kit",
+      "slug": "laundry-hamper",
+      "name": "Laundry hamper",
       "departments": [
-        "health",
-        "auto",
-        "sports",
-        "everyday",
-        "travel"
+        "home",
+        "everyday"
       ],
-      "live_in_stock": 16,
-      "at_25_or_more": 4,
-      "best_discount": 31,
+      "live_in_stock": 17,
+      "at_25_or_more": 3,
+      "best_discount": 53,
       "score": 20.0,
-      "rank": 95
+      "rank": 87
+    },
+    {
+      "slug": "printer",
+      "name": "Printer",
+      "departments": [
+        "computers",
+        "electronics",
+        "office-school"
+      ],
+      "live_in_stock": 13,
+      "at_25_or_more": 7,
+      "best_discount": 56,
+      "score": 20.0,
+      "rank": 88
     },
     {
       "slug": "wedge-pillow",
@@ -1280,19 +1176,70 @@
       "at_25_or_more": 6,
       "best_discount": 46,
       "score": 20.0,
-      "rank": 96
+      "rank": 89
     },
     {
-      "slug": "curtains",
-      "name": "Curtains",
+      "slug": "wrench",
+      "name": "Wrench",
       "departments": [
+        "tools",
+        "auto"
+      ],
+      "live_in_stock": 16,
+      "at_25_or_more": 4,
+      "best_discount": 33,
+      "score": 20.0,
+      "rank": 90
+    },
+    {
+      "slug": "cat-litter",
+      "name": "Cat litter",
+      "departments": [
+        "pets"
+      ],
+      "live_in_stock": 16,
+      "at_25_or_more": 3,
+      "best_discount": 40,
+      "score": 19.0,
+      "rank": 91
+    },
+    {
+      "slug": "patio-furniture",
+      "name": "Patio furniture",
+      "departments": [
+        "garden",
         "home"
       ],
       "live_in_stock": 14,
       "at_25_or_more": 5,
-      "best_discount": 33,
+      "best_discount": 28,
       "score": 19.0,
-      "rank": 97
+      "rank": 92
+    },
+    {
+      "slug": "vinyl-record",
+      "name": "Vinyl record",
+      "departments": [
+        "music",
+        "collectibles-art"
+      ],
+      "live_in_stock": 15,
+      "at_25_or_more": 4,
+      "best_discount": 47,
+      "score": 19.0,
+      "rank": 93
+    },
+    {
+      "slug": "screwdriver",
+      "name": "Screwdriver",
+      "departments": [
+        "tools"
+      ],
+      "live_in_stock": 12,
+      "at_25_or_more": 6,
+      "best_discount": 65,
+      "score": 18.0,
+      "rank": 94
     },
     {
       "slug": "diaper-bag",
@@ -1304,57 +1251,7 @@
       "at_25_or_more": 4,
       "best_discount": 41,
       "score": 17.0,
-      "rank": 98
-    },
-    {
-      "slug": "diapers",
-      "name": "Diapers",
-      "departments": [
-        "baby"
-      ],
-      "live_in_stock": 12,
-      "at_25_or_more": 5,
-      "best_discount": 58,
-      "score": 17.0,
-      "rank": 99
-    },
-    {
-      "slug": "pet-supplement",
-      "name": "Pet supplement",
-      "departments": [
-        "pets"
-      ],
-      "live_in_stock": 12,
-      "at_25_or_more": 5,
-      "best_discount": 42,
-      "score": 17.0,
-      "rank": 100
-    },
-    {
-      "slug": "usb-drive",
-      "name": "USB drive or memory card",
-      "departments": [
-        "computers",
-        "electronics",
-        "office-school"
-      ],
-      "live_in_stock": 12,
-      "at_25_or_more": 5,
-      "best_discount": 64,
-      "score": 17.0,
-      "rank": 101
-    },
-    {
-      "slug": "car-floor-mats",
-      "name": "Car floor mats",
-      "departments": [
-        "auto"
-      ],
-      "live_in_stock": 12,
-      "at_25_or_more": 4,
-      "best_discount": 38,
-      "score": 16.0,
-      "rank": 102
+      "rank": 95
     },
     {
       "slug": "planter",
@@ -1367,7 +1264,23 @@
       "at_25_or_more": 3,
       "best_discount": 50,
       "score": 16.0,
-      "rank": 103
+      "rank": 96
+    },
+    {
+      "slug": "first-aid-kit",
+      "name": "First aid kit",
+      "departments": [
+        "health",
+        "auto",
+        "sports",
+        "everyday",
+        "travel"
+      ],
+      "live_in_stock": 13,
+      "at_25_or_more": 2,
+      "best_discount": 25,
+      "score": 15.0,
+      "rank": 97
     }
   ]
 }
