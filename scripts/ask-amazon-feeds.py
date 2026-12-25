@@ -31,8 +31,11 @@ import sys
 import urllib.error
 import urllib.request
 
-TOKEN_URL = "https://auth.creatorsapi.amazon/auth/token"
+# Exactly what the working collectors use. I guessed this the first
+# time and the run died on DNS before it reached Amazon at all.
+TOKEN_URL = "https://api.amazon.com/auth/o2/token"
 MARKETPLACE = "www.amazon.com"
+PARTNER_TAG = "everydaybl079-20"
 TIMEOUT = 45
 
 # The catalog endpoint is https://creatorsapi.amazon/catalog/v1/searchItems,
@@ -70,7 +73,7 @@ def ask(url, token, payload):
         headers={
             "Content-Type": "application/json",
             "Authorization": "Bearer " + token,
-            "x-amz-marketplace": MARKETPLACE,
+            "x-marketplace": MARKETPLACE,
         },
     )
     try:
@@ -89,9 +92,11 @@ def main():
     answered = False
     for url in CANDIDATES:
         for label, payload in (
-            ("no feedType (list everything we have)", {"marketplace": MARKETPLACE}),
-            ("feedType=DEALS_FEEDS", {"marketplace": MARKETPLACE,
-                                      "feedType": "DEALS_FEEDS"}),
+            ("no feedType (list everything we have)",
+             {"marketplace": MARKETPLACE, "partnerTag": PARTNER_TAG}),
+            ("feedType=DEALS_FEEDS",
+             {"marketplace": MARKETPLACE, "partnerTag": PARTNER_TAG,
+              "feedType": "DEALS_FEEDS"}),
         ):
             status, body = ask(url, token, payload)
             print("%s\n  %s\n  HTTP %s" % (url, label, status))
