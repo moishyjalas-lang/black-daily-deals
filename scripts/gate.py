@@ -132,6 +132,14 @@ STEPS = [
         "real function out of both.",
     ),
     (
+        "Hot shelves leave enough reads for every other Amazon price",
+        ["python3", "scripts/test_price_engine_budget.py"],
+        "On 25 Dec hourly rechecks of the front row used about half the "
+        "price engine's reads, and 10,945 of 29,167 products were hidden "
+        "because their price had passed 23 hours. Every run was green. This "
+        "runs the engine's real choice of ids over three simulated days.",
+    ),
+    (
         "The 15% floor holds on the Amazon side too, in all three copies",
         ["python3", "scripts/test_live_deal_floor.py"],
         "The floor lives in three places -- the two JS readers and the "
