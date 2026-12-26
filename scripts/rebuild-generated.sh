@@ -58,25 +58,31 @@ python3 scripts/build-sitemap.py
 # MJ, 25 Dec: "Automatic. So when I give you more subcategories, you
 # also fill." It reads the committed category tree, so it is
 # deterministic and adds nothing once a shelf already has a type.
-# THE FOUR BUILDERS BELOW FETCH FROM AMAZON.
+# THE FOUR BUILDERS CALLED THROUGH fetch_build FETCH FROM AMAZON.
 #
-# 25 Dec: pr-check.yml ran this script and then the gate, which rebuilds and
-# asks what changed. Because these four re-fetched the live catalogue at CI
-# time -- minutes or hours after the commit -- the pages built from the newer
-# stock never matched the committed ones, and the run went red on work that
-# was correct. MJ had a failure email for nearly every push.
+# THEY DO NOT RUN HERE UNLESS ASKED. Set EBF_FETCH=1 to turn them on.
 #
-# EBF_NO_FETCH=1 skips them, so a checker can rebuild the pages from the
-# COMMITTED data and prove those two agree. The nightly refreshes leave it
-# unset and fetch as before, which is where refreshing belongs.
-if [ "${EBF_NO_FETCH:-0}" = "1" ]; then
-  echo "EBF_NO_FETCH=1: rebuilding from committed data, not fetching Amazon"
-fi
+# Why the default is off. Every caller of this script is a CHECKER -- it
+# rebuilds the site and asks what changed, to catch pages that were built but
+# never committed (the 3-4 Dec bug). A checker that re-fetches Amazon first is
+# comparing today's catalogue against an older commit, so it goes red whenever
+# stock moved, on work that is perfectly correct. MJ had a failure email for
+# nearly every push on 25 Dec because of it.
+#
+# The first fix was a flag the checkers had to remember to set. That lasted
+# an hour: two workflows had not been changed, and then a PR branch cut before
+# the fix ran its own older copy of the workflow and failed again. A safeguard
+# you must remember to switch on is not a safeguard.
+#
+# So the danger is opt-in now. A caller that says nothing -- including every
+# branch cut before this commit, and anything written later -- does not fetch
+# and cannot fail this way. Refreshing from Amazon is the nightly jobs' work,
+# and they use scripts/rebuild-site.py, which is unaffected.
 fetch_build () {
-  if [ "${EBF_NO_FETCH:-0}" = "1" ]; then
-    echo "  skipped (EBF_NO_FETCH): $1"
-  else
+  if [ "${EBF_FETCH:-0}" = "1" ]; then
     python3 "$1"
+  else
+    echo "  skipped (set EBF_FETCH=1 to fetch): $1"
   fi
 }
 

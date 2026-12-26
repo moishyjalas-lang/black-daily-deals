@@ -78,30 +78,34 @@ if extra:
         print("  !   %s" % e)
     print("  ! harmless, but it means the two lists have drifted.")
 
-# ANY WORKFLOW THAT RUNS THE GATE MUST NOT FETCH FIRST.
+# NO WORKFLOW THAT RUNS THE GATE MAY TURN FETCHING ON.
 #
-# 25 Dec: pr-check.yml was fixed and two others were not, so the failure
-# emails carried on from amazon-shelf-check.yml. A checker that re-fetches
-# Amazon is comparing today's catalogue against an older commit, and can only
-# go red. Fixing the three by hand fixes today; this stops a fourth.
+# rebuild-generated.sh does not fetch unless EBF_FETCH=1, so the ordinary case
+# is safe without anyone remembering anything -- including branches cut before
+# that change, which is what failed on 26 Dec after the first fix looked done.
+#
+# This catches the remaining way to break it: a workflow that runs the gate
+# AND deliberately switches fetching back on. That would put it right back to
+# judging today's catalogue against an older commit.
 wf = root / ".github" / "workflows"
 fetching = []
 for f in sorted(wf.glob("*.yml")):
     body = f.read_text()
-    if "gate.py" in body and "rebuild-generated.sh" in body:
-        for line in body.splitlines():
-            bare = line.strip()
-            if bare.startswith("#"):
-                continue          # a comment mentioning it is not running it
-            if "rebuild-generated.sh" in bare and "EBF_NO_FETCH" not in bare:
-                fetching.append("%s: %s" % (f.name, line.strip()))
+    if "gate.py" not in body:
+        continue
+    for line in body.splitlines():
+        bare = line.strip()
+        if bare.startswith("#"):
+            continue          # a comment mentioning it is not running it
+        if "EBF_FETCH=1" in bare:
+            fetching.append("%s: %s" % (f.name, bare))
 
 if fetching:
-    print("  ! these run the gate but refresh from Amazon first:")
+    print("  ! these run the gate and switch fetching on:")
     for x in fetching:
         print("  !   %s" % x)
     print("  ! the gate would judge today's stock against an older commit.")
-    print("  ! prefix the command with EBF_NO_FETCH=1.")
+    print("  ! drop EBF_FETCH=1 from them; refreshing is the nightly jobs' work.")
 
 if missing or extra or site_missing or orphaned or fetching:
     sys.exit(1)
