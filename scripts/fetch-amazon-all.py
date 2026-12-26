@@ -190,6 +190,33 @@ def has_real_was_price(item: dict) -> bool:
 TARGET = 50
 
 
+# The most products the price engine can keep priced.
+#
+# It reads 120 every five minutes, 34,560 a day, and a price unread for 23
+# hours is hidden from the site. live_deal_asins() reads the same view as the
+# site, so a hidden product does not count and its shelf looks thin. Without
+# a ceiling the top-up then adds more products, the engine falls further
+# behind and more go hidden: 10,833 products on 20 Dec, 30,642 on 26 Dec, by
+# which time 6,584 deals were hidden for want of a fresh read.
+#
+# test_price_engine_budget.py proves the engine keeps up at this number.
+# Raise it only if that test still passes.
+MAX_CATALOGUE = 31000
+
+
+def mapped_asins() -> set:
+    """Every ASIN already on a shelf, deal or not. The engine reads them all."""
+    try:
+        doc = json.loads(OUT.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return set()
+    return {row.get("asin") for row in doc.get("asins", [])}
+
+
+def room_for_new(already: int) -> int:
+    return max(0, MAX_CATALOGUE - already)
+
+
 # The live view the site itself reads. Same public read-only key the pages
 # and post-to-facebook.py use; nothing here needs a secret.
 LIVE_API = "https://ncdmhmgkurfphdrjvhin.supabase.co/rest/v1/live_prices_fresh"
@@ -337,12 +364,20 @@ def main() -> None:
         empty = [k for k in under if held.get(k, 0) == 0]
         log(f"top-up: {len(under)} of {len(allshelves)} shelves under "
             f"{TARGET}, {len(empty)} of them completely empty")
+    already = mapped_asins() if topup else set()
+    room = room_for_new(len(already))
+    if topup:
+        log(f"{len(already)} products mapped; room for {room} more before the "
+            f"price engine cannot keep up (ceiling {MAX_CATALOGUE})")
+        if not room:
+            log("nothing added: more products would only hide the ones we have")
+            return
     token = with_retry(lambda: get_token(cid, secret),
                        what="the Amazon token", log=print)
     log("token ok")
 
     found: dict[str, dict] = {}        # asin -> our shelf decision
-    requests = kept = seen = 0
+    requests = kept = seen = added = 0
     t0 = time.time()
 
     # JOB 9, 22 Dec: the order shelves are visited in.
@@ -424,6 +459,13 @@ def main() -> None:
                         continue
                     if not has_real_was_price(it):
                         continue
+                    if topup and asin not in already:
+                        if added >= room:
+                            log(f"  ceiling of {MAX_CATALOGUE} products "
+                                f"reached -- stopping here")
+                            write(found, requests, kept, seen, t0)
+                            return
+                        added += 1
                     found[asin] = {
                         "asin": asin,
                         "category": slug,

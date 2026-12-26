@@ -140,6 +140,14 @@ STEPS = [
         "runs the engine's real choice of ids over three simulated days.",
     ),
     (
+        "The Amazon top-up stops where the price engine runs out of reads",
+        ["python3", "scripts/test_topup_ceiling.py"],
+        "A product whose price is overdue looks like an empty place, so the "
+        "top-up filled it, which made more prices overdue. The catalogue "
+        "went from 10,833 to 30,642 products in six days and 6,584 deals "
+        "were hidden. This runs the real top-up against stand-in searches.",
+    ),
+    (
         "The 15% floor holds on the Amazon side too, in all three copies",
         ["python3", "scripts/test_live_deal_floor.py"],
         "The floor lives in three places -- the two JS readers and the "

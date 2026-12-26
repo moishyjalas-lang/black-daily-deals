@@ -2,7 +2,7 @@
 """The hot shelves must not crowd the rest of the catalogue out of its price.
 
 Runs the real pickIds() out of the price engine: first on small cases, then
-over three simulated days of the 25 Dec catalogue. A product unread for 23
+over three simulated days of the largest catalogue the top-up may build. A product unread for 23
 hours is hidden from the site, so the number that matters is how many are.
 """
 import json
@@ -13,6 +13,7 @@ from pathlib import Path
 
 ENGINE = (Path(__file__).resolve().parent.parent
           / "supabase" / "functions" / "price-engine" / "index.ts")
+TOPUP = Path(__file__).resolve().parent / "fetch-amazon-all.py"
 
 SIM = r"""
 const eq = (name, got, want) => {
@@ -25,8 +26,8 @@ eq("expiring ids hold hot to its minimum", pickIds(["h1","h2","h3"], ["e1","e2",
 eq("an id in both lists is read once", pickIds(["a","b"], ["a"], ["a","c"], 4, 1), ["a","b","c"]);
 eq("no hot ids: expiring fills the run", pickIds([], ["e1","e2"], ["e1","e2","r1"], 2, 1), ["e1","e2"]);
 
-// 25 Dec: 29,167 products, about 38% of them past 23 hours, 700 hot.
-const N = 29167, HOT = 700, H = 60;
+// A full catalogue, about 38% of it past 23 hours as on 25 Dec, 700 hot.
+const HOT = 700, H = 60;
 const last = Array.from({ length: N }, (_, i) => -((i * 7919) % N) / N * 37 * H);
 let hidden = 0, worstHot = 0;
 for (let t = 0; t < 72 * H; t += 5) {
@@ -53,7 +54,9 @@ def main() -> int:
     def num(name):
         return int(re.search(rf"^  {name}: (\d+),", src, re.M).group(1))
 
-    consts = (f"const ROOM = {num('batch') * num('maxBatches')}, "
+    cap = re.search(r"^MAX_CATALOGUE = (\d+)$",
+                    TOPUP.read_text(encoding="utf-8"), re.M).group(1)
+    consts = (f"const N = {cap}, ROOM = {num('batch') * num('maxBatches')}, "
               f"TTL = {num('ttlHours')}, EXPIRING = {num('expiringHours')}, "
               f"HOTMIN = {num('hotMin')};\n")
     out = subprocess.run(["node", "-e", fn + consts + SIM],
@@ -62,7 +65,7 @@ def main() -> int:
         print("node could not run pickIds:", out.stderr[:400])
         return 1
     got = json.loads(out.stdout)
-    print(f"after two days: at most {got['hidden']} products hidden for want of "
+    print(f"with {cap} products, after two days: at most {got['hidden']} products hidden for want of "
           f"a price; a hot product waits at most {got['worstHot']:.1f} h")
     bad = got["bad"]
     if got["hidden"] > 300:

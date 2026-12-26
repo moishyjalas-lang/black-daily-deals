@@ -198,9 +198,13 @@ const amazon: Adapter = {
   // for 34,560, and hot rechecks were taking about 15,000 of them. So 10,945
   // products had passed their 23 hours and were hidden, some 6,400 of them
   // deals when last read. An id unread for 21 hours now goes first, and hot
-  // keeps 15 of the 120 places. Same number of requests as before.
+  // keeps 10 of the 120 places. Same number of requests as before.
+  //
+  // It was 15 for 29,167 products. A day later there were 30,642 and 15 left
+  // about 960 hidden. 10 holds up to MAX_CATALOGUE in fetch-amazon-all.py;
+  // test_price_engine_budget.py proves the pair, so change them together.
   expiringHours: 21,
-  hotMin: 15,
+  hotMin: 10,
   needs: ["AMAZON_CREATORS_CLIENT_ID", "AMAZON_CREATORS_CLIENT_SECRET"],
   seedUrl: "https://blackfridaydealseveryday.com/data/amazon-asins.json",
   seedIds: (doc) =>
