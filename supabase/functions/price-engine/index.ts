@@ -64,6 +64,8 @@ type Adapter = {
   pauseMs: number;       // gap between requests, to stay inside the rate limit
   recheckHours: number;  // how often an id comes round again. NOT ttlHours --
                          // see the note on the Amazon adapter below.
+  expiringHours?: number; // unread this long goes ahead of the hot shelves
+  hotMin?: number;       // hot ids still read per run when others are expiring
   hotShelves?: boolean;  // work out the ids a shopper sees first, and check
                          // those far more often than the rest
   needs: string[];       // secret names that must be present
@@ -190,6 +192,19 @@ const amazon: Adapter = {
   // already downloads, rather than from a file some build step has to
   // remember to write, because a second list is a list that drifts.
   hotShelves: true,
+
+  // The hot shelves may only use what the rest of the catalogue can spare.
+  // Measured 25 Dec: 29,167 ids need a read inside 23 hours, a day has room
+  // for 34,560, and hot rechecks were taking about 15,000 of them. So 10,945
+  // products had passed their 23 hours and were hidden, some 6,400 of them
+  // deals when last read. An id unread for 21 hours now goes first, and hot
+  // keeps 10 of the 120 places. Same number of requests as before.
+  //
+  // It was 15 for 29,167 products. A day later there were 30,642 and 15 left
+  // about 960 hidden. 10 holds up to MAX_CATALOGUE in fetch-amazon-all.py;
+  // test_price_engine_budget.py proves the pair, so change them together.
+  expiringHours: 21,
+  hotMin: 10,
   needs: ["AMAZON_CREATORS_CLIENT_ID", "AMAZON_CREATORS_CLIENT_SECRET"],
   seedUrl: "https://blackfridaydealseveryday.com/data/amazon-asins.json",
   seedIds: (doc) =>
@@ -353,7 +368,7 @@ async function hotIds(sb: any, a: Adapter): Promise<string[]> {
     .limit(4000);
 
   const perShelf = new Map<string, number>();
-  const out: string[] = [];
+  const out: { external_id: string; fetched_at: string }[] = [];
   const rows = (data ?? []) as { external_id: string; discount: number | null; fetched_at: string }[];
   for (const row of rows) {
     const id = row.external_id;
@@ -362,9 +377,22 @@ async function hotIds(sb: any, a: Adapter): Promise<string[]> {
     const n = perShelf.get(shelf) ?? 0;
     if (n >= 3) continue;                       // the front row, not the shelf
     perShelf.set(shelf, n + 1);
-    if (row.fetched_at <= hourAgo) out.push(id);
+    if (row.fetched_at <= hourAgo) out.push(row);
   }
-  return out;
+  // Longest unread first, so a short allowance goes round every shelf rather
+  // than to the same biggest discounts each hour.
+  out.sort((x, y) => Date.parse(x.fetched_at) - Date.parse(y.fetched_at));
+  return out.map((r) => r.external_id);
+}
+
+/** What one run reads: hot ids, but never at the cost of a price expiring.
+ *
+ * `expiring` and `rest` are both oldest first. Hot gets every place the
+ * expiring ids leave free, and at least `hotMin`.
+ */
+function pickIds(hot: string[], expiring: string[], rest: string[], room: number, hotMin: number): string[] {
+  const hotRoom = Math.max(hotMin, room - expiring.length);
+  return [...new Set([...hot.slice(0, hotRoom), ...expiring, ...rest])].slice(0, room);
 }
 
 Deno.serve(async (req: Request) => {
@@ -407,7 +435,7 @@ Deno.serve(async (req: Request) => {
 
     const { data: due, error } = await sb
       .from("live_prices")
-      .select("external_id")
+      .select("external_id, fetched_at")
       .eq("store", a.store)
       .lte("fetched_at", cutoff)
       .order("fetched_at", { ascending: true })
@@ -442,14 +470,17 @@ Deno.serve(async (req: Request) => {
     // same change -- two mechanisms doing one job is how they drift.
 
     // The ids a shopper sees first go to the FRONT of this run, on their own
-    // much shorter clock. A deal on the homepage going stale is visible in a
+    // much shorter clock, in the places pickIds() can spare them. A deal on the homepage going stale is visible in a
     // way that one on page nine of a shelf is not.
     if (a.hotShelves && a.seedUrl) {
       try {
         const hot = await hotIds(sb, a);
         if (hot.length) {
-          const seen = new Set(hot);
-          ids = hot.concat(ids.filter((i) => !seen.has(i))).slice(0, roomFor);
+          const soon = Date.now() - (a.expiringHours ?? a.ttlHours) * 3600_000;
+          const expiring = (due ?? [])
+            .filter((r) => Date.parse(r.fetched_at as string) <= soon)
+            .map((r) => r.external_id as string);
+          ids = pickIds(hot, expiring, ids, roomFor, a.hotMin ?? 0);
           note += `${hot.length} hot; `;
         }
       } catch {
