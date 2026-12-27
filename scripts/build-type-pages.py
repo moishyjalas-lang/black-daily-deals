@@ -63,7 +63,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 OUT = ROOT / "type"
 SITE = ORIGIN
-ASSET_V = "v=b59fc883"
+ASSET_V = "v=1aaebc10"
 
 POOLS = ["catalog.json", "products.json", "rakuten-products.json",
          "ebay-picks.json"]
@@ -599,7 +599,7 @@ def page(type_slug, spec, items, history, stamp, siblings, matches):
 </div>
 {subscribe_block.script_tag(ASSET_V)}
 <script src="/js/ebf-card.js?v=ba582416" defer></script>
-<script src="/js/amazon-feed.js?v=eff8da9d" defer></script>
+<script src="/js/amazon-feed.js?v=1c9a7dae" defer></script>
 <script src="/js/type-amazon.js?v=f3a8429e" defer></script>
 </body>
 </html>
@@ -1206,7 +1206,7 @@ def out_of_stock_page(type_slug, spec, stamp, siblings,
 </div>
 {subscribe_block.script_tag(ASSET_V)}
 <script src="/js/ebf-card.js?v=ba582416" defer></script>
-<script src="/js/amazon-feed.js?v=eff8da9d" defer></script>
+<script src="/js/amazon-feed.js?v=1c9a7dae" defer></script>
 <script src="/js/type-amazon.js?v=f3a8429e" defer></script>
 </body>
 </html>

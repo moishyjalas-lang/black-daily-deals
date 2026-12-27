@@ -1762,7 +1762,7 @@ Object.assign(window.EBF, {
           partners.push({ name: 'Amazon', n: null, href: '/search?store=Amazon' });
         }
         if (!partners.some(p => k(p.name) === 'ebay')) {
-          partners.push({ name: 'eBay', n: null, href: '/search?store=eBay' });
+          partners.push({ name: 'eBay', n: null, href: '' });
         }
 
         const stores = partners;
@@ -1851,7 +1851,19 @@ Object.assign(window.EBF, {
           '<div class="pt-row"><div class="pt-track">' +
           [0, 1].map(pass => stores.map(s =>
             '<span class="pt-unit" aria-hidden="' + (pass ? 'true' : 'false') + '">' +
-              '<a href="' + esc(s.href) + '"' + (pass ? ' tabindex="-1"' : '') + '>' +
+              /* A partner we must NAME but have nowhere to send anyone renders as
+                 text. This strip promises "Open one to see all of its deals", and
+                 eBay's chip pointed at /search?store=eBay, which matches 0 rows in
+                 catalog.json, products.json and amazon-partners.json alike -- eBay
+                 reaches the site only as EPN picks embedded on 30 shelf pages,
+                 never as a row the search can filter. The name still has to appear
+                 (EPN's rules, and MJ on 20 Dec: "it's a rule from eBay that you
+                 have to write their logo somewhere on the site"), so the name stays
+                 and only the promise goes. Give it an href the day an eBay page
+                 exists and it is a link again, with no other change. */
+              (s.href
+                ? '<a href="' + esc(s.href) + '"' + (pass ? ' tabindex="-1"' : '') + '>'
+                : '<span class="pt-dead">') +
                 (EBF.PARTNER_LOGOS && EBF.PARTNER_LOGOS[s.name]
                   ? '<img class="pt-logo" src="' + esc(EBF.PARTNER_LOGOS[s.name]) +
                     '" alt="' + esc(s.name) + '" decoding="async"' +
@@ -1860,7 +1872,7 @@ Object.assign(window.EBF, {
                     (s.n === null
                       ? '<span class="pt-offer">offers</span>'
                       : '<span class="pt-n">' + s.n + '</span>')) +
-              '</a>' +
+              (s.href ? '</a>' : '</span>') +
             '</span>').join('')).join('') +
           '</div></div></div>';
 

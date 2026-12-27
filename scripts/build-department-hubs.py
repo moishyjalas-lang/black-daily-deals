@@ -160,7 +160,7 @@ def _has_own_data(pid) -> bool:
     except Exception:
         return False
 SITE = ORIGIN
-ASSET_V = "v=b59fc883"
+ASSET_V = "v=1aaebc10"
 
 # Below this, a "department" is a handful of products and an indexable page
 # for it would be a thin page with a nicer URL. See the note above.
@@ -1644,6 +1644,12 @@ PINBAR_CSS = """
            filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))
                   drop-shadow(0 0 30px rgba(255,214,126,.95));}
   .pinb img{display:block;width:246px;height:auto;}
+  /* `bar.hidden = !any` in the script below could never take effect: .pinbar
+     is display:flex and an author rule beats the user-agent [hidden] rule.
+     .pinb[hidden] and .card[hidden] were both given this treatment when the
+     same bug was found for them; the container was missed, so on a shelf with
+     no deals the level pins vanished and an empty bar stayed on screen. */
+  .pinbar[hidden]{display:none !important;}
   .amz-note{display:block;margin-top:10px;font-size:11.5px;letter-spacing:.2px;
             color:#8d8273;line-height:1.5;}
   .amz-stamp{text-align:center;color:var(--muted);font-size:13px;
@@ -2767,6 +2773,19 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
                  f"pack is <strong>{median:.0f}% off</strong>. The rest may well "
                  f"be good prices, but nothing came with them to compare "
                  f"against, so we will not call them discounts.</p>")
+    elif not items:
+        # 558 shelf pages hold no products at all, and the branch below read
+        # "We are tracking 0 deals in this department. None of them arrived
+        # with a previous price" -- true in the way that a sentence about an
+        # empty set is true, and useless to a shopper who has just tapped a
+        # shelf and found nothing. Say what is actually the case, and give a
+        # way onward rather than a statistic about nothing.
+        _where = f"/deals/{key}/" if only_sub else "/search.html"
+        _what = "the rest of this department" if only_sub else "every deal we have"
+        arith = (f"<p>Nothing is in stock on this shelf at the moment. Shelves "
+                 f"fill as deals arrive, so this one is worth another look "
+                 f"later &mdash; in the meantime, "
+                 f'<a href="{_where}">see {_what}</a>.</p>')
     else:
         arith = (f"<p>We are tracking {len(items):,} deals in this department. "
                  f"<strong>None of them arrived with a previous price</strong>, "
@@ -3132,7 +3151,7 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
 {subscribe_block.script_tag(ASSET_V)}
 <script src="/js/deal-score.js?{ASSET_V}" defer></script>
 <script src="/js/shelf-more.js?{ASSET_V}" defer></script>
-<script src="/js/amazon-feed.js?v=eff8da9d" defer></script>
+<script src="/js/amazon-feed.js?v=1c9a7dae" defer></script>
 <!-- Hides a card whose Amazon deal has actually ended, checked live when
      the page opens. It retires a card ONLY on proof -- out of stock, or
      the price climbed back up -- and refuses the whole pass if the feed
@@ -3166,6 +3185,20 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
         for n, chunk in enumerate(pages, 1):
             io.open(more_dir / f"page-{n}.json", "w", encoding="utf-8",
                     newline="").write(json.dumps({"cards": chunk}) + "\n")
+        # A shelf that SHRANK but still overflows used to keep its old tail.
+        # The branch below only fires when the overflow reaches zero, so going
+        # from 7 pages to 6 left page-7.json sitting there: 14 such files held
+        # 224 cards across 12 departments, and 44 of those cards pointed at
+        # deal pages that no longer exist. shelf-more.js stops at more.json's
+        # `pages`, so a shopper never saw them -- but anyone "fixing" the count
+        # to match the files on disk would have published 44 clickable 404s.
+        # Deleting the tail is the fix; raising the count is the trap.
+        for stale in more_dir.glob("page-*.json"):
+            try:
+                if int(stale.stem.split("-")[1]) > len(pages):
+                    stale.unlink()
+            except (ValueError, IndexError, OSError):
+                pass
     elif more_dir.exists():
         # The shelf shrank below the first page. Leaving stale pages behind
         # would have shelf-more.js serve products that are no longer in the

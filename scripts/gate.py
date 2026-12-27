@@ -207,6 +207,18 @@ STEPS = [
         "feed quietly stops producing something the other does.",
     ),
     (
+        "Shelf references and load-more pages have not drifted",
+        ["python3", "scripts/check-shelf-drift.py"],
+        "Two silent drifts on 27 Dec. data/category-tree.json and the deals/ "
+        "folders disagreed on 182 of 636 slugs, so 314 cards carried a data-sub "
+        "naming a shelf with no folder -- the same ampersand got wrong in both "
+        "directions on three separate nights. And 14 load-more page files sat "
+        "past what more.json promises, holding 224 cards of which 44 pointed at "
+        "deal pages that no longer exist, so raising the count to match the "
+        "files would have published 44 clickable 404s. Both were valid data and "
+        "a wrong site, which is the shape no other check sees.",
+    ),
+    (
         "Products have not fallen off their shelves",
         ["python3", "scripts/check-shelf-coverage.py"],
         "On 18 Dec I rebuilt the catalogue by hand without the steps that "

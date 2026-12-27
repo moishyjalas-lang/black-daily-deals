@@ -373,6 +373,12 @@
            filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))
                   drop-shadow(0 0 30px rgba(255,214,126,.95));}
   .pinb img{display:block;width:246px;height:auto;}
+  /* `bar.hidden = !any` in the script below could never take effect: .pinbar
+     is display:flex and an author rule beats the user-agent [hidden] rule.
+     .pinb[hidden] and .card[hidden] were both given this treatment when the
+     same bug was found for them; the container was missed, so on a shelf with
+     no deals the level pins vanished and an empty bar stayed on screen. */
+  .pinbar[hidden]{display:none !important;}
   .amz-note{display:block;margin-top:10px;font-size:11.5px;letter-spacing:.2px;
             color:#8d8273;line-height:1.5;}
   .amz-stamp{text-align:center;color:var(--muted);font-size:13px;
@@ -393,7 +399,7 @@
 <script src="/js/hallway.js?v=d7d4e834" defer></script>
 <link rel="search" type="application/opensearchdescription+xml" title="EBF Daily Deals" href="/opensearch.xml">
 <link rel="manifest" href="/manifest.json">
-<script src="/js/cookie-consent.js?v=ffb948ff" defer></script>
+<script src="/js/cookie-consent.js?v=8da3086f" defer></script>
 <script src="/js/tracemark-notice.js?v=862e7e42" defer></script>
 <link rel="stylesheet" href="/css/subscribe.css?v=e4ac674a">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.blackfridaydealseveryday.com/"}, {"@type": "ListItem", "position": 2, "name": "Departments", "item": "https://www.blackfridaydealseveryday.com/categories"}, {"@type": "ListItem", "position": 3, "name": "Electronics"}]}</script>
@@ -659,7 +665,7 @@ actually means</a>.</p>
 <script src="/js/subscribe.js?v=cf36c8d7" defer></script>
 <script src="/js/deal-score.js?v=03b06374" defer></script>
 <script src="/js/shelf-more.js?v=3f860a3f" defer></script>
-<script src="/js/amazon-feed.js?v=eff8da9d" defer></script>
+<script src="/js/amazon-feed.js?v=1c9a7dae" defer></script>
 <!-- Hides a card whose Amazon deal has actually ended, checked live when
      the page opens. It retires a card ONLY on proof -- out of stock, or
      the price climbed back up -- and refuses the whole pass if the feed

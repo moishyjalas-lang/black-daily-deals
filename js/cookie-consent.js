@@ -19,6 +19,9 @@
     prefs.at = new Date().toISOString();
     try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch (e) {}
     apply(prefs);
+    // The link is for people who have answered, so it appears the moment they
+    // do rather than waiting for their next page view.
+    addFooterLink();
   }
   // Google Analytics 4. Loaded ONLY from inside the allowed branch below, so
   // "Essential Only" genuinely means no GA cookie is ever set. Added 29 Nov 2026
@@ -181,10 +184,38 @@
 
     var saved = load();
     if (!saved || saved.version !== VERSION) { show(); } else { apply(saved); }
+    addFooterLink();
   }
 
   // Let a footer "Cookie choices" link reopen it: onclick="EBFCookies.reopen()"
   window.EBFCookies = { reopen: show, get: load };
+
+  /* ...and put that link there, because nothing ever called it.
+     The comment above describes a control that was never built: `EBFCookies`
+     appeared in 0 of the 12,774 HTML files that load this script, so once a
+     visitor answered the gate there was no way anywhere on the site to change
+     the answer for the life of that localStorage entry.
+
+     Injected rather than added to a footer template: there are many builders
+     and only 6,338 of the pages carry a /privacy.html link to sit beside, but
+     12,772 of the 12,774 have a <footer>. It inherits the footer's own font
+     and colour, and only appears once the visitor has answered -- before that
+     the banner itself is on screen and a link to reopen it would be noise. */
+  function addFooterLink() {
+    if (!load()) return;
+    if (document.querySelector('.ebf-cookie-link')) return;
+    var foot = document.querySelector('footer');
+    if (!foot) return;
+    var a = document.createElement('a');
+    a.className = 'ebf-cookie-link';
+    a.href = '#';
+    a.textContent = 'Cookie choices';
+    a.style.cssText = 'color:inherit;opacity:.75;text-decoration:underline;' +
+      'cursor:pointer;font:inherit;';
+    a.addEventListener('click', function (e) { e.preventDefault(); show(); });
+    foot.appendChild(document.createTextNode(' \u00b7 '));
+    foot.appendChild(a);
+  }
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);

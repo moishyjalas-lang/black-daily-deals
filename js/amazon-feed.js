@@ -167,10 +167,29 @@
         // discount and hoping a laptop is among them added exactly zero
         // results to a search for "laptop". Matching on the title server-
         // side costs the same one request.
+        /* Every word has to appear, not the exact phrase.
+           `title=ilike.*laptop bag*` only matches titles carrying those two
+           words adjacent and in that order: measured live, it returned 2 rows
+           where 27 products contain both words. "kitchen knife" found 2 of 8,
+           "dog bed" 36 of 84. A shopper typing two words was losing most of
+           the matches, and typing a third usually found nothing at all.
+
+           So each word becomes its own ilike and they are ANDed. The value is
+           double-quoted, because a word may contain a comma or a bracket and
+           either would otherwise end the group and change the query; inner
+           quotes and backslashes are escaped for the same reason. A single
+           word takes the same path and behaves exactly as before. */
         var term = (opts.query || '').trim();
-        var match = term
-          ? '&title=ilike.*' + encodeURIComponent(term).replace(/\*/g, '') + '*'
-          : '';
+        var words = term.split(/\s+/).filter(Boolean).slice(0, 6);
+        var match = '';
+        if (words.length) {
+          var conds = words.map(function (w) {
+            var pat = '*' + w.replace(/\*/g, '') + '*';
+            return 'title.ilike.' + encodeURIComponent(
+              '"' + pat.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"');
+          });
+          match = '&and=(' + conds.join(',') + ')';
+        }
         // nullslast matters more than it looks. Postgres sorts NULLs FIRST
         // on a descending sort, and most Amazon rows carry no discount at
         // all, so a plain discount.desc returned 300 rows of nothing and the
