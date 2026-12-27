@@ -1,65 +1,69 @@
 {
- "builtAt": "2026-12-27T07:14:39+00:00",
+ "builtAt": "2026-12-27T22:53:03+00:00",
  "departments": {
   "appliances": {
    "bytes": 46553,
    "products": 46
   },
   "auto": {
-   "bytes": 75898,
-   "products": 85
+   "bytes": 79544,
+   "products": 89
   },
   "baby": {
-   "bytes": 860,
+   "bytes": 863,
    "products": 1
   },
   "beauty": {
-   "bytes": 1954616,
+   "bytes": 1956628,
    "products": 2324
   },
   "books": {
-   "bytes": 16530,
-   "products": 25
+   "bytes": 13888,
+   "products": 21
   },
   "collectibles-art": {
-   "bytes": 156783,
-   "products": 178
+   "bytes": 158615,
+   "products": 180
   },
   "computers": {
-   "bytes": 198297,
-   "products": 223
+   "bytes": 195066,
+   "products": 219
   },
   "crafts": {
    "bytes": 90071,
    "products": 93
   },
   "electronics": {
-   "bytes": 261061,
-   "products": 285
+   "bytes": 252308,
+   "products": 275
   },
   "fashion": {
    "bytes": 2853,
    "products": 4
   },
   "food": {
-   "bytes": 6426,
-   "products": 9
+   "bytes": 2128,
+   "products": 3
   },
   "garden": {
-   "bytes": 171271,
-   "products": 234
+   "bytes": 173011,
+   "products": 238
   },
   "gift-cards": {
    "bytes": 729125,
    "products": 820
   },
   "health": {
-   "bytes": 217154,
-   "products": 249
+   "bytes": 211462,
+   "products": 243
   },
   "home": {
-   "bytes": 268323,
-   "products": 305
+   "bytes": 271673,
+   "products": 309
+  },
+  "music": {
+   "bytes": 890,
+   "products": 1
   },
   "office-school": {
    "bytes": 9322,
@@ -70,7 +74,7 @@
    "products": 2
   },
   "pets": {
-   "bytes": 298492,
+   "bytes": 298377,
    "products": 339
   },
   "power": {
@@ -78,24 +82,24 @@
    "products": 1
   },
   "services": {
-   "bytes": 6119,
+   "bytes": 6107,
    "products": 8
   },
   "sports": {
-   "bytes": 53454,
-   "products": 53
+   "bytes": 52660,
+   "products": 52
   },
   "tools": {
-   "bytes": 2522,
+   "bytes": 2524,
    "products": 3
   },
   "toys": {
-   "bytes": 59907,
-   "products": 75
+   "bytes": 57922,
+   "products": 72
   },
   "videogames": {
-   "bytes": 17412,
-   "products": 24
+   "bytes": 22217,
+   "products": 31
   }
  },
  "note": "One file per department, same record shape as catalog.json. Written by scripts/build-department-data.py. Nothing reads these yet -- see the file's header before switching js/shared.js over to them.",
