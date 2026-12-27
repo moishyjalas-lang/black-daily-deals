@@ -86,7 +86,7 @@ OVERRIDES = {
     "perfume": "beauty/fragrance",
     "shampoo": "beauty/hair-care",
     "conditioner": "beauty/hair-care",
-    "deodorant": "beauty/bath-and-body",
+    "deodorant": "beauty/bath-body",
     "cleanser": "beauty/skincare",
     "moisturizer": "beauty/skincare",
     "flea-tick": "pets/pet-health",
@@ -134,6 +134,49 @@ def variants(w):
     return out
 
 
+def disk_shelves():
+    """The shelf slugs that actually exist, read from deals/ on disk.
+
+    data/category-tree.json and the built folders disagree on 182 of 636
+    slugs. The tree writes `models-and-kits`; the folder is
+    `deals/collectibles-art/models-kits/`. Trusting the tree put 314 cards on
+    shelves that do not exist, and the same ampersand has now been got wrong
+    in both directions on three separate nights.
+
+    A folder is the only thing a shopper's click can land on, so the folders
+    decide and the tree is read for labels only. Nothing here reconstructs a
+    slug from a name -- that reconstruction IS the bug.
+    """
+    out = {}
+    base = ROOT / "deals"
+    if not base.is_dir():
+        return out
+    for dept in base.iterdir():
+        if dept.is_dir():
+            out[dept.name] = {p.name for p in dept.iterdir()
+                              if p.is_dir() and (p / "index.html").exists()}
+    return out
+
+
+DISK = disk_shelves()
+
+
+def real_slug(dept, slug):
+    """The tree's slug corrected to the folder that exists, or None.
+
+    None means the tree declares a shelf that was never built, so there is no
+    page to send anyone to and the type is better left unplaced than pointed
+    at a 404.
+    """
+    have = DISK.get(dept, ())
+    if slug in have:
+        return slug
+    trimmed = slug.replace("-and-", "-")
+    if trimmed in have:
+        return trimmed
+    return None
+
+
 def load():
     tree = json.loads(TREE.read_text())
     cat = json.loads(CATALOG.read_text())
@@ -147,9 +190,12 @@ def shelves_by_dept(tree):
     for d in tree.get("departments", []):
         rows = []
         for s in (d.get("subcategories") or []):
+            built = real_slug(d["slug"], s["slug"])
+            if not built:
+                continue
             w = {x for x in words(s.get("slug"), s.get("name"))
                  if x not in GENERIC and len(x) >= MIN_WORD}
-            rows.append((s["slug"], w))
+            rows.append((built, w))
         out[d["slug"]] = rows
     return out
 
@@ -167,6 +213,9 @@ def declared_types(tree):
     out = {}
     for d in tree.get("departments", []):
         for s in (d.get("subcategories") or []):
+            built = real_slug(d["slug"], s["slug"])
+            if not built:
+                continue
             for ty in (s.get("types") or []):
                 slug = ty.get("slug") if isinstance(ty, dict) else ty
                 name = ty.get("name") if isinstance(ty, dict) else ty
@@ -175,7 +224,7 @@ def declared_types(tree):
                         # First declaration wins, so a type named under two
                         # shelves lands where the tree lists it first rather
                         # than wherever the walk happened to end.
-                        out.setdefault(norm(v), "%s/%s" % (d["slug"], s["slug"]))
+                        out.setdefault(norm(v), "%s/%s" % (d["slug"], built))
     return out
 
 

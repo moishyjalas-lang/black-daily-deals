@@ -198,7 +198,27 @@
         return true;
       });
       if (!mine.length) return [];
-      var ids = mine.slice(0, limit).map(function (x) { return x.asin; });
+
+      /* Ask about every ASIN on the shelf, not the first `limit` of them.
+         The comment at the top of load() records this same mistake being
+         found and fixed for the no-category route; the category route kept
+         it. `limit` reads as "how many deals I want" to every caller --
+         index.html asks for 300, the department pages for 900 -- but it was
+         being spent as "how many ASINs to ask about", and the ASIN file
+         carries no prices, so the spend was in file order. Electronics holds
+         2,727 ASINs; at 900 the best deal was a coin toss.
+
+         So: ask wide, then rank, then cut to `limit` once the prices are in
+         hand (below). The ceiling is only a runaway guard -- see the matching
+         note in js/amazon-live.js. */
+      var REQUEST_CEILING = 40;
+      var room = REQUEST_CEILING * BATCH;
+      if (mine.length > room) {
+        console.warn('[amazon-feed] ' + (opts.category || opts.subcategory) +
+          ' holds ' + mine.length + ' ASINs, above the ' + room +
+          ' this call will ask about. Raise REQUEST_CEILING in js/amazon-feed.js.');
+      }
+      var ids = mine.slice(0, room).map(function (x) { return x.asin; });
 
       var jobs = [];
       for (var i = 0; i < ids.length; i += BATCH) {
@@ -208,9 +228,23 @@
           '&external_id=in.(' + ids.slice(i, i + BATCH).join(',') + ')'));
       }
       return Promise.all(jobs).then(function (chunks) {
-        var rows = [].concat.apply([], chunks);
+        var rows = [].concat.apply([], chunks)
+          .filter(function (r) { return r.title && isDeal(r); });
+        /* Rank before cutting. The no-category route gets its order from
+           PostgREST (`order=discount.desc.nullslast`); this route cannot,
+           because the shelf filter lives in our repo and not in the database,
+           so the ranking happens here on the prices that came back. Same
+           arithmetic as isDeal uses, on the prices rather than the store's
+           own `discount` field, for the reason given at the top of the file. */
+        rows.sort(function (a, b) {
+          var da = (a.original_price > a.price)
+            ? (a.original_price - a.price) / a.original_price : 0;
+          var db = (b.original_price > b.price)
+            ? (b.original_price - b.price) / b.original_price : 0;
+          return db - da;
+        });
         return rows
-          .filter(function (r) { return r.title && isDeal(r); })
+          .slice(0, limit)
           .map(function (r) { return toDeal(r, where[r.external_id]); });
       });
     }).catch(function () { return []; });

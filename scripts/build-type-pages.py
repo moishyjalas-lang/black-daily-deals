@@ -63,7 +63,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 OUT = ROOT / "type"
 SITE = ORIGIN
-ASSET_V = "v=b0fe5131"
+ASSET_V = "v=b59fc883"
 
 POOLS = ["catalog.json", "products.json", "rakuten-products.json",
          "ebay-picks.json"]
@@ -415,6 +415,8 @@ CSS = """
   .tlist a:hover{border-color:rgba(213,160,71,.5);}
   .tlist span{display:block;font-size:12px;color:var(--muted);font-weight:400;
               margin-top:2px;}
+  .amz-note{display:block;margin-top:10px;font-size:11.5px;letter-spacing:.2px;
+            color:#8d8273;line-height:1.5;}
   footer{margin-top:50px;padding-top:22px;color:var(--muted);font-size:13px;
          padding:18px 20px;border-radius:16px;
          background:linear-gradient(140deg,rgba(38,29,20,.52),rgba(24,21,18,.46) 62%,rgba(20,18,16,.52));
@@ -585,11 +587,19 @@ def page(type_slug, spec, items, history, stamp, siblings, matches):
     As an Amazon Associate and affiliate partner we earn a commission when you
     buy through our links, at no extra cost to you. That never changes which
     deals appear here or what the numbers above say.
+    <!-- Required verbatim by the Amazon Associates Program Operating
+         Agreement, clause 2(k), on every page where Product Advertising
+         Content appears. All 292 type pages load js/type-amazon.js and draw
+         live Amazon products; not one carried this until 27 Dec. The shelf
+         pages have carried it since 20 Dec -- same wording, same class. -->
+    <span class="amz-note">CERTAIN CONTENT THAT APPEARS ON THIS SITE COMES
+    FROM AMAZON. THIS CONTENT IS PROVIDED &lsquo;AS IS&rsquo; AND IS SUBJECT
+    TO CHANGE OR REMOVAL AT ANY TIME.</span>
   </footer>
 </div>
 {subscribe_block.script_tag(ASSET_V)}
 <script src="/js/ebf-card.js?v=ba582416" defer></script>
-<script src="/js/amazon-feed.js?v=b78eecfd" defer></script>
+<script src="/js/amazon-feed.js?v=eff8da9d" defer></script>
 <script src="/js/type-amazon.js?v=f3a8429e" defer></script>
 </body>
 </html>
@@ -691,6 +701,14 @@ def index_page(built, stamp):
     As an Amazon Associate and affiliate partner we earn a commission when you
     buy through our links, at no extra cost to you. That never changes which
     deals appear here or what the numbers above say.
+    <!-- Required verbatim by the Amazon Associates Program Operating
+         Agreement, clause 2(k), on every page where Product Advertising
+         Content appears. All 292 type pages load js/type-amazon.js and draw
+         live Amazon products; not one carried this until 27 Dec. The shelf
+         pages have carried it since 20 Dec -- same wording, same class. -->
+    <span class="amz-note">CERTAIN CONTENT THAT APPEARS ON THIS SITE COMES
+    FROM AMAZON. THIS CONTENT IS PROVIDED &lsquo;AS IS&rsquo; AND IS SUBJECT
+    TO CHANGE OR REMOVAL AT ANY TIME.</span>
   </footer>
 </div>
 {subscribe_block.script_tag(ASSET_V)}
@@ -918,6 +936,14 @@ def compare_page(stamp):
     As an Amazon Associate and affiliate partner we earn a commission when you
     buy through our links, at no extra cost to you. That never changes which
     deals appear here or what the numbers above say.
+    <!-- Required verbatim by the Amazon Associates Program Operating
+         Agreement, clause 2(k), on every page where Product Advertising
+         Content appears. All 292 type pages load js/type-amazon.js and draw
+         live Amazon products; not one carried this until 27 Dec. The shelf
+         pages have carried it since 20 Dec -- same wording, same class. -->
+    <span class="amz-note">CERTAIN CONTENT THAT APPEARS ON THIS SITE COMES
+    FROM AMAZON. THIS CONTENT IS PROVIDED &lsquo;AS IS&rsquo; AND IS SUBJECT
+    TO CHANGE OR REMOVAL AT ANY TIME.</span>
   </footer>
 </div>
 {subscribe_block.script_tag(ASSET_V)}
@@ -1168,11 +1194,19 @@ def out_of_stock_page(type_slug, spec, stamp, siblings,
     As an Amazon Associate and affiliate partner we earn a commission when you
     buy through our links, at no extra cost to you. That never changes which
     deals appear here or what the numbers above say.
+    <!-- Required verbatim by the Amazon Associates Program Operating
+         Agreement, clause 2(k), on every page where Product Advertising
+         Content appears. All 292 type pages load js/type-amazon.js and draw
+         live Amazon products; not one carried this until 27 Dec. The shelf
+         pages have carried it since 20 Dec -- same wording, same class. -->
+    <span class="amz-note">CERTAIN CONTENT THAT APPEARS ON THIS SITE COMES
+    FROM AMAZON. THIS CONTENT IS PROVIDED &lsquo;AS IS&rsquo; AND IS SUBJECT
+    TO CHANGE OR REMOVAL AT ANY TIME.</span>
   </footer>
 </div>
 {subscribe_block.script_tag(ASSET_V)}
 <script src="/js/ebf-card.js?v=ba582416" defer></script>
-<script src="/js/amazon-feed.js?v=b78eecfd" defer></script>
+<script src="/js/amazon-feed.js?v=eff8da9d" defer></script>
 <script src="/js/type-amazon.js?v=f3a8429e" defer></script>
 </body>
 </html>

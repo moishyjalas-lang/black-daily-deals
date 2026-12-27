@@ -49,6 +49,10 @@
       active = {}, pending = {};
   var priceMin = 0, priceMax = Infinity;
   var minDiscount = 0, activeStore = null, brandQuery = '';
+  /* The pin bar's upper edge. The showroom has always had a minimum
+     (SHOW.discount), but the pins name BANDS -- 30 to 49, 15 to 29 -- so a
+     ceiling is needed for them to mean what their labels say. 0 is off. */
+  var maxDiscount = 0;
 
   /* ---------- the moving background ---------- */
 
@@ -253,6 +257,7 @@
       var pr = num(p.price);
       if (pr != null && (pr < priceMin || pr > priceMax)) return false;
       if (minDiscount && num(p.discount) < minDiscount) return false;
+      if (maxDiscount && num(p.discount) > maxDiscount) return false;
       if (activeStore && p.store !== activeStore) return false;
       if (!keys.length) return true;
       var f = facets && facets.products[p.id];
@@ -575,7 +580,32 @@
       renderFilters(filtered());
     },
     price: function (lo, hi) { priceMin = lo; priceMax = hi; freeze(); },
-    discount: function (min) { minDiscount = (minDiscount === min ? 0 : min); freeze(); render(); },
+    discount: function (min) {
+      minDiscount = (minDiscount === min ? 0 : min); maxDiscount = 0;
+      freeze(); render();
+    },
+    /* What the pin bar calls. min < 0 means All Deals, which clears both
+       edges. Clicking the pin that is already on clears them too, matching
+       the pin bar on every other department page. */
+    band: function (min, max) {
+      var same = (minDiscount === min && maxDiscount === (max || 0));
+      if (min < 0 || same) { minDiscount = 0; maxDiscount = 0; }
+      else { minDiscount = min; maxDiscount = max || 0; }
+      freeze(); render();
+      return { min: minDiscount, max: maxDiscount };
+    },
+    /* How many products sit in a band, so the pins can state a true number
+       instead of the one baked in at build time. */
+    bandCount: function (min, max) {
+      return all.filter(function (p) {
+        if (!inSegment(p)) return false;
+        var d = num(p.discount);
+        if (d == null) return false;
+        if (min >= 0 && d < min) return false;
+        if (max && d > max) return false;
+        return true;
+      }).length;
+    },
     store: function (k) { activeStore = (activeStore === k ? null : k); freeze(); render(); },
     brandQuery: function (v) {
       brandQuery = v; freeze();
@@ -595,7 +625,7 @@
     },
     reset: function () {
       active = {}; pending = {}; priceMin = 0; priceMax = Infinity;
-      minDiscount = 0; activeStore = null; brandQuery = ''; page = 0; render();
+      minDiscount = 0; maxDiscount = 0; activeStore = null; brandQuery = ''; page = 0; render();
     },
     turn: turnTo,
     toggleMotion: function () {
@@ -607,6 +637,72 @@
       if (!frozen) onScroll();
     }
   };
+  /* ---------- the pin bar ----------
+
+     deals/beauty/index.html is built by scripts/build-department-hubs.py and
+     then overwritten by scripts/build-showroom.py, which replaces the body
+     but leaves the pin bar standing. The bar's own click handler lives in the
+     hub template's inline script and begins
+
+         var grid = document.getElementById('deals'); if (!grid) return;
+
+     Beauty's grid is #show-grid, so that handler quit at the first line and
+     all four pins rendered, took the tap, and did nothing -- under labels
+     baked at build time that claimed "61 deals" on a page holding none.
+
+     Pointing that handler at #show-grid would not have helped: it filters
+     `.card[data-off]` elements and the showroom draws `.scard` with no such
+     attribute. The filtering has to happen in the showroom's own pipeline,
+     which already had a discount minimum; SHOW.band adds the ceiling the pin
+     labels imply. So this is wiring, not a new control -- the same bands, now
+     answered by the page they sit on.
+  */
+  function wirePins() {
+    var bar = document.querySelector('.pinbar');
+    if (!bar) return;
+    var pins = [].slice.call(bar.querySelectorAll('.pinb'));
+    if (!pins.length) return;
+    var note = bar.querySelector('.pincount');
+
+    function band(b) {
+      var min = parseInt(b.getAttribute('data-min'), 10);
+      var max = parseInt(b.getAttribute('data-max') || '0', 10) || 0;
+      return { min: isNaN(min) ? -1 : min, max: max };
+    }
+
+    /* The labels are rewritten from the data the page actually holds. The
+       numbers were already on screen; only their truth changes. */
+    function relabel() {
+      pins.forEach(function (b) {
+        var g = band(b), n = SHOW.bandCount(g.min, g.max);
+        var base = (b.getAttribute('aria-label') || '').replace(/,? *[\d,]+ deals?$/, '');
+        b.setAttribute('aria-label', base + ', ' + n + ' deal' + (n === 1 ? '' : 's'));
+        b.hidden = (g.min >= 0 && n === 0);
+      });
+    }
+
+    bar.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.pinb') : null;
+      if (!b || !pins.length) return;
+      var g = band(b);
+      var now = SHOW.band(g.min, g.max);
+      var cleared = !now.min && !now.max;
+      pins.forEach(function (x) {
+        var xg = band(x);
+        var on = cleared ? (xg.min < 0) : (xg.min === now.min && xg.max === now.max);
+        x.classList.toggle('on', on);
+        x.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      if (note) {
+        var shown = document.querySelectorAll('#show-grid .scard').length;
+        note.textContent = cleared ? '' :
+          shown + ' deal' + (shown === 1 ? '' : 's') + ' in this band';
+      }
+    });
+
+    relabel();
+  }
+
   window.SHOW = SHOW;
 
   /* ---------- start ---------- */
@@ -643,6 +739,7 @@
     facets = res[1];
     renderTabs();
     render();
+    wirePins();
   }).catch(function (e) {
     console.warn('[showroom]', e.message);
     document.getElementById('show-grid').innerHTML =

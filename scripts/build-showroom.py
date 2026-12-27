@@ -323,7 +323,7 @@ SITE_NAV = """
   </div>
   <div class="nav-search">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-    <input type="text" id="searchInput" placeholder="Search for deals, categories, and more" autocomplete="off" onkeydown="if(event.key==='Enter')doSearch()">
+    <input type="text" id="searchInput" placeholder="Search for deals, categories, and more" autocomplete="off" onkeydown="if(event.key==='Enter'){var q=this.value.trim();if(q)location.href='/search.html?q='+encodeURIComponent(q);}">
   </div>
   <div class="nav-right">
     <a class="nav-alert-btn" href="/alerts">

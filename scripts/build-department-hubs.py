@@ -160,7 +160,7 @@ def _has_own_data(pid) -> bool:
     except Exception:
         return False
 SITE = ORIGIN
-ASSET_V = "v=b0fe5131"
+ASSET_V = "v=b59fc883"
 
 # Below this, a "department" is a handful of products and an indexable page
 # for it would be a thin page with a nicer URL. See the note above.
@@ -2852,6 +2852,12 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
     subs = SHELVES.get(key, [])
     if subs:
         tiles_s = []
+        # One tile per destination. SHELVES carries "TVs & Home Theater" twice
+        # for electronics, which put the same href in the grid twice -- the
+        # only duplicate among 1,276 tiles on the 33 pages. Deduping on the
+        # href rather than on the display name is deliberate: the name is what
+        # collided once already, and the href is what a tap actually opens.
+        _seen_href = set()
         for sub in subs:
             f = FILLERS.get("%s|%s" % (key, sub), {})
             ours = f.get("own_products", 0)
@@ -2885,6 +2891,9 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
             # The gold artwork wins over everything: it is the tile MJ drew
             # for exactly this href, and it is matched on the full href, not
             # on the shelf's display name.
+            if href in _seen_href:
+                continue
+            _seen_href.add(href)
             _gold_rel = GOLD_TILES.get(href, "")
             pic = ("/" + _gold_rel) if _gold_rel else ""
             _gold_here = bool(pic)
@@ -3123,7 +3132,7 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
 {subscribe_block.script_tag(ASSET_V)}
 <script src="/js/deal-score.js?{ASSET_V}" defer></script>
 <script src="/js/shelf-more.js?{ASSET_V}" defer></script>
-<script src="/js/amazon-feed.js?v=b78eecfd" defer></script>
+<script src="/js/amazon-feed.js?v=eff8da9d" defer></script>
 <!-- Hides a card whose Amazon deal has actually ended, checked live when
      the page opens. It retires a card ONLY on proof -- out of stock, or
      the price climbed back up -- and refuses the whole pass if the feed

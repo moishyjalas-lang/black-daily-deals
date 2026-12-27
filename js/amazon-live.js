@@ -188,7 +188,37 @@
         return x.category === dept && (!sub || x.subcategory === sub);
       });
       if (!mine.length) return;
-      var ids = mine.slice(0, 600).map(function (x) { return x.asin; });
+
+      /* Every ASIN in the department gets asked about.
+       *
+       * It used to be `mine.slice(0, 600)`, and that quietly lost the best
+       * deals: amazon-asins.json carries only asin/category/subcategory, so
+       * the page cannot tell a 70%-off item from a 15%-off one until the
+       * server answers. Cutting first therefore cut by FILE ORDER, and the
+       * sort by discount below ran on whatever survived. A department's best
+       * deal sat outside the first 600 whenever file order put it there --
+       * 14,617 ASINs across 21 of 33 departments were never asked about at
+       * all (electronics alone: 2,727 ASINs, 600 asked).
+       *
+       * The narrowing is the server's job, not a slice's: the query filters
+       * in_stock and original_price, then isDeal() applies the percentage,
+       * then the sort ranks what came back and MAX renders the top of it.
+       * Those 240 are now genuinely the department's 240 best.
+       *
+       * The ceiling is a runaway guard, not a budget. It is sized off the
+       * real catalogue so it does not bite: the largest department holds
+       * 2,727 ASINs, which is 23 requests of BATCH. If a department ever
+       * grows past it the console says so rather than silently trimming,
+       * because silent trimming is the bug this comment exists to explain.
+       */
+      var REQUEST_CEILING = 40;
+      var room = REQUEST_CEILING * BATCH;
+      if (mine.length > room) {
+        console.warn('[amazon-live] ' + dept + ' holds ' + mine.length +
+          ' ASINs, above the ' + room + ' this page will ask about. ' +
+          'Raise REQUEST_CEILING in js/amazon-live.js.');
+      }
+      var ids = mine.slice(0, room).map(function (x) { return x.asin; });
 
       var jobs = [];
       for (var i = 0; i < ids.length; i += BATCH) {
