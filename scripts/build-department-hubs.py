@@ -95,6 +95,11 @@ def _load_shelves():
 SHELVES, FILLERS = _load_shelves()
 
 CATALOG = ROOT / "data" / "catalog.json"
+# Product type -> department/subcategory, built by scripts/build-ptype-shelf.py.
+# Before 27 Dec no product carried a subcategory at all, so a department page's
+# cards could not be narrowed to a shelf and the subcategory tiles had to be
+# links to other pages. This is what data-sub below is read from.
+PTYPE_SHELF = ROOT / "data" / "ptype-shelf.json"
 OUT = ROOT / "deals"
 HISTORY = ROOT / "data" / "price-history.json"
 
@@ -2185,6 +2190,59 @@ def _gold_tiles():
 GOLD_TILES = _gold_tiles()
 
 
+def _ptype_shelf():
+    """Which shelf each product type sits on.
+
+    A card carries data-off, data-price, data-store and data-dept, and until
+    27 Dec it carried nothing saying WHICH SHELF the product belongs to. So
+    the subcategory strip on a department page could not narrow the grid --
+    there was nothing to narrow it by, which is why the tiles were links to
+    separate pages and the discount pins were the only working filter.
+
+    Returns {} if the map has not been built, and every card then simply
+    carries no data-sub, exactly as before. A missing map must not take a
+    department page down with it.
+    """
+    if not PTYPE_SHELF.exists():
+        return {}
+    try:
+        doc = json.loads(PTYPE_SHELF.read_text(encoding="utf-8"))
+    except (ValueError, OSError):
+        return {}
+    out = doc.get("shelf_of") or {}
+    return out if isinstance(out, dict) else {}
+
+
+PTYPE_TO_SHELF = _ptype_shelf()
+
+
+def shelf_slug_of(item) -> str:
+    """The subcategory slug a product belongs on, or "" if it has no home yet.
+
+    Only the slug is returned, because the page's shelf strip lists the
+    shelves of the department the shopper is already on.
+
+    BUT the department has to agree first. The map is keyed on product type
+    alone, so a type can resolve to a shelf in a DIFFERENT department -- the
+    first build put data-sub="hunting-gear" on cards sitting on the
+    electronics page, because a trail camera's type is declared under
+    outdoors. No shelf called hunting-gear exists on that page, so those cards
+    could never match any tile and would simply disappear the moment a shopper
+    picked one. Better to carry no data-sub and stay visible under every
+    filter than to carry one that is unreachable.
+    """
+    pt = re.sub(r"[^a-z0-9]+", "-", (item.get("ptype") or "").lower()).strip("-")
+    if not pt:
+        return ""
+    path = PTYPE_TO_SHELF.get(pt) or ""
+    if "/" not in path:
+        return ""
+    dept, slug = path.split("/", 1)
+    own = re.sub(r"[^a-z0-9]+", "-",
+                 (item.get("category") or "").lower()).strip("-")
+    return slug if dept == own else ""
+
+
 def deal_score(price: float, original: float, pct: float) -> float:
     """How good a deal actually is, not just how big its percentage looks.
 
@@ -2638,7 +2696,13 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
         # was read matters more here, not less.
         _verified = i.get("last_verified") or i.get("checked") or ""
         _dv = f' data-verified="{esc(_verified)}"' if _verified else ''
-        _card = f"""      <a class="card{'' if shot else ' noshot'}" data-off="{pct}"{_dp}{_ds}{_dv} href="{esc(href)}"{rel}>
+        # Which shelf this product sits on, so the subcategory strip can
+        # narrow the grid in place. Absent when the type has no home yet --
+        # see data/ptype-shelf.json, where unplaced types are reported rather
+        # than filed somewhere plausible.
+        _sub = shelf_slug_of(i)
+        _dsub = f' data-sub="{esc(_sub)}"' if _sub else ''
+        _card = f"""      <a class="card{'' if shot else ' noshot'}" data-off="{pct}"{_dp}{_ds}{_dv}{_dsub} href="{esc(href)}"{rel}>
         {shot_block}
         <div class="info">
           {name_badge}
