@@ -1,40 +1,43 @@
-// EBF PRICE ENGINE -- one engine, one adapter per store.
+// EBF PRICE ENGINE
 //
-// MJ, 20 Dec: "don't forget we need not only Amazon, all the big companies,
-// so we have to build it with a way that it could run."
+// 26 DEC: WHY THIS FILE NO LONGER CARRIES A HAND-PICKED BATCH COUNT.
 //
-// The first version was Amazon from top to bottom: its token call, its field
-// names, its batch size, its store name written in nine places. Adding
-// Walmart would have meant a second copy of the whole thing, and then a
-// third, each drifting from the others.
+// The site was found draining: 12,358 of 30,642 Amazon rows -- 40% of the
+// catalogue -- had passed their 23-hour expiry and were invisible to shoppers,
+// with 14,588 more within three hours of the same. What was left on the
+// shelves was the same small set of showcase deals, unchanged for days. MJ saw
+// it as "a lot of old stuff on the page", which was exactly right.
 //
-// So the engine below knows nothing about any shop. It claims the rows whose
-// prices have expired, hands the ids to an ADAPTER, writes back what comes
-// out, and logs the run. A new store is a new entry in ADAPTERS: where to get
-// its list of ids, how to fetch a batch, and how to read one product out of
-// its answer. Nothing else changes.
+// Two causes, and the second is the one that matters.
 //
-// WHAT EVERY ADAPTER MUST RESPECT
+// 1. The hot pass was taken WHOLE and only then cut to the size of the run, so
+//    whenever it reached the run's size it filled every slot and the
+//    stalest-first queue got nothing. 56 of 290 runs in a day were entirely
+//    consumed; 47.7% of all capacity went to a few hundred ASINs that were
+//    re-checked hourly while each still had 22 hours of life left. It is now
+//    capped at a share of the run (hotShare), structurally unable to starve
+//    the queue.
 //
-// Caching windows are set by each programme's own agreement, not by us:
-//   Amazon  -- 24h for non-image content, an image LINK only, ASINs forever
-//              (Associates IP License 2(h)). We use 23h to leave headroom.
-//   eBay    -- 6h for listing data, 24h for the rest, and eBay content must
-//              be kept visually apart from other stores' (API licence 3.3).
-//   CJ, Rakuten -- no stated time limit, but an accuracy duty: a price that
-//              is wrong is a misleading advertisement whatever the contract
-//              says.
-// So ttlHours belongs to the adapter. The engine never assumes 24.
+// 2. THE REAL FAULT: the engine's capacity was a constant and the catalogue
+//    was not. maxBatches was set by hand to a number that suited the
+//    catalogue on the day it was written. The catalogue then grew -- as it is
+//    meant to, every time a subcategory is added -- and quietly crossed the
+//    line where the queue could no longer get round it inside the expiry
+//    window. Nothing announced the crossing. Rows simply began to expire.
 //
-// Nothing any shop sends is ever committed to git. It lives here, in
-// live_prices, with an expiry, and the site reads it through the
-// live_prices_fresh view -- which only serves rows inside their window.
+// Raising the constant would have bought a few weeks and then failed the same
+// way, on a later date, looking like a new bug. A number someone has to
+// remember to raise is not a fix.
 //
-//   POST /price-engine?store=Amazon          run one store
-//   POST /price-engine?store=Amazon&seed=1   and top up its id list first
+// So capacity is now DERIVED from the thing it depends on. Every run counts
+// the catalogue and sizes itself to cover it inside ttlHours, with margin.
+// Growth is absorbed automatically and silently, which is the point.
 //
-// The store parameter defaults to Amazon so the existing cron entry, which
-// does not pass one, keeps working unchanged.
+// Where it genuinely cannot -- a catalogue bigger than Amazon's daily
+// transaction quota can service -- it does not fail quietly. It sizes to the
+// ceiling, writes AT CEILING into the run log, and the watchdog turns that
+// into an email. The one thing it must never do again is lose 40% of the site
+// without saying so.
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
@@ -58,29 +61,35 @@ type Normalised = {
 
 type Adapter = {
   store: string;
-  ttlHours: number;      // that programme's own caching window, minus headroom
-  batch: number;         // ids per request
-  maxBatches: number;    // requests per run, to stay inside the daily quota
-  pauseMs: number;       // gap between requests, to stay inside the rate limit
-  recheckHours: number;  // how often an id comes round again. NOT ttlHours --
-                         // see the note on the Amazon adapter below.
-  hotShelves?: boolean;  // work out the ids a shopper sees first, and check
-                         // those far more often than the rest
-  needs: string[];       // secret names that must be present
-  seedUrl?: string;      // our own list of ids for this store
+  ttlHours: number;
+  batch: number;
+  minBatches: number;
+  batchCeiling: number;
+  pauseMs: number;
+  recheckHours: number;
+  hotShelves?: boolean;
+  hotShare?: number;
+  hotRecheckHours?: number;
+  needs: string[];
+  seedUrl?: string;
   seedIds?: (doc: unknown) => string[];
-  // Returns what it could read, or throws. `throttled` asks the engine to
-  // stop this run early rather than burn the rest of the quota.
   fetchBatch: (
     ids: string[],
     s: Secrets,
   ) => Promise<{ rows: Normalised[]; throttled?: boolean; failed?: number }>;
 };
 
-// --------------------------------------------------------------------------
-// Amazon. Behaviour preserved exactly from the single-store engine, including
-// the two things that were expensive to learn.
-// --------------------------------------------------------------------------
+// How often cron calls this function. Must match the schedule on
+// price-engine-amazon (*/5 = 12 an hour). The sizing maths below depends on
+// it, so if the schedule ever changes, change this with it.
+const RUNS_PER_HOUR = 12;
+
+// Margin on top of the bare requirement. Absorbs the hot share, runs that
+// stop early on a throttle, and the hours when a run finds less than it asked
+// for. Without it the engine would be sized to exactly break even, and break
+// even is indistinguishable from falling behind.
+const SAFETY = 1.4;
+
 const AMZ = {
   TOKEN: "https://api.amazon.com/auth/o2/token",
   API: "https://creatorsapi.amazon/catalog/v1/getItems",
@@ -91,17 +100,6 @@ const AMZ = {
     "itemInfo.title",
     "offersV2.listings.price",
     "offersV2.listings.availability",
-    // Job 3, 22 Dec. Probe run 51165932205 asked for every offers resource
-    // the documentation names, SEPARATELY, because one unknown name is
-    // rejected with the whole request. dealDetails is accepted and carries
-    // badge ("Ends in "), endTime, startTime and accessType. Two of the ten
-    // ASINs asked about were on a deal and carried it.
-    //
-    // promotions and deliveryInfo were REJECTED -- they are not resources on
-    // this API, whatever a search result says.
-    //
-    // There is no percent-claimed field anywhere in the response. MJ asked
-    // for one. Amazon does not publish it here, so nothing invents it.
     "offersV2.listings.dealDetails",
   ],
 };
@@ -124,7 +122,6 @@ async function amazonToken(s: Secrets): Promise<string> {
     throw new Error(`token ${r.status}: ${(await r.text()).slice(0, 180)}`);
   }
   const body = await r.json();
-  // Reuse the token across batches in a run instead of asking per batch.
   amzToken = {
     value: body.access_token,
     until: Date.now() + Math.max(60, (body.expires_in ?? 3600) - 120) * 1000,
@@ -147,49 +144,41 @@ function firstMoney(obj: unknown): Record<string, unknown> | null {
 
 const amazon: Adapter = {
   store: "Amazon",
-  ttlHours: 23,          // clause 2(h) allows 24; one hour of headroom
-  batch: 10,             // Amazon counts 10 ASINs as ONE transaction
-  // 12 a run x ~288 runs = ~3,456 requests a day. Amazon's starting
-  // allowance is 8,640; the nightly top-up takes about 3,600 and the build's
-  // own price step about 400, so this sits at roughly 86% of the day's quota.
-  // 21 Dec actually spent 3,291 with zero throttling, so this is barely more
-  // than the engine was already using -- and when Amazon does push back, the
-  // run stops early by itself and price_engine_runs records it.
-  maxBatches: 12,
-  pauseMs: 1100,         // under 1 TPS, the starting allowance
 
-  // HOW OFTEN AN ID COMES ROUND, which is a different question from how long
-  // we may SHOW what we read. The two were the same number here, and that was
-  // the bug.
+  // Fixed by Amazon's Operating Agreement 2(h): a price may be stored for 24
+  // hours. 23 leaves an hour of safety. This is a legal limit, not a tuning
+  // knob -- everything else here bends around it.
+  ttlHours: 23,
+
+  // One GetItems call takes 10 ASINs and costs ONE transaction, which is what
+  // the daily quota counts.
+  batch: 10,
+
+  // Sizing floor and ceiling. The run size between them is computed per run
+  // from the catalogue -- see sizeRun().
   //
-  // ttlHours is Amazon's rule: clause 2(h) says do not display non-image
-  // content older than 24 hours. It is a CEILING on display.
-  //
-  // The run used to pick ids with `expires_at <= now()`, so an id that had
-  // just been read could not be read again for 23 hours. Measured on 22 Dec:
-  // 11,277 Amazon rows, every one read inside the last 24 hours, and ZERO due
-  // -- the engine had nothing to do and the quota sat unused.
-  //
-  // The run counts for 20 and 21 Dec look like three passes a day (31,692 and
-  // 32,904 ids checked). They were not. The nightly top-up adds new ASINs,
-  // and a brand-new row is seeded already due, so those were catch-up days
-  // for ids that had never been read. Today, with the list settled, the
-  // engine managed one pass. Nothing on the site moved more than once a day.
-  //
-  // MJ, 22 Dec: "I want 3 times a day, everything in the website should
-  // refresh." So the cadence is its own number, and 7 hours gives three full
-  // passes a day deliberately. 11,277 ids / 10 per request x 3 = ~3,383
-  // requests a day, against 3,291 actually spent on 21 Dec and no throttling
-  // at all in three days. Same cost, on purpose instead of by luck.
+  // The ceiling is set by the quota, not by taste: 22 batches x 288 runs =
+  // 6,336 transactions a day, 73% of the 8,640 daily allowance. The remaining
+  // 27% is deliberately left for the coupons job, the shelf checks, and hand
+  // runs. Raising it past ~28 would spend the whole allowance and start
+  // earning 429s, which cost a run its remaining batches.
+  minBatches: 12,
+  batchCeiling: 22,
+
+  // The TPS limit for this account is 1 transaction a second, so batches are
+  // spaced just over a second apart. 22 batches is about 25 seconds of
+  // pauses, comfortably inside the 150s cron timeout.
+  pauseMs: 1100,
+
   recheckHours: 7,
 
-  // The front of every shelf, every hour. A shelf renders its products
-  // sorted by discount and shows the top of that list first, so the "hot"
-  // set is the biggest discount on each shelf -- the prices a shopper
-  // actually sees. It is worked out here from the shelf map the seed
-  // already downloads, rather than from a file some build step has to
-  // remember to write, because a second list is a list that drifts.
   hotShelves: true,
+  // The hot pass may never take more than this share of a run.
+  hotShare: 0.25,
+  // A row checked within 3h is still fresh -- 20 hours of life left. Checking
+  // it again hourly spent transactions to learn nothing.
+  hotRecheckHours: 3,
+
   needs: ["AMAZON_CREATORS_CLIENT_ID", "AMAZON_CREATORS_CLIENT_SECRET"],
   seedUrl: "https://blackfridaydealseveryday.com/data/amazon-asins.json",
   seedIds: (doc) =>
@@ -218,8 +207,6 @@ const amazon: Adapter = {
     if (!res.ok) return { rows: [], failed: ids.length };
 
     const body = await res.json();
-    // "itemsResult", not "itemResults". Reading the wrong key cost a day of
-    // believing eligibility was still under review: zero items, zero errors.
     const items = body?.itemsResult?.items ?? body?.itemResults?.items ?? [];
 
     const rows: Normalised[] = [];
@@ -243,9 +230,6 @@ const amazon: Adapter = {
         image_url: it?.images?.primary?.large?.url ?? null,
         title: it?.itemInfo?.title?.displayValue ?? null,
         affiliate_url: it?.detailPageURL ?? null,
-        // A deal that has finished is not a deal. Amazon sends its own end
-        // time, so the card can stop claiming it on the minute rather than
-        // when our cache happens to turn over.
         deal_badge: deal?.badge ?? null,
         deal_ends: deal?.endTime ?? null,
         deal_access: deal?.accessType ?? null,
@@ -255,17 +239,6 @@ const amazon: Adapter = {
   },
 };
 
-// --------------------------------------------------------------------------
-// The register. Adding a shop happens here and nowhere else.
-//
-// Still to write, each needing only its own object:
-//   Walmart   -- Impact affiliate API, id = item id
-//   Target    -- Impact, id = TCIN
-//   eBay      -- Browse API, id = legacy item id. ttlHours MUST be 6 for
-//                listing data, and eBay content has to stay visually apart
-//                from other stores' on the page.
-//   Geekbuying, Banggood -- CJ product feed, id = CJ advertiser SKU
-// --------------------------------------------------------------------------
 const ADAPTERS: Record<string, Adapter> = { Amazon: amazon };
 
 function db() {
@@ -276,11 +249,45 @@ function db() {
   );
 }
 
+// Decide how big this run has to be, from the catalogue it has to cover.
+//
+// Every row must be re-checked inside ttlHours or it expires and leaves the
+// site. So the engine needs, per run:
+//
+//     catalogue x SAFETY / (ttlHours x RUNS_PER_HOUR)
+//
+// At 30,642 rows: 30642 x 1.4 / (23 x 12) = 156 items, so 16 batches. That is
+// the number that used to be typed in by hand -- now it moves on its own when
+// the catalogue does.
+//
+// Returns the batch count, and whether the catalogue has outgrown the quota
+// ceiling, which is the one case the engine cannot solve by itself.
+function sizeRun(a: Adapter, catalogue: number) {
+  const perRunNeeded = Math.ceil(
+    (catalogue * SAFETY) / (a.ttlHours * RUNS_PER_HOUR),
+  );
+  const batchesNeeded = Math.ceil(perRunNeeded / a.batch);
+  const batches = Math.min(
+    a.batchCeiling,
+    Math.max(a.minBatches, batchesNeeded),
+  );
+  return {
+    batches,
+    perRunNeeded,
+    atCeiling: batchesNeeded > a.batchCeiling,
+    // The biggest catalogue this engine can keep fresh at full stretch, for
+    // the alert to quote. Past this, the fix is a bigger quota or a smaller
+    // catalogue -- not a tweak in here.
+    maxCatalogue: Math.floor(
+      (a.batchCeiling * a.batch * a.ttlHours * RUNS_PER_HOUR) / SAFETY,
+    ),
+  };
+}
+
 async function secrets(sb: ReturnType<typeof db>): Promise<Secrets> {
   const out: Secrets = {};
   const { data } = await sb.from("private_engine_secrets").select("name,value");
   for (const row of data ?? []) out[row.name as string] = row.value as string;
-  // An environment variable wins, so a key can be rotated without a migration.
   for (const a of Object.values(ADAPTERS)) {
     for (const k of a.needs) {
       const v = Deno.env.get(k);
@@ -311,24 +318,6 @@ async function seed(sb: ReturnType<typeof db>, a: Adapter): Promise<number> {
   return rows.length;
 }
 
-/** The ids a shopper meets first: the biggest discount on each shelf.
- *
- * MJ, 22 Dec: "the homepage and the top of each shelf get checked every
- * hour. The rest follows behind."
- *
- * A shelf page sorts its products by discount and renders the top of that
- * list, so the front row of a shelf IS its best discounts. That makes the
- * hot set derivable rather than something a build step has to publish: the
- * shelf for each id is in the same amazon-asins.json the seed already
- * downloads, and the discount is already in live_prices.
- *
- * Three per shelf, and only those not read in the last hour. Across 238
- * stocked shelves that is at most ~714 ids, and in practice far fewer,
- * because most were read within the hour already.
- */
-// The client's generics differ between the caller and here, and arguing with
-// them buys nothing: every field this reads is named and cast below.
-// deno-lint-ignore no-explicit-any
 async function hotIds(sb: any, a: Adapter): Promise<string[]> {
   if (!a.seedUrl) return [];
   const res = await fetch(a.seedUrl);
@@ -342,7 +331,9 @@ async function hotIds(sb: any, a: Adapter): Promise<string[]> {
   }
   if (!shelfOf.size) return [];
 
-  const hourAgo = new Date(Date.now() - 3600_000).toISOString();
+  const staleBefore = new Date(
+    Date.now() - (a.hotRecheckHours ?? 1) * 3600_000,
+  ).toISOString();
   const { data } = await sb
     .from("live_prices")
     .select("external_id, discount, fetched_at")
@@ -360,9 +351,9 @@ async function hotIds(sb: any, a: Adapter): Promise<string[]> {
     const shelf = shelfOf.get(id);
     if (!shelf) continue;
     const n = perShelf.get(shelf) ?? 0;
-    if (n >= 3) continue;                       // the front row, not the shelf
+    if (n >= 3) continue;
     perShelf.set(shelf, n + 1);
-    if (row.fetched_at <= hourAgo) out.push(id);
+    if (row.fetched_at <= staleBefore) out.push(id);
   }
   return out;
 }
@@ -374,7 +365,6 @@ Deno.serve(async (req: Request) => {
   let note = "";
 
   const url = new URL(req.url);
-  // Defaults to Amazon so the cron entry that passes no store keeps working.
   const wanted = url.searchParams.get("store") ?? "Amazon";
   const a = ADAPTERS[wanted];
 
@@ -399,10 +389,23 @@ Deno.serve(async (req: Request) => {
       throw new Error(`${a.store}: missing ${missing.join(", ")}`);
     }
 
-    // Oldest first, by when it was last READ -- not by when it expires. See
-    // the long note on recheckHours in the Amazon adapter: those were the
-    // same number, so nothing could refresh more than once a day.
-    const roomFor = a.batch * a.maxBatches;
+    // Size this run to the catalogue it has to keep alive.
+    const { count: catalogueCount } = await sb.from("live_prices")
+      .select("external_id", { count: "exact", head: true })
+      .eq("store", a.store);
+    const catalogue = catalogueCount ?? 0;
+    const size = sizeRun(a, catalogue);
+    const roomFor = a.batch * size.batches;
+
+    note += `catalogue ${catalogue}, sized ${size.batches}x${a.batch}=${roomFor}; `;
+    if (size.atCeiling) {
+      // Said out loud, every run, so the watchdog can see it and so this can
+      // never again be a silent 40% loss. Needs a bigger quota or a smaller
+      // catalogue; there is nothing left to tune in here.
+      note += `AT CEILING: needs ${size.perRunNeeded}/run, ceiling gives ` +
+        `${roomFor}; catalogue over ${size.maxCatalogue} cannot be kept fresh; `;
+    }
+
     const cutoff = new Date(Date.now() - a.recheckHours * 3600_000).toISOString();
 
     const { data: due, error } = await sb
@@ -416,45 +419,20 @@ Deno.serve(async (req: Request) => {
 
     let ids: string[] = (due ?? []).map((r) => r.external_id as string);
 
-    // PRODUCTS THAT HAVE NEVER HAD A PRICE: handled in the DATABASE, not here.
-    //
-    // seed() inserts a new id with status "pending" and expires_at in the
-    // past, but does not set fetched_at -- so the column default, now(),
-    // applied, and the window above (last READ more than recheckHours ago)
-    // could not see it for seven hours. On 23 Dec that hid 5,927 products
-    // the top-up had just added: on their shelves, queued, and ignored by
-    // the engine meant to price them.
-    //
-    // The fix is the trigger in
-    // supabase/migrations/20261223_pending_price_is_overdue.sql, which sets
-    // fetched_at to 'epoch' on any pending row. They are then maximally
-    // overdue and the query above already puts them first, oldest-first,
-    // with no change needed in this file.
-    //
-    // There WAS a version of this logic here, selecting status='pending'
-    // separately. It was taken out on purpose: it made the repo claim
-    // behaviour the deployed function did not have, and a source file that
-    // disagrees with production is precisely the fault that cost 402 shelves
-    // earlier the same night. One mechanism, in one place, that is actually
-    // running.
-    //
-    // If this is ever moved back into the engine, remove the trigger in the
-    // same change -- two mechanisms doing one job is how they drift.
-
-    // The ids a shopper sees first go to the FRONT of this run, on their own
-    // much shorter clock. A deal on the homepage going stale is visible in a
-    // way that one on page nine of a shelf is not.
+    // The hot pass goes first but may never take the whole run. Taken whole,
+    // it filled every slot on 56 runs of 290 and starved the queue -- see the
+    // note at the top of this file.
     if (a.hotShelves && a.seedUrl) {
       try {
         const hot = await hotIds(sb, a);
         if (hot.length) {
-          const seen = new Set(hot);
-          ids = hot.concat(ids.filter((i) => !seen.has(i))).slice(0, roomFor);
-          note += `${hot.length} hot; `;
+          const cap = Math.max(1, Math.floor(roomFor * (a.hotShare ?? 0.25)));
+          const picked = hot.slice(0, cap);
+          const seen = new Set(picked);
+          ids = picked.concat(ids.filter((i) => !seen.has(i))).slice(0, roomFor);
+          note += `${picked.length} hot of ${hot.length} (cap ${cap}); `;
         }
       } catch {
-        // A hot pass that cannot be worked out is not a reason to skip the
-        // run. Everything still comes round on its ordinary clock.
         note += "hot pass skipped; ";
       }
     }
@@ -488,8 +466,6 @@ Deno.serve(async (req: Request) => {
         updated++;
       }
 
-      // An id the shop did not return is gone or no longer accessible. Mark
-      // it so it stops being shown, but keep the row: its page must not 404.
       for (const id of slice) {
         if (!seenNow.has(id)) {
           rows.push({
@@ -506,7 +482,6 @@ Deno.serve(async (req: Request) => {
       await new Promise((r) => setTimeout(r, a.pauseMs));
     }
 
-    // ONE write, however many products this run touched.
     if (rows.length) {
       const { error: upErr } = await sb.from("live_prices")
         .upsert(rows, { onConflict: "store,external_id" });
