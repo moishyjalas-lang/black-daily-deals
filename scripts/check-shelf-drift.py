@@ -71,7 +71,13 @@ def check_ptype_shelf(disk):
 def check_more_pages():
     """No page-N.json beyond what more.json promises."""
     n = 0
-    for mj in sorted((ROOT / "deals").glob("*/more/more.json")):
+    # Both levels: departments have a more/ dir and so do individual shelves
+    # (deals/health/vitamins-supplements/more/ among them). The first version
+    # of this check globbed only the department level and would have missed
+    # eight of the stale files the 27 Dec cleanup deleted.
+    indexes = sorted((ROOT / "deals").glob("*/more/more.json")) + \
+              sorted((ROOT / "deals").glob("*/*/more/more.json"))
+    for mj in indexes:
         d = mj.parent
         try:
             pages = int(json.loads(mj.read_text(encoding="utf-8")).get("pages") or 0)
