@@ -235,6 +235,23 @@
     box-shadow:0 1px 4px rgba(0,0,0,.5);
   }
 
+  /* Google's own button, laid over the gold one and made invisible. It takes
+     the click; the gold pill underneath is what is seen. */
+  .gsi-cover{
+    position:absolute; inset:0;
+    opacity:0;
+    display:flex; align-items:center;
+    overflow:hidden;
+    cursor:pointer;
+  }
+  .gsi-cover > div, .gsi-cover iframe{width:100% !important;height:100% !important;}
+  /* Keyboard users must still see where they are, since the thing with focus
+     is invisible. */
+  .pill:has(.gsi-cover:focus-within){
+    border-color:var(--gold);
+    box-shadow:0 0 0 2px rgba(232,179,82,.55), 0 0 18px rgba(232,179,82,.45);
+  }
+
   .mailrow{display:none;grid-column:1/-1;gap:10px;margin-top:2px;}
   .mailrow.on{display:flex;}
   .mailrow input{
@@ -398,16 +415,54 @@
      never does -- blocked, offline, an ad blocker -- the gold pill is still
      sitting there and still signs people in the old way. A door with a plainer
      handle beats a door with no handle. */
+  /* GOOGLE'S REAL BUTTON, UNDER MJ'S GOLD ONE.
+     
+     The first attempt wired the gold pill to google.accounts.id.prompt().
+     It shipped, and pressing Google did NOTHING. Asked directly, Google
+     answered: isDisplayed false, momentType "skipped". That call raises the
+     One Tap card, and Google suppresses that card whenever it likes -- a
+     previous dismissal, a cooldown, its own policy. It is a suggestion, not a
+     button, and it must never be the only way in.
+     
+     google.accounts.id.renderButton IS reliable: Google's own button, always
+     clickable, and it hands a signed token straight to this page so no
+     visitor ever reads supabase.co. The catch is that it brings Google's grey,
+     which does not belong in MJ's gold doorway.
+     
+     So Google's button is rendered at full size directly over the gold pill
+     and made invisible. The gold pill is what a shopper sees; Google's own
+     button is what their click actually lands on. Nothing is faked -- the real
+     Google control handles the real press, with Google's real logo visible in
+     the pill beneath it.
+     
+     If renderButton never succeeds, the overlay is simply never created and
+     the pill keeps its old click handler, which goes the redirect way. Uglier,
+     shows Supabase's name, still opens the door. */
   if (googlePill) {
     googlePill.addEventListener('click', function (ev) {
-      if (!window.EBFOneTap || !window.EBFOneTap.prompt) return;   // the redirect still works
+      if (googlePill.dataset.gsi === 'on') return;   // Google's own button has this
+      if (!window.EBFAuth) return;
       ev.preventDefault();
-      ev.stopImmediatePropagation();
-      window.EBFOneTap.prompt().catch(function (e) {
-        if (window.console) console.warn('[signin] one-tap unavailable, using the redirect: ' + e.message);
-        EBFAuth.start('google');
+      EBFAuth.start('google');                       // the redirect fallback
+    });
+
+    if (window.EBFOneTap && window.EBFOneTap.renderButton) {
+      var cover = document.createElement('div');
+      cover.className = 'gsi-cover';
+      googlePill.style.position = 'relative';
+      googlePill.appendChild(cover);
+      window.EBFOneTap.renderButton(cover, { width: 380 }).then(function () {
+        googlePill.dataset.gsi = 'on';
+        /* The pill is decoration once Google's button is live on top of it.
+           Google's own button carries the accessible name and the keyboard
+           focus, so the pill must not announce itself twice. */
+        googlePill.setAttribute('aria-hidden', 'true');
+        googlePill.setAttribute('tabindex', '-1');
+      }).catch(function (e) {
+        cover.remove();
+        if (window.console) console.warn('[signin] Google button unavailable, redirect fallback stays: ' + e.message);
       });
-    }, true);
+    }
   }
 
   /* The email row lives after the last button and only appears when someone
