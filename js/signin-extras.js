@@ -123,6 +123,9 @@
        padded element, which made it bigger than the space the page had left
        for it and clipped the top off inside the sign-in box. A shadow cannot
        do that: it takes no layout room at all. */
+    '.ebf-gcover{position:absolute;inset:0;opacity:0;overflow:hidden;',
+      'display:flex;align-items:center;cursor:pointer;z-index:2;}',
+    '.ebf-gcover > div,.ebf-gcover iframe{width:100%!important;height:100%!important;}',
     '.ebf-gframed{border-radius:50px!important;',
       'box-shadow:0 0 0 2px #e6b65a,0 0 0 4px rgba(230,182,90,.22),',
       '0 0 20px rgba(216,169,79,.45)!important;}',
@@ -133,6 +136,80 @@
       'overflow:hidden!important;}'
   ].join('');
 
+  /* ---- Google's real button, over every gold one on the site ----
+
+     Five pages -- index, categories, hq, saved and search -- carry their own
+     sign-in box written straight into the HTML, each with
+
+         <button class="g-btn" onclick="EBF.signIn()">
+
+     and EBF.signIn() does exactly one thing: sets location.href to
+     /auth/v1/authorize?provider=google on supabase.co. That redirect is why a
+     shopper pressing Continue with Google read
+
+         to continue to ncdmhmgkurfphdrjvhin.supabase.co
+
+     on MJ's own sign-in screen.
+
+     It was fixed three times before this and the screen never changed, because
+     every fix was aimed at a different button: first the /signin page, then a
+     second handler on that page, then the panel in signin.js. All three were
+     real faults, all three were genuinely fixed, and none was the button on
+     the home page -- the one almost every shopper actually presses. A new
+     OAuth client was built too and could not help either: the client is not
+     what puts that name on screen. The redirect is.
+
+     This function already walks every Google button on every page and already
+     re-runs on a MutationObserver, so it is the one place that sees all of
+     them, boxes built on demand included. Google's own button is mounted
+     invisibly on top of each: the gold one is what a shopper sees, Google's is
+     what the click lands on, and the token comes straight back to the page
+     with nothing redirected and no foreign name to print.
+
+     onclick is stripped once that succeeds, so the redirect cannot fire from
+     underneath. If Google's script never arrives, nothing is mounted, onclick
+     is untouched, and the old redirect still signs people in -- uglier, but
+     working. */
+
+  var oneTapLoading = null;
+  function ensureOneTap() {
+    if (window.EBFOneTap && window.EBFOneTap.renderButton) return Promise.resolve();
+    if (oneTapLoading) return oneTapLoading;
+    oneTapLoading = new Promise(function (resolve, reject) {
+      var sc = document.createElement('script');
+      sc.src = '/js/one-tap.js';
+      sc.async = true;
+      sc.onload = function () {
+        (window.EBFOneTap && window.EBFOneTap.renderButton)
+          ? resolve() : reject(new Error('no EBFOneTap'));
+      };
+      sc.onerror = function () { reject(new Error('one-tap.js did not load')); };
+      document.head.appendChild(sc);
+    });
+    return oneTapLoading;
+  }
+
+  function mountRealGoogle(b) {
+    if (b.dataset.gsi === 'on' || b.dataset.gsi === 'trying') return;
+    b.dataset.gsi = 'trying';
+    ensureOneTap().then(function () {
+      var cover = document.createElement('span');
+      cover.className = 'ebf-gcover';
+      if (getComputedStyle(b).position === 'static') b.style.position = 'relative';
+      b.appendChild(cover);
+      var w = Math.round(b.getBoundingClientRect().width) || 320;
+      return window.EBFOneTap.renderButton(cover, { width: Math.min(Math.max(w, 200), 400) })
+        .then(function () {
+          b.dataset.gsi = 'on';
+          b.removeAttribute('onclick');   /* the redirect cannot fire now */
+          b.onclick = null;
+        })
+        .catch(function (e) { cover.remove(); throw e; });
+    }).catch(function () {
+      b.dataset.gsi = '';                 /* leave the old redirect working */
+    });
+  }
+
   function frameGoogleButtons() {
     var btns = document.querySelectorAll('button,a');
     for (var i = 0; i < btns.length; i++) {
@@ -140,8 +217,11 @@
       var txt = (b.textContent || '').trim().toLowerCase();
       if (txt.indexOf('continue with google') === -1 &&
           txt.indexOf('sign in with google') === -1) continue;
-      if (b.classList.contains('ebf-gframed')) continue;
-      b.classList.add('ebf-gframed');
+      /* Skip the panel's own pill: signin.js mounts Google there itself, and
+         two overlays on one button would fight. */
+      if (b.classList.contains('ebf-sp-pill')) continue;
+      if (!b.classList.contains('ebf-gframed')) b.classList.add('ebf-gframed');
+      mountRealGoogle(b);
     }
   }
 
