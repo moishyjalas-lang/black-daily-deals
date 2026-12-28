@@ -138,7 +138,37 @@
        Everything above is ours and stays whatever happens underneath. These
        three are the only places that know what is checking the token. */
 
+    /* Google does NOT go through here any more.
+
+       This function sends the browser to supabase.co/auth/v1/authorize, and
+       Google then names the host it is returning the visitor to -- which is
+       how "continue to ncdmhmgkurfphdrjvhin.supabase.co" ended up in front of
+       every stranger deciding whether to trust this site. Google only shows an
+       app name after brand verification, and supabase.co cannot be verified by
+       anyone here, so no amount of Google Cloud branding touches it.
+
+       EBF.googleSignIn() uses Google Identity Services instead: a signed ID
+       token handed straight to the page, no redirect, our own name on the
+       card. The gold pill already gets Google's real button painted over it by
+       signin-extras.js, but that is an overlay and overlays fail -- a blocked
+       script, a slow network -- and when it failed the visitor landed back
+       here on the old road. Now there is no old road.
+
+       READ THIS BEFORE SWITCHING ON ANOTHER PROVIDER. Anything still routed
+       through go() will print supabase.co exactly the same way. Supabase's
+       ID-token flow covers google, apple, azure, facebook and kakao; the rest
+       need the paid custom-domain add-on before they are fit to show anyone.
+       scripts/test_signin_providers.py fails the build if a provider is marked
+       live without a route that avoids this. */
     go: function (provider) {
+      if (provider === 'google') {
+        if (window.EBF && typeof EBF.googleSignIn === 'function') {
+          return EBF.googleSignIn();
+        }
+        say('Google sign-in could not load. If you use an internet filter, '
+            + 'accounts.google.com has to be allowed.', 'error');
+        return;
+      }
       var url = base();
       if (!url) { say('Sign-in is not configured yet.', 'error'); return; }
       location.href = url + '/auth/v1/authorize?provider=' +

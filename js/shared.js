@@ -676,12 +676,123 @@ Object.assign(window.EBF, {
   getSession() { try { return JSON.parse(localStorage.getItem('ebf_sb_session') || 'null'); } catch { return null; } },
   setSession(s) { if (s) localStorage.setItem('ebf_sb_session', JSON.stringify(s)); else localStorage.removeItem('ebf_sb_session'); },
 
-  /* ---- Sign in with Google (via Supabase Auth) ---- */
+  /* ---- Sign in with Google ----
+
+     THIS WAS THE BUG MJ KEPT SEEING.
+
+     It was one line: send the browser to
+     <project-ref>.supabase.co/auth/v1/authorize?provider=google. Google then
+     names the place it is sending you back to, and that place was Supabase,
+     so his visitors were asked to "continue to ncdmhmgkurfphdrjvhin.supabase
+     .co" -- a random string, at the exact moment a stranger is deciding
+     whether to trust the sign-in.
+
+     Setting App name in Google Cloud does NOT fix it. Google shows an app
+     name only after brand verification, and nobody can verify supabase.co
+     because nobody here owns it (Supabase issue #33387, still open). The only
+     two ways out are Supabase's paid custom-domain add-on, or Google Identity
+     Services, which hands a signed ID token straight to this page and never
+     redirects anywhere. GSI is free, so GSI it is.
+
+     The real button went onto the gold pills on 28 Dec, but as an overlay --
+     and an overlay only covers buttons somebody remembered to cover. hq.html
+     loads neither one-tap.js nor signin-extras.js, and the button built at
+     runtime further down this file is where no overlay reaches. Both still
+     went to supabase.co. So the fix belongs HERE, at the one function all of
+     them call, and the redirect is deleted rather than hidden.
+
+     No silent fallback. If Google's script cannot load, this says so. The old
+     line would have "worked" and shown the random name again, which is the
+     whole thing being fixed. */
   signIn() {
-    const url = this._sbUrl();
-    if (!url) { this.showToast('Sign-in isn\'t configured yet', 'error'); return; }
-    const redirectTo = window.location.origin + window.location.pathname;
-    window.location.href = url + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(redirectTo);
+    this.googleSignIn();
+  },
+
+  _oneTapLoad: null,
+
+  /* one-tap.js owns the client id, the nonce and the token exchange. Pages
+     that already load it reuse it; the rest fetch it on demand, so no page has
+     to remember. The ?v= is rewritten by scripts/stamp-assets.py like any
+     other reference to this file. */
+  _ensureOneTap() {
+    if (window.EBFOneTap) return Promise.resolve(true);
+    if (this._oneTapLoad) return this._oneTapLoad;
+    this._oneTapLoad = new Promise((resolve, reject) => {
+      const done = () => window.EBFOneTap ? resolve(true)
+        : reject(new Error('one-tap.js loaded but did not register'));
+      const already = document.querySelector('script[data-ebf-one-tap]');
+      if (already) {
+        already.addEventListener('load', done);
+        already.addEventListener('error', () => reject(new Error('blocked')));
+        return;
+      }
+      const el = document.createElement('script');
+      el.src = '/js/one-tap.js?v=44bdaa77';
+      el.setAttribute('data-ebf-one-tap', '1');
+      el.onload = done;
+      el.onerror = () => reject(new Error('blocked'));
+      document.head.appendChild(el);
+    });
+    return this._oneTapLoad;
+  },
+
+  /* Google's own button, in a small panel.
+
+     Why a panel and not the One Tap card: google.accounts.id.prompt() is
+     suppressible, and Google answered isDisplayed:false / momentType:"skipped"
+     when it was tried as a button on 28 Dec. A pressed button that does
+     nothing is worse than one more click. renderButton always draws. */
+  async googleSignIn() {
+    if (document.getElementById('ebf-gsi-panel')) return;
+    const blocked = 'Google sign-in could not load. If you use an internet '
+      + 'filter, accounts.google.com has to be allowed.';
+    try {
+      await this._ensureOneTap();
+    } catch (e) {
+      this.showToast(blocked, 'error');
+      return;
+    }
+
+    const wrap = document.createElement('div');
+    wrap.id = 'ebf-gsi-panel';
+    wrap.setAttribute('role', 'dialog');
+    wrap.setAttribute('aria-modal', 'true');
+    wrap.setAttribute('aria-label', 'Sign in to Everyday Black Friday');
+    wrap.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;'
+      + 'align-items:center;justify-content:center;background:rgba(8,6,3,.72);'
+      + 'backdrop-filter:blur(6px);padding:20px;';
+    wrap.innerHTML = '<div style="background:#14110c;border:1px solid '
+      + 'rgba(244,214,153,.28);border-radius:18px;padding:26px 24px;'
+      + 'max-width:340px;width:100%;text-align:center;'
+      + 'box-shadow:0 24px 60px rgba(0,0,0,.6);">'
+      + '<div style="color:#f4d699;font-size:17px;font-weight:700;'
+      + 'margin-bottom:6px;">Sign in</div>'
+      + '<div style="color:#cfc6b4;font-size:13px;line-height:1.5;'
+      + 'margin-bottom:18px;">to Everyday Black Friday</div>'
+      + '<div id="ebf-gsi-slot" style="display:flex;justify-content:center;'
+      + 'min-height:44px;"></div>'
+      + '<button type="button" id="ebf-gsi-close" style="margin-top:16px;'
+      + 'background:none;border:none;color:#9a8f7a;font-size:13px;'
+      + 'cursor:pointer;padding:6px 10px;">Not now</button>'
+      + '</div>';
+
+    const onKey = (ev) => { if (ev.key === 'Escape') shut(); };
+    function shut() {
+      document.removeEventListener('keydown', onKey);
+      wrap.remove();
+    }
+    document.addEventListener('keydown', onKey);
+    wrap.addEventListener('click', (ev) => { if (ev.target === wrap) shut(); });
+    document.body.appendChild(wrap);
+    wrap.querySelector('#ebf-gsi-close').addEventListener('click', shut);
+
+    try {
+      await window.EBFOneTap.renderButton(
+        wrap.querySelector('#ebf-gsi-slot'), { width: 280 });
+    } catch (e) {
+      shut();
+      this.showToast(blocked, 'error');
+    }
   },
 
   /* After Supabase redirects back, capture the tokens from the URL hash */

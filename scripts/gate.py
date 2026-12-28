@@ -108,6 +108,19 @@ STEPS = [
         "absent field the merchant never sent.",
     ),
     (
+        "No sign-in provider shows the raw supabase.co host",
+        ["python3", "scripts/test_signin_providers.py"],
+        "Supabase's redirect sends visitors to <project-ref>.supabase.co, and "
+        "Google then names that host -- so a stranger deciding whether to "
+        "trust this site was asked to continue to a random string. Google only "
+        "shows an app name after brand verification and supabase.co cannot be "
+        "verified by anyone here, so no Google Cloud setting touches it. "
+        "Google now uses the ID-token flow, but go() still holds the redirect "
+        "for the thirteen providers that are off, and flipping one live flag "
+        "to true would put the random name back in front of everyone with "
+        "nothing to warn anybody.",
+    ),
+    (
         "Only one script decides what a ?v= stamp is",
         ["python3", "scripts/test_asset_stamp.py"],
         "Three scripts stamped the same attribute in three formats -- sha256 "
