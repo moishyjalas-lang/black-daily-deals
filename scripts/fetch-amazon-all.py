@@ -71,7 +71,15 @@ MARKETPLACE = "www.amazon.com"
 PARTNER_TAG = "everydaybl079-20"
 MIN_SAVING = 15
 TIMEOUT = 30
-PAUSE = 1.1                       # under 1 TPS, the starting allowance
+PAUSE = 1.35                      # see THROTTLE_WAITS: this sweep shares
+                                  # Amazon's 1/sec with the price engine, so
+                                  # it leaves the engine room rather than
+                                  # taking the whole second for itself.
+
+# How long to wait when Amazon says no, before asking again. Growing waits,
+# and the last one is long enough to outlast a price-engine pass (it wakes
+# every five minutes), which is the thing most likely to be using the second.
+THROTTLE_WAITS = (20, 45, 90, 180)
 PAGES = 3                         # 10 items a page; 3 pages x 2 keywords = up to 60
 RESOURCES = ["itemInfo.title", "offersV2.listings.price", "images.primary.large"]
 
@@ -412,9 +420,44 @@ def main() -> None:
                 requests += 1
                 time.sleep(PAUSE)
                 if throttled:
-                    log("  THROTTLED by Amazon -- stopping this run early")
-                    write(found, requests, kept, seen, t0)
-                    return
+                    # WAIT, DO NOT WALK AWAY.
+                    #
+                    # 28 Dec, run 52355302051: "1898 requests in 47.7 min ...
+                    # THROTTLED by Amazon -- stopping this run early", with
+                    # 599 of 641 shelves still under 50 and 8 of them empty.
+                    # The run gave up with most of the site's shelves thin.
+                    #
+                    # The daily allowance was never the problem. That run
+                    # spent 1,898 of 8,640, and 27 Dec spent 12,146 across
+                    # the day with no throttling at all. What it crossed is
+                    # the OTHER ceiling: one request per second. The price
+                    # engine wakes every five minutes and fires about 16
+                    # requests; on its own that is nothing, and on its own
+                    # this sweep is under 1/sec too, but the two overlap and
+                    # together they go over.
+                    #
+                    # A second of patience buys back a whole run, so this
+                    # waits and asks again. The waits grow, and the run only
+                    # stops if Amazon is still refusing after all of them --
+                    # and even then it keeps every deal already found, which
+                    # is what write() below does.
+                    recovered = False
+                    for wait in THROTTLE_WAITS:
+                        log("  throttled -- waiting %ds, then asking again"
+                            % wait)
+                        time.sleep(wait)
+                        items, throttled = search(token, index, kw, page)
+                        requests += 1
+                        if not throttled:
+                            log("  back in -- carrying on")
+                            recovered = True
+                            break
+                    if not recovered:
+                        log("  still throttled after %ds of waiting -- "
+                            "stopping, and keeping every deal found so far"
+                            % sum(THROTTLE_WAITS))
+                        write(found, requests, kept, seen, t0)
+                        return
                 if not items:
                     break
                 for it in items:
