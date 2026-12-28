@@ -1,6 +1,6 @@
 {
  "note": "Search index for the product-type box. 'have' is how many products we carry; 0 means we stock none and the box says so instead of pretending.",
- "updated": "2026-12-28T15:24:02+00:00",
+ "updated": "2026-12-28T19:23:00+00:00",
  "types": [
   {
    "slug": "perfume",
@@ -20,7 +20,7 @@
     "perfume or cologne",
     "unisex fragrance"
    ],
-   "have": 1331,
+   "have": 1338,
    "url": "/type/perfume/"
   },
   {
@@ -33,7 +33,7 @@
     "moisturizer",
     "night cream"
    ],
-   "have": 278,
+   "have": 279,
    "url": "/type/moisturizer/"
   },
   {
@@ -69,7 +69,7 @@
     "vectra",
     "vectra 3d"
    ],
-   "have": 106,
+   "have": 101,
    "url": "/type/flea-tick/"
   },
   {
@@ -86,7 +86,7 @@
     "succulent",
     "succulent plant"
    ],
-   "have": 84,
+   "have": 79,
    "url": "/type/live-plant/"
   },
   {
@@ -97,6 +97,22 @@
    ],
    "have": 59,
    "url": "/type/shampoo/"
+  },
+  {
+   "slug": "fresh-flowers",
+   "name": "Fresh flowers",
+   "words": [
+    "bouquet",
+    "centerpiece",
+    "floor basket",
+    "flower arrangement",
+    "flower basket",
+    "fresh flowers",
+    "orchid with pick",
+    "roses delivered"
+   ],
+   "have": 57,
+   "url": "/type/fresh-flowers/"
   },
   {
    "slug": "solar-generator",
@@ -110,6 +126,38 @@
    ],
    "have": 55,
    "url": "/type/solar-generator/"
+  },
+  {
+   "slug": "dewormer",
+   "name": "Dewormer",
+   "words": [
+    "allwormer",
+    "allwormers",
+    "dewormer",
+    "deworming",
+    "drontal",
+    "heartworm",
+    "interceptor",
+    "milprazon",
+    "panacur",
+    "profender",
+    "wormer",
+    "wormers",
+    "worming paste",
+    "worming tablets"
+   ],
+   "have": 52,
+   "url": "/type/dewormer/"
+  },
+  {
+   "slug": "deodorant",
+   "name": "Deodorant",
+   "words": [
+    "antiperspirant",
+    "deodorant"
+   ],
+   "have": 45,
+   "url": "/type/deodorant/"
   },
   {
    "slug": "pet-medication",
@@ -132,56 +180,8 @@
     "tablet",
     "tablets"
    ],
-   "have": 53,
+   "have": 45,
    "url": "/type/pet-medication/"
-  },
-  {
-   "slug": "fresh-flowers",
-   "name": "Fresh flowers",
-   "words": [
-    "bouquet",
-    "centerpiece",
-    "floor basket",
-    "flower arrangement",
-    "flower basket",
-    "fresh flowers",
-    "orchid with pick",
-    "roses delivered"
-   ],
-   "have": 52,
-   "url": "/type/fresh-flowers/"
-  },
-  {
-   "slug": "dewormer",
-   "name": "Dewormer",
-   "words": [
-    "allwormer",
-    "allwormers",
-    "dewormer",
-    "deworming",
-    "drontal",
-    "heartworm",
-    "interceptor",
-    "milprazon",
-    "panacur",
-    "profender",
-    "wormer",
-    "wormers",
-    "worming paste",
-    "worming tablets"
-   ],
-   "have": 43,
-   "url": "/type/dewormer/"
-  },
-  {
-   "slug": "deodorant",
-   "name": "Deodorant",
-   "words": [
-    "antiperspirant",
-    "deodorant"
-   ],
-   "have": 42,
-   "url": "/type/deodorant/"
   },
   {
    "slug": "software",
@@ -201,7 +201,7 @@
     "software",
     "video converter"
    ],
-   "have": 41,
+   "have": 43,
    "url": "/type/software/"
   },
   {
@@ -249,22 +249,8 @@
     "body cream",
     "body lotion"
    ],
-   "have": 32,
+   "have": 31,
    "url": "/type/body-lotion/"
-  },
-  {
-   "slug": "diecast-model",
-   "name": "Die-cast model",
-   "words": [
-    "die-cast",
-    "die-cast model",
-    "diecast",
-    "model car",
-    "model kit",
-    "scale model"
-   ],
-   "have": 32,
-   "url": "/type/diecast-model/"
   },
   {
    "slug": "water-filter",
@@ -277,17 +263,37 @@
    "url": "/type/water-filter/"
   },
   {
-   "slug": "video-game",
-   "name": "Video game",
+   "slug": "diecast-model",
+   "name": "Die-cast model",
    "words": [
-    "pc game",
-    "ps5 game",
-    "switch game",
-    "video game",
-    "xbox game"
+    "die-cast",
+    "die-cast model",
+    "diecast",
+    "model car",
+    "model kit",
+    "scale model"
+   ],
+   "have": 30,
+   "url": "/type/diecast-model/"
+  },
+  {
+   "slug": "vitamins",
+   "name": "Vitamins or supplements",
+   "words": [
+    "capsules",
+    "collagen powder",
+    "fish oil",
+    "multivitamin",
+    "omega 3",
+    "probiotic",
+    "softgels",
+    "supplement",
+    "vitamin",
+    "vitamins",
+    "vitamins or supplements"
    ],
    "have": 29,
-   "url": "/type/video-game/"
+   "url": "/type/vitamins/"
   },
   {
    "slug": "home-battery",
@@ -306,23 +312,52 @@
    "url": "/type/home-battery/"
   },
   {
-   "slug": "vitamins",
-   "name": "Vitamins or supplements",
+   "slug": "video-game",
+   "name": "Video game",
    "words": [
-    "capsules",
-    "collagen powder",
-    "fish oil",
-    "multivitamin",
-    "omega 3",
-    "probiotic",
-    "softgels",
-    "supplement",
-    "vitamin",
-    "vitamins",
-    "vitamins or supplements"
+    "pc game",
+    "ps5 game",
+    "switch game",
+    "video game",
+    "xbox game"
    ],
-   "have": 28,
-   "url": "/type/vitamins/"
+   "have": 27,
+   "url": "/type/video-game/"
+  },
+  {
+   "slug": "cleanser",
+   "name": "Face cleanser",
+   "words": [
+    "cleanser",
+    "face cleanser",
+    "face wash",
+    "facial cleanser",
+    "micellar water"
+   ],
+   "have": 24,
+   "url": "/type/cleanser/"
+  },
+  {
+   "slug": "knee-brace",
+   "name": "Knee brace",
+   "words": [
+    "knee brace",
+    "knee sleeve",
+    "knee support"
+   ],
+   "have": 22,
+   "url": "/type/knee-brace/"
+  },
+  {
+   "slug": "body-wash",
+   "name": "Body wash",
+   "words": [
+    "bath gel",
+    "body wash",
+    "shower gel"
+   ],
+   "have": 21,
+   "url": "/type/body-wash/"
   },
   {
    "slug": "network-cable",
@@ -340,32 +375,8 @@
     "power extension cord",
     "usb cable"
    ],
-   "have": 25,
-   "url": "/type/network-cable/"
-  },
-  {
-   "slug": "cleanser",
-   "name": "Face cleanser",
-   "words": [
-    "cleanser",
-    "face cleanser",
-    "face wash",
-    "facial cleanser",
-    "micellar water"
-   ],
-   "have": 25,
-   "url": "/type/cleanser/"
-  },
-  {
-   "slug": "body-wash",
-   "name": "Body wash",
-   "words": [
-    "bath gel",
-    "body wash",
-    "shower gel"
-   ],
    "have": 21,
-   "url": "/type/body-wash/"
+   "url": "/type/network-cable/"
   },
   {
    "slug": "dash-cam",
@@ -377,6 +388,21 @@
    ],
    "have": 21,
    "url": "/type/dash-cam/"
+  },
+  {
+   "slug": "action-figure",
+   "name": "Action figure",
+   "words": [
+    "action figure",
+    "figure",
+    "figurine",
+    "funko pop",
+    "statue",
+    "statue collectible",
+    "vinyl figure"
+   ],
+   "have": 18,
+   "url": "/type/action-figure/"
   },
   {
    "slug": "movie",
@@ -398,19 +424,8 @@
     "portable charger",
     "power bank"
    ],
-   "have": 18,
-   "url": "/type/power-bank/"
-  },
-  {
-   "slug": "knee-brace",
-   "name": "Knee brace",
-   "words": [
-    "knee brace",
-    "knee sleeve",
-    "knee support"
-   ],
    "have": 17,
-   "url": "/type/knee-brace/"
+   "url": "/type/power-bank/"
   },
   {
    "slug": "serum",
@@ -421,60 +436,8 @@
     "serum",
     "vitamin c serum"
    ],
-   "have": 15,
+   "have": 16,
    "url": "/type/serum/"
-  },
-  {
-   "slug": "charger",
-   "name": "Charger or cable",
-   "words": [
-    "charger or cable",
-    "charging cable",
-    "charging dock",
-    "charging station",
-    "lightning cable",
-    "usb c cable",
-    "usb charger",
-    "wall charger"
-   ],
-   "have": 14,
-   "url": "/type/charger/"
-  },
-  {
-   "slug": "action-figure",
-   "name": "Action figure",
-   "words": [
-    "action figure",
-    "figure",
-    "figurine",
-    "funko pop",
-    "statue",
-    "statue collectible",
-    "vinyl figure"
-   ],
-   "have": 13,
-   "url": "/type/action-figure/"
-  },
-  {
-   "slug": "projector",
-   "name": "Projector",
-   "words": [
-    "projector"
-   ],
-   "have": 13,
-   "url": "/type/projector/"
-  },
-  {
-   "slug": "beauty-gift-set",
-   "name": "Beauty gift set",
-   "words": [
-    "beauty gift set",
-    "fragrance set",
-    "gift set",
-    "pc gift set"
-   ],
-   "have": 12,
-   "url": "/type/beauty-gift-set/"
   },
   {
    "slug": "back-brace",
@@ -484,21 +447,8 @@
     "back support belt",
     "lumbar brace"
    ],
-   "have": 11,
+   "have": 15,
    "url": "/type/back-brace/"
-  },
-  {
-   "slug": "generator",
-   "name": "Generator or backup power",
-   "words": [
-    "backup kit",
-    "generator",
-    "generator or backup power",
-    "inverter",
-    "transfer switch"
-   ],
-   "have": 11,
-   "url": "/type/generator/"
   },
   {
    "slug": "pet-supplement",
@@ -518,8 +468,58 @@
     "pet vitamin",
     "skin and coat"
    ],
-   "have": 11,
+   "have": 14,
    "url": "/type/pet-supplement/"
+  },
+  {
+   "slug": "projector",
+   "name": "Projector",
+   "words": [
+    "projector"
+   ],
+   "have": 14,
+   "url": "/type/projector/"
+  },
+  {
+   "slug": "charger",
+   "name": "Charger or cable",
+   "words": [
+    "charger or cable",
+    "charging cable",
+    "charging dock",
+    "charging station",
+    "lightning cable",
+    "usb c cable",
+    "usb charger",
+    "wall charger"
+   ],
+   "have": 12,
+   "url": "/type/charger/"
+  },
+  {
+   "slug": "beauty-gift-set",
+   "name": "Beauty gift set",
+   "words": [
+    "beauty gift set",
+    "fragrance set",
+    "gift set",
+    "pc gift set"
+   ],
+   "have": 11,
+   "url": "/type/beauty-gift-set/"
+  },
+  {
+   "slug": "generator",
+   "name": "Generator or backup power",
+   "words": [
+    "backup kit",
+    "generator",
+    "generator or backup power",
+    "inverter",
+    "transfer switch"
+   ],
+   "have": 11,
+   "url": "/type/generator/"
   },
   {
    "slug": "treadmill",
@@ -543,47 +543,6 @@
    "url": "/type/bluetooth-speaker/"
   },
   {
-   "slug": "internal-drive",
-   "name": "Internal drive",
-   "words": [
-    "hard disk drive",
-    "internal drive",
-    "internal hard drive",
-    "internal ssd",
-    "nvme ssd",
-    "solid state drive"
-   ],
-   "have": 6,
-   "url": "/type/internal-drive/"
-  },
-  {
-   "slug": "transceiver",
-   "name": "Transceiver",
-   "words": [
-    "qsfp",
-    "sfp module",
-    "transceiver"
-   ],
-   "have": 6,
-   "url": "/type/transceiver/"
-  },
-  {
-   "slug": "gift-basket",
-   "name": "Gift basket",
-   "words": [
-    "cocktail kit",
-    "covered strawberries",
-    "gift basket",
-    "gift box",
-    "gift set food",
-    "gift tower",
-    "hamper gift",
-    "snack box"
-   ],
-   "have": 5,
-   "url": "/type/gift-basket/"
-  },
-  {
    "slug": "headphones",
    "name": "Headphones",
    "words": [
@@ -595,41 +554,39 @@
    "url": "/type/headphones/"
   },
   {
-   "slug": "laptop",
-   "name": "Laptop",
+   "slug": "internal-drive",
+   "name": "Internal drive",
    "words": [
-    "chromebook",
-    "laptop",
-    "macbook",
-    "notebook",
-    "notebook computer"
+    "hard disk drive",
+    "internal drive",
+    "internal hard drive",
+    "internal ssd",
+    "nvme ssd",
+    "solid state drive"
    ],
    "have": 5,
-   "url": "/type/laptop/"
+   "url": "/type/internal-drive/"
   },
   {
-   "slug": "trail-camera",
-   "name": "Trail camera",
+   "slug": "keyboard",
+   "name": "Keyboard",
    "words": [
-    "game camera",
-    "trail cam",
-    "trail camera"
+    "keyboard",
+    "mechanical keyboard"
    ],
    "have": 5,
-   "url": "/type/trail-camera/"
+   "url": "/type/keyboard/"
   },
   {
-   "slug": "car-battery-charger",
-   "name": "Battery charger or jump starter",
+   "slug": "transceiver",
+   "name": "Transceiver",
    "words": [
-    "battery charger car",
-    "battery charger or jump starter",
-    "battery maintainer",
-    "jump starter",
-    "trickle charger"
+    "qsfp",
+    "sfp module",
+    "transceiver"
    ],
-   "have": 4,
-   "url": "/type/car-battery-charger/"
+   "have": 5,
+   "url": "/type/transceiver/"
   },
   {
    "slug": "bicycle",
@@ -643,6 +600,19 @@
    ],
    "have": 4,
    "url": "/type/bicycle/"
+  },
+  {
+   "slug": "docking-station",
+   "name": "Docking station or hub",
+   "words": [
+    "docking station",
+    "docking station or hub",
+    "port replicator",
+    "usb hub",
+    "usb-c hub"
+   ],
+   "have": 4,
+   "url": "/type/docking-station/"
   },
   {
    "slug": "earbuds",
@@ -669,6 +639,30 @@
    "url": "/type/office-chair/"
   },
   {
+   "slug": "printer",
+   "name": "Printer",
+   "words": [
+    "inkjet printer",
+    "label printer",
+    "laser printer",
+    "printer"
+   ],
+   "have": 4,
+   "url": "/type/printer/"
+  },
+  {
+   "slug": "security-camera",
+   "name": "Security camera",
+   "words": [
+    "doorbell camera",
+    "security camera",
+    "surveillance camera",
+    "video doorbell"
+   ],
+   "have": 4,
+   "url": "/type/security-camera/"
+  },
+  {
    "slug": "soundbar",
    "name": "Soundbar",
    "words": [
@@ -679,17 +673,49 @@
    "url": "/type/soundbar/"
   },
   {
-   "slug": "binoculars",
-   "name": "Binoculars or night vision",
+   "slug": "abdominal-binder",
+   "name": "Abdominal binder",
    "words": [
-    "binoculars",
-    "binoculars or night vision",
-    "monocular",
-    "night vision goggles",
-    "spotting scope"
+    "abdominal binder",
+    "belly band support",
+    "post surgery binder"
    ],
    "have": 3,
-   "url": "/type/binoculars/"
+   "url": "/type/abdominal-binder/"
+  },
+  {
+   "slug": "car-battery-charger",
+   "name": "Battery charger or jump starter",
+   "words": [
+    "battery charger car",
+    "battery charger or jump starter",
+    "battery maintainer",
+    "jump starter",
+    "trickle charger"
+   ],
+   "have": 3,
+   "url": "/type/car-battery-charger/"
+  },
+  {
+   "slug": "body-camera",
+   "name": "Body camera",
+   "words": [
+    "body camera",
+    "bodycam"
+   ],
+   "have": 3,
+   "url": "/type/body-camera/"
+  },
+  {
+   "slug": "chocolate",
+   "name": "Chocolate",
+   "words": [
+    "chocolate",
+    "chocolate box",
+    "truffles"
+   ],
+   "have": 3,
+   "url": "/type/chocolate/"
   },
   {
    "slug": "coffee-grinder",
@@ -700,6 +726,31 @@
    ],
    "have": 3,
    "url": "/type/coffee-grinder/"
+  },
+  {
+   "slug": "comforter",
+   "name": "Comforter or duvet",
+   "words": [
+    "comforter",
+    "comforter or duvet",
+    "duvet",
+    "duvet cover",
+    "quilt set"
+   ],
+   "have": 3,
+   "url": "/type/comforter/"
+  },
+  {
+   "slug": "compression-socks",
+   "name": "Compression socks",
+   "words": [
+    "anti-embolism stockings",
+    "compression sleeve leg",
+    "compression socks",
+    "compression stockings"
+   ],
+   "have": 3,
+   "url": "/type/compression-socks/"
   },
   {
    "slug": "ev-charging",
@@ -719,6 +770,35 @@
    "url": "/type/ev-charging/"
   },
   {
+   "slug": "gift-basket",
+   "name": "Gift basket",
+   "words": [
+    "cocktail kit",
+    "covered strawberries",
+    "gift basket",
+    "gift box",
+    "gift set food",
+    "gift tower",
+    "hamper gift",
+    "snack box"
+   ],
+   "have": 3,
+   "url": "/type/gift-basket/"
+  },
+  {
+   "slug": "laptop",
+   "name": "Laptop",
+   "words": [
+    "chromebook",
+    "laptop",
+    "macbook",
+    "notebook",
+    "notebook computer"
+   ],
+   "have": 3,
+   "url": "/type/laptop/"
+  },
+  {
    "slug": "monitor",
    "name": "Monitor",
    "words": [
@@ -731,27 +811,15 @@
    "url": "/type/monitor/"
   },
   {
-   "slug": "security-camera",
-   "name": "Security camera",
+   "slug": "trail-camera",
+   "name": "Trail camera",
    "words": [
-    "doorbell camera",
-    "security camera",
-    "surveillance camera",
-    "video doorbell"
+    "game camera",
+    "trail cam",
+    "trail camera"
    ],
    "have": 3,
-   "url": "/type/security-camera/"
-  },
-  {
-   "slug": "wrist-brace",
-   "name": "Wrist brace",
-   "words": [
-    "carpal tunnel brace",
-    "wrist brace",
-    "wrist support"
-   ],
-   "have": 3,
-   "url": "/type/wrist-brace/"
+   "url": "/type/trail-camera/"
   },
   {
    "slug": "3-d-puzzle",
@@ -759,17 +827,6 @@
    "words": [
     "3-d puzzle",
     "3-d puzzles"
-   ],
-   "have": 0,
-   "url": ""
-  },
-  {
-   "slug": "abdominal-binder",
-   "name": "Abdominal binder",
-   "words": [
-    "abdominal binder",
-    "belly band support",
-    "post surgery binder"
    ],
    "have": 0,
    "url": ""
@@ -1374,6 +1431,19 @@
    "url": ""
   },
   {
+   "slug": "binoculars",
+   "name": "Binoculars or night vision",
+   "words": [
+    "binoculars",
+    "binoculars or night vision",
+    "monocular",
+    "night vision goggles",
+    "spotting scope"
+   ],
+   "have": 0,
+   "url": ""
+  },
+  {
    "slug": "blended-vitamin-mineral-supplement",
    "name": "Blended vitamin mineral supplement",
    "words": [
@@ -1471,16 +1541,6 @@
    "name": "Boat maintenance",
    "words": [
     "boat maintenance"
-   ],
-   "have": 0,
-   "url": ""
-  },
-  {
-   "slug": "body-camera",
-   "name": "Body camera",
-   "words": [
-    "body camera",
-    "bodycam"
    ],
    "have": 0,
    "url": ""
@@ -2026,17 +2086,6 @@
    "url": ""
   },
   {
-   "slug": "chocolate",
-   "name": "Chocolate",
-   "words": [
-    "chocolate",
-    "chocolate box",
-    "truffles"
-   ],
-   "have": 0,
-   "url": ""
-  },
-  {
    "slug": "circuit-tester",
    "name": "Circuit tester",
    "words": [
@@ -2205,19 +2254,6 @@
    "url": ""
   },
   {
-   "slug": "comforter",
-   "name": "Comforter or duvet",
-   "words": [
-    "comforter",
-    "comforter or duvet",
-    "duvet",
-    "duvet cover",
-    "quilt set"
-   ],
-   "have": 0,
-   "url": ""
-  },
-  {
    "slug": "comic-figure",
    "name": "Comic figure",
    "words": [
@@ -2243,18 +2279,6 @@
    "words": [
     "arthritis gloves",
     "compression gloves"
-   ],
-   "have": 0,
-   "url": ""
-  },
-  {
-   "slug": "compression-socks",
-   "name": "Compression socks",
-   "words": [
-    "anti-embolism stockings",
-    "compression sleeve leg",
-    "compression socks",
-    "compression stockings"
    ],
    "have": 0,
    "url": ""
@@ -2745,19 +2769,6 @@
    "words": [
     "dj headphone",
     "dj headphones"
-   ],
-   "have": 0,
-   "url": ""
-  },
-  {
-   "slug": "docking-station",
-   "name": "Docking station or hub",
-   "words": [
-    "docking station",
-    "docking station or hub",
-    "port replicator",
-    "usb hub",
-    "usb-c hub"
    ],
    "have": 0,
    "url": ""
@@ -4099,16 +4110,6 @@
    "url": ""
   },
   {
-   "slug": "keyboard",
-   "name": "Keyboard",
-   "words": [
-    "keyboard",
-    "mechanical keyboard"
-   ],
-   "have": 0,
-   "url": ""
-  },
-  {
    "slug": "kid-carrier",
    "name": "Kid carrier",
    "words": [
@@ -5430,18 +5431,6 @@
    "words": [
     "pressure washer generator",
     "pressure washers generators"
-   ],
-   "have": 0,
-   "url": ""
-  },
-  {
-   "slug": "printer",
-   "name": "Printer",
-   "words": [
-    "inkjet printer",
-    "label printer",
-    "laser printer",
-    "printer"
    ],
    "have": 0,
    "url": ""
@@ -7195,6 +7184,17 @@
     "ratchet wrench",
     "torque wrench",
     "wrench"
+   ],
+   "have": 0,
+   "url": ""
+  },
+  {
+   "slug": "wrist-brace",
+   "name": "Wrist brace",
+   "words": [
+    "carpal tunnel brace",
+    "wrist brace",
+    "wrist support"
    ],
    "have": 0,
    "url": ""

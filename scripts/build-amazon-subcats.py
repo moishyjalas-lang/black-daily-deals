@@ -59,9 +59,24 @@ REST_KEY = os.environ.get(
     "sb_publishable_JlZwPcWeKy6vgN8LH8jSFw_zXZUx_2j")
 PAGE = 1000
 
-# MJ asked for 50. Below MIN a shelf is left alone: a band of two products
-# under a heading reads as a fault, and an empty shelf is honest.
-TARGET_PER_SHELF = 50
+# MJ, 28 Dec, changing his own earlier "50": "I want 40 minimum till
+# unlimited. Any good deal should be in there." And: "let's say computers
+# today, there's 1,000 deals. Why should we only take 40?"
+#
+# So there is NO ceiling now. 50 was holding back about 6,000 real deals --
+# 17,417 Amazon rows sat at 15% off or better while only 11,492 reached a
+# shelf, and the difference was this number, not anything Amazon did.
+#
+# AIM_PER_SHELF is what a healthy shelf should reach, not a cut-off. It only
+# reports which shelves are thin, so one that cannot reach it stays visible
+# instead of being silently short.
+#
+# MIN_PER_SHELF stays, and it is not a cap. A band of two products under a
+# heading reads as a fault, and an empty shelf is honest. MJ was plain that
+# nothing gets padded to reach a number: "we won't fake it." Nothing here
+# invents, pads, or pulls in a weaker discount to fill a gap -- a thin shelf
+# stays thin.
+AIM_PER_SHELF = 40
 MIN_PER_SHELF = 6
 # Only deals. A full-price listing on a deal site is not a deal.
 MIN_DISCOUNT = 15
@@ -182,22 +197,26 @@ def main():
             if hits:
                 thin.append("%s/%s (%d)" % (dept, slug, len(hits)))
             continue
-        # MJ: "the 50 with the best deals in that side."
+        # Best discount first, and then ALL of them. The break that used to
+        # stop at 50 is deliberately gone -- see AIM_PER_SHELF above. Sorting
+        # still matters: the shelf renders in this order, and the price engine
+        # refreshes the front of each shelf every hour, so the biggest
+        # discounts are both seen first and kept freshest.
         hits.sort(key=lambda h: -h[0])
         seen, asins = set(), []
         for _, asin in hits:
             if asin not in seen:
                 seen.add(asin)
                 asins.append(asin)
-            if len(asins) >= TARGET_PER_SHELF:
-                break
         out["%s/%s" % (dept, slug)] = asins
 
     filled = len(out)
     total = sum(len(v) for v in out.values())
-    full50 = sum(1 for v in out.values() if len(v) >= TARGET_PER_SHELF)
+    at_aim = sum(1 for v in out.values() if len(v) >= AIM_PER_SHELF)
+    biggest = max((len(v) for v in out.values()), default=0)
     print("  shelves filled          : %d" % filled)
-    print("    of those, a full 50   : %d" % full50)
+    print("    reaching %d or more    : %d" % (AIM_PER_SHELF, at_aim))
+    print("    biggest shelf          : %d" % biggest)
     print("  product slots           : %d" % total)
     print("  skipped, slug too vague : %d" % len(skipped_generic))
     print("  too few to be worth it  : %d" % len(thin))
@@ -216,7 +235,8 @@ def main():
                 "so no title or price is written here. The browser fetches "
                 "those live.",
         "minDiscount": MIN_DISCOUNT,
-        "perShelf": TARGET_PER_SHELF,
+        "aimPerShelf": AIM_PER_SHELF,
+        "perShelf": None,  # no ceiling -- MJ, 28 Dec
         "shelves": out,
     }, indent=1) + "\n", encoding="utf-8")
     print("  wrote %s" % OUT.relative_to(ROOT))
