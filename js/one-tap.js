@@ -146,31 +146,84 @@
     }
   }
 
+  /* ONE INITIALISE PER PAGE, SHARED.
+     google.accounts.id.initialize() may be called once. It binds the client id,
+     the callback AND the nonce together, so a second call with a second nonce
+     silently breaks the first -- the token comes back carrying a hash of a
+     nonce we are no longer holding, and Supabase rejects it as a mismatch.
+
+     Two things want Google on the sign-in door: the corner card that appears by
+     itself, and the real Google button in the panel. Both go through here, so
+     there is one nonce and one callback however many of them run. */
+  var initPromise = null;
+  function ensureInit() {
+    if (initPromise) return initPromise;
+    initPromise = (async function () {
+      if (!CLIENT_ID || CLIENT_ID.indexOf('.apps.googleusercontent.com') === -1) {
+        throw new Error('no client id');
+      }
+      if (!window.crypto || !crypto.subtle) throw new Error('needs https');
+      await loadGoogleScript();
+      if (!(window.google && google.accounts && google.accounts.id)) {
+        throw new Error('gsi did not arrive');
+      }
+      var nonce = await makeNonce();
+      google.accounts.id.initialize({
+        client_id: CLIENT_ID,
+        callback: function (r) { onCredential(r, nonce.raw); },
+        nonce: nonce.hashed,
+        auto_select: false,          // never sign anyone in without a tap
+        cancel_on_tap_outside: true,
+        context: 'signup',
+        itp_support: true
+        // use_fedcm_for_prompt is deliberately absent: Google deprecated the
+        // flag and ignores it. On Chrome the prompt is the browser's own FedCM
+        // chooser.
+      });
+      return true;
+    })();
+    return initPromise;
+  }
+
   async function start() {
-    if (!CLIENT_ID || CLIENT_ID.indexOf('.apps.googleusercontent.com') === -1) return;
-    if (!window.crypto || !crypto.subtle) return;   // needs HTTPS
     if (signedIn() || asRecentlyAsked()) return;
-
-    try { await loadGoogleScript(); } catch (e) { return; }
-    if (!(window.google && google.accounts && google.accounts.id)) return;
-
-    var nonce = await makeNonce();
-    google.accounts.id.initialize({
-      client_id: CLIENT_ID,
-      callback: function (r) { onCredential(r, nonce.raw); },
-      nonce: nonce.hashed,
-      auto_select: false,          // never sign anyone in without a tap
-      cancel_on_tap_outside: true,
-      context: 'signup',
-      itp_support: true
-      // use_fedcm_for_prompt is deliberately absent: Google deprecated the flag
-      // and ignores it. On Chrome the prompt is the browser's own FedCM chooser.
-    });
-
+    try { await ensureInit(); } catch (e) { return; }
     markAsked();
     google.accounts.id.prompt();
     guardAgainstCoveringTheMenu();
   }
+
+  /* Google's OWN button, for the sign-in door.
+     MJ asked for the real one rather than a gold pill with Google's logo
+     pasted on, and he is right for two reasons beyond looks: Google's branding
+     terms expect their button, and -- the part that matters here -- this
+     button returns a signed ID token straight to this page. The gold pill went
+     to /auth/v1/authorize on supabase.co, which is precisely where his
+     visitors were being shown Supabase's name. Same destination, different
+     door, and this one has our name on it.
+
+     Not gated by the cooldown or by asRecentlyAsked: that governs the card
+     that appears uninvited. Somebody standing on the sign-in page pressing a
+     button has invited it. */
+  window.EBFOneTap = {
+    renderButton: async function (el, opts) {
+      if (!el) return false;
+      await ensureInit();
+      google.accounts.id.renderButton(el, Object.assign({
+        type: 'standard',
+        theme: 'filled_black',   // the only Google theme that sits in a dark gold room
+        size: 'large',
+        shape: 'pill',
+        text: 'continue_with',
+        logo_alignment: 'left'
+      }, opts || {}));
+      return true;
+    },
+    prompt: async function () {
+      await ensureInit();
+      google.accounts.id.prompt();
+    }
+  };
 
   /* Google draws One Tap at the top of the screen on a phone, and we do not
      get to choose where. Measured on an iPhone-sized viewport on 6 Dec 2026:

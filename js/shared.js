@@ -834,74 +834,43 @@ Object.assign(window.EBF, {
     });
   },
 
-  /* ---- Email + password auth (Supabase) ---- */
-  _authMode: 'signin',
-  async signInEmail(email, password) {
-    const url = this._sbUrl(), key = this._sbKey();
-    const r = await fetch(url + '/auth/v1/token?grant_type=password', {
-      method: 'POST', headers: { apikey: key, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: email, password: password })
-    });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok || !d.access_token) {
-      return { ok: false, error: d.error_description || d.msg || d.message || 'Could not sign in' };
-    }
-    this.setSession({ access_token: d.access_token, refresh_token: d.refresh_token || '', at: Date.now() });
-    const user = await this.loadSbUser();
-    return { ok: true, user: user };
-  },
-  async signUpEmail(email, password) {
-    const url = this._sbUrl(), key = this._sbKey();
-    const r = await fetch(url + '/auth/v1/signup', {
-      method: 'POST', headers: { apikey: key, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: email, password: password, options: { email_redirect_to: window.location.origin + '/' } })
-    });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok) {
-      return { ok: false, error: d.error_description || d.msg || d.message || 'Could not create account' };
-    }
-    if (d.access_token) {
-      this.setSession({ access_token: d.access_token, refresh_token: d.refresh_token || '', at: Date.now() });
-      const user = await this.loadSbUser();
-      return { ok: true, confirmed: true, user: user };
-    }
-    return { ok: true, confirmed: false };
-  },
-  setAuthMode(mode) {
-    this._authMode = mode;
-    const b = document.getElementById('ebfEmailBtn');
-    const tog = document.getElementById('ebfToggle');
-    const err = document.getElementById('ebfAuthErr');
-    if (err) { err.style.color = '#ff6b6b'; err.textContent = ''; }
-    if (mode === 'signup') {
-      if (b) b.textContent = 'Create account';
-      if (tog) tog.innerHTML = 'Already have an account? <b style="color:#f4d18b;">Sign in</b>';
-    } else {
-      if (b) b.textContent = 'Sign in';
-      if (tog) tog.innerHTML = 'New here? <b style="color:#f4d18b;">Create an account</b>';
-    }
-  },
-  async submitEmailAuth() {
+  /* ---- Email sign-in: a link, never a password ----
+
+     MJ settled this on 27 Dec -- there are no passwords on this site. A shopper
+     types an email, Supabase sends a link, and nothing is kept here that is
+     worth stealing. Nobody has to invent or remember anything.
+
+     What stood here was the password grant: signInEmail, signUpEmail, a
+     signin/signup toggle and a #ebfPass field. It is DELETED rather than left
+     dormant, and that is the point. A password box that still works is a second
+     way in, and the decision was that there should not be a second way in. Code
+     left "just in case" is how a retired route quietly comes back.
+
+     js/signin.js does this same thing inside the panel. This copy exists only
+     for the case where that script never arrives, so it stays to one call. */
+  async sendSignInLink() {
     const email = ((document.getElementById('ebfEmail') || {}).value || '').trim();
-    const pass = (document.getElementById('ebfPass') || {}).value || '';
     const err = document.getElementById('ebfAuthErr');
     const btn = document.getElementById('ebfEmailBtn');
     if (err) { err.style.color = '#ff6b6b'; err.textContent = ''; }
-    if (!email || email.indexOf('@') === -1) { if (err) err.textContent = 'Enter a valid email'; return; }
-    if (!pass || pass.length < 6) { if (err) err.textContent = 'Password must be at least 6 characters'; return; }
-    if (btn) { btn.disabled = true; btn.dataset.txt = btn.textContent; btn.textContent = 'Please wait…'; btn.style.opacity = '.6'; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      if (err) err.textContent = 'That email address does not look right.';
+      return false;
+    }
+    if (btn) { btn.disabled = true; btn.dataset.txt = btn.textContent; btn.textContent = 'Sending\u2026'; btn.style.opacity = '.6'; }
     try {
-      const res = this._authMode === 'signup' ? await this.signUpEmail(email, pass) : await this.signInEmail(email, pass);
-      if (!res.ok) { if (err) err.textContent = res.error; return; }
-      if (this._authMode === 'signup' && res.confirmed === false) {
-        if (err) { err.style.color = '#7CFC9A'; err.textContent = 'Check your email to confirm your account, then sign in.'; }
-        this.setAuthMode('signin');
-        return;
-      }
-      const m = document.getElementById('signInModal'); if (m) m.style.display = 'none';
-      this.showToast('Welcome' + (res.user && res.user.name ? ', ' + res.user.name.split(' ')[0] : '') + '!', 'success');
+      const r = await fetch(this._sbUrl() + '/auth/v1/otp', {
+        method: 'POST',
+        headers: { apikey: this._sbKey(), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email, create_user: true,
+                               options: { email_redirect_to: window.location.href } })
+      });
+      if (!r.ok) throw new Error('otp ' + r.status);
+      if (err) { err.style.color = '#7CFC9A'; err.textContent = 'Check your email \u2014 the link is on its way.'; }
+      return true;
     } catch (e) {
-      if (err) err.textContent = 'Something went wrong. Please try again.';
+      if (err) err.textContent = 'Could not send the link. Please try again.';
+      return false;
     } finally {
       if (btn) { btn.disabled = false; if (btn.dataset.txt) btn.textContent = btn.dataset.txt; btn.style.opacity = '1'; }
     }
@@ -917,17 +886,56 @@ Object.assign(window.EBF, {
     const wrap = document.createElement('div');
     wrap.style.cssText = 'margin-top:4px;';
     wrap.innerHTML =
-      '<input id="ebfEmail" type="email" placeholder="Email" autocomplete="email" style="' + inStyle + '">' +
-      '<input id="ebfPass" type="password" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key===\'Enter\')EBF.submitEmailAuth()" style="' + inStyle + '">' +
+      '<input id="ebfEmail" type="email" placeholder="Email" autocomplete="email" onkeydown="if(event.key===\'Enter\')EBF.sendSignInLink()" style="' + inStyle + '">' +
       '<div id="ebfAuthErr" style="color:#ff6b6b;font-size:13px;min-height:16px;margin-bottom:8px;text-align:left;"></div>' +
-      '<button id="ebfEmailBtn" onclick="EBF.submitEmailAuth()" style="background:linear-gradient(180deg,#f4d699,#e6b65a);color:#2a2012;border:none;padding:13px 20px;border-radius:50px;font-size:15px;font-weight:700;cursor:pointer;width:100%;">Sign in</button>' +
-      '<p id="ebfToggle" onclick="EBF.setAuthMode(EBF._authMode===\'signup\'?\'signin\':\'signup\')" style="color:#aaa;font-size:13px;margin:16px 0 4px;cursor:pointer;">New here? <b style="color:#f4d18b;">Create an account</b></p>';
+      '<button id="ebfEmailBtn" onclick="EBF.sendSignInLink()" style="background:linear-gradient(180deg,#f4d699,#e6b65a);color:#2a2012;border:none;padding:13px 20px;border-radius:50px;font-size:15px;font-weight:700;cursor:pointer;width:100%;">Email me a sign-in link</button>' +
+      '<p style="color:#777;font-size:12px;margin:14px 0 4px;line-height:1.5;">No password needed \u2014 we email you a link. New here or returning, it is the same link.</p>';
     if (skip) box.insertBefore(wrap, skip); else box.appendChild(wrap);
   },
 
-  openSignInModal() {
+  /* The sign-in pop-up.
+
+     Was: a box with Google and an email/PASSWORD pair. MJ settled on 27 Dec
+     that there are no passwords on this site -- a link is emailed instead, so
+     there is nothing stored here worth stealing -- and that the way in is his
+     fourteen "Continue with" buttons. Both live in js/signin.js, so this hands
+     over to it rather than keeping a second, worse copy in a second place.
+
+     js/signin.js is fetched only when somebody actually needs to sign in. It
+     has no business being downloaded by all 12,774 pages for a box most
+     visitors never open.
+
+     The old box below is kept as the fallback for the one case that matters:
+     the script not arriving. A shopper who cannot sign in at all is worse than
+     one who sees the plainer box. */
+  openSignInModal(opts) {
+    opts = opts || {};
+    const show = () => {
+      if (window.EBFAuth && EBFAuth.ask) {
+        EBFAuth.ask(Object.assign({ force: true }, opts));
+        return true;
+      }
+      return false;
+    };
+    if (show()) return;
+
+    if (!this._signinLoading) {
+      this._signinLoading = new Promise((done) => {
+        const s = document.createElement('script');
+        s.src = '/js/signin.js';
+        s.onload = () => done(true);
+        s.onerror = () => done(false);
+        document.head.appendChild(s);
+      });
+    }
+    this._signinLoading.then((ok) => {
+      if (!(ok && show())) this._legacySignInModal();
+    });
+  },
+
+  _legacySignInModal() {
     const m = document.getElementById('signInModal');
-    if (m) { this._injectEmailForm(m); m.style.display = 'flex'; this.setAuthMode('signin'); return; }
+    if (m) { this._injectEmailForm(m); m.style.display = 'flex'; return; }
     // create modal on the fly if page doesn't have one
     const html = `<div id="signInModal" style="position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;display:flex;align-items:center;justify-content:center;">
       <div style="background:#181818;border:1px solid #333;border-radius:16px;padding:40px;max-width:400px;width:90%;text-align:center;position:relative;">
@@ -939,15 +947,13 @@ Object.assign(window.EBF, {
           Continue with Google
         </button>
         <div style="display:flex;align-items:center;gap:12px;margin:18px 0;color:#555;font-size:12px;"><span style="flex:1;height:1px;background:#333;"></span>or<span style="flex:1;height:1px;background:#333;"></span></div>
-        <input id="ebfEmail" type="email" placeholder="Email" autocomplete="email" style="width:100%;box-sizing:border-box;background:#111;border:1px solid #333;border-radius:10px;padding:12px 14px;color:#fff;font-size:15px;margin-bottom:10px;outline:none;">
-        <input id="ebfPass" type="password" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')EBF.submitEmailAuth()" style="width:100%;box-sizing:border-box;background:#111;border:1px solid #333;border-radius:10px;padding:12px 14px;color:#fff;font-size:15px;margin-bottom:10px;outline:none;">
+        <input id="ebfEmail" type="email" placeholder="Email" autocomplete="email" onkeydown="if(event.key==='Enter')EBF.sendSignInLink()" style="width:100%;box-sizing:border-box;background:#111;border:1px solid #333;border-radius:10px;padding:12px 14px;color:#fff;font-size:15px;margin-bottom:10px;outline:none;">
         <div id="ebfAuthErr" style="color:#ff6b6b;font-size:13px;min-height:16px;margin-bottom:8px;text-align:left;"></div>
-        <button id="ebfEmailBtn" onclick="EBF.submitEmailAuth()" style="background:linear-gradient(180deg,#f4d699,#e6b65a);color:#2a2012;border:none;padding:13px 20px;border-radius:50px;font-size:15px;font-weight:700;cursor:pointer;width:100%;">Sign in</button>
-        <p id="ebfToggle" onclick="EBF.setAuthMode(EBF._authMode==='signup'?'signin':'signup')" style="color:#aaa;font-size:13px;margin:16px 0 0;cursor:pointer;">New here? <b style="color:#f4d18b;">Create an account</b></p>
+        <button id="ebfEmailBtn" onclick="EBF.sendSignInLink()" style="background:linear-gradient(180deg,#f4d699,#e6b65a);color:#2a2012;border:none;padding:13px 20px;border-radius:50px;font-size:15px;font-weight:700;cursor:pointer;width:100%;">Email me a sign-in link</button>
+        <p style="color:#777;font-size:12px;margin:14px 0 0;line-height:1.5;">No password needed &mdash; we email you a link. New here or returning, it is the same link.</p>
       </div>
     </div>`;
     document.body.insertAdjacentHTML('beforeend', html);
-    this.setAuthMode('signin');
   },
 
   /* ---- Alert creation with gating ---- */

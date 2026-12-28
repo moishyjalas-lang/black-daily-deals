@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign in · Everyday Black Friday</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Sign in to Everyday Black Friday to save deals, set alerts and keep your own list.">
+<link rel="icon" href="/assets/logo-ebf-icon-96.png">
+
+<!--
+  THE SIGN-IN DOOR — built to MJ's design of 27 Dec 2026.
+
+  Two columns of seven, in his order. Gold-edged dark pills on a warm dark
+  room. The logo above, the line under it.
+
+  TWO THINGS ARE DELIBERATELY NOT HERE, and both are his calls, not oversights:
+
+  1. THE DOOR ARTWORK. His design shows photographic gold-and-marble doors
+     opening onto a lit room. There is no such file in /assets, and the rule on
+     this site is that a gradient standing in for a photograph is not allowed.
+     So the room is a flat warm dark, and the moment the artwork arrives as its
+     own file it drops straight into --door-art below and nothing else changes.
+
+  2. THE BRAND LOGOS. Google's mark is here because we already hold its official
+     SVG, inline, in index.html. The other twelve are shown as their names set
+     in our own type, which is the same rule js/shared.js follows for the
+     partner strip: a real logo file when we hold one, the name when we do not,
+     because a redrawn or recoloured brand mark is a legal problem rather than
+     a design one. Drop an official file at /assets/signin/<id>.svg and the
+     button wears it on the next load.
+
+  THE LINE UNDER THE LOGO -- settled 27 Dec. It read "Good deals are for all
+  ages." on a page that collects names and email addresses, and that is the one
+  combination the Amazon Associates agreement will not have: it bans sites
+  directed to children under 13, the declaration MJ signs says none of his are,
+  and the penalty is payments withheld first and the account closed after. The
+  line almost certainly meant "no snobbery here", but intent is not what gets
+  read. MJ chose the replacement himself: "Amazing deals for everybody."
+  Do not put age wording back on this page.
+-->
+
+<style>
+  :root{
+    --ink:#0f0c08;        /* the room */
+    --ink-2:#17120b;
+    --pill:#120d07;       /* a button's face */
+    --gold:#e8b352;
+    --gold-deep:#c78b36;
+    --cream:#f3e6cf;
+    --muted:#9c8d77;
+    --door-art:url("/assets/signin/door-room.jpg?v=1");
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--ink);
+    background-image:var(--door-art);
+    background-size:cover;
+    background-position:center center;
+    background-repeat:no-repeat;
+    background-attachment:fixed;
+    color:var(--cream);
+    font:16px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+    min-height:100vh;
+    display:flex; align-items:center; justify-content:center;
+    padding:28px 16px;
+  }
+
+  /* The panel standing in the doorway.
+     Opaque, not translucent: there is a photograph behind it now, and a
+     see-through panel turned the button text into mud. The proportions follow
+     MJ's picture -- it fills a little under half the frame and the corners are
+     properly round, not the 26px of the flat version. */
+  /* GLASS, NOT A BLACK SLAB.
+     The first build made this an opaque card, which blacked out the middle of
+     MJ's doorway -- the marble, the lit shelves and the warm glow all stopped
+     dead behind a solid rectangle. In his picture you can see the room through
+     the panel. So it is tinted glass now: dark enough to read white text on,
+     clear enough that the room carries through it.
+
+     The blur is what makes it readable. Without it the shelving behind would
+     cut straight through the button labels. With it, the room becomes colour
+     and glow rather than detail, which is what glass actually does. */
+  .hall{
+    width:100%; max-width:860px;
+    background:linear-gradient(180deg,rgba(28,20,10,.58) 0%,rgba(14,10,6,.68) 100%);
+    -webkit-backdrop-filter:blur(22px) saturate(125%);
+    backdrop-filter:blur(22px) saturate(125%);
+    border:2px solid var(--gold-deep);
+    border-radius:42px;
+    padding:22px 22px 18px;
+    box-shadow:
+      0 0 0 1px rgba(232,179,82,.45) inset,
+      0 0 42px rgba(232,179,82,.30),
+      0 0 120px rgba(232,179,82,.14),
+      0 36px 90px rgba(0,0,0,.75);
+  }
+  /* Older browsers get the opaque card back rather than unreadable text over a
+     photograph. Firefox had backdrop-filter off by default for years. */
+  @supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){
+    .hall{background:linear-gradient(180deg,#1a1309 0%,#0d0905 100%);}
+  }
+
+  .crest{display:block;margin:0 auto 8px;width:68px;height:68px;border-radius:15px;}
+
+  /* The tagline, set the way MJ's picture has it: struck metal rather than
+     gold-coloured text. The gradient runs light at the top, deep through the
+     middle and bright again at the foot, which is what makes a letter read as
+     polished rather than painted.
+
+     It is background-clip:text, so text-shadow cannot be used -- a shadow would
+     be clipped away with everything else. The depth comes from stacked
+     drop-shadow filters instead: a hard dark edge directly under the letters
+     for the bevel, then a soft black for weight, then a warm glow for the lamps
+     in the room behind. */
+  h1{
+    margin:0 0 6px; text-align:center;
+    font-size:clamp(23px,3.8vw,34px);
+    font-weight:900; letter-spacing:.2px;
+    background:linear-gradient(180deg,#fffaf0 0%,#f7dca2 26%,#e3b45e 48%,#b8812a 68%,#f3d793 100%);
+    -webkit-background-clip:text; background-clip:text;
+    color:transparent;
+    filter:
+      drop-shadow(0 1px 0 #7d5516)
+      drop-shadow(0 2px 0 #5d3d0f)
+      drop-shadow(0 5px 12px rgba(0,0,0,.72))
+      drop-shadow(0 0 22px rgba(232,179,82,.50));
+  }
+  /* If a browser will not clip a gradient to text it must not end up with
+     transparent letters. */
+  @supports not ((-webkit-background-clip:text) or (background-clip:text)){
+    h1{background:none;color:var(--gold);filter:none;text-shadow:0 2px 10px rgba(0,0,0,.6);}
+  }
+  .sub{margin:0 0 14px;text-align:center;color:var(--muted);font-size:13px;}
+
+  /* Tight, the way MJ's picture has it. The first build used 12/16 gaps and
+     54px rows, which spread fourteen buttons down the whole frame and made the
+     block look loose beside his. */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;}
+  /* One column on a phone. The plate also shrinks here: at full size it pushed
+     "Continue with Facebook" onto two lines on a 412px screen, which made a
+     tidy row look like a mistake. */
+  @media (max-width:720px){
+    .grid{grid-template-columns:1fr;}
+    .pill .txt{font-size:14.5px;}
+    .soon{font-size:8.5px;padding:4px 6px;letter-spacing:.4px;}
+    /* A mark column with nothing in it costs 43px of a 412px screen and was
+       pushing the four longest names onto a second line. On a phone it goes;
+       the rows that DO have a logo keep theirs, so nothing looks ragged. */
+    .mark:empty{display:none;}
+  }
+
+  .pill{
+    display:flex; align-items:center; gap:12px;
+    width:100%; min-height:46px; padding:0 13px;
+    background:rgba(10,7,4,.72);
+    border:2px solid var(--gold-deep);
+    border-radius:999px;
+    color:var(--cream);
+    font:600 15.5px/1.2 inherit;
+    text-align:left; cursor:pointer;
+    transition:border-color .15s, transform .08s, box-shadow .15s;
+  }
+  .pill:hover{border-color:var(--gold);box-shadow:0 0 18px rgba(232,179,82,.25);}
+  .pill:active{transform:translateY(1px);}
+  .pill:focus-visible{outline:3px solid var(--gold);outline-offset:2px;}
+
+  /* The mark, and the divider that follows it in MJ's design. */
+  .mark{
+    flex:0 0 28px; height:28px; display:grid; place-items:center;
+    border-right:1px solid rgba(232,179,82,.4); padding-right:10px;
+  }
+  .mark img{width:22px;height:22px;display:block;}
+
+  /* MJ asked for a gold rim round the real logo so it belongs to his door
+     rather than sitting on it. Google's mark keeps its own colours inside the
+     ring -- Google's terms require that, and recolouring it would be the same
+     mistake as drawing one. */
+  .mark--ring{
+    flex:0 0 32px; height:32px; border-radius:50%;
+    background:radial-gradient(circle at 50% 35%, #fff 0 58%, #f6e3bb 100%);
+    box-shadow:
+      0 0 0 1.5px var(--gold),
+      0 0 0 3px rgba(199,139,54,.55),
+      0 0 10px rgba(232,179,82,.55);
+    padding:0; margin-right:10px;
+    border-right:none;
+  }
+  .mark--ring svg{width:19px;height:19px;display:block;}
+
+  /* MJ's envelope is wider than it is tall, so it is sized on width. At 30px
+     the gold EBF ring on it was a smudge; it gets the wider slot and a thin
+     gold edge so it reads as the logo it is. */
+  .mark--mail{flex:0 0 40px;height:28px;border-right:none;margin-right:10px;}
+  .mark .envelope{
+    width:40px;height:auto;display:block;border-radius:4px;
+    box-shadow:0 0 0 1px var(--gold-deep), 0 0 8px rgba(232,179,82,.45);
+  }
+  /* No ".mark:empty{display:block}" here. It was, and it silently killed the
+     phone rule above that hides the empty column -- same specificity, later in
+     the file, so it won and the four longest names kept wrapping. The column
+     holds its width from flex:0 0 30px regardless, so the rule bought nothing
+     and cost the fix. */
+  .pill .txt{flex:1 1 auto;}
+
+  /* NOT SWITCHED ON YET.
+     MJ asked for a sign over the ones that cannot work yet, in our own gold
+     rather than anything that looks drawn. So the pill dims, its name greys,
+     and a gold plate sits at the right end reading COMING SOON.
+
+     A diagonal banner across the whole pill was the other way to read "a sign
+     over it", and it was tried and dropped: with twelve of the fourteen still
+     waiting, fourteen barred pills read as a broken page rather than a door
+     with some rooms still being finished. The plate says the same thing and
+     leaves the name readable.
+
+     The plate is our own gold and our own type -- nobody else's mark -- so it
+     is ours to draw. The brand logos are not, which is why they are absent
+     rather than approximated. */
+  .pill[data-live="0"]{
+    opacity:.80;   /* was .62, which over the artwork read as broken rather than waiting */
+    cursor:not-allowed;
+    border-color:rgba(199,139,54,.5);
+  }
+  .pill[data-live="0"]:hover{box-shadow:none;border-color:rgba(199,139,54,.5);}
+  .pill[data-live="0"]:active{transform:none;}
+  .pill[data-live="0"] .txt{color:#c3b49c;}   /* lifted: --muted vanished over the photo */
+  .soon{
+    flex:0 0 auto; margin-left:auto;
+    background:linear-gradient(180deg,var(--gold),var(--gold-deep));
+    color:#1a1309;
+    font:800 9.5px/1 inherit; letter-spacing:.6px; text-transform:uppercase;
+    padding:5px 8px; border-radius:6px; white-space:nowrap;
+    box-shadow:0 1px 4px rgba(0,0,0,.5);
+  }
+
+  .mailrow{display:none;grid-column:1/-1;gap:10px;margin-top:2px;}
+  .mailrow.on{display:flex;}
+  .mailrow input{
+    flex:1 1 auto; min-height:52px; padding:0 16px;
+    background:#0b0805; border:2px solid var(--gold-deep); border-radius:999px;
+    color:var(--cream); font:16px inherit;   /* 16px: anything less zooms iOS */
+  }
+  .mailrow input:focus{outline:none;border-color:var(--gold);}
+  .mailrow button{
+    min-height:52px; padding:0 22px; border-radius:999px; cursor:pointer;
+    background:linear-gradient(180deg,var(--gold),var(--gold-deep));
+    border:none; color:#1a1309; font:700 15px inherit;
+  }
+
+  #su-say{
+    margin:16px auto 0; max-width:620px; text-align:center;
+    background:rgba(232,179,82,.1); border:1px solid rgba(232,179,82,.4);
+    border-radius:12px; padding:10px 14px; color:var(--cream); font-size:14px;
+  }
+
+  .foot{margin:14px 0 0;text-align:center;color:var(--muted);font-size:12px;}
+  .foot a{color:var(--gold);}
+</style>
+</head>
+<body>
+
+<main class="hall">
+  <img class="crest" src="/assets/logo-ebf-icon-96.png" width="84" height="84"
+       alt="Everyday Black Friday">
+
+  <!-- MJ's own wording, chosen 27 Dec. See the note at the top of this file
+       before changing it. -->
+  <h1>Amazing deals for everybody.</h1>
+  <p class="sub">One tap and your saved deals, alerts and lists follow you everywhere.</p>
+
+  <div class="grid" id="su-grid"></div>
+
+  <p id="su-say" hidden role="status"></p>
+
+  <p class="foot">
+    We only ever ask for your name, picture and email address &mdash; never a password.
+    <br><a href="/privacy.html">Privacy</a> &middot; <a href="/standards.html">Our standards</a>
+  </p>
+</main>
+
+<script src="/js/supabase-config.js?v=c887ca27"></script>
+<script src="/js/signin.js?v=fec9b4e4"></script>
+<script src="/js/one-tap.js?v=85e9d29e"></script>
+<script>
+(function () {
+  var grid = document.getElementById('su-grid');
+  var googlePill = null;
+  if (!grid || !window.EBFAuth) return;
+
+  /* Google's official mark, the one already used in the sign-in modal on
+     index.html. Every other provider wears its name until we hold its file. */
+  var GOOGLE_SVG =
+    '<svg width="24" height="24" viewBox="0 0 48 48" aria-hidden="true">' +
+    '<path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>' +
+    '<path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>' +
+    '<path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>' +
+    '<path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.29-8.16 2.29-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>' +
+    '<path fill="none" d="M0 0h48v48H0z"/></svg>';
+
+  /* MJ's OWN envelope, cut from the EBF Weekly bar on the home page -- the
+     dark envelope with the gold EBF ring on it. He asked for the email logo
+     the site already uses rather than an outline I drew, and he is right: the
+     drawn one was a generic stroke icon that belonged to no brand at all,
+     least of all his. */
+
+  /* Which providers we hold a REAL, official logo file for.
+     Empty on purpose. Google's mark is inline below because we already held it.
+     Every other brand stays absent until its official file is in
+     /assets/signin/ -- a redrawn or recoloured mark is a legal problem, not a
+     design shortcut. Add an id here the day its file lands.
+
+     What was here before was an <img> with an onerror that swapped in the
+     provider's name, and it NEVER WORKED. The fallback was assembled as an HTML
+     string with the name passed through JSON.stringify, so the name's own
+     double quotes closed the onerror attribute early and the handler was never
+     valid HTML. Result: a broken-image icon on thirteen of fourteen buttons,
+     the live email one included. Built as DOM nodes there is nothing to escape
+     and nothing to get wrong. */
+  var HAVE_LOGO = {};
+
+  function markFor(p) {
+    var box = document.createElement('span');
+    box.className = 'mark';
+    if (p.id === 'google') {
+      box.className = 'mark mark--ring';
+      box.innerHTML = GOOGLE_SVG;
+      return box;
+    }
+    if (p.id === 'email') {
+      box.className = 'mark mark--mail';
+      var env = document.createElement('img');
+      env.src = '/assets/signin/email.png';
+      env.alt = '';
+      env.className = 'envelope';
+      box.appendChild(env);
+      return box;
+    }
+    if (HAVE_LOGO[p.id]) {
+      var img = document.createElement('img');
+      img.src = '/assets/signin/' + p.id + '.svg';
+      img.alt = '';
+      box.appendChild(img);
+      return box;
+    }
+    /* No file, so the mark column stays EMPTY -- the divider still draws, so
+       every row keeps the same rhythm as the ones that have a logo.
+
+       It briefly showed the name cut to four characters here: Micr, Yaho,
+       PayP, Twit. It looked like a rendering fault, and it repeated a name the
+       button already spells out in full an inch to the right. Nothing is
+       better than a stub. */
+    return box;
+  }
+
+  EBFAuth.providers().forEach(function (p) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pill';
+    b.setAttribute('data-id', p.id);
+    b.setAttribute('data-live', p.live ? '1' : '0');
+
+    b.appendChild(markFor(p));
+
+    var t = document.createElement('span');
+    t.className = 'txt';
+    t.textContent = p.label;
+    b.appendChild(t);
+
+    if (!p.live) {
+      var plate = document.createElement('span');
+      plate.className = 'soon';
+      plate.textContent = 'Coming soon';
+      b.appendChild(plate);
+    }
+
+    /* A button that cannot work is disabled, not merely faded. Leaving it
+       pressable would send somebody into a provider we have no app with, and
+       they would land on that provider's own error page wondering what they
+       did wrong. aria-disabled carries the same fact to a screen reader. */
+    if (!p.live) {
+      b.disabled = true;
+      b.setAttribute('aria-disabled', 'true');
+    }
+    if (p.id === 'google') googlePill = b;
+    grid.appendChild(b);
+  });
+
+  /* THE REAL GOOGLE BUTTON.
+     The gold pill went to /auth/v1/authorize on supabase.co, and that redirect
+     is the whole reason MJ's visitors were reading another company's name on
+     his own sign-in screen. Google's own button hands a signed token straight
+     to this page instead, and js/one-tap.js trades it for a session without
+     anybody leaving blackfridaydealseveryday.com.
+
+     The swap only happens once Google's script has actually answered. If it
+     never does -- blocked, offline, an ad blocker -- the gold pill is still
+     sitting there and still signs people in the old way. A door with a plainer
+     handle beats a door with no handle. */
+  if (googlePill) {
+    googlePill.addEventListener('click', function (ev) {
+      if (!window.EBFOneTap || !window.EBFOneTap.prompt) return;   // the redirect still works
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      window.EBFOneTap.prompt().catch(function (e) {
+        if (window.console) console.warn('[signin] one-tap unavailable, using the redirect: ' + e.message);
+        EBFAuth.start('google');
+      });
+    }, true);
+  }
+
+  /* The email row lives after the last button and only appears when someone
+     chooses email, so the fourteen stay a clean grid until they are needed. */
+  var row = document.createElement('div');
+  row.className = 'mailrow';
+  row.innerHTML =
+    '<input id="su-mail" type="email" inputmode="email" autocomplete="email" ' +
+    'placeholder="you@example.com" aria-label="Your email address">' +
+    '<button type="button" id="su-send">Send me a link</button>';
+  grid.appendChild(row);
+
+  grid.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.pill') : null;
+    if (!b) return;
+    if (b.getAttribute('data-live') === '0') return;   /* belt as well as braces */
+    var id = b.getAttribute('data-id');
+    if (id === 'email') {
+      row.classList.add('on');
+      var f = document.getElementById('su-mail');
+      if (f) f.focus();
+      return;
+    }
+    EBFAuth.start(id);
+  });
+
+  function send() {
+    var f = document.getElementById('su-mail');
+    EBFAuth.sendLink(f ? f.value : '');
+  }
+  document.getElementById('su-send').addEventListener('click', send);
+  document.getElementById('su-mail').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') send();
+  });
+})();
+</script>
+</body>
+</html>
