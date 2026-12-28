@@ -42,6 +42,9 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import asset_stamp  # noqa: E402
 HUB = ROOT / "deals" / "beauty" / "index.html"
 ALIAS = ROOT / "beauty" / "index.html"
 
@@ -398,7 +401,7 @@ def main():
         # since. The cache-bust string is content-hashed off that file, so it
         # MUST be re-stamped here -- otherwise a JS fix ships to the repo and
         # never reaches a browser, which has bitten this build once already.
-        jsv = hashlib.sha1((ROOT / "js" / "showroom.js").read_bytes()).hexdigest()[:10]
+        jsv = asset_stamp.stamp_of("js/showroom.js")
         fresh = re.sub(r'/js/showroom\.js\?v=[0-9a-f]+',
                        "/js/showroom.js?v=" + jsv, html)
         if fresh != html:
@@ -409,7 +412,7 @@ def main():
         return 0
 
     frames = json.loads((ROOT / "data" / "showroom-frames.json").read_text())
-    jsv = hashlib.sha1((ROOT / "js" / "showroom.js").read_bytes()).hexdigest()[:10]
+    jsv = asset_stamp.stamp_of("js/showroom.js")
 
     # The hub now puts its partner message at the bottom by itself, and adds
     # a shelf-tile section under the grid, so this no longer moves anything.

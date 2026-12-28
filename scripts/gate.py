@@ -108,6 +108,18 @@ STEPS = [
         "absent field the merchant never sent.",
     ),
     (
+        "Only one script decides what a ?v= stamp is",
+        ["python3", "scripts/test_asset_stamp.py"],
+        "Three scripts stamped the same attribute in three formats -- sha256 "
+        "8 hex, a date plus 4, and sha1 10 -- and each undid the others. The "
+        "gate believes stamp-assets.py, so whichever ran last left main "
+        "'stale'; re-stamping fixed it until the next daily run wrote the "
+        "other form back. That loop brought the same four pages back stale on "
+        "22 Dec, in PR #18 and again on 28 Dec, looking like a new bug each "
+        "time. A fourth convention would reopen it and would look just as "
+        "reasonable as the first three.",
+    ),
+    (
         "The coupon refusal alarm fires for real problems only",
         ["python3", "scripts/test_throttle_verdict.py"],
         "Amazon refuses this reader now and then, and every refusal measured "

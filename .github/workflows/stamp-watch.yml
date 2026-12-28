@@ -1,0 +1,110 @@
+# A stale ?v= stamp on main is a LIVE bug: browsers keep serving themselves
+# the old copy of a page's JS and CSS, so a fix can be shipped, green and
+# completely unreachable. MJ has seen that three times -- 22 Dec, PR #18, and
+# again on 28 Dec -- always on the same four pages: index, search, categories
+# and beauty.
+#
+# WHY THE GATE WAS NOT ENOUGH
+#
+# gate.py check 38 catches a stale stamp, and it works. But the gate only runs
+# on pull requests, and nothing here opens one: every scheduled job pushes
+# straight to main through scripts/publish.sh, which runs no stamp check at
+# all. So the one route that writes to main most often was the one route with
+# nobody watching it. All three recurrences arrived that way.
+#
+# The root cause -- three scripts stamping in three different formats, each
+# undoing the others -- is fixed in scripts/asset_stamp.py, and
+# scripts/test_asset_stamp.py keeps a fourth convention from starting. This
+# workflow is the backstop for everything that fix cannot see: a direct push, a
+# builder nobody thought to check, a hand-typed stamp.
+#
+# WHY IT FAILS RATHER THAN QUIETLY FIXING
+#
+# It does both: it re-stamps and publishes, because a live cache bug should not
+# wait for someone to read an email. But it also goes red, every time, because
+# a stale stamp reaching main means something pushed without stamping and that
+# cause is still out there. This is the opposite call from the Amazon coupon
+# alarm, which stays quiet on a first refusal -- and deliberately so. Amazon
+# refusing us is external and clears itself. This is our own pipeline getting
+# it wrong, and it never clears itself.
+name: stamp watch
+on:
+  schedule:
+    - cron: "41 */3 * * *"        # every three hours, off the hour
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write                   # for the notify job below, not this one
+concurrency:
+  group: commits-to-main
+  cancel-in-progress: false
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+
+      - name: Is any page asking for an asset version that no longer exists?
+        id: look
+        run: |
+          # --check reports and exits non-zero; it does not write. Captured so
+          # the fix step can name the files in the commit message, and so the
+          # summary can show MJ which pages were affected without him opening
+          # the log.
+          if python3 -I scripts/stamp-assets.py --check > "$RUNNER_TEMP/stamp.txt" 2>&1; then
+            echo "stale=no" >> "$GITHUB_OUTPUT"
+            echo "Every ?v= stamp matches the file it stamps."
+          else
+            echo "stale=yes" >> "$GITHUB_OUTPUT"
+            cat "$RUNNER_TEMP/stamp.txt"
+          fi
+
+      - name: Re-stamp and publish the fix
+        if: steps.look.outputs.stale == 'yes'
+        run: |
+          # Deterministic and idempotent: the stamp IS the file's hash, so this
+          # cannot invent a wrong answer, only restore the right one.
+          python3 -I scripts/stamp-assets.py
+          python3 -I scripts/stamp-assets.py --check
+          scripts/publish.sh "Stamp watch: re-stamp assets whose ?v= went stale" \
+            "github-actions[bot]" "github-actions[bot]@users.noreply.github.com"
+
+      - name: Say what happened, and fail if a stamp had gone stale
+        if: always()
+        run: |
+          {
+            echo "## Stamp watch"
+            if [ "${{ steps.look.outputs.stale }}" = "yes" ]; then
+              echo
+              echo "**A stale stamp reached main.** It has been re-stamped and"
+              echo "published, so the live site is correct again. The run is red"
+              echo "because something pushed to main without re-stamping, and"
+              echo "that cause is still there."
+              echo
+              echo '```'
+              cat "$RUNNER_TEMP/stamp.txt" || true
+              echo '```'
+              echo
+              echo "Where to look: a workflow that edits js/ or css/ and"
+              echo "publishes through scripts/publish.sh, which runs no stamp"
+              echo "check. See scripts/asset_stamp.py for the formats that"
+              echo "used to fight."
+            else
+              echo
+              echo "Every \`?v=\` stamp matches the file it stamps."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          [ "${{ steps.look.outputs.stale }}" != "yes" ]
+
+  # One failure thread instead of one email per failed run, same as every other
+  # job here. See .github/workflows/run-failed.yml.
+  notify:
+    needs: [watch]
+    if: failure()
+    uses: ./.github/workflows/run-failed.yml
+    with:
+      workflow: "stamp watch"
+      run_url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

@@ -42,6 +42,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import asset_stamp  # noqa: E402
+
 # Every shared file whose URL carries a ?v= stamp. A file listed here must
 # exist; a missing one is a fault, not something to skip quietly.
 # Every js/*.js and css/*.css, found automatically.
@@ -91,13 +94,14 @@ SKIP_DIRS = {"claude", "node_modules", ".git", "preview", "build"}
 
 
 def stamp_of(rel: str) -> str:
-    """Eight characters of the file's own hash. Short enough to read in a
-    page's source, long enough that two different builds never collide."""
-    p = ROOT / rel
-    if not p.exists():
+    """Eight characters of the file's own hash, from asset_stamp -- the one
+    definition every stamping script shares. See scripts/asset_stamp.py for
+    why that matters."""
+    try:
+        return asset_stamp.stamp_of(rel)
+    except FileNotFoundError:
         print("::error::%s is listed in ASSETS but does not exist" % rel)
         sys.exit(1)
-    return hashlib.sha256(p.read_bytes()).hexdigest()[:8]
 
 
 def files_to_edit():

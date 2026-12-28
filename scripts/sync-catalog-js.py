@@ -76,9 +76,13 @@ def bump_cache_version():
     so the fix never arrived". Remembering to bump it by hand is what
     failed twice, so it is not a thing to remember any more.
     """
-    import hashlib
-    stamp = (datetime.date.today().strftime("%Y%m%d")
-             + hashlib.sha1(JS.read_bytes()).hexdigest()[:4])
+    # Was a date plus four hex of sha1, which stamp-assets.py reads as stale
+    # and rewrites -- the two then undid each other daily. One definition now,
+    # in asset_stamp, and it is taken HERE, after catalog.js has been written,
+    # so it describes the file that actually ships.
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+    import asset_stamp
+    stamp = asset_stamp.stamp_bytes(JS.read_bytes())
     changed = []
     for name in ("index.html", "categories.html", "search.html"):
         f = ROOT / name
