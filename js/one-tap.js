@@ -33,7 +33,7 @@
 (function () {
   'use strict';
 
-  var CLIENT_ID = '90527749846-4h8fc65b7vcc51keavrkperqbfun96br.apps.googleusercontent.com';
+  var CLIENT_ID = '90527749846-vkl33r7pdhq4l64ab8gegsbmk4tn76iv.apps.googleusercontent.com';
   var GSI       = 'https://accounts.google.com/gsi/client';
   var CONSENT   = 'ebf_cookie_consent';   // written by js/cookie-consent.js
   var SESSION   = 'ebf_sb_session';       // written by js/shared.js
