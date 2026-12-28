@@ -27,6 +27,7 @@ Use it for anything a later build reads or the site serves:
 """
 import json
 import os
+import re
 import tempfile
 from pathlib import Path
 
@@ -119,3 +120,66 @@ def write_json_stable(path, obj, stamp_keys=("updated", "generated",
             pass                     # unreadable or not JSON: just write it
 
     return write_json(path, obj)
+
+
+# A human-readable date as the page builders print it: "27 December 2026",
+# "7 December 2026". Anchored on the month name so it cannot match a price,
+# an ASIN or a product title that happens to hold two numbers.
+_DATE_STAMP = re.compile(
+    r"\b\d{1,2} (?:January|February|March|April|May|June|July|August|"
+    r"September|October|November|December) \d{4}\b"
+)
+
+
+def write_html_stable(path, text, stamp_re=_DATE_STAMP, encoding="utf-8"):
+    """Write a page, but leave the file alone when only its date moved.
+
+    WHY THIS EXISTS
+
+    write_json_stable above fixed this for data/. The page builders had the
+    same disease and never got the cure.
+
+    Every type page carries "Prices checked 27 December 2026", filled from
+    datetime.now() at build time. So the moment UTC rolls past midnight, a
+    rebuild rewrites all 292 of them -- not because a single price moved, but
+    because the clock did. Measured on a clean checkout of main: one run of
+    build-type-pages.py changed 295 pages, and 293 of them differed by nothing
+    but that date.
+
+    What that cost, concretely: the gate's last check asks what the rebuild
+    changed that nobody staged, and in CI nothing is ever staged. So from the
+    first midnight after a ship, EVERY pull request went red on 31 pages it had
+    not touched. PR #17 changed one file -- a single edge function -- and died
+    on type/camera, type/lipstick and twenty-nine others. The check was right
+    that something was wrong; it just could not say that the something was a
+    calendar.
+
+    It is write_json_stable's own words again: a value that moves for no
+    reason, which is fine until something depends on it not moving.
+
+    WHAT THIS DOES
+
+    Compares the new page against the one on disk with every date blanked in
+    both. If nothing else differs, the file is not touched -- the old date
+    survives, git sees nothing, and the gate has nothing to report. If anything
+    else did change, it writes normally and the date moves with it.
+
+    As with the JSON twin, that makes the date MEAN more than it did: "when
+    this page's content last changed" rather than "when a build last ran".
+
+    DO NOT use this where the date is the payload -- a page whose whole job is
+    to say how fresh something is needs write_text, or holding the stamp still
+    would make a stale page look current.
+
+    Returns True if it wrote, False if it held the old file.
+    """
+    path = Path(path)
+    if path.exists():
+        try:
+            old = path.read_text(encoding=encoding)
+        except (OSError, UnicodeDecodeError):
+            old = None
+        if old is not None and stamp_re.sub("@", old) == stamp_re.sub("@", text):
+            return False
+    write_text(path, text, encoding=encoding)
+    return True

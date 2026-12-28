@@ -1,0 +1,28 @@
+# Line endings, settled 28 Dec 2026.
+#
+# categories.html was committed with 540 CRLF line endings and 376 bare LF in
+# the same file. Nothing was wrong with the page -- it rendered fine -- but any
+# tool that rewrote it normalised the whole file to LF, so a one-character
+# change to a ?v= stamp came out as a 1,082-line diff. That is 540 lines of
+# noise sitting on top of every real change, and it is how a genuine edit gets
+# lost in review.
+#
+# The cause is this repo being edited from Windows, where an editor saving a
+# file can switch its endings without anyone asking. There was no .gitattributes
+# to stop it.
+#
+# text=auto eol=lf means: git decides what is text, stores it with LF, and
+# checks it out with LF. Windows editors cope with LF perfectly well.
+* text=auto eol=lf
+
+# Binary, never touched.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.pdf binary
+*.zip binary
