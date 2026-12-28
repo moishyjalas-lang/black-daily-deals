@@ -262,12 +262,14 @@
       var name = p.name || p.label.replace(/^Continue with /, '');
       return '<button type="button" class="ebf-sp-pill" data-id="' + p.id + '"' +
              (p.live ? '' : ' data-soon="1"') + '>' +
-             '<span class="ebf-sp-mark">' +
+             '<span class="ebf-sp-mark' +
+               (p.id === 'google' ? ' ebf-sp-mark--ring' :
+                p.id === 'email'  ? ' ebf-sp-mark--mail' : '') + '">' +
                (p.id === 'google' ? GOOGLE_MARK :
-                '<img src="/assets/signin/' + p.id + '.svg" alt="" ' +
-                'onerror="this.replaceWith(document.createTextNode(' +
-                JSON.stringify(name.slice(0, 4)) + '))">') +
-             '</span><span class="ebf-sp-txt">' + esc(p.label) + '</span></button>';
+                p.id === 'email'  ? MAIL_MARK : '') +
+             '</span><span class="ebf-sp-txt">' + esc(p.label) + '</span>' +
+             (p.live ? '' : '<span class="ebf-sp-soon">Coming soon</span>') +
+             '</button>';
     }).join('');
 
     wrap.innerHTML =
@@ -311,6 +313,13 @@
     var first = wrap.querySelector('.ebf-sp-pill');
     if (first) first.focus();
   };
+  /* MJ's own envelope, cut from the EBF Weekly bar on the home page. The other
+     twelve get NOTHING in the mark column: their real logo files do not exist
+     yet, and a drawn stand-in is the one thing he has told us never to ship. An
+     empty column is honest; a broken-image icon -- which is what this panel
+     showed until now -- is not. */
+  var MAIL_MARK = '<img src="/assets/signin/email.png" alt="">';
+
 
   var GOOGLE_MARK =
     '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">' +
@@ -331,8 +340,17 @@
       '#ebf-signin-panel{position:fixed;inset:0;z-index:99990;display:flex;' +
         'align-items:center;justify-content:center;padding:16px;}' +
       '.ebf-sp-back{position:absolute;inset:0;background:rgba(0,0,0,.78);}' +
-      '.ebf-sp-box{position:relative;width:100%;max-width:620px;max-height:92vh;' +
-        'overflow:auto;background:linear-gradient(180deg,#231a10,#0f0c08);' +
+      /* MJ's artwork, exactly as he made it. No gradient, no tint, no scrim.
+         A dark layer was laid over it here to help the text read and he was
+         right to throw it out -- the picture IS the design, and dimming it to
+         suit my type is backwards. The box in front carries its own glass, so
+         the words have what they need without touching his image. */
+      '.ebf-sp-back{background-image:url("/assets/signin/door-room.jpg?v=1");' +
+        'background-size:cover;background-position:center;}' +
+      '.ebf-sp-box{position:relative;width:100%;max-width:760px;max-height:92vh;' +
+        'overflow:auto;background:linear-gradient(180deg,rgba(28,20,10,.72),rgba(14,10,6,.80));' +
+        '-webkit-backdrop-filter:blur(22px) saturate(125%);' +
+        'backdrop-filter:blur(22px) saturate(125%);' +
         'border:2px solid #c78b36;border-radius:22px;padding:26px 20px 20px;' +
         'box-shadow:0 24px 70px rgba(0,0,0,.6);text-align:center;' +
         'font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:#f3e6cf;}' +
@@ -348,13 +366,29 @@
         'padding:0 12px;background:#120d07;border:1.5px solid #c78b36;border-radius:999px;' +
         'color:#f3e6cf;font:600 14px/1.2 inherit;text-align:left;cursor:pointer;}' +
       '.ebf-sp-pill:hover{border-color:#e8b352;}' +
+      '.ebf-sp-txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}' +
       '.ebf-sp-pill:focus-visible{outline:3px solid #e8b352;outline-offset:2px;}' +
-      '.ebf-sp-pill[data-soon] {opacity:.7;}' +
-      '.ebf-sp-pill[data-soon] .ebf-sp-txt::after{content:" · soon";color:#9c8d77;font-size:12px;}' +
+      '.ebf-sp-pill[data-soon]{opacity:.8;cursor:not-allowed;' +
+        'border-color:rgba(199,139,54,.5);}' +
+      '.ebf-sp-pill[data-soon]:hover{border-color:rgba(199,139,54,.5);}' +
+      '.ebf-sp-pill[data-soon] .ebf-sp-txt{color:#c3b49c;}' +
+      '.ebf-sp-soon{flex:0 0 auto;margin-left:auto;' +
+        'background:linear-gradient(180deg,#e8b352,#c78b36);color:#1a1309;' +
+        'font:800 9.5px/1 inherit;letter-spacing:.6px;text-transform:uppercase;' +
+        'padding:4px 7px;border-radius:6px;white-space:nowrap;' +
+        'box-shadow:0 1px 4px rgba(0,0,0,.5);}' +
       '.ebf-sp-mark{flex:0 0 26px;height:26px;display:grid;place-items:center;' +
-        'border-right:1px solid rgba(232,179,82,.4);padding-right:10px;' +
-        'font:700 11px/1 inherit;color:#e8b352;}' +
+        'border-right:1px solid rgba(232,179,82,.4);padding-right:10px;}' +
       '.ebf-sp-mark img{width:20px;height:20px;display:block;}' +
+      '.ebf-sp-mark--ring{flex:0 0 30px;height:30px;border-radius:50%;' +
+        'background:radial-gradient(circle at 50% 35%,#fff 0 58%,#f6e3bb 100%);' +
+        'border-right:none;margin-right:10px;padding:0;' +
+        'box-shadow:0 0 0 1.5px #e8b352,0 0 0 3px rgba(199,139,54,.55),' +
+        '0 0 10px rgba(232,179,82,.55);}' +
+      '.ebf-sp-mark--ring svg{width:18px;height:18px;display:block;}' +
+      '.ebf-sp-mark--mail{flex:0 0 38px;height:26px;border-right:none;margin-right:10px;}' +
+      '.ebf-sp-mark--mail img{width:38px;height:auto;border-radius:4px;' +
+        'box-shadow:0 0 0 1px #c78b36,0 0 8px rgba(232,179,82,.45);}' +
       '.ebf-sp-mail{display:none;gap:8px;margin-top:10px;}' +
       '.ebf-sp-mail.on{display:flex;}' +
       /* 16px keeps iOS from zooming the page in on focus and never zooming back */
