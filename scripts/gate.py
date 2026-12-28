@@ -133,6 +133,17 @@ STEPS = [
         "reasonable as the first three.",
     ),
     (
+        "The staleness watchdog speaks once per outage",
+        ["python3", "scripts/test_stale_alarm.py"],
+        "A watchdog that looks every three hours and shouts every time it "
+        "looks is the full inbox MJ asked not to get; one that shouts once "
+        "and forgets misses the next outage. Two bugs were caught writing "
+        "this: the flag recorded staleness but not that he had been told, so "
+        "one episode sent three emails; and quietening the alarm cleared the "
+        "flag, so a long outage started over and alarmed again every other "
+        "look. Both looked correct in the code.",
+    ),
+    (
         "The coupon refusal alarm fires for real problems only",
         ["python3", "scripts/test_throttle_verdict.py"],
         "Amazon refuses this reader now and then, and every refusal measured "

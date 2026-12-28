@@ -27,7 +27,11 @@ name: Scheduled jobs still running
 
 on:
   schedule:
-    - cron: "37 5,17 * * *"
+    # Twice a day cannot see a three-hour window. MJ asked for an alert when
+    # data goes over three hours stale, so this looks every three hours --
+    # and because the alarm speaks once per outage (scripts/test_stale_alarm
+    # .py pins that), looking more often costs no extra email.
+    - cron: "37 */3 * * *"
   workflow_dispatch:
   push:
     branches: [main]
