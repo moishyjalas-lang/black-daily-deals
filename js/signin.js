@@ -301,8 +301,34 @@
       if (!b) return;
       var id = b.getAttribute('data-id');
       if (id === 'email') { mailRow.classList.add('on'); mailRow.querySelector('input').focus(); return; }
+
+      /* Google's own button owns its own click -- see the overlay below.
+         Without this line EBFAuth.start('google') runs, and start() ends at
+         go(), which sends the visitor to /auth/v1/authorize on supabase.co.
+         That redirect is the entire reason a shopper reads another company's
+         address on MJ's own sign-in screen. */
+      if (id === 'google' && b.dataset.gsi === 'on') return;
+
       EBFAuth.start(id);
     });
+
+    /* GOOGLE'S REAL BUTTON, OVER THE GOLD ONE -- the same arrangement /signin
+       uses.
+
+       THIS panel is the screen almost every shopper actually meets: it opens
+       wherever Sign in is pressed anywhere on the site. /signin got the new
+       client and the overlay; this did not, so all of those shoppers were
+       still routed through supabase.co and still read
+       "to continue to ncdmhmgkurfphdrjvhin.supabase.co". Fixing the page
+       nobody visits and leaving this one was the whole mistake, twice over.
+
+       Google's button hands a signed token straight to the page, so nothing
+       redirects and Google has no foreign address to print. If the script
+       never arrives the overlay is never built, data-gsi is never set, and
+       the pill falls back to the old redirect -- plainer, but the door still
+       opens. */
+    var gPill = wrap.querySelector('.ebf-sp-pill[data-id="google"]');
+    if (gPill) mountGoogleButton(gPill);
     function send() { EBFAuth.sendLink(mailRow.querySelector('input').value); }
     mailRow.querySelector('button').addEventListener('click', send);
     mailRow.querySelector('input').addEventListener('keydown', function (e) {
@@ -313,6 +339,50 @@
     var first = wrap.querySelector('.ebf-sp-pill');
     if (first) first.focus();
   };
+  /* one-tap.js carries the client id and the token exchange. The eight hand
+     written pages load it in their head; the 12,000-odd generated deal and
+     type pages do NOT -- they reach this panel through shared.js, which
+     lazy-loads only this file. So on every deal page the overlay could not be
+     built and the pill fell back to the supabase.co redirect, which is the
+     exact screen MJ kept being shown.
+
+     Rather than add a script tag to twelve thousand generated pages, this
+     fetches it on demand, once, the first time a panel opens without it. */
+  var oneTapLoading = null;
+  function ensureOneTap() {
+    if (window.EBFOneTap && window.EBFOneTap.renderButton) return Promise.resolve();
+    if (oneTapLoading) return oneTapLoading;
+    oneTapLoading = new Promise(function (resolve, reject) {
+      var sc = document.createElement('script');
+      sc.src = '/js/one-tap.js';
+      sc.async = true;
+      sc.onload = function () {
+        (window.EBFOneTap && window.EBFOneTap.renderButton)
+          ? resolve() : reject(new Error('no EBFOneTap'));
+      };
+      sc.onerror = function () { reject(new Error('one-tap.js did not load')); };
+      document.head.appendChild(sc);
+    });
+    return oneTapLoading;
+  }
+
+  function mountGoogleButton(gPill) {
+    ensureOneTap().then(function () {
+      var cover = document.createElement('div');
+      cover.className = 'ebf-sp-gsi';
+      gPill.style.position = 'relative';
+      gPill.appendChild(cover);
+      return window.EBFOneTap.renderButton(cover, { width: 330 }).then(function () {
+        gPill.dataset.gsi = 'on';
+        gPill.setAttribute('aria-hidden', 'true');
+        gPill.setAttribute('tabindex', '-1');
+      }).catch(function (e) { cover.remove(); throw e; });
+    }).catch(function () {
+      /* Deliberately silent to the shopper: the gold pill still works, it just
+         takes the older road. */
+    });
+  }
+
   /* MJ's own envelope, cut from the EBF Weekly bar on the home page. The other
      twelve get NOTHING in the mark column: their real logo files do not exist
      yet, and a drawn stand-in is the one thing he has told us never to ship. An
@@ -372,6 +442,11 @@
         'border-color:rgba(199,139,54,.5);}' +
       '.ebf-sp-pill[data-soon]:hover{border-color:rgba(199,139,54,.5);}' +
       '.ebf-sp-pill[data-soon] .ebf-sp-txt{color:#c3b49c;}' +
+      '.ebf-sp-gsi{position:absolute;inset:0;opacity:0;display:flex;' +
+        'align-items:center;overflow:hidden;cursor:pointer;}' +
+      '.ebf-sp-gsi > div,.ebf-sp-gsi iframe{width:100% !important;height:100% !important;}' +
+      '.ebf-sp-pill:has(.ebf-sp-gsi:focus-within){border-color:#e8b352;' +
+        'box-shadow:0 0 0 2px rgba(232,179,82,.55);}' +
       '.ebf-sp-soon{flex:0 0 auto;margin-left:auto;' +
         'background:linear-gradient(180deg,#e8b352,#c78b36);color:#1a1309;' +
         'font:800 9.5px/1 inherit;letter-spacing:.6px;text-transform:uppercase;' +
