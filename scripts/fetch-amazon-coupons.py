@@ -316,6 +316,31 @@ def report_wording(samples):
           "scripts/test_coupon_patterns.py in the same change.")
 
 
+def throttle_verdict(throttled, was_throttled, already_alarmed):
+    """What this run should DO about Amazon refusing it.
+
+    Pure, so it can be tested without touching the network. The four
+    answers:
+
+        "fine"     not refused, and was not before   -> nothing to say
+        "cleared"  not refused, but was before       -> clear the flag
+        "warn"     refused for the FIRST run         -> warn, do not fail
+        "fail"     refused twice in a row            -> fail, once
+        "already"  refused, and already failed once  -> stay quiet
+
+    The reason "warn" does not fail: every refusal measured so far has
+    cleared itself on the next run two hours later, so failing on the
+    first one reports a problem that is over before it is read. A
+    refusal that is still there on the next run has NOT cleared, and
+    that is the one worth a red run.
+    """
+    if not throttled:
+        return "cleared" if was_throttled else "fine"
+    if already_alarmed:
+        return "already"
+    return "fail" if was_throttled else "warn"
+
+
 def main():
     wanted = live_and_wanted()
     if not wanted:
@@ -519,26 +544,70 @@ def main():
     # reports success, and it must shout every single time.
     attempts = read + blocked
     throttled = attempts >= 10 and blocked / attempts > 0.5
-    was_throttled = THROTTLE_FLAG.exists()
 
-    if throttled:
+    # MEASURED, 28 Dec. Every refusal so far has cleared itself on the very
+    # next run, two hours later:
+    #
+    #     25 Dec 02:27  refused  ->  04:27 fine
+    #     28 Dec 10:27  refused  ->  12:27 fine, 160 reads, 0 refusals
+    #
+    # So failing on the FIRST refused run emails MJ about a condition that is
+    # already over by the time he reads it. Amazon was busy for an hour; the
+    # reader backed off exactly as it should and got through again by itself.
+    # That is the safety valve working, not a fault, and it is not worth a
+    # red run.
+    #
+    # What IS worth telling him is a refusal that does NOT clear: still being
+    # refused two hours later means the back-off is not winning and the coupon
+    # file is going stale for real.
+    #
+    # So the alarm moved one run later. First refused run records and warns.
+    # Second one IN A ROW fails, once. After that it stays quiet until the
+    # reader gets through, exactly as before.
+    #
+    # Nothing is hidden, which was the rule the 23 Dec note set and it still
+    # holds: every run prints its refusal rate whatever happens, and the
+    # five-hourly status report carries the coupon file's age in red.
+    flag = {}
+    if THROTTLE_FLAG.exists():
+        try:
+            flag = json.loads(THROTTLE_FLAG.read_text(encoding="utf-8")) or {}
+        except (OSError, ValueError):
+            flag = {}
+    was_throttled = bool(flag)
+    already_alarmed = bool(flag.get("alarmed"))
+
+    verdict = throttle_verdict(throttled, was_throttled, already_alarmed)
+
+    if verdict != "fine" and verdict != "cleared":
         print("::warning::more than half of the requests were refused "
               "(%d of %d)." % (blocked, attempts))
         print("Amazon is throttling this reader. It does not disguise itself,")
         print("so the answer is to slow it down or stop it, never to hide it.")
-        if was_throttled:
-            print("Already reported, so this run does not fail again. The")
-            print("five-hourly status report keeps showing the coupon file's age.")
-            return 0
+
+    if verdict == "already":
+        print("Already reported, so this run does not fail again. The")
+        print("five-hourly status report keeps showing the coupon file's age.")
+        return 0
+
+    if verdict in ("warn", "fail"):
         try:
             THROTTLE_FLAG.write_text(
-                json.dumps({"since": dt.datetime.now(dt.timezone.utc).isoformat(),
-                            "blocked": blocked, "attempts": attempts}) + "\n",
+                json.dumps({"since": flag.get("since")
+                            or dt.datetime.now(dt.timezone.utc).isoformat(),
+                            "blocked": blocked, "attempts": attempts,
+                            "alarmed": verdict == "fail"}) + "\n",
                 encoding="utf-8")
         except OSError:
             pass
-        print("This is the FIRST run refused like this, which is why it fails.")
-        return 1
+        if verdict == "fail":
+            print("Refused TWICE IN A ROW, so Amazon is not letting up by "
+                  "itself. That is why this run fails.")
+            return 1
+        print("First refused run. Every refusal so far has cleared on the next")
+        print("run, so this one only warns. If the next run is refused too,")
+        print("that one fails.")
+        return 0
 
     if was_throttled:
         try:

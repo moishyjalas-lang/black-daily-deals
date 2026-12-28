@@ -108,6 +108,18 @@ STEPS = [
         "absent field the merchant never sent.",
     ),
     (
+        "The coupon refusal alarm fires for real problems only",
+        ["python3", "scripts/test_throttle_verdict.py"],
+        "Amazon refuses this reader now and then, and every refusal measured "
+        "so far cleared itself on the next run two hours later. Failing on "
+        "the first one emailed MJ about something already fixed -- 25 Dec and "
+        "28 Dec both. Before that it was four identical emails in one day. "
+        "The rule now waits for a second refused run in a row, which is the "
+        "one that means the back-off is not winning. Get this backwards and "
+        "either he is paged for nothing or a coupon file going stale for real "
+        "says nothing at all.",
+    ),
+    (
         "The store registry and the workflows still agree",
         ["python3", "scripts/check-stores.py"],
         "Job 1's fault was three refresh workflows drifting into three "
