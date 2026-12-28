@@ -44,6 +44,11 @@ on:
     # The guard in the first step means the later slot costs nothing on a
     # day the morning one worked.
     - cron: "19 16 * * *"
+    # MJ, 28 Dec: "I want it to have at least three times a day because our
+    # website is picking up." A third slot, so the three sit about eight hours
+    # apart: 07:43, 16:19, 00:11. A full sweep measured 110 minutes over 641
+    # shelves (run 52372363536), so three never overlap.
+    - cron: "11 0 * * *"
   workflow_dispatch:
 
 permissions:
@@ -81,19 +86,30 @@ jobs:
         with:
           fetch-depth: 0        # the guard reads git log for this file
 
-      # Did a top-up already commit today? If so this is the backup slot
-      # doing nothing, which is exactly what it should do. Amazon allows
-      # 8,640 requests a day and a full top-up spends about 3,600, so
-      # running it twice is not free.
-      - name: Skip if today is already done
+      # A MINIMUM GAP, not once a day.
+      #
+      # This used to skip whenever a top-up had already committed today, so
+      # the 16:19 slot was only ever a backup for a missed 07:43 and the sweep
+      # really ran ONCE a day. MJ, 28 Dec: "I want it to have at least three
+      # times a day because our website is picking up."
+      #
+      # So the question is no longer "has one run today" but "has one run
+      # recently". Six hours lets all three slots do real work while still
+      # refusing to run twice in quick succession, which is what this guard
+      # was protecting against and still is. A manual dispatch is never
+      # skipped.
+      - name: Skip if one ran in the last six hours
         id: guard
         run: |
-          last=$(git log -1 --format=%cd --date=short -- data/amazon-asins.json || true)
-          today=$(date -u +%F)
-          if [ "$last" = "$today" ] && [ "${{ github.event_name }}" = "schedule" ]; then
-            echo "already topped up today ($last); nothing to do"
+          last=$(git log -1 --format=%ct -- data/amazon-asins.json || echo 0)
+          [ -z "$last" ] && last=0
+          now=$(date -u +%s)
+          gap=$(( (now - last) / 3600 ))
+          if [ "$gap" -lt 6 ] && [ "${{ github.event_name }}" = "schedule" ]; then
+            echo "a top-up ran ${gap}h ago; too soon, leaving this slot"
             echo "skip=yes" >> "$GITHUB_OUTPUT"
           else
+            echo "last top-up was ${gap}h ago; going ahead"
             echo "skip=no" >> "$GITHUB_OUTPUT"
           fi
 

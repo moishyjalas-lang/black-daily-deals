@@ -80,6 +80,24 @@ PAUSE = 1.35                      # see THROTTLE_WAITS: this sweep shares
 # and the last one is long enough to outlast a price-engine pass (it wakes
 # every five minutes), which is the thing most likely to be using the second.
 THROTTLE_WAITS = (20, 45, 90, 180)
+
+# ...and a ceiling on ALL of that waiting put together.
+#
+# One throttled page can cost 335s of patience. That is a good trade once. It
+# is not a good trade a hundred times: the workflow step is capped at 150
+# minutes, so a run that kept waiting would be KILLED by that timeout -- and a
+# killed job is exactly the GitHub failure email MJ asked not to get, caused
+# by the fix meant to stop runs failing.
+#
+# Measured, 28 Dec, run 52372363536: with PAUSE at 1.35 the sweep made 3,639
+# requests across 560 shelves and was throttled ZERO times, so none of this
+# fired at all. The pacing is what fixed the throttling; these waits are the
+# net underneath it, and this budget is the net's own limit.
+#
+# Past the budget the run stops the way it always could, keeping every deal
+# found, and says plainly that Amazon was busy. A quiet short run, not a red
+# one.
+WAIT_BUDGET = 20 * 60
 PAGES = 3                         # 10 items a page; 3 pages x 2 keywords = up to 60
 RESOURCES = ["itemInfo.title", "offersV2.listings.price", "images.primary.large"]
 
@@ -352,6 +370,7 @@ def main() -> None:
     found: dict[str, dict] = {}        # asin -> our shelf decision
     requests = kept = seen = 0
     t0 = time.time()
+    waited = 0        # seconds spent waiting out throttles; see WAIT_BUDGET
 
     # JOB 9, 22 Dec: the order shelves are visited in.
     #
@@ -443,9 +462,15 @@ def main() -> None:
                     # is what write() below does.
                     recovered = False
                     for wait in THROTTLE_WAITS:
+                        if waited + wait > WAIT_BUDGET:
+                            log("  throttled, and %ds already spent waiting "
+                                "this run -- stopping here rather than "
+                                "running the step out of time" % waited)
+                            break
                         log("  throttled -- waiting %ds, then asking again"
                             % wait)
                         time.sleep(wait)
+                        waited += wait
                         items, throttled = search(token, index, kw, page)
                         requests += 1
                         if not throttled:
