@@ -439,13 +439,6 @@
      the pill keeps its old click handler, which goes the redirect way. Uglier,
      shows Supabase's name, still opens the door. */
   if (googlePill) {
-    googlePill.addEventListener('click', function (ev) {
-      if (googlePill.dataset.gsi === 'on') return;   // Google's own button has this
-      if (!window.EBFAuth) return;
-      ev.preventDefault();
-      EBFAuth.start('google');                       // the redirect fallback
-    });
-
     if (window.EBFOneTap && window.EBFOneTap.renderButton) {
       var cover = document.createElement('div');
       cover.className = 'gsi-cover';
@@ -480,6 +473,21 @@
     if (!b) return;
     if (b.getAttribute('data-live') === '0') return;   /* belt as well as braces */
     var id = b.getAttribute('data-id');
+
+    /* GOOGLE'S OWN BUTTON OWNS ITS OWN CLICK.
+       This line is the whole reason a shopper was still reading
+       "to continue to ncdmhmgkurfphdrjvhin.supabase.co" after the new client
+       had already shipped and was verified live in the page. TWO handlers
+       could fire on this pill: the one that stood aside for Google, and this
+       one, which called EBFAuth.start('google') and sent the visitor to
+       /auth/v1/authorize on supabase.co -- the exact redirect the new client
+       exists to avoid. The second quietly undid the first, and the only
+       symptom was the name on Google's screen.
+
+       Guarded here rather than in a second listener, so there is one place
+       that decides and nothing left to disagree with it. */
+    if (id === 'google' && b.dataset.gsi === 'on') return;
+
     if (id === 'email') {
       row.classList.add('on');
       var f = document.getElementById('su-mail');
