@@ -57,7 +57,7 @@ import page_shell  # noqa: E402
 from site_config import ORIGIN  # noqa: E402
 import subscribe_block  # noqa: E402
 import product_types as pt  # noqa: E402
-from safe_write import write_json_stable  # noqa: E402
+from safe_write import write_html_stable, write_json_stable  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -606,7 +606,7 @@ def page(type_slug, spec, items, history, stamp, siblings, matches):
 """
     d = OUT / type_slug
     d.mkdir(parents=True, exist_ok=True)
-    io.open(d / "index.html", "w", encoding="utf-8", newline="").write(body)
+    write_html_stable(d / "index.html", body)
 
 
 def index_page(built, stamp):
@@ -717,7 +717,7 @@ def index_page(built, stamp):
 </html>
 """
     OUT.mkdir(parents=True, exist_ok=True)
-    io.open(OUT / "index.html", "w", encoding="utf-8", newline="").write(body)
+    write_html_stable(OUT / "index.html", body)
 
 
 def write_type_samples(eligible):
@@ -953,7 +953,7 @@ def compare_page(stamp):
 """
     d = ROOT / "compare"
     d.mkdir(parents=True, exist_ok=True)
-    io.open(d / "index.html", "w", encoding="utf-8", newline="").write(body)
+    write_html_stable(d / "index.html", body)
     return len(groups)
 
 
@@ -1213,7 +1213,7 @@ def out_of_stock_page(type_slug, spec, stamp, siblings,
 """
     d = OUT / type_slug
     d.mkdir(parents=True, exist_ok=True)
-    io.open(d / "index.html", "w", encoding="utf-8", newline="").write(body)
+    write_html_stable(d / "index.html", body)
 
 
 RBEGIN = "# BEGIN type redirects - scripts/build-type-pages.py"
