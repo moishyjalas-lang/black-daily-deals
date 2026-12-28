@@ -974,7 +974,15 @@
        so the two are joined rather than stacked. A badge with no end
        time stands on its own; an end time with no badge gets our own
        plain wording, which claims nothing Amazon did not say. */
-    var text = badge && left ? (/in\s*$/i.test(badge) ? badge + left : badge + ' - ends in ' + left)
+    /* The space matters. Amazon sends this badge as "Ends in " WITH a
+       trailing space, because the time is meant to follow it -- 505 rows
+       carry exactly that. But the badge is read through .trim() above, which
+       strips that space, so "Ends in" + "12 hours" rendered on the live site
+       as "Ends in12 hours". Joining with an explicit space fixes it without
+       depending on what Amazon did or did not leave on the end. */
+    var text = badge && left
+             ? (/\bin$/i.test(badge) ? badge + ' ' + left
+                                     : badge + ' - ends in ' + left)
              : badge ? badge
              : 'Ends in ' + left;
     var body = card.querySelector('.card-body') || card.querySelector('.info');
