@@ -118,7 +118,7 @@ def page(title, description, slug, updated, body, back_label="All guides", back_
   </footer>
 </div>
 {subscribe_block.script_tag(ASSET_V, prefix="../")}
-<script src="/js/ebf-card.js?v=3806c9b0" defer></script>
+<script src="/js/ebf-card.js?v=3806c9b0" defer></script><script src="/js/keep-fresh.js?v=5a83cd9f" defer></script>
 </body>
 </html>
 """

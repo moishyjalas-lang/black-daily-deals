@@ -351,6 +351,7 @@ PAGE = """<!doctype html>
 <script defer src="/js/signin-extras.js?v=55fab4be"></script>
 <link rel="stylesheet" href="/css/ebf-card.css?v=8b9e1094">
 <script defer src="/js/ebf-card.js?v=3806c9b0"></script>
+<script defer src="/js/keep-fresh.js?v=5a83cd9f"></script>
 <script defer src="/js/amazon-feed.js?v=1c9a7dae"></script>
 <script defer src="/js/type-amazon.js?v=f3a8429e"></script>
 </body>

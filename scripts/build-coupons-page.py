@@ -456,6 +456,7 @@ def build():
   </footer>
 </div>
 <script src="/js/ebf-card.js?{ASSET_V}"></script>
+<script src="/js/keep-fresh.js?{ASSET_V}" defer></script>
 <script src="/js/amazon-feed.js?{ASSET_V}"></script>
 <!-- A slow fall always, a burst when a code is copied. ebf-card.js
      still owns the clipboard and the COUPON COPIED banner, so there

@@ -67,6 +67,12 @@ for p in sorted(root.rglob("*.html")):
         needs.append("css/ebf-card.css")
     if "ebf-card.js" not in text:
         needs.append("js/ebf-card.js")
+    # 29 Dec: 6,551 card pages loaded ebf-card.js and nothing that refreshes
+    # it, so a page left open showed the prices and coupons it was built with
+    # until someone reloaded. The card script draws; keep-fresh.js is what
+    # makes it draw again.
+    if "keep-fresh.js" not in text:
+        needs.append("js/keep-fresh.js")
     if needs:
         missing.append((str(rel), needs))
     # Loading it TWICE is worse than not loading it at all, and is not
@@ -78,7 +84,7 @@ for p in sorted(root.rglob("*.html")):
     # its work twice -- the heart saved the deal and then unsaved it,
     # so the wish list did nothing at all on any shelf page. One click
     # on /deals/pets/dog/ left zero deals saved. Nothing looked wrong.
-    for asset in ("ebf-card.css", "ebf-card.js"):
+    for asset in ("ebf-card.css", "ebf-card.js", "keep-fresh.js"):
         n = len(re.findall(r'(?:src|href)="[^"]*' + asset, text))
         if n > 1:
             twice.append((str(rel), asset, n))
