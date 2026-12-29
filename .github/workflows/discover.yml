@@ -1,0 +1,99 @@
+# Find products we do not have yet.
+#
+# MJ, 29 Dec: "I didn't want the shuffle. I wanted to pull new items."
+#
+# Everything else on this site answers "what does this product cost today" for
+# the ASINs already on the list. This is the only job that asks Amazon what is
+# on sale that we have never seen -- the empty subcategories, the glitch
+# prices, and ordinary new deals.
+#
+# WHY EVERY THREE HOURS AND NOT MORE
+#
+# Search draws on the same Amazon daily allowance as the price engine, which
+# is already AT CEILING at 12,672 transactions a day against the 12,146 this
+# account has ever spent without a throttle. At 120 searches a run and 8 runs
+# a day this adds 960, which is about the most that fits beside it.
+#
+# The script takes a SLICE of its rota each run and moves on, so the whole
+# list -- 68 empty shelves, 96 glitch searches, 569 ordinary ones -- comes
+# round roughly every day and a half. The empty shelves are first in the rota
+# on purpose, because an empty page is the worst thing a shopper can land on.
+#
+# If Amazon pushes back, the run stops with what it has and records it. Both
+# this and the price engine are self-limiting, so the two competing for the
+# allowance degrades rather than breaks.
+name: Discover new Amazon deals
+
+on:
+  workflow_dispatch:
+    inputs:
+      budget:
+        description: "searches this run"
+        required: false
+        default: "120"
+  schedule:
+    # Every three hours, at :23 past. Off the hour deliberately: everything in
+    # the world queues on the hour, and a run that waits twenty minutes for a
+    # runner overlaps the next sweep.
+    - cron: "23 */3 * * *"
+  push:
+    branches: [main]
+    paths:
+      - scripts/discover-amazon.py
+      - .github/workflows/discover.yml
+
+permissions:
+  contents: write
+  issues: write
+
+# Its own group. It commits a small file quickly, so it must not sit behind
+# the ninety-minute coupons run, and it must not be cancelled by it either.
+concurrency:
+  group: discover-amazon
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Search Amazon for what we do not have
+        env:
+          AMAZON_CREATORS_CLIENT_ID: ${{ secrets.AMAZON_CREATORS_CLIENT_ID }}
+          AMAZON_CREATORS_CLIENT_SECRET: ${{ secrets.AMAZON_CREATORS_CLIENT_SECRET }}
+          DISCOVER_BUDGET: ${{ github.event.inputs.budget || '120' }}
+        run: python3 scripts/discover-amazon.py
+
+      # New ASINs are of no use sitting in a file. The price engine reads the
+      # seed from the live site, so the file has to be committed and deployed
+      # before anything can be priced -- and until it is priced it cannot
+      # appear on a shelf.
+      - name: Commit what it found
+        run: |
+          scripts/publish.sh "Discover: new Amazon products" "EBF discovery"
+
+      - name: Tell the price engine to pick them up
+        run: |
+          set -euo pipefail
+          out=$(curl -s --max-time 170 -X POST \
+            "https://ncdmhmgkurfphdrjvhin.supabase.co/functions/v1/price-engine?store=Amazon&seed=1")
+          echo "$out" | head -c 400
+          echo
+
+      - name: Refuse to finish having built something and not committed it
+        if: always()
+        run: python3 scripts/check-all-committed.py
+
+  notify:
+    needs: [discover]
+    if: failure()
+    uses: ./.github/workflows/run-failed.yml
+    with:
+      workflow: "Discover new Amazon deals"
+      run_url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

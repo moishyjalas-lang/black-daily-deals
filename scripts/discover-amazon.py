@@ -1,0 +1,347 @@
+#!/usr/bin/env python3
+"""Find products we do not have yet, instead of re-reading the ones we do.
+
+MJ, 29 Dec: "I didn't want the shuffle. I wanted to pull new items... I
+wanted to update every so often with new deals."
+
+He is right that the two are different, and until now the site only did the
+second. `fetch-amazon-all.py` and the price engine both answer "what does
+this product cost today" for the 32,927 ASINs already on the list. Nothing
+asked Amazon "what is on sale that we have never seen". `searchItems` can
+answer that, and `scripts/fetch-amazon-search.py` already proved it works --
+but it is hardcoded to Electronics and no workflow has ever run it.
+
+THREE JOBS, ONE SCRIPT, because they are the same API call with different
+arguments and they share one budget.
+
+  shelves   68 subcategories have a page on the site and no Amazon products
+            on it at all. Search each one by its own name.
+  glitch    90% off, then 70%, then 50%, across every department, so a real
+            glitch lands on the glitch page on its own.
+  new       ordinary discovery at the site's 15% floor, to keep widening the
+            catalogue.
+
+WHY IT ROTATES RATHER THAN DOING EVERYTHING EVERY RUN
+
+Search costs the same Amazon transactions the price engine spends, out of the
+same daily allowance. The engine is already AT CEILING at 12,672 a day
+against the 12,146 this account has ever spent without a throttle, so a
+discovery job that did all 300-odd searches every three hours would take
+2,500 a day out of the engine's mouth and both would suffer.
+
+So each run takes a SLICE, and the slice moves on. Over a day every shelf and
+every department comes round. The budget is one number, BUDGET_PER_RUN, and
+nothing in here can quietly exceed it.
+
+WHAT IT WILL NOT DO
+
+It will not add a product the site would not sell: scripts/unfit.py is
+applied to every title before anything is written. It will not invent a
+discount -- only Amazon's own savingBasis counts, exactly as everywhere else.
+And it writes to the seed file only; the price engine then prices what it
+finds, so nothing reaches a shelf without a real price behind it.
+"""
+
+import json
+import os
+import pathlib
+import sys
+import time
+import urllib.error
+import urllib.request
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from unfit import is_unfit  # noqa: E402
+
+SEED = ROOT / "data" / "amazon-asins.json"
+SUBCATS = ROOT / "data" / "amazon-subcats.json"
+STATE = ROOT / "data" / "discover-state.json"
+REPORT = ROOT / "data" / "discover-report.json"
+
+TOKEN_URL = "https://api.amazon.com/auth/o2/token"
+SEARCH_URL = "https://creatorsapi.amazon/catalog/v1/searchItems"
+MARKETPLACE = "www.amazon.com"
+PARTNER_TAG = os.environ.get("AMAZON_PARTNER_TAG", "everydaybl079-20")
+TIMEOUT = 45
+
+# One transaction per search, same allowance the price engine draws on. At 8
+# runs a day this is 960 a day, which fits beside the engine's 12,672 inside
+# what this account has already spent clean.
+BUDGET_PER_RUN = int(os.environ.get("DISCOVER_BUDGET", "120"))
+
+# Just over a second: the account's limit is 1 transaction a second.
+PAUSE = 1.15
+
+# Amazon stops at page 10 and the first two hold the strongest discounts,
+# which is what a deals site wants.
+PAGES = 2
+
+MIN_SAVING = 15
+GLITCH_STEPS = (90, 70, 50)
+
+RESOURCES = [
+    "itemInfo.title",
+    "images.primary.large",
+    "offersV2.listings.price",
+    "offersV2.listings.availability",
+    "browseNodeInfo.browseNodes",
+]
+
+
+def log(msg):
+    print(msg, flush=True)
+
+
+def load(path, fallback):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return fallback
+
+
+def get_token(cid, secret):
+    body = json.dumps({
+        "grant_type": "client_credentials",
+        "client_id": cid,
+        "client_secret": secret,
+        "scope": "creatorsapi::default",
+    }).encode()
+    req = urllib.request.Request(
+        TOKEN_URL, data=body, headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+        return json.loads(r.read())["access_token"]
+
+
+def search(token, keywords, page, min_saving, index=None):
+    """One searchItems call. Returns (items, throttled)."""
+    payload = {
+        "keywords": keywords,
+        "marketplace": MARKETPLACE,
+        "partnerTag": PARTNER_TAG,
+        "languagesOfPreference": ["en_US"],
+        "minSavingPercent": min_saving,
+        "itemPage": page,
+        "resources": RESOURCES,
+    }
+    if index:
+        payload["searchIndex"] = index
+    req = urllib.request.Request(SEARCH_URL, data=json.dumps(payload).encode(),
+                                 headers={
+        "Authorization": "Bearer " + token,
+        "Content-Type": "application/json",
+        "x-marketplace": MARKETPLACE,
+    })
+    try:
+        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+            resp = json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        if e.code == 429:
+            return [], True
+        return [], False
+    except Exception:
+        return [], False
+    block = resp.get("searchResult") or resp.get("searchItemsResult")
+    if block is None:
+        # Reading the wrong envelope key once cost a day of believing Amazon
+        # was still reviewing our eligibility, so an unknown shape is loud.
+        if not resp.get("errors"):
+            log("    UNRECOGNISED RESPONSE keys: " + ", ".join(sorted(resp)))
+        return [], False
+    return block.get("items") or [], False
+
+
+def saving_of(item):
+    """Amazon's own saving, or None. Never computed from anything else."""
+    listings = ((item.get("offersV2") or {}).get("listings") or [])
+    if not listings:
+        return None, None, None
+    price = listings[0].get("price") or {}
+    now = (price.get("money") or {}).get("amount")
+    basis = (price.get("savingBasis") or {})
+    was = (basis.get("money") or {}).get("amount")
+    avail = (listings[0].get("availability") or {}).get("type")
+    try:
+        now_f, was_f = float(now), float(was)
+    except (TypeError, ValueError):
+        return None, None, avail
+    if was_f <= now_f or was_f <= 0:
+        return None, now, avail
+    return round((was_f - now_f) / was_f * 100), now_f, avail
+
+
+def usable(item, floor):
+    """A find we would actually put on the site."""
+    asin = item.get("asin") or item.get("ASIN")
+    if not asin:
+        return None
+    title = (((item.get("itemInfo") or {}).get("title") or {})
+             .get("displayValue") or "")
+    if not title or is_unfit(title):
+        return None
+    off, price, avail = saving_of(item)
+    if off is None or off < floor:
+        return None
+    if avail and "OUT" in str(avail).upper():
+        return None
+    return {"asin": asin, "title": title[:300], "off": off, "price": price}
+
+
+def shelf_name(slug):
+    """'ranges-ovens' -> 'ranges ovens', which is what to search Amazon for."""
+    return slug.replace("-", " ").strip()
+
+
+def empty_shelves():
+    """Shelf pages that exist on the site with no Amazon products on them."""
+    have = set((load(SUBCATS, {}) or {}).get("shelves") or {})
+    pages = set()
+    for d in (ROOT / "deals").glob("*/*/"):
+        pages.add("%s/%s" % (d.parent.name, d.name))
+    # '/more' pages are deliberate catch-alls, not gaps
+    return sorted(p for p in (pages - have) if not p.endswith("/more"))
+
+
+def departments():
+    have = (load(SUBCATS, {}) or {}).get("shelves") or {}
+    return sorted({k.split("/")[0] for k in have})
+
+
+def plan(state):
+    """What this run should search, as (label, keywords, floor) triples.
+
+    A slice, not everything: see the header. The slice moves on each run so
+    the whole list comes round over a day.
+    """
+    jobs = []
+    for shelf in empty_shelves():
+        jobs.append(("empty:" + shelf, shelf_name(shelf.split("/")[1]), MIN_SAVING))
+    for dept in departments():
+        name = shelf_name(dept)
+        for step in GLITCH_STEPS:
+            jobs.append(("glitch:%s@%d" % (dept, step), name, step))
+    for shelf in sorted((load(SUBCATS, {}) or {}).get("shelves") or {}):
+        jobs.append(("new:" + shelf, shelf_name(shelf.split("/")[1]), MIN_SAVING))
+
+    if not jobs:
+        return [], 0
+    start = int(state.get("cursor", 0)) % len(jobs)
+    room = max(1, BUDGET_PER_RUN // PAGES)
+    picked = [jobs[(start + i) % len(jobs)] for i in range(min(room, len(jobs)))]
+    return picked, (start + len(picked)) % len(jobs)
+
+
+def main():
+    cid = os.environ.get("AMAZON_CREATORS_CLIENT_ID")
+    secret = os.environ.get("AMAZON_CREATORS_CLIENT_SECRET")
+    if not (cid and secret):
+        log("no Amazon credentials in the environment; nothing to do.")
+        return 0
+
+    state = load(STATE, {})
+    jobs, next_cursor = plan(state)
+    if not jobs:
+        log("nothing to search.")
+        return 0
+
+    seed = load(SEED, None)
+    if not (isinstance(seed, dict) and isinstance(seed.get("asins"), list)):
+        log("the seed file is not in the shape expected; not touching it.")
+        return 1
+    known = {row.get("asin") for row in seed["asins"]}
+
+    try:
+        token = get_token(cid, secret)
+    except Exception as e:
+        log("could not get a token: %s. Nothing written." % str(e)[:120])
+        return 0
+
+    log("%d searches this run (budget %d), starting at job %d of the rota"
+        % (len(jobs), BUDGET_PER_RUN, state.get("cursor", 0)))
+
+    found, spent, throttled = {}, 0, False
+    by_kind = {"empty": 0, "glitch": 0, "new": 0}
+
+    for label, keywords, floor in jobs:
+        if spent >= BUDGET_PER_RUN:
+            break
+        kind = label.split(":")[0]
+        for page in range(1, PAGES + 1):
+            if spent >= BUDGET_PER_RUN:
+                break
+            items, hit_limit = search(token, keywords, page, floor)
+            spent += 1
+            if hit_limit:
+                throttled = True
+                log("  Amazon refused; stopping this run with what we have.")
+                break
+            if not items:
+                break
+            for it in items:
+                rec = usable(it, floor)
+                if not rec or rec["asin"] in known or rec["asin"] in found:
+                    continue
+                rec["foundBy"] = label
+                found[rec["asin"]] = rec
+                by_kind[kind] = by_kind.get(kind, 0) + 1
+            time.sleep(PAUSE)
+        if throttled:
+            break
+
+    log("  searched %d, found %d products we did not have" % (spent, len(found)))
+    log("    from empty shelves: %d | glitch hunt: %d | ordinary: %d"
+        % (by_kind["empty"], by_kind["glitch"], by_kind["new"]))
+
+    # Into the seed, with the shelf the search was for, so the next build puts
+    # it where it belongs rather than leaving it unplaced.
+    added = 0
+    for asin, rec in found.items():
+        label = rec["foundBy"]
+        shelf = None
+        if label.startswith(("empty:", "new:")):
+            shelf = label.split(":", 1)[1]
+        entry = {"asin": asin}
+        if shelf and "/" in shelf:
+            dept, sub = shelf.split("/", 1)
+            entry["category"] = dept
+            entry["subcategory"] = sub.replace("-", " ").title()
+        elif label.startswith("glitch:"):
+            entry["category"] = label.split(":", 1)[1].split("@")[0]
+        seed["asins"].append(entry)
+        added += 1
+
+    if added:
+        seed["counts"] = {**(seed.get("counts") or {}), "total": len(seed["asins"])}
+        SEED.write_text(json.dumps(seed, indent=1), encoding="utf-8")
+    log("  added %d to the tracked list (now %d)" % (added, len(seed["asins"])))
+
+    now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    STATE.write_text(json.dumps({
+        "cursor": next_cursor,
+        "lastRun": now,
+        "lastSpent": spent,
+        "lastFound": len(found),
+        "throttled": throttled,
+    }, indent=1), encoding="utf-8")
+
+    REPORT.write_text(json.dumps({
+        "note": ("Products Amazon knows about that we did not. Written by "
+                 "scripts/discover-amazon.py. Only Amazon's own savingBasis "
+                 "counts as a discount, and scripts/unfit.py is applied to "
+                 "every title."),
+        "builtAt": now,
+        "searches": spent,
+        "found": len(found),
+        "added": added,
+        "byKind": by_kind,
+        "throttled": throttled,
+        "emptyShelvesRemaining": len(empty_shelves()),
+        "products": found,
+    }, indent=1), encoding="utf-8")
+    log("  wrote %s" % REPORT.relative_to(ROOT))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
