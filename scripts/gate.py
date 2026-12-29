@@ -133,6 +133,18 @@ STEPS = [
         "reasonable as the first three.",
     ),
     (
+        "Empty shelves are searched with words Amazon can match",
+        ["python3", "scripts/test_discover_keywords.py"],
+        "51 shelves sat empty for days while Amazon sold plenty of what they "
+        "were for. The pipeline was fine and the budget was fine: the shelf "
+        "slug was being sent to Amazon as the entire query. \"bowls "
+        "hydration\" is our name for a shelf, not a thing anyone sells, so it "
+        "matched nothing on every run. The queries now carry the department "
+        "for context and try the head noun alone. Gift cards are excluded "
+        "outright -- a $50 Amazon gift card costs $50 and will never be 15% "
+        "off, so those four shelves were burning budget forever.",
+    ),
+    (
         "One filter list, and it blocks without blocking real products",
         ["python3", "scripts/test_unfit.py"],
         "There were four copies of the do-not-sell list and they had drifted: "

@@ -193,14 +193,59 @@ def shelf_name(slug):
     return slug.replace("-", " ").strip()
 
 
+# Shelves that can never hold a discounted product, however often we look.
+# Amazon does not discount its own gift cards -- a $50 card costs $50, always --
+# so four gift-card shelves were being searched every rota and coming back empty
+# every time, burning budget that an actual gap could have used. They are not
+# gaps; they are shelves that will never have Amazon stock.
+NEVER_DISCOUNTED = ("gift-cards/",)
+
+
+def fillable(shelf):
+    return not shelf.startswith(NEVER_DISCOUNTED)
+
+
+def shelf_queries(shelf):
+    """The keywords to try for an empty shelf, best guess first.
+
+    The slug alone is a poor query and it was the only one we sent. Our shelf
+    names are OUR names, not Amazon's: 'bowls-hydration' went to Amazon as
+    "bowls hydration", which matches nothing, and the shelf stayed empty while
+    Amazon sells thousands of discounted dog bowls. Same story for
+    'nippers-snips', 'line-spooling-accessories' and most of the 51.
+
+    Two things fix the majority of them:
+
+      1. The department as context. "pets bowls hydration" tells Amazon what
+         aisle we mean; "bowls hydration" tells it nothing.
+      2. The first word on its own. Compound slugs are ours, and the first
+         word is nearly always the real product noun -- "pets bowls" finds
+         what "bowls hydration" cannot.
+
+    Both are tried, in that order, and a shelf only needs one of them to hit.
+    """
+    dept, sub = shelf.split("/", 1)
+    dept_words = shelf_name(dept)
+    sub_words = shelf_name(sub)
+    head = sub_words.split(" ")[0]
+    out = ["%s %s" % (dept_words, sub_words)]
+    if head and head != sub_words:
+        out.append("%s %s" % (dept_words, head))
+    return out
+
+
 def empty_shelves():
     """Shelf pages that exist on the site with no Amazon products on them."""
     have = set((load(SUBCATS, {}) or {}).get("shelves") or {})
     pages = set()
     for d in (ROOT / "deals").glob("*/*/"):
         pages.add("%s/%s" % (d.parent.name, d.name))
-    # '/more' pages are deliberate catch-alls, not gaps
-    return sorted(p for p in (pages - have) if not p.endswith("/more"))
+    # '/more' pages are deliberate catch-alls, not gaps, and gift cards are
+    # not gaps either -- see NEVER_DISCOUNTED.
+    return sorted(
+        p for p in (pages - have)
+        if not p.endswith("/more") and fillable(p)
+    )
 
 
 def departments():
@@ -216,7 +261,8 @@ def plan(state):
     """
     jobs = []
     for shelf in empty_shelves():
-        jobs.append(("empty:" + shelf, shelf_name(shelf.split("/")[1]), MIN_SAVING))
+        for q in shelf_queries(shelf):
+            jobs.append(("empty:" + shelf, q, MIN_SAVING))
     for dept in departments():
         name = shelf_name(dept)
         for step in GLITCH_STEPS:
