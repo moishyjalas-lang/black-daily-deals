@@ -1,0 +1,121 @@
+# Keep the ~12,000 product pages in step with the catalogue.
+#
+# WHY THIS EXISTS
+#
+# scripts/build-deal-pages.py has never been run by anything. Not a schedule,
+# not rebuild-generated.sh, not another workflow. Found on 29 Dec: 12,059
+# pages under deal/ were only ever as fresh as the last time someone ran the
+# script by hand, which is the one thing on this site nobody was watching.
+#
+# WHY IT IS A PAIR AND NOT ONE SCRIPT
+#
+# build-deal-pages.py WIPES deal/ and rebuilds it from the current catalogue.
+# Run alone today it writes 5,384 live pages and removes 6,675 -- every one of
+# them a URL we have posted or Google has indexed. That already happened once:
+# "389 pages went that way in two days before this was caught", per the header
+# of build-ended-pages.py.
+#
+# build-ended-pages.py is the other half. It remembers every deal page ever
+# published and puts an honest "this deal has ended" page back at the same
+# URL. Measured together on 29 Dec:
+#
+#     deal-pages    wrote 5,384 live pages
+#     ended-pages   restored 6,675 with their history kept
+#     net           0 URLs lost, 1 file changed
+#
+# So they run one after the other, in that order, always. Running the first
+# without the second is what breaks the site, which is why they are in one job
+# and not two.
+#
+# WHY DAILY, AND WHAT IT COSTS CLOUDFLARE
+#
+# A build only happens when something is actually committed, and publish.sh
+# commits nothing when nothing changed. On a quiet day that is one run and no
+# build at all; on a busy one it is a single commit carrying the day's new and
+# ended products together. Worst case ~30 builds a month.
+#
+# Daily is also deliberate because GitHub's scheduler is only trustworthy at
+# this frequency in this repo. Measured 23 Dec: of the frequent jobs, 0 of 4
+# and 1 of 5 expected runs fired, while the daily ones fired 1 of 1. That is
+# why the two-hourly jobs moved to Supabase Cron and why this one does not
+# need to.
+name: Deal pages
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 03:17 UTC. Off the hour and off the half hour on purpose: the hour is
+    # where every other scheduler in the world queues, and a page rebuild that
+    # waits twenty minutes for a runner is a page rebuild that overlaps the
+    # morning sweep.
+    - cron: "17 3 * * *"
+  push:
+    branches: [main]
+    paths:
+      - scripts/build-deal-pages.py
+      - scripts/build-ended-pages.py
+      - .github/workflows/deal-pages.yml
+
+permissions:
+  contents: write
+  issues: write
+
+# The shared group. This job writes thousands of files and then commits once,
+# so it must not race another committer -- unlike amazon-coupons.yml, which was
+# moved out because it holds the group for ninety minutes. This one is minutes.
+concurrency:
+  group: commits-to-main
+  cancel-in-progress: false
+
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # One step, not two. A failure between them would leave deal/ rebuilt
+      # and the ended pages not yet restored -- which is the mass-404 state
+      # this pair exists to prevent. Keeping them in one `run` means a failure
+      # in the first stops the second from mattering, because nothing is
+      # committed until both have finished.
+      - name: Rebuild the product pages, then put the ended ones back
+        run: |
+          set -euo pipefail
+          python3 scripts/build-deal-pages.py
+          python3 scripts/build-ended-pages.py
+
+      # Belt and braces: if the pair somehow left URLs removed rather than
+      # turned into ended pages, say so and fail BEFORE committing, rather
+      # than discovering it from Google Search Console a week later.
+      - name: Refuse to commit a run that deleted published pages
+        run: |
+          gone=$(git status --porcelain -- deal/ | grep -c '^ D' || true)
+          echo "pages removed outright: $gone"
+          if [ "$gone" -gt 0 ]; then
+            echo "::error::$gone deal pages would be DELETED rather than marked ended."
+            echo "build-ended-pages.py is supposed to put an honest page back at"
+            echo "every URL we have published. Not committing this."
+            git status --porcelain -- deal/ | grep '^ D' | head -20
+            exit 1
+          fi
+
+      - name: Commit it, if it changed
+        run: |
+          scripts/publish.sh "Deal pages: refresh" "EBF deal-page refresh"
+
+      - name: Refuse to finish having built something and not committed it
+        if: always()
+        run: python3 scripts/check-all-committed.py
+
+  notify:
+    needs: [pages]
+    if: failure()
+    uses: ./.github/workflows/run-failed.yml
+    with:
+      workflow: "Deal pages"
+      run_url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
