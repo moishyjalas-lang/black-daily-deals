@@ -63,14 +63,25 @@ permissions:
   contents: write
   issues: write
 
+# Its own group. This job is about to run for 90 minutes instead of 24, and
+# on 28 Dec a 110-minute job holding commits-to-main cancelled SEVEN other
+# runs in an evening -- including this one, three times. GitHub keeps only one
+# run pending per group, so each new arrival cancels the one already waiting.
+#
+# Safe to move out because it already publishes through scripts/publish.sh,
+# which rebases, retries five times and yields rather than dying. That is the
+# same reason amazon-shelf-check.yml was never in the shared group.
 concurrency:
-  group: commits-to-main
+  group: amazon-coupons
   cancel-in-progress: false
 
 jobs:
   coupons:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # 90 minutes of reading plus room to publish. The run has a 120-minute
+    # window before the next one starts, and the reader stops itself on the
+    # throttle long before this matters.
+    timeout-minutes: 115
     steps:
       - uses: actions/checkout@v4
 
@@ -84,7 +95,20 @@ jobs:
       # site has stopped showing, which would spend reads on nothing.
       - name: Read coupons for the products on today's shelves
         env:
-          COUPON_BATCH: "200"
+          # 200 read for 24 minutes of a 120-minute window and left the
+          # other 96 idle. At 6 seconds a product, 900 fills 90 minutes and
+          # still finishes well before the next run starts.
+          #
+          # What this actually buys: coupons are only shown while they were
+          # confirmed in the last 6 hours (amazon_coupons.MAX_AGE_HOURS), so
+          # how many can be displayed at once is set by how many products can
+          # be re-read inside 6 hours. That was 600. It is now 2,700.
+          #
+          # Measured hit rate is 6 coupons per 176 products read -- about
+          # 3.4%. Across 32,598 products that is roughly 1,100 clip coupons
+          # in existence, and no amount of reading invents more. 3.4% is the
+          # ceiling, not 95%.
+          COUPON_BATCH: "900"
         run: python3 scripts/fetch-amazon-coupons.py
 
       # The script writes the merged file even on a short run, and merge()
