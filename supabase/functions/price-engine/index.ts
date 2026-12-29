@@ -1,3 +1,32 @@
+// ============================================================================
+// DO NOT DEPLOY THIS FILE WITHOUT READING THIS FIRST -- 29 Dec 2026
+//
+// THIS COPY IS BEHIND WHAT IS ACTUALLY RUNNING. The deployed function returns
+// a note this file cannot produce:
+//
+//     {"store":"Amazon","checked":170,...,"note":"catalogue 32927,
+//      sized 17x10=170; 9 hot of 9 (cap 42);"}
+//
+// The words "sized" and "cap" appear nowhere in this file. Production has an
+// adaptive batch sizer and a hot-set cap that were never committed here, so
+// deploying this copy would REPLACE working code with an older design and
+// quietly undo whichever problem that sizer was added to solve.
+//
+// Before any deploy: pull the live source down from the Supabase dashboard
+// (Edge Functions -> price-engine), diff it against this file, and merge --
+// do not overwrite.
+//
+// THE CHANGE BELOW IS STILL THE RIGHT ONE, and still needs making, but it
+// needs making against the live source rather than this one:
+//
+//   maxBatches 12 -> 28.
+//
+// Measured 29 Dec from live_prices: ~1,850 rows an hour, a full pass every
+// 17.8 hours, 1.35 passes a day against the three MJ asked for, 47% of
+// products inside an 8-hour window. The deployed sizer is choosing 170 a run;
+// roughly double that is what three passes a day needs.
+// ============================================================================
+
 // EBF PRICE ENGINE -- one engine, one adapter per store.
 //
 // MJ, 20 Dec: "don't forget we need not only Amazon, all the big companies,
