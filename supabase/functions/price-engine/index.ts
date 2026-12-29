@@ -155,7 +155,32 @@ const amazon: Adapter = {
   // 21 Dec actually spent 3,291 with zero throttling, so this is barely more
   // than the engine was already using -- and when Amazon does push back, the
   // run stops early by itself and price_engine_runs records it.
-  maxBatches: 12,
+  //
+  // RAISED 12 -> 28 ON 29 DEC, because the catalogue grew and this did not.
+  //
+  // Every number above was worked out when the seed held 11,277 ASINs. It now
+  // holds 32,927, nearly three times as many, and 120 ids a run could not keep
+  // up. Measured on 29 Dec, straight out of live_prices:
+  //
+  //     rows written           ~1,850 an hour, steady across nine hours
+  //     so a full pass takes    17.8 hours
+  //     which is                1.35 passes a day, not 3
+  //     oldest row              17.5 hours, matching exactly
+  //
+  // MJ, 29 Dec: "every single card has to update at least three times a day."
+  // Three passes needs 4,116 rows an hour, which at the ~15.4 invocations an
+  // hour this actually gets means 28 batches a run rather than 12.
+  //
+  // What that costs, against what is already known to be safe:
+  //
+  //     requests a day     9,878    (12,146 ran clean on 27 Dec, no throttling)
+  //     average rate        0.11 TPS    (the allowance is 1)
+  //     time per run        ~31s at pauseMs 1100
+  //
+  // Inside the quota that has been proven and inside the rate limit with room
+  // to spare. If Amazon does push back, the run still stops early by itself
+  // and price_engine_runs records it.
+  maxBatches: 28,
   pauseMs: 1100,         // under 1 TPS, the starting allowance
 
   // HOW OFTEN AN ID COMES ROUND, which is a different question from how long
