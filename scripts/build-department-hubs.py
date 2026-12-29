@@ -160,7 +160,7 @@ def _has_own_data(pid) -> bool:
     except Exception:
         return False
 SITE = ORIGIN
-ASSET_V = "v=42e46437"
+ASSET_V = "v=06b1b733"
 
 # Below this, a "department" is a handful of products and an indexable page
 # for it would be a thin page with a nicer URL. See the note above.
@@ -3157,7 +3157,7 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
 <script src="/js/deal-swap.js?v=5b43e37d" defer></script>
 <script src="/js/amazon-live.js?{ASSET_V}" defer></script>
 <script src="/js/subcat-amazon.js?{ASSET_V}" defer></script>
-{PAGE_JS}<script src="/js/ebf-card.js?v=3806c9b0" defer></script><script src="/js/keep-fresh.js?v=5a83cd9f" defer></script>
+{PAGE_JS}<script src="/js/ebf-card.js?v=3806c9b0" defer></script><script src="/js/keep-fresh.js?v=320d1b2a" defer></script>
 </body>
 </html>
 """

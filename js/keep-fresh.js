@@ -112,9 +112,35 @@
             touched++;
           });
         });
+        stampChecked(lists);
       });
       return touched;
     }).catch(function () { return 0; });
+  }
+
+  /* The page is built with "Prices checked 28 December 2026" printed into
+     it, which stops being true the moment the next sweep lands -- on 29 Dec
+     the data was five minutes old and the line still said yesterday. The
+     rows just read carry fetched_at, so the line can say what is true. */
+  function stampChecked(lists) {
+    var el = document.querySelector('.updated');
+    if (!el) return;
+    var newest = 0;
+    lists.forEach(function (rows) {
+      (rows || []).forEach(function (row) {
+        var at = row.fetched_at ? Date.parse(row.fetched_at) : 0;
+        if (at > newest) newest = at;
+      });
+    });
+    if (!newest) return;
+    var mins = Math.round((Date.now() - newest) / 60000);
+    var when = mins < 2    ? 'just now'
+             : mins < 60   ? mins + ' minutes ago'
+             : mins < 120  ? 'an hour ago'
+             : mins < 1440 ? Math.round(mins / 60) + ' hours ago'
+             : new Date(newest).toLocaleDateString(undefined,
+                 { day: 'numeric', month: 'long', year: 'numeric' });
+    el.textContent = 'Prices checked ' + when;
   }
 
   /* The coupon file is small and changes every couple of hours, so it is
