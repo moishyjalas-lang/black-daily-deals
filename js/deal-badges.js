@@ -48,11 +48,15 @@
       var id = cards[i].getAttribute('data-id') || '';
       var asin = id.slice(4);
       if (!/^[A-Z0-9]{10}$/.test(asin)) continue;
+      // Already carries its badge, or was looked up on an earlier pass.
+      if (cards[i].getAttribute('data-deal-badge')) continue;
+      if (seen[asin] && !byAsin[asin]) continue;
       // The same product can appear twice on a page, so keep a list.
       if (!byAsin[asin]) { byAsin[asin] = []; asins.push(asin); }
       byAsin[asin].push(cards[i]);
     }
     if (!asins.length) return;
+    asins.forEach(function (a) { seen[a] = 1; });
 
     var chunks = [];
     for (var j = 0; j < asins.length && chunks.length < CEILING; j += BATCH) {
@@ -92,9 +96,52 @@
     }).catch(function () { /* badges are a bonus, never a blocker */ });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', run);
-  } else {
+  /* WHEN to run, which is the whole difference between working and not.
+
+     The first version ran on DOMContentLoaded and set zero badges on a page
+     where 84 cards had live deals. The cards were not there yet: this page
+     writes its Amazon grid with JavaScript after that event, so the selector
+     matched nothing and the script quietly finished with nothing to do --
+     the most believable kind of failure, because every part of it worked.
+
+     So it runs when there is something to run on, and again when more
+     arrives. The observer also covers the cards the feed adds later, which
+     is how a card that appears after the first pass still gets its badge.
+
+     Both ends are bounded: it stops watching after two minutes, and never
+     looks up the same ASIN twice. */
+  var seen = {};          // ASINs already looked up, across every pass
+  var pending = null;     // a coalescing timer, so a burst is one pass
+
+  function sweep() {
+    pending = null;
     run();
+  }
+
+  function nudge() {
+    if (pending) return;
+    pending = setTimeout(sweep, 250);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', nudge);
+  } else {
+    nudge();
+  }
+  window.addEventListener('load', nudge);
+
+  if (window.MutationObserver) {
+    var watcher = new MutationObserver(function (records) {
+      for (var i = 0; i < records.length; i++) {
+        if (records[i].addedNodes && records[i].addedNodes.length) {
+          nudge();
+          return;
+        }
+      }
+    });
+    try {
+      watcher.observe(document.body, { childList: true, subtree: true });
+      setTimeout(function () { watcher.disconnect(); }, 120000);
+    } catch (e) { /* no observer: the two passes above still run */ }
   }
 }());
