@@ -162,6 +162,15 @@ STEPS = [
         "the card.",
     ),
     (
+        "The homepage rail reshuffles, and cannot empty itself",
+        ["python3", "scripts/test_reshuffle.py"],
+        "EBF_CATALOG is {cats: [{slug, name}]} -- a list. reshuffle.js read it "
+        "as a map, found zero departments, matched no products and returned "
+        "without touching the rail. It failed safe, which is why nobody would "
+        "have noticed: the homepage looked right and simply never moved. This "
+        "reads both files and checks they still agree about the shape.",
+    ),
+    (
         "The staleness watchdog speaks once per outage",
         ["python3", "scripts/test_stale_alarm.py"],
         "A watchdog that looks every three hours and shouts every time it "

@@ -160,7 +160,7 @@ def _has_own_data(pid) -> bool:
     except Exception:
         return False
 SITE = ORIGIN
-ASSET_V = "v=af9cb4f0"
+ASSET_V = "v=c6b1561d"
 
 # Below this, a "department" is a handful of products and an indexable page
 # for it would be a thin page with a nicer URL. See the note above.

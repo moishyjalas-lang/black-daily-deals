@@ -63,14 +63,18 @@
       .replace(/-+$/, '');
   }
 
+  /* EBF_CATALOG is { cats: [ { slug, name, ... } ] } -- a LIST, not a map
+     keyed by slug. Reading it as a map returned zero departments, so pick()
+     matched nothing and the rail silently never reshuffled. It failed safe
+     (the baked cards stayed) which is exactly why it would have gone
+     unnoticed: the homepage looked perfectly fine and simply never moved. */
   function deptNames() {
     var cat = window.EBF_CATALOG;
-    if (!cat) return null;
+    var list = cat && (cat.cats || cat.categories || cat.departments);
+    if (!Array.isArray(list)) return null;
     var out = {};
-    Object.keys(cat).forEach(function (slugKey) {
-      var d = cat[slugKey];
-      var name = d && (d.name || d.title || d.label);
-      if (name) out[slugKey] = name;
+    list.forEach(function (d) {
+      if (d && d.slug && d.name) out[d.slug] = d.name;
     });
     return Object.keys(out).length ? out : null;
   }
