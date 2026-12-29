@@ -245,20 +245,44 @@ def live_and_wanted():
     Returns [] on any failure, which skips the run rather than falling back
     to reading the whole catalogue blind.
     """
-    url = (BASE_REST + "/live_prices_fresh"
-           "?select=external_id,discount"
-           "&discount=gte.15"
-           "&order=discount.desc"
-           "&limit=%d" % (PER_RUN * 6))
-    req = urllib.request.Request(url, headers={
-        "apikey": REST_KEY, "accept": "application/json"})
+    # PAGED, because PostgREST will not send more than 1,000 rows however
+    # large a limit you ask for -- and it does not say so. This asked for
+    # PER_RUN * 6 = 5,400 and was handed 1,000, every run, with no error.
+    #
+    # 29 Dec, measured: 17,434 Amazon products are 15%+ off. The reader
+    # was choosing its 900 from the top 1,000 of those by discount, so
+    # the same products were re-read for days and 94% of what qualifies
+    # had never been looked at once. The coupon count sat around 30 and
+    # looked like Amazon being stingy; it was this.
+    rows, page, PAGE = [], 0, 1000
+    want = PER_RUN * 6
     try:
-        with urllib.request.urlopen(req, timeout=45) as r:
-            rows = json.loads(r.read().decode())
+        while len(rows) < want:
+            url = (BASE_REST + "/live_prices_fresh"
+                   "?select=external_id,discount"
+                   "&discount=gte.15"
+                   # external_id as a tiebreaker, or paging is unstable:
+                   # thousands of products share a discount, so ordering
+                   # by discount alone lets one row come back on two
+                   # pages while another is skipped. 6,000 rows came
+                   # back as 5,782 unique before this was added.
+                   "&order=discount.desc,external_id.asc"
+                   "&limit=%d&offset=%d" % (PAGE, page * PAGE))
+            req = urllib.request.Request(url, headers={
+                "apikey": REST_KEY, "accept": "application/json"})
+            with urllib.request.urlopen(req, timeout=45) as r:
+                batch = json.loads(r.read().decode())
+            if not batch:
+                break
+            rows.extend(batch)
+            page += 1
+            if len(batch) < PAGE:      # that was the last page
+                break
     except (urllib.error.URLError, OSError, ValueError) as e:
         print("could not read the live product list: %s" % str(e)[:140])
-        print("skipping this run rather than reading the catalogue blind.")
-        return []
+        if not rows:
+            print("skipping this run rather than reading the catalogue blind.")
+            return []
     return [r["external_id"] for r in rows if r.get("external_id")]
 
 

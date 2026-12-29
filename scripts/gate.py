@@ -144,6 +144,24 @@ STEPS = [
         "ends: what must be blocked, and what must stay for sale.",
     ),
     (
+        "The coupon reader can see past the first thousand products",
+        ["python3", "scripts/test_coupon_queue.py"],
+        "PostgREST will not send more than 1,000 rows however large a limit "
+        "you ask for, and it does not say so. The reader asked for 5,400 and "
+        "was handed 1,000 every run, so it chose its 900 reads from the top "
+        "1,000 by discount and re-read them for days -- 94% of the 17,434 "
+        "products that qualify had never been checked for a coupon once. "
+        "The count sat near 30 and looked like Amazon being stingy.",
+    ),
+    (
+        "The coupon+sale feed demands both, and reads Amazon's own words",
+        ["python3", "scripts/test_coupon_deals.py"],
+        "A coupon alone is not a deal and a sale alone is not a coupon. The "
+        "wording matters too: \"You pay $254.99\" on a $299.99 product is a $45 "
+        "coupon, and reading it as the amount would print \"$254.99 coupon\" on "
+        "the card.",
+    ),
+    (
         "The staleness watchdog speaks once per outage",
         ["python3", "scripts/test_stale_alarm.py"],
         "A watchdog that looks every three hours and shouts every time it "
