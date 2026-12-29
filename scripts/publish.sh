@@ -88,10 +88,52 @@ git commit -m "$MESSAGE"
 # check-publish-generated.py now proves that stays true.
 GENERATED='^(data/|deal/|deals/|api/|feeds/|js/|posts/|black-friday/|about/|guides/|type/|compare/|plans/|beauty/|glitch/|coupons/|assets/|sitemap[^/]*\.xml|categories\.html|index\.html|search\.html)'
 
+# REBUILD AFTER A CLEAN REBASE, NOT ONLY AFTER A CONFLICT.
+#
+# 28 Dec, run 52390488580: "Pull request check" went red on main with
+#
+#     ! the rebuild changed files this branch has not committed:
+#     !   type/index.html
+#     !   type/software/index.html
+#
+# and MJ got the failure email he had asked twice not to get.
+#
+# Nothing conflicted. The rebase was clean. The commit carried generated
+# pages built against the data as it stood BEFORE the rebase, and the rebase
+# brought in a refresh that moved the catalogue -- "Software 42 tracked"
+# became 41. CI rebuilt from the newer data, got 41, and correctly reported
+# that the committed page said something else.
+#
+# This is the same disease scripts/rebuild-generated.sh was written for on
+# 22 Dec ("every time the catalogue count moved -- which is most runs"),
+# arriving by a route that file cannot cover: the data changes under the
+# commit AFTER the gate has already run.
+#
+# So a clean rebase is not the end of the job. Whatever the rebase pulled in
+# may have moved what the generated pages say, and they have to be rebuilt
+# against it before the push.
+rebuild_after_rebase() {
+  echo "rebase pulled in new commits - rebuilding generated pages against them"
+  if ! scripts/rebuild-generated.sh; then
+    echo "::error::the rebuild failed after rebasing; not pushing a commit"
+    echo "::error::whose generated pages do not match the data on main."
+    return 1
+  fi
+  if git diff --quiet && git diff --cached --quiet; then
+    echo "  the rebase did not move anything the builders write"
+    return 0
+  fi
+  echo "  generated pages moved with the new data; folding them in"
+  git add -A
+  git commit --amend --no-edit --quiet
+  return 0
+}
+
 pushed=no
 for attempt in 1 2 3 4 5; do
   if git push; then pushed=yes; break; fi
   echo "push rejected (attempt $attempt) - rebasing onto the new main"
+  before=$(git rev-parse origin/main 2>/dev/null || echo none)
   if ! git pull --rebase --autostash origin main; then
     conflicts=$(git diff --name-only --diff-filter=U)
     echo "conflicted files:"; echo "$conflicts"
@@ -132,6 +174,13 @@ for attempt in 1 2 3 4 5; do
     echo "::notice::another run published a complete build while this one was working, so this run yields to it. The feed stamps reset with it, so the next run re-imports and republishes."
     [ -n "${GITHUB_OUTPUT:-}" ] && echo "published=no" >> "$GITHUB_OUTPUT"
     exit 0
+  fi
+  # The rebase was CLEAN. That is not the same as nothing having changed:
+  # whatever it pulled in may have moved what the generated pages say, and
+  # the gate on main will rebuild and check them. See rebuild_after_rebase.
+  after=$(git rev-parse origin/main 2>/dev/null || echo none)
+  if [ "$before" != "$after" ]; then
+    rebuild_after_rebase || exit 1
   fi
   sleep $(( attempt * 5 ))
 done

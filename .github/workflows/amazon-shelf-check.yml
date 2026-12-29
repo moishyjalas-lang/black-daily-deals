@@ -17,8 +17,14 @@ permissions:
   # ("startup_failure", no logs, no annotation). That is what the 19:55 run on
   # 22 Dec was.
   issues: write
+# Its own group, for the same reason as amazon-topup.yml -- see the note
+# there. This one is both cause and casualty: it holds commits-to-main for up
+# to 90 minutes while it reads Amazon, and four of its own last five runs
+# were cancelled waiting behind something else. It reads for nearly all of
+# that time and commits at the end, and publish.sh already serialises the
+# commit properly, so the long read does not belong in the shared group.
 concurrency:
-  group: commits-to-main
+  group: amazon-shelf-check
   cancel-in-progress: false
 jobs:
   check:

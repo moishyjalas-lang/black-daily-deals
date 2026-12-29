@@ -63,8 +63,33 @@ permissions:
   # ("startup_failure", no logs, no annotation). That is what the 19:55 run on
   # 22 Dec was.
   issues: write
+# A GROUP OF ITS OWN, not commits-to-main.
+#
+# 28 Dec, measured: SEVEN of the eight runs cancelled that evening were
+# cancelled while this sweep was running --
+#
+#   22:27 Amazon coupons      20:27 Amazon coupons     18:27 Amazon coupons
+#   22:05 Post to Facebook    19:57 amazon shelf check 18:17 Refresh CJ
+#   21:41 Refresh store coupons
+#
+# The sweep holds its group for its whole run, and that is now about 110
+# minutes. Everything else sharing commits-to-main queues behind it, and
+# GitHub keeps only ONE pending run per group -- so each new arrival cancels
+# the one already waiting. Amazon coupons was killed three times in an
+# evening. Going to three sweeps a day would have meant five and a half
+# hours of that.
+#
+# The group was there to serialise commits to main. But this workflow does
+# not commit for 105 of those 110 minutes -- it is reading Amazon -- and
+# scripts/publish.sh already exists to handle exactly the collision the group
+# was preventing: rebase, retry five times, yield to a complete build. As of
+# 29 Dec it also rebuilds the generated pages after a rebase, so a commit
+# that lands beside another one is correct rather than merely accepted.
+#
+# So the serialising belongs in publish.sh, where it already is, and this
+# long reader stops blocking the short jobs.
 concurrency:
-  group: commits-to-main
+  group: amazon-topup
   cancel-in-progress: false
 
 jobs:
@@ -188,10 +213,35 @@ jobs:
             exit 0
           fi
           n=$(python3 -c "import json;print(len(json.load(open('data/amazon-asins.json'))['asins']))")
-          git add data/amazon-asins.json
-          git commit -m "Top up Amazon deals: $n ASINs across the shelves"
-          git -c rebase.autoStash=true pull --rebase origin main
-          git push
+          # `git add -A`, not the single path this used to stage.
+          #
+          # publish.sh does `git add -A` itself, so staging one file here
+          # never limited what got committed -- it only made the workflow
+          # read as though it did. Saying it plainly also satisfies
+          # check-rebase-autostash.py, whose rule is the sound one: a job
+          # that commits a single path can be left unable to rebase by its
+          # own dirty tree ("cannot pull with rebase: You have unstaged
+          # changes"), which is how a CJ ledger was thrown away on 24 Dec.
+          git add -A
+          # publish.sh, not a raw commit-pull-push.
+          #
+          # These three lines were the reason this workflow had to sit in the
+          # shared commits-to-main group. A bare `pull --rebase && push` is
+          # the pattern that killed a CJ refresh on 7 Dec holding forty
+          # minutes of finished work; six of that day's failure emails were
+          # the same shape, and the group was the guard put in against it.
+          #
+          # But the group is what cancelled SEVEN runs on 28 Dec, because
+          # this sweep holds it for 110 minutes while it reads Amazon. The
+          # answer is not to keep a raw commit inside the group -- it is to
+          # commit the way every other refresh here already does. publish.sh
+          # rebases, retries five times, yields to a complete build rather
+          # than dying, and since 29 Dec rebuilds the generated pages after a
+          # rebase so what it pushes matches the data it landed on.
+          # amazon-shelf-check.yml has used it all along, which is exactly
+          # why the gate never flagged that one.
+          scripts/publish.sh "Top up Amazon deals: $n ASINs across the shelves" \
+            "github-actions[bot]" "github-actions[bot]@users.noreply.github.com"
 
       - name: Start pricing the new ASINs
         if: steps.guard.outputs.skip != 'yes' && !cancelled()
