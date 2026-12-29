@@ -104,6 +104,34 @@ jobs:
           echo "$out" | head -c 400
           echo
 
+      # THE STEP THAT WAS MISSING.
+      #
+      # Discovery found products and seeded them. The price engine priced them.
+      # And then nothing put them on a shelf, because build-amazon-subcats.py
+      # was on no schedule at all -- it only ever ran when someone ran it by
+      # hand. That is why "empty shelves remaining" sat at 53 across two runs
+      # that between them found 71 products FOR those very shelves: the
+      # products were in the catalogue and priced, and no page showed them.
+      #
+      # It goes here rather than on its own cron so placement always follows
+      # finding. Giving the engine a few minutes first means the new ASINs
+      # have prices by the time the placer looks for them; without a price a
+      # product cannot pass the shelf's own filter and would be skipped until
+      # the next run.
+      - name: Wait for the new products to be priced
+        run: sleep 180
+
+      - name: Put the newly found products onto their shelves
+        run: |
+          before=$(python3 -c "import json;d=json.load(open('data/amazon-subcats.json'));print(len(d.get('shelves') or {}))")
+          python3 scripts/build-amazon-subcats.py
+          after=$(python3 -c "import json;d=json.load(open('data/amazon-subcats.json'));print(len(d.get('shelves') or {}))")
+          echo "shelves with stock: $before -> $after"
+
+      - name: Commit the shelves
+        run: |
+          scripts/publish.sh "Discover: place new products on their shelves" "EBF discovery"
+
       - name: Refuse to finish having built something and not committed it
         if: always()
         run: python3 scripts/check-all-committed.py
