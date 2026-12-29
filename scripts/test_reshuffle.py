@@ -73,6 +73,31 @@ def test_it_refuses_to_empty_the_rail():
         "reshuffle() does not check the rail exists before writing to it"
 
 
+def test_the_rail_says_what_it_actually_does():
+    """The page's own words have to match the code underneath them.
+
+    The rail said "chosen fresh each day" for hours after it started
+    reshuffling hourly. The opposite mistake is worse and nearly shipped:
+    the Deal of the Day rail below it carries almost the same sentence and
+    is NOT hourly, so changing both would have put a false claim on the
+    homepage.
+    """
+    home = (ROOT / "index.html").read_text(encoding="utf-8", errors="replace")
+
+    i = home.find('class="db-sub"')
+    assert i != -1, "the Daily Bests strapline is gone"
+    db = home[i:i + 240]
+    assert "every hour" in db, \
+        "the Daily Bests rail reshuffles hourly but does not say so"
+
+    j = home.find('class="dotd-sub"')
+    if j != -1:
+        dotd = home[j:j + 240]
+        assert "every hour" not in dotd, \
+            "the Deal of the Day rail claims to be hourly; reshuffle.js only " \
+            "replaces .db-rail, so that is a false claim"
+
+
 def test_amazon_products_are_never_drawn_into_it():
     """Their images and prices are not ours to store."""
     body = RESHUFFLE.read_text(encoding="utf-8", errors="replace")
