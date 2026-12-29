@@ -59,7 +59,7 @@ CATALOG = ROOT / "data" / "catalog.json"
 HISTORY = ROOT / "data" / "price-history.json"
 OUT = ROOT / "about"
 SITE = ORIGIN
-ASSET_V = "v=94846c0f"
+ASSET_V = "v=b09e8490"
 CONTACT = "hello@blackfridaydealseveryday.com"
 
 

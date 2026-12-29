@@ -31,7 +31,21 @@
   // MJ, 20 Dec: "why on the whole Amazon there's only 36 deals?" That was my
   // cap, set when there were 979 ASINs in one department. There are 6,263
   // across all 33 now, so the page shows what the department actually has.
-  var MAX = 240;
+  //
+  // 29 Dec, and MJ on the per-shelf cap: "let's say computers today, there's
+  // 1,000 deals. Why should we only take 40?" That cap came off, shelves grew
+  // -- pets/dog now holds 607, christmas 565 -- and this number became the
+  // LAST thing hiding deals: 1,721 of them across 17 shelves.
+  //
+  // So it is no longer a cap. It is the size of the FIRST page, and the rest
+  // is one tap away.
+  //
+  // Why not just render all 607: every card is a DOM node with an image, and
+  // a shopper on a phone would wait through hundreds of them before seeing
+  // the first. The rows are sorted best-first, so the top 240 are the ones
+  // worth showing at once; the rest appear instantly when asked for, because
+  // they are already in memory by then.
+  var PAGE = 240;
 
   var grid = document.getElementById('deals');
   if (!grid) return;
@@ -250,8 +264,10 @@
         }, 0);
 
         var frag = document.createDocumentFragment();
-        rows.slice(0, MAX).forEach(function (r) { frag.appendChild(card(r)); });
+        rows.slice(0, PAGE).forEach(function (r) { frag.appendChild(card(r)); });
         grid.appendChild(frag);
+        // What did not fit on the first page. Already fetched, waiting.
+        var waiting = rows.slice(PAGE);
 
         /* MJ, 20 Dec: "I see Geekbuying, Geekbuying, Geekbuying. I don't see
            nothing from Amazon." He was right -- these arrive after the page
@@ -281,6 +297,43 @@
           var order = document.createDocumentFragment();
           all.forEach(function (el) { order.appendChild(el); });
           grid.appendChild(order);
+        }
+
+        /* "Show the rest" -- the deals past the first page.
+
+           Added 29 Dec. The shelf cap came off that morning and shelves grew
+           well past this page size: pets/dog 607, seasonal/christmas 565,
+           health/back 409. 1,721 real deals across 17 shelves had nowhere to
+           appear. MJ: "it shouldn't be a max... any good deal should be in
+           there."
+
+           It goes in AFTER the sort on purpose. The first page has to be the
+           240 best deals on the shelf, not the first 240 that happened to
+           come back, and the sort is what makes that true.
+
+           No button when nothing is waiting, which is 412 of the 429
+           shelves. */
+        if (waiting.length) {
+          var more = document.createElement('button');
+          more.type = 'button';
+          more.className = 'ebf-more';
+          more.textContent = 'Show ' + waiting.length + ' more deal'
+                           + (waiting.length === 1 ? '' : 's');
+          more.style.cssText = 'display:block;margin:28px auto 8px;padding:'
+            + '13px 30px;background:transparent;color:#f4d699;border:1px solid '
+            + 'rgba(244,214,153,.42);border-radius:999px;font-size:15px;'
+            + 'font-weight:600;cursor:pointer;';
+          more.addEventListener('click', function () {
+            more.disabled = true;
+            more.textContent = 'Loading…';
+            // Already in memory, so this is a render and not a fetch.
+            var rest = document.createDocumentFragment();
+            waiting.forEach(function (r) { rest.appendChild(card(r)); });
+            grid.appendChild(rest);
+            if (window.EBFScore) window.EBFScore.sortGrid(grid);
+            more.remove();
+          });
+          grid.parentNode.insertBefore(more, grid.nextSibling);
         }
         if (newest) grid.parentNode.insertBefore(stamp(newest), grid.nextSibling);
 
