@@ -131,6 +131,15 @@ def shelves():
     return out
 
 
+def slugify(text):
+    """A subcategory name as it is spelled on disk.
+
+    The same rule the shelves were created with: "Women's Shoes" is the
+    directory women-s-shoes, apostrophe and all, not womens-shoes.
+    """
+    return re.sub(r"[^a-z0-9]+", "-", (text or "").lower()).strip("-")
+
+
 def words_of(slug):
     """The meaningful words in a slug, or [] if there are none."""
     raw = [w for w in re.split(r"[-_]+", slug.lower()) if w]
@@ -209,6 +218,72 @@ def main():
                 seen.add(asin)
                 asins.append(asin)
         out["%s/%s" % (dept, slug)] = asins
+
+    # WHAT THE TITLE MATCH MISSES, AND WHY THE SEED IS BETTER THERE
+    #
+    # Matching a shelf by its words in the title is right most of the time and
+    # wrong in a particular way: a product can be exactly what the shelf is
+    # for and simply not say so. Measured 29 Dec, all of these 50-60% off,
+    # in stock, and on no shelf at all:
+    #
+    #     "Furinno JUST Toolless 3-Tier Side Table"   seeded home/Nightstands
+    #     "Clarks Women's Ashland Lane Q Loafer"      seeded shoes/Women's Shoes
+    #     "1080P Mini Projector, KHQ 2026"            seeded electronics/Displays
+    #     "Tenpoform AI Translation Earbuds"          seeded electronics/Translators
+    #
+    # A loafer is a women's shoe. The title just never contains the phrase.
+    #
+    # data/amazon-asins.json already carries a department and subcategory for
+    # every product, taken from Amazon's OWN browse nodes when it was seeded.
+    # That is a better answer than a keyword guess, not a worse one, so where
+    # the keyword pass placed a product nowhere, the seed's own answer is used.
+    #
+    # This is NOT padding a thin shelf. Nothing is invented and nothing weaker
+    # is pulled in to fill a gap: a product only lands here on the shelf
+    # Amazon itself put it in, and only if it already passed the discount and
+    # stock tests that every other product on the shelf passed.
+    placed = {a for asins in out.values() for a in asins}
+    by_slug = {}
+    for dept, slug in all_shelves:
+        by_slug.setdefault((dept, slug), "%s/%s" % (dept, slug))
+    seed_rescued = 0
+    try:
+        seed_rows = json.loads(
+            (ROOT / "data" / "amazon-asins.json").read_text(encoding="utf-8"))["asins"]
+    except (OSError, ValueError, KeyError):
+        seed_rows = []
+    seed_shelf = {}
+    for row in seed_rows:
+        sub = row.get("subcategory")
+        if row.get("asin") and row.get("category") and sub:
+            seed_shelf[row["asin"]] = (row["category"], slugify(sub))
+    for r in live:
+        asin = r["external_id"]
+        if asin in placed or asin not in seed_shelf:
+            continue
+        key = seed_shelf[asin]
+        if key not in by_slug:
+            continue
+        out.setdefault(by_slug[key], []).append(asin)
+        placed.add(asin)
+        seed_rescued += 1
+
+    # The floor applies to this pass too. Rescuing by category can open a
+    # shelf the keyword pass had rightly left shut -- the first run of this
+    # created 51 shelves under the floor, ten of them holding ONE product.
+    # A heading with one thing under it is the thin shelf MIN_PER_SHELF
+    # exists to prevent, so a shelf that still falls short is closed again
+    # and its products go back to being unplaced rather than padding it out.
+    too_thin = [k for k, v in out.items() if len(v) < MIN_PER_SHELF]
+    for k in too_thin:
+        for a in out[k]:
+            placed.discard(a)
+        del out[k]
+    print("  placed by Amazon's own category : %d that no title matched"
+          % seed_rescued)
+    if too_thin:
+        print("  closed again, still under %d     : %d shelves"
+              % (MIN_PER_SHELF, len(too_thin)))
 
     filled = len(out)
     total = sum(len(v) for v in out.values())
