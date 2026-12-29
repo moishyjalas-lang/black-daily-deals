@@ -94,15 +94,6 @@
         hits.push([rows[i], off]);
       }
       hits.sort(function (x, y) { return y[1] - x[1]; });
-      /* hits are [row, percent] pairs, already worked out from the two
-         prices rather than any stated discount. Rotate inside bands so the
-         shelf reads differently each hour without a weaker glitch ever
-         jumping above a stronger one. */
-      if (window.EBFRotate) {
-        hits = window.EBFRotate.byHour(hits, {
-          discountOf: function (h) { return Math.round(h[1]); }
-        });
-      }
 
       if (!hits.length) {
         var p = document.createElement('p');

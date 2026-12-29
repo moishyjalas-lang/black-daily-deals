@@ -69,17 +69,6 @@
           /* in_stock can go false between the build and this request. A
              shopper must never be sent to a page that no longer sells it. */
           var live = (rows || []).filter(function (r) { return r.in_stock !== false; });
-          /* Same shelf, different face each hour: rotation inside bands of
-             near-equal discount, never across them. */
-          if (window.EBFRotate) {
-            live = window.EBFRotate.byHour(live, {
-              discountOf: function (r) {
-                return (r.original_price > r.price)
-                  ? Math.round((r.original_price - r.price) / r.original_price * 100)
-                  : null;
-              }
-            });
-          }
           if (live.length < MIN_ITEMS) return giveUp();
 
           var grid = document.createElement('div');

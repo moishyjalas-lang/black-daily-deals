@@ -102,6 +102,21 @@
       return (b.s - a.s) || (a.i - b.i);
     });
 
+    /* Best-first still, but which of the near-equal cards leads moves
+       with the hour. This has to happen HERE, after the score sort,
+       because this sort is the last word on order -- rotating anything
+       earlier is undone the moment this runs. Tried that first: the
+       shelf came back 76, 89, 66, 40 because the score put it all back.
+
+       It is stable within an hour, so the repeated sorts the comment
+       above warns about still land on the same order and a shelf does
+       not rearrange under a shopper mid-scroll. */
+    if (window.EBFRotate && window.EBFRotate.byHourScored) {
+      scored = window.EBFRotate.byHourScored(scored, function (x) {
+        return x.s;
+      });
+    }
+
     var frag = document.createDocumentFragment();
     scored.forEach(function (x) { frag.appendChild(x.el); });
     grid.appendChild(frag);

@@ -258,18 +258,6 @@
           return db - da;
         });
 
-        /* Best-first still, but which of the equally good deals leads
-           changes with the hour. Bands never cross, so nothing worse is
-           ever promoted above something better. */
-        if (window.EBFRotate) {
-          rows = window.EBFRotate.byHour(rows, {
-            discountOf: function (r) {
-              return (r.original_price > r.price)
-                ? Math.round((r.original_price - r.price) / r.original_price * 100)
-                : null;
-            }
-          });
-        }
 
         var newest = rows.reduce(function (t, r) {
           var v = Date.parse(r.fetched_at || '') || 0;

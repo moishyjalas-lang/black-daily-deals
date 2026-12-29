@@ -115,9 +115,61 @@
     return out;
   }
 
+  /* The same idea for a continuous score rather than a whole-number percent.
+   *
+   * The shelves are not finally ordered by discount at all -- deal-score.js
+   * re-sorts every grid by MJ's own rule, percentOff * sqrt(dollarsSaved),
+   * so "60% off a $10 thing" sits below "35% off a $600 television". Rotating
+   * on discount before that sort runs achieves nothing, because the sort puts
+   * it all back.
+   *
+   * Exact ties in a score like that are rare, so a band here is proportional:
+   * everything within NEAR of the band leader counts as the same offer. 0.85
+   * means a card scoring 85 is interchangeable with one scoring 100, and one
+   * scoring 84 is not.
+   */
+  var NEAR = 0.85;
+
+  function byHourScored(items, scoreOf, opts) {
+    if (!Array.isArray(items) || items.length < 2) return items;
+    var o = opts || {};
+    var stamp = typeof o.hour === 'number' ? o.hour : hourStamp(o.now);
+    var near = o.near > 0 && o.near < 1 ? o.near : NEAR;
+
+    // assumed already in descending score order
+    var out = [];
+    var i = 0;
+    var bandIndex = 0;
+    while (i < items.length) {
+      var lead = scoreOf(items[i]);
+      var j = i + 1;
+      // a band runs until a score drops below `near` of the one that opened it
+      if (isFinite(lead) && lead > 0) {
+        while (j < items.length) {
+          var s = scoreOf(items[j]);
+          if (!isFinite(s) || s < lead * near) break;
+          j++;
+        }
+      }
+      var group = items.slice(i, j);
+      var n = group.length;
+      if (n < 2) {
+        out.push.apply(out, group);
+      } else {
+        var start = ((stamp + bandIndex) % n + n) % n;
+        for (var k = 0; k < n; k++) out.push(group[(start + k) % n]);
+      }
+      bandIndex++;
+      i = j;
+    }
+    return out;
+  }
+
   window.EBFRotate = {
     byHour: byHour,
     hourStamp: hourStamp,
-    BAND: BAND
+    byHourScored: byHourScored,
+    BAND: BAND,
+    NEAR: NEAR
   };
 })();
