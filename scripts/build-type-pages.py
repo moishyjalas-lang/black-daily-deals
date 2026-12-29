@@ -86,10 +86,8 @@ MAX_CARDS = 36
 # At a 2-day window every product is trivially at its own low.
 MIN_DAYS_FOR_LOW = 7
 
-UNFIT = ("vape", "bong", "hookah", "shisha", "e-cig", "dab rig", "smoking pipe",
-         "nicotine", "tobacco pipe")
-
-
+# the one list lives in scripts/unfit.py; four copies had drifted
+from unfit import is_unfit  # noqa: E402
 def esc(t) -> str:
     return html.escape(str(t if t is not None else ""), quote=True)
 
@@ -145,7 +143,7 @@ def slugify(t: str, limit: int = 60) -> str:
 
 def fit(item) -> bool:
     low = (item.get("title") or "").lower()
-    return not any(w in low for w in UNFIT)
+    return not is_unfit(low)
 
 
 # The same product reaches us from more than one pool (catalog.json and

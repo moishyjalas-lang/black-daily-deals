@@ -179,11 +179,8 @@ MAX_CARDS = 100
 PICK_RESERVE = 6  # minimum curated eBay/Amazon picks guaranteed to show,
                   # even in a department crowded with real discounts
 
-UNFIT = ("vape", "bong", "hookah", "shisha", "e-cig", "dab rig", "smoking pipe",
-         "sexy", "erotic", "lingerie", "sex toy", "vibrator", "dildo",
-         "masturbat", "cock ring", "penis", "butt plug", "anal plug",
-         "nipple clamp", "knife", "gun ", "ammo", "rifle", "pistol")
-
+# the one list lives in scripts/unfit.py; four copies had drifted
+from unfit import is_unfit  # noqa: E402
 # ---------------------------------------------------------------------------
 # The editorial. One entry per department.
 #
@@ -1274,7 +1271,7 @@ def slug(t: str, limit: int = 60) -> str:
 
 def fit(item) -> bool:
     blob = f"{item.get('title','')} {item.get('brand','')}".lower()
-    return not any(w in blob for w in UNFIT)
+    return not is_unfit(blob)
 
 
 CSS = """

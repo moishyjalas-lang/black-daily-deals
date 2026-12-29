@@ -150,15 +150,8 @@ BLOCK = ("designer", "luxury", "replica", "aaa quality", "mirror quality",
          "samsung", "lego", "north face", "patagonia", "ray-ban", "rayban")
 
 # Nothing in here belongs on a family deals site, whatever it earns.
-UNFIT = ("banger", "dab rig", "dabber", "bong", "vape", "e-cig", "hookah",
-         "shisha", "rolling paper", "smoking pipe", "ashtray", "nectar collector",
-         "sexy", "erotic", "adult toy", "lingerie",
-         # Adult products. Two DHgate sex toys reached Home & Living on
-         # 2026-11-24 because their titles used none of the words above.
-         "sex toy", "vibrator", "dildo", "masturbat", "cock ring", "penis",
-         "clitoris", "butt plug", "anal plug", "g-spot", "g spot",
-         "nipple clamp")
-
+# the one list lives in scripts/unfit.py; four copies had drifted
+from unfit import is_unfit  # noqa: E402
 # Whole stores that never belong here, whatever they are selling.
 #
 # UNice: a hair-and-wig store whose product photography is consistently
@@ -1111,7 +1104,7 @@ def main():
                 placed_how[how] += 1
                 low = title.lower()
                 if any(w in low for w in BLOCK):         continue
-                if any(w in low for w in UNFIT):         continue
+                if is_unfit(low):                        continue
                 if not english_only(title):              continue
                 # marketplace stores get a quality gate; real retailers do not
                 if only is not None:

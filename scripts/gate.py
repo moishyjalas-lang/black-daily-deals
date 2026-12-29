@@ -133,6 +133,17 @@ STEPS = [
         "reasonable as the first three.",
     ),
     (
+        "One filter list, and it blocks without blocking real products",
+        ["python3", "scripts/test_unfit.py"],
+        "There were four copies of the do-not-sell list and they had drifted: "
+        "the type pages carried 9 of the 35 terms, so guns and sex toys passed "
+        "through pages the other builders filtered. Unifying them naively was "
+        "worse -- substring matching blocked 25 real products, including Sexy "
+        "Hair, Trussardi Riflesso cologne and a Casino Royale model car. The "
+        "list is now one file matched by whole word, and this test holds both "
+        "ends: what must be blocked, and what must stay for sale.",
+    ),
+    (
         "The staleness watchdog speaks once per outage",
         ["python3", "scripts/test_stale_alarm.py"],
         "A watchdog that looks every three hours and shouts every time it "

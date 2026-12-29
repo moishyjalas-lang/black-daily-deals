@@ -75,12 +75,8 @@ CAT_NAMES = {
 
 # Belt and braces. The import scripts already filter these out, but a page
 # built straight from the catalogue should not depend on that having worked.
-UNFIT = ("vape", "bong", "hookah", "shisha", "e-cig", "dab rig", "smoking pipe",
-         "sexy", "erotic", "lingerie", "sex toy", "vibrator", "dildo",
-         "masturbat", "cock ring", "penis", "butt plug", "anal plug",
-         "nipple clamp", "knife", "gun ", "ammo", "rifle", "pistol")
-
-
+# the one list lives in scripts/unfit.py; four copies had drifted
+from unfit import is_unfit  # noqa: E402
 def esc(t) -> str:
     return html.escape(str(t or ""), quote=True)
 
@@ -109,7 +105,7 @@ def slug(t: str, limit: int = 60) -> str:
 
 def fit(item) -> bool:
     blob = f"{item.get('title','')} {item.get('brand','')}".lower()
-    return not any(w in blob for w in UNFIT)
+    return not is_unfit(blob)
 
 
 def main() -> int:
