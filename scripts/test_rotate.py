@@ -153,11 +153,12 @@ def test_the_score_rotation_keeps_the_page_good():
         worstOfFirstPage.push(Math.min.apply(null, out.slice(0, 24).map(x => x.s)));
       }
       const flat = R.byHourScored(items, x => x.s, { hour: 3 });
-      let jumped = false;
+      let worstJump = 1;
       for (let i = 1; i < flat.length; i++)
-        if (flat[i].s > flat[i - 1].s * 1.25) { jumped = true; break; }
+        worstJump = Math.max(worstJump, flat[i].s / flat[i - 1].s);
       console.log(JSON.stringify({
-        distinct: seen.size, kept: flat.length === items.length, jumped: jumped,
+        distinct: seen.size, kept: flat.length === items.length,
+        worstJump: worstJump,
         spread: Math.max.apply(null, worstOfFirstPage)
                 - Math.min.apply(null, worstOfFirstPage),
         best: Math.max.apply(null, worstOfFirstPage)
@@ -166,11 +167,59 @@ def test_the_score_rotation_keeps_the_page_good():
     assert got["distinct"] >= 5, \
         "only %d distinct first pages over 6 hours" % got["distinct"]
     assert got["kept"], "the score rotation lost rows"
-    assert not got["jumped"], \
-        "a card was promoted above one more than 25% better than it"
+    # The cap is HARD_FLOOR in rotate.js: a band never reaches past half the
+    # leader's score, so nothing can sit above a card more than twice as good.
+    # This used to assert 1.25x. That was the earlier, tighter design, and it
+    # bought so little movement that the page was reordered without a shopper
+    # ever seeing a different deal -- 0 or 1 new card an hour on the real
+    # /deals/computers/ curve. Loosening it to the hard floor is what makes
+    # "a different page every hour" true; 2x is the line, and it is enforced
+    # here rather than assumed.
+    assert got["worstJump"] <= 2.0 + 1e-9, \
+        ("a card was shown above one %.2fx better than it; the hard floor is "
+         "meant to cap that at 2.00x" % got["worstJump"])
     assert got["spread"] < got["best"] * 0.12, \
         ("the weakest card on the first page swings by %d between hours; some "
          "hours get a visibly worse page" % got["spread"])
+
+
+def test_the_first_page_genuinely_changes_on_a_real_curve():
+    """Reordering is not changing.
+
+    Scores off the live /deals/computers/ shelf on 29 Dec: 3172, 2236, 1929,
+    1690, 1560, ... then a long slow tail. Early versions reordered the first
+    page every hour while showing a shopper the same 24 products, because the
+    band start moved by exactly one card an hour however large the band. The
+    step is now proportional to the band.
+    """
+    got = _run("""
+      const top = [3172,2236,1929,1690,1560,1544,1534,1501,1386,1326];
+      const items = [];
+      top.forEach((s, i) => items.push({ id: 't' + i, s: s }));
+      for (let i = 0; i < 330; i++)
+        items.push({ id: 'r' + i, s: 1300 * Math.pow(0.992, i) });
+      items.sort((a, b) => b.s - a.s);
+      const page = h => R.byHourScored(items, x => x.s, { hour: h }).slice(0, 24);
+      const a = page(0).map(x => x.id);
+      const b = page(1).map(x => x.id);
+      const seen = new Set();
+      for (let h = 0; h < 8; h++) seen.add(page(h).map(x => x.id).join(','));
+      let bestOnPage = true;
+      for (let h = 0; h < 8; h++)
+        if (!page(h).some(x => x.s === 3172)) bestOnPage = false;
+      console.log(JSON.stringify({
+        fresh: b.filter(x => !a.includes(x)).length,
+        distinct: seen.size,
+        bestAlwaysOnFirstPage: bestOnPage
+      }));
+    """)
+    assert got["fresh"] >= 6, \
+        ("only %d of the first 24 cards changed in an hour; the page is being "
+         "reordered, not changed" % got["fresh"])
+    assert got["distinct"] >= 7, \
+        "only %d distinct first pages over 8 hours" % got["distinct"]
+    assert got["bestAlwaysOnFirstPage"], \
+        "the best deal fell off the first page; it must always be visible"
 
 
 def test_a_list_it_cannot_score_is_handed_back_untouched():

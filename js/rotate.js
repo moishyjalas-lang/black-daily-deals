@@ -107,7 +107,9 @@
       if (n < 2) { out.push.apply(out, group); continue; }
       /* Offset each band by a different amount, or every band would move in
          step and the page would read as one block sliding sideways. */
-      var start = ((stamp + bands[b].key) % n + n) % n;
+      var step = Math.max(1, Math.round(n / 3));
+      if (n > 2 && step % n === 0) step = 1;
+      var start = (((stamp + bands[b].key) * step) % n + n) % n;
       for (var k = 0; k < n; k++) out.push(group[(start + k) % n]);
     }
     // rows we could not score keep their place at the end, never promoted
@@ -128,7 +130,27 @@
    * means a card scoring 85 is interchangeable with one scoring 100, and one
    * scoring 84 is not.
    */
-  var NEAR = 0.85;
+  var NEAR = 0.75;
+
+  /* A band of one cannot rotate, and on a real shelf that is most of the top.
+   *
+   * Measured on /deals/computers/ on 29 Dec, 340 cards: the scores run 3172,
+   * 2236, 1929, 1690, 1560 ... so at NEAR alone the bands came out 1, 2, 5,
+   * 7, 5, 10 and the leading card sat on its own for ever. Moving the clock
+   * an hour changed 1 of the first 24 cards.
+   *
+   * So a band that comes out smaller than this takes in the next cards down
+   * until it reaches it. The cost is that the single best deal is not always
+   * literally first -- it is always on the first row, among the handful it is
+   * genuinely close to. The gain is that the page a shopper sees at nine in
+   * the morning is not the page they saw at eight.
+   */
+  var MIN_BAND = 32;
+
+  /* However small a band is, it never reaches past half the leader's score.
+     A card shown above one twice as good is the kind of thing a shopper
+     notices and we would deserve it. */
+  var HARD_FLOOR = 0.5;
 
   function byHourScored(items, scoreOf, opts) {
     if (!Array.isArray(items) || items.length < 2) return items;
@@ -151,12 +173,43 @@
           j++;
         }
       }
+      /* A band too small to rotate takes in the next ones down -- but only
+         as far as HARD_FLOOR of the leader. Without that cap the merge pulled
+         in anything: measured, a card could end up above one scoring 2.11x
+         better, which is a genuinely worse deal shown first. The cap costs a
+         little movement at the very top, where the scores are furthest apart,
+         and that is the right thing to lose. */
+      var floor = o.minBand > 0 ? o.minBand : MIN_BAND;
+      var hard = o.hardFloor > 0 ? o.hardFloor : HARD_FLOOR;
+      if (j - i < floor && isFinite(lead) && lead > 0) {
+        var want = Math.min(items.length, i + floor);
+        while (j < want) {
+          var s2 = scoreOf(items[j]);
+          if (!isFinite(s2) || s2 < lead * hard) break;
+          j++;
+        }
+      }
+
       var group = items.slice(i, j);
       var n = group.length;
       if (n < 2) {
         out.push.apply(out, group);
       } else {
-        var start = ((stamp + bandIndex) % n + n) % n;
+        /* STEP, not +1.
+         *
+         * Moving the start by one each hour moves exactly ONE card off the
+         * first page an hour, however large the band: measured on the real
+         * /deals/computers/ curve, bands of 4 through 32 all gave 0 or 1
+         * new card in the first 24. The page was reordered and the shopper
+         * saw the same deals.
+         *
+         * Stepping by about a third of the band moves a third of it, which
+         * is what "a different page each hour" actually means. Coprime-ish
+         * with n so it keeps walking the whole band rather than landing on
+         * the same few starts. */
+        var step = Math.max(1, Math.round(n / 3));
+        if (n > 2 && step % n === 0) step = 1;
+        var start = (((stamp + bandIndex) * step) % n + n) % n;
         for (var k = 0; k < n; k++) out.push(group[(start + k) % n]);
       }
       bandIndex++;
@@ -170,6 +223,8 @@
     hourStamp: hourStamp,
     byHourScored: byHourScored,
     BAND: BAND,
-    NEAR: NEAR
+    NEAR: NEAR,
+    MIN_BAND: MIN_BAND,
+    HARD_FLOOR: HARD_FLOOR
   };
 })();
