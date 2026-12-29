@@ -126,7 +126,10 @@ jobs:
       - name: Skip if one ran in the last six hours
         id: guard
         run: |
-          last=$(git log -1 --format=%ct -- data/amazon-asins.json || echo 0)
+          # Ask when a TOP-UP last ran, not when the file last changed. Since
+          # 29 Dec the discovery job commits this file every three hours, so
+          # by date alone every scheduled top-up would skip itself for ever.
+          last=$(git log -1 --format=%ct --grep='^Top up Amazon deals' || echo 0)
           [ -z "$last" ] && last=0
           now=$(date -u +%s)
           gap=$(( (now - last) / 3600 ))
@@ -175,6 +178,12 @@ jobs:
       # !cancelled() rather than always(): a step killed by its own timeout
       # reports failure and its work is worth keeping, but a run a person
       # cancelled by hand should stop where it was told to.
+      # Other jobs commit this file while the sweep reads Amazon. Without this
+      # the rebase conflicts, publish.sh yields, and two hours are thrown away.
+      - name: Carry this run's finds onto the newest main
+        if: steps.guard.outputs.skip != 'yes' && !cancelled()
+        run: python3 scripts/merge-amazon-seed.py
+
       - name: Refuse to publish a file that lost products
         if: steps.guard.outputs.skip != 'yes' && !cancelled()
         run: |
@@ -197,7 +206,10 @@ jobs:
           if not now:
               sys.exit("REFUSING: the file is empty.")
           bad = [a for a in now
-                 if not (a.get("asin") and a.get("category") and a.get("subcategory"))]
+                 if not (a.get("asin") and a.get("category"))]
+          # No shelf is allowed. The glitch hunt and the coupon job know a
+          # product's department and not its shelf; the nightly shelf check
+          # places it. Refusing here threw away the whole sweep.
           if bad:
               sys.exit(f"REFUSING: {len(bad)} entries are missing a field.")
           print("OK")

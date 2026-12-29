@@ -64,6 +64,10 @@ jobs:
           grep -oE '^retired [0-9]+' "$RUNNER_TEMP/retire.txt" | grep -oE '[0-9]+' \
             > "$RUNNER_TEMP/retired-count.txt" || echo 0 > "$RUNNER_TEMP/retired-count.txt"
           echo "retired this run: $(cat "$RUNNER_TEMP/retired-count.txt")"
+      # 29 Dec: 979 moves were lost because the top-up published during the 67
+      # minutes this job reads Amazon. See scripts/merge-amazon-seed.py.
+      - name: Carry this run's moves onto the newest main
+        run: python3 scripts/merge-amazon-seed.py
       - name: Refuse to commit if products went missing
         run: |
           n=$(python3 -c "import json;print(len(json.load(open('data/amazon-asins.json'))['asins']))")
