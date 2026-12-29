@@ -872,6 +872,7 @@ footer{
 .bf-body{padding:14px 15px 16px;display:flex;flex-direction:column;gap:8px;flex:1;}
 .bf-name{font-weight:600;font-size:15px;color:var(--cream);line-height:1.3;}
 .bf-store{font-size:12px;color:var(--muted);}
+.bf-deal{font-size:11px;font-weight:600;color:var(--gold,#f4d699);margin-top:3px;line-height:1.3;}
 .bf-prices{display:flex;align-items:baseline;gap:10px;margin-top:auto;}
 .bf-now{font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:26px;color:var(--gold2);}
 .bf-was{font-size:14px;color:#8a8070;text-decoration:line-through;}
@@ -1314,6 +1315,43 @@ footer{
       // Named so the Amazon rows can redraw the block when they land. The
       // feed shapes a row like data/deals.json but calls the link `url`,
       // so accept either rather than silently rendering href="undefined".
+      /* Amazon's own deal badge, and its real end time.
+
+         MJ, 28 Dec: "Show the deal badge and the real end date on every
+         card." The homepage was the one place it never appeared. Amazon's
+         rows carry deal_badge and deal_ends, EBFAmazon.toDeal already hands
+         both through, and 4,321 deals were live tonight -- this rail simply
+         never drew them, because it writes its own markup instead of going
+         through EBFCard.
+
+         Added INTO the card that is already here rather than swapping in
+         EBFCard: MJ's rule is that the design does not change. One line in
+         the existing bf-body, in the same gold as everything else, and
+         nothing moves on a card with no deal.
+
+         The wording matches ebf-card.js exactly, including the space before
+         the time. Amazon sends the badge as "Ends in " WITH a trailing
+         space, and 505 products read "Ends in12 hours" on 28 Dec because a
+         .trim() ate it. */
+      const bfLeft = (iso) => {
+        const ms = Date.parse(iso || '') - Date.now();
+        if (!(ms > 0)) return '';
+        const h = Math.floor(ms / 3600000);
+        if (h < 1) return Math.max(1, Math.round(ms / 60000)) + ' min';
+        if (h < 48) return h + (h === 1 ? ' hour' : ' hours');
+        return Math.round(h / 24) + ' days';
+      };
+      const bfDeal = (d) => {
+        const badge = (d.deal_badge || '').trim();
+        const left = bfLeft(d.deal_ends);
+        if (!badge && !left) return '';
+        const text = badge && left
+          ? (/\bin$/i.test(badge) ? badge + ' ' + left
+                                  : badge + ' - ends in ' + left)
+          : badge || ('Ends in ' + left);
+        return '<div class="bf-deal">' + text.replace(/</g, '&lt;') + '</div>';
+      };
+
       const bfDraw = (rows) => {
         if (!grid || !rows.length) return;
         grid.innerHTML = rows.map(d => `
@@ -1324,7 +1362,7 @@ footer{
             </div>
             <div class="bf-body">
               <div class="bf-name">${d.title}</div>
-              <div class="bf-store">${d.store}</div>
+              <div class="bf-store">${d.store}</div>${bfDeal(d)}
               <div class="bf-prices">
                 <span class="bf-now">$${d.price.toFixed(2)}</span>
                 <span class="bf-was">$${d.original_price.toFixed(2)}</span>
