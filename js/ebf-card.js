@@ -1051,6 +1051,20 @@
     return c;
   }
 
+  /* Re-read the coupon file on an open page.
+
+     The coupon file is rewritten every couple of hours, but a page that was
+     already open went on showing the copy it fetched when it loaded -- so a
+     coupon that expired at noon was still on screen at four. js/keep-fresh.js
+     calls this on its hourly pass.
+
+     It is the same loader, not a second one, so there is exactly one place
+     that decides what a coupon is and when it is too old to show. */
+  function reloadAmazonCoupons() {
+    amzSettled = false;
+    loadAmazonCoupons();
+  }
+
   function loadAmazonCoupons() {
     try {
       var x = new XMLHttpRequest();
@@ -1503,6 +1517,7 @@
     getWishlist: getWishlist, wishIds: wishIds,
     getAlerts: function () { return read(ALERTS); },
     isMember: isMember, upsell: upsell, paint: paintNew, upgrade: upgradeAll,
+    reloadCoupons: reloadAmazonCoupons,
     make: makeCard
   };
 })(window, document);

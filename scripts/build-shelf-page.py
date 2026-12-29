@@ -458,7 +458,7 @@ def build(key: str, shelf: dict) -> str:
 {chr(10).join(parts)}
   </div>
 </div>
-<script src="/js/ebf-card.js?v=0256b1f2" defer></script>
+<script src="/js/ebf-card.js?v=3806c9b0" defer></script>
 </body>
 </html>
 """
