@@ -58,7 +58,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 CATALOG = ROOT / "data" / "catalog.json"
 OUT = ROOT / "black-friday"
 SITE = ORIGIN
-ASSET_V = "v=ee6fea55"
+ASSET_V = "v=c49eff18"
 
 # Show a deal on the hub only if its discount is at least this big. A hub of
 # 8%-off items is not a Black Friday page.
@@ -406,7 +406,7 @@ def main() -> int:
     deals appear here or what the numbers above say.
   </footer>
 </div>
-<script src="/js/ebf-card.js?v=3806c9b0" defer></script><script src="/js/keep-fresh.js?v=320d1b2a" defer></script>
+<script src="/js/ebf-card.js?v=3806c9b0" defer></script><script src="/js/keep-fresh.js?v=9e7865bb" defer></script><script src="/js/deal-timer.js?v=41437134" defer></script>
 </body>
 </html>
 """

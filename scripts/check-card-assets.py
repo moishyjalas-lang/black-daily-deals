@@ -73,6 +73,12 @@ for p in sorted(root.rglob("*.html")):
     # makes it draw again.
     if "keep-fresh.js" not in text:
         needs.append("js/keep-fresh.js")
+    # The countdown on a badge has to count down. Without this file,
+    # ebf-card.js draws "ends in 5 days" once and never touches it again:
+    # tested live, a card with twenty seconds left still read 11 days, and
+    # still read it after the deal was over.
+    if "deal-timer.js" not in text:
+        needs.append("js/deal-timer.js")
     # rotate.js decides WHICH of the equally good deals leads, and it has to
     # load before the scripts that render them. A page that renders Amazon
     # products without it is a page that shows the same order for ever.
@@ -95,7 +101,8 @@ for p in sorted(root.rglob("*.html")):
     # its work twice -- the heart saved the deal and then unsaved it,
     # so the wish list did nothing at all on any shelf page. One click
     # on /deals/pets/dog/ left zero deals saved. Nothing looked wrong.
-    for asset in ("ebf-card.css", "ebf-card.js", "keep-fresh.js"):
+    for asset in ("ebf-card.css", "ebf-card.js", "keep-fresh.js",
+                  "deal-timer.js"):
         n = len(re.findall(r'(?:src|href)="[^"]*' + asset, text))
         if n > 1:
             twice.append((str(rel), asset, n))

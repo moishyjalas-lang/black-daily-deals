@@ -186,6 +186,17 @@
     });
   }
 
+  /* js/deal-timer.js calls this the moment a countdown runs out. The
+     card's price is then as old as the last pass, which may be most of
+     an hour, and a card whose deal just ended is exactly the one worth
+     asking about straight away rather than at the top of the next
+     hour. Cheap: one batch, for the cards on this page. */
+  function recheck() {
+    return refreshPrices().catch(function () { return 0; });
+  }
+
+  window.EBFKeepFresh = { pass: pass, recheck: recheck, EVERY: EVERY };
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', start);
   } else {

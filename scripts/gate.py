@@ -181,6 +181,17 @@ STEPS = [
         "and the page genuinely still changes.",
     ),
     (
+        "A deal badge counts down and goes off on time",
+        ["python3", "scripts/test_deal_timer.py"],
+        "Tested live on /deals/computers/: a card whose end time was moved to "
+        "twenty seconds away still read 'ends in 11 days', and after the time "
+        "passed it STILL read it and stayed on the page. ebf-card.js draws the "
+        "badge once and returns early ever after, so 'ends in 5 days' was a "
+        "sentence printed at page load, not a timer. These hold the countdown "
+        "to counting down, expiring on time, and taking the card with it only "
+        "once the price agrees the deal is over.",
+    ),
+    (
         "The staleness watchdog speaks once per outage",
         ["python3", "scripts/test_stale_alarm.py"],
         "A watchdog that looks every three hours and shouts every time it "
