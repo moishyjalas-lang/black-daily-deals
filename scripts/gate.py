@@ -171,6 +171,16 @@ STEPS = [
         "reads both files and checks they still agree about the shape.",
     ),
     (
+        "The hourly rotation does not make the shop worse",
+        ["python3", "scripts/test_rotate.py"],
+        "MJ asked for every page to change every hour. The obvious way is to "
+        "shuffle, and that is the one thing that must not happen -- the pages "
+        "are best-first on purpose. The rotation only moves products within "
+        "bands of near-equal discount. These run the real js/rotate.js and "
+        "check the best deal still leads, bands never cross, nothing is lost, "
+        "and the page genuinely still changes.",
+    ),
+    (
         "The staleness watchdog speaks once per outage",
         ["python3", "scripts/test_stale_alarm.py"],
         "A watchdog that looks every three hours and shouts every time it "

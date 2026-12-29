@@ -73,6 +73,17 @@ for p in sorted(root.rglob("*.html")):
     # makes it draw again.
     if "keep-fresh.js" not in text:
         needs.append("js/keep-fresh.js")
+    # rotate.js decides WHICH of the equally good deals leads, and it has to
+    # load before the scripts that render them. A page that renders Amazon
+    # products without it is a page that shows the same order for ever.
+    # A script TAG, not a mention. index.html names amazon-live.js in a
+    # comment explaining where its deals come from, and matching the bare
+    # string failed the gate on a page that renders nothing itself.
+    renders_amazon = bool(re.search(
+        r'<script[^>]+src="/?js/(?:amazon-live|subcat-amazon|glitch-live)\.js',
+        text))
+    if renders_amazon and "rotate.js" not in text:
+        needs.append("js/rotate.js")
     if needs:
         missing.append((str(rel), needs))
     # Loading it TWICE is worse than not loading it at all, and is not
