@@ -44,11 +44,24 @@ name: Deal pages
 on:
   workflow_dispatch:
   schedule:
-    # 03:17 UTC. Off the hour and off the half hour on purpose: the hour is
-    # where every other scheduler in the world queues, and a page rebuild that
-    # waits twenty minutes for a runner is a page rebuild that overlaps the
-    # morning sweep.
-    - cron: "17 3 * * *"
+    # EVERY THREE HOURS, not daily.
+    #
+    # MJ, 29 Dec: "when the deal expires or it feels like it's a 404, which
+    # means the deal expired on Amazon, the card ends."
+    #
+    # The card already goes at once -- js/deal-timer.js removes it the moment
+    # Amazon's end time passes and the price no longer supports it. The PAGE
+    # was the slow half: deal/ was rebuilt once a day, so a product could sit
+    # on its own page claiming a price that ended eleven hours earlier.
+    #
+    # A build only happens when something actually changed -- publish.sh
+    # commits nothing otherwise -- so a quiet three hours costs one runner and
+    # no Cloudflare build at all.
+    #
+    # :17 past, off the hour and off the half hour on purpose: the hour is
+    # where every other scheduler in the world queues, and a rebuild that
+    # waits twenty minutes for a runner overlaps the sweep.
+    - cron: "17 */3 * * *"
   push:
     branches: [main]
     paths:
