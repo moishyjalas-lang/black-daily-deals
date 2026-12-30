@@ -202,7 +202,7 @@ def main() -> int:
     if args.text:
         picks = [{"id": "manual", "title": args.text, "manual": True}]
     else:
-        picks = [d for d in fb.candidates() if d["id"] not in done][:MAX_PER_RUN]
+        picks = fb.pick_varied(fb.candidates(), done, state.get("recent", []), MAX_PER_RUN)
         if not picks:
             print("nothing new to post (every qualifying deal has gone up already)")
             return 0
@@ -290,6 +290,8 @@ def main() -> int:
         print(f"posted: {res.get('uri')}")
         if not d.get("manual"):
             state.setdefault("posted", []).append(d["id"])
+            state["recent"] = (state.get("recent", []) +
+                               [{"store": d["store"], "group": d.get("group")}])[-10:]
             state["last_post"] = {
                 "uri": res.get("uri"),
                 "deal": d["id"],
