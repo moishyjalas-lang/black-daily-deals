@@ -37,18 +37,27 @@ ARROW = (
 )
 
 
+import asset_stamp
+
+
+def _v(rel):
+    """`?v=<hash>` for one asset. 30 Dec: a shared stamp was passed in and used
+    for every asset on the page; one number cannot describe several files, and
+    a fix shipped twice went unseen because the stamp never moved while the
+    file behind it did."""
+    return "?v=" + asset_stamp.stamp_of(rel)
+
+
 def head_tags(asset_v: str = "", prefix: str = "/") -> str:
     """The stylesheet link for <head>. One shared file rather than 3.5KB of
     inline CSS repeated across 1,490 pages."""
-    v = f"?{asset_v}" if asset_v else ""
-    return f'<link rel="stylesheet" href="{prefix}css/subscribe.css{v}">'
+    return f'<link rel="stylesheet" href="{prefix}css/subscribe.css{_v("css/subscribe.css")}">'
 
 
 def script_tag(asset_v: str = "", prefix: str = "/") -> str:
     """The submit handler, deferred. Self-contained: it depends on nothing else
     on the page, because the pages this lands on load no shared.js."""
-    v = f"?{asset_v}" if asset_v else ""
-    return f'<script src="{prefix}js/subscribe.js{v}" defer></script>'
+    return f'<script src="{prefix}js/subscribe.js{_v("js/subscribe.js")}" defer></script>'
 
 
 def block(privacy_href: str = "/privacy") -> str:

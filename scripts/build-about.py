@@ -50,6 +50,32 @@ import statistics
 from datetime import datetime, timezone
 
 import sys
+
+
+# ---- per-file cache stamps -------------------------------------------------
+# WHY THIS REPLACED A SHARED ASSET_V, 30 Dec:
+#
+# This file used to carry one constant, ASSET_V, and stamp EVERY asset on the
+# page with it: ebf-card.js, ebf-card.css, keep-fresh.js, the lot. One number
+# cannot describe several files. Change one of them and the shared stamp is
+# either wrong for that file or wrong for all the others.
+#
+# What it cost: MJ shipped a coupon-chip fix twice and saw neither, because
+# the page kept asking for ?v=c49eff18 while the file behind that URL had
+# changed underneath it. His browser had every right to serve the copy it
+# already had -- we had told it nothing was new. "There isn't even a coupon
+# to copy over there. The whole effect is gone."
+#
+# A stamp is a promise that the content behind the URL is this content. Only
+# the file's own hash can make that promise, so each asset now carries its own.
+import pathlib as _pl, sys as _sys  # noqa: E402
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+import asset_stamp  # noqa: E402
+
+
+def _v(rel):
+    """`v=<hash>` for one asset, read from the file as it stands now."""
+    return "v=" + asset_stamp.stamp_of(rel)
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import page_shell  # noqa: E402
 from site_config import ORIGIN  # noqa: E402
@@ -59,7 +85,6 @@ CATALOG = ROOT / "data" / "catalog.json"
 HISTORY = ROOT / "data" / "price-history.json"
 OUT = ROOT / "about"
 SITE = ORIGIN
-ASSET_V = "v=d660a4be"
 CONTACT = "hello@blackfridaydealseveryday.com"
 
 
@@ -211,10 +236,10 @@ def main() -> int:
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>{CSS}</style>
-<link rel="stylesheet" href="/css/stage.css?{ASSET_V}">
+<link rel="stylesheet" href="/css/stage.css?{_v("css/stage.css")}">
 <link rel="stylesheet" href="/css/ebf-card.css?v=65f1bfb8">
-<script src="/js/hallway.js?{ASSET_V}" defer></script>
-{page_shell.overlay_tags(ASSET_V)}
+<script src="/js/hallway.js?{_v("js/hallway.js")}" defer></script>
+{page_shell.overlay_tags()}
 <script type="application/ld+json">{json.dumps(org, ensure_ascii=False)}</script>
 <script type="application/ld+json">{json.dumps(crumb, ensure_ascii=False)}</script>
 </head>

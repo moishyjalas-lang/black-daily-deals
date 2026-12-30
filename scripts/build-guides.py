@@ -17,6 +17,32 @@ import re
 from datetime import date
 
 import sys
+
+
+# ---- per-file cache stamps -------------------------------------------------
+# WHY THIS REPLACED A SHARED ASSET_V, 30 Dec:
+#
+# This file used to carry one constant, ASSET_V, and stamp EVERY asset on the
+# page with it: ebf-card.js, ebf-card.css, keep-fresh.js, the lot. One number
+# cannot describe several files. Change one of them and the shared stamp is
+# either wrong for that file or wrong for all the others.
+#
+# What it cost: MJ shipped a coupon-chip fix twice and saw neither, because
+# the page kept asking for ?v=c49eff18 while the file behind that URL had
+# changed underneath it. His browser had every right to serve the copy it
+# already had -- we had told it nothing was new. "There isn't even a coupon
+# to copy over there. The whole effect is gone."
+#
+# A stamp is a promise that the content behind the URL is this content. Only
+# the file's own hash can make that promise, so each asset now carries its own.
+import pathlib as _pl, sys as _sys  # noqa: E402
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+import asset_stamp  # noqa: E402
+
+
+def _v(rel):
+    """`v=<hash>` for one asset, read from the file as it stands now."""
+    return "v=" + asset_stamp.stamp_of(rel)
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import page_shell  # noqa: E402
 from site_config import ORIGIN  # noqa: E402
@@ -28,7 +54,6 @@ CRLF = "\r\n"
 
 IMPACT = "<meta name='impact-site-verification' value='867bab3a-dd80-412d-85fe-af84cd93ccbd'>"
 FOVERIFY = '<meta name="fo-verify" content="a48edb20-cf6b-4f83-9ebb-0020a77ab556" />'
-ASSET_V = "v=d660a4be"
 
 
 def page(title, description, slug, updated, body, back_label="All guides", back_href="/guides/"):
@@ -93,11 +118,11 @@ def page(title, description, slug, updated, body, back_label="All guides", back_
   footer{{margin-top:50px;padding-top:22px;border-top:1px solid rgba(213,160,71,.14);color:var(--muted);font-size:13px;}}
   footer a{{color:var(--muted);}}
 </style>
-<link rel="stylesheet" href="../css/stage.css?{ASSET_V}">
+<link rel="stylesheet" href="../css/stage.css?{_v("css/stage.css")}">
 <link rel="stylesheet" href="../css/ebf-card.css?v=65f1bfb8">
-<script src="../js/hallway.js?{ASSET_V}" defer></script>
-{page_shell.overlay_tags(ASSET_V)}
-{subscribe_block.head_tags(ASSET_V, prefix="../")}
+<script src="../js/hallway.js?{_v("js/hallway.js")}" defer></script>
+{page_shell.overlay_tags()}
+{subscribe_block.head_tags(prefix="../")}
 </head>
 <body>
 <div class="wrap">
@@ -117,7 +142,7 @@ def page(title, description, slug, updated, body, back_label="All guides", back_
     That never changes what we tell you here.
   </footer>
 </div>
-{subscribe_block.script_tag(ASSET_V, prefix="../")}
+{subscribe_block.script_tag(prefix="../")}
 <script src="/js/ebf-card.js?v=f694f933" defer></script><script src="/js/keep-fresh.js?v=9e7865bb" defer></script><script src="/js/deal-timer.js?v=41437134" defer></script>
 </body>
 </html>

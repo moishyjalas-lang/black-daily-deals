@@ -37,6 +37,32 @@ import json
 import pathlib
 import sys
 
+
+
+# ---- per-file cache stamps -------------------------------------------------
+# WHY THIS REPLACED A SHARED ASSET_V, 30 Dec:
+#
+# This file used to carry one constant, ASSET_V, and stamp EVERY asset on the
+# page with it: ebf-card.js, ebf-card.css, keep-fresh.js, the lot. One number
+# cannot describe several files. Change one of them and the shared stamp is
+# either wrong for that file or wrong for all the others.
+#
+# What it cost: MJ shipped a coupon-chip fix twice and saw neither, because
+# the page kept asking for ?v=c49eff18 while the file behind that URL had
+# changed underneath it. His browser had every right to serve the copy it
+# already had -- we had told it nothing was new. "There isn't even a coupon
+# to copy over there. The whole effect is gone."
+#
+# A stamp is a promise that the content behind the URL is this content. Only
+# the file's own hash can make that promise, so each asset now carries its own.
+import pathlib as _pl, sys as _sys  # noqa: E402
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+import asset_stamp  # noqa: E402
+
+
+def _v(rel):
+    """`v=<hash>` for one asset, read from the file as it stands now."""
+    return "v=" + asset_stamp.stamp_of(rel)
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
@@ -47,7 +73,6 @@ OUT_DIR = ROOT / "coupons"
 OUT = OUT_DIR / "index.html"
 STORE_COUPONS = ROOT / "data" / "store-coupons.json"
 AMAZON_COUPONS = ROOT / "data" / "amazon-coupons.json"
-ASSET_V = "v=d660a4be"      # stamp-assets.py rewrites this; it cannot add a missing one
 
 
 def esc(t) -> str:
@@ -400,15 +425,15 @@ def build():
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>{CSS}</style>
-{page_shell.overlay_tags(ASSET_V)}
+{page_shell.overlay_tags()}
 <script type="application/ld+json">{json.dumps(breadcrumb)}</script>
-<link rel="stylesheet" href="/css/ebf-card.css?{ASSET_V}">
+<link rel="stylesheet" href="/css/ebf-card.css?{_v("css/ebf-card.css")}">
 <!-- LAST on purpose. The copy buttons carry .ebf-coupon to inherit the
      card's clipboard behaviour, and that class sets padding:0 and
      line-height:0 for a button holding one <img>. A button holding TEXT
      collapses to height 0 under it -- measured on the live site, which
      is why nothing could be copied. This file takes the text case back. -->
-<link rel="stylesheet" href="/css/coupons-page.css?{ASSET_V}">
+<link rel="stylesheet" href="/css/coupons-page.css?{_v("css/coupons-page.css")}">
 </head>
 <body data-dept="coupons">
 <!-- Behind everything, pointer-events:none, never eats a click. -->
@@ -455,13 +480,13 @@ def build():
     &mdash; <a href="/">browse today's deals</a> instead.
   </footer>
 </div>
-<script src="/js/ebf-card.js?{ASSET_V}"></script>
-<script src="/js/keep-fresh.js?{ASSET_V}" defer></script>
-<script src="/js/amazon-feed.js?{ASSET_V}"></script>
+<script src="/js/ebf-card.js?{_v("js/ebf-card.js")}"></script>
+<script src="/js/keep-fresh.js?{_v("js/keep-fresh.js")}" defer></script>
+<script src="/js/amazon-feed.js?{_v("js/amazon-feed.js")}"></script>
 <!-- A slow fall always, a burst when a code is copied. ebf-card.js
      still owns the clipboard and the COUPON COPIED banner, so there
      is one copy implementation on the site, not two. -->
-<script src="/js/coupon-confetti.js?{ASSET_V}"></script>
+<script src="/js/coupon-confetti.js?{_v("js/coupon-confetti.js")}"></script>
 </body>
 </html>
 """

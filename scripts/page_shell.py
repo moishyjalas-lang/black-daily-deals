@@ -44,11 +44,25 @@ these pages already build their own.
 """
 
 
-def overlay_tags(asset_v):
+import asset_stamp
+
+
+def _v(rel):
+    return "v=" + asset_stamp.stamp_of(rel)
+
+
+def overlay_tags(asset_v=None):
     """The consent gate plus the TraceMark notice, for a page <head>.
 
-    `asset_v` is the builder's own cache-busting string, e.g. "v=20261201b",
-    passed through unchanged so these files version with the rest of the page.
+    `asset_v` is ignored and kept only so old callers still work. These two
+    files now carry their OWN content hashes.
+
+    30 Dec: a single shared stamp was passed in here and used for both files
+    AND for every other asset on the page. One number cannot describe several
+    files, and MJ shipped a coupon fix twice without seeing it because the
+    page kept asking for a stamp that had not moved while the file behind it
+    had. A stamp is a promise about one file's contents; only that file's hash
+    can make it.
 
     Order matters: cookie-consent.js writes the answer that
     tracemark-notice.js waits for before showing itself.
@@ -69,5 +83,5 @@ def overlay_tags(asset_v):
         '<link rel="manifest" href="/manifest.json">\n'
         '<script src="/js/cookie-consent.js?%s" defer></script>\n'
         '<script src="/js/tracemark-notice.js?%s" defer></script>'
-        % (asset_v, asset_v)
+        % (_v("js/cookie-consent.js"), _v("js/tracemark-notice.js"))
     )

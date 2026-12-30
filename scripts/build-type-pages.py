@@ -52,6 +52,32 @@ import re
 import sys
 from datetime import date, datetime, timezone
 
+
+
+# ---- per-file cache stamps -------------------------------------------------
+# WHY THIS REPLACED A SHARED ASSET_V, 30 Dec:
+#
+# This file used to carry one constant, ASSET_V, and stamp EVERY asset on the
+# page with it: ebf-card.js, ebf-card.css, keep-fresh.js, the lot. One number
+# cannot describe several files. Change one of them and the shared stamp is
+# either wrong for that file or wrong for all the others.
+#
+# What it cost: MJ shipped a coupon-chip fix twice and saw neither, because
+# the page kept asking for ?v=c49eff18 while the file behind that URL had
+# changed underneath it. His browser had every right to serve the copy it
+# already had -- we had told it nothing was new. "There isn't even a coupon
+# to copy over there. The whole effect is gone."
+#
+# A stamp is a promise that the content behind the URL is this content. Only
+# the file's own hash can make that promise, so each asset now carries its own.
+import pathlib as _pl, sys as _sys  # noqa: E402
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+import asset_stamp  # noqa: E402
+
+
+def _v(rel):
+    """`v=<hash>` for one asset, read from the file as it stands now."""
+    return "v=" + asset_stamp.stamp_of(rel)
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import page_shell  # noqa: E402
 from site_config import ORIGIN  # noqa: E402
@@ -63,7 +89,6 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 OUT = ROOT / "type"
 SITE = ORIGIN
-ASSET_V = "v=d660a4be"
 
 POOLS = ["catalog.json", "products.json", "rakuten-products.json",
          "ebay-picks.json"]
@@ -525,11 +550,11 @@ def page(type_slug, spec, items, history, stamp, siblings, matches):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>{CSS}</style>
-<link rel="stylesheet" href="/css/stage.css?{ASSET_V}">
+<link rel="stylesheet" href="/css/stage.css?{_v("css/stage.css")}">
 <link rel="stylesheet" href="/css/ebf-card.css?v=65f1bfb8">
-<script src="/js/hallway.js?{ASSET_V}" defer></script>
-{page_shell.overlay_tags(ASSET_V)}
-{subscribe_block.head_tags(ASSET_V)}
+<script src="/js/hallway.js?{_v("js/hallway.js")}" defer></script>
+{page_shell.overlay_tags()}
+{subscribe_block.head_tags()}
 <script type="application/ld+json">{json.dumps(crumb, ensure_ascii=False)}</script>
 <script type="application/ld+json">{json.dumps(itemlist, ensure_ascii=False)}</script>
 </head>
@@ -595,7 +620,7 @@ def page(type_slug, spec, items, history, stamp, siblings, matches):
     TO CHANGE OR REMOVAL AT ANY TIME.</span>
   </footer>
 </div>
-{subscribe_block.script_tag(ASSET_V)}
+{subscribe_block.script_tag()}
 <script src="/js/ebf-card.js?v=f694f933" defer></script><script src="/js/keep-fresh.js?v=9e7865bb" defer></script><script src="/js/deal-timer.js?v=41437134" defer></script>
 <script src="/js/amazon-feed.js?v=1c9a7dae" defer></script>
 <script src="/js/type-amazon.js?v=f3a8429e" defer></script>
@@ -649,11 +674,11 @@ def index_page(built, stamp):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>{CSS}</style>
-<link rel="stylesheet" href="/css/stage.css?{ASSET_V}">
+<link rel="stylesheet" href="/css/stage.css?{_v("css/stage.css")}">
 <link rel="stylesheet" href="/css/ebf-card.css?v=65f1bfb8">
-<script src="/js/hallway.js?{ASSET_V}" defer></script>
-{page_shell.overlay_tags(ASSET_V)}
-{subscribe_block.head_tags(ASSET_V)}
+<script src="/js/hallway.js?{_v("js/hallway.js")}" defer></script>
+{page_shell.overlay_tags()}
+{subscribe_block.head_tags()}
 </head>
 <body>
 <div class="wrap">
@@ -682,7 +707,7 @@ def index_page(built, stamp):
     <p id="tqhelp" class="note">Type a thing, not a department. If we do not
        carry it we will say so rather than show you an empty page.</p>
   </div>
-  <script src="/js/type-search.js?{ASSET_V}" defer></script>
+  <script src="/js/type-search.js?{_v("js/type-search.js")}" defer></script>
 
 {chr(10).join(blocks)}
 
@@ -709,7 +734,7 @@ def index_page(built, stamp):
     TO CHANGE OR REMOVAL AT ANY TIME.</span>
   </footer>
 </div>
-{subscribe_block.script_tag(ASSET_V)}
+{subscribe_block.script_tag()}
 <script src="/js/ebf-card.js?v=f694f933" defer></script><script src="/js/keep-fresh.js?v=9e7865bb" defer></script>
 </body>
 </html>
@@ -881,11 +906,11 @@ def compare_page(stamp):
   .cmpwhy{{font-size:11.5px;color:#8d8275;margin-top:8px;
           letter-spacing:.03em;text-transform:uppercase;font-weight:700;}}
 </style>
-<link rel="stylesheet" href="/css/stage.css?{ASSET_V}">
+<link rel="stylesheet" href="/css/stage.css?{_v("css/stage.css")}">
 <link rel="stylesheet" href="/css/ebf-card.css?v=65f1bfb8">
-<script src="/js/hallway.js?{ASSET_V}" defer></script>
-{page_shell.overlay_tags(ASSET_V)}
-{subscribe_block.head_tags(ASSET_V)}
+<script src="/js/hallway.js?{_v("js/hallway.js")}" defer></script>
+{page_shell.overlay_tags()}
+{subscribe_block.head_tags()}
 </head>
 <body>
 <div class="wrap">
@@ -944,7 +969,7 @@ def compare_page(stamp):
     TO CHANGE OR REMOVAL AT ANY TIME.</span>
   </footer>
 </div>
-{subscribe_block.script_tag(ASSET_V)}
+{subscribe_block.script_tag()}
 <script src="/js/ebf-card.js?v=f694f933" defer></script><script src="/js/keep-fresh.js?v=9e7865bb" defer></script>
 </body>
 </html>
@@ -1134,11 +1159,11 @@ def out_of_stock_page(type_slug, spec, stamp, siblings,
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>{CSS}</style>
-<link rel="stylesheet" href="/css/stage.css?{ASSET_V}">
+<link rel="stylesheet" href="/css/stage.css?{_v("css/stage.css")}">
 <link rel="stylesheet" href="/css/ebf-card.css?v=65f1bfb8">
-<script src="/js/hallway.js?{ASSET_V}" defer></script>
-{page_shell.overlay_tags(ASSET_V)}
-{subscribe_block.head_tags(ASSET_V)}
+<script src="/js/hallway.js?{_v("js/hallway.js")}" defer></script>
+{page_shell.overlay_tags()}
+{subscribe_block.head_tags()}
 <script type="application/ld+json">{json.dumps(crumb, ensure_ascii=False)}</script>
 </head>
 <body data-ptype="{type_slug}">
@@ -1202,7 +1227,7 @@ def out_of_stock_page(type_slug, spec, stamp, siblings,
     TO CHANGE OR REMOVAL AT ANY TIME.</span>
   </footer>
 </div>
-{subscribe_block.script_tag(ASSET_V)}
+{subscribe_block.script_tag()}
 <script src="/js/ebf-card.js?v=f694f933" defer></script><script src="/js/keep-fresh.js?v=9e7865bb" defer></script>
 <script src="/js/amazon-feed.js?v=1c9a7dae" defer></script>
 <script src="/js/type-amazon.js?v=f3a8429e" defer></script>

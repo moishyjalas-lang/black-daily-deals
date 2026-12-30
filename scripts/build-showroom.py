@@ -44,6 +44,8 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import pathlib as _pl, sys as _sys  # noqa: E402
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
 import asset_stamp  # noqa: E402
 HUB = ROOT / "deals" / "beauty" / "index.html"
 ALIAS = ROOT / "beauty" / "index.html"

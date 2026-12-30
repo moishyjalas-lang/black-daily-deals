@@ -133,6 +133,20 @@ STEPS = [
         "reasonable as the first three.",
     ),
     (
+        "Every asset carries its own hash, never a shared stamp",
+        ["python3", "scripts/test_per_file_stamps.py"],
+        "MJ saw the same coupon fix fail to appear twice. Both ships were "
+        "live on the server; his browser kept serving itself an older copy, "
+        "and it was right to. Seven builders shared one constant, ASSET_V, "
+        "and stamped EVERY asset on the page with it -- the coupons page "
+        "asked for ?v=c49eff18 before the fix and ?v=c49eff18 after it, while "
+        "the file behind that URL changed twice. One number cannot describe "
+        "several files. A ?v= is a promise that the content behind this URL "
+        "is THIS content, and only a file's own hash can make it. This holds "
+        "both halves: every stamp on a page must equal its file's hash, and "
+        "no builder may go back to one stamp for everything.",
+    ),
+    (
         "The Amazon clip-coupon chip is pressable, and never claims a code",
         ["python3", "scripts/test_clip_chip.py"],
         "MJ: \"there isn't even a coupon to copy over there. The whole effect "
