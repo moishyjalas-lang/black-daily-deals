@@ -842,6 +842,16 @@ function exportSubs(){
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='subscribers.csv'; a.click();
 }
 
+/* Which door somebody came in by. MJ's stated reason the Google button exists
+   at all is that he can see who comes in, and "google" in a table cell is the
+   database's word, not his. An account with no provider recorded predates the
+   column and is shown as unknown rather than guessed at. */
+function doorName(p){
+  return ({ google:'Google', email:'Email link', apple:'Apple',
+            azure:'Microsoft', facebook:'Facebook', kakao:'Kakao' })[p]
+         || (p ? p.charAt(0).toUpperCase()+p.slice(1) : 'Not recorded');
+}
+
 /* ========== SCREEN: Members & Billing ========== */
 async function screenBilling(view){
   view.innerHTML=`<div class="page-head"><div><h1>Members & <span class="hl">Billing</span></h1><div class="sub">Free members get one keyword watcher. Pro ($8/month) gets unlimited. Revenue is confirmed from Stripe only.</div></div></div>
@@ -854,13 +864,13 @@ async function screenBilling(view){
     <div class="note-bar"><span class="tag-warn">Billing not connected</span><div class="conv"><span>Payments, revenue, refunds and disputes sync from Stripe — connect it in Integrations. Until then these stay as "—" rather than guessed. A manual Pro grant never counts as paid revenue.</span></div></div>
     <div class="section-title">Members</div>
     <div id="bl_members"><div class="inline-note">${icon('<circle cx="12" cy="12" r="10"/>')}Loading…</div></div>`;
-  const res=await sbSelect('profiles?select=id,email,is_pro,is_admin,role,created_at&order=created_at.desc&limit=500');
+  const res=await sbSelect('profiles?select=id,email,is_pro,is_admin,role,created_at,provider,last_sign_in_at&order=created_at.desc&limit=500');
   const box=document.getElementById('bl_members');
   if(!res.ok){ box.innerHTML=needSignIn(); return; }
   const rows=res.rows;
   document.getElementById('bl_total').textContent=rows.length;
   document.getElementById('bl_pro').textContent=rows.filter(r=>r.is_pro).length;
-  box.innerHTML=rows.length?`<table class="data-table"><thead><tr><th>Email</th><th>Plan</th><th>Since</th><th>Manual grant</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.email||'—')}</td><td><span class="status ${r.is_pro?'live':'draft'}">${r.is_pro?'Pro':'Free'}</span></td><td class="t-sub">${fdate(r.created_at)}</td><td><button class="row-edit" onclick="grantPro('${r.id}',${!r.is_pro})">${r.is_pro?'Revoke Pro':'Grant Pro'}</button></td></tr>`).join('')}</tbody></table><div class="hint" style="margin-top:12px">Manual grants are an audited courtesy, recorded with a reason — they do not create a Stripe payment or add to revenue.</div>`:`<div class="inline-note">${icon('<circle cx="12" cy="12" r="10"/>')}No members yet.</div>`;
+  box.innerHTML=rows.length?`<table class="data-table"><thead><tr><th>Email</th><th>Came in by</th><th>Plan</th><th>Since</th><th>Last seen</th><th>Manual grant</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.email||'—')}</td><td>${esc(doorName(r.provider))}</td><td><span class="status ${r.is_pro?'live':'draft'}">${r.is_pro?'Pro':'Free'}</span></td><td class="t-sub">${fdate(r.created_at)}</td><td class="t-sub">${r.last_sign_in_at?fdate(r.last_sign_in_at):'—'}</td><td><button class="row-edit" onclick="grantPro('${r.id}',${!r.is_pro})">${r.is_pro?'Revoke Pro':'Grant Pro'}</button></td></tr>`).join('')}</tbody></table><div class="hint" style="margin-top:12px">Manual grants are an audited courtesy, recorded with a reason — they do not create a Stripe payment or add to revenue.</div>`:`<div class="inline-note">${icon('<circle cx="12" cy="12" r="10"/>')}No members yet.</div>`;
 }
 async function grantPro(id,val){
   const reason=val?prompt('Reason for this manual Pro grant (recorded in the audit log):'):'revoke';
