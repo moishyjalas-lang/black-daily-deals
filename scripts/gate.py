@@ -133,6 +133,22 @@ STEPS = [
         "reasonable as the first three.",
     ),
     (
+        "A synced campaign becomes real cards, with nothing invented",
+        ["python3", "scripts/test_sync_campaigns.py"],
+        "459 campaign products were on file and only 61 had a live price. "
+        "The other 398 showed as a brand-name tile -- no photo, no price -- "
+        "because they were stored as brand+title text in November and never "
+        "entered the price feed, so they could never become cards. Every ASIN "
+        "that comes through the sync now reaches data/amazon-asins.json, "
+        "which is what gives a product Amazon's own photograph and today's "
+        "price. The other half is that nothing is ever filled in with a "
+        "guess: a campaign showing no end date keeps none rather than being "
+        "given an invented one, because that would be inventing a fact about "
+        "someone else's brand agreement. These also hold the four separate "
+        "Dream Pairs campaigns apart -- brand alone is not identity -- and "
+        "keep the unfit filter on everything that arrives.",
+    ),
+    (
         "A Creator campaign stops counting on its own end date",
         ["python3", "scripts/test_expire_campaigns.py"],
         "Nothing checked these dates at all. IT Cosmetics ended on 17 "
