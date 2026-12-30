@@ -417,21 +417,23 @@
     return oneTapLoading;
   }
 
-  /* MJ'S PILL KEEPS THE CLICK.
-     Where the browser can raise Google's pop-up on its own -- every Chrome,
-     and that is almost everyone here -- nothing is painted over the gold pill
-     at all. The pill is pressed, the page calls Google, Google draws the same
-     chooser it always did. His button, Google's pop-up, both of the two
-     things he asked for.
+  /* GOOGLE'S OWN BUTTON DOES THE SIGNING IN. THE GOLD PILL IS WHAT IS SEEN.
+     Both of the two things MJ asked for, and this is the arrangement that has
+     actually worked: 16 of the 18 accounts on this site came in through it.
 
-     The invisible overlay stays ONLY as the fallback for a browser that
-     cannot do it, because there the grey button is the single honest way in. */
+     On 30 Dec this was briefly replaced with a direct navigator.credentials
+     .get() call, on the reasoning that it raises the same chooser and lets the
+     page see its own errors. It raises the chooser, but Google's assertion
+     endpoint refuses the last step for a client driven this way -- "Error
+     retrieving a token" -- so nobody could finish signing in. Calling Google's
+     library is supported; calling their FedCM endpoint by hand is not.
+
+     The lesson is narrow and worth keeping: the thing that was broken was the
+     FedCM SLOT (one request per page, and the uninvited card was holding it),
+     not the button. Fix the slot, keep the button. Do not swap a mechanism
+     that 16 people have used for one that nobody has. */
   function mountGoogleButton(gPill) {
     ensureOneTap().then(function () {
-      if (window.EBFOneTap.fedcmAvailable && window.EBFOneTap.fedcmAvailable()) {
-        gPill.dataset.direct = 'on';
-        return true;
-      }
       var cover = document.createElement('div');
       cover.className = 'ebf-sp-gsi';
       gPill.style.position = 'relative';
@@ -442,8 +444,15 @@
         gPill.setAttribute('tabindex', '-1');
       }).catch(function (e) { cover.remove(); throw e; });
     }).catch(function () {
-      /* Deliberately silent to the shopper: the gold pill still works, it just
-         takes the older road. */
+      /* Google's button could not be mounted at all -- blocked script, no
+         network, an old browser. The pill still opens the door: it falls back
+         to the redirect, and only if even that is unavailable does it try the
+         direct call. Silent to the shopper, because a door that still opens
+         is not an error worth interrupting them over. */
+      if (window.EBFOneTap && window.EBFOneTap.fedcmAvailable
+          && window.EBFOneTap.fedcmAvailable() && !base()) {
+        gPill.dataset.direct = 'on';
+      }
     });
   }
 

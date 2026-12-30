@@ -298,7 +298,7 @@
 </main>
 
 <script src="/js/supabase-config.js?v=c887ca27"></script>
-<script src="/js/signin.js?v=93faab58"></script>
+<script src="/js/signin.js?v=264adf09"></script>
 <script src="/js/one-tap.js?v=193e73b2"></script>
 <script>
 (function () {
@@ -439,14 +439,14 @@
      the pill keeps its old click handler, which goes the redirect way. Uglier,
      shows Supabase's name, still opens the door. */
   if (googlePill) {
-    /* THE GOLD PILL KEEPS THE CLICK where the browser can raise Google's
-       pop-up by itself. Nothing is painted over it, so there is no invisible
-       frame to swallow a press and no way for this button to look alive while
-       being dead. The overlay below remains only for a browser that cannot. */
-    if (window.EBFOneTap && window.EBFOneTap.fedcmAvailable
-        && window.EBFOneTap.fedcmAvailable()) {
-      googlePill.dataset.direct = 'on';
-    } else if (window.EBFOneTap && window.EBFOneTap.renderButton) {
+    /* GOOGLE'S OWN BUTTON SIGNS PEOPLE IN; THE GOLD PILL IS WHAT THEY SEE.
+       Briefly replaced on 30 Dec by a direct navigator.credentials.get()
+       call, which raises the same chooser but is refused by Google at the
+       token step -- "Error retrieving a token" -- because driving their FedCM
+       endpoint by hand is not a supported integration. Restored. The real
+       fault was the single FedCM slot being held by the uninvited card, and
+       that is fixed in js/one-tap.js. */
+    if (window.EBFOneTap && window.EBFOneTap.renderButton) {
       var cover = document.createElement('div');
       cover.className = 'gsi-cover';
       googlePill.style.position = 'relative';
@@ -460,7 +460,14 @@
         googlePill.setAttribute('tabindex', '-1');
       }).catch(function (e) {
         cover.remove();
-        if (window.console) console.warn('[signin] Google button unavailable, redirect fallback stays: ' + e.message);
+        /* Only when Google's own button cannot be mounted at all is the
+           direct call worth attempting -- it is the weaker road, not the
+           main one. The redirect fallback stays behind it. */
+        if (window.EBFOneTap && window.EBFOneTap.fedcmAvailable
+            && window.EBFOneTap.fedcmAvailable()) {
+          googlePill.dataset.direct = 'on';
+        }
+        if (window.console) console.warn('[signin] Google button unavailable: ' + e.message);
       });
     }
   }
