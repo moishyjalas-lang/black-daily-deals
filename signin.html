@@ -298,8 +298,8 @@
 </main>
 
 <script src="/js/supabase-config.js?v=c887ca27"></script>
-<script src="/js/signin.js?v=264adf09"></script>
-<script src="/js/one-tap.js?v=041567d0"></script>
+<script src="/js/signin.js?v=ee30c15c"></script>
+<script src="/js/one-tap.js?v=194b7c0f"></script>
 <script>
 (function () {
   var grid = document.getElementById('su-grid');
@@ -452,7 +452,7 @@
        back where the page can say it out loud.
 
        The overlay is kept only for a browser too old for that card. */
-    if (window.EBFOneTap && window.EBFOneTap.promptNow) {
+    if (window.EBFOneTap && window.EBFOneTap.signInWithGoogleWindow) {
       googlePill.dataset.prompt = 'on';
     } else if (window.EBFOneTap && window.EBFOneTap.renderButton) {
       var cover = document.createElement('div');
@@ -514,13 +514,11 @@
        Silence here is what made this button look dead for days. */
     if (id === 'google' && b.dataset.prompt === 'on') {
       b.disabled = true;
-      window.EBFOneTap.promptNow().then(function (r) {
-        if (!r.shown && window.EBFAuth && EBFAuth.say) {
-          EBFAuth.say('Google did not open its sign-in card (' + (r.why || 'no reason given') +
-                      '). Try again, or use another way in.', 'error');
+      window.EBFOneTap.signInWithGoogleWindow().catch(function (e) {
+        if (e && e.cancelled) return;          /* closed the window: a choice */
+        if (window.EBFAuth && EBFAuth.say) {
+          EBFAuth.say('Google sign-in failed: ' + (e && e.message ? e.message : 'please try again'), 'error');
         }
-      }).catch(function (e) {
-        if (window.EBFAuth && EBFAuth.say) EBFAuth.say('Google sign-in could not start: ' + e.message, 'error');
       }).then(function () { b.disabled = false; });
       return;
     }

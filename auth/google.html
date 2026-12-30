@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<title>Signing you in · Everyday Black Friday</title>
+<style>
+  html,body{height:100%;margin:0;background:#0d0906;color:#f3e6cf;
+    font:600 15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}
+  .wrap{height:100%;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;}
+  .msg{max-width:420px}
+  .ring{width:34px;height:34px;margin:0 auto 14px;border-radius:50%;
+    border:3px solid rgba(232,179,82,.25);border-top-color:#e8b352;animation:s .9s linear infinite}
+  @keyframes s{to{transform:rotate(360deg)}}
+  .bad{color:#f0b4a0}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="msg" id="m">
+  <div class="ring" id="ring"></div>
+  <div id="t">Signing you in…</div>
+</div></div>
+<script>
+/* GOOGLE'S OWN WINDOW COMES BACK HERE.
+ *
+ * WHY THIS PAGE EXISTS
+ * The One Tap card is the thing MJ likes, and it stays on the home page. But
+ * Google deliberately hides that card after somebody dismisses it -- two
+ * hours, then a day, then longer -- so a button that asks for the card is a
+ * button that stops working for the people who have seen it most. The door
+ * cannot be built on something Google is allowed to refuse.
+ *
+ * So the door opens Google's full sign-in window instead. Google never
+ * suppresses that: it is a page, not a suggestion. It returns here, to our own
+ * domain, which is why Google prints blackfridaydealseveryday.com on its
+ * screen and not the Supabase address that started this whole argument.
+ *
+ * WHAT COMES BACK
+ * An ID token, in the URL fragment. A fragment is never sent to the server --
+ * it exists only in this browser -- so the token is handed straight to the
+ * window that opened us and this page closes.
+ *
+ * The state value is checked before anything is passed on: it proves the
+ * answer belongs to the request this browser made, and not to a link somebody
+ * else sent.
+ */
+(function () {
+  'use strict';
+  var t = document.getElementById('t');
+  var ring = document.getElementById('ring');
+
+  function fail(why) {
+    if (ring) ring.remove();
+    t.className = 'bad';
+    t.textContent = why;
+    /* Tell the opener so its button stops spinning, then leave the window up
+       with the reason on it rather than vanishing silently. */
+    try {
+      if (window.opener && !window.opener.closed) {
+        window.opener.postMessage({ ebf_google: 'error', why: why }, location.origin);
+      }
+    } catch (e) {}
+    setTimeout(function () { try { window.close(); } catch (e) {} }, 4000);
+  }
+
+  var frag = (location.hash || '').replace(/^#/, '');
+  var q = new URLSearchParams(frag);
+  var token = q.get('id_token');
+  var state = q.get('state');
+  var err = q.get('error');
+
+  /* Clear the token out of the address bar immediately: nobody needs it
+     sitting in history or on screen. */
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+
+  if (err) return fail('Google said: ' + err);
+  if (!token) return fail('Google did not send a sign-in token.');
+
+  var expected = '';
+  try { expected = sessionStorage.getItem('ebf_g_state') || ''; } catch (e) {}
+  if (!expected || !state || state !== expected) {
+    return fail('This sign-in did not start here, so it was stopped.');
+  }
+  try { sessionStorage.removeItem('ebf_g_state'); } catch (e) {}
+
+  if (!window.opener || window.opener.closed) {
+    return fail('The window that started this is gone. Close this and try again.');
+  }
+
+  window.opener.postMessage({ ebf_google: 'token', id_token: token }, location.origin);
+  t.textContent = 'Done — you can close this.';
+  if (ring) ring.remove();
+  setTimeout(function () { try { window.close(); } catch (e) {} }, 600);
+})();
+</script>
+</body>
+</html>

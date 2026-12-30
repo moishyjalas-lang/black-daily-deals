@@ -347,9 +347,14 @@
       /* The pill raises Google's pop-up itself. A refusal is SAID, not
          swallowed -- the whole fault with the old overlay was that a dead
          button and a working one looked exactly alike. */
-      if (id === 'google' && b.dataset.direct === 'on') {
+      /* The panel's pill opens Google's full window, the same door /signin
+         uses. It did appear to work here before, but only because One Tap
+         fires by itself on these pages -- which Google is free to stop doing,
+         and does, once somebody has dismissed the card a few times. A door
+         must not depend on that. */
+      if (id === 'google' && b.dataset.gwin === 'on') {
         b.disabled = true;
-        window.EBFOneTap.signInWithGoogle().then(function () {
+        window.EBFOneTap.signInWithGoogleWindow().then(function () {
           try { EBFAuth.close(); } catch (e) {}
         }).catch(function (err) {
           if (!(err && err.cancelled)) {
@@ -434,6 +439,12 @@
      that 16 people have used for one that nobody has. */
   function mountGoogleButton(gPill) {
     ensureOneTap().then(function () {
+      if (window.EBFOneTap.signInWithGoogleWindow) {
+        /* Nothing laid over the pill: it keeps its own click and opens
+           Google's window, which Google never hides. */
+        gPill.dataset.gwin = 'on';
+        return true;
+      }
       var cover = document.createElement('div');
       cover.className = 'ebf-sp-gsi';
       gPill.style.position = 'relative';

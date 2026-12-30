@@ -357,9 +357,112 @@
     });
   }
 
+  /* GOOGLE'S FULL WINDOW — THE DOOR'S OWN WAY IN.
+     MJ, 30 Dec: the card stays on the home page, and the door must work every
+     single time regardless.
+
+     It could not, while it asked for the card. Google hides that card on
+     purpose once somebody has dismissed it -- two hours, then a day, then
+     longer -- so the door was quietly dead for exactly the people who had
+     used the site most, MJ first among them. Nothing in our code can overrule
+     that, and no amount of retrying changes it.
+
+     Google's full sign-in window is a page, not a suggestion, so Google never
+     suppresses it. It comes back to /auth/google.html on OUR domain, which is
+     why Google's screen reads blackfridaydealseveryday.com and not the
+     Supabase address.
+
+     response_type=id_token asks Google for the signed token directly, so no
+     client secret is needed in the browser and nothing has to be swapped
+     server-side. prompt=select_account makes Google show the account list
+     every time instead of silently reusing one. */
+  var POPUP_W = 480, POPUP_H = 640;
+
+  function randomState() {
+    var b = new Uint8Array(16);
+    crypto.getRandomValues(b);
+    return Array.from(b).map(function (x) { return x.toString(16).padStart(2, '0'); }).join('');
+  }
+
+  async function signInWithGoogleWindow() {
+    if (!(window.crypto && crypto.subtle)) throw new Error('this browser cannot sign in securely');
+
+    /* OPEN THE WINDOW ON THE CLICK ITSELF.
+       Browsers only allow window.open while a real press is still being
+       handled. Building the nonce first means an await, the press is over by
+       the time we ask, and every pop-up blocker refuses -- which would have
+       looked exactly like the dead button we have just spent two days on. So
+       the window is opened blank immediately and pointed at Google a moment
+       later. */
+    var y = Math.max(0, (screen.height - POPUP_H) / 2);
+    var x = Math.max(0, (screen.width - POPUP_W) / 2);
+    var win = window.open('about:blank', 'ebf_google_signin',
+      'width=' + POPUP_W + ',height=' + POPUP_H + ',top=' + Math.round(y) + ',left=' + Math.round(x) +
+      ',menubar=no,toolbar=no,location=yes,status=no,resizable=yes,scrollbars=yes');
+    if (!win) throw new Error('your browser blocked the Google window — allow pop-ups for this site');
+
+    var nonce = await makeNonce();
+    var state = randomState();
+    try { sessionStorage.setItem('ebf_g_state', state); } catch (e) {}
+
+    var redirect = location.origin + '/auth/google.html';
+    var url = 'https://accounts.google.com/o/oauth2/v2/auth' +
+      '?client_id=' + encodeURIComponent(CLIENT_ID) +
+      '&redirect_uri=' + encodeURIComponent(redirect) +
+      '&response_type=id_token' +
+      '&scope=' + encodeURIComponent('openid email profile') +
+      '&nonce=' + encodeURIComponent(nonce.hashed) +
+      '&state=' + encodeURIComponent(state) +
+      '&prompt=select_account';
+
+    try { win.location.replace(url); } catch (e) {
+      try { win.close(); } catch (e2) {}
+      throw new Error('could not open Google: ' + e.message);
+    }
+
+    /* Wait for the callback page, for Google's own error, or for the person
+       closing the window. A closed window is a decision, not a fault. */
+    var token = await new Promise(function (resolve, reject) {
+      var finished = false;
+      function stop() {
+        finished = true;
+        window.removeEventListener('message', onMsg);
+        clearInterval(watch);
+      }
+      function onMsg(ev) {
+        if (ev.origin !== location.origin) return;
+        var d = ev.data;
+        if (!d || !d.ebf_google) return;
+        if (d.ebf_google === 'token' && d.id_token) { stop(); resolve(d.id_token); }
+        else if (d.ebf_google === 'error') { stop(); reject(new Error(d.why || 'Google refused the sign-in')); }
+      }
+      window.addEventListener('message', onMsg);
+      var watch = setInterval(function () {
+        if (finished) return;
+        if (win.closed) {
+          stop();
+          var q = new Error('cancelled');
+          q.cancelled = true;
+          reject(q);
+        }
+      }, 400);
+      setTimeout(function () {
+        if (finished) return;
+        stop();
+        try { win.close(); } catch (e) {}
+        reject(new Error('Google did not answer in time'));
+      }, 180000);
+    });
+
+    try { win.close(); } catch (e) {}
+    await onCredential({ credential: token }, nonce.raw, true);
+    return true;
+  }
+
   window.EBFOneTap = {
     fedcmAvailable: fedcmAvailable,
     signInWithGoogle: signInWithGoogle,
+    signInWithGoogleWindow: signInWithGoogleWindow,
     promptNow: async function () { await ensureInit(); return promptNow(); },
     renderButton: async function (el, opts) {
       if (!el) return false;
