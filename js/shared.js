@@ -727,7 +727,7 @@ Object.assign(window.EBF, {
         return;
       }
       const el = document.createElement('script');
-      el.src = '/js/one-tap.js?v=0ba02117';
+      el.src = '/js/one-tap.js?v=aa1f2641';
       el.setAttribute('data-ebf-one-tap', '1');
       el.onload = done;
       el.onerror = () => reject(new Error('blocked'));

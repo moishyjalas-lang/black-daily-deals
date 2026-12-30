@@ -209,10 +209,28 @@
     return /^\/signin(\.html)?\/?$/.test(location.pathname);
   }
 
+  /* A RENDERED BUTTON OUTRANKS THE UNINVITED CARD.
+     The sign-in PANEL -- the one that opens wherever Sign in is pressed, on
+     alerts, on a deal page, anywhere -- mounts Google's button through
+     renderButton below. renderButton cancels any prompt holding the single
+     FedCM slot, but on a phone start() is deliberately delayed 2500 ms, so the
+     prompt can fire AFTER the button is mounted and take the slot straight
+     back. The visitor then meets a button Google has already switched off: it
+     draws with a not-allowed cursor and swallows every press, which is what MJ
+     reported on the alerts sign-in.
+
+     A rendered button is a door the visitor is standing at. The card is a
+     suggestion. The door wins. */
+  var buttonRendered = false;
+
   async function start() {
     if (onSignInPage()) return;
+    if (buttonRendered) return;
     if (signedIn() || asRecentlyAsked()) return;
     try { await ensureInit(); } catch (e) { return; }
+    /* Re-checked after the await: ensureInit and the phone delay both give the
+       panel time to open and mount its button while this was waiting. */
+    if (buttonRendered) return;
     markAsked();
     google.accounts.id.prompt();
     guardAgainstCoveringTheMenu();
@@ -241,6 +259,9 @@
          prompt and is a no-op when there is none; it does not sign anyone in
          and does not count as a refusal, so Google's cooldown is untouched. */
       try { google.accounts.id.cancel(); } catch (e) {}
+      /* Set before renderButton, not after: a prompt queued behind this tick
+         must find the flag already up. */
+      buttonRendered = true;
       google.accounts.id.renderButton(el, Object.assign({
         type: 'standard',
         theme: 'filled_black',   // the only Google theme that sits in a dark gold room
