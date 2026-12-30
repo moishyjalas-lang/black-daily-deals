@@ -20,3 +20,13 @@ the Supabase migration tool, in this order.
 | 20261230223849 | live_prices_read_grant_for_views | Shopper read grant the live views need |
 | 20261230224026 | engine_due_ids_tiers | Price engine checks front page first, showable, then the rest |
 | 20261230224110 | engine_due_ids_tier3_floor | Guaranteed slice for products that have just become deals |
+| 20261230 (eve) | catalog_sync_write_only_changes | Catalogue sync writes only rows that changed; feed expiry 72h |
+| 20261230 (eve) | alert_email_runs | One row per alert-email run, sent or not |
+| 20261230 (eve) | watcher_sends_expired_status | A claimed match whose deal ended is retired as 'expired', never emailed |
+| 20261230 (eve) | feed_price_history_from_one_table | ops.record_feed_prices(): feed history from live_prices; real 30-day low; updated_at = when the feed saw the price |
+| 20261230 (eve) | edge_calls_record_real_answers | ops.fire_edge / ops.collect_edge_calls: every scheduled call and its real reply; sweep every 15 min, email 5 min after |
+| 20261230 (eve) | all_edge_jobs_record_answers | Price engine, watchdog and digests record their answers too |
+| 20261230 (eve) | deals_live_set_based_coupon_join | Best coupon picked once per product, not per row |
+| 20261230 (eve) | live_prices_stored_pct_and_proof | pct_off and proven are stored columns: one definition, real planner statistics (homepage 285ms -> 17ms) |
+| 20261230 (eve) | health_snapshot_results_not_runs | ops.health_snapshot() every 15 min: rules, homepage, shelves, edge answers, stuck alerts, catalogue sync -- one row per problem |
+| 20261230 (eve) | job_health_reads_result_findings | job_health() reads those findings; the literal-phrase watcher check is removed |
