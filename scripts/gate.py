@@ -133,6 +133,21 @@ STEPS = [
         "reasonable as the first three.",
     ),
     (
+        "Nothing sits in a department Amazon does not file it under",
+        ["python3", "scripts/test_shelf_department.py"],
+        "9,456 of 26,115 product slots -- 36% -- were in the wrong "
+        "department, because a shelf matched on one shared word in a title. "
+        "auto/body held CeraVe body lotion and a makeup brush set; "
+        "jewelry-watches/ball held flying orb toys and hacky sacks; "
+        "baby/bowls held fourteen DOG bowls while pets/bowls-hydration sat "
+        "empty waiting for those exact products. Someone who finds "
+        "moisturiser under Auto stops believing the rest of the site, and a "
+        "shelf with the wrong stock on it is worse than one that says it is "
+        "empty. The seed carries Amazon's own browse-node department: where "
+        "it disagrees with the shelf, Amazon is right and one shared word is "
+        "not evidence.",
+    ),
+    (
         "Every asset carries its own hash, never a shared stamp",
         ["python3", "scripts/test_per_file_stamps.py"],
         "MJ saw the same coupon fix fail to appear twice. Both ships were "

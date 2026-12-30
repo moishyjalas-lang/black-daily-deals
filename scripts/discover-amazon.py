@@ -409,6 +409,23 @@ def main():
             dept, sub = shelf.split("/", 1)
             entry["category"] = dept
             entry["subcategory"] = sub.replace("-", " ").title()
+            # THE SHELF THAT ASKED FOR IT.
+            #
+            # 30 Dec. The finder and the placer had stopped agreeing. We now
+            # search "dashboard phone mount" for auto/dash-mounted-holders and
+            # find exactly the right products -- then build-amazon-subcats.py
+            # throws them away, because it places by the shelf's own slug
+            # words and demands a title carry "dash" AND "mounted" AND
+            # "holders". "ACMEZING Ultra-Compact Car Phone Holder" carries
+            # none of them. 70 products were found for empty shelves in one
+            # run and those shelves stayed empty.
+            #
+            # So the seed records which shelf the search was FOR, and the
+            # placer honours it. This is not a loosening of the honesty rule:
+            # the shop word for each of these shelves was chosen by hand, one
+            # at a time, and a product found by searching "dog bowl water"
+            # for pets/bowls-hydration belongs on that shelf by construction.
+            entry["shelf"] = shelf
         elif label.startswith("glitch:"):
             entry["category"] = label.split(":", 1)[1].split("@")[0]
         seed["asins"].append(entry)

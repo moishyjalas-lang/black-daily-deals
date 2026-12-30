@@ -186,7 +186,39 @@ def main():
     all_shelves = shelves()
     print("  subcategory shelves     : %d" % len(all_shelves))
 
+    # AMAZON'S OWN DEPARTMENT WINS OVER OUR KEYWORD GUESS.
+    #
+    # 30 Dec. Measured on the live site: 9,456 of 26,115 product slots -- 36%
+    # -- sat in a department Amazon does not file them under. Not academic:
+    #
+    #   auto/body           held CeraVe body lotion, Hempz body mist and a
+    #                       Laura Geller makeup brush set, because a car's
+    #                       "body" and a "body lotion" share a word
+    #   jewelry-watches/ball  held flying orb toys and hacky sacks
+    #   pets/bowls-hydration  stayed EMPTY while fourteen of its dog bowls
+    #                       sat on baby/bowls
+    #
+    # A shopper who finds moisturiser under Auto stops believing the rest of
+    # the site, and MJ's rule has always been that a shelf with the wrong
+    # stock on it is worse than a shelf that says it is empty.
+    #
+    # The seed carries Amazon's own browse-node department for every product.
+    # Where that disagrees with the shelf being filled, Amazon is right and a
+    # single shared word is not evidence. The product is not lost: the pass
+    # below places it on its own department's shelf instead.
+    #
+    # Cost, measured before shipping: 9,456 slots move, 601 of 602 shelves
+    # stay open, one shelf closes (office-school/supply-organizers, 8 -> 5).
+    try:
+        seed_dept = {r["asin"]: r.get("category")
+                     for r in json.loads((ROOT / "data" / "amazon-asins.json")
+                                         .read_text(encoding="utf-8"))["asins"]
+                     if r.get("asin") and r.get("category")}
+    except (OSError, ValueError, KeyError):
+        seed_dept = {}
+
     out, skipped_generic, thin = {}, [], []
+    wrong_dept = 0
     for dept, slug in all_shelves:
         words = words_of(slug)
         if not words:
@@ -196,6 +228,11 @@ def main():
         hits = []
         for r in live:
             title = r["title"]
+            # Amazon filed it elsewhere: a shared word is not enough.
+            amz = seed_dept.get(r.get("external_id"))
+            if amz and amz != dept:
+                wrong_dept += 1
+                continue
             if all(p.search(title) for p in pats):
                 try:
                     d = float(r.get("discount") or 0)
