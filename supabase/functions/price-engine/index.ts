@@ -1,43 +1,31 @@
 // EBF PRICE ENGINE
 //
-// 26 DEC: WHY THIS FILE NO LONGER CARRIES A HAND-PICKED BATCH COUNT.
+// Keeps Amazon prices live inside Amazon's rules. Every 5 minutes it asks the
+// database what is due, reads those products from Amazon's Creators API ten
+// at a time, and writes price, list price, stock, deal details and Amazon's
+// own saving-basis type back into live_prices with a 23-hour expiry.
 //
-// The site was found draining: 12,358 of 30,642 Amazon rows -- 40% of the
-// catalogue -- had passed their 23-hour expiry and were invisible to shoppers,
-// with 14,588 more within three hours of the same. What was left on the
-// shelves was the same small set of showcase deals, unchanged for days. MJ saw
-// it as "a lot of old stuff on the page", which was exactly right.
+// 30 DEC 2026: WHAT TO CHECK NOW COMES FROM THE DATABASE, IN TIERS.
 //
-// Two causes, and the second is the one that matters.
+// Before this, every product ran on one 8-hour clock and a "hot pass" read
+// its list of shelves from the published repo file amazon-asins.json.
+// Measured that day: 16,796 of 34,169 products (49%) could never appear on
+// the site -- under 15% off, out of stock, or unavailable -- and got the same
+// attention as the homepage. The limit that binds is Amazon's DAILY call cap
+// (baseline 8,640; 12,146 ran clean on 27 Dec), so every call on an invisible
+// product was a call not spent where shoppers look.
 //
-// 1. The hot pass was taken WHOLE and only then cut to the size of the run, so
-//    whenever it reached the run's size it filled every slot and the
-//    stalest-first queue got nothing. 56 of 290 runs in a day were entirely
-//    consumed; 47.7% of all capacity went to a few hundred ASINs that were
-//    re-checked hourly while each still had 22 hours of life left. It is now
-//    capped at a share of the run (hotShare), structurally unable to starve
-//    the queue.
+// engine_due_ids() in the database now hands back, in order:
+//   front page and glitch cards older than 10 minutes (capped at a quarter
+//     of the run, so it can never starve the rest -- it did on 29 Dec)
+//   a guaranteed 15% for never-priced and can't-show products older than
+//     22 hours, so a product that has just become a deal is caught in a day
+//   showable deals (in stock, 15%+ off) older than 5 hours
+// The run is sized to what is due. When nothing is due, nothing is spent.
+// The tiers live in SQL so they can be tuned without redeploying this.
 //
-// 2. THE REAL FAULT: the engine's capacity was a constant and the catalogue
-//    was not. maxBatches was set by hand to a number that suited the
-//    catalogue on the day it was written. The catalogue then grew -- as it is
-//    meant to, every time a subcategory is added -- and quietly crossed the
-//    line where the queue could no longer get round it inside the expiry
-//    window. Nothing announced the crossing. Rows simply began to expire.
-//
-// Raising the constant would have bought a few weeks and then failed the same
-// way, on a later date, looking like a new bug. A number someone has to
-// remember to raise is not a fix.
-//
-// So capacity is now DERIVED from the thing it depends on. Every run counts
-// the catalogue and sizes itself to cover it inside ttlHours, with margin.
-// Growth is absorbed automatically and silently, which is the point.
-//
-// Where it genuinely cannot -- a catalogue bigger than Amazon's daily
-// transaction quota can service -- it does not fail quietly. It sizes to the
-// ceiling, writes AT CEILING into the run log, and the watchdog turns that
-// into an email. The one thing it must never do again is lose 40% of the site
-// without saying so.
+// Coverage is guarded by price-engine-watchdog: every product must still be
+// refreshed inside 24 hours, or it emails.
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
@@ -57,22 +45,18 @@ type Normalised = {
   deal_badge?: string | null;
   deal_ends?: string | null;
   deal_access?: string | null;
+  // Amazon's own label for the strikethrough: a price the item has actually
+  // sold at, or a list price. deals_live accepts a saving over 70% (and a
+  // glitch) only on Amazon's own reference price.
+  saving_basis_type?: string | null;
 };
 
 type Adapter = {
   store: string;
   ttlHours: number;
   batch: number;
-  minBatches: number;
   batchCeiling: number;
   pauseMs: number;
-  recheckHours: number;
-  // How often every product should be re-read. NOT ttlHours: that is the
-  // legal ceiling on storing a price, this is the refresh we aim for.
-  targetRefreshHours: number;
-  hotShelves?: boolean;
-  hotShare?: number;
-  hotRecheckHours?: number;
   needs: string[];
   seedUrl?: string;
   seedIds?: (doc: unknown) => string[];
@@ -81,17 +65,6 @@ type Adapter = {
     s: Secrets,
   ) => Promise<{ rows: Normalised[]; throttled?: boolean; failed?: number }>;
 };
-
-// How often cron calls this function. Must match the schedule on
-// price-engine-amazon (*/5 = 12 an hour). The sizing maths below depends on
-// it, so if the schedule ever changes, change this with it.
-const RUNS_PER_HOUR = 12;
-
-// Margin on top of the bare requirement. Absorbs the hot share, runs that
-// stop early on a throttle, and the hours when a run finds less than it asked
-// for. Without it the engine would be sized to exactly break even, and break
-// even is indistinguishable from falling behind.
-const SAFETY = 1.4;
 
 const AMZ = {
   TOKEN: "https://api.amazon.com/auth/o2/token",
@@ -111,15 +84,15 @@ let amzToken: { value: string; until: number } | null = null;
 
 async function amazonToken(s: Secrets): Promise<string> {
   if (amzToken && Date.now() < amzToken.until) return amzToken.value;
+  const form = new URLSearchParams();
+  form.set("grant_type", "client_credentials");
+  form.set("scope", "creatorsapi::default");
+  form.set("client_id", s.AMAZON_CREATORS_CLIENT_ID);
+  form.set("client_secret", s.AMAZON_CREATORS_CLIENT_SECRET);
   const r = await fetch(AMZ.TOKEN, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
-      grant_type: "client_credentials",
-      scope: "creatorsapi::default",
-      client_id: s.AMAZON_CREATORS_CLIENT_ID,
-      client_secret: s.AMAZON_CREATORS_CLIENT_SECRET,
-    }),
+    body: form,
   });
   if (!r.ok) {
     throw new Error(`token ${r.status}: ${(await r.text()).slice(0, 180)}`);
@@ -149,72 +122,26 @@ const amazon: Adapter = {
   store: "Amazon",
 
   // Fixed by Amazon's Operating Agreement 2(h): a price may be stored for 24
-  // hours. 23 leaves an hour of safety. This is a legal limit, not a tuning
-  // knob -- everything else here bends around it.
+  // hours. 23 leaves an hour of safety. A legal limit, not a tuning knob.
   ttlHours: 23,
 
   // One GetItems call takes 10 ASINs and costs ONE transaction, which is what
   // the daily quota counts.
   batch: 10,
 
-  // Sizing floor and ceiling. The run size between them is computed per run
-  // from the catalogue -- see sizeRun().
-  //
-  // The ceiling is set by the quota, not by taste: 22 batches x 288 runs =
-  // 6,336 transactions a day, 73% of the 8,640 daily allowance. The remaining
-  // 27% is deliberately left for the coupons job, the shelf checks, and hand
-  // runs. Raising it past ~28 would spend the whole allowance and start
-  // earning 429s, which cost a run its remaining batches.
-  minBatches: 12,
-  // Raised 22 -> 44 on 29 Dec. The old ceiling was set when the engine aimed
-  // at 23 hours; against an 8-hour target it binds immediately and the engine
-  // reports AT CEILING on every run without ever getting there.
-  //
-  // 44 x 288 = 12,672 transactions a day, just above the 12,146 that ran with
-  // zero throttling on 27 Dec, and it leaves the coupons job and the shelf
-  // checks their share. If Amazon does push back the run stops early by
-  // itself and records it, so this is self-limiting rather than a gamble.
+  // 44 calls x 288 runs = 12,672 transactions a day, just above the 12,146
+  // that ran with zero throttling on 27 Dec. If Amazon pushes back the run
+  // stops early by itself and records it, so this is self-limiting.
   batchCeiling: 44,
 
-  // The TPS limit for this account is 1 transaction a second, so batches are
-  // spaced just over a second apart. 22 batches is about 25 seconds of
-  // pauses, comfortably inside the 150s cron timeout.
+  // The account's limit is 1 transaction a second, so calls are spaced just
+  // over a second apart: 44 calls is about 48 seconds, inside the cron timeout.
   pauseMs: 1100,
 
-  // MJ, 29 Dec: "every single card has to update at least three times a
-  // day", and then "the whole site updates at least every 3 hours".
-  //
-  // Three times a day is 8 hours and is reachable. Every 3 hours is not, and
-  // the arithmetic is worth leaving here so nobody re-opens it:
-  //
-  //     catalogue 32,927, 288 runs a day, 10 ASINs a transaction
-  //
-  //     every 23h   17 batches    4,896 transactions a day   (what it was)
-  //     every 12h   33 batches    9,504
-  //     every  9h   43 batches   12,384
-  //     every  8h   48 batches   13,824   <- three times a day
-  //     every  3h  129 batches   37,152   <- what was asked for
-  //
-  // Amazon's baseline allowance is 8,640 a day and the most this account has
-  // ever spent without a single throttle is 12,146 (27 Dec). 37,152 is three
-  // times the allowance and four times anything proven, so every-3-hours is
-  // quota-limited, not code-limited. It needs a bigger quota, which Amazon
-  // grants on shipped revenue, or a smaller catalogue.
-  targetRefreshHours: 8,
-
-  // Rows become eligible at 3h rather than 7h. At the old value a row could
-  // not even be CONSIDERED until 7 hours had passed, which put a floor under
-  // the refresh interval no amount of capacity could get below.
-  recheckHours: 3,
-
-  hotShelves: true,
-  // The hot pass may never take more than this share of a run.
-  hotShare: 0.25,
-  // A row checked within 3h is still fresh -- 20 hours of life left. Checking
-  // it again hourly spent transactions to learn nothing.
-  hotRecheckHours: 3,
-
   needs: ["AMAZON_CREATORS_CLIENT_ID", "AMAZON_CREATORS_CLIENT_SECRET"],
+
+  // Manual seeding only (?seed=1). Day to day, new products reach live_prices
+  // through ops.catalog_sync_tick() and catalog_items, not this file.
   seedUrl: "https://blackfridaydealseveryday.com/data/amazon-asins.json",
   seedIds: (doc) =>
     ((doc as { asins?: { asin: string }[] })?.asins ?? []).map((a) => a.asin),
@@ -268,6 +195,8 @@ const amazon: Adapter = {
         deal_badge: deal?.badge ?? null,
         deal_ends: deal?.endTime ?? null,
         deal_access: deal?.accessType ?? null,
+        saving_basis_type: (priceBlock?.savingBasis?.savingBasisType ??
+                            priceBlock?.savingBasis?.type ?? null) as string | null,
       });
     }
     return { rows };
@@ -282,42 +211,6 @@ function db() {
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     { auth: { persistSession: false } },
   );
-}
-
-// Decide how big this run has to be, from the catalogue it has to cover.
-//
-// Every row must be re-checked inside ttlHours or it expires and leaves the
-// site. So the engine needs, per run:
-//
-//     catalogue x SAFETY / (ttlHours x RUNS_PER_HOUR)
-//
-// At 30,642 rows: 30642 x 1.4 / (23 x 12) = 156 items, so 16 batches. That is
-// the number that used to be typed in by hand -- now it moves on its own when
-// the catalogue does.
-//
-// Returns the batch count, and whether the catalogue has outgrown the quota
-// ceiling, which is the one case the engine cannot solve by itself.
-function sizeRun(a: Adapter, catalogue: number) {
-  const perRunNeeded = Math.ceil(
-    (catalogue * SAFETY) / (a.targetRefreshHours * RUNS_PER_HOUR),
-  );
-  const batchesNeeded = Math.ceil(perRunNeeded / a.batch);
-  const batches = Math.min(
-    a.batchCeiling,
-    Math.max(a.minBatches, batchesNeeded),
-  );
-  return {
-    batches,
-    perRunNeeded,
-    atCeiling: batchesNeeded > a.batchCeiling,
-    // The biggest catalogue this engine can keep fresh at full stretch, for
-    // the alert to quote. Past this, the fix is a bigger quota or a smaller
-    // catalogue -- not a tweak in here.
-    maxCatalogue: Math.floor(
-      (a.batchCeiling * a.batch * a.targetRefreshHours * RUNS_PER_HOUR) /
-        SAFETY,
-    ),
-  };
 }
 
 async function secrets(sb: ReturnType<typeof db>): Promise<Secrets> {
@@ -354,46 +247,6 @@ async function seed(sb: ReturnType<typeof db>, a: Adapter): Promise<number> {
   return rows.length;
 }
 
-async function hotIds(sb: any, a: Adapter): Promise<string[]> {
-  if (!a.seedUrl) return [];
-  const res = await fetch(a.seedUrl);
-  if (!res.ok) return [];
-  const doc = await res.json() as {
-    asins?: { asin: string; category?: string; subcategory?: string }[];
-  };
-  const shelfOf = new Map<string, string>();
-  for (const r of doc.asins ?? []) {
-    if (r?.asin) shelfOf.set(r.asin, `${r.category ?? "?"}/${r.subcategory ?? "?"}`);
-  }
-  if (!shelfOf.size) return [];
-
-  const staleBefore = new Date(
-    Date.now() - (a.hotRecheckHours ?? 1) * 3600_000,
-  ).toISOString();
-  const { data } = await sb
-    .from("live_prices")
-    .select("external_id, discount, fetched_at")
-    .eq("store", a.store)
-    .eq("in_stock", true)
-    .not("discount", "is", null)
-    .order("discount", { ascending: false })
-    .limit(4000);
-
-  const perShelf = new Map<string, number>();
-  const out: string[] = [];
-  const rows = (data ?? []) as { external_id: string; discount: number | null; fetched_at: string }[];
-  for (const row of rows) {
-    const id = row.external_id;
-    const shelf = shelfOf.get(id);
-    if (!shelf) continue;
-    const n = perShelf.get(shelf) ?? 0;
-    if (n >= 3) continue;
-    perShelf.set(shelf, n + 1);
-    if (row.fetched_at <= staleBefore) out.push(id);
-  }
-  return out;
-}
-
 Deno.serve(async (req: Request) => {
   const sb = db();
   const started = new Date().toISOString();
@@ -425,54 +278,19 @@ Deno.serve(async (req: Request) => {
       throw new Error(`${a.store}: missing ${missing.join(", ")}`);
     }
 
-    // Size this run to the catalogue it has to keep alive.
-    const { count: catalogueCount } = await sb.from("live_prices")
-      .select("external_id", { count: "exact", head: true })
-      .eq("store", a.store);
-    const catalogue = catalogueCount ?? 0;
-    const size = sizeRun(a, catalogue);
-    const roomFor = a.batch * size.batches;
-
-    note += `catalogue ${catalogue}, target ${a.targetRefreshHours}h, ` +
-      `sized ${size.batches}x${a.batch}=${roomFor}; `;
-    if (size.atCeiling) {
-      // Said out loud, every run, so the watchdog can see it and so this can
-      // never again be a silent 40% loss. Needs a bigger quota or a smaller
-      // catalogue; there is nothing left to tune in here.
-      note += `AT CEILING: needs ${size.perRunNeeded}/run, ceiling gives ` +
-        `${roomFor}; catalogue over ${size.maxCatalogue} cannot be kept fresh; `;
-    }
-
-    const cutoff = new Date(Date.now() - a.recheckHours * 3600_000).toISOString();
-
-    const { data: due, error } = await sb
-      .from("live_prices")
-      .select("external_id")
-      .eq("store", a.store)
-      .lte("fetched_at", cutoff)
-      .order("fetched_at", { ascending: true })
-      .limit(roomFor);
+    // What is due, in tier order, from the database. See the top of this file.
+    const roomFor = a.batch * a.batchCeiling;
+    const { data: due, error } = await sb.rpc("engine_due_ids", {
+      p_store: a.store, p_limit: roomFor,
+    });
     if (error) throw error;
-
-    let ids: string[] = (due ?? []).map((r) => r.external_id as string);
-
-    // The hot pass goes first but may never take the whole run. Taken whole,
-    // it filled every slot on 56 runs of 290 and starved the queue -- see the
-    // note at the top of this file.
-    if (a.hotShelves && a.seedUrl) {
-      try {
-        const hot = await hotIds(sb, a);
-        if (hot.length) {
-          const cap = Math.max(1, Math.floor(roomFor * (a.hotShare ?? 0.25)));
-          const picked = hot.slice(0, cap);
-          const seen = new Set(picked);
-          ids = picked.concat(ids.filter((i) => !seen.has(i))).slice(0, roomFor);
-          note += `${picked.length} hot of ${hot.length} (cap ${cap}); `;
-        }
-      } catch {
-        note += "hot pass skipped; ";
-      }
-    }
+    const dueRows = (due ?? []) as { external_id: string; tier: number }[];
+    const ids: string[] = dueRows.map((r) => r.external_id);
+    const byTier = [0, 0, 0, 0];
+    for (const r of dueRows) byTier[r.tier] = (byTier[r.tier] ?? 0) + 1;
+    note += `due ${ids.length} of room ${roomFor} (front ${byTier[1]}, ` +
+      `showable ${byTier[2]}, rest ${byTier[3]}); `;
+    if (ids.length >= roomFor) note += "BACKLOG: queue fuller than one run; ";
 
     const rows: Record<string, unknown>[] = [];
     const expires = new Date(Date.now() + a.ttlHours * 3600_000).toISOString();
@@ -503,6 +321,8 @@ Deno.serve(async (req: Request) => {
         updated++;
       }
 
+      // Asked about, not returned: Amazon no longer offers it. It leaves the
+      // site on this write, not at the end of its 23 hours.
       for (const id of slice) {
         if (!seenNow.has(id)) {
           rows.push({
