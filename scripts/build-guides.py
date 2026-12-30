@@ -119,7 +119,7 @@ def page(title, description, slug, updated, body, back_label="All guides", back_
   footer a{{color:var(--muted);}}
 </style>
 <link rel="stylesheet" href="../css/stage.css?{_v("css/stage.css")}">
-<link rel="stylesheet" href="../css/ebf-card.css?v=65f1bfb8">
+<link rel="stylesheet" href="../css/ebf-card.css?v=46f502f3">
 <script src="../js/hallway.js?{_v("js/hallway.js")}" defer></script>
 {page_shell.overlay_tags()}
 {subscribe_block.head_tags(prefix="../")}

@@ -246,7 +246,7 @@ footer{margin-top:50px;color:#8d8372;font-size:13px;line-height:1.6;}
 <style>{css}</style>
 {page_shell.overlay_tags()}
 <script type="application/ld+json">{json.dumps(breadcrumb)}</script>
-<link rel="stylesheet" href="/css/ebf-card.css?v=65f1bfb8">
+<link rel="stylesheet" href="/css/ebf-card.css?v=46f502f3">
 <link rel="stylesheet" href="/css/glitch-page.css?v=46c94efb">
 </head>
 <body data-dept="glitch">

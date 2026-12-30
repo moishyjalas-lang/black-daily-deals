@@ -3064,7 +3064,7 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>{CSS}{PINBAR_CSS}</style>
 <link rel="stylesheet" href="/css/stage.css?{_v("css/stage.css")}">
-<link rel="stylesheet" href="/css/ebf-card.css?v=65f1bfb8">
+<link rel="stylesheet" href="/css/ebf-card.css?v=46f502f3">
 <!-- The showroom hallway. It belongs behind these pages exactly as it
      does behind the rest of the site -- flat black here while every
      other page has the room behind it is the thing that looks wrong. -->

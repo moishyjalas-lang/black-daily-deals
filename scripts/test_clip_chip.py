@@ -65,16 +65,17 @@ class LooksUnchanged(unittest.TestCase):
     and nothing else -- no colour, size, gradient or spacing."""
 
     def test_it_says_it_can_be_pressed(self):
-        self.assertIn(".ebf-coupon-clip{ cursor:pointer; }", CSS)
+        """It fires his celebration, so it must not claim to be inert."""
+        rule = re.search(r"^\.ebf-coupon-clip\{(.*?)^\}", CSS, re.S | re.M)
+        self.assertIsNotNone(rule, "the chip's rule is missing")
+        self.assertIn("cursor: pointer;", rule.group(1))
 
-    def test_the_press_styling_touches_nothing_visual(self):
-        rule = re.search(r"\.ebf-coupon-clip\{ cursor:pointer; \}", CSS)
-        self.assertIsNotNone(rule, "the cursor rule is missing")
-        hover = re.search(r"\.ebf-coupon-clip:hover\{([^}]*)\}", CSS)
-        self.assertIsNotNone(hover)
-        for banned in ("color", "background", "font-size", "padding",
-                       "border-radius", "border:"):
-            self.assertNotIn(banned, hover.group(1))
+    def test_there_is_only_one_cursor_rule_for_it(self):
+        """A second rule saying pointer was added first and lost: equal
+        specificity, earlier in the file. One property, one rule."""
+        cursors = re.findall(r"\.ebf-coupon-clip[^{]*\{[^}]*cursor\s*:", CSS)
+        self.assertEqual(len(cursors), 1,
+                         "two rules set this chip's cursor; they will fight")
 
 
 if __name__ == "__main__":

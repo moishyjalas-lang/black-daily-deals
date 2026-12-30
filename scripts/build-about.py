@@ -237,7 +237,7 @@ def main() -> int:
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>{CSS}</style>
 <link rel="stylesheet" href="/css/stage.css?{_v("css/stage.css")}">
-<link rel="stylesheet" href="/css/ebf-card.css?v=65f1bfb8">
+<link rel="stylesheet" href="/css/ebf-card.css?v=46f502f3">
 <script src="/js/hallway.js?{_v("js/hallway.js")}" defer></script>
 {page_shell.overlay_tags()}
 <script type="application/ld+json">{json.dumps(org, ensure_ascii=False)}</script>

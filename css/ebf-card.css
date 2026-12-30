@@ -1527,14 +1527,6 @@ a.card[data-stale-hours] .off.on-shot .ebf-off-pill{
    is no code at all, you tick a box on Amazon's own page. Drawing it as a
    button would promise an action that does not exist, so this is a plain
    label — readable, not pressable, no hover, no cursor change. */
-/* The clip chip is a span, not a link: the CARD is already the <a> to Amazon,
-   and an anchor inside an anchor is invalid. A press fires MJ's celebration
-   and the click carries on up to the card. These two lines only say it can be
-   pressed -- no colour, size, gradient or spacing is touched, so it looks
-   exactly as he designed it. */
-.ebf-coupon-clip{ cursor:pointer; }
-.ebf-coupon-clip:hover{ filter:brightness(1.05); }
-
 .ebf-coupon-clip{
   display: inline-flex;
   align-items: center;
@@ -1548,7 +1540,13 @@ a.card[data-stale-hours] .off.on-shot .ebf-off-pill{
   font-weight: 800;
   letter-spacing: .01em;
   white-space: nowrap;
-  cursor: default;
+  /* pointer, not default: 30 Dec the chip gained a press that fires MJ's
+     celebration and then lets the click reach the card, which opens the
+     Amazon page where the tick-box is. It was 'default' while it really
+     was inert. A second rule saying pointer was added first and lost --
+     equal specificity, and it sat earlier in the file. One property,
+     one rule. */
+  cursor: pointer;
   /* never wider than the strip it sits in: an overflowing chip pushed past
      the card's right edge on the first build */
   max-width: 100%;
