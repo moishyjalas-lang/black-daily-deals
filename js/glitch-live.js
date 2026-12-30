@@ -6,9 +6,16 @@
  * a breach. So these rows are read in the shopper's browser at the moment
  * they look, and nothing here is written back.
  *
- * 80% off and up, computed from the prices rather than read from a discount
- * field, exactly as js/amazon-live.js and scripts/offer_rules.py do it. A
- * merchant's stated discount is a claim; the two prices are the fact.
+ * 30 Dec 2026: a glitch must be PROVEN, and the database decides it.
+ *
+ * This page used to take any row 80% off its list price. A list price is a
+ * number a seller types, so the top "glitch" was cheap earbuds "was $299.99,
+ * now $23.98" -- a saving that never existed. It now reads deals_live where
+ * glitch = true: 60% off or more against Amazon's OWN reference price (its
+ * WAS_PRICE, what the item has actually sold for), or 60-70% off on a deal
+ * Amazon itself is running. The same rule feeds the homepage, alerts and
+ * posts, so no page can disagree about what a glitch is. The price engine
+ * rechecks every glitch at least every 10 minutes, so one that closes leaves.
  *
  * Every card carries "Glitch price, may not last". Not conditional, not
  * collapsible, not shown only on hover: stores do cancel these orders, and a
@@ -17,9 +24,8 @@
 (function () {
   'use strict';
 
-  var API = 'https://ncdmhmgkurfphdrjvhin.supabase.co/rest/v1/live_prices_fresh';
+  var API = 'https://ncdmhmgkurfphdrjvhin.supabase.co/rest/v1/deals_live';
   var KEY = 'sb_publishable_JlZwPcWeKy6vgN8LH8jSFw_zXZUx_2j';  // read-only
-  var GLITCH_AT = 80;
   var MAX = 48;
   var WARNING = 'Glitch price, may not last';
 
@@ -77,9 +83,9 @@
     return a;
   }
 
-  fetch(API + '?select=external_id,title,price,original_price,in_stock,' +
-        'image_url,affiliate_url,deal_ends&store=eq.Amazon&in_stock=is.true' +
-        '&original_price=not.is.null&order=discount.desc.nullslast&limit=400', {
+  fetch(API + '?select=external_id,title,price,original_price,image_url,' +
+        'affiliate_url,deal_ends,deal_badge,fetched_at,pct_off' +
+        '&store=eq.Amazon&glitch=is.true&order=pct_off.desc&limit=' + MAX, {
     headers: { apikey: KEY, accept: 'application/json' }
   })
     .then(function (r) { return r.ok ? r.json() : []; })
@@ -87,10 +93,9 @@
     .then(function (rows) {
       var hits = [];
       for (var i = 0; i < rows.length; i++) {
-        if (rows[i].in_stock !== true) continue;
         if (hasEnded(rows[i])) continue;
         var off = offOf(rows[i]);
-        if (off === null || off < GLITCH_AT) continue;
+        if (off === null) continue;
         hits.push([rows[i], off]);
       }
       hits.sort(function (x, y) { return y[1] - x[1]; });
@@ -98,9 +103,8 @@
       if (!hits.length) {
         var p = document.createElement('p');
         p.className = 'empty';
-        p.textContent = 'Nothing on Amazon is at ' + GLITCH_AT +
-          '% off right now. This shelf fills itself the moment something is, ' +
-          'so it is worth another look later.';
+        p.textContent = 'No proven glitch price on Amazon right now. This shelf ' +
+          'fills itself the moment one appears, so it is worth another look later.';
         grid.parentNode.insertBefore(p, grid);
         return;
       }

@@ -112,6 +112,14 @@ def money(v) -> str:
 
 def catalogue_glitches() -> list:
     """Feed-store items at 80%+, judged on prices, never a stated discount."""
+    # 30 Dec 2026: no feed product is baked onto the glitch page any more.
+    # A glitch must be PROVEN -- 60%+ off against a reference price the store
+    # itself stands behind -- and that rule lives once, in the deals_live view
+    # the page reads through js/glitch-live.js. A feed's list price is a
+    # number the merchant typed, the same kind of claim that made cheap
+    # earbuds "was $299.99, now $23.98" the top glitch on 30 Dec. Baking feed
+    # items at 80%+ here would put a second, looser rule on the same page.
+    return []
     try:
         rows = json.loads(CATALOG.read_text(encoding="utf-8"))
     except OSError:
@@ -163,15 +171,13 @@ def main() -> int:
     rows = catalogue_glitches()
     checked = datetime.now(timezone.utc).strftime("%-d %B %Y")
 
-    desc = ("Prices at 80% off and more, the band where a sale starts looking "
-            "like a mistake. Stores do cancel these, so every one carries the "
-            "same warning.")
+    desc = ("Prices 60% or more below what the item really sells for, checked "
+            "against Amazon's own price history. Stores do cancel these, so every "
+            "one carries the same warning.")
 
     empty_note = """
-  <p class="empty">No feed-store item is at 80% off right now. That is the
-  honest state of the shelf rather than a fault: padding it with 60%-off rows
-  relabelled as glitches would make the word mean nothing. Amazon's live
-  glitches load below as soon as the page opens.</p>"""
+  <p class="empty">Glitches are checked live, so they load below as soon
+  as the page opens.</p>"""
 
     breadcrumb = {
         "@context": "https://schema.org", "@type": "BreadcrumbList",
@@ -269,8 +275,9 @@ footer{margin-top:50px;color:#8d8372;font-size:13px;line-height:1.6;}
   </h1>
   <div class="updated">Checked {checked}</div>
 
-  <p class="standfirst">Everything here is 80% off or more &mdash; the band
-  where a sale stops looking like a sale and starts looking like a mistake.
+  <p class="standfirst">Everything here is 60% or more below what the item
+  really sells for &mdash; measured against Amazon&rsquo;s own price, not a list
+  price anyone can type. The band where a sale starts looking like a mistake.
   Which is exactly what some of them are.</p>
 
   <p class="banner">{WARNING}. Stores do cancel these orders, sometimes days
