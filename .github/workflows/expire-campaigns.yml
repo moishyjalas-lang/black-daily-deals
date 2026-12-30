@@ -1,0 +1,50 @@
+# Creator campaigns retire themselves.
+#
+# MJ, 30 Dec: "we fill in a card with a creator and we can write into our
+# system with a clear expiration date when it should turn into static."
+#
+# Why this is its own daily job and not part of a bigger one: it needs NOTHING
+# from Amazon. Reading a campaign IN needs a signed-in browser and cannot run
+# at night; this only compares a date we already hold, so it can run every
+# morning and can never fail for want of a browser.
+#
+# What it was missing: on the day this shipped, IT Cosmetics had been dead for
+# 13 days and was still treated as a live 30% campaign, 8 more ended on 31
+# December with nothing watching, and 21 had no end date at all.
+name: Retire ended Creator campaigns
+
+on:
+  schedule:
+    # 06:41 UTC daily. Off the hour on purpose -- the hour is where every
+    # other scheduler queues. Early enough that a campaign ending today is
+    # marked before MJ looks at the site.
+    - cron: "41 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: commits-to-main
+  cancel-in-progress: false
+
+jobs:
+  expire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Mark campaigns that have ended, warn on the ones about to
+        run: python3 scripts/expire-campaigns.py
+
+      - name: Commit the status change
+        run: |
+          scripts/publish.sh "Campaigns: retire the ones that ended" "EBF campaign expiry"
+
+      - name: Refuse to finish having built something and not committed it
+        if: always()
+        run: python3 scripts/check-all-committed.py

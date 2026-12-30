@@ -133,6 +133,20 @@ STEPS = [
         "reasonable as the first three.",
     ),
     (
+        "A Creator campaign stops counting on its own end date",
+        ["python3", "scripts/test_expire_campaigns.py"],
+        "Nothing checked these dates at all. IT Cosmetics ended on 17 "
+        "December and was still treated as a live 30% campaign thirteen days "
+        "later; eight more were due to end on 31 December with nothing "
+        "watching; 21 had no end date and could never expire. The rate is "
+        "never shown to a shopper, so an expired campaign does not lie to "
+        "anyone browsing -- it lies to us, and we push the wrong brands on "
+        "the strength of it. The check needs nothing from Amazon, so it can "
+        "run at night; and it never invents an end date for a campaign that "
+        "has none, because that would be inventing a fact about someone "
+        "else's brand agreement.",
+    ),
+    (
         "Nothing sits in a department Amazon does not file it under",
         ["python3", "scripts/test_shelf_department.py"],
         "9,456 of 26,115 product slots -- 36% -- were in the wrong "
