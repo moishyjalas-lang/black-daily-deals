@@ -320,9 +320,47 @@
     return true;
   }
 
+  /* THE CARD, RAISED BY MJ'S OWN BUTTON.
+     30 Dec, and this is the thing that was misread for two days. The card a
+     visitor sees on the panel pages is NOT the overlay button working -- it is
+     start() firing One Tap by itself on page load. On /signin that auto-prompt
+     was switched off, so the doors had nothing, and the invisible overlay has
+     never signed anybody in anywhere.
+
+     So the pill asks for the card itself. prompt() is a supported call, it is
+     the same card, and because a person has just pressed a button there is no
+     question of it arriving uninvited.
+
+     It returns what Google decided, so a card that does not appear can be
+     SAID rather than leaving another dead-looking button. */
+  function promptNow() {
+    return new Promise(function (resolve) {
+      var settled = false;
+      function done(v) { if (!settled) { settled = true; resolve(v); } }
+      try { google.accounts.id.cancel(); } catch (e) {}
+      try {
+        google.accounts.id.prompt(function (n) {
+          /* A display moment means the card is up; everything else is Google
+             declining, and the reason is worth passing back. */
+          if (n.isDisplayMoment && n.isDisplayMoment()) return done({ shown: true });
+          if (n.isSkippedMoment && n.isSkippedMoment()) {
+            return done({ shown: false, why: (n.getSkippedReason && n.getSkippedReason()) || 'skipped' });
+          }
+          if (n.isNotDisplayed && n.isNotDisplayed()) {
+            return done({ shown: false, why: (n.getNotDisplayedReason && n.getNotDisplayedReason()) || 'not displayed' });
+          }
+        });
+      } catch (e) { return done({ shown: false, why: e.message }); }
+      /* Chrome's own chooser reports no moment while it sits waiting, so no
+         answer inside three seconds means it is on screen. */
+      setTimeout(function () { done({ shown: true, assumed: true }); }, 3000);
+    });
+  }
+
   window.EBFOneTap = {
     fedcmAvailable: fedcmAvailable,
     signInWithGoogle: signInWithGoogle,
+    promptNow: async function () { await ensureInit(); return promptNow(); },
     renderButton: async function (el, opts) {
       if (!el) return false;
       await ensureInit();
