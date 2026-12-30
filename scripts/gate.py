@@ -133,6 +133,19 @@ STEPS = [
         "reasonable as the first three.",
     ),
     (
+        "The Amazon clip-coupon chip is pressable, and never claims a code",
+        ["python3", "scripts/test_clip_chip.py"],
+        "MJ: \"there isn't even a coupon to copy over there. The whole effect "
+        "is gone.\" He was right. An Amazon clip coupon has NO code -- it is a "
+        "tick-box on Amazon's page -- so the chip was a plain span, correct "
+        "and completely dead, while his confetti fired on 4 store codes and "
+        "none of the 19 Amazon ones. It is now a link to the product with his "
+        "full celebration on press. Both halves are held here: it must stay "
+        "pressable, and it must never offer to copy a code that does not "
+        "exist, nor open the banner whose artwork says a code is ready to "
+        "paste.",
+    ),
+    (
         "Empty shelves are searched with words Amazon can match",
         ["python3", "scripts/test_discover_keywords.py"],
         "51 shelves sat empty for days while Amazon sold plenty of what they "

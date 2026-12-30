@@ -1226,11 +1226,47 @@
        and it is the larger saving nine times in ten. */
     var amz = amazonCoupon(card);
     if (amz) {
-      var tag = d.createElement('span');
+      /* A LINK, not a dead label -- and still never a copy button.
+
+         MJ, 29 Dec: "there isn't even a coupon to copy over there. The
+         whole effect is gone."
+
+         He is right about what he saw, and it was not a regression. An
+         Amazon clip coupon carries NO CODE -- zero of 39 entries have
+         one, because the coupon is a tick-box on Amazon's own product
+         page. So this chip could never copy anything, and it was built
+         as a plain span: correct, and completely dead to the touch. That
+         left his copy effect firing on 4 store codes and on none of the
+         19 Amazon items that have a coupon.
+
+         His copied-banner artwork cannot be borrowed for it. That art
+         says, in his own lettering, that a code is ready to paste. There
+         is no code, so showing it would print a lie in his own design.
+
+         So the chip now does the TRUE action: it opens the product on
+         Amazon, which is where the tick-box lives, and it carries the
+         same press sparkle the copy buttons use. Something to press, an
+         effect when pressed, and nothing promised that cannot be done. */
+      var clipHref = '';
+      var clipLink = card.querySelector('a[href*="amazon."]');
+      if (clipLink) clipHref = clipLink.getAttribute('href') || '';
+      var tag = d.createElement(clipHref ? 'a' : 'span');
       tag.className = 'ebf-coupon ebf-coupon-clip';
-      tag.setAttribute('title', amz.text + ' \u2014 clip it on Amazon at checkout');
-      /* NOT a button. There is no code and nothing to copy, so a control
-         that looks pressable would promise an action it cannot perform.
+      if (clipHref) {
+        tag.setAttribute('href', clipHref);
+        tag.setAttribute('target', '_blank');
+        tag.setAttribute('rel', 'nofollow sponsored noopener');
+        tag.addEventListener('click', function (ev) {
+          /* His full celebration -- confetti and coins -- same as a
+             copied code. Taking the coupon IS the moment, whether the
+             shopper copies a code or goes to tick Amazon's box. The
+             browser still follows the link; this only decorates it. */
+          try { celebrate(tag); } catch (err) {}
+        });
+      }
+      tag.setAttribute('title', amz.text + ' \u2014 tick the coupon box on Amazon');
+      /* Never a COPY button: there is no code, so a control offering to
+         copy would promise an action it cannot perform.
 
          The SHORT form is shown, not the source's sentence. "Apply $4.50
          coupon" ran past the right edge of the card on the first build --
