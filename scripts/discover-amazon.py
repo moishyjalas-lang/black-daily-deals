@@ -205,6 +205,58 @@ def fillable(shelf):
     return not shelf.startswith(NEVER_DISCOUNTED)
 
 
+# The words Amazon actually sells these under.
+#
+# 30 Dec. After the department-plus-head-noun fix, finds went 5 -> 143 a run
+# and the empty count fell 51 -> 47 -> 37 -> 35. Then it stalled: the last
+# pass found ten.
+#
+# The 35 left over are the ones whose slug is OUR invention and nobody else's
+# phrase. "bowls-hydration" is not a thing anyone sells. Amazon has thousands
+# of discounted dog bowls and could never match that string, nor "pets bowls".
+# Same for "nippers-snips", "line-spooling-accessories" and
+# "waterless-wash-treatments".
+#
+# So: a shelf may name the term it is really about. Nothing is invented here
+# -- each is the ordinary shop word for what that shelf holds. Where a shelf
+# is not listed, the department-plus-head-noun rule still applies.
+SHELF_TERMS = {
+    "auto/buckets-grit-guards-kits": "car wash bucket grit guard",
+    "auto/dash-mounted-holders": "dashboard phone mount",
+    "auto/drying-mitts": "car drying towel microfiber",
+    "auto/upholstery-care": "car upholstery cleaner",
+    "auto/waterless-wash-treatments": "waterless car wash spray",
+    "beauty/brush-sets": "makeup brush set",
+    "beauty/drying-hoods": "bonnet hair dryer",
+    "collectibles-art/models-kits": "model kit scale",
+    "collectibles-art/sports-memorabilia": "signed sports memorabilia",
+    "electronics/cases-holsters-sleeves": "phone case holster",
+    "electronics/screen-expanders-magnifiers": "screen magnifier",
+    "electronics/selector-switch-boxes": "hdmi switch box",
+    "electronics/stereo-jack-cables": "3.5mm aux cable",
+    "electronics/video-surveillance": "security camera",
+    "garden/irrigation-systems-hoses-watering-cans": "garden hose watering",
+    "home/wood-conditioners-waxes-oils": "wood polish wax",
+    "mens-grooming/epilators-groomers-trimmers": "beard trimmer",
+    "mens-grooming/gillette-shaving-systems": "razor blades refill",
+    "mens-grooming/microdermabrasion-devices": "facial cleansing brush",
+    "office-school/end-tab-classification-folders": "file folders",
+    "office-school/envelope-stamp-moisteners": "envelope sealer",
+    "outdoors/accessory-keychain-carabiners": "carabiner keychain",
+    "outdoors/hydration-filtration": "water filter bottle",
+    "outdoors/line-spooling-accessories": "fishing line spooler",
+    "outdoors/nippers-snips": "fishing line cutter",
+    "pets/bowls-hydration": "dog bowl water",
+    "pets/litter-housebreaking": "cat litter box",
+    "pets/litter-waste-receptacle-refills": "litter genie refill",
+    "sports/golf-club-bag-accessories": "golf bag accessories",
+    "tools/combination-wrenches": "wrench set",
+    "toys/games-accessories": "board game accessories",
+    "toys/pegged-puzzles": "wooden peg puzzle toddler",
+    "videogames/gaming-chairs-desks": "gaming chair",
+}
+
+
 def shelf_queries(shelf):
     """The keywords to try for an empty shelf, best guess first.
 
@@ -224,6 +276,11 @@ def shelf_queries(shelf):
 
     Both are tried, in that order, and a shelf only needs one of them to hit.
     """
+    term = SHELF_TERMS.get(shelf)
+    if term:
+        # its real shop word first, then the old guess as a fallback
+        dept, sub = shelf.split("/", 1)
+        return [term, "%s %s" % (shelf_name(dept), shelf_name(sub).split(" ")[0])]
     dept, sub = shelf.split("/", 1)
     dept_words = shelf_name(dept)
     sub_words = shelf_name(sub)
