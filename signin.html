@@ -298,8 +298,8 @@
 </main>
 
 <script src="/js/supabase-config.js?v=c887ca27"></script>
-<script src="/js/signin.js?v=6eef1f77"></script>
-<script src="/js/one-tap.js?v=aa1f2641"></script>
+<script src="/js/signin.js?v=93faab58"></script>
+<script src="/js/one-tap.js?v=193e73b2"></script>
 <script>
 (function () {
   var grid = document.getElementById('su-grid');
@@ -439,7 +439,14 @@
      the pill keeps its old click handler, which goes the redirect way. Uglier,
      shows Supabase's name, still opens the door. */
   if (googlePill) {
-    if (window.EBFOneTap && window.EBFOneTap.renderButton) {
+    /* THE GOLD PILL KEEPS THE CLICK where the browser can raise Google's
+       pop-up by itself. Nothing is painted over it, so there is no invisible
+       frame to swallow a press and no way for this button to look alive while
+       being dead. The overlay below remains only for a browser that cannot. */
+    if (window.EBFOneTap && window.EBFOneTap.fedcmAvailable
+        && window.EBFOneTap.fedcmAvailable()) {
+      googlePill.dataset.direct = 'on';
+    } else if (window.EBFOneTap && window.EBFOneTap.renderButton) {
       var cover = document.createElement('div');
       cover.className = 'gsi-cover';
       googlePill.style.position = 'relative';
@@ -487,6 +494,18 @@
        Guarded here rather than in a second listener, so there is one place
        that decides and nothing left to disagree with it. */
     if (id === 'google' && b.dataset.gsi === 'on') return;
+
+    /* The pill raises Google's pop-up itself, and SAYS so when Google refuses.
+       Silence here is what made this button look dead for days. */
+    if (id === 'google' && b.dataset.direct === 'on') {
+      b.disabled = true;
+      window.EBFOneTap.signInWithGoogle().catch(function (err) {
+        if (!(err && err.cancelled) && window.EBFAuth && EBFAuth.say) {
+          EBFAuth.say('Google sign-in failed: ' + (err && err.message ? err.message : 'please try again'), 'error');
+        }
+      }).then(function () { b.disabled = false; });
+      return;
+    }
 
     if (id === 'email') {
       row.classList.add('on');

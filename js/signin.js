@@ -112,6 +112,11 @@
   var EBFAuth = {
     providers: function () { return PROVIDERS.slice(); },
 
+    /* Exposed so /signin can report a refused Google sign-in in the same
+       voice as every other message on the site, instead of logging it to a
+       console no shopper opens. */
+    say: function (msg, kind) { say(msg, kind); },
+
     get: function (id) {
       for (var i = 0; i < PROVIDERS.length; i++) {
         if (PROVIDERS[i].id === id) return PROVIDERS[i];
@@ -339,6 +344,22 @@
          address on MJ's own sign-in screen. */
       if (id === 'google' && b.dataset.gsi === 'on') return;
 
+      /* The pill raises Google's pop-up itself. A refusal is SAID, not
+         swallowed -- the whole fault with the old overlay was that a dead
+         button and a working one looked exactly alike. */
+      if (id === 'google' && b.dataset.direct === 'on') {
+        b.disabled = true;
+        window.EBFOneTap.signInWithGoogle().then(function () {
+          try { EBFAuth.close(); } catch (e) {}
+        }).catch(function (err) {
+          if (!(err && err.cancelled)) {
+            say(err && err.message ? 'Google sign-in failed: ' + err.message
+                                   : 'Google sign-in failed.', 'error');
+          }
+        }).then(function () { b.disabled = false; });
+        return;
+      }
+
       EBFAuth.start(id);
     });
 
@@ -396,8 +417,21 @@
     return oneTapLoading;
   }
 
+  /* MJ'S PILL KEEPS THE CLICK.
+     Where the browser can raise Google's pop-up on its own -- every Chrome,
+     and that is almost everyone here -- nothing is painted over the gold pill
+     at all. The pill is pressed, the page calls Google, Google draws the same
+     chooser it always did. His button, Google's pop-up, both of the two
+     things he asked for.
+
+     The invisible overlay stays ONLY as the fallback for a browser that
+     cannot do it, because there the grey button is the single honest way in. */
   function mountGoogleButton(gPill) {
     ensureOneTap().then(function () {
+      if (window.EBFOneTap.fedcmAvailable && window.EBFOneTap.fedcmAvailable()) {
+        gPill.dataset.direct = 'on';
+        return true;
+      }
       var cover = document.createElement('div');
       cover.className = 'ebf-sp-gsi';
       gPill.style.position = 'relative';

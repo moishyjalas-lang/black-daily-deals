@@ -113,7 +113,7 @@
 
   /* A failed exchange must not look like a success. The session is only
    * written once Supabase has actually handed one back. */
-  async function onCredential(response, rawNonce) {
+  async function onCredential(response, rawNonce, loud) {
     try {
       var session = await exchange(response.credential, rawNonce);
       var store = {
@@ -139,10 +139,15 @@
       // Let the rest of the page react exactly as it does after the redirect.
       document.dispatchEvent(new CustomEvent('ebf:signed-in', { detail: { via: 'one-tap' } }));
     } catch (err) {
-      // Quiet on purpose: the visitor did not ask for this box, so a red error
-      // over a page they are reading would be worse than nothing. The ordinary
-      // Sign in button is still there and still works.
+      // Quiet on purpose for the UNINVITED card: the visitor did not ask for
+      // that box, so a red error over a page they are reading would be worse
+      // than nothing. The ordinary Sign in button is still there.
+      //
+      // Loud when somebody PRESSED a button. They are waiting for an answer,
+      // and silence there is the exact fault that left the gold pill looking
+      // dead for days. The caller shows the message.
       if (window.console) console.warn('[one-tap] ' + err.message);
+      if (loud) throw err;
     }
   }
 
@@ -248,7 +253,76 @@
      Not gated by the cooldown or by asRecentlyAsked: that governs the card
      that appears uninvited. Somebody standing on the sign-in page pressing a
      button has invited it. */
+  /* MJ'S OWN BUTTON, GOOGLE'S OWN POP-UP.
+     What he asked for, in his words: he loves the pop-up that Google puts on
+     the screen, AND the thing you press has to be his gold "Continue with
+     Google" pill. Both. Not one or the other.
+
+     The old arrangement could only give him one of the two honestly. Google's
+     renderButton paints THEIR grey button, so it was rendered invisible on top
+     of the gold pill to steal the click. That overlay is what kept dying: the
+     press landed inside Google's frame, Google declined to act, and the frame
+     swallowed the press so the page could not even tell it had happened. A
+     button nobody can see failing is a button nobody can fix.
+
+     navigator.credentials.get() raises the SAME pop-up -- it is Chrome's
+     FedCM chooser, the identical screen Google's own button opens -- but the
+     page makes the call itself. So the gold pill keeps the click, keeps its
+     look, and a refusal comes back here as an error we can show instead of
+     silence.
+
+     mediation 'required' means the chooser is always drawn. Nobody is ever
+     signed in without seeing it and choosing, which is MJ's standing rule.
+
+     Supabase still gets the raw nonce and Google still gets the hash, exactly
+     as the header of this file explains -- that part is unchanged, and it is
+     the part that breaks in production when it is got wrong. */
+  function fedcmAvailable() {
+    return typeof window !== 'undefined' &&
+           'IdentityCredential' in window &&
+           !!(navigator.credentials && navigator.credentials.get) &&
+           !!(window.crypto && crypto.subtle);
+  }
+
+  async function signInWithGoogle() {
+    if (!fedcmAvailable()) throw new Error('this browser cannot show the Google pop-up');
+    /* Any card left open by the uninvited prompt holds the single FedCM slot
+       and would make this call fail before Google ever saw it. */
+    try {
+      if (window.google && google.accounts && google.accounts.id) google.accounts.id.cancel();
+    } catch (e) {}
+
+    var nonce = await makeNonce();
+    var cred;
+    try {
+      cred = await navigator.credentials.get({
+        identity: {
+          providers: [{
+            configURL: 'https://accounts.google.com/gsi/fedcm.json',
+            clientId: CLIENT_ID,
+            nonce: nonce.hashed
+          }]
+        },
+        mediation: 'required'
+      });
+    } catch (err) {
+      /* Closing the chooser is a decision, not a fault, and must not put a red
+         error in front of somebody who simply changed their mind. */
+      if (err && (err.name === 'AbortError' || err.name === 'NotAllowedError')) {
+        var quiet = new Error('cancelled');
+        quiet.cancelled = true;
+        throw quiet;
+      }
+      throw err;
+    }
+    if (!cred || !cred.token) throw new Error('Google did not return a sign-in token');
+    await onCredential({ credential: cred.token }, nonce.raw, true);
+    return true;
+  }
+
   window.EBFOneTap = {
+    fedcmAvailable: fedcmAvailable,
+    signInWithGoogle: signInWithGoogle,
     renderButton: async function (el, opts) {
       if (!el) return false;
       await ensureInit();
