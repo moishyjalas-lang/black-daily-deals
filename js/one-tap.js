@@ -185,7 +185,32 @@
     return initPromise;
   }
 
+  /* NEVER ON THE SIGN-IN PAGE, AND NOT FOR TIDINESS.
+     Chrome allows exactly ONE outstanding navigator.credentials.get() per
+     page. google.accounts.id.prompt() opens one and holds it open, even when
+     Google decides not to draw the One Tap card -- the request stays live
+     with nothing on screen.
+
+     Google's rendered button on the sign-in page needs that same slot. With
+     the prompt still holding it, Chrome refuses the button's request with
+     "Only one navigator.credentials.get request may be outstanding at one
+     time". That refusal never reaches the page: no console error, no network
+     call, no UI. The visitor presses Continue with Google and NOTHING
+     happens, which is exactly what MJ reported on 30 Dec.
+
+     Measured in his Chrome that night: with the prompt outstanding the
+     request was rejected; after google.accounts.id.cancel() the identical
+     request was accepted and the chooser opened.
+
+     The sign-in page is already the invitation, so the uninvited card has
+     nothing to add there -- and it costs the button. Everywhere else the
+     popups stay, as MJ asked. */
+  function onSignInPage() {
+    return /^\/signin(\.html)?\/?$/.test(location.pathname);
+  }
+
   async function start() {
+    if (onSignInPage()) return;
     if (signedIn() || asRecentlyAsked()) return;
     try { await ensureInit(); } catch (e) { return; }
     markAsked();
@@ -209,6 +234,13 @@
     renderButton: async function (el, opts) {
       if (!el) return false;
       await ensureInit();
+      /* Belt as well as braces for the one-outstanding-request rule above.
+         start() no longer prompts on the sign-in page, but a prompt raised on
+         the page the visitor arrived from can still be outstanding when this
+         page is restored from the back/forward cache. cancel() closes a live
+         prompt and is a no-op when there is none; it does not sign anyone in
+         and does not count as a refusal, so Google's cooldown is untouched. */
+      try { google.accounts.id.cancel(); } catch (e) {}
       google.accounts.id.renderButton(el, Object.assign({
         type: 'standard',
         theme: 'filled_black',   // the only Google theme that sits in a dark gold room
