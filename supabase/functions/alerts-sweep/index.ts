@@ -53,6 +53,20 @@ async function vapidPrivateKey(): Promise<string> {
    quietly raised and then "dropped" back to where it always was. */
 const MIN_DROP_PCT = 5;
 const MIN_DROP_ABS = 1;
+/* An alert is a claim we push at somebody, so it has to be one we can stand
+   behind. For a FEED product the 30-day low above proves it. An Amazon
+   product has no history we are allowed to keep, so the only evidence is the
+   merchant's own list price -- and a seller can type anything there.
+
+   The first dry run of the Amazon source, 30 Dec 2026, ranked this top:
+   cheap wireless earbuds, "was $299.99, now $23.98". A 92% saving off a list
+   price nobody ever charged. Exactly the trick the 30-day low exists to
+   defeat, arriving through the door that has no 30-day low.
+
+   Above this ceiling we cannot prove the saving, so we do not make the
+   claim. It costs 125 products out of 23,747 -- half of one percent -- and
+   every one of them is a number we could not defend. */
+const ALERT_MAX_PCT = 70;
 
 function rest(path: string, init: RequestInit = {}) {
   return fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
@@ -225,6 +239,67 @@ Deno.serve(async (req) => {
       }
     }
 
+    /* ---- 2b. Amazon, read live and never stored ----------------------
+       The 34,000+ Amazon products were invisible to this job until 30 Dec
+       2026. It read data/catalog.json, which is the FEED networks' master
+       list and holds no Amazon at all -- 5,368 products against the 34,053
+       we actually track. Five watchers, one waiting since 29 November with
+       164 matching discounts live on the site, and watcher_sends had never
+       held a single row in its life.
+
+       Amazon cannot be merged into product_prices with everything else.
+       The Operating Agreement (2(h)) lets us keep an ASIN indefinitely and
+       a PRICE for 24 hours, which is why live_prices carries expires_at and
+       why live_prices_fresh filters on it. Writing Amazon prices into
+       product_prices and price_history -- both permanent, both backed up --
+       would be the same breach that was undone on 20 Dec.
+
+       So there is no 30-day low for an Amazon product, and there cannot be
+       one. The test here is the merchant's own list price against the
+       current price: exactly the saving the site already shows on the card,
+       from the same refreshed row, never invented. */
+    {
+      const PAGE = 1000;
+      const want = "select=external_id,title,price,original_price,discount," +
+        "image_url,affiliate_url,store" +
+        "&store=eq.Amazon&in_stock=is.true&price=gt.0" +
+        "&original_price=not.is.null&discount=gte." + MIN_DROP_PCT +
+        "&discount=lte." + ALERT_MAX_PCT +
+        "&order=discount.desc";
+      let amazon = 0;
+      for (let from = 0; from < 200000; from += PAGE) {
+        const r = await rest(`live_prices_fresh?${want}`, {
+          headers: { "Range-Unit": "items", Range: `${from}-${from + PAGE - 1}` },
+        });
+        if (!r.ok) throw new Error(`live_prices_fresh -> ${r.status} ${await r.text()}`);
+        const rows: Array<{
+          external_id: string; title: string; price: string;
+          original_price: string; discount: number; image_url: string | null;
+          affiliate_url: string; store: string;
+        }> = await r.json();
+        for (const a of rows) {
+          if (!a.external_id || !a.title || !a.affiliate_url) continue;
+          const nowPrice = Math.round(Number(a.price) * 100) / 100;
+          const wasPrice = Math.round(Number(a.original_price) * 100) / 100;
+          if (!(wasPrice - nowPrice >= MIN_DROP_ABS)) continue;
+          /* belt and braces: the filter above asks the database for this,
+             this refuses it again if the row slips through */
+          if (Number(a.discount) > ALERT_MAX_PCT) continue;
+          drops.push({
+            id: a.external_id, title: a.title, store: "Amazon",
+            image: a.image_url ?? undefined, affiliate_url: a.affiliate_url,
+            price: nowPrice, original_price: wasPrice,
+            discount: Number(a.discount),
+            _was: wasPrice, _now: nowPrice, _pct: Math.round(Number(a.discount)),
+          });
+          amazon++;
+        }
+        if (rows.length < PAGE) break;
+      }
+      log.amazonDrops = amazon;
+      log.drops = drops.length;
+    }
+
     /* ---- 3. match drops against watchers ---- */
     if (!drops.length) {
       log.ms = Date.now() - started;
@@ -247,17 +322,46 @@ Deno.serve(async (req) => {
       for (const p of drops) {
         const hay = `${p.title ?? ""} ${p.brand ?? ""} ${p.store ?? ""}`.toLowerCase();
         if (!hay.includes(kw)) continue;
-        if (w.category && p.category && w.category !== p.category) continue;
+        /* "all" and "any" are what the sign-up form stores for "I don't
+           mind" -- they are not category names. Compared literally, as
+           they were until 30 Dec 2026, they matched nothing: watchers #7,
+           #8 and #11 are all set to "all" and could never be told about a
+           product that HAD a category. A missing category on the product
+           side is not a reason to reject either; Amazon rows carry none. */
+        const wantCat = (w.category || "").toLowerCase().trim();
+        const anyCat = wantCat === "" || wantCat === "all" || wantCat === "any";
+        if (!anyCat && p.category && wantCat !== String(p.category).toLowerCase()) continue;
         if (cap !== null && p._now > cap) continue;
         matches.push({ watcher: w, p });
       }
     }
     log.matches = matches.length;
 
+    /* Deepest saving first, then a handful per watcher per run.
+       Without this the fix above is a flood, not a feature: watcher #7
+       matches 164 Amazon discounts on the very first run and the send loop
+       below pushes one notification per match. Nobody wants 164
+       notifications, and a shopper who gets them switches alerts off for
+       good -- so the fix would have destroyed the thing it repaired.
+
+       Unchosen matches are deliberately NOT claimed in watcher_sends, so
+       they remain available to a later run or a digest. Nothing is burned. */
+    const MAX_PER_WATCHER = 3;
+    matches.sort((a, b) => (b.p._was - b.p._now) - (a.p._was - a.p._now));
+    const perWatcher = new Map<number, number>();
+    const chosen: Match[] = [];
+    for (const m of matches) {
+      const n = perWatcher.get(m.watcher.id) ?? 0;
+      if (n >= MAX_PER_WATCHER) continue;
+      perWatcher.set(m.watcher.id, n + 1);
+      chosen.push(m);
+    }
+    log.selected = chosen.length;
+
     if (dryRun) {
       log.ms = Date.now() - started;
       return new Response(JSON.stringify({ ok: true, ...log,
-        sample: matches.slice(0, 5).map((m) => ({
+        sample: chosen.slice(0, 5).map((m) => ({
           keyword: m.watcher.keyword, title: m.p.title, was: m.p._was, now: m.p._now })) }),
         { headers: { "Content-Type": "application/json" } });
     }
@@ -265,7 +369,7 @@ Deno.serve(async (req) => {
     /* ---- 4. send, once each ---- */
     await vapidPrivateKey();
     let sent = 0, skipped = 0, retired = 0, queued = 0, undelivered = 0;
-    for (const m of matches) {
+    for (const m of chosen) {
       /* A daily or weekly watcher cannot be pushed to right now -- that needs
          a digest, which is still to build. Their match is claimed as 'pending'
          so the drop is not lost: the drop exists only on the run where the
