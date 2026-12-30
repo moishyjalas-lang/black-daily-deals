@@ -76,18 +76,22 @@
   if (err) return fail('Google said: ' + err);
   if (!token) return fail('Google did not send a sign-in token.');
 
-  var expected = '';
-  try { expected = sessionStorage.getItem('ebf_g_state') || ''; } catch (e) {}
-  if (!expected || !state || state !== expected) {
-    return fail('This sign-in did not start here, so it was stopped.');
-  }
-  try { sessionStorage.removeItem('ebf_g_state'); } catch (e) {}
+  /* THE OPENER DOES THE CHECKING, NOT THIS PAGE.
+     The first build looked for the state in sessionStorage here, and it
+     failed every real sign-in: this page runs in the POP-UP, which does not
+     share the opener tab's sessionStorage once it has been out to Google and
+     back. The state was written in one place and read in another, so a
+     genuine sign-in was refused with "This sign-in did not start here" --
+     which is precisely what MJ hit.
 
+     The value is handed back with the token instead. The window that started
+     this is holding it in memory, has nothing to look up, and nothing to get
+     out of step. */
   if (!window.opener || window.opener.closed) {
     return fail('The window that started this is gone. Close this and try again.');
   }
 
-  window.opener.postMessage({ ebf_google: 'token', id_token: token }, location.origin);
+  window.opener.postMessage({ ebf_google: 'token', id_token: token, state: state }, location.origin);
   t.textContent = 'Done — you can close this.';
   if (ring) ring.remove();
   setTimeout(function () { try { window.close(); } catch (e) {} }, 600);

@@ -402,8 +402,10 @@
     if (!win) throw new Error('your browser blocked the Google window — allow pop-ups for this site');
 
     var nonce = await makeNonce();
+    /* Kept in this closure and nowhere else. It is checked against what comes
+       back below; storage is not involved, because the pop-up does not share
+       this tab's sessionStorage after a round trip to Google. */
     var state = randomState();
-    try { sessionStorage.setItem('ebf_g_state', state); } catch (e) {}
 
     var redirect = location.origin + '/auth/google.html';
     var url = 'https://accounts.google.com/o/oauth2/v2/auth' +
@@ -433,7 +435,14 @@
         if (ev.origin !== location.origin) return;
         var d = ev.data;
         if (!d || !d.ebf_google) return;
-        if (d.ebf_google === 'token' && d.id_token) { stop(); resolve(d.id_token); }
+        if (d.ebf_google === 'token' && d.id_token) {
+          /* The answer must belong to the request this window made. */
+          if (d.state !== state) {
+            stop();
+            return reject(new Error('that sign-in did not match this one, so it was stopped'));
+          }
+          stop(); resolve(d.id_token);
+        }
         else if (d.ebf_google === 'error') { stop(); reject(new Error(d.why || 'Google refused the sign-in')); }
       }
       window.addEventListener('message', onMsg);
