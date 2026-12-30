@@ -124,5 +124,41 @@ class TheSiteRulesStillApply(Harness):
         self.assertEqual(out[0]["products"], [])
 
 
+
+class CorrectsInsteadOfDuplicating(Harness):
+    """Read live on 30 Dec: Amazon's dates and rates had moved under us."""
+
+    def test_a_moved_end_date_corrects_the_same_row(self):
+        old = [{"brand": "Levoit", "rate": 20, "ends": "2027-01-03",
+                "dept": "appliances", "sub": "Heating Cooling Air",
+                "products": []}]
+        out, _ = self.sync(old, [{"brand": "Levoit", "rate": 20,
+                                  "ends": "2027-02-02",
+                                  "dept": "appliances",
+                                  "sub": "Heating Cooling Air",
+                                  "products": []}])
+        self.assertEqual(len(out), 1, "a duplicate campaign was created")
+        self.assertEqual(out[0]["ends"], "2027-02-02")
+
+    def test_a_corrected_rate_sticks(self):
+        old = [{"brand": "Dream Pairs", "rate": 10, "ends": "2026-12-31",
+                "dept": "shoes", "sub": "Boots", "products": []}]
+        out, _ = self.sync(old, [{"brand": "Dream Pairs", "rate": 15,
+                                  "ends": "2026-12-31", "dept": "shoes",
+                                  "sub": "Boots", "products": []}])
+        self.assertEqual(out[0]["rate"], 15)
+
+    def test_several_campaigns_on_one_shelf_are_not_merged(self):
+        """Four Dream Pairs campaigns share a shelf. Guessing which one a
+        read belongs to would be inventing a fact, so it becomes its own."""
+        old = [{"brand": "Dream Pairs", "rate": 15, "ends": "2026-12-31",
+                "dept": "shoes", "sub": "Boots", "products": []},
+               {"brand": "Dream Pairs", "rate": 15, "ends": "2026-12-31",
+                "dept": "shoes", "sub": "Boots", "products": []}]
+        out, _ = self.sync(old, [{"brand": "Dream Pairs", "rate": 15,
+                                  "ends": "2027-03-01", "dept": "shoes",
+                                  "sub": "Boots", "products": []}])
+        self.assertEqual(len(out), 3, "an ambiguous match was guessed")
+
 if __name__ == "__main__":
     unittest.main()

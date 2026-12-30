@@ -133,6 +133,22 @@ STEPS = [
         "reasonable as the first three.",
     ),
     (
+        "Our campaigns agree with Amazon's own Active list",
+        ["python3", "scripts/test_reconcile_campaigns.py"],
+        "Amazon listed 19 active campaigns while our file held 40, and every "
+        "one of the 21 undated rows was among the 21 that were over -- which "
+        "is why nothing could ever expire them. The first attempt ran "
+        "sync-campaigns.py against the live list: it refuses to guess when a "
+        "brand has several rows on one shelf, which is right for adding and "
+        "wrong for reconciling, so it added a second Shark at 25% beside the "
+        "stale 18% and turned 40 campaigns into 47. Reverted. Reconciling "
+        "rests on a stronger fact: Amazon's Active list is the WHOLE truth "
+        "about what is active, so a brand absent from it is retired and a "
+        "brand on it overwrites our rate and date on every row we hold. The "
+        "one case it must never guess is a brand listed at two different "
+        "rates: it stops and changes nothing.",
+    ),
+    (
         "A synced campaign becomes real cards, with nothing invented",
         ["python3", "scripts/test_sync_campaigns.py"],
         "459 campaign products were on file and only 61 had a live price. "

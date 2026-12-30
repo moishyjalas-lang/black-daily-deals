@@ -127,17 +127,35 @@ def main(argv):
         k = key_of(inc)
         existing = by_key.get(k)
         if existing is None:
-            # a campaign we have under the same brand+shelf but with NO end
-            # date is the same campaign, now dated: fill the date in, do not
-            # create a second row
-            undated_key = (k[0], "", k[2], k[3])
-            existing = by_key.get(undated_key)
-            if existing is not None and inc.get("ends"):
-                existing["ends"] = inc["ends"]
-                existing.pop("status", None)      # let the expiry job re-state it
-                del by_key[undated_key]
+            # SAME CAMPAIGN, DATE OR RATE CHANGED.
+            #
+            # Matching on brand+ends+shelf alone creates a duplicate every
+            # time Amazon moves a date, and Amazon moves dates constantly.
+            # Read live on 30 Dec against what we held:
+            #
+            #   KIKO Milano   we had 15%, no date   Amazon says 40%, ends 31 Dec
+            #   Dream Pairs   we had 10%            Amazon says 15%
+            #   Levoit        we had 3 Jan          Amazon says 2 Feb
+            #   PACIFICA      we had 50% disputed   Amazon says 20%, ends 4 Jun
+            #
+            # So a campaign is matched on brand+shelf when exactly one such
+            # row exists, and its date and rate are corrected in place. Where
+            # a brand genuinely runs several campaigns on the same shelf (four
+            # Dream Pairs), the count is not one and nothing is guessed -- it
+            # is added as its own row instead.
+            same = [c for c in campaigns
+                    if (c.get("brand") or "").strip().lower() == k[0]
+                    and (c.get("dept") or "").strip().lower() == k[2]
+                    and (c.get("sub") or "").strip().lower() == k[3]]
+            if len(same) == 1:
+                existing = same[0]
+                if inc.get("ends") and existing.get("ends") != inc["ends"]:
+                    existing["ends"] = inc["ends"]
+                    existing.pop("status", None)   # the expiry job re-states it
+                    dated += 1
+                for old_key in [kk for kk, vv in by_key.items() if vv is existing]:
+                    del by_key[old_key]
                 by_key[k] = existing
-                dated += 1
 
         if existing is None:
             row = {"brand": brand, "dept": inc.get("dept"), "sub": inc.get("sub"),
