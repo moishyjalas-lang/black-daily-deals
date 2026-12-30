@@ -1527,12 +1527,13 @@ a.card[data-stale-hours] .off.on-shot .ebf-off-pill{
    is no code at all, you tick a box on Amazon's own page. Drawing it as a
    button would promise an action that does not exist, so this is a plain
    label — readable, not pressable, no hover, no cursor change. */
-/* The clip chip became an <a> on 29 Dec so it can open the Amazon page where
-   the tick-box lives (it has no code to copy, so it was dead to the touch).
-   These three lines only stop a link looking like a link -- no colour, size,
-   gradient or spacing is touched, so the chip looks exactly as it did. */
-a.ebf-coupon-clip{ text-decoration:none; cursor:pointer; }
-a.ebf-coupon-clip:hover{ filter:brightness(1.05); }
+/* The clip chip is a span, not a link: the CARD is already the <a> to Amazon,
+   and an anchor inside an anchor is invalid. A press fires MJ's celebration
+   and the click carries on up to the card. These two lines only say it can be
+   pressed -- no colour, size, gradient or spacing is touched, so it looks
+   exactly as he designed it. */
+.ebf-coupon-clip{ cursor:pointer; }
+.ebf-coupon-clip:hover{ filter:brightness(1.05); }
 
 .ebf-coupon-clip{
   display: inline-flex;

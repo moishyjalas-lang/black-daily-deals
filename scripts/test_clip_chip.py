@@ -23,15 +23,6 @@ BLOCK = JS[JS.index("var amz = amazonCoupon(card);"):][:3000]
 
 
 class ChipIsPressable(unittest.TestCase):
-    def test_it_is_a_link_when_there_is_a_url(self):
-        self.assertIn("d.createElement(clipHref ? 'a' : 'span')", BLOCK)
-
-    def test_it_opens_amazon_in_a_new_tab(self):
-        self.assertIn("'target', '_blank'", BLOCK)
-
-    def test_the_link_is_tagged_for_affiliate_rules(self):
-        self.assertIn("nofollow sponsored noopener", BLOCK)
-
     def test_pressing_it_fires_mjs_celebration(self):
         self.assertIn("celebrate(tag)", BLOCK)
 
@@ -39,6 +30,24 @@ class ChipIsPressable(unittest.TestCase):
         body = JS[JS.index("function celebrate(btn)"):][:1600]
         self.assertIn("fxConfetti", body)
         self.assertIn("fxCoins", body)
+
+
+class ChipIsNotAnAnchor(unittest.TestCase):
+    """The card is already an <a> to Amazon. An <a> inside an <a> is invalid,
+    and the first build of this fix did exactly that -- then silently stayed a
+    span, because it looked for an anchor INSIDE a card that was the anchor."""
+
+    def test_it_is_always_a_span(self):
+        self.assertIn("var tag = d.createElement('span');", BLOCK)
+        self.assertNotIn("createElement(clipHref", BLOCK)
+
+    def test_the_click_is_allowed_to_reach_the_card(self):
+        """Stopping it would strand the shopper: the card is what opens Amazon."""
+        handler = BLOCK[BLOCK.index("addEventListener('click'"):][:400]
+        # the comment inside it names both on purpose; test the CODE
+        code = re.sub(r"/\*.*?\*/", "", handler, flags=re.S)
+        self.assertNotIn("stopPropagation", code)
+        self.assertNotIn("preventDefault", code)
 
 
 class ChipNeverClaimsACode(unittest.TestCase):
@@ -52,13 +61,20 @@ class ChipNeverClaimsACode(unittest.TestCase):
 
 
 class LooksUnchanged(unittest.TestCase):
-    def test_link_styling_only_removes_link_decoration(self):
-        rule = re.search(r"a\.ebf-coupon-clip\{([^}]*)\}", CSS)
-        self.assertIsNotNone(rule, "the <a> needs its own rule")
-        body = rule.group(1)
-        for banned in ("color", "background", "font-size", "padding", "border-radius"):
-            self.assertNotIn(banned, body,
-                             "the chip's look is MJ's; only link behaviour may be set")
+    """The chip's look is MJ's artwork. Making it pressable may add a cursor
+    and nothing else -- no colour, size, gradient or spacing."""
+
+    def test_it_says_it_can_be_pressed(self):
+        self.assertIn(".ebf-coupon-clip{ cursor:pointer; }", CSS)
+
+    def test_the_press_styling_touches_nothing_visual(self):
+        rule = re.search(r"\.ebf-coupon-clip\{ cursor:pointer; \}", CSS)
+        self.assertIsNotNone(rule, "the cursor rule is missing")
+        hover = re.search(r"\.ebf-coupon-clip:hover\{([^}]*)\}", CSS)
+        self.assertIsNotNone(hover)
+        for banned in ("color", "background", "font-size", "padding",
+                       "border-radius", "border:"):
+            self.assertNotIn(banned, hover.group(1))
 
 
 if __name__ == "__main__":

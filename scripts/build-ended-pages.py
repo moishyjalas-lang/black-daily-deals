@@ -349,8 +349,8 @@ PAGE = """<!doctype html>
 <script defer src="/js/cookie-consent.js?v=8da3086f"></script>
 <script defer src="/js/tracemark-notice.js?v=862e7e42"></script>
 <script defer src="/js/signin-extras.js?v=55fab4be"></script>
-<link rel="stylesheet" href="/css/ebf-card.css?v=b59686e3">
-<script defer src="/js/ebf-card.js?v=4d04813b"></script>
+<link rel="stylesheet" href="/css/ebf-card.css?v=65f1bfb8">
+<script defer src="/js/ebf-card.js?v=f694f933"></script>
 <script defer src="/js/keep-fresh.js?v=9e7865bb"></script><script src="/js/deal-timer.js?v=41437134" defer></script>
 <script defer src="/js/amazon-feed.js?v=1c9a7dae"></script>
 <script defer src="/js/type-amazon.js?v=f3a8429e"></script>

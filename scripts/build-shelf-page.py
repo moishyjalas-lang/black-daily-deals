@@ -444,7 +444,7 @@ def build(key: str, shelf: dict) -> str:
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
 <style>{CSS}</style>
 <link rel="stylesheet" href="/css/stage.css?v=0716ac20">
-<link rel="stylesheet" href="/css/ebf-card.css?v=b59686e3">
+<link rel="stylesheet" href="/css/ebf-card.css?v=65f1bfb8">
 <script src="/js/hallway.js?v=d7d4e834" defer></script>
 </head>
 <body>
@@ -458,7 +458,7 @@ def build(key: str, shelf: dict) -> str:
 {chr(10).join(parts)}
   </div>
 </div>
-<script src="/js/ebf-card.js?v=4d04813b" defer></script><script src="/js/keep-fresh.js?v=9e7865bb" defer></script><script src="/js/deal-timer.js?v=41437134" defer></script>
+<script src="/js/ebf-card.js?v=f694f933" defer></script><script src="/js/keep-fresh.js?v=9e7865bb" defer></script><script src="/js/deal-timer.js?v=41437134" defer></script>
 </body>
 </html>
 """

@@ -160,7 +160,7 @@ def _has_own_data(pid) -> bool:
     except Exception:
         return False
 SITE = ORIGIN
-ASSET_V = "v=cab38adf"
+ASSET_V = "v=d660a4be"
 
 # Below this, a "department" is a handful of products and an indexable page
 # for it would be a thin page with a nicer URL. See the note above.
@@ -3039,7 +3039,7 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>{CSS}{PINBAR_CSS}</style>
 <link rel="stylesheet" href="/css/stage.css?{ASSET_V}">
-<link rel="stylesheet" href="/css/ebf-card.css?v=b59686e3">
+<link rel="stylesheet" href="/css/ebf-card.css?v=65f1bfb8">
 <!-- The showroom hallway. It belongs behind these pages exactly as it
      does behind the rest of the site -- flat black here while every
      other page has the room behind it is the thing that looks wrong. -->
@@ -3157,7 +3157,7 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
 <script src="/js/deal-swap.js?v=5b43e37d" defer></script>
 <script src="/js/amazon-live.js?{ASSET_V}" defer></script>
 <script src="/js/subcat-amazon.js?{ASSET_V}" defer></script>
-{PAGE_JS}<script src="/js/ebf-card.js?v=4d04813b" defer></script><script src="/js/keep-fresh.js?v=9e7865bb" defer></script><script src="/js/deal-timer.js?v=41437134" defer></script><script src="/js/rotate.js?v=6b1bf0c4" defer></script>
+{PAGE_JS}<script src="/js/ebf-card.js?v=f694f933" defer></script><script src="/js/keep-fresh.js?v=9e7865bb" defer></script><script src="/js/deal-timer.js?v=41437134" defer></script><script src="/js/rotate.js?v=6b1bf0c4" defer></script>
 </body>
 </html>
 """

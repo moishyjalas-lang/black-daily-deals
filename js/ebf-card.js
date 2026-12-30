@@ -1226,44 +1226,42 @@
        and it is the larger saving nine times in ten. */
     var amz = amazonCoupon(card);
     if (amz) {
-      /* A LINK, not a dead label -- and still never a copy button.
+      /* The chip celebrates. It is NOT a link and NOT a copy button.
 
          MJ, 29 Dec: "there isn't even a coupon to copy over there. The
          whole effect is gone."
 
-         He is right about what he saw, and it was not a regression. An
-         Amazon clip coupon carries NO CODE -- zero of 39 entries have
-         one, because the coupon is a tick-box on Amazon's own product
-         page. So this chip could never copy anything, and it was built
-         as a plain span: correct, and completely dead to the touch. That
-         left his copy effect firing on 4 store codes and on none of the
-         19 Amazon items that have a coupon.
+         He was right, and it was not a regression. An Amazon clip coupon
+         carries NO CODE -- zero of 39 entries have one, because the
+         coupon is a tick-box on Amazon's own product page. So the chip
+         was built as a plain span: honest, and completely dead to the
+         touch. His confetti fired on store codes and on none of the
+         Amazon items.
 
-         His copied-banner artwork cannot be borrowed for it. That art
-         says, in his own lettering, that a code is ready to paste. There
-         is no code, so showing it would print a lie in his own design.
+         Two things it must NOT become:
 
-         So the chip now does the TRUE action: it opens the product on
-         Amazon, which is where the tick-box lives, and it carries the
-         same press sparkle the copy buttons use. Something to press, an
-         effect when pressed, and nothing promised that cannot be done. */
-      var clipHref = '';
-      var clipLink = card.querySelector('a[href*="amazon."]');
-      if (clipLink) clipHref = clipLink.getAttribute('href') || '';
-      var tag = d.createElement(clipHref ? 'a' : 'span');
+         A copy button -- there is no code, and his copied-banner artwork
+         says in his own lettering that a code is ready to paste. Showing
+         it would print a lie in his own design.
+
+         An <a> -- the CARD is already an <a> to the product on Amazon.
+         An anchor inside an anchor is invalid, and browsers unpick the
+         nesting in ways that break both. The first build of this fix did
+         exactly that and the chip silently stayed a span, because it
+         looked for an anchor INSIDE a card that was itself the anchor.
+
+         So it stays a span and gains one thing: a press fires his full
+         celebration, then the click carries on up to the card, which
+         already opens the Amazon page where the tick-box is. Something
+         happens when you press it, it goes where it should, and nothing
+         is promised that cannot be delivered. */
+      var tag = d.createElement('span');
       tag.className = 'ebf-coupon ebf-coupon-clip';
-      if (clipHref) {
-        tag.setAttribute('href', clipHref);
-        tag.setAttribute('target', '_blank');
-        tag.setAttribute('rel', 'nofollow sponsored noopener');
-        tag.addEventListener('click', function (ev) {
-          /* His full celebration -- confetti and coins -- same as a
-             copied code. Taking the coupon IS the moment, whether the
-             shopper copies a code or goes to tick Amazon's box. The
-             browser still follows the link; this only decorates it. */
-          try { celebrate(tag); } catch (err) {}
-        });
-      }
+      tag.addEventListener('click', function () {
+        /* No preventDefault and no stopPropagation: the click must keep
+           travelling to the card so the shopper still reaches Amazon. */
+        try { celebrate(tag); } catch (err) {}
+      });
       tag.setAttribute('title', amz.text + ' \u2014 tick the coupon box on Amazon');
       /* Never a COPY button: there is no code, so a control offering to
          copy would promise an action it cannot perform.

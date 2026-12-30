@@ -139,11 +139,13 @@ STEPS = [
         "is gone.\" He was right. An Amazon clip coupon has NO code -- it is a "
         "tick-box on Amazon's page -- so the chip was a plain span, correct "
         "and completely dead, while his confetti fired on 4 store codes and "
-        "none of the 19 Amazon ones. It is now a link to the product with his "
-        "full celebration on press. Both halves are held here: it must stay "
-        "pressable, and it must never offer to copy a code that does not "
-        "exist, nor open the banner whose artwork says a code is ready to "
-        "paste.",
+        "none of the 19 Amazon ones. It now fires his full celebration on press "
+        "and lets the click carry on to the card, which already opens the "
+        "Amazon page where the tick-box is. It must NOT become a link -- the "
+        "card is already an <a> and an anchor inside an anchor is invalid, "
+        "which is how the first attempt silently did nothing -- and it must "
+        "never offer to copy a code that does not exist, nor open the banner "
+        "whose artwork says a code is ready to paste.",
     ),
     (
         "Empty shelves are searched with words Amazon can match",
