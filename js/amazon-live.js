@@ -104,6 +104,12 @@
   }
 
   function card(row) {
+    /* One card site-wide: js/ebf-card.js draws it (moved there 30 Dec so the
+       homepage can draw the same card). The copy below only runs if that
+       file failed to load. */
+    if (window.EBFCard && window.EBFCard.live) {
+      return window.EBFCard.live(Object.assign({ store: 'Amazon' }, row));
+    }
     var p = Number(row.price), o = Number(row.original_price);
     var off = (p && o && o > p) ? Math.round((o - p) / o * 100) : -1;
     var a = document.createElement('a');

@@ -264,13 +264,13 @@ STEPS = [
         "the card.",
     ),
     (
-        "The homepage rail reshuffles, and cannot empty itself",
-        ["python3", "scripts/test_reshuffle.py"],
-        "EBF_CATALOG is {cats: [{slug, name}]} -- a list. reshuffle.js read it "
-        "as a map, found zero departments, matched no products and returned "
-        "without touching the rail. It failed safe, which is why nobody would "
-        "have noticed: the homepage looked right and simply never moved. This "
-        "reads both files and checks they still agree about the shape.",
+        "The homepage Daily Bests comes from the database, live",
+        ["python3", "scripts/test_home_live.py"],
+        "30 Dec: the rail was baked from the feed file and reshuffled hourly "
+        "from it too -- 24 deals, none Amazon, ten at 0% off. It now ships "
+        "empty and js/home-live.js fills it from homepage_live. This holds "
+        "that: no baked cards, no feed reshuffle, the database view is read, "
+        "and an empty result hides the section instead of showing nothing.",
     ),
     (
         "The hourly rotation does not make the shop worse",

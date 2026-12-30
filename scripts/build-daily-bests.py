@@ -239,23 +239,29 @@ def main() -> int:
     today = date.today()
     nice = today.strftime("%A %-d %B") if sys.platform != "win32" else today.strftime("%A %d %B")
 
-    cards = "\n      ".join(card(r) for r in rows)
+    # 30 Dec 2026: the cards are no longer baked in here. The homepage this
+    # wrote held 24 deals, none from Amazon, ten of them at 0% off (a movie,
+    # flowers, a steakhouse gift card, a $1,350 installation service), and it
+    # was frozen from one morning build to the next while its own subtitle
+    # promised "chosen fresh every hour". The section now carries an empty
+    # rail and js/home-live.js fills it from homepage_live in the database:
+    # everyday essentials and high-demand items at 15%+ off, rechecked live,
+    # one day on the front page and then the next best deal. This script
+    # still owns the section's markup, so the design stays in one place.
     block = f"""{BEGIN}
 <section class="section daily-bests" id="daily-bests" aria-labelledby="db-h">
   <div class="db-inner">
     <div class="db-head">
       <div>
-        <p class="db-kicker">Updated {esc(nice)}</p>
+        <p class="db-kicker" data-live-date>Updated today</p>
         <h2 class="section-title" id="db-h">The EBF Daily Bests</h2>
-        <p class="db-sub">One pick from every department, chosen fresh every hour \u2014 and where a store gives us its own was-price, the biggest genuine saving it has.</p>
+        <p class="db-sub">Everyday essentials and the things people want most, each at a real saving. A fresh set every day.</p>
       </div>
       <a class="section-link" href="search.html?sort=discount">See every deal
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
       </a>
     </div>
-    <div class="db-rail">
-      {cards}
-    </div>
+    <div class="db-rail" data-live="homepage" aria-live="polite"></div>
   </div>
 </section>
 {END}"""

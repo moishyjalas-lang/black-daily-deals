@@ -1547,11 +1547,81 @@
     return isFinite(v) ? '$' + v.toFixed(2) : '';
   }
 
+  /* ------------------------------------------------------------------
+     THE LIVE CARD -- one builder for every card drawn from the database.
+
+     Until 30 Dec 2026 this lived inside js/amazon-live.js, so only the
+     shelves could draw MJ's EBF card (photo, heart-and-bell strip, store
+     line with the discount tag, gem corners). The homepage could not, and
+     had its cards baked into index.html by a nightly build instead. Moved
+     here so the shelves and the homepage draw the identical card from one
+     place; js/amazon-live.js now calls this.
+
+     row is a deals_live / live_prices_fresh row:
+       {store, external_id, title, image_url, affiliate_url, price,
+        original_price, fetched_at, deal_badge, deal_ends, coupon_label}
+     Titles go in with textContent: they are somebody else's string. */
+  function liveMoney(n) {
+    return '$' + Number(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  function liveCard(row) {
+    var p = Number(row.price), o = Number(row.original_price);
+    var off = (p && o && o > p) ? Math.round((o - p) / o * 100) : -1;
+    var store = row.store || 'Amazon';
+    var a = document.createElement('a');
+    a.className = 'card';
+    a.setAttribute('data-off', String(off));
+    if (p) a.setAttribute('data-price', p.toFixed(2));
+    a.setAttribute('data-store', store);
+    if (store === 'Amazon') a.setAttribute('data-amazon', '1');
+    a.href = row.affiliate_url ||
+      (store === 'Amazon' ? 'https://www.amazon.com/dp/' + row.external_id : '#');
+    a.target = '_blank';
+    a.rel = 'sponsored nofollow noopener';
+    a.setAttribute('data-id', row.external_id || '');
+    if (row.fetched_at) a.setAttribute('data-verified', row.fetched_at);
+    if (row.deal_badge) a.setAttribute('data-deal-badge', row.deal_badge);
+    if (row.deal_ends) a.setAttribute('data-deal-ends', row.deal_ends);
+    if (row.coupon_label) a.setAttribute('data-coupon', row.coupon_label);
+
+    var gems = '<i class="ebf-gem tl"></i><i class="ebf-gem tr"></i>' +
+               '<i class="ebf-gem bl"></i><i class="ebf-gem br"></i>';
+    var shot = '';
+    if (row.image_url) {
+      shot = '<div class="shot"><img src="' + String(row.image_url).replace(/"/g, '&quot;') +
+             '" alt="" loading="lazy" onerror="this.closest(\'.card\').style.display=\'none\'"></div>';
+    }
+    var strip =
+      '<div class="ebf-strip"><span class="ebf-sp"></span>' +
+        '<button type="button" class="wish-btn" aria-label="Save this deal" title="Save this deal">' +
+          '<img src="/assets/design/card/icon-heart.png" alt="" width="25" height="22" loading="lazy" decoding="async"></button>' +
+        '<button type="button" class="ebf-alert" aria-label="Alert me when the price drops" title="Alert me when the price drops">' +
+          '<img src="/assets/design/card/icon-bell.png" alt="" width="17" height="27" loading="lazy" decoding="async"></button>' +
+      '</div>';
+    a.innerHTML = shot + strip +
+      '<div class="info">' +
+        '<div class="name"></div>' +
+        '<div class="store"><span class="ebf-store-name"></span>' +
+          (off >= 0 ? '<span class="off">' + off + '% off</span>' : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="price"><span class="now">' + (p ? liveMoney(p) : '') + '</span>' +
+        (off >= 0 ? '<span class="was">' + liveMoney(o) + '</span>' : '') +
+      '</div>' +
+      (row.coupon_label ? '<div class="cp-note-line"></div>' : '') + gems;
+    a.querySelector('.name').textContent = row.title || row.external_id || '';
+    a.querySelector('.ebf-store-name').textContent = store;
+    if (row.coupon_label) a.querySelector('.cp-note-line').textContent = row.coupon_label;
+    if (!shot) a.classList.add('noshot');
+    return a;
+  }
+
   w.EBFCard = {
     getWishlist: getWishlist, wishIds: wishIds,
     getAlerts: function () { return read(ALERTS); },
     isMember: isMember, upsell: upsell, paint: paintNew, upgrade: upgradeAll,
     reloadCoupons: reloadAmazonCoupons,
-    make: makeCard
+    make: makeCard,
+    live: liveCard
   };
 })(window, document);
