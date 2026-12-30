@@ -1,86 +1,506 @@
 {
  "note": "Products Amazon knows about that we did not. Written by scripts/discover-amazon.py. Only Amazon's own savingBasis counts as a discount, and scripts/unfit.py is applied to every title.",
- "builtAt": "2026-12-30T01:45:01Z",
+ "builtAt": "2026-12-30T02:08:25Z",
  "searches": 120,
- "found": 10,
- "added": 10,
+ "found": 70,
+ "added": 70,
  "byKind": {
-  "empty": 10,
+  "empty": 70,
   "glitch": 0,
   "new": 0
  },
  "throttled": false,
  "emptyShelvesRemaining": 35,
  "products": {
-  "0764336940": {
-   "asin": "0764336940",
-   "title": "Vintage Folk Art Fishing Lures and Tackle",
-   "off": 24,
-   "price": 37.89,
+  "B0HL92JTFQ": {
+   "asin": "B0HL92JTFQ",
+   "title": "ACMEZING Ultra-Compact Car Phone Holder, Thick Case Friendly | 78LB Suction, 360\u00b0 Rotate & 30\u00b0 Tilt, Uneven Dashboard Ready, All Smartphones",
+   "off": 49,
+   "price": 19.99,
+   "foundBy": "empty:auto/dash-mounted-holders"
+  },
+  "B0GTMBQSQJ": {
+   "asin": "B0GTMBQSQJ",
+   "title": "TORRAS Stow Tesla Phone Mount [Hidden & Strong Magnet] 360\u00b0Rotation Foldable Tesla Phone Holder Fit for All Phones, Tesla MagSafe Car Mount, Tesla Accessories for Model Y Model 3/S/X/Cybertruck",
+   "off": 29,
+   "price": 32.99,
+   "foundBy": "empty:auto/dash-mounted-holders"
+  },
+  "B0CY2YLXPL": {
+   "asin": "B0CY2YLXPL",
+   "title": "Amazon Basics Super Absorbent Microfiber Car Drying Towel, Streak-Free, Non-Abrasive, 36\"L x 25\"W, Gray",
+   "off": 23,
+   "price": 10.52,
+   "foundBy": "empty:auto/drying-mitts"
+  },
+  "B0CY2XLWJJ": {
+   "asin": "B0CY2XLWJJ",
+   "title": "Amazon Basics Super Absorbent Microfiber Car Drying Towel, Scratch-Free, Streak-Free, Lint-Free, 36\"L x 25\"W, Blue",
+   "off": 47,
+   "price": 10.52,
+   "foundBy": "empty:auto/drying-mitts"
+  },
+  "B0HBN3YVVD": {
+   "asin": "B0HBN3YVVD",
+   "title": "MINTIA 3-Pack Car Drying Towels, Twisted Loop Microfiber Towels for Cars | 1300 GSM 2 Extra Large 36\"x24\" Double Twist Plush Towels + 1 Suede Auto Detailing Cloth, Ultra Absorbent for SUV, Truck, RV",
+   "off": 15,
+   "price": 25.49,
+   "foundBy": "empty:auto/drying-mitts"
+  },
+  "B0GX7L7JNP": {
+   "asin": "B0GX7L7JNP",
+   "title": "Hoover Spotless Mini Pet Portable Spot Cleaner FH12351, Compact Design | Carpet and Upholstery Cleaner for Stairs, Furniture, Pet Messes and Cars, Easy Fill Tank, Self-Cleaning Hose, Lightweight",
+   "off": 27,
+   "price": 79.99,
+   "foundBy": "empty:auto/upholstery-care"
+  },
+  "B00GRT9MP2": {
+   "asin": "B00GRT9MP2",
+   "title": "Zep ZUOXSR32 Advanced Oxy Carpet and Upholstery Stain Remover 32 Fl Oz, Pack of 1",
+   "off": 61,
+   "price": 5.98,
+   "foundBy": "empty:auto/upholstery-care"
+  },
+  "B0GK39VVHQ": {
+   "asin": "B0GK39VVHQ",
+   "title": "Chemical Guys, Raging Rhino All-in-One Exterior Detailer Spray, 20 oz | Quick detailer spray, spray wax for car detailing, cleans and shines paint, glass, wheels, and chrome",
+   "off": 63,
+   "price": 22.05,
+   "foundBy": "empty:auto/waterless-wash-treatments"
+  },
+  "B0FRG2QWXB": {
+   "asin": "B0FRG2QWXB",
+   "title": "Blackline Waterless Car Wash Spray 16oz - No-Rinse, Scratch-Free Gloss | Silicon emulsion lifts dust & dirt without scratching, then leaves a hydrophobic shine. Tropical Pina Colada scent, no hose",
+   "off": 15,
+   "price": 13.6,
+   "foundBy": "empty:auto/waterless-wash-treatments"
+  },
+  "B0G473F69C": {
+   "asin": "B0G473F69C",
+   "title": "Hooded Hair Dryer Bonnet, Extra Large Adjustable Hair Dryer Attachment | Extra Large Adjustable Bonnet for Curly Hair & Deep Conditioning",
+   "off": 22,
+   "price": 13.99,
+   "foundBy": "empty:beauty/drying-hoods"
+  },
+  "B0BM78ZDR6": {
+   "asin": "B0BM78ZDR6",
+   "title": "Bellissima Diffon Ceramic Diffuser Hair Dryer for Curly Hair | 2-in-1 Blow Dryer with Diffuser, Reduces Frizz, Defines Curls, Volumizes, Lightweight, Compact, Easy Hold Handle",
+   "off": 15,
+   "price": 84.15,
+   "foundBy": "empty:beauty/drying-hoods"
+  },
+  "B07H557TPQ": {
+   "asin": "B07H557TPQ",
+   "title": "Conair Double Ceramic Ionic Hair Dryer | Double Ceramic Ionic Tech Reduces Frizz for Fine, Thick, and Curly Hair Types, White with Concentrator, 565L",
+   "off": 17,
+   "price": 29.97,
+   "foundBy": "empty:beauty/drying-hoods"
+  },
+  "B0H7XT1WNB": {
+   "asin": "B0H7XT1WNB",
+   "title": "Revell 15875 C47 Skytrain WWII 1:48 Scale Model Airplane Building Kit | Model 15875, 1:48 scale, 102 parts, skill level 4, detailed C47 Skytrain WWII model airplane building kit for ages 12+",
+   "off": 17,
+   "price": 45.82,
+   "foundBy": "empty:collectibles-art/models-kits"
+  },
+  "B09GKWH5L8": {
+   "asin": "B09GKWH5L8",
+   "title": "HWC Trading Steph Curry Golden State Warriors Gifts USL Printed Signed Autograph Picture for Basketball Memorabilia Fans - US Letter Size",
+   "off": 37,
+   "price": 11.99,
    "foundBy": "empty:collectibles-art/sports-memorabilia"
   },
-  "B0749LRR8P": {
-   "asin": "B0749LRR8P",
-   "title": "Nature's Miracle Premium Clumping Corn Cob Cat Litter, 10 lbs | Bio-Enzymatic Formula Detroys Tough Odors, 99.9% Dust Free, Premium Clumping Formula Aborbs Liquid, Resealable Bag",
+  "B0DBZXWTQR": {
+   "asin": "B0DBZXWTQR",
+   "title": "Pelican Voyager iPhone 16 Pro Case - Rugged MagSafe Phone Case - Black | Magnetic Phone Case w/18ft Military Grade Drop Protection - Phone Cover w/ Belt Clip Holster Kickstand for iPhone 16 Pro",
+   "off": 56,
+   "price": 24.37,
+   "foundBy": "empty:electronics/cases-holsters-sleeves"
+  },
+  "B09XBPCPQ5": {
+   "asin": "B09XBPCPQ5",
+   "title": "Moonster Leather Phone Holster Vertical Brown \u2013 Full-Grain Buffalo Leather | Fits iPhone 17/16 Pro Max & Galaxy Ultra with Case, Magnetic Closure, Cell Phone Belt Holder, Charge Port, 7x3.5\", Handmade",
    "off": 15,
-   "price": 13.17,
+   "price": 21.99,
+   "foundBy": "empty:electronics/cases-holsters-sleeves"
+  },
+  "B0HD9V8WJ2": {
+   "asin": "B0HD9V8WJ2",
+   "title": "18\" Screen Magnifier for Cell Phone 3D Amplifier for Movies Videos Gaming | Eye-Caring Foldable Portable Amplifier for Movies, Videos, Gaming, Reading & Family Video Calls\uff0cAcrylic Screen Enlarger",
+   "off": 18,
+   "price": 30.99,
+   "foundBy": "empty:electronics/screen-expanders-magnifiers"
+  },
+  "B0HCZ15WFS": {
+   "asin": "B0HCZ15WFS",
+   "title": "4K@120Hz/240Hz HDMI 2.1 Switch 4 in 1 Out, 8K@60Hz, Auto Switch, HDR VRR | Video Switcher with Remote, Aluminum, G-Sync HDR HDCP 2.3, HDMI Switch Compatible with PS, Xbox, Switch, Roku, Fire Stick",
+   "off": 15,
+   "price": 38.99,
+   "foundBy": "empty:electronics/selector-switch-boxes"
+  },
+  "B0GL7Q8FLX": {
+   "asin": "B0GL7Q8FLX",
+   "title": "UGREEN HDMI 2.1 Switch 3 in 1 Out, 8K@60Hz, with Remote, VRR, 4K@240Hz | Ultra HD, Support G-Sync, Free Sync, HDR10+ HDCP 2.3, HDMI Splitter, Compatible with PS4/PS5, Xbox, Switch, Roku, Fire Stick",
+   "off": 18,
+   "price": 32.99,
+   "foundBy": "empty:electronics/selector-switch-boxes"
+  },
+  "B01MUCPB8O": {
+   "asin": "B01MUCPB8O",
+   "title": "Monoprice Auxiliary Audio Cable - 3.5mm TRRS, Gold Plated, 10 Feet, Black - Onyx Series",
+   "off": 53,
+   "price": 2.87,
+   "foundBy": "empty:electronics/stereo-jack-cables"
+  },
+  "B01N4Q2UMM": {
+   "asin": "B01N4Q2UMM",
+   "title": "Monoprice Auxiliary Audio Cable - 3.5mm TRS, Gold Plated, 3 Feet, Black - Onyx Series",
+   "off": 28,
+   "price": 4.35,
+   "foundBy": "empty:electronics/stereo-jack-cables"
+  },
+  "B0CD7NT4Y9": {
+   "asin": "B0CD7NT4Y9",
+   "title": "eufy Security Video Doorbell E340, Dual Cameras, 2K FHD, 8GB Local Storage | No Subscription,Head-to-Toe View,Wireless or Wired,Color Night Vision,Two-Way Talk,AI Motion/Package Detection, 2.4 GHz Wi-Fi",
+   "off": 41,
+   "price": 99.99,
+   "foundBy": "empty:electronics/video-surveillance"
+  },
+  "B0DZSK67T3": {
+   "asin": "B0DZSK67T3",
+   "title": "Flexi Hose Expandable Garden Hose with 8 Function Nozzle, 50FT, Black/Blue | Lightweight hose expands for easy watering and features no-kink flexibility, aluminum fittings and a double latex core",
+   "off": 20,
+   "price": 39.99,
+   "foundBy": "empty:garden/irrigation-systems-hoses-watering-cans"
+  },
+  "B0713Q3HNF": {
+   "asin": "B0713Q3HNF",
+   "title": "BIONIC STEEL 25 Ft Metal Garden Hose with Sprayer Nozzle | Non Kinking Design, Stainless Steel Heavy Duty Water Hose 25Ft x 5/8 in. Flexible & NON Expandable for Water Flow, 500 PSI",
+   "off": 40,
+   "price": 17.98,
+   "foundBy": "empty:garden/irrigation-systems-hoses-watering-cans"
+  },
+  "B0GD7BPFHT": {
+   "asin": "B0GD7BPFHT",
+   "title": "Ocean Ice Garden Hose 50 FT, Lightweight Non-Expanding Water Hose with 10 Function Nozzle, Manguera Para Jardin with 3/4\" Brass Connectors Leak-Proof, Burst-Resistant, Anti-Kink",
+   "off": 50,
+   "price": 16.99,
+   "foundBy": "empty:garden/irrigation-systems-hoses-watering-cans"
+  },
+  "B0DZR7VRHL": {
+   "asin": "B0DZR7VRHL",
+   "title": "Flexi Hose Expandable Garden Hose with 8 Function Nozzle, 50FT, Black | Lightweight hose expands for easy watering and features no-kink flexibility, aluminum fittings and a double latex core",
+   "off": 20,
+   "price": 39.99,
+   "foundBy": "empty:garden/irrigation-systems-hoses-watering-cans"
+  },
+  "B073Q6PBD3": {
+   "asin": "B073Q6PBD3",
+   "title": "INNAV8 Garden Hose Nozzle Heavy Duty, Water Hose Sprayer Nozzle for Outdoor | THUMB CONTROL On Off Valve for Easy Water Control, 10 Spray Patterns - Water Hose Nozzle Head Attachment",
+   "off": 28,
+   "price": 17.95,
+   "foundBy": "empty:garden/irrigation-systems-hoses-watering-cans"
+  },
+  "B0H7WNZ5KG": {
+   "asin": "B0H7WNZ5KG",
+   "title": "VOXON Garden Hose Watering Wand 29-43 Inch Adjustable Spray Wand | 10 Spray Patterns, 180\u00b0 Swivel Head, Thumb Flow Control for Hanging Baskets, High Shrubs, Patio and Garden Plants",
+   "off": 40,
+   "price": 35.99,
+   "foundBy": "empty:garden/irrigation-systems-hoses-watering-cans"
+  },
+  "B0DQLBKM5R": {
+   "asin": "B0DQLBKM5R",
+   "title": "Garden Hose 50FT, Non-Expanding Water Hose Ultra Lightweight With Nozzle | Kink-Free, Sturdy, Leak-Proof, Flexible, Abrasion Resistant, Easy to Carry Hose for Yard, Lawn, Outdoor, Marine and Camper",
+   "off": 21,
+   "price": 28.48,
+   "foundBy": "empty:garden/irrigation-systems-hoses-watering-cans"
+  },
+  "B0080JA346": {
+   "asin": "B0080JA346",
+   "title": "Flexzilla Garden Hose 5/8 in. x 100 ft. | Lightweight, All-Weather, Water Hose, Durable, Flexible, Leak-Free Connections",
+   "off": 37,
+   "price": 69.0,
+   "foundBy": "empty:garden/irrigation-systems-hoses-watering-cans"
+  },
+  "B01D51VB9E": {
+   "asin": "B01D51VB9E",
+   "title": "Flexzilla Garden Lead-in Hose 5/8 in. x 10 ft., Lightweight All-Weather Water Hose, Durable and Flexible, Leak-Free Connections",
+   "off": 16,
+   "price": 16.76,
+   "foundBy": "empty:garden/irrigation-systems-hoses-watering-cans"
+  },
+  "B0HMW31SSB": {
+   "asin": "B0HMW31SSB",
+   "title": "HIELEPHANT 100FT Garden Hose with 8-Function Spray Nozzle, Non-Expandable Hose, Lightweight, Kink-Resistant, Burst-Resistant & Durable 3/4\" Flexible Water Hose for House Cleaning, Lawn & Car Washing",
+   "off": 40,
+   "price": 39.99,
+   "foundBy": "empty:garden/irrigation-systems-hoses-watering-cans"
+  },
+  "B0GDQ15K67": {
+   "asin": "B0GDQ15K67",
+   "title": "KETTOYA Non-Expanding Garden Hose 100 ft, Kink Free Flexible Water Hose with 10-Pattern Spray Nozzle, Lightweight Hose Pipe, Leak Proof, 3/4\" Swivel Connectors, Super Fabric, Portable Storage Strap",
+   "off": 20,
+   "price": 55.99,
+   "foundBy": "empty:garden/irrigation-systems-hoses-watering-cans"
+  },
+  "B07DNH3Z7Q": {
+   "asin": "B07DNH3Z7Q",
+   "title": "Weiman Hardwood Floor Cleaner and Polish Restorer Bundle, Citrus Scent | Clean, Shine, Restore, Protect & Prolong, Scratch-Resistant Shield Technology, pH-Neutral Formula, Residue-Free, Streak-Free",
+   "off": 15,
+   "price": 25.58,
+   "foundBy": "empty:home/wood-conditioners-waxes-oils"
+  },
+  "B0GQ38QZ4N": {
+   "asin": "B0GQ38QZ4N",
+   "title": "Roowest 3 Pack, 251 ml Micro-crystalline Wax Polish | Multi-surface Paste for Wood, Metal, Leather, Antiques, Easy Apply, Non-yellowing, Protective Furniture Care",
+   "off": 31,
+   "price": 17.99,
+   "foundBy": "empty:home/wood-conditioners-waxes-oils"
+  },
+  "1484746384": {
+   "asin": "1484746384",
+   "title": "A True Home (Heartwood Hotel, 1)",
+   "off": 19,
+   "price": 5.68,
+   "foundBy": "empty:home/wood-conditioners-waxes-oils"
+  },
+  "B07RWL1PCH": {
+   "asin": "B07RWL1PCH",
+   "title": "Schick Intuition Pure Nourishment Razor Refills, Razors for Women, 8 Count | Hydrating womens razors for shaving, replacement cartridges, moisturizing cocoa butter bar, 4-blade cartridges, pivoting head",
+   "off": 28,
+   "price": 24.75,
+   "foundBy": "empty:mens-grooming/gillette-shaving-systems"
+  },
+  "B0CSYW1GR9": {
+   "asin": "B0CSYW1GR9",
+   "title": "COSLUS FBS01 Facial Cleansing Brush Face Scrubber, Compact for Travel, Grey | Rechargeable, Gentle Silicone, 5 Cleansing Modes, Deep Cleaning for Men & Women, Removing Blackhead Exfoliating",
+   "off": 33,
+   "price": 9.99,
+   "foundBy": "empty:mens-grooming/microdermabrasion-devices"
+  },
+  "B0HPDNK962": {
+   "asin": "B0HPDNK962",
+   "title": "COSLUS JMY05 Face Scrubber Facial Cleansing Brush, Heat Eye Care, Blue Pro | Electric Silicone Face Wash Brush with 4 Cleansing Modes for Exfoliating, Massaging, for Men Women, Portable, Waterproof",
+   "off": 33,
+   "price": 19.99,
+   "foundBy": "empty:mens-grooming/microdermabrasion-devices"
+  },
+  "B0BFQLHRXK": {
+   "asin": "B0BFQLHRXK",
+   "title": "FOREO LUNA 4 Facial Cleansing Brush - Firming Face Massager | Facial cleansing brush, face massager, silicone brush, exfoliator, sensitive skin, skincare tool, firming",
+   "off": 50,
+   "price": 99.0,
+   "foundBy": "empty:mens-grooming/microdermabrasion-devices"
+  },
+  "B0BGL82HPV": {
+   "asin": "B0BGL82HPV",
+   "title": "FOREO Luna 4 Plus Facial Cleansing Brush- Near Infrared & Red LED,Sensitive | Facial Cleansing Brush, Near Infrared, red LED, microcurrent, face Massager, Silicone Brush, Firming, Sensitive Skin",
+   "off": 32,
+   "price": 270.45,
+   "foundBy": "empty:mens-grooming/microdermabrasion-devices"
+  },
+  "B0BZ42RJRD": {
+   "asin": "B0BZ42RJRD",
+   "title": "COSLUS Facial Cleansing Brush Face Scrubber, Standard Set, Bright Rose | 2-in-1 Rotating Design, Electric Exfoliator Massage Brush for Deep Cleaning, Gentle Skin Care, Men and Women, Waterproof",
+   "off": 19,
+   "price": 12.99,
+   "foundBy": "empty:mens-grooming/microdermabrasion-devices"
+  },
+  "B0D1YCMNBH": {
+   "asin": "B0D1YCMNBH",
+   "title": "SUNEE File Folders, 30 Pack Manilla Folders 8.5 x 11, 1/3 Cut Tab for Easy Labeling and Organization, Durable Standard Paper for Home, Office, School Filing",
+   "off": 26,
+   "price": 9.99,
+   "foundBy": "empty:office-school/end-tab-classification-folders"
+  },
+  "B07X25VZJS": {
+   "asin": "B07X25VZJS",
+   "title": "Amazon Basics Hanging File Folders with Adjustable Tabs for Document Organization, Letter Size, Aqua, 25-Pack",
+   "off": 33,
+   "price": 9.39,
+   "foundBy": "empty:office-school/end-tab-classification-folders"
+  },
+  "B0FYPLTT5K": {
+   "asin": "B0FYPLTT5K",
+   "title": "TUXIYA 168 Pack Colored File Folders,21 Colors File Folders Letter Size | Manilla Folders 8.5 x 11,1/3 Cut Tab Filing Folders for Office School Business Documents Files Paper",
+   "off": 22,
+   "price": 27.99,
+   "foundBy": "empty:office-school/end-tab-classification-folders"
+  },
+  "B076RBYGSL": {
+   "asin": "B076RBYGSL",
+   "title": "Matte Dark Red Glue Gun Sealing Wax Sticks Wax Seal Rod, 12 Sticks | 0.4-inch Diameter, for Sealing Wine Bottle, Thanks Card, Envelope, Event Party Invitation, Gift Wrapping, Hallowen Decors",
+   "off": 23,
+   "price": 9.99,
+   "foundBy": "empty:office-school/envelope-stamp-moisteners"
+  },
+  "B0BCDSTKFX": {
+   "asin": "B0BCDSTKFX",
+   "title": "KeyUnity Titanium Carabiner Keychain Clip, Quick Release EDC Key Holder Organizer with Key Ring (KM04SW)",
+   "off": 17,
+   "price": 9.99,
+   "foundBy": "empty:outdoors/accessory-keychain-carabiners"
+  },
+  "B0DVT7DX36": {
+   "asin": "B0DVT7DX36",
+   "title": "Pxvikis Heavy duty key chain metal carabiner clip bottle opener keychain holder car key fob belt ring unisex for men and women.Black",
+   "off": 23,
+   "price": 9.99,
+   "foundBy": "empty:outdoors/accessory-keychain-carabiners"
+  },
+  "B0DVT85DVT": {
+   "asin": "B0DVT85DVT",
+   "title": "Pxvikis Carabiner clip Keychain metal heavy duty key chain bottle opener holder car key fob belt ring unisex for men and women.Orange",
+   "off": 23,
+   "price": 9.99,
+   "foundBy": "empty:outdoors/accessory-keychain-carabiners"
+  },
+  "B0DVT4ZDF2": {
+   "asin": "B0DVT4ZDF2",
+   "title": "Pxvikis Carabiner clip Keychain metal heavy duty key chain bottle opener holder car key fob belt ring unisex for men and women.Black and Orange",
+   "off": 20,
+   "price": 15.99,
+   "foundBy": "empty:outdoors/accessory-keychain-carabiners"
+  },
+  "B0FM8MTQPZ": {
+   "asin": "B0FM8MTQPZ",
+   "title": "Muitcdo Brass Key Rings Bulk, Gold Key Chain Organizer Holder for Men Women with Secure Screw Locking, Cute Purse Bag Charms for Handbags, Small Carabiner Clip for Dog Leash Pet Tags (8 Pack)",
+   "off": 15,
+   "price": 10.99,
+   "foundBy": "empty:outdoors/accessory-keychain-carabiners"
+  },
+  "B08FSBNYQC": {
+   "asin": "B08FSBNYQC",
+   "title": "Brita Hard-Sided Plastic Premium Filtering Water Bottle, BPA-Free, Reusable, Replaces 300 Plastic Water Bottles, Filter Lasts 2 Months or 40 Gallons, Includes 1 Filter, Blush - 26 oz",
+   "off": 22,
+   "price": 17.99,
+   "foundBy": "empty:outdoors/hydration-filtration"
+  },
+  "B0BY3CB961": {
+   "asin": "B0BY3CB961",
+   "title": "LifeStraw Go Series Water Filter Bottle - BPA-Free, Removes Bacteria, Parasites, Microplastics, Improves Taste, 22oz, Aegean Sea",
+   "off": 25,
+   "price": 33.69,
+   "foundBy": "empty:outdoors/hydration-filtration"
+  },
+  "B0BY3BFSFW": {
+   "asin": "B0BY3BFSFW",
+   "title": "LifeStraw Go Series BPA-Free Water Filter Bottle, 1 L, Clear | Plastic Water Filter Bottle for Travel and Everyday Use, Removes Bacteria, Parasites, and Microplastics, Improves Taste",
+   "off": 20,
+   "price": 39.95,
+   "foundBy": "empty:outdoors/hydration-filtration"
+  },
+  "B0BY3D8BFY": {
+   "asin": "B0BY3D8BFY",
+   "title": "LifeStraw Go Series Insulated Steel Water Filter Bottle, 1 L, Polar White | Insulated Stainless Steel Water Filter Bottle, 1 L, Removes Bacteria, Parasites, Microplastics, Improves Taste",
+   "off": 30,
+   "price": 45.47,
+   "foundBy": "empty:outdoors/hydration-filtration"
+  },
+  "B0BRBRBXV9": {
+   "asin": "B0BRBRBXV9",
+   "title": "HydraPak Contour Hydration Reservoir (2L, Clear) | Universal Hanger, High-Flow Bite Valve, Leakproof, Fully Reversible, Dishwasher Safe, for Hiking, Camping, Running",
+   "off": 15,
+   "price": 39.95,
+   "foundBy": "empty:outdoors/hydration-filtration"
+  },
+  "B0FGFM1XVN": {
+   "asin": "B0FGFM1XVN",
+   "title": "Beyond Braid EZ Fishing Line Spooler | Portable table-mounted spooler for spinning and baitcasting reels",
+   "off": 15,
+   "price": 16.99,
+   "foundBy": "empty:outdoors/line-spooling-accessories"
+  },
+  "B07HHT542K": {
+   "asin": "B07HHT542K",
+   "title": "Berkley 1476663 Portable Line Spooler Max, Black",
+   "off": 52,
+   "price": 26.38,
+   "foundBy": "empty:outdoors/line-spooling-accessories"
+  },
+  "B0DJB3CSH1": {
+   "asin": "B0DJB3CSH1",
+   "title": "Seaguar 6-Spool Fishing Line Leader Spool Dispenser Storage Bag, Model SDLDLG6",
+   "off": 25,
+   "price": 20.54,
+   "foundBy": "empty:outdoors/line-spooling-accessories"
+  },
+  "B0H1G52R53": {
+   "asin": "B0H1G52R53",
+   "title": "Fishing Lure Wire Bender Looper Tool Kit, 5-in-1 Multifunctional Wire Forming Twisting Tool with Line Spooler, Fly Tying Clamp, Movable Clamp & Desktop Clamp for DIY Fishing Tackle",
+   "off": 19,
+   "price": 129.99,
+   "foundBy": "empty:outdoors/line-spooling-accessories"
+  },
+  "B002BX0QZ8": {
+   "asin": "B002BX0QZ8",
+   "title": "Boomerang Original SNIP Fishing Line Cutter with LED Light | Original SNIP fishing line cutter with integrated LED light, 36\" retractable tether, and stainless steel blades.",
+   "off": 32,
+   "price": 14.99,
+   "foundBy": "empty:outdoors/nippers-snips"
+  },
+  "B0F2FQ6CD9": {
+   "asin": "B0F2FQ6CD9",
+   "title": "KastKing SteelStream Fishing Tool Set, Fishing Gear | Corrosion Resistant Fishing Pliers, Fillet Knife, Scissors, 55 lb Floating Fish Lip Gripper, Multi-Function Fishing Tools",
+   "off": 21,
+   "price": 23.6,
+   "foundBy": "empty:outdoors/nippers-snips"
+  },
+  "B0H4RT4TBJ": {
+   "asin": "B0H4RT4TBJ",
+   "title": "Official Selene Wireless Doggy Fountain 7L, Cordless Dog Water Fountain | Stainless Steel Pet Fountain, 1.85 Gal, 4-Layer Filtration, 30-Day Battery, Includes 2 Filters",
+   "off": 25,
+   "price": 89.98,
+   "foundBy": "empty:pets/bowls-hydration"
+  },
+  "B0CM9LTDJG": {
+   "asin": "B0CM9LTDJG",
+   "title": "7L/1.8Gal Dog Water Fountain for Large Dog, FEELNEEDY Dog Water Bowl Dispenser Pet Water Fountain, Water Dispenser for Dogs with Ultra Quiet Pump for Multiple Pets with 3 Filters (FN-W05, Clear Blue)",
+   "off": 20,
+   "price": 35.27,
+   "foundBy": "empty:pets/bowls-hydration"
+  },
+  "B0FDKQGRCK": {
+   "asin": "B0FDKQGRCK",
+   "title": "PETLIBRO Cat Water Fountain Stainless Steel Tray, App Hydration Tracking | Dockstream 2 Pump-Free Cat Fountain, 3L/101oz Quiet Pet Water Fountain for Dog, 5GHz WiFi Cat Water Dispenser, Easy to Clean",
+   "off": 15,
+   "price": 67.98,
+   "foundBy": "empty:pets/bowls-hydration"
+  },
+  "B0HGLZGMND": {
+   "asin": "B0HGLZGMND",
+   "title": "Automatic Cat Litter Box, Self Cleaning Open Top Box with App Control | Detachable Waste Trays,Self Cleaning Litter Box for Multiple Cats,Safety Protection, 2 Roll Garbage Bags,White",
+   "off": 25,
+   "price": 89.99,
    "foundBy": "empty:pets/litter-housebreaking"
   },
-  "B0HDTDTD83": {
-   "asin": "B0HDTDTD83",
-   "title": "Crestgolf Funny Golf Balls, Colored Golf Balls with Rugby, Basketball, Football, Tennis, Billiard Ball, Baseball Patterns, Novelty Golf Gift for Men, Golfing Accessories for Teenager & Dad 6\u2011Pack",
+  "B0H5HNZ8MW": {
+   "asin": "B0H5HNZ8MW",
+   "title": "Tevila XL Enclosed Stainless Steel Litter Box with Lid, Pale Gray | Scoop & Step Included, High Sided, Rustproof & Leak Proof, 180\u00b0 Flip Cover, Easy Clean, Odor Contr,top entryol",
+   "off": 15,
+   "price": 42.49,
+   "foundBy": "empty:pets/litter-housebreaking"
+  },
+  "B0CSKBWBF6": {
+   "asin": "B0CSKBWBF6",
+   "title": "Neakasa M1 Plus Automatic Cat Litter Box with 2-Year Protection Plan | for Cat up to 33 lbs & Multi-Cat Home, Built-in Odor Seal, Kitten Mode & Anti-Pinch Safety, Mat & 30 Refill Bags, App Control",
+   "off": 16,
+   "price": 379.97,
+   "foundBy": "empty:pets/litter-housebreaking"
+  },
+  "B0HFJGCQSC": {
+   "asin": "B0HFJGCQSC",
+   "title": "Camvivid Stainless Steel Cat Litter Box - High Side Pan with Anti-Tracking Step,Rolled Edge & Leak-Proof Base,Cover,Scoop,Anti-Slip Pads,Easy Clean Toilet for Senior Large Indoor Cat Gray",
    "off": 20,
-   "price": 11.99,
+   "price": 44.99,
+   "foundBy": "empty:pets/litter-housebreaking"
+  },
+  "B00M2XH2KE": {
+   "asin": "B00M2XH2KE",
+   "title": "Franklin Sports Disc Golf Target | Backyard + Park Play, Complete Ready-to-Play Bundle, Steel Chain Catch System, Includes Carry Case, For All Skill Levels",
+   "off": 26,
+   "price": 66.55,
    "foundBy": "empty:sports/golf-club-bag-accessories"
-  },
-  "B0DFYFM5G8": {
-   "asin": "B0DFYFM5G8",
-   "title": "KLAODOT Golf Net with Practice Mat,Golf Hitting Aid Nets 10x7FT for Backyard Driving Chipping Training Swing with Target Mat Balls for Outdoor Indoor\uff0cGifts for Men Dad Him and Golfer",
-   "off": 19,
-   "price": 56.99,
-   "foundBy": "empty:sports/golf-club-bag-accessories"
-  },
-  "B07PV6NJFH": {
-   "asin": "B07PV6NJFH",
-   "title": "Gogogo Sport Vpro GS03 Laser Golf/Hunting Rangefinder, 1000 Yards | Range Finder Golfing with Slope, 6X Magnification, Ultra-Clear View, 300Y Flag-Lock with Vibration, Gift for Golfer & Hunter",
-   "off": 20,
-   "price": 63.98,
-   "foundBy": "empty:sports/golf-club-bag-accessories"
-  },
-  "B0CHBJJMNW": {
-   "asin": "B0CHBJJMNW",
-   "title": "adidas Men's Superlite Hat \u2013 Lightweight Moisture-Wicking Cap for Workout and Training, White/Black/3, OSFA",
-   "off": 35,
-   "price": 18.21,
-   "foundBy": "empty:sports/golf-club-bag-accessories"
-  },
-  "B01GH5GSLG": {
-   "asin": "B01GH5GSLG",
-   "title": "Under Armour Men's Tech Golf Polo , White (100)/Graphite, Large",
-   "off": 44,
-   "price": 24.99,
-   "foundBy": "empty:sports/golf-club-bag-accessories"
-  },
-  "B0H11LL4Z2": {
-   "asin": "B0H11LL4Z2",
-   "title": "GRENPRO 219Pcs Tool Kit, Socket Wrench Auto Repair Tool Combination Package, Mixed Hand Tool Set for Home, Car, Motorcycle, with Plastic Toolbox Storage Case",
-   "off": 50,
-   "price": 29.99,
-   "foundBy": "empty:tools/combination-wrenches"
-  },
-  "B005XUHIUM": {
-   "asin": "B005XUHIUM",
-   "title": "IRWIN Tools Combination Square, Metal-Body, 16-Inch (1794471), Blue",
-   "off": 17,
-   "price": 14.99,
-   "foundBy": "empty:tools/combination-wrenches"
-  },
-  "B07D72L983": {
-   "asin": "B07D72L983",
-   "title": "Puroma 2 Combination Lock Locker 4 Digits Combo Padlock Gym Silver & Black | For School Gate Fence Toolbox Hasp Storage, Outdoor, Resettable, Weatherproof, Side Window, Crack Cut Resist, Hardened Steel",
-   "off": 22,
-   "price": 9.38,
-   "foundBy": "empty:tools/combination-wrenches"
   }
  }
 }
