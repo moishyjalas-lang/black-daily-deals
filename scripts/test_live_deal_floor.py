@@ -136,7 +136,17 @@ def js_rule(path: Path) -> list:
 def main() -> int:
     print("The 15% floor, as each of the three copies actually applies it\n")
 
-    for name in ("js/amazon-live.js", "js/amazon-feed.js"):
+    # js/amazon-live.js no longer carries a copy of the floor: since 31 Dec it
+    # reads deals_live, where the floor is applied once for every page.
+    print("js/amazon-live.js:")
+    live_src = (ROOT / "js" / "amazon-live.js").read_text(encoding="utf-8")
+    check("it reads deals_live, the view that applies the floor",
+          "/rest/v1/deals_live" in live_src, True)
+    check("it no longer reads live_prices_fresh around the floor",
+          "/rest/v1/live_prices_fresh" in live_src, False)
+    print()
+
+    for name in ("js/amazon-feed.js",):
         path = ROOT / name
         print(f"{name}:")
         got = js_rule(path)

@@ -16,7 +16,8 @@
  * content in a public git repository permanently, which is the breach that
  * had to be undone on 20 Dec.
  *
- * The page reads live_prices_fresh and never live_prices. The view carries
+ * The page reads deals_live (until 31 Dec, live_prices_fresh) and never
+ * live_prices. The view carries
  * `expires_at > now()`, so a row that has aged past its window simply
  * stops being served rather than quietly going stale on the page. The anon
  * role's access to the underlying table was revoked so that this cannot be
@@ -25,9 +26,7 @@
 (function () {
   'use strict';
 
-  var API = 'https://ncdmhmgkurfphdrjvhin.supabase.co/rest/v1/live_prices_fresh';
   var KEY = 'sb_publishable_JlZwPcWeKy6vgN8LH8jSFw_zXZUx_2j';  // read-only, public by design
-  var BATCH = 120;    // keeps each request URL well inside any gateway limit
   // MJ, 20 Dec: "why on the whole Amazon there's only 36 deals?" That was my
   // cap, set when there were 979 ASINs in one department. There are 6,263
   // across all 33 now, so the page shows what the department actually has.
@@ -59,33 +58,11 @@
     return '$' + Number(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   }
 
-  /* THE 15% FLOOR -- the same rule scripts/offer_rules.py applies to every
-     feed store, now applied to Amazon too.
-
-     MJ, 22 Dec: "I want live deals not expired deals." The view behind this
-     page already drops expired rows (status = 'ok' AND expires_at > now()),
-     so nothing stale was reaching the page. What WAS reaching it was worse,
-     because it looked fine: 2,772 Amazon items in stock at under 15% off,
-     and 916 more with no was-price at all, rendered as deals on a deals
-     site. A full price is not a deal, and a saving we cannot prove is the
-     "fictitious former price" the FTC prohibits outright.
-
-     The prices decide, never the merchant's own `discount` field. That field
-     is a claim; price and original_price are the fact, and the fact is what
-     the shopper sees on the card. Six feed rows passed the floor on a stated
-     "15" while their prices worked out to 14.5%, which is why that order
-     matters.
-
-     A missing was-price returns null, not 0: silence and zero are different.
-     Null means we cannot say what this once cost, so we cannot call it a
-     saving, so it is not shown here. */
-  var MIN_DISCOUNT = 15;
-
-  function discountOf(row) {
-    var p = Number(row.price), o = Number(row.original_price);
-    if (!p || !o || o <= 0 || o <= p) return null;   // no provable was-price
-    return (o - p) / o * 100;
-  }
+  /* THE 15% FLOOR, and every other rule, is applied by deals_live itself
+     (31 Dec). This file kept its own copy from 22 Dec -- prices decide, a
+     missing was-price is not a saving -- and that copy now lives in one
+     place, the view, where the homepage, the shelves and the emails read
+     the same answer. */
 
   /* Amazon gives some deals an end time, and our price can stay in its
      23-hour window long after it. Past that time the deal price is no longer
@@ -96,12 +73,6 @@
     return !isNaN(ends) && ends <= Date.now();
   }
 
-  function isDeal(row) {
-    if (row.in_stock !== true) return false;
-    if (hasEnded(row)) return false;
-    var d = discountOf(row);
-    return d !== null && d >= MIN_DISCOUNT;
-  }
 
   function card(row) {
     /* One card site-wide: js/ebf-card.js draws it (moved there 30 Dec so the
@@ -200,62 +171,71 @@
       .catch(function () { return []; });
   }
 
-  fetch('/data/amazon-asins.json')
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (doc) {
-      if (!doc || !doc.asins) return;
-      var mine = doc.asins.filter(function (x) {
-        return x.category === dept && (!sub || x.subcategory === sub);
+  /* A SHELF PAGE IS NOT THIS FILE'S JOB, 31 Dec.
+
+     Every shelf page carries data-sub, and every one also carries
+     js/subcat-amazon.js, which reads the shelf's Amazon deals from
+     deals_live by the shelf membership stored with each product. This file
+     used to fill the same page a second time by Amazon's OWN filing
+     (amazon-asins.json's subcategory). Amazon files an HP laptop under
+     "Backup & File Management" because it comes with cloud storage, so the
+     laptop kept reappearing on that shelf -- and in the alert emails that
+     link to it -- however well the shelf itself was filed. One shelf, one
+     source. */
+  if (sub) return;
+
+  /* A DEPARTMENT PAGE reads deals_live, the one table every page reads, so
+     the site's rules are applied in one place: in stock, 15% off or more,
+     $5 and over, $3 saved, over 70% only when Amazon's basis proves it,
+     price read inside 24 hours, deal not ended. This used to ask
+     live_prices_fresh about each ASIN in amazon-asins.json, 120 at a time,
+     and re-apply the floor here -- so a department saw only products in a
+     list rebuilt from a past day, and the rules lived in two copies. */
+  var LIVE = 'https://ncdmhmgkurfphdrjvhin.supabase.co/rest/v1/deals_live';
+  var COLS = 'external_id,title,price,original_price,image_url,affiliate_url,' +
+             'fetched_at,deal_badge,deal_ends,pct_off,saving,family,coupon_kind,' +
+             'coupon_value,coupon_code,coupon_label,saving_basis_type,proven';
+  var STEP = 1000, CEILING = 5;   // electronics holds ~1,300; guard, not budget
+
+  function page(n) {
+    return get(LIVE + '?select=' + COLS + '&store=eq.Amazon&category=eq.' +
+      encodeURIComponent(dept) + '&order=pct_off.desc,saving.desc' +
+      '&limit=' + STEP + '&offset=' + (n * STEP));
+  }
+  function all(n, acc) {
+    return page(n).then(function (rows) {
+      acc = acc.concat(rows || []);
+      if ((rows || []).length < STEP) return acc;
+      if (n + 1 >= CEILING) {
+        console.warn('[amazon-live] ' + dept + ' has more than ' +
+          (CEILING * STEP) + ' live deals; raise CEILING in js/amazon-live.js.');
+        return acc;
+      }
+      return all(n + 1, acc);
+    });
+  }
+
+  all(0, [])
+    .then(function (rows) {
+      // deals_live holds only in-stock deals; the card and the check below
+      // were written for rows that say so.
+      rows.forEach(function (r) { r.in_stock = true; });
+      // One card per product family: the same blender in five colours is one
+      // deal, not five rows of the shelf.
+      var seen = {};
+      rows = rows.filter(function (r) {
+        var row = r;
+        if (hasEnded(row)) return false;   // ended since the page asked
+        var f = r.family || r.external_id;
+        if (seen[f]) return false;
+        seen[f] = true;
+        return true;
       });
-      if (!mine.length) return;
-
-      /* Every ASIN in the department gets asked about.
-       *
-       * It used to be `mine.slice(0, 600)`, and that quietly lost the best
-       * deals: amazon-asins.json carries only asin/category/subcategory, so
-       * the page cannot tell a 70%-off item from a 15%-off one until the
-       * server answers. Cutting first therefore cut by FILE ORDER, and the
-       * sort by discount below ran on whatever survived. A department's best
-       * deal sat outside the first 600 whenever file order put it there --
-       * 14,617 ASINs across 21 of 33 departments were never asked about at
-       * all (electronics alone: 2,727 ASINs, 600 asked).
-       *
-       * The narrowing is the server's job, not a slice's: the query filters
-       * in_stock and original_price, then isDeal() applies the percentage,
-       * then the sort ranks what came back and MAX renders the top of it.
-       * Those 240 are now genuinely the department's 240 best.
-       *
-       * The ceiling is a runaway guard, not a budget. It is sized off the
-       * real catalogue so it does not bite: the largest department holds
-       * 2,727 ASINs, which is 23 requests of BATCH. If a department ever
-       * grows past it the console says so rather than silently trimming,
-       * because silent trimming is the bug this comment exists to explain.
-       */
-      var REQUEST_CEILING = 40;
-      var room = REQUEST_CEILING * BATCH;
-      if (mine.length > room) {
-        console.warn('[amazon-live] ' + dept + ' holds ' + mine.length +
-          ' ASINs, above the ' + room + ' this page will ask about. ' +
-          'Raise REQUEST_CEILING in js/amazon-live.js.');
-      }
-      var ids = mine.slice(0, room).map(function (x) { return x.asin; });
-
-      var jobs = [];
-      for (var i = 0; i < ids.length; i += BATCH) {
-        jobs.push(get(API +
-          '?select=external_id,title,price,original_price,in_stock,image_url,affiliate_url,fetched_at,deal_badge,deal_ends' +
-          '&store=eq.Amazon&in_stock=is.true' +
-          '&original_price=not.is.null' +
-          '&external_id=in.(' + ids.slice(i, i + BATCH).join(',') + ')'));
-      }
-      return Promise.all(jobs).then(function (chunks) {
-        // isDeal does the last word: PostgREST can filter on a column but not
-        // on (original_price - price) / original_price, so the percentage is
-        // settled here. in_stock is selected so the check can see it rather
-        // than trusting that the query filter was not edited away later.
-        var rows = [].concat.apply([], chunks).filter(isDeal);
-        if (!rows.length) return;
-
+      return rows;
+    })
+    .then(function (rows) {
+      if (!rows || !rows.length) return;
+      (function () {
         rows.sort(function (a, b) {
           var da = (a.original_price > a.price)
             ? (a.original_price - a.price) / a.original_price : 0;
@@ -348,6 +328,6 @@
         // Tell it to look again now that Amazon's have arrived, or the first
         // tap would hide every new card as if it had no discount.
         document.dispatchEvent(new CustomEvent('ebf:cards-added'));
-      });
+      })();
     });
 })();
