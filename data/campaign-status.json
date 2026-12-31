@@ -1,14 +1,28 @@
 {
  "note": "Campaign states, written by scripts/expire-campaigns.py. A campaign stops counting at its own end date; its products stay on the site as ordinary Amazon cards.",
- "builtAt": "2026-12-30T14:42:05Z",
+ "builtAt": "2026-12-31T14:53:38Z",
  "warnDays": 7,
  "counts": {
   "running": 13,
-  "ending": 12,
-  "ended": 1,
+  "ending": 1,
+  "ended": 12,
   "noEndDate": 14
  },
  "ending": [
+  {
+   "brand": "STEM",
+   "rate": 10,
+   "ends": "2027-01-01",
+   "products": 2
+  }
+ ],
+ "ended": [
+  {
+   "brand": "IT Cosmetics",
+   "rate": 30,
+   "ends": "2026-12-17",
+   "products": 40
+  },
   {
    "brand": "Bobbi Brown",
    "rate": 30,
@@ -74,20 +88,6 @@
    "rate": 10,
    "ends": "2026-12-31",
    "products": 13
-  },
-  {
-   "brand": "STEM",
-   "rate": 10,
-   "ends": "2027-01-01",
-   "products": 2
-  }
- ],
- "ended": [
-  {
-   "brand": "IT Cosmetics",
-   "rate": 30,
-   "ends": "2026-12-17",
-   "products": 40
   }
  ],
  "noEndDate": [
