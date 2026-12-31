@@ -61,7 +61,8 @@ jobs:
 
       - name: Commit the new type list and its pages
         if: steps.changed.outputs.changed == 'yes'
-        run: scripts/publish.sh "Type pages: the list of types with stock changed" "EBF type stamp"
+        run: |
+          scripts/publish.sh "Type pages - the list of types with stock changed" "EBF type stamp"
 
       - name: Refuse to finish having built something and not committed it
         if: always()

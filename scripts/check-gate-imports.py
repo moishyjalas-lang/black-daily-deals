@@ -27,7 +27,7 @@ SCRIPTS = ROOT / "scripts"
 
 # Packages pr-check.yml actually installs. It installs nothing today, so this
 # is empty on purpose -- keep it that way unless the workflow changes too.
-INSTALLED_IN_CI = set()
+INSTALLED_IN_CI = {"yaml"}   # pyyaml, installed by pr-check.yml and both refresh workflows
 
 
 def scripts_the_gate_runs():

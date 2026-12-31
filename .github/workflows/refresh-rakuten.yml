@@ -83,6 +83,12 @@ jobs:
         with:
           python-version: "3.12"
 
+      # PyYAML: scripts/check-workflows.py parses every workflow file, so a
+      # workflow GitHub cannot read fails the gate instead of failing every
+      # dispatch (31 Dec: stamp-product-types.yml). Listed in INSTALLED_IN_CI.
+      - name: Install the gate's one package
+        run: python3 -m pip install --quiet "pyyaml==6.0.2"
+
       # Runs with or without the secret, so even the first run proves whether a
       # GitHub runner can reach Rakuten at all. Passive FTP needs an outbound
       # data connection on a high port as well as port 21, so both are checked:

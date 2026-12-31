@@ -150,5 +150,40 @@ def check_concurrency():
     return 1
 
 
+def check_parse():
+    """Every workflow file must be valid YAML with at least one trigger.
+
+    31 Dec 2026: stamp-product-types.yml shipped with a colon inside an
+    unquoted run: line. GitHub could not read the file, saw no triggers, and
+    refused every dispatch with "Workflow does not have 'workflow_dispatch'
+    trigger" -- while the gate passed, because nothing here ever parsed the
+    files. A workflow that cannot run must not get past the gate.
+    """
+    try:
+        import yaml   # installed in CI by pr-check.yml (INSTALLED_IN_CI)
+    except ImportError:
+        print("FAIL  PyYAML is not installed, so the workflow files cannot be checked: "
+              "python3 -m pip install pyyaml")
+        return 1
+    bad = 0
+    for path in sorted((ROOT / ".github" / "workflows").glob("*.yml")):
+        try:
+            doc = yaml.safe_load(path.read_text(encoding="utf-8"))
+        except yaml.YAMLError as e:
+            mark = getattr(e, "problem_mark", None)
+            where = f" line {mark.line + 1}" if mark else ""
+            print(f"FAIL  {path.name} is not valid YAML{where}: GitHub cannot run it")
+            bad += 1
+            continue
+        # PyYAML reads the bare key `on` as True
+        triggers = doc.get("on", doc.get(True)) if isinstance(doc, dict) else None
+        if not triggers:
+            print(f"FAIL  {path.name} has no trigger (no 'on:'), so nothing can start it")
+            bad += 1
+    if not bad:
+        print("OK  every workflow file parses and has a trigger")
+    return 1 if bad else 0
+
+
 if __name__ == "__main__":
-    sys.exit(main() or check_concurrency())
+    sys.exit(main() or check_concurrency() or check_parse())
