@@ -31,7 +31,14 @@
   var KEY = 'ebf_tracemark_notice';
   var VERSION = '1';
   var CONSENT = 'ebf_cookie_consent';
-  var DELAY_MS = 2600;      // let the page settle, and One Tap have its moment
+  /* MJ, 31 Dec 2026: the cookie gate, One Tap and this notice were all firing
+     within ~2-3s of each other on the pages that carry both -- reads as a
+     broken site. The cookie gate stays first (it's the legal, blocking one).
+     One Tap is next and crucial to leave fast, since it drives sign-ups. This
+     notice is informational, so it now waits a full 30s after cookies are
+     answered before it appears -- comfortably clear of One Tap's own start
+     (desktop: immediate; phone: +2.5s), so no two cards ever land together. */
+  var DELAY_MS = 30000;      // 30s after cookies are answered, well clear of One Tap
   var POLL_MS = 900;        // how often to re-check whether cookies were answered
 
   function seen() {

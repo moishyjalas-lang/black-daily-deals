@@ -458,7 +458,7 @@ def page(p, cat_name: str, history: dict | None = None,
 </script>
 <!-- Consent gate. Loads Google Analytics only if the visitor allows it. -->
 <script defer src="/js/cookie-consent.js?v=8da3086f"></script>
-<script defer src="/js/tracemark-notice.js?v=862e7e42"></script>
+<script defer src="/js/tracemark-notice.js?v=a2769eca"></script>
 <script defer src="/js/signin-extras.js?v=55fab4be"></script>
 <script defer src="/js/keep-fresh.js?v=9e7865bb"></script><script src="/js/deal-timer.js?v=41437134" defer></script>
 {subscribe_block.script_tag()}
