@@ -1,0 +1,138 @@
+name: Scanner reader
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: Number of products to read
+        required: false
+        default: '45'
+permissions: {}
+concurrency:
+  group: amazon-coupons
+  cancel-in-progress: false
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Read leased Amazon pages
+        env:
+          SCANNER_URL: ${{ secrets.SCANNER_URL }}
+          SCANNER_READER_SECRET: ${{ secrets.SCANNER_READER_SECRET }}
+          READER_LIMIT: ${{ inputs.limit || '45' }}
+        run: |
+          node --input-type=module <<'NODE'
+          const allowed = ['one_per_customer','subscribe_save_only','prime_only','min_purchase','limited_time'];
+          
+          function validOffer(kind,value,price) {
+            return Number.isFinite(value) && Number.isFinite(Number(price)) && value>0 &&
+              ((kind==='percent' && value<=90) || (kind==='money' && value<Number(price)));
+          }
+          function plain(s) {
+            return s.replace(/<script\b[\s\S]*?<\/script>/gi,' ').replace(/<style\b[\s\S]*?<\/style>/gi,' ')
+              .replace(/<[^>]+>/g,' ').replace(/&nbsp;|&#160;/gi,' ').replace(/&amp;/gi,'&')
+              .replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(Math.min(Number(n),0x10ffff)))
+              .replace(/\s+/g,' ').trim();
+          }
+          // Only the actual coupon feature can establish an offer. Unrecognized markup is unknown.
+          function parsePage(html,asin,price) {
+            if(typeof html!=='string' || !html.trim()) return {outcome:'unknown',reason:'empty response'};
+            const clean=html.replace(/<script\b[\s\S]*?<\/script>/gi,' ').replace(/<style\b[\s\S]*?<\/style>/gi,' ');
+            if(/captchacharacters|robot check|automated access|api-services-support@amazon/i.test(clean))
+              return {outcome:'blocked',reason:'challenge page'};
+            if(!clean.includes(asin) || !/id=["']productTitle["']/i.test(clean) || !/<\/html>/i.test(clean))
+              return {outcome:'unknown',reason:'product identity missing'};
+            const feature=/id=["']couponFeature["']/i.exec(clean);
+            if(!feature) {
+              if(/\bcoupons?\b/i.test(plain(clean)))
+                return {outcome:'unknown',reason:'unrecognized coupon markup'};
+              return {outcome:'none',reason:'clean product page without coupon feature'};
+            }
+            const start=clean.lastIndexOf('<',feature.index);
+            const fragment=clean.slice(start,feature.index+2500).split(/<\/div>/i)[0];
+            if(start<0 || /\bhidden(?:\s|=|>)|display\s*:\s*none|visibility\s*:\s*hidden|aria-hidden=["']true/i.test(fragment))
+              return {outcome:'unknown',reason:'hidden coupon feature'};
+            const text=plain(fragment);
+            const matches=[...text.matchAll(/(?:apply\s+|save\s+(?:an extra\s+)?)(?:\$([\d,]+(?:\.\d{1,2})?)|([\d]+(?:\.\d+)?)\s*%)(?:\s+(?:with\s+)?coupon)\b/gi)];
+            if(matches.length!==1) return {outcome:'unknown',reason:'ambiguous coupon feature'};
+            const m=matches[0],kind=m[1]?'money':'percent',value=Number((m[1]||m[2]).replace(/,/g,''));
+            if(!validOffer(kind,value,price)) return {outcome:'unknown',reason:'invalid coupon amount'};
+            const conditions=[];
+            if(/one per (?:customer|person)|limit (?:of )?1|one coupon per/i.test(text)) conditions.push('one_per_customer');
+            if(/(?:only|exclusive).{0,35}subscribe\s*(?:&|and)\s*save|subscribe\s*(?:&|and)\s*save.{0,20}only/i.test(text)) conditions.push('subscribe_save_only');
+            if(/prime (?:members|only|exclusive)|(?:only|exclusive).{0,20}prime/i.test(text)) conditions.push('prime_only');
+            if(/minimum (?:purchase|order)|when you spend|orders? over/i.test(text)) conditions.push('min_purchase');
+            if(/limited time|ends? (?:soon|in|on)|while supplies last/i.test(text)) conditions.push('limited_time');
+            return {outcome:'found',kind,value,conditions,reason:'coupon feature'};
+          }
+          
+          
+          async function readPage(target,fetcher=fetch) {
+            const base={asin:target.asin,status:'unknown',kind:null,value:null,conditions:[],http_status:null,bytes:null};
+            if(!/^[A-Z0-9]{10}$/.test(target.asin||'')) return base;
+            try {
+              let url='https://www.amazon.com/dp/'+target.asin;
+              const signal=AbortSignal.timeout(12000);
+              for(let n=0;n<=5;n++) {
+                const r=await fetcher(url,{redirect:'manual',signal,headers:{
+                  'User-Agent':'EBFCouponScanner/7.7 (+https://blackfridaydealseveryday.com/about)',
+                  Accept:'text/html,application/xhtml+xml','Accept-Language':'en-US,en;q=0.9'}});
+                base.http_status=r.status;
+                if([301,302,303,307,308].includes(r.status)) {
+                  const location=r.headers.get('location');
+                  if(!location || n===5) return base;
+                  const next=new URL(location,url);
+                  if(next.protocol!=='https:' || !(next.hostname==='amazon.com'||next.hostname.endsWith('.amazon.com'))) return base;
+                  await r.body?.cancel(); url=next.href; continue;
+                }
+                const body=await r.arrayBuffer(); base.bytes=body.byteLength;
+                const html=new TextDecoder().decode(body);
+                if([403,429,503].includes(r.status) || base.bytes<5000 || /enter the characters|captcha/i.test(html))
+                  return {...base,status:'blocked'};
+                if(!r.ok) return base;
+                const parsed=parsePage(html,target.asin,Number(target.price));
+                return {...base,status:parsed.outcome,kind:parsed.kind||null,value:parsed.value||null,conditions:parsed.conditions||[]};
+              }
+            } catch { /* Keep the result unknown when no page was available. */ }
+            return base;
+          }
+          async function runReader({url,secret,limit=45,fetcher=fetch,wait=ms=>new Promise(r=>setTimeout(r,ms)),random=Math.random}={}) {
+            if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url||'') || !secret || secret.length<32)
+              throw Error('Missing or invalid reader configuration');
+            const endpoint=url+'/functions/v1/reader-work';
+            const work=await fetcher(endpoint+'?limit='+limit,{headers:{'x-reader-secret':secret},signal:AbortSignal.timeout(30000)});
+            if(!work.ok) throw Error('Work request failed: '+work.status);
+            const targets=await work.json(),lease=work.headers.get('x-scanner-lease');
+            if(!Array.isArray(targets)) throw Error('Invalid work response');
+            if(!lease) {
+              if(targets.length) throw Error('Missing lease');
+              return {results:[],stopped:false,busy:true};
+            }
+            const results=[]; let blocked=0,stopped=false;
+            for(const target of targets) {
+              const result=await readPage(target,fetcher);
+              results.push(result); if(result.status==='blocked') blocked++;
+              // Allow a small sample before evaluating the batch refusal rate.
+              if(results.length>=10 && blocked/results.length>0.30) {stopped=true;break}
+              if(results.length<targets.length) await wait(2000+Math.floor(random()*2001));
+            }
+            const saved=await fetcher(endpoint,{method:'POST',headers:{'x-reader-secret':secret,
+              'x-scanner-lease':lease,'Content-Type':'application/json'},body:JSON.stringify(results),
+              signal:AbortSignal.timeout(60000)});
+            if(!saved.ok) throw Error('Result submission failed: '+saved.status);
+            const receipt=await saved.json();
+            if(receipt.recorded!==results.length) throw Error('Incomplete result receipt');
+            return {results,stopped,busy:false};
+          }
+          if(process.env.GITHUB_ACTIONS==='true') {
+            const limit=Number(process.env.READER_LIMIT||45);
+            if(!Number.isInteger(limit)||limit<1||limit>45) throw Error('Invalid reader limit');
+            runReader({url:process.env.SCANNER_URL?.replace(/\/$/,''),secret:process.env.SCANNER_READER_SECRET,limit})
+              .then(({results,stopped,busy})=>{
+                const counts={found:0,none:0,blocked:0,unknown:0},codes={};
+                for(const r of results) {counts[r.status]++; const code=String(r.http_status??'no response'); codes[code]=(codes[code]||0)+1}
+                console.log(JSON.stringify({requested:limit,read:results.length,counts,http_codes:codes,stopped,busy}));
+                if(stopped) process.exitCode=1;
+              }).catch(e=>{console.error(e.message);process.exitCode=1});
+          }
+          NODE
