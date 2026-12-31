@@ -3,9 +3,9 @@ on:
   workflow_dispatch:
     inputs:
       limit:
-        description: Number of products to read
+        description: Search pages to read
         required: false
-        default: '45'
+        default: '20'
 permissions: {}
 concurrency:
   group: amazon-coupons
@@ -13,126 +13,260 @@ concurrency:
 jobs:
   read:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
-      - name: Read leased Amazon pages
+      - name: Read permitted search pages
         env:
           SCANNER_URL: ${{ secrets.SCANNER_URL }}
           SCANNER_READER_SECRET: ${{ secrets.SCANNER_READER_SECRET }}
-          READER_LIMIT: ${{ inputs.limit || '45' }}
+          READER_LIMIT: ${{ inputs.limit || '20' }}
         run: |
-          node --input-type=module <<'NODE'
-          const allowed = ['one_per_customer','subscribe_save_only','prime_only','min_purchase','limited_time'];
+          python3 - <<'PY'
+          """Transparent, rate-limited Amazon search reader. No browser or proxy automation."""
+          import json
+          import os
+          import re
+          import time
+          from html.parser import HTMLParser
+          from urllib.error import HTTPError, URLError
+          from urllib.parse import quote, unquote, urlsplit
+          from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
           
-          function validOffer(kind,value,price) {
-            return Number.isFinite(value) && Number.isFinite(Number(price)) && value>0 &&
-              ((kind==='percent' && value<=90) || (kind==='money' && value<Number(price)));
-          }
-          function plain(s) {
-            return s.replace(/<script\b[\s\S]*?<\/script>/gi,' ').replace(/<style\b[\s\S]*?<\/style>/gi,' ')
-              .replace(/<[^>]+>/g,' ').replace(/&nbsp;|&#160;/gi,' ').replace(/&amp;/gi,'&')
-              .replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(Math.min(Number(n),0x10ffff)))
-              .replace(/\s+/g,' ').trim();
-          }
-          // Only the actual coupon feature can establish an offer. Unrecognized markup is unknown.
-          function parsePage(html,asin,price) {
-            if(typeof html!=='string' || !html.trim()) return {outcome:'unknown',reason:'empty response'};
-            const clean=html.replace(/<script\b[\s\S]*?<\/script>/gi,' ').replace(/<style\b[\s\S]*?<\/style>/gi,' ');
-            if(/captchacharacters|robot check|automated access|api-services-support@amazon/i.test(clean))
-              return {outcome:'blocked',reason:'challenge page'};
-            if(!clean.includes(asin) || !/id=["']productTitle["']/i.test(clean) || !/<\/html>/i.test(clean))
-              return {outcome:'unknown',reason:'product identity missing'};
-            const feature=/id=["']couponFeature["']/i.exec(clean);
-            if(!feature) {
-              if(/\bcoupons?\b/i.test(plain(clean)))
-                return {outcome:'unknown',reason:'unrecognized coupon markup'};
-              return {outcome:'none',reason:'clean product page without coupon feature'};
-            }
-            const start=clean.lastIndexOf('<',feature.index);
-            const fragment=clean.slice(start,feature.index+2500).split(/<\/div>/i)[0];
-            if(start<0 || /\bhidden(?:\s|=|>)|display\s*:\s*none|visibility\s*:\s*hidden|aria-hidden=["']true/i.test(fragment))
-              return {outcome:'unknown',reason:'hidden coupon feature'};
-            const text=plain(fragment);
-            const matches=[...text.matchAll(/(?:apply\s+|save\s+(?:an extra\s+)?)(?:\$([\d,]+(?:\.\d{1,2})?)|([\d]+(?:\.\d+)?)\s*%)(?:\s+(?:with\s+)?coupon)\b/gi)];
-            if(matches.length!==1) return {outcome:'unknown',reason:'ambiguous coupon feature'};
-            const m=matches[0],kind=m[1]?'money':'percent',value=Number((m[1]||m[2]).replace(/,/g,''));
-            if(!validOffer(kind,value,price)) return {outcome:'unknown',reason:'invalid coupon amount'};
-            const conditions=[];
-            if(/one per (?:customer|person)|limit (?:of )?1|one coupon per/i.test(text)) conditions.push('one_per_customer');
-            if(/(?:only|exclusive).{0,35}subscribe\s*(?:&|and)\s*save|subscribe\s*(?:&|and)\s*save.{0,20}only/i.test(text)) conditions.push('subscribe_save_only');
-            if(/prime (?:members|only|exclusive)|(?:only|exclusive).{0,20}prime/i.test(text)) conditions.push('prime_only');
-            if(/minimum (?:purchase|order)|when you spend|orders? over/i.test(text)) conditions.push('min_purchase');
-            if(/limited time|ends? (?:soon|in|on)|while supplies last/i.test(text)) conditions.push('limited_time');
-            return {outcome:'found',kind,value,conditions,reason:'coupon feature'};
-          }
+          AGENT = "Agent/EBFDailyDeals (+https://blackfridaydealseveryday.com/about)"
+          ROOT = "https://www.amazon.com"
+          VOID = set("area base br col embed hr img input link meta param source track wbr".split())
           
           
-          async function readPage(target,fetcher=fetch) {
-            const base={asin:target.asin,status:'unknown',kind:null,value:null,conditions:[],http_status:null,bytes:null};
-            if(!/^[A-Z0-9]{10}$/.test(target.asin||'')) return base;
-            try {
-              let url='https://www.amazon.com/dp/'+target.asin;
-              const signal=AbortSignal.timeout(12000);
-              for(let n=0;n<=5;n++) {
-                const r=await fetcher(url,{redirect:'manual',signal,headers:{
-                  'User-Agent':'EBFCouponScanner/7.7 (+https://blackfridaydealseveryday.com/about)',
-                  Accept:'text/html,application/xhtml+xml','Accept-Language':'en-US,en;q=0.9'}});
-                base.http_status=r.status;
-                if([301,302,303,307,308].includes(r.status)) {
-                  const location=r.headers.get('location');
-                  if(!location || n===5) return base;
-                  const next=new URL(location,url);
-                  if(next.protocol!=='https:' || !(next.hostname==='amazon.com'||next.hostname.endsWith('.amazon.com'))) return base;
-                  await r.body?.cancel(); url=next.href; continue;
-                }
-                const body=await r.arrayBuffer(); base.bytes=body.byteLength;
-                const html=new TextDecoder().decode(body);
-                if([403,429,503].includes(r.status) || base.bytes<5000 || /enter the characters|captcha/i.test(html))
-                  return {...base,status:'blocked'};
-                if(!r.ok) return base;
-                const parsed=parsePage(html,target.asin,Number(target.price));
-                return {...base,status:parsed.outcome,kind:parsed.kind||null,value:parsed.value||null,conditions:parsed.conditions||[]};
-              }
-            } catch { /* Keep the result unknown when no page was available. */ }
-            return base;
-          }
-          async function runReader({url,secret,limit=45,fetcher=fetch,wait=ms=>new Promise(r=>setTimeout(r,ms)),random=Math.random}={}) {
-            if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url||'') || !secret || secret.length<32)
-              throw Error('Missing or invalid reader configuration');
-            const endpoint=url+'/functions/v1/reader-work';
-            const work=await fetcher(endpoint+'?limit='+limit,{headers:{'x-reader-secret':secret},signal:AbortSignal.timeout(30000)});
-            if(!work.ok) throw Error('Work request failed: '+work.status);
-            const targets=await work.json(),lease=work.headers.get('x-scanner-lease');
-            if(!Array.isArray(targets)) throw Error('Invalid work response');
-            if(!lease) {
-              if(targets.length) throw Error('Missing lease');
-              return {results:[],stopped:false,busy:true};
-            }
-            const results=[]; let blocked=0,stopped=false;
-            for(const target of targets) {
-              const result=await readPage(target,fetcher);
-              results.push(result); if(result.status==='blocked') blocked++;
-              // Allow a small sample before evaluating the batch refusal rate.
-              if(results.length>=10 && blocked/results.length>0.30) {stopped=true;break}
-              if(results.length<targets.length) await wait(2000+Math.floor(random()*2001));
-            }
-            const saved=await fetcher(endpoint,{method:'POST',headers:{'x-reader-secret':secret,
-              'x-scanner-lease':lease,'Content-Type':'application/json'},body:JSON.stringify(results),
-              signal:AbortSignal.timeout(60000)});
-            if(!saved.ok) throw Error('Result submission failed: '+saved.status);
-            const receipt=await saved.json();
-            if(receipt.recorded!==results.length) throw Error('Incomplete result receipt');
-            return {results,stopped,busy:false};
-          }
-          if(process.env.GITHUB_ACTIONS==='true') {
-            const limit=Number(process.env.READER_LIMIT||45);
-            if(!Number.isInteger(limit)||limit<1||limit>45) throw Error('Invalid reader limit');
-            runReader({url:process.env.SCANNER_URL?.replace(/\/$/,''),secret:process.env.SCANNER_READER_SECRET,limit})
-              .then(({results,stopped,busy})=>{
-                const counts={found:0,none:0,blocked:0,unknown:0},codes={};
-                for(const r of results) {counts[r.status]++; const code=String(r.http_status??'no response'); codes[code]=(codes[code]||0)+1}
-                console.log(JSON.stringify({requested:limit,read:results.length,counts,http_codes:codes,stopped,busy}));
-                if(stopped) process.exitCode=1;
-              }).catch(e=>{console.error(e.message);process.exitCode=1});
-          }
-          NODE
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+          
+          
+          HTTP = build_opener(ProxyHandler({}), NoRedirect)
+          
+          
+          def request(url, headers=None):
+              req = Request(url, headers={"User-Agent": AGENT, **(headers or {})})
+              try:
+                  with HTTP.open(req, timeout=20) as response:
+                      return response.status, response.read()
+              except HTTPError as error:
+                  return error.code, error.read()
+              except (URLError, TimeoutError, OSError):
+                  return None, b""
+          
+          
+          def robots_allowed(contents, path):
+              """Match the most specific user-agent group and longest matching rule."""
+              groups, agents, rules = [], [], []
+              for line in contents.splitlines():
+                  line = line.split("#", 1)[0].strip()
+                  if ":" not in line:
+                      continue
+                  key, value = (part.strip() for part in line.split(":", 1))
+                  key = key.lower()
+                  if key == "user-agent":
+                      if rules:
+                          groups.append((agents, rules))
+                          agents, rules = [], []
+                      agents.append(value.lower())
+                  elif key in ("allow", "disallow") and agents:
+                      rules.append((key == "allow", value))
+              if agents:
+                  groups.append((agents, rules))
+              token = "agent"
+              scored = [(max((len(a) if a != "*" else 0 for a in group
+                              if a == "*" or a == token), default=-1), rs)
+                        for group, rs in groups]
+              best = max((score for score, _ in scored), default=-1)
+              if best < 0:
+                  return True
+              matches = []
+              for score, rs in scored:
+                  if score != best:
+                      continue
+                  for allowed, pattern in rs:
+                      if not pattern:
+                          continue
+                      end = pattern.endswith("$")
+                      body = pattern[:-1] if end else pattern
+                      regex = "^" + ".*".join(re.escape(x) for x in body.split("*")) + ("$" if end else "")
+                      if re.search(regex, unquote(path)):
+                          matches.append((len(body.replace("*", "")), allowed))
+              return max(matches, default=(0, True))[1]
+          
+          
+          class Node:
+              def __init__(self, tag="", attrs=()):
+                  self.tag, self.attrs, self.children = tag, dict(attrs), []
+          
+              def walk(self):
+                  yield self
+                  for child in self.children:
+                      if isinstance(child, Node):
+                          yield from child.walk()
+          
+              def text(self):
+                  return " ".join(x.text() if isinstance(x, Node) else x for x in self.children).strip()
+          
+              def has(self, cls):
+                  return cls in (self.attrs.get("class") or "").split()
+          
+          
+          class Tree(HTMLParser):
+              def __init__(self):
+                  super().__init__(convert_charrefs=True)
+                  self.root = Node()
+                  self.stack = [self.root]
+          
+              def handle_starttag(self, tag, attrs):
+                  node = Node(tag, attrs)
+                  self.stack[-1].children.append(node)
+                  if tag not in VOID:
+                      self.stack.append(node)
+          
+              def handle_startendtag(self, tag, attrs):
+                  self.stack[-1].children.append(Node(tag, attrs))
+          
+              def handle_endtag(self, tag):
+                  for i in range(len(self.stack) - 1, 0, -1):
+                      if self.stack[i].tag == tag:
+                          del self.stack[i:]
+                          break
+          
+              def handle_data(self, data):
+                  self.stack[-1].children.append(data)
+          
+          
+          def money(text):
+              match = re.fullmatch(r"\s*\$([\d,]+(?:\.\d{2})?)\s*", text or "")
+              return float(match.group(1).replace(",", "")) if match else None
+          
+          
+          def parse_tiles(html):
+              tree = Tree()
+              tree.feed(html)
+              results = {}
+              for tile in tree.root.walk():
+                  if not (tile.has("s-result-item") or tile.attrs.get("data-component-type") == "s-search-result"):
+                      continue
+                  asin = tile.attrs.get("data-asin", "")
+                  if not re.fullmatch(r"[A-Z0-9]{10}", asin):
+                      continue
+                  nodes = list(tile.walk())
+                  title = next((n.text() for n in nodes if n.tag == "h2" and n.text()), "")
+                  prices, lists = [], []
+                  for node in nodes:
+                      if not node.has("a-price"):
+                          continue
+                      off = next((x.text() for x in node.walk() if x.has("a-offscreen")), "")
+                      value = money(off)
+                      if value is not None:
+                          (lists if node.has("a-text-price") else prices).append(value)
+                  if not title or not prices or prices[0] <= 0:
+                      continue
+                  offers = []
+                  for node in nodes:
+                      ident = " ".join(str(node.attrs.get(k, "")) for k in ("class", "id", "data-cy"))
+                      if "coupon" not in ident.lower():
+                          continue
+                      text = " ".join(node.text().split())
+                      for m in re.finditer(r"\bSave\s+(?:\$([\d,]+(?:\.\d{2})?)|(\d+(?:\.\d+)?)\s*%)\s+with\s+coupon\b", text, re.I):
+                          kind = "money" if m.group(1) else "percent"
+                          value = float((m.group(1) or m.group(2)).replace(",", ""))
+                          if value <= 0 or (kind == "money" and value >= prices[0]) or (kind == "percent" and value > 90):
+                              continue
+                          conditions = []
+                          for pattern, condition in [
+                              (r"one per (customer|person)|limit (of )?1", "one_per_customer"),
+                              (r"subscribe\s*(?:&|and)\s*save.{0,20}only|only.{0,20}subscribe", "subscribe_save_only"),
+                              (r"prime (members|only|exclusive)", "prime_only"),
+                              (r"minimum (purchase|order)|orders? over", "min_purchase"),
+                              (r"limited time|ends? soon", "limited_time"),
+                          ]:
+                              if re.search(pattern, text, re.I):
+                                  conditions.append(condition)
+                          savings = value if kind == "money" else prices[0] * value / 100
+                          offers.append((savings, kind, value, conditions))
+                  if offers:
+                      _, kind, value, conditions = max(offers, key=lambda o: o[0])
+                      results[asin] = {"asin": asin, "title": title[:300], "price": prices[0],
+                                       "list_price": lists[0] if lists else None, "kind": kind,
+                                       "value": value, "conditions": conditions}
+              return list(results.values())
+          
+          
+          def run(work, get=request, sleep=time.sleep, limit=20):
+              claim = work("claim", {"limit": limit})
+              if claim.get("busy"):
+                  return {"busy": True, "pages": 0}
+              lease, terms = claim["lease"], claim["terms"]
+              counts = {"pages": 0, "blocked": 0, "coupons": 0, "stopped": False}
+              def fetch_allowed(url, term=None):
+                  while True:
+                      permit = work("permit", {"lease": lease, "term": term})
+                      if permit.get("stopped") or permit.get("capped"):
+                          return None
+                      if "wait_seconds" in permit:
+                          sleep(max(1, permit["wait_seconds"]))
+                          continue
+                      break
+                  status, body = get(url)
+                  html = body.decode("utf-8", "replace")
+                  blocked = status != 200 or bool(re.search(r"captcha|robot check|enter the characters|automated access", html, re.I))
+                  items = [] if blocked or term is None else parse_tiles(html)
+                  receipt = work("report", {"lease": lease, "request_id": permit["request_id"],
+                                            "http_status": status, "bytes": len(body), "blocked": blocked, "items": items})
+                  return html, blocked, receipt
+              try:
+                  result = fetch_allowed(ROOT + "/robots.txt")
+                  if result is None or result[1] or "user-agent:" not in result[0].lower():
+                      counts["stopped"] = True
+                      return counts
+                  robots = result[0]
+                  for term in terms:
+                      path = "/s?k=" + quote(term, safe="")
+                      if not robots_allowed(robots, path):
+                          counts["stopped"] = True
+                          counts["reason"] = "robots disallows search path"
+                          break
+                      result = fetch_allowed(ROOT + path, term)
+                      if result is None:
+                          counts["stopped"] = True
+                          break
+                      _, blocked, receipt = result
+                      counts["pages"] += 1
+                      counts["coupons"] += receipt.get("accepted", 0)
+                      if blocked:
+                          counts["blocked"] += 1
+                          counts["stopped"] = True
+                          break
+                  counts["coupons_per_page"] = counts["coupons"] / counts["pages"] if counts["pages"] else 0
+                  return counts
+              finally:
+                  try:
+                      work("finish", {"lease": lease})
+                  except Exception:
+                      pass
+          
+          
+          def main():
+              base = os.environ.get("SCANNER_URL", "").rstrip("/")
+              secret = os.environ.get("SCANNER_READER_SECRET", "")
+              if not re.fullmatch(r"https://[a-z0-9-]+\.supabase\.co", base) or len(secret) < 32:
+                  raise SystemExit("Invalid scanner configuration")
+              def work(action, data):
+                  body = json.dumps({"action": action, "data": data}).encode()
+                  req = Request(base + "/functions/v1/search-work", data=body, method="POST",
+                                headers={"Content-Type": "application/json", "x-reader-secret": secret})
+                  with HTTP.open(req, timeout=35) as response:
+                      return json.load(response)
+              result = run(work, limit=min(45, max(1, int(os.environ.get("READER_LIMIT", "20")))))
+              print(json.dumps(result, sort_keys=True))
+              if result.get("stopped") or result.get("busy"):
+                  raise SystemExit(1)
+          
+          
+          if __name__ == "__main__":
+              main()
+          PY
