@@ -61,6 +61,8 @@ on:
 
 permissions:
   contents: write
+  # GitHub's signed identity for scripts/ingest-coupons.py -- no stored secret
+  id-token: write
   # For the notify job below, not this one. A called reusable workflow may
   # only ask for permissions the CALLER already holds -- ask for more and the
   # run is rejected before a step starts, with no logs and no annotation.
@@ -105,6 +107,11 @@ jobs:
         run: |
           scripts/publish.sh "Coupons: refresh from CJ" "EBF coupon refresh"
 
+      # 31 Dec: the codes go into the database too, one row per product, so
+      # deals_live (homepage, alerts, digest) knows them. scripts/ingest-coupons.py.
+      - name: Send the coupon codes to the database
+        timeout-minutes: 6
+        run: python3 scripts/ingest-coupons.py
       - name: Refuse to finish having built something and not committed it
         if: always()
         run: python3 scripts/check-all-committed.py

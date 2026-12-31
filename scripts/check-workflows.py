@@ -38,6 +38,9 @@ ALLOWED_ONLY_IN = {
         # CJ imports from CJ's feeds; Rakuten from Rakuten's FTP drop. The
         # import step itself is necessarily different.
         "import-cj.py": "CJ's own importer",
+        # Sends the CJ codes import-cj-coupons.py just wrote into deal_coupons.
+        # It follows that step, which only this path runs.
+        "ingest-coupons.py": "sends the CJ coupon codes from this path",
         "check-approved.py": "finds newly approved CJ advertisers",
         # Asks CJ's API for every approved advertiser's live promotional
         # links. Rakuten has no equivalent call on this path, and the script

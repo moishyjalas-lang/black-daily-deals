@@ -261,6 +261,11 @@ jobs:
       - name: Send the prices straight to the database
         timeout-minutes: 6
         run: python3 scripts/ingest-feed.py
+      # 31 Dec: the codes go into the database too, one row per product, so
+      # deals_live (homepage, alerts, digest) knows them. scripts/ingest-coupons.py.
+      - name: Send the coupon codes to the database
+        timeout-minutes: 6
+        run: python3 scripts/ingest-coupons.py
       - name: Refuse to finish having built something and not committed it
         # The guard for the bug found on 6 Dec: index.html was rebuilt every
         # run, passed the link check, and was then discarded because nothing
