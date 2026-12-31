@@ -57,6 +57,18 @@ DARK_FILL = re.compile(
     r"|#(?:0|1|2)[0-9a-f]{2}\b|rgba?\(\s*(?:[0-9]|[1-3][0-9])\s*,\s*(?:[0-9]|[1-3][0-9])"
     r"\s*,\s*(?:[0-9]|[1-3][0-9])\s*(?:,\s*(?:1|0?\.[89][0-9]*)\s*)?\))", re.I)
 
+STYLE = re.compile(r"<style\b[^>]*>(.*?)</style>", re.S | re.I)
+
+
+def _rules(sheet: str):
+    """(selector, body) for each innermost rule, in one linear pass."""
+    for chunk in sheet.split("}"):
+        sel, brace, body = chunk.rpartition("{")
+        if brace:
+            # the selector is what follows the previous rule or @-block opener
+            yield sel.rsplit("{", 1)[-1].strip(), body
+
+
 LINK = re.compile(r'href="([^"#?]+)', re.I)
 IMG = re.compile(r'<img[^>]+src="([^"]+)"', re.I)
 
@@ -178,9 +190,16 @@ def main() -> int:
         # about form fields. His own note says so: "the small pills, inputs
         # and checkboxes are not the boxes MJ means". Only a rule whose
         # selector names a surface is judged.
-        for rule in (re.finditer(r"([^{}]+)\{([^{}]*)\}", css)
-                     if DARK_FILL.search(css) else []):
-            sel, body = rule.group(1).strip(), rule.group(2)
+        #
+        # 31 Dec: this used to run the pattern ([^{}]+)\{ over the WHOLE page.
+        # On a page with a long stretch of text and no brace, every starting
+        # character rescans to the end -- quadratic. /deals/home/ took 59
+        # seconds on its own, and the nightly crawl hit its 45-minute limit
+        # every night from at least 25 Dec, so the click check after it
+        # never ran once. Styles live in <style> blocks; only those are read,
+        # one rule at a time, in a single pass.
+        sheets = " ".join(STYLE.findall(css))
+        for sel, body in (_rules(sheets) if DARK_FILL.search(sheets) else []):
             if not DARK_FILL.search(body):
                 continue
             if re.search(r"\b(input|select|textarea|option|::?(placeholder|webkit))", sel, re.I):
