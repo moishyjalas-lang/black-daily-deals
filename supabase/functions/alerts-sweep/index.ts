@@ -1,3 +1,5 @@
+import {freshScannerDeal,refreshWatcherPicks} from "./fresh-scanner.ts";
+/* EBF scanner v7.3 */
 /* Everyday Black Friday — deal-watcher sweep.
  *
  * Runs every 15 minutes. In order:
@@ -153,7 +155,7 @@ async function vapidPrivateKey(): Promise<string> {
   return VAPID.privateKey;
 }
 
-type Deal = {
+type Deal = { coupon_label?: string | null;
   store: string; external_id: string; title: string; image_url: string | null;
   price: string; original_price: string; pct_off: number; saving: string;
   category: string | null; subcategory: string | null; product_type: string | null;
@@ -220,7 +222,7 @@ Deno.serve(async (req) => {
     for (let from = 0; from < 200000; from += PAGE) {
       const r = await rest(
         "deals_live?select=store,external_id,title,image_url,price,original_price,pct_off,saving," +
-        "category,subcategory,product_type,tags,saving_basis_type,family,shelves&order=pct_off.desc,saving.desc,external_id.asc",
+        "category,subcategory,product_type,tags,saving_basis_type,family,shelves,coupon_label&order=pct_off.desc,saving.desc,external_id.asc",
         { headers: { "Range-Unit": "items", Range: `${from}-${from + PAGE - 1}` } });
       if (!r.ok) throw new Error(`deals_live -> ${r.status} ${await r.text()}`);
       const rows: Deal[] = await r.json();
@@ -321,7 +323,10 @@ Deno.serve(async (req) => {
     let vapidReady = false;
     const shabbos = inShabbosWindow();
     if (shabbos) log.shabbos = "Shabbos pause: matches claimed, nothing pushed";
-    for (const c of chosen) {
+    for (const candidate of chosen) {
+      const fresh=candidate.d.coupon_label ? await freshScannerDeal((p)=>rest(p),candidate.d,candidate.watcher.max_price) : candidate.d;
+      if(!fresh) continue;
+      const c={...candidate,d:fresh};
       const claim = await rest("watcher_sends", {
         method: "POST", headers: { Prefer: "return=minimal" },
         body: JSON.stringify({ watcher_id: c.watcher.id, product_key: c.d.external_id,
@@ -341,7 +346,7 @@ Deno.serve(async (req) => {
       const page = pageFor(c.d);
       const payload = JSON.stringify({
         title: `${c.d.pct_off}% off — ${c.d.title}`.slice(0, 120),
-        body: `Now $${now.toFixed(2)}, ${basisWord(c.d)} $${was.toFixed(2)} at ${c.d.store}`,
+        body: `Now $${now.toFixed(2)}, ${basisWord(c.d)} $${was.toFixed(2)} at ${c.d.store}` + (c.d.coupon_label ? " | "+c.d.coupon_label : ""),
         image: c.d.image_url ?? undefined,
         product_key: c.d.external_id,
         navigate: page,

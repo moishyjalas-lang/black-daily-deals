@@ -1183,7 +1183,7 @@
     var paid = parseFloat(String(now.textContent).replace(/[^0-9.]/g, ''));
     if (!isFinite(paid) || paid <= 0) return;
 
-    var after = (amz.kind === 'percent')
+    var after = amz.live ? Number(amz.pay) : (amz.kind === 'percent')
       ? paid * (1 - amz.value / 100)
       : paid - amz.value;
 
@@ -1193,12 +1193,13 @@
 
     var line = d.createElement('span');
     line.className = 'ebf-coupon-price';
+    if(amz.live) line.setAttribute('data-ebf-live-price','');
     /* his gem again, same reason: no invented glyphs */
     line.innerHTML =
       '<img class="ebf-clip-gem sm" src="/assets/design/card/chip-coupon.png" ' +
       'alt="" width="64" height="64" loading="lazy" decoding="async" ' +
       'onerror="this.remove()"><span></span>';
-    line.querySelector('span').textContent = '$' + after.toFixed(2) + ' with coupon';
+    line.querySelector('span').textContent = amz.live ? 'You pay $'+after.toFixed(2)+' after coupon' : '$' + after.toFixed(2) + ' with coupon';
     line.setAttribute('title',
       'Clip the coupon on Amazon to pay this. Coupons can be limited or ' +
       'withdrawn, so the price above is what you pay without it.');
@@ -1225,6 +1226,7 @@
     /* A product coupon beats a store-wide one: it is this item's own offer
        and it is the larger saving nine times in ten. */
     var amz = amazonCoupon(card);
+    try { var liveOffer=card.getAttribute('data-ebf-live-offer'); if(liveOffer) amz=JSON.parse(liveOffer); } catch(e) {}
     if (amz) {
       /* The chip celebrates. It is NOT a link and NOT a copy button.
 
@@ -1257,6 +1259,7 @@
          is promised that cannot be delivered. */
       var tag = d.createElement('span');
       tag.className = 'ebf-coupon ebf-coupon-clip';
+      if(amz.live) tag.setAttribute('data-ebf-live-chip','');
       tag.addEventListener('click', function () {
         /* No preventDefault and no stopPropagation: the click must keep
            travelling to the card so the shopper still reaches Amazon. */
@@ -1564,6 +1567,53 @@
   function liveMoney(n) {
     return '$' + Number(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   }
+  /* EBF scanner v7.3 */
+  // Refresh only cards near the viewport. Never retain an unconfirmed live offer.
+  var liveCouponCards=new Set(), couponRefreshTimer=0, couponRefreshing=false;
+  function registerLiveCouponCard(card) {
+    liveCouponCards.add(card);
+    clearTimeout(couponRefreshTimer);
+    couponRefreshTimer=setTimeout(refreshLiveCoupons,150);
+  }
+  async function refreshLiveCoupons() {
+    if(couponRefreshing) return;
+    couponRefreshing=true;
+    var cards=Array.from(liveCouponCards).filter(function(c){
+      if(!c.isConnected) { liveCouponCards.delete(c); return false; } return true;
+    });
+    var cfg=w.EBF_SUPABASE||{}, base=cfg.url||'https://ncdmhmgkurfphdrjvhin.supabase.co';
+    var key=cfg.publishableKey||'sb_publishable_JlZwPcWeKy6vgN8LH8jSFw_zXZUx_2j';
+    function clearOffer(c) {
+      c.removeAttribute('data-ebf-live-offer');
+      c.querySelectorAll('[data-ebf-live-chip],[data-ebf-live-price]').forEach(function(n){n.remove()});
+    }
+    try {
+      for(var i=0;i<cards.length;i+=100) {
+        var group=cards.slice(i,i+100), ids=group.map(function(c){return c.getAttribute('data-id')})
+          .filter(function(id){return /^[A-Z0-9]{10}$/.test(id||'')});
+        if(!ids.length) continue;
+        var q=new URLSearchParams({store:'eq.Amazon',external_id:'in.('+ids.join(',')+')',
+          select:'external_id,coupon_kind,coupon_value,coupon_label,pay_after_coupon'});
+        var r=await fetch(base+'/rest/v1/deals_live?'+q,{headers:{apikey:key},cache:'no-store',
+          signal:AbortSignal.timeout(15000)});
+        if(!r.ok) throw Error('Coupon refresh failed');
+        var rows=await r.json(), map=new Map(rows.map(function(x){return [x.external_id,x]}));
+        group.forEach(function(c) {
+          var row=map.get(c.getAttribute('data-id')); clearOffer(c);
+          if(!row||!row.coupon_label||!['money','percent'].includes(row.coupon_kind)||
+            !(Number(row.coupon_value)>0)||!(Number(row.pay_after_coupon)>0)) return;
+          var old=c.querySelector('.ebf-coupon-clip'); if(old) old.remove();
+          var oldPrice=c.querySelector('.ebf-coupon-price'); if(oldPrice) oldPrice.remove();
+          c.setAttribute('data-ebf-live-offer',JSON.stringify({kind:row.coupon_kind,value:Number(row.coupon_value),
+            text:row.coupon_label,pay:Number(row.pay_after_coupon),live:true}));
+          couponChip(c);
+        });
+      }
+    } catch(e) { cards.forEach(clearOffer); }
+    finally { couponRefreshing=false; }
+  }
+  setInterval(refreshLiveCoupons,300000);
+
   function liveCard(row) {
     var p = Number(row.price), o = Number(row.original_price);
     var off = (p && o && o > p) ? Math.round((o - p) / o * 100) : -1;
@@ -1583,6 +1633,7 @@
     if (row.deal_badge) a.setAttribute('data-deal-badge', row.deal_badge);
     if (row.deal_ends) a.setAttribute('data-deal-ends', row.deal_ends);
     if (row.coupon_label) a.setAttribute('data-coupon', row.coupon_label);
+    if(store==='Amazon' && /^[A-Z0-9]{10}$/.test(row.external_id||'')) registerLiveCouponCard(a);
 
     var gems = '<i class="ebf-gem tl"></i><i class="ebf-gem tr"></i>' +
                '<i class="ebf-gem bl"></i><i class="ebf-gem br"></i>';

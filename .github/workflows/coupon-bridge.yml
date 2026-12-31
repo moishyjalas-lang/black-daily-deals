@@ -1,0 +1,99 @@
+name: Coupon bridge
+on:
+  workflow_dispatch:
+permissions:
+  id-token: write
+concurrency:
+  group: ebf-coupon-bridge
+  cancel-in-progress: false
+jobs:
+  bridge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Bridge scanner changes
+        env:
+          SCANNER_URL: ${{ secrets.SCANNER_URL }}
+          SCANNER_BRIDGE_SECRET: ${{ secrets.SCANNER_BRIDGE_SECRET }}
+        run: |
+          node --input-type=module <<'NODE'
+          const EBF_INGEST='https://ncdmhmgkurfphdrjvhin.supabase.co/functions/v1/ingest';
+          export function validEvent(r,now=Date.now()) {
+            const seen=Date.parse(r.seen_at),gone=r.gone_at?Date.parse(r.gone_at):null,v=Number(r.value);
+            return /^[A-Z0-9]{10}$/.test(r.asin||'') && ['money','percent'].includes(r.kind) &&
+              Number.isFinite(v) && v>0 && (r.kind==='percent'?v<=90:v<Number(r.target_price)) &&
+              Number.isFinite(seen) && seen<=now && seen>now-21600000 &&
+              (gone===null||(Number.isFinite(gone)&&gone>=seen&&gone<=now)) &&
+              Array.isArray(r.conditions) && r.conditions.every(c=>
+                ['one_per_customer','subscribe_save_only','prime_only','min_purchase','limited_time'].includes(c));
+          }
+          export async function run({fetcher=fetch,env=process.env,now=new Date()}={}) {
+            const base=env.SCANNER_URL?.replace(/\/$/,'');
+            const secret=env.SCANNER_BRIDGE_SECRET;
+            if(!base || !/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(base) || !secret || secret.length<32)
+              throw Error('Missing or invalid scanner configuration');
+            async function get(params) {
+              const r=await fetcher(base+'/functions/v1/bridge-read?'+new URLSearchParams(params),{
+                method:'GET',headers:{'x-bridge-secret':secret},signal:AbortSignal.timeout(30000)});
+              if(!r.ok) throw Error('Scanner unavailable: '+r.status);
+              return await r.json();
+            }
+            let token;
+            async function door(op,body) {
+              if(!token) {
+                const r=await fetcher(env.ACTIONS_ID_TOKEN_REQUEST_URL+'&audience=ebf-ingest',
+                  {headers:{Authorization:'bearer '+env.ACTIONS_ID_TOKEN_REQUEST_TOKEN},signal:AbortSignal.timeout(30000)});
+                if(!r.ok) throw Error('GitHub identity unavailable');
+                token=(await r.json()).value;
+              }
+              const r=await fetcher(EBF_INGEST,{method:'POST',headers:{'content-type':'application/json',
+                'x-github-oidc':token},body:JSON.stringify({op,...body}),signal:AbortSignal.timeout(60000)});
+              if(!r.ok) throw Error('EBF ingest failed: '+r.status);
+              const data=await r.json(); if(!data.ok) throw Error('EBF rejected request'); return data;
+            }
+            // Read all scanner data before sending anything to EBF.
+            const report=(await get({table:'report'}))[0];
+            const measured=Date.parse(report?.measured_at);
+            if(!report || !Number.isFinite(measured) || measured>now.getTime()+60000 ||
+              measured<now.getTime()-7200000 || !(Number(report.items_listed)>0))
+              throw Error('Scanner report missing, stale or empty');
+            const state=await door('coupons.scanner_report',{action:'cursor'});
+            const previous=state.cursor;
+            const rows=[];
+            let last=null;
+            for(let count=0;count<200000;) {
+              const q={table:'coupons',since:previous,until:now.toISOString()};
+              if(last) q.after=JSON.stringify(last);
+              const page=await get(q);
+              if(!Array.isArray(page)) throw Error('Invalid scanner page');
+              if(!page.length) break;
+              rows.push(...page); count+=page.length; last=page.at(-1);
+              if(count>=200000) throw Error('Scanner result exceeds safety limit');
+            }
+            let refused=0,received=0,cursor=previous;
+            const reasons=new Map();
+            // Every event is idempotent at EBF. Cursor advances only after all batches succeed.
+            const eligible=rows.filter(r=>validEvent(r,now.getTime()));
+            for(let i=0;i<eligible.length;i+=200) {
+              const batch=eligible.slice(i,i+200);
+              const result=await door('coupons.scanner',{rows:batch});
+              if(!Array.isArray(result.results)||result.results.length!==batch.length) throw Error('Incomplete receipt');
+              if(result.results.some(r=>r.reason==='scanner disabled')) throw Error('Scanner source is disabled');
+              received+=batch.length;
+              for(const r of result.results.filter(r=>!r.accepted)) {
+                refused++; const reason=String(r.reason||'unspecified').replace(/[\r\n]/g,' ').slice(0,160);
+                reasons.set(reason,(reasons.get(reason)||0)+1);
+              }
+            }
+            if(rows.length) cursor=rows.at(-1).changed_at;
+            const run_id=String(env.GITHUB_RUN_ID||'')+'-'+String(env.GITHUB_RUN_ATTEMPT||'1');
+            if(!env.GITHUB_RUN_ID) throw Error('Missing GitHub run identity');
+            await door('coupons.scanner_report',{action:'commit',data:{run_id,previous,cursor,report,received,refused}});
+            if(refused) console.error('EBF refused '+refused+' rows. Top reasons: '+
+              [...reasons].sort((a,b)=>b[1]-a[1]).slice(0,3).map(([r,n])=>n+' '+r).join('; '));
+            return {received,refused};
+          }
+          if(process.env.GITHUB_ACTIONS==='true') {
+            run().then(r=>console.log(JSON.stringify(r))).catch(e=>{console.error(e.message);process.exitCode=1});
+          }
+          NODE

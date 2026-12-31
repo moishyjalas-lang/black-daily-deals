@@ -1,3 +1,4 @@
+import {scannerDoor} from "./scanner.ts";
 /* The one door GitHub jobs use to write into the database.
  *
  * Until 31 Dec 2026 GitHub jobs had no database credentials, so discovery,
@@ -141,6 +142,10 @@ Deno.serve(async (req) => {
     await record({ op, rows_in: op === "amazon.take" ? args.p_want : 0, rows_written: granted, ...who });
     return json({ ok: true, granted });
   }
+
+  /* EBF scanner v7.3 */
+  if (op === "coupons.scanner" || op === "coupons.scanner_report")
+    return await scannerDoor(op, body as Record<string,unknown>, claims, url, H, record);
 
   const spec = OPS[op];
   const rows = Array.isArray(body.rows) ? body.rows : null;

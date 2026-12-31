@@ -1,3 +1,5 @@
+import {freshScannerDeal,refreshWatcherPicks} from "./fresh-scanner.ts";
+/* EBF scanner v7.3 */
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 /* Deal-watcher alert EMAILS -- the deliverer.
@@ -50,8 +52,8 @@ const CADENCE_HOURS: Record<string, number> = { instant: 0, daily: 20, weekly: 1
 
 type Pending = { id: number; watcher_id: number; product_key: string; price_sent: number | null };
 type Watcher = { id: number; user_id: string; keyword: string; frequency: string;
-                 last_sent_at: string | null; active: boolean };
-type Deal = { store: string; external_id: string; title: string; image_url: string | null;
+                 last_sent_at: string | null; active: boolean; max_price?: number | null };
+type Deal = { coupon_label?: string | null; store: string; external_id: string; title: string; image_url: string | null;
               affiliate_url: string; price: number; original_price: number; pct_off: number;
               category: string | null; subcategory: string | null; saving_basis_type: string | null;
               shelves?: string[] | null };
@@ -112,6 +114,7 @@ function emailHtml(keyword: string, items: Deal[], unsubUrl: string, mailingAddr
               <s style="color:#888">${usd(was)}</s>
               <span style="color:#1a7f37;font-weight:600">&nbsp;${d.pct_off}% off</span>
               <span style="color:#888"> &middot; ${esc(d.store)} ${basis}</span>
+              ${d.coupon_label ? "<div>"+esc(d.coupon_label)+"</div>" : ""}
             </div>
           </td>
         </tr></table>
@@ -205,7 +208,7 @@ Deno.serve(async (req: Request) => {
 
     const wids = [...new Set(pending.map((p) => p.watcher_id))];
     const watchers: Watcher[] = await (await fetch(
-      rest(`watchers?id=in.(${wids.join(",")})&select=id,user_id,keyword,frequency,last_sent_at,active`),
+      rest(`watchers?id=in.(${wids.join(",")})&select=id,user_id,keyword,frequency,last_sent_at,active,max_price`),
       { headers: H })).json();
     const byW = new Map(watchers.map((w) => [w.id, w]));
 
@@ -236,7 +239,7 @@ Deno.serve(async (req: Request) => {
       const chunk = keys.slice(i, i + 150).map((k) => `"${k.replace(/"/g, "")}"`).join(",");
       const r = await fetch(rest(
         `deals_live?external_id=in.(${chunk})&select=store,external_id,title,image_url,affiliate_url,` +
-        `price,original_price,pct_off,category,subcategory,shelves,saving_basis_type`), { headers: H });
+        `price,original_price,pct_off,category,subcategory,shelves,saving_basis_type,coupon_label`), { headers: H });
       for (const d of (r.ok ? await r.json() : []) as Deal[]) live.set(d.external_id, d);
     }
 
@@ -272,10 +275,14 @@ Deno.serve(async (req: Request) => {
       if (!to) { report.push({ watcher: w.id, skipped: "no email on profile" }); continue; }
       if (!stillGood.length) { report.push({ watcher: w.id, sent: 0, expired: gone.length }); continue; }
 
-      const picks = stillGood
+      let picks = stillGood
         .map((p) => ({ p, d: live.get(p.product_key)! }))
         .sort((a, b) => (Number(b.d.original_price) - Number(b.d.price)) - (Number(a.d.original_price) - Number(a.d.price)))
         .slice(0, MAX_ITEMS_PER_EMAIL);
+      const checked=await refreshWatcherPicks(picks,(p)=>fetch(rest(p),{headers:H}),w.max_price);
+      if(!dry && checked.expired.length) await fetch(rest("watcher_sends?id=in.("+checked.expired.join(",")+")"),{method:"PATCH",headers:H,body:JSON.stringify({status:"expired"})});
+      picks=checked.picks;
+      if(!picks.length) continue;
       const items = picks.map((x) => x.d);
       const subject = items.length === 1
         ? `${items[0].pct_off}% off: ${String(items[0].title).slice(0, 60)}`

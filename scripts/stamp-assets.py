@@ -8,7 +8,7 @@ one day -- the wish-list fix, the coupon chips, the effects rotation, the
 deal badge, MJ's gem pills, his button, the gold price. Every page asked for
 them as:
 
-    <script src="/js/ebf-card.js?v=ca92f3ca">
+    <script src="/js/ebf-card.js?v=76d563f3">
 
 and that string never moved. The files at the origin were new; every browser
 that had loaded the page once that morning kept serving itself the morning's
@@ -82,15 +82,12 @@ def _discover():
 ASSETS = _discover()
 
 # Where a stamp can appear: the built pages, and the builders that write them.
-SEARCH = ["*.html", "deal/*.html", "deals/**/*.html", "type/**/*.html",
-          "compare/**/*.html", "guides/**/*.html", "about/**/*.html",
-          "black-friday/**/*.html", "plans/**/*.html", "beauty/**/*.html",
-          # showroom/ was missing, so showroom/booklet.html kept a typed
-          # stamp after every other page had been converted. Any folder of
-          # built pages left out here is a folder the stamper cannot reach.
-          "showroom/**/*.html", "glitch/**/*.html", "posts/**/*.html",
-          "api/**/*.html", "preview/**/*.html",
-          "scripts/*.py", "js/*.js"]
+# Every page in the site, not a list of folders. The list kept missing new
+# ones: showroom/ first (booklet.html kept a stale stamp), then on 31 Dec
+# coupons/ and auth/ -- the coupons page went on asking browsers for the old
+# card file after a card change, and the gate stopped the ship. SKIP_DIRS
+# below is the only place a folder is left out, and it is left out on purpose.
+SEARCH = ["**/*.html", "scripts/*.py", "js/*.js"]
 
 SKIP_DIRS = {"claude", "node_modules", ".git", "preview", "build"}
 
@@ -124,7 +121,7 @@ def main() -> int:
     check = "--check" in sys.argv
     want = {rel: stamp_of(rel) for rel in ASSETS}
 
-    # /js/ebf-card.js?v=ca92f3ca  ->  the hash of that file
+    # /js/ebf-card.js?v=76d563f3  ->  the hash of that file
     patterns = []
     for rel, h in want.items():
         name = re.escape(rel)

@@ -61,7 +61,10 @@ def generated_pattern():
 
 # `| tee foo.txt` and `> foo.txt`, but not `>> /dev/null`, `>&2`, etc.
 TEE = re.compile(r"\|\s*tee\s+(?:-a\s+)?([^\s|;&]+)")
-REDIR = re.compile(r"(?<![0-9>])>\s*([A-Za-z0-9_./-]+\.(?:txt|log|md|json|csv))")
+# `=` and `-` are excluded before the `>` so inline JavaScript is not read as
+# a shell redirect: `r=>console.log(...)` is an arrow function, not a file
+# called console.log (31 Dec, coupon-bridge.yml). Same for `>=` and `->`.
+REDIR = re.compile(r"(?<![0-9>=-])>\s*([A-Za-z0-9_./-]+\.(?:txt|log|md|json|csv))")
 
 TEMPISH = ("$RUNNER_TEMP", "${RUNNER_TEMP}", "${{ runner.temp }}",
            "/tmp/", "$GITHUB_OUTPUT", "$GITHUB_STEP_SUMMARY", "/dev/")
