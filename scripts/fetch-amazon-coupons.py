@@ -226,6 +226,31 @@ def coupon_context(doc, width=90):
     return out
 
 
+def _get_page(url):
+    """One page of the live list, with two retries on a database stall.
+
+    This reads on the public road, which the database cuts off at 3 seconds
+    to protect shoppers. Measured 31 Dec: this read normally takes 0.03s but
+    has taken up to 2.6s while the price engine is writing, and at 14:28 one
+    went over and failed the whole run. The index above removed the cause;
+    the retry covers the rare stall that remains. Only a server-side failure
+    or a timeout is retried -- a 4xx means the request itself is wrong.
+    """
+    for attempt in range(3):
+        try:
+            req = urllib.request.Request(url, headers={
+                "apikey": REST_KEY, "accept": "application/json"})
+            with urllib.request.urlopen(req, timeout=45) as r:
+                return json.loads(r.read().decode())
+        except urllib.error.HTTPError as e:
+            if e.code < 500 or attempt == 2:
+                raise
+        except (urllib.error.URLError, OSError):
+            if attempt == 2:
+                raise
+        time.sleep((5, 20)[attempt])
+
+
 def live_and_wanted():
     """The products a shopper can actually see right now, best first.
 
@@ -260,6 +285,13 @@ def live_and_wanted():
         while len(rows) < want:
             url = (BASE_REST + "/live_prices_fresh"
                    "?select=external_id,discount"
+                   # Amazon only. 31 Dec: without this, 519 of the 5,400
+                   # products asked for were other stores (Perfumania,
+                   # Rexing...), each costing an Amazon page read that
+                   # could never find a coupon. It also lets the database
+                   # walk the live_prices_amazon_discount index in order
+                   # instead of re-sorting every store's rows per page.
+                   "&store=eq.Amazon"
                    "&discount=gte.15"
                    # external_id as a tiebreaker, or paging is unstable:
                    # thousands of products share a discount, so ordering
@@ -268,10 +300,7 @@ def live_and_wanted():
                    # back as 5,782 unique before this was added.
                    "&order=discount.desc,external_id.asc"
                    "&limit=%d&offset=%d" % (PAGE, page * PAGE))
-            req = urllib.request.Request(url, headers={
-                "apikey": REST_KEY, "accept": "application/json"})
-            with urllib.request.urlopen(req, timeout=45) as r:
-                batch = json.loads(r.read().decode())
+            batch = _get_page(url)
             if not batch:
                 break
             rows.extend(batch)
