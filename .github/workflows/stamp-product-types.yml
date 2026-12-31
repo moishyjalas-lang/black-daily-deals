@@ -26,14 +26,20 @@ permissions:
   id-token: write
   issues: write
 
-concurrency:
-  group: commits-to-main
-  cancel-in-progress: false
+# NO workflow-level concurrency group. GitHub keeps one PENDING run per group
+# and cancels it when another run joins: on 31 Dec the first run of this
+# waited behind the Rakuten refresh and was cancelled two seconds after the
+# coupon refresh queued, before it started. Writing the database needs no
+# lock, so the stamp job takes none. Only the commit job below joins
+# commits-to-main; if it is ever cancelled the next run finds the same list
+# change and makes it, so nothing is lost.
 
 jobs:
   stamp:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      changed: ${{ steps.list.outputs.changed }}
     steps:
       - uses: actions/checkout@v4
 
@@ -44,23 +50,42 @@ jobs:
       - name: Classify and write changed types to the database
         run: python3 scripts/stamp-product-types.py
 
-      - name: Rebuild the type pages if the list of types changed
-        id: changed
+      - name: Did the list of types with a page change?
+        id: list
         run: |
           if git diff --quiet -- data/amazon-types.json; then
             echo "changed=no" >> "$GITHUB_OUTPUT"
             echo "type page list unchanged: nothing to rebuild or commit"
           else
             echo "changed=yes" >> "$GITHUB_OUTPUT"
-            python3 scripts/rebuild-site.py
           fi
 
+  pages:
+    needs: [stamp]
+    if: needs.stamp.outputs.changed == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    concurrency:
+      group: commits-to-main
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Recomputed here from the database's current state, not carried over:
+      # the commit must match what main looks like when the lock is granted.
+      - name: Rebuild the type page list and the type pages
+        run: |
+          python3 scripts/stamp-product-types.py --list-only
+          python3 scripts/rebuild-site.py
+
       - name: Refuse to publish links to pages that do not exist
-        if: steps.changed.outputs.changed == 'yes'
         run: python3 scripts/check-links.py
 
       - name: Commit the new type list and its pages
-        if: steps.changed.outputs.changed == 'yes'
         run: |
           scripts/publish.sh "Type pages - the list of types with stock changed" "EBF type stamp"
 
@@ -69,7 +94,7 @@ jobs:
         run: python3 scripts/check-all-committed.py
 
   notify:
-    needs: [stamp]
+    needs: [stamp, pages]
     if: failure()
     uses: ./.github/workflows/run-failed.yml
     with:
