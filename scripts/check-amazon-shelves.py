@@ -151,6 +151,24 @@ def fetch(asins: list[str], tok: str) -> dict[str, str]:
     return out
 
 
+def in_turn(rows: list[dict], calls: int, day: int) -> list[dict]:
+    """The order to ask in, when one night cannot ask about everything.
+
+    Products with no shelf come first: they are on no page until placed. The
+    rest go shelf by shelf, starting each night where the last night's share
+    ended, so every shelf comes round. Whole shelves together, because the
+    votes below compare a shelf with its neighbours.
+    """
+    unplaced = [r for r in rows if not r.get("subcategory")]
+    placed = sorted((r for r in rows if r.get("subcategory")),
+                    key=lambda r: (r["category"], r["subcategory"], r["asin"]))
+    room = calls * BATCH - len(unplaced)
+    if room <= 0 or not placed:
+        return unplaced + placed
+    start = day * room % len(placed)
+    return unplaced + placed[start:] + placed[:start]
+
+
 def main() -> int:
     apply_moves = "--apply" in sys.argv
     limit = None
@@ -168,6 +186,8 @@ def main() -> int:
         seen = json.loads(CACHE.read_text(encoding="utf-8"))
         print(f"  resuming: {len(seen):,} already asked\n")
     todo = [r for r in rows if r["asin"] not in seen]
+    if BUDGET.most:
+        todo = in_turn(todo, BUDGET.most, int(time.time() // 86400))
     if "--learn-only" in sys.argv:
         todo = []
     budget = time.time() + (int(sys.argv[sys.argv.index("--seconds") + 1])
@@ -205,7 +225,8 @@ def main() -> int:
     votes: dict[str, Counter] = defaultdict(Counter)
     for r in rows:
         cat = seen.get(r["asin"])
-        if cat:
+        # A product with no shelf yet has nothing to teach. It is placed below.
+        if cat and r.get("subcategory"):
             votes[cat][(r["category"], r["subcategory"])] += 1
 
     table: dict[str, tuple[str, str]] = {}
@@ -228,7 +249,12 @@ def main() -> int:
             continue
         tally = votes[cat]
         total = sum(tally.values())
-        mine = (r["category"], r["subcategory"])
+        mine = (r["category"], r.get("subcategory") or "(no shelf yet)")
+        if not tally:                       # only shelfless products here
+            review.append({"asin": r["asin"], "on": f"{mine[0]}/{mine[1]}",
+                           "why": "No shelf yet, and nothing like it is on one",
+                           "candidates": []})
+            continue
         top, n = tally.most_common(1)[0]
         if mine == top:
             agreed += 1
@@ -276,7 +302,7 @@ def main() -> int:
             if r["asin"] in by_asin:
                 r["category"], r["subcategory"] = by_asin[r["asin"]]
         doc["counts"] = dict(Counter(
-            f'{r["category"]}/{r["subcategory"]}' for r in doc["asins"]))
+            f'{r["category"]}/{r.get("subcategory") or "(no shelf yet)"}' for r in doc["asins"]))
         ASINS.write_text(json.dumps(doc, indent=1), encoding="utf-8")
         print(f"moved {len(moves):,} products in {ASINS.relative_to(ROOT)}")
     elif moves:

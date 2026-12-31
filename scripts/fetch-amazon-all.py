@@ -560,7 +560,9 @@ def write(found: dict, requests: int, kept: int, seen: int, t0: float) -> None:
         ),
         "builtAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "counts": {"asins": len(found)},
-        "asins": sorted(found.values(), key=lambda x: (x["category"], x["subcategory"], x["asin"])),
+        "asins": sorted(found.values(), key=lambda x: (
+            # The glitch hunt and the coupon job add products with no shelf yet.
+            x.get("category") or "", x.get("subcategory") or "", x["asin"])),
     }
     OUT.write_text(json.dumps(doc, indent=1), encoding="utf-8")
     mins = (time.time() - t0) / 60

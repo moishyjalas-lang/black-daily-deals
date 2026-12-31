@@ -45,6 +45,7 @@ finds, so nothing reaches a shelf without a real price behind it.
 import json
 import os
 import pathlib
+import re
 import sys
 import time
 import urllib.error
@@ -57,6 +58,7 @@ from unfit import is_unfit  # noqa: E402
 import amazon_budget  # noqa: E402
 
 SEED = ROOT / "data" / "amazon-asins.json"
+TREE = ROOT / "data" / "category-tree.json"
 # Shelf stock is read LIVE from the database (31 Dec 2026): how many Amazon
 # deals each shelf holds right now, from deals_live. It used to be read from
 # data/amazon-subcats.json, a list rebuilt from discounts that went stale as
@@ -224,6 +226,47 @@ def usable(item, floor):
 def shelf_name(slug):
     """'ranges-ovens' -> 'ranges ovens', which is what to search Amazon for."""
     return slug.replace("-", " ").strip()
+
+
+def slugify(text):
+    """The spelling a shelf's folder uses. Same rule as build-amazon-subcats.py."""
+    return re.sub(r"[^a-z0-9]+", "-", (text or "").lower()).strip("-")
+
+
+def shelf_names(rows):
+    """(department, folder slug) -> the shelf's real name.
+
+    "Floor & Parking Mats" lives in floor-parking-mats, and the name cannot be
+    got back from the folder: title-casing it gives "Floor Parking Mats", which
+    everything that matches on the name treats as a second shelf. So the name
+    is looked up: the category tree first, then what the products already use.
+    """
+    names, seen = {}, {}
+    for row in rows:
+        sub = row.get("subcategory")
+        if sub:
+            tally = seen.setdefault((row.get("category"), slugify(sub)), {})
+            tally[sub] = tally.get(sub, 0) + 1
+    for key, tally in seen.items():
+        guess = key[1].replace("-", " ").title()
+        real = {n: c for n, c in tally.items() if n != guess} or tally
+        names[key] = max(real, key=real.get)
+    for dept in (load(TREE, {}) or {}).get("departments") or []:
+        for shelf in dept.get("subcategories") or []:
+            names[(dept["slug"], slugify(shelf["name"]))] = shelf["name"]
+    return names
+
+
+def fix_names(rows, names):
+    """Put products filed under a guessed name on the real shelf."""
+    fixed = 0
+    for row in rows:
+        sub = row.get("subcategory")
+        real = names.get((row.get("category"), slugify(sub))) if sub else None
+        if real and real != sub:
+            row["subcategory"] = real
+            fixed += 1
+    return fixed
 
 
 # Shelves that can never hold a discounted product, however often we look.
@@ -438,6 +481,10 @@ def main():
     # Into the seed, with the shelf the search was for, so the next build puts
     # it where it belongs rather than leaving it unplaced.
     added = 0
+    names = shelf_names(seed["asins"])
+    renamed = fix_names(seed["asins"], names)
+    if renamed:
+        log("  %d products moved from a guessed shelf name to the real one" % renamed)
     for asin, rec in found.items():
         label = rec["foundBy"]
         shelf = None
@@ -447,7 +494,7 @@ def main():
         if shelf and "/" in shelf:
             dept, sub = shelf.split("/", 1)
             entry["category"] = dept
-            entry["subcategory"] = sub.replace("-", " ").title()
+            entry["subcategory"] = names.get((dept, sub), sub.replace("-", " ").title())
             # THE SHELF THAT ASKED FOR IT.
             #
             # 30 Dec. The finder and the placer had stopped agreeing. We now
@@ -470,7 +517,7 @@ def main():
         seed["asins"].append(entry)
         added += 1
 
-    if added:
+    if added or renamed:
         seed["counts"] = {**(seed.get("counts") or {}), "total": len(seed["asins"])}
         SEED.write_text(json.dumps(seed, indent=1), encoding="utf-8")
     log("  added %d to the tracked list (now %d)" % (added, len(seed["asins"])))
