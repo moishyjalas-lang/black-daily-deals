@@ -107,6 +107,10 @@ jobs:
                           yield from child.walk()
           
               def text(self):
+                  if (self.tag in ("script", "style", "template") or "hidden" in self.attrs
+                          or (self.attrs.get("aria-hidden") or "").lower() == "true"
+                          or re.search(r"display\s*:\s*none|visibility\s*:\s*hidden", self.attrs.get("style") or "", re.I)):
+                      return ""
                   return " ".join(x.text() if isinstance(x, Node) else x for x in self.children).strip()
           
               def has(self, cls):
@@ -140,7 +144,10 @@ jobs:
           
           def money(text):
               match = re.fullmatch(r"\s*\$([\d,]+(?:\.\d{2})?)\s*", text or "")
-              return float(match.group(1).replace(",", "")) if match else None
+              try:
+                  return float(match.group(1).replace(",", "")) if match else None
+              except ValueError:
+                  return None
           
           
           def parse_tiles(html):
@@ -213,7 +220,7 @@ jobs:
                       break
                   status, body = get(url)
                   html = body.decode("utf-8", "replace")
-                  blocked = status != 200 or bool(re.search(r"captcha|robot check|enter the characters|automated access", html, re.I))
+                  blocked = status != 200 or bool(re.search(r"captcha|robot[-\s]+check|enter the characters|automated access", html, re.I))
                   items = [] if blocked or term is None else parse_tiles(html)
                   receipt = work("report", {"lease": lease, "request_id": permit["request_id"],
                                             "http_status": status, "bytes": len(body), "blocked": blocked, "items": items})
