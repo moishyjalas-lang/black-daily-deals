@@ -56,7 +56,39 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from unfit import is_unfit  # noqa: E402
 
 SEED = ROOT / "data" / "amazon-asins.json"
-SUBCATS = ROOT / "data" / "amazon-subcats.json"
+# Shelf stock is read LIVE from the database (31 Dec 2026): how many Amazon
+# deals each shelf holds right now, from deals_live. It used to be read from
+# data/amazon-subcats.json, a list rebuilt from discounts that went stale as
+# prices moved -- so discovery chased yesterday's gaps.
+REST = "https://ncdmhmgkurfphdrjvhin.supabase.co/rest/v1"
+REST_KEY = os.environ.get("SUPABASE_PUBLISHABLE_KEY", "sb_publishable_JlZwPcWeKy6vgN8LH8jSFw_zXZUx_2j")
+# A shelf below this many live deals is thin: its band hides below 6, and
+# discovery searches thin shelves first (Part 8.3).
+THIN_BELOW = 12
+_live_counts = None
+
+
+def live_shelf_counts():
+    """{'dept/slug': number of live Amazon deals on it}, read once per run."""
+    global _live_counts
+    if _live_counts is not None:
+        return _live_counts
+    counts, offset = {}, 0
+    while True:
+        req = urllib.request.Request(
+            REST + "/deals_live?select=shelves&store=eq.Amazon&shelves=not.is.null&order=external_id",
+            headers={"apikey": REST_KEY, "Authorization": "Bearer " + REST_KEY,
+                     "Range-Unit": "items", "Range": "%d-%d" % (offset, offset + 999)})
+        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+            rows = json.loads(r.read().decode("utf-8"))
+        for row in rows:
+            for sh in row.get("shelves") or []:
+                counts[sh] = counts.get(sh, 0) + 1
+        if len(rows) < 1000:
+            break
+        offset += 1000
+    _live_counts = counts
+    return counts
 STATE = ROOT / "data" / "discover-state.json"
 REPORT = ROOT / "data" / "discover-report.json"
 
@@ -292,22 +324,21 @@ def shelf_queries(shelf):
 
 
 def empty_shelves():
-    """Shelf pages that exist on the site with no Amazon products on them."""
-    have = set((load(SUBCATS, {}) or {}).get("shelves") or {})
+    """Shelf pages that exist on the site and are thin right now, thinnest
+    first: under THIN_BELOW live Amazon deals."""
+    counts = live_shelf_counts()
     pages = set()
     for d in (ROOT / "deals").glob("*/*/"):
         pages.add("%s/%s" % (d.parent.name, d.name))
     # '/more' pages are deliberate catch-alls, not gaps, and gift cards are
     # not gaps either -- see NEVER_DISCOUNTED.
-    return sorted(
-        p for p in (pages - have)
-        if not p.endswith("/more") and fillable(p)
-    )
+    thin = [p for p in pages
+            if counts.get(p, 0) < THIN_BELOW and not p.endswith("/more") and fillable(p)]
+    return sorted(thin, key=lambda p: (counts.get(p, 0), p))
 
 
 def departments():
-    have = (load(SUBCATS, {}) or {}).get("shelves") or {}
-    return sorted({k.split("/")[0] for k in have})
+    return sorted({k.split("/")[0] for k in live_shelf_counts()})
 
 
 def plan(state):
@@ -324,7 +355,7 @@ def plan(state):
         name = shelf_name(dept)
         for step in GLITCH_STEPS:
             jobs.append(("glitch:%s@%d" % (dept, step), name, step))
-    for shelf in sorted((load(SUBCATS, {}) or {}).get("shelves") or {}):
+    for shelf in sorted(live_shelf_counts()):
         jobs.append(("new:" + shelf, shelf_name(shelf.split("/")[1]), MIN_SAVING))
 
     if not jobs:
@@ -413,7 +444,7 @@ def main():
             #
             # 30 Dec. The finder and the placer had stopped agreeing. We now
             # search "dashboard phone mount" for auto/dash-mounted-holders and
-            # find exactly the right products -- then build-amazon-subcats.py
+            # find exactly the right products -- then the shelf rules (now shelf_rules.py)
             # throws them away, because it places by the shelf's own slug
             # words and demands a title carry "dash" AND "mounted" AND
             # "holders". "ACMEZING Ultra-Compact Car Phone Holder" carries

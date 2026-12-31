@@ -34,7 +34,7 @@ const MAX_ROWS = 5000;
 const OPS: Record<string, { table: string; key: string; cols: string[] }> = {
   "catalog_items.upsert": {
     table: "catalog_items", key: "store,external_id",
-    cols: ["store", "external_id", "category", "subcategory", "product_type", "tags", "source", "last_seen"],
+    cols: ["store", "external_id", "category", "subcategory", "product_type", "shelves", "tags", "source", "last_seen"],
   },
   "live_prices.upsert": {
     table: "live_prices", key: "store,external_id",

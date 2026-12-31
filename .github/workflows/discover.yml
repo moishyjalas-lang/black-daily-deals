@@ -45,6 +45,9 @@ on:
 permissions:
   contents: write
   issues: write
+  # GitHub's signed identity, so the new products are filed by type and shelf
+  # straight into the database (scripts/ingest.py) -- no stored secret.
+  id-token: write
 
 # Its own group. It commits a small file quickly, so it must not sit behind
 # the ninety-minute coupons run, and it must not be cancelled by it either.
@@ -104,33 +107,19 @@ jobs:
           echo "$out" | head -c 400
           echo
 
-      # THE STEP THAT WAS MISSING.
-      #
-      # Discovery found products and seeded them. The price engine priced them.
-      # And then nothing put them on a shelf, because build-amazon-subcats.py
-      # was on no schedule at all -- it only ever ran when someone ran it by
-      # hand. That is why "empty shelves remaining" sat at 53 across two runs
-      # that between them found 71 products FOR those very shelves: the
-      # products were in the catalogue and priced, and no page showed them.
-      #
-      # It goes here rather than on its own cron so placement always follows
-      # finding. Giving the engine a few minutes first means the new ASINs
-      # have prices by the time the placer looks for them; without a price a
-      # product cannot pass the shelf's own filter and would be skipped until
-      # the next run.
-      - name: Wait for the new products to be priced
-        run: sleep 180
+      # Placement follows finding. Until 31 Dec this rebuilt
+      # data/amazon-subcats.json, a committed list of ASINs per shelf, and the
+      # shelf pages read that file. Now each product's shelves and type are
+      # stored with it in the database and the shelf pages read deals_live,
+      # so a product placed here is on its shelves at the next page load --
+      # no rebuild, no commit, no waiting for a price to land first: the page
+      # shows it the moment it is a deal.
+      - name: File the new products by type and shelf
+        run: python3 scripts/stamp-product-types.py --db-only
 
-      - name: Put the newly found products onto their shelves
+      - name: Commit the catalogue and the type page list
         run: |
-          before=$(python3 -c "import json;d=json.load(open('data/amazon-subcats.json'));print(len(d.get('shelves') or {}))")
-          python3 scripts/build-amazon-subcats.py
-          after=$(python3 -c "import json;d=json.load(open('data/amazon-subcats.json'));print(len(d.get('shelves') or {}))")
-          echo "shelves with stock: $before -> $after"
-
-      - name: Commit the shelves
-        run: |
-          scripts/publish.sh "Discover: place new products on their shelves" "EBF discovery"
+          scripts/publish.sh "Discover: new products found and filed" "EBF discovery"
 
       - name: Refuse to finish having built something and not committed it
         if: always()

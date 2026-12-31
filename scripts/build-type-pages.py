@@ -623,7 +623,7 @@ def page(type_slug, spec, items, history, stamp, siblings, matches):
 {subscribe_block.script_tag()}
 <script src="/js/ebf-card.js?v=ca92f3ca" defer></script><script src="/js/keep-fresh.js?v=9e7865bb" defer></script><script src="/js/deal-timer.js?v=41437134" defer></script>
 <script src="/js/amazon-feed.js?v=1c9a7dae" defer></script>
-<script src="/js/type-amazon.js?v=ae968ba6" defer></script>
+<script src="/js/type-amazon.js?v=5cd3239d" defer></script>
 </body>
 </html>
 """
@@ -1230,7 +1230,7 @@ def out_of_stock_page(type_slug, spec, stamp, siblings,
 {subscribe_block.script_tag()}
 <script src="/js/ebf-card.js?v=ca92f3ca" defer></script><script src="/js/keep-fresh.js?v=9e7865bb" defer></script>
 <script src="/js/amazon-feed.js?v=1c9a7dae" defer></script>
-<script src="/js/type-amazon.js?v=ae968ba6" defer></script>
+<script src="/js/type-amazon.js?v=5cd3239d" defer></script>
 </body>
 </html>
 """

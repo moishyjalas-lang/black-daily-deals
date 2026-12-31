@@ -51,13 +51,28 @@
     host.appendChild(p);
   }
 
+  /* The card code (ebf-card.js) may load after this file: deferred scripts
+     run in page order and that order differs between page types. Every
+     deferred script has run by DOMContentLoaded, so wait for that if the card
+     code is not here yet -- never give up on a race. */
+  function whenCards(fn, fail) {
+    if (window.EBFCard && window.EBFCard.live) return fn();
+    var done = false;
+    function go() {
+      if (done) return; done = true;
+      if (window.EBFCard && window.EBFCard.live) fn(); else fail();
+    }
+    document.addEventListener('DOMContentLoaded', go);
+    window.addEventListener('load', go);
+  }
+
   function start() {
     var host = document.getElementById('type-amazon-body');
     if (!host) return;
     var slug = (document.body.getAttribute('data-ptype') || '').trim();
     var band = host.closest('.type-amazon');
     function giveUp() { if (band) band.remove(); }
-    if (!slug || !/^[a-z0-9-]+$/.test(slug) || !window.EBFCard || !window.EBFCard.live) return giveUp();
+    if (!slug || !/^[a-z0-9-]+$/.test(slug)) return giveUp();
 
     var q = BASE + '?select=' + COLS + '&store=eq.Amazon&product_type=eq.' + encodeURIComponent(slug) +
             '&order=pct_off.desc,saving.desc&limit=' + (MAX_ITEMS * 2);
@@ -65,6 +80,11 @@
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (rows) {
         if (!rows) return giveUp();
+        whenCards(function () { render(rows); }, giveUp);
+      })
+      .catch(giveUp);
+
+    function render(rows) {
         /* one card per product family: sizes and colours of one item are one deal */
         var seen = {}, live = [];
         rows.forEach(function (r) {
@@ -90,8 +110,7 @@
           sf.textContent = 'Live from Amazon, biggest discounts first. ' +
             'Prices and stock are checked continuously and shown with the time they were read.';
         }
-      })
-      .catch(giveUp);
+    }
   }
 
   if (document.readyState === 'loading') {

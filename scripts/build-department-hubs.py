@@ -3021,8 +3021,8 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
     brand_disclosure = "\n".join(_disc)
 
     sub_attr = f' data-sub="{esc(only_sub)}"' if only_sub else ""
-    # The key js/subcat-amazon.js looks the shelf up by, matching the keys
-    # scripts/build-amazon-subcats.py writes. Only on a subcategory page: a
+    # The key js/subcat-amazon.js asks deals_live for (catalog_items.shelves,
+    # written by stamp-product-types.py). Only on a subcategory page: a
     # department page has its own stock and is not short of anything.
     if only_sub:
         sub_attr += f' data-subcat="{esc(key)}/{esc(slug(only_sub))}"'

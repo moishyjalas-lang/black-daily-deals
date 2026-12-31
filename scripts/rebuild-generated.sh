@@ -87,7 +87,6 @@ fetch_build () {
 }
 
 python3 scripts/autofill-types.py
-fetch_build scripts/build-amazon-subcats.py
 
 fetch_build scripts/build-everyday-items.py
 

@@ -522,26 +522,6 @@ STEPS = [
         "keys, ASINs and cache stamps left alone.",
     ),
     (
-        "Give Amazon's products a route onto the subcategory shelves",
-        # NOT RUN BY THE GATE -- deliberately. See LIVE_DATA_BUILDERS in
-        # scripts/check-rebuild-list.py. This fetches from Amazon, so running
-        # it here rebuilds the data from whatever Amazon holds at CI time,
-        # minutes or hours after the commit. Every page downstream then
-        # differs from its committed copy and check 43 goes red on work that
-        # is perfectly correct. It runs in rebuild-generated.sh and
-        # rebuild-site.py, before staging, which is where refreshing belongs.
-        ["python3", "-c", "pass"],  # build-amazon-subcats.py: see above
-        "The same gap as the type pages, one level up. 326 of the 402 "
-        "subcategory shelves were empty and 50 more were under the 25-item "
-        "bar the hub builder needs before it will let Google index a page -- "
-        "so most of MJ's shelves were pages nobody could find, holding "
-        "nothing. Amazon had 12,331 products in stock at 15% off or better. "
-        "MJ, 24 Dec: 'why don't you ask the Amazon thing to pull from it as "
-        "well... I want at least 50, with the 50 with the best deals.' Writes "
-        "ASINs only: Operating Agreement 2(h) allows titles and prices to be "
-        "cached 24 hours, and this repository is the live site and is kept.",
-    ),
-    (
         "Give every shelf a product type before anything classifies stock",
         ["python3", "scripts/autofill-types.py"],
         "A shelf fills by: search Amazon for its name, classify what comes "

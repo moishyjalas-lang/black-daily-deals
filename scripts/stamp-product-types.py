@@ -26,6 +26,7 @@ longer place has its type cleared, so nothing lingers on the wrong page.
 """
 import json
 import os
+import re
 import pathlib
 import sys
 import urllib.request
@@ -34,6 +35,9 @@ from collections import Counter
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import product_types as pt   # noqa: E402
 import ingest                # noqa: E402
+# The shelf rules, one definition. The shelves keep the stock they were
+# designed for, only no longer limited to today's discounts.
+import shelf_rules as subcats  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BASE = "https://ncdmhmgkurfphdrjvhin.supabase.co/rest/v1"
@@ -60,16 +64,117 @@ def get_all(path):
         offset += PAGE
 
 
+def read_shelf_names():
+    """{'dept/slug': display name} from each shelf page's data-sub."""
+    import html as _html
+    out = {}
+    for page in (ROOT / "deals").glob("*/*/index.html"):
+        m = re.search(r'data-sub="([^"]*)"', page.read_text(encoding="utf-8", errors="replace")[:400000])
+        if m:
+            out["%s/%s" % (page.parent.parent.name, page.parent.name)] = _html.unescape(m.group(1))
+    return out
+
+
+shelf_names = {}
+
+
+def shelf_membership(cat, titles):
+    """{(store, id): sorted list of 'dept/slug'} for every catalogue row.
+
+    Amazon: every shelf whose words all appear in the title, within Amazon's
+    own department for the product; a product no title matched goes on
+    Amazon's own browse shelf if that shelf exists. Feed products: the shelf
+    their own feed filed them under. No discount test -- membership is a fact
+    about the product; deals_live decides what is a deal right now.
+    """
+    all_shelves = subcats.shelves()
+    exists = set("%s/%s" % s for s in all_shelves)
+    # one-word product nouns the curated type dictionary knows
+    nouns = {w for phrase, _ in pt.PHRASE_TABLE if " " not in phrase.strip()
+             for w in [phrase.strip().lower()]}
+    stem = lambda w: w[:-1] if w.endswith("s") and len(w) > 3 else w
+    noun_stems = {stem(w) for w in nouns}
+    rules = []
+    for dept, slug in all_shelves:
+        key = "%s/%s" % (dept, slug)
+        words = subcats.words_of(slug)
+        if words:
+            rules.append((key, dept, subcats.pattern_for(words), words))
+        # "Laptops & Desktops" means laptops OR desktops. The slug loses the
+        # "&", so the shelf's own name is read from its page. Requiring every
+        # word of an "A & B" shelf in one title meant almost no title ever
+        # matched, and products fell back to whatever browse shelf Amazon
+        # gave them -- the HP laptop on Backup & File Management (31 Dec).
+        # A part counts only if it is specific: a phrase of two or more
+        # words, or one word the type dictionary knows as a product. So
+        # "Office & PDF" does not catch every laptop with Office 365 in it.
+        name = shelf_names.get(key, "")
+        parts = [p for p in re.split(r"\s*(?:&|,|\band\b)\s*", name) if p.strip()]
+        if len(parts) > 1:
+            for part in parts:
+                pw = subcats.words_of(subcats.slugify(part))
+                if not pw or pw == words:
+                    continue
+                if len(pw) >= 2 or stem(pw[0]) in noun_stems:
+                    rules.append((key, dept, subcats.pattern_for(pw), pw))
+
+    # inverted index on word stems, so each shelf only tests likely titles
+    index, keys = {}, []
+    for c in cat:
+        k = (c["store"], c["external_id"])
+        if c["store"] != "Amazon" or k not in titles:
+            continue
+        i = len(keys); keys.append(k)
+        for w in set(re.findall(r"[a-z0-9]+", titles[k].lower())):
+            index.setdefault(stem(w), set()).add(i)
+    dept_of = {(c["store"], c["external_id"]): c.get("category") for c in cat}
+
+    out = {}
+    for key, dept, pats, words in rules:
+        cand = index.get(stem(words[0]), set())
+        for i in cand:
+            k = keys[i]
+            d = dept_of.get(k)
+            if d and d != dept:          # Amazon filed it elsewhere
+                continue
+            if all(p.search(titles[k]) for p in pats):
+                out.setdefault(k, set()).add(key)
+
+    for c in cat:
+        k = (c["store"], c["external_id"])
+        sub = c.get("subcategory")
+        if not c.get("category") or not sub:
+            continue
+        home = "%s/%s" % (c["category"], subcats.slugify(sub))
+        if home not in exists:
+            continue
+        if c["store"] == "Amazon":
+            if k in titles and k not in out:
+                out[k] = {home}          # Amazon's own browse shelf, as fallback
+        else:
+            out[k] = {home}              # the feed's own filing
+    return {k: sorted(v) for k, v in out.items()}
+
+
 def main():
     dry = "--dry-run" in sys.argv
     # --list-only: write the type page list, send nothing (for a local build;
     # the database write needs GitHub's identity and happens in the workflow)
     list_only = "--list-only" in sys.argv
+    # --db-only: write the database, leave the type page list alone (for the
+    # discovery job: only stamp-product-types.yml changes the list, because
+    # only it rebuilds the type pages that go with it)
+    db_only = "--db-only" in sys.argv
     # titles live 24 hours in live_prices; the catalogue holds the shelf
     titles = {(r["store"], r["external_id"]): r["title"]
               for r in get_all("/live_prices?select=store,external_id,title&title=not.is.null&order=store,external_id")}
-    cat = get_all("/catalog_items?select=store,external_id,category,subcategory,product_type&order=store,external_id")
+    cat = get_all("/catalog_items?select=store,external_id,category,subcategory,product_type,shelves&order=store,external_id")
     print("  %d catalogue rows, %d with a fresh title" % (len(cat), len(titles)))
+
+    old_shelves = {(c["store"], c["external_id"]): sorted(c.get("shelves") or []) for c in cat}
+    shelf_names.update(read_shelf_names())
+    shelves = shelf_membership(cat, titles)
+    print("  %d product(s) on at least one shelf" % len(shelves))
 
     changes, status, counts = [], Counter(), Counter()
     for c in cat:
@@ -87,8 +192,11 @@ def main():
         # counts Amazon products; feed types get pages from their own pools
         if new and c["store"] == "Amazon":
             counts[new] += 1
-        if new != c.get("product_type"):
-            changes.append({"store": c["store"], "external_id": c["external_id"], "product_type": new})
+        k = (c["store"], c["external_id"])
+        shelf = shelves.get(k, [])
+        if new != c.get("product_type") or shelf != old_shelves.get(k, []):
+            changes.append({"store": c["store"], "external_id": c["external_id"],
+                            "product_type": new, "shelves": shelf or None})
 
     print("  classified: %s" % dict(status))
     print("  %d product(s) changed type" % len(changes))
@@ -110,7 +218,9 @@ def main():
                     + str(MIN_FOR_PAGE) + " products."),
            "min_products": MIN_FOR_PAGE, "types": pages}
     text = json.dumps(doc, indent=1) + "\n"
-    if not dry and (not TYPES_FILE.exists() or TYPES_FILE.read_text(encoding="utf-8") != text):
+    if db_only:
+        print("  --db-only: type page list left to stamp-product-types.yml")
+    elif not dry and (not TYPES_FILE.exists() or TYPES_FILE.read_text(encoding="utf-8") != text):
         TYPES_FILE.write_text(text, encoding="utf-8")
         print("  type page list now %d type(s)" % len(pages))
     else:

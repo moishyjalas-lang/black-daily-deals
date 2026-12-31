@@ -1,75 +1,73 @@
-"""Nothing sits on a shelf in a department Amazon does not file it under.
+#!/usr/bin/env python3
+"""Shelf membership: the right products on the right shelves.
 
-30 December. Measured on the live site: 9,456 of 26,115 product slots -- 36%
--- were in the wrong department, because a shelf matched on a single shared
-word in the title.
+Runs offline against the real shelves on disk (deals/<dept>/<shelf>/) and the
+real rules in scripts/stamp-product-types.py and scripts/shelf_rules.py.
 
-What a shopper actually saw:
+1. Nothing sits on a shelf in a department Amazon does not file it under.
+   30 Dec: 36% of shelf slots were in the wrong department -- CeraVe body
+   lotion under auto/body, dog bowls under baby/bowls. MJ's rule from the
+   start: a shelf with the wrong stock on it is worse than a shelf that says
+   it is empty.
 
-    auto/body             CeraVe body lotion, Hempz body mist, a Laura
-                          Geller makeup brush set. A car's "body" and a
-                          "body lotion" share a word.
-    jewelry-watches/ball  flying orb toys and hacky sacks
-    baby/bowls            fourteen DOG bowls -- while pets/bowls-hydration
-                          sat empty, waiting for exactly those products
+2. "Laptops & Desktops" means laptops OR desktops. 31 Dec: an "A & B" shelf
+   needed every word in one title, so no laptop ever matched, and the HP
+   laptop fell back to Amazon's browse shelf -- Backup & File Management --
+   and was linked there from the deal emails.
 
-Someone who finds moisturiser under Auto stops believing the rest of the
-site. MJ's rule from the start: a shelf with the wrong stock on it is worse
-than a shelf that says it is empty.
-
-The seed carries Amazon's own browse-node department for every product. Where
-that disagrees with the shelf, Amazon is right and one shared word is not
-evidence.
+3. A part of an "A & B" name counts only when it is specific. "Office & PDF"
+   must not take every laptop with "Office 365" in its title.
 """
-import json
+import importlib.util
 import pathlib
+import sys
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+_spec = importlib.util.spec_from_file_location("stamp", ROOT / "scripts" / "stamp-product-types.py")
+stamp = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(stamp)
+stamp.shelf_names.update(stamp.read_shelf_names())
 
 
-def load():
-    subs = json.loads((ROOT / "data" / "amazon-subcats.json").read_text())
-    shelves = subs.get("shelves") or {}
-    seed = {}
-    try:
-        for r in json.loads((ROOT / "data" / "amazon-asins.json").read_text())["asins"]:
-            if r.get("asin") and r.get("category"):
-                seed[r["asin"]] = r["category"]
-    except (OSError, ValueError, KeyError):
-        pass
-    return shelves, seed
+def place(title, dept, sub=None, store="Amazon", pid="T1"):
+    cat = [{"store": store, "external_id": pid, "category": dept, "subcategory": sub}]
+    return stamp.shelf_membership(cat, {(store, pid): title}).get((store, pid), [])
 
 
-class DepartmentsAgree(unittest.TestCase):
-    def test_no_product_is_in_the_wrong_department(self):
-        shelves, seed = load()
-        if not shelves or not seed:
-            self.skipTest("shelves or seed not built")
-        wrong = []
-        for shelf, asins in shelves.items():
-            dept = shelf.split("/")[0]
-            for a in asins:
-                amz = seed.get(a)
-                if amz and amz != dept:
-                    wrong.append("%s holds %s (Amazon: %s)" % (shelf, a, amz))
-        self.assertEqual(
-            wrong[:20], [],
-            "%d products in the wrong department; first 20 shown" % len(wrong))
+class ShelfDepartment(unittest.TestCase):
+    def test_body_lotion_is_not_auto(self):
+        got = place("CeraVe Daily Moisturizing Body Lotion for Dry Skin", "beauty")
+        self.assertFalse([s for s in got if s.startswith("auto/")], got)
 
-    def test_the_three_that_were_visibly_wrong(self):
-        """Named because a shopper could see each one."""
-        shelves, seed = load()
-        if not shelves or not seed:
-            self.skipTest("not built")
-        for shelf, foreign in (("auto/body", "beauty"),
-                               ("jewelry-watches/ball", "toys"),
-                               ("baby/bowls", "pets")):
-            for a in shelves.get(shelf, []):
-                self.assertNotEqual(
-                    seed.get(a), foreign,
-                    "%s is holding a %s product again" % (shelf, foreign))
+    def test_dog_bowls_are_not_baby(self):
+        got = place("Stainless Steel Dog Bowls Set of 2", "pets")
+        self.assertFalse([s for s in got if s.startswith("baby/")], got)
+
+
+class AmpersandShelves(unittest.TestCase):
+    def test_laptop_reaches_laptops_and_desktops(self):
+        got = place("HP 15.6 2027 N150 DDR5 Wi-Fi 6 1-Y Office 365 Laptop 128GB UFS", "computers",
+                    "Backup & File Management")
+        self.assertIn("computers/laptops-desktops", got)
+        self.assertNotIn("computers/backup-file-management", got)
+
+    def test_office_word_does_not_capture_laptops(self):
+        got = place("Lenovo Business Laptop 2027, Office 365, 8GB DDR5", "computers")
+        self.assertNotIn("computers/office-pdf", got)
+
+    def test_backup_software_still_on_backup_shelf(self):
+        got = place("Easy Backup 2025 | Backup without previous knowledge", "computers",
+                    "Backup & File Management")
+        self.assertIn("computers/backup-file-management", got)
+
+
+class FeedShelves(unittest.TestCase):
+    def test_feed_product_keeps_its_own_filing(self):
+        got = place("Some projector", "electronics", "TVs & Home Theater", store="Geekbuying", pid="gb1")
+        self.assertEqual(got, ["electronics/tvs-home-theater"])
 
 
 if __name__ == "__main__":
-    unittest.main()
+    unittest.main(verbosity=1)
