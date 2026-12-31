@@ -255,6 +255,9 @@ def post(link: str, message: str, token: str) -> dict:
 
 
 def main() -> int:
+    import shabbos  # the Shabbos pause (scripts/shabbos.py)
+    if shabbos.stop_if_shabbos("the Facebook post"):
+        return 0
     ap = argparse.ArgumentParser()
     ap.add_argument("--post", action="store_true",
                     help="actually publish; without it nothing is sent")

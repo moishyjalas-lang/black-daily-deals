@@ -181,6 +181,21 @@ function basisWord(d: Deal) {
   return (d.saving_basis_type || "").toUpperCase() === "WAS_PRICE" ? "typically" : "list price";
 }
 
+/* The Shabbos pause, 31 Dec. Build rule: everything that sends respects it,
+   and an instant push is a send. The same window as the emails and
+   ops.in_shabbos_window(): Friday noon to Saturday 8pm New York. Inside it
+   the sweep still matches and claims; nothing is pushed, so every match
+   stays 'pending' and watcher-alerts emails it when its own pause ends. */
+function inShabbosWindow(d = new Date()) {
+  const f = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York", weekday: "short", hour: "2-digit", hour12: false,
+  });
+  const o: Record<string, string> = {};
+  for (const p of f.formatToParts(d)) o[p.type] = p.value;
+  const hour = Number(o.hour) % 24;
+  return (o.weekday === "Fri" && hour >= 12) || (o.weekday === "Sat" && hour < 20);
+}
+
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 }
@@ -304,6 +319,8 @@ Deno.serve(async (req) => {
     /* ---- 4. claim once; push the instant ones ---- */
     let pushed = 0, already = 0, claimed = 0, retired = 0, toEmail = 0;
     let vapidReady = false;
+    const shabbos = inShabbosWindow();
+    if (shabbos) log.shabbos = "Shabbos pause: matches claimed, nothing pushed";
     for (const c of chosen) {
       const claim = await rest("watcher_sends", {
         method: "POST", headers: { Prefer: "return=minimal" },
@@ -313,7 +330,7 @@ Deno.serve(async (req) => {
       if (claim.status === 409) { already++; continue; }
       if (!claim.ok) throw new Error(`claim -> ${claim.status} ${await claim.text()}`);
       claimed++;
-      if (c.watcher.frequency !== "instant") { toEmail++; continue; }
+      if (c.watcher.frequency !== "instant" || shabbos) { toEmail++; continue; }
 
       const subs = await restJson<Array<{ id: number } & PushSub>>(
         `push_subscriptions?select=id,endpoint,p256dh,auth&user_id=eq.${c.watcher.user_id}`);

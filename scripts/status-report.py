@@ -240,6 +240,9 @@ def check_jobs():
 
 
 def main():
+    import shabbos  # the Shabbos pause (scripts/shabbos.py)
+    if shabbos.stop_if_shabbos("the status email"):
+        return 0
     now = datetime.now(timezone.utc)
     say("=" * 64)
     say("EBF STATUS  --  %s UTC" % now.strftime("%a %d %b %Y, %H:%M"))

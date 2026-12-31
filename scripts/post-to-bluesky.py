@@ -185,6 +185,9 @@ def build_text(d: dict) -> str:
 
 
 def main() -> int:
+    import shabbos  # the Shabbos pause (scripts/shabbos.py)
+    if shabbos.stop_if_shabbos("the Bluesky post"):
+        return 0
     ap = argparse.ArgumentParser()
     ap.add_argument("--post", action="store_true",
                     help="actually publish; without it nothing is sent")
