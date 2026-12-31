@@ -149,6 +149,7 @@ type Product = {
   discount?: number;
   category?: string;
   subcategory?: string;
+  shelves?: string[];
   saving_basis_type?: string | null;
   source?: string;
 };
@@ -204,6 +205,9 @@ function pageUrl(p: Product) {
   /* Amazon products have no /deal/ page of their own: they live on their
      shelf, which loads them live (the 24-hour price rule). */
   if (p.store === "Amazon") {
+    /* The shelf WE filed it on (catalog_items.shelves), 31 Dec. Amazon's own
+     subcategory sent an HP laptop to "Backup & File Management". */
+    if (p.shelves && p.shelves.length) return `${SITE}/deals/${p.shelves[0]}/`;
     if (p.category && p.subcategory) {
       return `${SITE}/deals/${encodeURIComponent(p.category)}/${dealSlug(p.subcategory, 80)}/`;
     }
@@ -276,7 +280,7 @@ async function loadDeals(rest_: (p: string) => string, H: Record<string, string>
   for (let from = 0; from < 200000; from += PAGE) {
     const r = await fetch(rest_(
       "deals_live?select=store,external_id,title,image_url,affiliate_url,price,original_price," +
-      "pct_off,category,subcategory,saving_basis_type&order=store.asc,external_id.asc"),
+      "pct_off,category,subcategory,shelves,saving_basis_type&order=store.asc,external_id.asc"),
       { headers: { ...H, "Range-Unit": "items", Range: `${from}-${from + PAGE - 1}` } });
     if (!r.ok) return [];   // reported upstream as 502, never as "no deals"
     const rows: Array<Record<string, unknown>> = await r.json();
@@ -287,6 +291,7 @@ async function loadDeals(rest_: (p: string) => string, H: Record<string, string>
         price: d.price as string, original_price: d.original_price as string,
         discount: Number(d.pct_off), category: (d.category as string) || undefined,
         subcategory: (d.subcategory as string) || undefined,
+        shelves: (d.shelves as string[]) || undefined,
         saving_basis_type: (d.saving_basis_type as string) || null,
       });
     }

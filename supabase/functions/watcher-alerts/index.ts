@@ -53,7 +53,8 @@ type Watcher = { id: number; user_id: string; keyword: string; frequency: string
                  last_sent_at: string | null; active: boolean };
 type Deal = { store: string; external_id: string; title: string; image_url: string | null;
               affiliate_url: string; price: number; original_price: number; pct_off: number;
-              category: string | null; subcategory: string | null; saving_basis_type: string | null };
+              category: string | null; subcategory: string | null; saving_basis_type: string | null;
+              shelves?: string[] | null };
 
 function esc(v: unknown) {
   return String(v ?? "").replace(/[&<>"']/g, (c) =>
@@ -72,6 +73,9 @@ function pageFor(d: Deal) {
   if (d.store !== "Amazon") {
     return `${SITE}/deal/${slug(d.title)}-${encodeURIComponent(d.external_id)}`;
   }
+  /* The shelf WE filed it on (catalog_items.shelves), 31 Dec. Amazon's own
+     subcategory sent an HP laptop to "Backup & File Management". */
+  if (d.shelves && d.shelves.length) return `${SITE}/deals/${d.shelves[0]}/`;
   if (d.category && d.subcategory) {
     return `${SITE}/deals/${encodeURIComponent(d.category)}/${slug(d.subcategory, 80)}/`;
   }
@@ -232,7 +236,7 @@ Deno.serve(async (req: Request) => {
       const chunk = keys.slice(i, i + 150).map((k) => `"${k.replace(/"/g, "")}"`).join(",");
       const r = await fetch(rest(
         `deals_live?external_id=in.(${chunk})&select=store,external_id,title,image_url,affiliate_url,` +
-        `price,original_price,pct_off,category,subcategory,saving_basis_type`), { headers: H });
+        `price,original_price,pct_off,category,subcategory,shelves,saving_basis_type`), { headers: H });
       for (const d of (r.ok ? await r.json() : []) as Deal[]) live.set(d.external_id, d);
     }
 

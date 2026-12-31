@@ -1,7 +1,7 @@
 /* Everyday Black Friday — deal-watcher sweep.
  *
  * Runs every 15 minutes. In order:
- *   1. record feed price history (ops.record_feed_prices, in the database)
+ *   1. (feed price history now runs on its own: cron ebf-feed-history)
  *   2. read every live deal from deals_live -- the ONE product table the
  *      homepage, shelves, glitch page and posts all read
  *   3. match deals against people's watchers
@@ -158,6 +158,7 @@ type Deal = {
   price: string; original_price: string; pct_off: number; saving: string;
   category: string | null; subcategory: string | null; product_type: string | null;
   tags: string[] | null; saving_basis_type: string | null; family: string | null;
+  shelves: string[] | null;
 };
 
 function slug(t: string, limit = 60) {
@@ -168,6 +169,10 @@ function slug(t: string, limit = 60) {
    price carries its "as of" time -- never a bare affiliate link. */
 function pageFor(d: Deal) {
   if (d.store !== "Amazon") return `${SITE}/deal/${slug(d.title)}-${encodeURIComponent(d.external_id)}`;
+  /* The shelf WE filed it on (catalog_items.shelves). Amazon's own
+     subcategory put an HP laptop under "Backup & File Management" because it
+     comes with cloud storage; an alert for a laptop must open a laptop shelf. */
+  if (d.shelves && d.shelves.length) return `${SITE}/deals/${d.shelves[0]}/`;
   if (d.category && d.subcategory) return `${SITE}/deals/${encodeURIComponent(d.category)}/${slug(d.subcategory, 80)}/`;
   return d.category ? `${SITE}/deals/${encodeURIComponent(d.category)}/` : `${SITE}/`;
 }
@@ -186,8 +191,13 @@ Deno.serve(async (req) => {
   const log: Record<string, unknown> = { dryRun };
 
   try {
-    /* ---- 1. feed price history ---- */
-    if (!dryRun) log.history = await restJson("rpc/record_feed_prices", { method: "POST", body: "{}" });
+    /* ---- 1. feed price history: no longer here ----
+     * 31 Dec. Run over REST it had 8 seconds; it took 3.7 on a quiet minute
+     * and failed on a busy one, and its failure stopped every alert behind
+     * it (3 of 4 sweeps failed 01:15-02:00). It now runs inside the
+     * database on its own schedule (cron ebf-feed-history, 5 minutes before
+     * each sweep), where there is no 8-second limit and a slow run delays
+     * nothing else. */
 
     /* ---- 2. every live deal, from the one table ---- */
     const deals: Deal[] = [];
@@ -195,7 +205,7 @@ Deno.serve(async (req) => {
     for (let from = 0; from < 200000; from += PAGE) {
       const r = await rest(
         "deals_live?select=store,external_id,title,image_url,price,original_price,pct_off,saving," +
-        "category,subcategory,product_type,tags,saving_basis_type,family&order=pct_off.desc,saving.desc,external_id.asc",
+        "category,subcategory,product_type,tags,saving_basis_type,family,shelves&order=pct_off.desc,saving.desc,external_id.asc",
         { headers: { "Range-Unit": "items", Range: `${from}-${from + PAGE - 1}` } });
       if (!r.ok) throw new Error(`deals_live -> ${r.status} ${await r.text()}`);
       const rows: Deal[] = await r.json();
