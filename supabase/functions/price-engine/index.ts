@@ -93,6 +93,7 @@ async function amazonToken(s: Secrets): Promise<string> {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: form,
+    signal: AbortSignal.timeout(20_000),
   });
   if (!r.ok) {
     throw new Error(`token ${r.status}: ${(await r.text()).slice(0, 180)}`);
@@ -148,7 +149,13 @@ const amazon: Adapter = {
 
   async fetchBatch(ids, s) {
     const token = await amazonToken(s);
-    const res = await fetch(AMZ.API, {
+    /* 31 Dec: no request may hang the run. At 03:25 one Amazon answer never
+       came, the run sat until the 150-second limit killed it, and nothing was
+       written or recorded. 20 seconds, then this batch counts as failed and
+       the run carries on. */
+    let res: Response;
+    try {
+      res = await fetch(AMZ.API, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${token}`,
@@ -163,7 +170,11 @@ const amazon: Adapter = {
         languagesOfPreference: ["en_US"],
         resources: AMZ.RESOURCES,
       }),
+      signal: AbortSignal.timeout(20_000),
     });
+    } catch (_e) {
+      return { rows: [], failed: ids.length };
+    }
 
     if (res.status === 429) return { rows: [], throttled: true };
     if (!res.ok) return { rows: [], failed: ids.length };
