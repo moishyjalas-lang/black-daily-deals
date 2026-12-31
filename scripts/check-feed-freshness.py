@@ -108,7 +108,10 @@ def get_all(path):
 
 def main():
     try:
-        rows = get_all("/product_prices?select=store,updated_at")
+        # 31 Dec: one row per store, summed in the database. This used to
+        # download every product_prices row just to count them and find the
+        # newest, which was part of what put Supabase over its data quota.
+        rows = get_all("/product_prices_store_freshness?select=store,rows,newest")
     except (urllib.error.URLError, OSError, ValueError) as e:
         # Never pass silently on a failure to look: that is how a quiet feed
         # stays quiet. But do not fail the run either -- a network blip is
@@ -128,8 +131,8 @@ def main():
         s = (r.get("store") or "").strip()
         if not s:
             continue
-        counts[s] = counts.get(s, 0) + 1
-        u = r.get("updated_at")
+        counts[s] = counts.get(s, 0) + int(r.get("rows") or 0)
+        u = r.get("newest")
         if not u:
             continue
         try:

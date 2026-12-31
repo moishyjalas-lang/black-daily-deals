@@ -139,8 +139,17 @@ def score(row):
 
 def main():
     try:
+        # 31 Dec (Supabase egress): in stock and MIN_DISCOUNT+ is decided by
+        # the database, so only rows that can be used are sent -- about half of
+        # the ~31k Amazon rows. The same two tests stay below, so the result
+        # is unchanged. This runs on every feed refresh (~20 times a day).
         rows = get_all("/live_prices_fresh?store=eq.Amazon"
-                       "&select=external_id,title,price,discount,in_stock,deal_ends")
+                       "&in_stock=is.true&discount=gte.%d" % MIN_DISCOUNT +
+                       "&select=external_id,title,price,discount,in_stock,deal_ends"
+                       # A fixed order, or page 2 can repeat page 1 and skip
+                       # rows: two reads a minute apart picked different
+                       # products for 20 of 22 staples (31 Dec).
+                       "&order=external_id.asc")
     except (urllib.error.URLError, urllib.error.HTTPError, OSError) as e:
         # Never write a thin file over a good one just because the network
         # blinked -- the same rule every importer here follows.

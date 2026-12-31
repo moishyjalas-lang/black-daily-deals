@@ -102,7 +102,11 @@ jobs:
             fi
             sleep 40
           done
+          # The function checks for a key (verify_jwt). With none it answered
+          # UNAUTHORIZED_NO_AUTH_HEADER and the top-up failed (31 Dec, run 53044161088).
+          # The publishable key is public by design; it is what the site uses.
           out=$(curl -s --max-time 170 -X POST \
+            -H "Authorization: Bearer sb_publishable_JlZwPcWeKy6vgN8LH8jSFw_zXZUx_2j" \
             "https://ncdmhmgkurfphdrjvhin.supabase.co/functions/v1/price-engine?store=Amazon&seed=1")
           echo "$out" | head -c 400
           echo

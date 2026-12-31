@@ -21,20 +21,9 @@ import {freshScannerDeal,refreshWatcherPicks} from "./fresh-scanner.ts";
  * watcher_sends is what guarantees nobody hears about the same product twice.
  */
 import { sendPush, type PushSub } from "./webpush.ts";
+import { rest, restJson, vapidPrivateKey, VAPID } from "./db.ts";
 
-const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-const SERVICE_KEY  = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const SITE = "https://www.blackfridaydealseveryday.com";
-
-/* The public key is public by design -- it ships in the site's JavaScript so a
-   browser can subscribe. The private key lives encrypted in Supabase Vault and
-   is fetched with the service role, through a function the site cannot call. */
-const VAPID = {
-  subject:    Deno.env.get("VAPID_SUBJECT") ?? "mailto:hello@blackfridaydealseveryday.com",
-  publicKey:  Deno.env.get("VAPID_PUBLIC_KEY") ??
-    "BJlmOCBeBRPHQ7ta46G-Ep4sq8bA8kTxpAo6iuOK5lB7vXY2zzfkDRn-lE9XXbRmeQ7cwK5UhIxn0m7M6JBQS8w",
-  privateKey: Deno.env.get("VAPID_PRIVATE_KEY") ?? "",
-};
 
 /* Best deal first -- by percentage off, then dollars saved. Ranking by
    dollars alone put $5,000 battery bundles above actual solar panels for the
@@ -127,34 +116,6 @@ function matcherFor(keyword: string): Matcher | null {
   return { words: res, need, accessoryOf, phrase };
 }
 
-function rest(path: string, init: RequestInit = {}) {
-  return fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
-    ...init,
-    headers: {
-      apikey: SERVICE_KEY,
-      Authorization: `Bearer ${SERVICE_KEY}`,
-      "Content-Type": "application/json",
-      ...(init.headers ?? {}),
-    },
-  });
-}
-async function restJson<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const r = await rest(path, init);
-  if (!r.ok) throw new Error(`${path} -> ${r.status} ${await r.text()}`);
-  const t = await r.text();
-  return (t ? JSON.parse(t) : []) as T;
-}
-
-async function vapidPrivateKey(): Promise<string> {
-  if (VAPID.privateKey) return VAPID.privateKey;
-  const v = await restJson<string>("rpc/get_app_secret", {
-    method: "POST", body: JSON.stringify({ p_name: "vapid_private_key" }),
-  });
-  VAPID.privateKey = typeof v === "string" ? v : "";
-  if (!VAPID.privateKey) throw new Error("vapid_private_key is not in the vault");
-  return VAPID.privateKey;
-}
-
 type Deal = { coupon_label?: string | null;
   store: string; external_id: string; title: string; image_url: string | null;
   price: string; original_price: string; pct_off: number; saving: string;
@@ -216,30 +177,51 @@ Deno.serve(async (req) => {
      * each sweep), where there is no 8-second limit and a slow run delays
      * nothing else. */
 
-    /* ---- 2. every live deal, from the one table ---- */
-    const deals: Deal[] = [];
-    const PAGE = 1000;
-    for (let from = 0; from < 200000; from += PAGE) {
-      const r = await rest(
-        "deals_live?select=store,external_id,title,image_url,price,original_price,pct_off,saving," +
-        "category,subcategory,product_type,tags,saving_basis_type,family,shelves,coupon_label&order=pct_off.desc,saving.desc,external_id.asc",
-        { headers: { "Range-Unit": "items", Range: `${from}-${from + PAGE - 1}` } });
-      if (!r.ok) throw new Error(`deals_live -> ${r.status} ${await r.text()}`);
-      const rows: Deal[] = await r.json();
-      deals.push(...rows);
-      if (rows.length < PAGE) break;
-    }
-    log.deals = deals.length;
-    /* An empty deals_live is a fault upstream, not "no matches". Saying ok
-       here would hide it, so the run fails and job_health sees it. */
-    if (!deals.length) throw new Error("deals_live returned no rows");
-
-    /* ---- 3. match ---- */
+    /* ---- 2. the watchers, then only the deals that could match them ----
+     * 31 Dec. This used to download every live deal (~16,000 rows) every
+     * 15 minutes -- 1.5M rows a day -- to match a handful of watchers, and
+     * it was most of the org's egress quota. Now the database returns only
+     * deals that contain at least one watcher word (same word rule as
+     * matcherFor), via rpc watcher_deal_candidates. Every rule below still
+     * runs on top, so who gets told what is unchanged. */
     const watchers = await restJson<Array<{
       id: number; user_id: string; keyword: string; category: string | null;
       max_price: string | null; frequency: string;
     }>>("watchers?select=id,user_id,keyword,category,max_price,frequency&active=is.true");
     log.watchers = watchers.length;
+
+    /* An empty deals_live is a fault upstream, not "no matches". A count
+       (no rows sent) keeps that check without downloading the table. */
+    const head = await rest("deals_live?select=external_id",
+      { method: "HEAD", headers: { Prefer: "count=exact", "Range-Unit": "items", Range: "0-0" } });
+    const total = Number((head.headers.get("content-range") ?? "").split("/")[1] ?? 0);
+    log.deals = total;
+    if (!head.ok || !total) throw new Error(`deals_live returned no rows (${head.status})`);
+
+    const patterns = [...new Set(watchers.flatMap((w) =>
+      (w.keyword || "").toLowerCase().split(/[^a-z0-9]+/).filter((x) => x && !STOP.has(x))
+        .map((x) => {
+          const stem = x.length > 3 && x.endsWith("s") && !x.endsWith("ss") ? x.slice(0, -1) : x;
+          return `\\y${stem}(s|es)?\\y`;
+        })))];
+    const deals: Deal[] = [];
+    const PAGE = 1000;
+    for (let from = 0; patterns.length && from < 200000; from += PAGE) {
+      const r = await rest(
+        "rpc/watcher_deal_candidates?select=store,external_id,title,image_url,price,original_price,pct_off,saving," +
+        "category,subcategory,product_type,tags,saving_basis_type,family,shelves,coupon_label" +
+        `&order=pct_off.desc,saving.desc,external_id.asc&limit=${PAGE}&offset=${from}`,
+        /* limit/offset, not a Range header: an rpc POST ignores Range and
+           would hand back the same page forever (seen 31 Dec on the test). */
+        { method: "POST", body: JSON.stringify({ p_patterns: patterns }) });
+      if (!r.ok) throw new Error(`watcher_deal_candidates -> ${r.status} ${await r.text()}`);
+      const rows: Deal[] = await r.json();
+      deals.push(...rows);
+      if (rows.length < PAGE) break;
+    }
+    log.candidates = deals.length;
+
+    /* ---- 3. match ---- */
 
     /* what each watcher has already been told, and how much lately */
     const told = new Map<number, Set<string>>();
@@ -392,3 +374,4 @@ Deno.serve(async (req) => {
     return json({ ok: false, error: String(e), ...log }, 500);
   }
 });
+

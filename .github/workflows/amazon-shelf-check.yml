@@ -36,6 +36,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
+      - name: Install the gate's one package (check-workflows.py reads YAML)
+        run: python3 -m pip install --quiet "pyyaml==6.0.2"
       - name: Ask Amazon where each product belongs, and move what is wrong
         env:
           AMZ_ID: ${{ secrets.AMAZON_CREATORS_CLIENT_ID }}

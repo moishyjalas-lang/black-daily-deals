@@ -282,7 +282,11 @@ jobs:
             echo "Waiting for Cloudflare Pages to publish the new prices..."
             sleep 180
           fi
+          # The function checks for a key (verify_jwt). With none it answered
+          # UNAUTHORIZED_NO_AUTH_HEADER and the top-up failed (31 Dec, run 53044161088).
+          # The publishable key is public by design; it is what the site uses.
           code=$(curl -sS -m 300 -o /tmp/sweep.json -w '%{http_code}' \
+            -H "Authorization: Bearer sb_publishable_JlZwPcWeKy6vgN8LH8jSFw_zXZUx_2j" \
             "https://ncdmhmgkurfphdrjvhin.supabase.co/functions/v1/alerts-sweep")
           echo "HTTP $code"
           cat /tmp/sweep.json || true

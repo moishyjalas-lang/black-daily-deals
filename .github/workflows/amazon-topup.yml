@@ -270,7 +270,11 @@ jobs:
           echo "the file we committed holds $want ASINs"
 
           for attempt in 1 2 3 4; do
+            # The function checks for a key (verify_jwt). With none it answered
+            # UNAUTHORIZED_NO_AUTH_HEADER and the top-up failed (31 Dec, run 53044161088).
+            # The publishable key is public by design; it is what the site uses.
             out=$(curl -s --max-time 180 -X POST \
+              -H "Authorization: Bearer sb_publishable_JlZwPcWeKy6vgN8LH8jSFw_zXZUx_2j" \
               "https://ncdmhmgkurfphdrjvhin.supabase.co/functions/v1/price-engine?store=Amazon&seed=1")
             echo "attempt $attempt: $(echo "$out" | head -c 300)"
             got=$(echo "$out" | sed -n 's/.*seeded \([0-9]*\) ids.*/\1/p')

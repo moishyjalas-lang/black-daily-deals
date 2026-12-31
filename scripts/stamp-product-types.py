@@ -29,7 +29,9 @@ import os
 import re
 import pathlib
 import sys
+import urllib.parse
 import urllib.request
+from datetime import datetime, timedelta, timezone
 from collections import Counter
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -165,11 +167,40 @@ def main():
     # discovery job: only stamp-product-types.yml changes the list, because
     # only it rebuilds the type pages that go with it)
     db_only = "--db-only" in sys.argv
-    # titles live 24 hours in live_prices; the catalogue holds the shelf
-    titles = {(r["store"], r["external_id"]): r["title"]
-              for r in get_all("/live_prices?select=store,external_id,title&title=not.is.null&order=store,external_id")}
-    cat = get_all("/catalog_items?select=store,external_id,category,subcategory,product_type,shelves&order=store,external_id")
-    print("  %d catalogue rows, %d with a fresh title" % (len(cat), len(titles)))
+    # FULL OR NEW-ONLY (31 Dec 2026, Supabase egress).
+    # A full run reads all ~43k catalogue rows and all ~43k titles. This ran
+    # about 21 times a day (its own schedule, after every feed refresh, after
+    # each discovery) and was a large part of the data that put Supabase over
+    # its free quota. A product's type is a fact about the product, so it only
+    # needs deciding when the product is new -- or when the rules change.
+    #   full     : --full, STAMP_FULL=1, or the 07:xx UTC run (once a day,
+    #              which also re-tries untyped products and picks up any rule
+    #              change within a day; run with --full right after changing
+    #              product_types.py or shelf_rules.py to apply it at once)
+    #   new-only : every other run -- products first seen in the last 8 hours
+    #              (runs are at most 6 hours apart), plus their titles
+    full = ("--full" in sys.argv or os.environ.get("STAMP_FULL") == "1"
+            or datetime.now(timezone.utc).hour == 7)
+    if full:
+        # titles live 24 hours in live_prices; the catalogue holds the shelf
+        titles = {(r["store"], r["external_id"]): r["title"]
+                  for r in get_all("/live_prices?select=store,external_id,title&title=not.is.null&order=store,external_id")}
+        cat = get_all("/catalog_items?select=store,external_id,category,subcategory,product_type,shelves&order=store,external_id")
+    else:
+        since = (datetime.now(timezone.utc) - timedelta(hours=8)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        cat = get_all("/catalog_items?select=store,external_id,category,subcategory,product_type,shelves"
+                      "&first_seen=gte." + since + "&order=store,external_id")
+        titles = {}
+        ids = sorted({c["external_id"] for c in cat})
+        for i in range(0, len(ids), 100):
+            chunk = ",".join('"%s"' % x.replace('"', '') for x in ids[i:i + 100])
+            for r in get_all("/live_prices?select=store,external_id,title&title=not.is.null"
+                             "&external_id=in.(" + urllib.parse.quote(chunk, safe=',"') + ")&order=store,external_id"):
+                titles[(r["store"], r["external_id"])] = r["title"]
+        wanted = {(c["store"], c["external_id"]) for c in cat}
+        titles = {k: v for k, v in titles.items() if k in wanted}
+    print("  %s run: %d catalogue rows, %d with a fresh title"
+          % ("full" if full else "new-only", len(cat), len(titles)))
 
     old_shelves = {(c["store"], c["external_id"]): sorted(c.get("shelves") or []) for c in cat}
     shelf_names.update(read_shelf_names())
@@ -209,6 +240,12 @@ def main():
         n = ingest.send("catalog_items.upsert", changes)
         print("  written: %d" % n)
 
+    if not full:
+        # A new-only run saw a few hundred products, not the catalogue. The
+        # counts for the page list come from the database instead, after the
+        # write above: one row per type (catalog_amazon_type_counts).
+        counts = Counter({r["product_type"]: r["products"]
+                          for r in get_all("/catalog_amazon_type_counts?select=product_type,products")})
     # The page list: types with enough classified products. Sorted, no counts,
     # so this file changes only when a type crosses the line.
     pages = sorted(t for t, n in counts.items() if n >= MIN_FOR_PAGE and t in pt.TYPES)

@@ -88,6 +88,12 @@ def workflows_missing_installs(stdlib):
         installs = " ".join(re.findall(r"pip3? install[^\n]*", text)).lower()
         runs = set(re.findall(
             r"python3?\s+(?:-\S+\s+)*scripts/([A-Za-z0-9_.-]+\.py)", text))
+        # 31 Dec, again: amazon-shelf-check.yml runs gate.py, and gate.py runs
+        # check-workflows.py, which needs yaml. Only the direct command was
+        # looked at, so the shelf check went red on a missing install that this
+        # very check exists to catch. Follow the scripts gate.py runs too.
+        if "gate.py" in runs:
+            runs |= {p.name for p in scripts_the_gate_runs()}
         for script in sorted(runs):
             for name in sorted(third_party(SCRIPTS / script, stdlib)):
                 pip = PIP_NAME.get(name, name).lower()
