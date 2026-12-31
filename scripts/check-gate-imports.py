@@ -52,11 +52,64 @@ def is_local(name):
     return (SCRIPTS / (name + ".py")).exists() or (SCRIPTS / name).is_dir()
 
 
+# Import name -> the name pip installs it under, where they differ.
+PIP_NAME = {"yaml": "pyyaml", "PIL": "pillow"}
+
+
+def third_party(path, stdlib, seen=None):
+    """Packages a script needs, following the scripts it imports from here."""
+    seen = set() if seen is None else seen
+    if path in seen or not path.exists():
+        return set()
+    seen.add(path)
+    need = set()
+    for name in imports_of(path):
+        if name in stdlib:
+            continue
+        if is_local(name):
+            need |= third_party(SCRIPTS / (name + ".py"), stdlib, seen)
+            continue
+        need.add(name)
+    return need
+
+
+def workflows_missing_installs(stdlib):
+    """Every workflow that runs a script must install what that script imports.
+
+    31 Dec 2026: check-workflows.py began importing yaml. pr-check.yml installs
+    pyyaml, so the gate passed -- but health-check.yml runs the same script and
+    installs only playwright, so the daily self-check failed the next morning.
+    The check above only looked at the gate's own workflow. This looks at all
+    of them.
+    """
+    bad = []
+    for wf in sorted((ROOT / ".github" / "workflows").glob("*.yml")):
+        text = wf.read_text(encoding="utf-8")
+        installs = " ".join(re.findall(r"pip3? install[^\n]*", text)).lower()
+        runs = set(re.findall(
+            r"python3?\s+(?:-\S+\s+)*scripts/([A-Za-z0-9_.-]+\.py)", text))
+        for script in sorted(runs):
+            for name in sorted(third_party(SCRIPTS / script, stdlib)):
+                pip = PIP_NAME.get(name, name).lower()
+                if not re.search(r"(?<![\w-])" + re.escape(pip) + r"(?![\w-])", installs):
+                    bad.append((wf.name, script, name, pip))
+    return bad
+
+
 def main():
     stdlib = getattr(sys, "stdlib_module_names", None)
     if stdlib is None:
         print("::warning::this Python cannot list the standard library, skipping")
         return 0
+
+    missing = workflows_missing_installs(stdlib)
+    if missing:
+        print("::error::a workflow runs a script without installing what it imports")
+        for wf, script, name, pip in missing:
+            print("    %-26s runs %-28s which imports %s -- add: pip install %s"
+                  % (wf, script, name, pip))
+        return 1
+    print("OK  every workflow installs the packages its scripts import\n")
 
     targets = scripts_the_gate_runs()
     if not targets:

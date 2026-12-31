@@ -106,8 +106,15 @@ jobs:
         # index.html, so a Rakuten refresh left the homepage pointing at deal
         # pages it had just deleted, and the link check above refused the
         # build. Two lists kept in step by hand, with nothing watching.
+        #
+        # It parses every workflow with PyYAML (31 Dec), so it installs the
+        # same pinned version pr-check.yml uses. Missing it failed the 31 Dec
+        # self-check; check-gate-imports.py now refuses any workflow that runs
+        # a script without installing what that script imports.
         if: always()
-        run: python3 scripts/check-workflows.py
+        run: |
+          python3 -m pip install --quiet "pyyaml==6.0.2"
+          python3 scripts/check-workflows.py
 
       - name: Check the scheduled work actually did something
         # The seventeen checks above all inspect the SITE. This one inspects

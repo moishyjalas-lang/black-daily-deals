@@ -35,7 +35,7 @@ drift from reality the way a hand-kept list does:
   * freshness -- from whether the offers carry last_verified, which most do
     not yet
 
-NOTHING HERE TOUCHES THE LIVE SITE. It writes data/stores.json and nothing
+NOTHING HERE TOUCHES THE LIVE SITE. It writes data/stores-screen.json and nothing
 else.
 """
 
@@ -48,7 +48,7 @@ from datetime import datetime, timezone
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CATALOG = ROOT / "data" / "catalog.json"
 TRACKING = ROOT / "data" / "stores-tracking.json"
-OUT = ROOT / "data" / "stores.json"
+OUT = ROOT / "data" / "stores-screen.json"   # NOT stores.json: that is the registry
 
 # How a source can connect. Deliberately small and honest.
 METHODS = {

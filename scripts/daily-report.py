@@ -100,10 +100,25 @@ def stores():
         return None
 
 
+FAILED_SECTIONS = []
+
+
 def build():
     now = datetime.now(timezone.utc)
     L = []
     add = L.append
+
+    def section(title, fn):
+        # One broken section must not take the whole report with it, and must
+        # not disappear quietly either: it prints what broke, in the report.
+        try:
+            fn()
+        except Exception as exc:
+            add("")
+            add("%s -- THIS SECTION FAILED TO BUILD" % title)
+            add("  %s: %s" % (type(exc).__name__, str(exc)[:200]))
+            add("  The rest of this report is still correct. Fix scripts/daily-report.py.")
+            FAILED_SECTIONS.append(title)
     add("EBF DAILY DEALS -- daily report")
     add(now.strftime("%A %d %B %Y, %H:%M UTC"))
     add("=" * 62)
@@ -176,16 +191,28 @@ def build():
             if len(items) > 6:
                 add("      ... and %d more" % (len(items) - 6))
 
-    s = stores()
-    if s:
-        k = s["counts"]
+    # data/stores.json is the store registry since 22 Dec (Job 1): one entry
+    # per store with its importer and a status. It used to be a generated
+    # screen with a "counts" block; this section read that shape and crashed
+    # on every run from 22 to 31 Dec, which nobody saw because the report
+    # step may not fail the build. section() below now shows a crash instead.
+    def stores_section():
+        reg = stores()
+        if not reg:
+            return
+        rows = reg.get("stores") or []
+        by = {}
+        for x in rows:
+            by.setdefault(x.get("status") or "unknown", []).append(x)
         add("")
         add("THE STORES")
-        add("  %d stores: %d ready, %d preview only, %d need access"
-            % (k["stores"], k["ready"], k["preview_only"], k["needs_access"]))
-        waiting = [x for x in s["stores"] if x["state"] == "needs_access"]
-        for x in waiting[:6]:
-            add("      %-24s %s" % (x["store"][:24], x["reason"][:46]))
+        add("  %d stores: %s" % (len(rows), ", ".join(
+            "%d %s" % (len(v), k) for k, v in sorted(by.items()))))
+        for x in rows:
+            if x.get("status") != "live":
+                add("      %-24s %s" % ((x.get("name") or x.get("slug") or "?")[:24],
+                                       (x.get("status") or "?")[:46]))
+    section("THE STORES", stores_section)
 
     add("")
     add("-" * 62)
@@ -202,6 +229,12 @@ def main():
     OUT.write_text(text)
     print(text)
     print("\nwritten to %s" % OUT.relative_to(ROOT))
+    if FAILED_SECTIONS:
+        # Shows as a warning on the run page and marks this step red, without
+        # failing the whole self-check (the step has continue-on-error).
+        print("::warning::daily report: section(s) failed to build: "
+              + ", ".join(FAILED_SECTIONS))
+        return 1
     return 0
 
 

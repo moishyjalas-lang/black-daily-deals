@@ -99,6 +99,13 @@ STEPS = [
         "refused, so nothing local could warn you.",
     ),
     (
+        "The daily report builds whole from the real files",
+        ["python3", "scripts/test_daily_report.py"],
+        "From 22 to 31 Dec the report crashed every morning on a file whose "
+        "shape had changed, and nobody saw it because the report step may "
+        "fail without failing the self-check.",
+    ),
+    (
         "The 15% floor holds, and holds OFF until a store is ready",
         ["python3", "scripts/test_offer_floor.py"],
         "A gate that ships switched off fails silently: nothing breaks when "

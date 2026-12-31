@@ -28,7 +28,7 @@ import sys
 from datetime import datetime, timezone
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-STORES = ROOT / "data" / "stores.json"
+STORES = ROOT / "data" / "stores-screen.json"   # written by build-store-registry.py
 DEFAULT_OUT = pathlib.Path("/home/claude/preview-where-deals-come-from.html")
 
 # Plain words for the registry's three states. "Approved" never means
