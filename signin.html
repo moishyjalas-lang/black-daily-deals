@@ -522,10 +522,9 @@
            indistinguishable from a dead button, which is what MJ kept
            reporting. Now the visitor goes back to the page they came from
            (?next=) or the home page, signed in. */
-        if (ok === true) {
-          var go = (window.EBFAuth && EBFAuth.backTo) ? EBFAuth.backTo() : '/';
-          location.replace(go);
-        }
+        /* MJ, 31 Dec: whoever signs in by the door goes to their profile,
+           always. */
+        if (ok === true) location.replace('/profile');
       }).catch(function (e) {
         if (e && e.cancelled) return;          /* closed the window: a choice */
         if (window.EBFAuth && EBFAuth.say) {
