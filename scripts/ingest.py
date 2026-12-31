@@ -86,3 +86,27 @@ def send(op, rows):
             raise IngestError("%s: %s" % (op, res))
         written += int(res.get("written", 0))
     return written
+
+
+def call(body):
+    """One request to the ingest door that is not a table write (the shared
+    Amazon budget: amazon.take / amazon.note). Returns the JSON answer."""
+    data = json.dumps(body).encode("utf-8")
+    for attempt in range(3):
+        req = urllib.request.Request(
+            INGEST_URL, data=data, method="POST",
+            headers={"Content-Type": "application/json", "x-github-oidc": _oidc_token()})
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                res = json.loads(r.read().decode("utf-8"))
+            if not res.get("ok"):
+                raise IngestError("%s: %s" % (body.get("op"), res))
+            return res
+        except urllib.error.HTTPError as e:
+            detail = e.read().decode("utf-8", "replace")[:300]
+            if e.code in (400, 401, 403) or attempt == 2:
+                raise IngestError("%s refused (%d): %s" % (body.get("op"), e.code, detail))
+        except (urllib.error.URLError, OSError) as e:
+            if attempt == 2:
+                raise IngestError("%s unreachable: %s" % (body.get("op"), e))
+        time.sleep(3 * (attempt + 1))

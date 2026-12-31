@@ -53,6 +53,8 @@ on:
 
 permissions:
   contents: write
+  # GitHub's signed identity: the shared Amazon budget (scripts/amazon_budget.py)
+  id-token: write
 
 # Shared with every other workflow that commits to main. Two of them
 # writing data/ at once means the second one's commit hits conflicts and

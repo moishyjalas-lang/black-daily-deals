@@ -59,6 +59,10 @@ CACHE = Path("/tmp/amazon-nodes-cache.json")
 
 TOKEN_URL = "https://api.amazon.com/auth/o2/token"
 ITEMS_URL = "https://creatorsapi.amazon/catalog/v1/getItems"
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import amazon_budget  # noqa: E402
+BUDGET = amazon_budget.Budget("shelf-check")
 PARTNER = "everydaybl079-20"
 BATCH = 10                      # the API's ceiling, and one transaction
 PAUSE = 1.1                     # 1 TPS at the starting rate
@@ -135,6 +139,7 @@ def fetch(asins: list[str], tok: str) -> dict[str, str]:
         res = json.loads(u.urlopen(req, timeout=45).read())
     except urllib.error.HTTPError as e:
         if e.code in (429, 503):
+            BUDGET.throttled()
             time.sleep(8)
             return {}
         raise
@@ -173,6 +178,12 @@ def main() -> int:
         if time.time() > budget:
             print(f"  time budget reached at {n:,}; run again to carry on")
             break
+        # The shared Amazon budget (scripts/amazon_budget.py): the price
+        # engine and every job draw on one daily allowance. Out of budget is
+        # handled exactly like out of time -- the cache keeps what was asked.
+        if not BUDGET.spend():
+            print(f"  Amazon budget reached at {n:,}; run again to carry on")
+            break
         if time.time() - tok[0] > 2700:        # the token lasts an hour
             tok = time.time(), token()
         chunk = [r["asin"] for r in todo[n:n + BATCH]]
@@ -186,6 +197,7 @@ def main() -> int:
             CACHE.write_text(json.dumps(seen), encoding="utf-8")
         time.sleep(PAUSE)
     CACHE.write_text(json.dumps(seen), encoding="utf-8")
+    BUDGET.close()
     print(f"\nAmazon gave a category for {len(seen):,} of {len(rows):,}\n")
 
     # LEARN: what each Amazon category means in our tree, from where the

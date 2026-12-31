@@ -11,6 +11,8 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  # GitHub's signed identity: the shared Amazon budget (scripts/amazon_budget.py)
+  id-token: write
   # issues: write is here for the notify job below, not for this one. A called
   # reusable workflow may only ask for permissions the CALLER already has --
   # ask for more and the whole run is rejected before a step starts

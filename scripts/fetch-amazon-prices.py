@@ -57,6 +57,7 @@ from datetime import datetime, timezone
 # tries again for the failures that pass, and raises straight away for the
 # ones that do not (a 401 is wrong credentials, not bad luck).
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import amazon_budget  # noqa: E402  the shared Amazon allowance (engine + jobs)
 from http_retry import with_retry  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -310,12 +311,20 @@ def run() -> int:
         return 0
 
     items, errors, shape_shown = {}, [], False
+    budget = amazon_budget.Budget("partner-prices")
     for i in range(0, len(asins), BATCH):
         chunk = asins[i:i + BATCH]
+        # The shared Amazon budget. Products not asked about keep their last
+        # record below (carried forward) and age out on their own clock.
+        if not budget.spend():
+            log(f"Amazon budget reached at batch {i // BATCH + 1}; the rest carry forward")
+            break
         try:
             resp = get_items(token, chunk)
         except urllib.error.HTTPError as e:
             detail = e.read().decode(errors="replace")[:300]
+            if e.code == 429:
+                budget.throttled()
             if "AssociateNotEligible" in detail:
                 log("AssociateNotEligible. Either the 48-hour eligibility "
                     "review has not finished, or we are under 10 qualifying "

@@ -116,6 +116,32 @@ Deno.serve(async (req) => {
   }
   const who = { workflow: String(claims.workflow || ""), run_id: String(claims.run_id || ""), sha: String(claims.sha || "") };
 
+  /* THE SHARED AMAZON BUDGET, 31 Dec. A GitHub job asks here before it
+     calls Amazon, and gives back what it did not use. One budget for the
+     whole account (ops.amazon_take): the jobs share a capped part of it and
+     the price engine has the rest. Not table writes, so they are not in OPS;
+     they still need the signed identity above and are logged like the rest. */
+  if (op === "amazon.take" || op === "amazon.note") {
+    const b = body as { source?: string; want?: number; unused?: number; throttled?: number };
+    const source = String(b.source || "");
+    if (!/^[a-z0-9][a-z0-9-]{1,40}$/.test(source) || source === "price-engine") {
+      await record({ op, refused: "bad source", ...who });
+      return json({ ok: false, error: "source must be a job name (not price-engine)" }, 400);
+    }
+    const rpcName = op === "amazon.take" ? "amazon_take" : "amazon_note";
+    const args = op === "amazon.take"
+      ? { p_source: source, p_want: Math.max(0, Math.min(500, Number(b.want) || 0)) }
+      : { p_source: source, p_unused: Math.max(0, Number(b.unused) || 0), p_throttled: Math.max(0, Number(b.throttled) || 0) };
+    const r = await fetch(`${url}/rest/v1/rpc/${rpcName}`, { method: "POST", headers: H, body: JSON.stringify(args) });
+    if (!r.ok) {
+      await record({ op, refused: "budget " + r.status, ...who });
+      return json({ ok: false, error: "budget unavailable" }, 502);
+    }
+    const granted = op === "amazon.take" ? Number(await r.json()) || 0 : 0;
+    await record({ op, rows_in: op === "amazon.take" ? args.p_want : 0, rows_written: granted, ...who });
+    return json({ ok: true, granted });
+  }
+
   const spec = OPS[op];
   const rows = Array.isArray(body.rows) ? body.rows : null;
   const refuse = async (why: string, status = 400) => {

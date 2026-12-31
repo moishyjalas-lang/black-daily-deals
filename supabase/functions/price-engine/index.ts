@@ -251,6 +251,7 @@ Deno.serve(async (req: Request) => {
   const sb = db();
   const started = new Date().toISOString();
   let checked = 0, updated = 0, failed = 0, throttled = 0;
+  let granted = 0, callsMade = 0;   // the shared Amazon budget (ops.amazon_take)
   let note = "";
 
   const url = new URL(req.url);
@@ -285,7 +286,26 @@ Deno.serve(async (req: Request) => {
     });
     if (error) throw error;
     const dueRows = (due ?? []) as { external_id: string; tier: number }[];
-    const ids: string[] = dueRows.map((r) => r.external_id);
+    let ids: string[] = dueRows.map((r) => r.external_id);
+
+    /* THE SHARED AMAZON BUDGET, 31 Dec. Every caller of this Amazon account
+       -- this engine and the GitHub jobs -- takes its calls from one daily
+       budget in the database (ops.amazon_take) before spending them. The
+       engine may use everything up to the daily cap; the jobs share a capped
+       part, so they can never starve the homepage. ids are already in tier
+       order, so a short grant drops the least urgent products first. */
+    const wantCalls = Math.ceil(ids.length / a.batch);
+    if (wantCalls > 0) {
+      const { data: g, error: gErr } = await sb.rpc("amazon_take", {
+        p_source: "price-engine", p_want: wantCalls,
+      });
+      if (gErr) throw gErr;
+      granted = Number(g) || 0;
+      if (granted < wantCalls) {
+        note += `budget: ${granted} of ${wantCalls} calls granted; `;
+        ids = ids.slice(0, granted * a.batch);
+      }
+    }
     const byTier = [0, 0, 0, 0];
     for (const r of dueRows) byTier[r.tier] = (byTier[r.tier] ?? 0) + 1;
     note += `due ${ids.length} of room ${roomFor} (front ${byTier[1]}, ` +
@@ -299,6 +319,7 @@ Deno.serve(async (req: Request) => {
     for (let i = 0; i < ids.length; i += a.batch) {
       const slice = ids.slice(i, i + a.batch);
       const got = await a.fetchBatch(slice, s);
+      callsMade++;
 
       if (got.throttled) {
         throttled++;
@@ -347,6 +368,13 @@ Deno.serve(async (req: Request) => {
   } catch (e) {
     failed++;
     note += `error: ${e instanceof Error ? e.message : String(e)}`.slice(0, 300);
+  }
+
+  // give back what was granted and not spent, and report any throttle
+  if (granted > 0 || throttled > 0) {
+    await sb.rpc("amazon_note", {
+      p_source: "price-engine", p_unused: Math.max(0, granted - callsMade), p_throttled: throttled,
+    });
   }
 
   await sb.from("price_engine_runs").insert({

@@ -51,6 +51,7 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import amazon_budget  # noqa: E402  the shared Amazon allowance (engine + jobs)
 from category_tree import TREE                      # noqa: E402
 
 # A connection reset at Amazon's token endpoint used to throw away the whole
@@ -340,7 +341,12 @@ def keywords_for(dept_slug: str, shelf: dict) -> list[str]:
     return out
 
 
+BUDGET = None   # set in main(): importing this file (tests do) takes nothing
+
+
 def main() -> None:
+    global BUDGET
+    BUDGET = amazon_budget.Budget("amazon-topup")
     cid = os.environ.get("AMAZON_CREATORS_CLIENT_ID")
     secret = os.environ.get("AMAZON_CREATORS_CLIENT_SECRET")
     if not (cid and secret):
@@ -435,10 +441,20 @@ def main() -> None:
             if topup and have + got_here >= TARGET:
                 break          # stop spending requests the moment it is full
             for page in range(1, pages + 1):
+                # The shared Amazon budget (scripts/amazon_budget.py). Out of
+                # budget ends the run the same way a lasting throttle does:
+                # every deal found so far is written and kept.
+                if not BUDGET.spend():
+                    log("  Amazon budget reached -- stopping, and keeping "
+                        "every deal found so far")
+                    write(found, requests, kept, seen, t0)
+                    BUDGET.close()
+                    return
                 items, throttled = search(token, index, kw, page)
                 requests += 1
                 time.sleep(PAUSE)
                 if throttled:
+                    BUDGET.throttled()
                     # WAIT, DO NOT WALK AWAY.
                     #
                     # 28 Dec, run 52355302051: "1898 requests in 47.7 min ...
@@ -471,6 +487,8 @@ def main() -> None:
                             % wait)
                         time.sleep(wait)
                         waited += wait
+                        if not BUDGET.spend():
+                            break
                         items, throttled = search(token, index, kw, page)
                         requests += 1
                         if not throttled:

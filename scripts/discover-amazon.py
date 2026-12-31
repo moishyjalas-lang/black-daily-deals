@@ -54,6 +54,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from unfit import is_unfit  # noqa: E402
+import amazon_budget  # noqa: E402
 
 SEED = ROOT / "data" / "amazon-asins.json"
 # Shelf stock is read LIVE from the database (31 Dec 2026): how many Amazon
@@ -395,6 +396,7 @@ def main():
         % (len(jobs), BUDGET_PER_RUN, state.get("cursor", 0)))
 
     found, spent, throttled = {}, 0, False
+    budget = amazon_budget.Budget("discover")
     by_kind = {"empty": 0, "glitch": 0, "new": 0}
 
     for label, keywords, floor in jobs:
@@ -404,9 +406,14 @@ def main():
         for page in range(1, PAGES + 1):
             if spent >= BUDGET_PER_RUN:
                 break
+            # the shared Amazon budget: engine and jobs draw on one allowance
+            if not budget.spend():
+                log("  Amazon budget reached; stopping this run with what we have.")
+                break
             items, hit_limit = search(token, keywords, page, floor)
             spent += 1
             if hit_limit:
+                budget.throttled()
                 throttled = True
                 log("  Amazon refused; stopping this run with what we have.")
                 break
@@ -420,8 +427,9 @@ def main():
                 found[rec["asin"]] = rec
                 by_kind[kind] = by_kind.get(kind, 0) + 1
             time.sleep(PAUSE)
-        if throttled:
+        if throttled or budget.exhausted:
             break
+    budget.close()
 
     log("  searched %d, found %d products we did not have" % (spent, len(found)))
     log("    from empty shelves: %d | glitch hunt: %d | ordinary: %d"
