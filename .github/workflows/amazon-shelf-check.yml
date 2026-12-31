@@ -36,11 +36,18 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
+      # The gate's workflow check imports it. Missing here, it turned the
+      # 31 Dec run red after an hour of reading Amazon.
+      - name: Install what the gate imports
+        run: python3 -m pip install --quiet "pyyaml==6.0.2"
       - name: Ask Amazon where each product belongs, and move what is wrong
         env:
           AMZ_ID: ${{ secrets.AMAZON_CREATORS_CLIENT_ID }}
           AMZ_SECRET: ${{ secrets.AMAZON_CREATORS_CLIENT_SECRET }}
         run: |
+          # pipefail: on 31 Dec this script crashed before saving and the step
+          # still went green, because only tee's exit code was looked at.
+          set -o pipefail
           # $RUNNER_TEMP, not the repo. These three files used to be written
           # at the repo root, where the "Stage before the gate" step's
           # `git add -A` picked them up. publish.sh then found files in the
@@ -66,6 +73,10 @@ jobs:
           grep -oE '^retired [0-9]+' "$RUNNER_TEMP/retire.txt" | grep -oE '[0-9]+' \
             > "$RUNNER_TEMP/retired-count.txt" || echo 0 > "$RUNNER_TEMP/retired-count.txt"
           echo "retired this run: $(cat "$RUNNER_TEMP/retired-count.txt")"
+      # 29 Dec: 979 moves were lost because the top-up published during the 67
+      # minutes this job reads Amazon. See scripts/merge-amazon-seed.py.
+      - name: Carry this run's moves onto the newest main
+        run: python3 scripts/merge-amazon-seed.py
       - name: Refuse to commit if products went missing
         run: |
           n=$(python3 -c "import json;print(len(json.load(open('data/amazon-asins.json'))['asins']))")

@@ -30,6 +30,16 @@ HOW A JOB USES IT
 spend() returning False is NOT "Amazon has no such product". A job must stop
 asking and keep what it has, exactly as it does when it runs out of time.
 
+SHARES, 31 Dec 2026
+
+The jobs' 3,000 calls were first come, first served. On 31 Dec the shelf check
+spent 2,505 of them re-reading products already on shelves, and the discovery
+and partner price runs after it were refused every call. MOST_PER_RUN below is
+the most one run of a job may spend. Over a day, with the top-up three times,
+discovery eight and the partner prices about six:
+
+    1,050 top-up + 650 shelf check + 960 discovery + 306 partner = 2,966
+
 Run outside GitHub (by hand, with no identity), it does not refuse: it
 counts locally and says so, because nobody can take from the shared budget
 without the signed identity.
@@ -43,6 +53,9 @@ import ingest  # noqa: E402
 
 CHUNK = 10   # calls taken from the database at a time
 
+# The most one run may spend. Discovery and partner prices size themselves.
+MOST_PER_RUN = {"amazon-topup": 350, "shelf-check": 650}
+
 
 class Budget:
     def __init__(self, source):
@@ -51,6 +64,7 @@ class Budget:
         self.spent = 0
         self.throttles = 0
         self.exhausted = False
+        self.most = MOST_PER_RUN.get(source)
         self.shared = ingest.available()
         if not self.shared:
             print(f"[amazon budget] {source}: no GitHub identity, counting locally only")
@@ -62,6 +76,12 @@ class Budget:
 
     def spend(self, n=1):
         """True if n calls may be made now. False once the share is used up."""
+        if self.most is not None and self.spent + n > self.most:
+            if not self.exhausted:
+                print(f"[amazon budget] {self.source}: this run's {self.most} "
+                      f"calls are spent; the rest is for the other jobs")
+            self.exhausted = True
+            return False
         if not self.shared:
             self.spent += n
             return True

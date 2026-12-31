@@ -242,6 +242,15 @@ STEPS = [
         "off, so those four shelves were burning budget forever.",
     ),
     (
+        "Jobs that share the Amazon product list do not undo each other",
+        ["python3", "scripts/test_amazon_seed.py"],
+        "Four jobs write data/amazon-asins.json. On 29 Dec the shelf check lost "
+        "979 moves to a top-up that published first, and the new discovery job "
+        "added products with no shelf, which the top-up crashed on, and "
+        "touched the file often enough that every scheduled top-up would "
+        "have skipped itself.",
+    ),
+    (
         "One filter list, and it blocks without blocking real products",
         ["python3", "scripts/test_unfit.py"],
         "There were four copies of the do-not-sell list and they had drifted: "
