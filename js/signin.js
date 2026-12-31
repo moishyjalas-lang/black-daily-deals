@@ -112,6 +112,11 @@
   var EBFAuth = {
     providers: function () { return PROVIDERS.slice(); },
 
+    /* Where a finished sign-in goes. /signin uses it: the door page signed
+       people in and then sat there unchanged, so a working sign-in looked
+       exactly like a dead button (31 Dec). */
+    backTo: backTo,
+
     /* Exposed so /signin can report a refused Google sign-in in the same
        voice as every other message on the site, instead of logging it to a
        console no shopper opens. */

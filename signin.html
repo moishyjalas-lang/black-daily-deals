@@ -298,7 +298,7 @@
 </main>
 
 <script src="/js/supabase-config.js?v=c887ca27"></script>
-<script src="/js/signin.js?v=ee30c15c"></script>
+<script src="/js/signin.js?v=6ef7326f"></script>
 <script src="/js/one-tap.js?v=08e18a30"></script>
 <script>
 (function () {
@@ -514,7 +514,19 @@
        Silence here is what made this button look dead for days. */
     if (id === 'google' && b.dataset.prompt === 'on') {
       b.disabled = true;
-      window.EBFOneTap.signInWithGoogleWindow().catch(function (e) {
+      window.EBFOneTap.signInWithGoogleWindow().then(function (ok) {
+        /* SIGNED IN: LEAVE THE DOOR.
+           31 Dec, tested live: Google signed the EBF account in, the session
+           was saved -- and this page did nothing at all, because nothing here
+           listened. A sign-in that changes nothing on screen is
+           indistinguishable from a dead button, which is what MJ kept
+           reporting. Now the visitor goes back to the page they came from
+           (?next=) or the home page, signed in. */
+        if (ok === true) {
+          var go = (window.EBFAuth && EBFAuth.backTo) ? EBFAuth.backTo() : '/';
+          location.replace(go);
+        }
+      }).catch(function (e) {
         if (e && e.cancelled) return;          /* closed the window: a choice */
         if (window.EBFAuth && EBFAuth.say) {
           EBFAuth.say('Google sign-in failed: ' + (e && e.message ? e.message : 'please try again'), 'error');
