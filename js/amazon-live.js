@@ -165,10 +165,21 @@
     return p;
   }
 
-  function get(url) {
+  /* One retry. 31 Dec: the electronics page drew no Amazon deals once
+     because a single request hit the visitor's 3-second limit while the
+     price jobs were writing -- the same query takes a quarter of a second
+     the rest of the time. One busy moment should not empty a department. */
+  function get(url, tried) {
     return fetch(url, { headers: { apikey: KEY, accept: 'application/json' } })
-      .then(function (r) { return r.ok ? r.json() : []; })
-      .catch(function () { return []; });
+      .then(function (r) {
+        if (r.ok) return r.json();
+        if (!tried) {
+          return new Promise(function (res) { setTimeout(res, 1500); })
+            .then(function () { return get(url, true); });
+        }
+        return [];
+      })
+      .catch(function () { return tried ? [] : get(url, true); });
   }
 
   /* A SHELF PAGE IS NOT THIS FILE'S JOB, 31 Dec.
@@ -195,7 +206,7 @@
   var COLS = 'external_id,title,price,original_price,image_url,affiliate_url,' +
              'fetched_at,deal_badge,deal_ends,pct_off,saving,family,coupon_kind,' +
              'coupon_value,coupon_code,coupon_label,saving_basis_type,proven';
-  var STEP = 1000, CEILING = 5;   // electronics holds ~1,300; guard, not budget
+  var STEP = 500, CEILING = 8;    // electronics holds ~1,300; guard, not budget
 
   function page(n) {
     return get(LIVE + '?select=' + COLS + '&store=eq.Amazon&category=eq.' +
