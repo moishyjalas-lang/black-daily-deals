@@ -18,6 +18,16 @@ jobs:
         run: |
           node --input-type=module <<'NODE'
           const EBF_INGEST='https://ncdmhmgkurfphdrjvhin.supabase.co/functions/v1/ingest';
+          export function readerHealthWarning(report) {
+            const h=report?.search_health;
+            if(!h) return 'Search reader health is unavailable';
+            if(!h.enabled) return 'Search reader is disabled; coupon discovery is not running';
+            if(h.cooldown_until && Date.parse(h.cooldown_until)>Date.now())
+              return 'Search reader is in cooldown until '+h.cooldown_until;
+            if(!(Number(h.listed)>0) || Number(h.search_tiles_seen_6h)/Number(h.listed)<0.9)
+              return 'Search tile coverage is below 90% in the last 6 hours';
+            return null;
+          }
           export function validEvent(r,now=Date.now()) {
             const seen=Date.parse(r.seen_at),gone=r.gone_at?Date.parse(r.gone_at):null,v=Number(r.value);
             return /^[A-Z0-9]{10}$/.test(r.asin||'') && ['money','percent'].includes(r.kind) &&
@@ -57,6 +67,8 @@ jobs:
             if(!report || !Number.isFinite(measured) || measured>now.getTime()+60000 ||
               measured<now.getTime()-7200000 || !(Number(report.items_listed)>0))
               throw Error('Scanner report missing, stale or empty');
+            const healthWarning=readerHealthWarning(report);
+            if(healthWarning) console.warn('::warning::'+healthWarning);
             const state=await door('coupons.scanner_report',{action:'cursor'});
             const previous=state.cursor;
             const rows=[];
@@ -74,6 +86,8 @@ jobs:
             const reasons=new Map();
             // Every event is idempotent at EBF. Cursor advances only after all batches succeed.
             const eligible=rows.filter(r=>validEvent(r,now.getTime()));
+            if(eligible.length<rows.length)
+              console.warn('::warning::'+(rows.length-eligible.length)+' invalid or expired scanner rows skipped');
             for(let i=0;i<eligible.length;i+=200) {
               const batch=eligible.slice(i,i+200);
               const result=await door('coupons.scanner',{rows:batch});
