@@ -104,6 +104,23 @@ ACCESSORY_AFTER = re.compile(
     r"|refill|refills|adapter|cable|cables|skin|decal|sticker|organizer"
     r"|attachment|accessory|accessories|kit for|parts|spare)(?![a-z0-9])", re.I)
 
+# Things other products are MADE FOR. Only for these does "for <type>" mean
+# "not a <type>". Measured 31 Dec on 39,000 titles: applied to every type the
+# rule also stripped a dewormer "for Large Dogs ... Tablets", a roof rake "for
+# Snow Removal" and elderberry syrup "with Vitamin C" -- purpose words, not
+# hosts. Applied to these it removes DVD drives, speakers, bags and stands.
+HOST_TYPES = {
+    "laptop", "laptop-desktop", "desktop-computer", "tablet", "tablet-e-reader",
+    "tablet-reader", "desk", "mirror", "luggage", "bag-luggage", "monitor",
+    "printer", "camera", "game-console", "stroller", "notebook-paper",
+}
+
+# A connector shortly before the matched phrase: "for (pc or) laptop",
+# "compatible with iphone", "fits most cars", "with laptop compartment".
+FOR_BEFORE = re.compile(
+    r"(?<![a-z0-9])(for|with|w/|compatible(\s+with)?|fits|designed\s+for|works\s+with)"
+    r"(\s+[a-z0-9&'.-]+){0,3}\s+$", re.I)
+
 # Dropped before matching: sizes, counts, measurements, model numbers.
 NOISE = re.compile(
     r"\b\d+(\.\d+)?\s?(oz|ml|l|lb|lbs|kg|g|mg|ct|count|pack|pc|pcs|piece|pieces"
@@ -186,7 +203,7 @@ def _matches(segment: str):
     for phrase, slug in PHRASE_TABLE:
         m = PHRASE_RE[phrase].search(segment)
         if m:
-            found.append((len(phrase), m.end(), phrase, slug))
+            found.append((len(phrase), m.end(), phrase, slug, m.start()))
     # longest phrase, then rightmost -- the head noun comes last in English
     found.sort(key=lambda r: (-r[0], -r[1]))
     return found
@@ -227,9 +244,17 @@ def classify_type(title: str, department: str | None = None,
 
     head = head_segment(norm)
     for segment, status in ((head, "ok"), (norm, "provisional")):
-        for _, end, phrase, slug in _matches(segment):
+        for _, end, phrase, slug, start in _matches(segment):
             spec = TYPES[slug]
             if _rejected(slug, norm):
+                continue
+            # "DVD Drive ... for Laptop", "Speakers for PC or Laptop",
+            # "Backpack with Laptop Compartment": a type named only AFTER a
+            # connector is what the product is FOR, not what it IS. The head
+            # pass never sees this (CUT stops there); the whole-title pass
+            # did, and filed DVD drives and speakers as laptops (31 Dec).
+            if (slug in HOST_TYPES and segment is not head
+                    and FOR_BEFORE.search(segment[:start])):
                 continue
             # a part FOR this thing, not this thing
             tail = head[end:] if segment is head else ""
@@ -274,6 +299,11 @@ def classify_type(title: str, department: str | None = None,
 # ---------------------------------------------------------------------------
 GOLDEN = [
     # (title, department, expected type or None)
+    # 31 Dec: accessories FOR a laptop were filed as laptops
+    ("BUNUD Ultra-Slim External CD DVD Drive, Plug & Play for Laptop Windows", "computers", None),
+    ("Amazon Basics Stereo 2.0 Speakers for PC or Laptop with Volume Control", "computers", None),
+    ("msi Cyborg 15 15.6\" FHD 144Hz Gaming Laptop, Intel Core 7-240H", "computers", "laptop"),
+    ("HP 14'' Ultra Laptop 2027 Edition with 1-Year Office 365", "computers", "laptop"),
     ("Cat Tree Tower 70\" Multi-Level Kitten Activity Center", "pets", "cat-tree"),
     ("Makeup Brush Set for Foundation Blending", "beauty", "makeup-brush"),
     ("Russian (Object 693) Kurganets-25 Armored Personnel Carrier 1:72", "collectibles-art", "diecast-model"),
