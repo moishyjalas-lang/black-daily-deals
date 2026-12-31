@@ -24,6 +24,8 @@ on:
 
 permissions:
   contents: write
+  # GitHub's signed identity for scripts/ingest-feed.py -- no stored secret
+  id-token: write
 
 # Shared with every other workflow that commits to main, not a group of its
 # own. Two runs that both commit the generated files collide: the second
@@ -81,6 +83,12 @@ jobs:
         run: |
           scripts/publish.sh "Geekbuying: refresh from the coupon sheet" "EBF Geekbuying refresh"
 
+      # 31 Dec: prices go straight to the database too, so the site shows them
+      # at once instead of after the 30-minute pull -- and with the feed's own
+      # check time, not "now". scripts/ingest-feed.py says why in full.
+      - name: Send the prices straight to the database
+        timeout-minutes: 6
+        run: python3 scripts/ingest-feed.py
       - name: Refuse to finish having built something and not committed it
         if: always()
         run: python3 scripts/check-all-committed.py
