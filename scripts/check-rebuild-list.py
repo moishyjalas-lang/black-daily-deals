@@ -43,7 +43,6 @@ in_site = set("scripts/" + m for m in re.findall(r'Step\("(build-[a-z0-9-]+\.py)
 # makes the gate deterministic.
 LIVE_DATA_BUILDERS = {
     "scripts/build-amazon-subcats.py",
-    "scripts/build-amazon-types.py",
     "scripts/build-coupons-page.py",
     "scripts/build-everyday-items.py",
 }

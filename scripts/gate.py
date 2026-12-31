@@ -555,24 +555,19 @@ STEPS = [
         "type, so it cannot churn the build.",
     ),
     (
-        "Give Amazon's products a route onto the type pages",
-        # NOT RUN BY THE GATE -- deliberately. See LIVE_DATA_BUILDERS in
-        # scripts/check-rebuild-list.py. This fetches from Amazon, so running
-        # it here rebuilds the data from whatever Amazon holds at CI time,
-        # minutes or hours after the commit. Every page downstream then
-        # differs from its committed copy and check 43 goes red on work that
-        # is perfectly correct. It runs in rebuild-generated.sh and
-        # rebuild-site.py, before staging, which is where refreshing belongs.
-        ["python3", "-c", "pass"],  # build-amazon-types.py: see above
-        "build-type-pages.py reads four pool files and Amazon is in none of "
-        "them, so not one of its 20,282 products could reach a /type/ page. "
-        "122 types had nothing at all while the stock to fill them was "
-        "already fetched and already discounted -- Pillow 403, Router 108, "
-        "Mattress 60. The shelves were not empty because we have nothing. "
-        "This writes a type slug and a list of ASINs; titles are read to "
-        "decide the type and thrown away, because Amazon allows a 24-hour "
-        "cache and this repository is the live website root. The pages fetch "
-        "the titles live in the browser.",
+        "The type page list holds type names only -- no ASINs, no prices",
+        ["python3", "-c",
+         "import json,re,sys;"
+         "d=json.load(open('data/amazon-types.json'));"
+         "t=d.get('types');"
+         "ok=isinstance(t,list) and all(isinstance(x,str) and re.fullmatch('[a-z0-9-]+',x) for x in t) and len(t)>0;"
+         "sys.exit(0 if ok else 'amazon-types.json must be a list of type slugs, written by stamp-product-types.py')"],
+        "Until 31 Dec this file held each type's ASINs from that day's "
+        "discounts, so every price move changed it and every type page with "
+        "it, and the pages were stale an hour after any rebuild. A product's "
+        "type is now filed once in catalog_items and each page reads its "
+        "deals live from deals_live. This file only says which types have a "
+        "page, and it changes only when a type crosses the line.",
     ),
     (
         "Rebuild the everyday-items band from today's staples",

@@ -1,0 +1,76 @@
+# File every product under its product type, in the database.
+#
+# 31 Dec 2026. Type pages used to show Amazon stock from a committed list of
+# ASINs rebuilt from that day's discounts, so they went stale whenever prices
+# moved. Now a product's type is decided here, once, and stored in
+# catalog_items.product_type; each type page reads its deals live from
+# deals_live. See scripts/stamp-product-types.py.
+#
+# The database write needs no stored secret: id-token: write lets this run
+# ask GitHub for a signed identity, which the ingest function verifies
+# (repository and branch) before writing anything.
+#
+# A commit happens only when the LIST of types that have a page changes --
+# a type crossing 8 products -- and then the type pages are rebuilt so the
+# new page exists. Prices never cause a commit.
+#
+# Fired by Supabase Cron through ops.fire_workflow every 6 hours, after
+# discovery has had time to add new products.
+name: Stamp product types
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+  issues: write
+
+concurrency:
+  group: commits-to-main
+  cancel-in-progress: false
+
+jobs:
+  stamp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Classify and write changed types to the database
+        run: python3 scripts/stamp-product-types.py
+
+      - name: Rebuild the type pages if the list of types changed
+        id: changed
+        run: |
+          if git diff --quiet -- data/amazon-types.json; then
+            echo "changed=no" >> "$GITHUB_OUTPUT"
+            echo "type page list unchanged: nothing to rebuild or commit"
+          else
+            echo "changed=yes" >> "$GITHUB_OUTPUT"
+            python3 scripts/rebuild-site.py
+          fi
+
+      - name: Refuse to publish links to pages that do not exist
+        if: steps.changed.outputs.changed == 'yes'
+        run: python3 scripts/check-links.py
+
+      - name: Commit the new type list and its pages
+        if: steps.changed.outputs.changed == 'yes'
+        run: scripts/publish.sh "Type pages: the list of types with stock changed" "EBF type stamp"
+
+      - name: Refuse to finish having built something and not committed it
+        if: always()
+        run: python3 scripts/check-all-committed.py
+
+  notify:
+    needs: [stamp]
+    if: failure()
+    uses: ./.github/workflows/run-failed.yml
+    with:
+      workflow: "Stamp product types"
+      run_url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

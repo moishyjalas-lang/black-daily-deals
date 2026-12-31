@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""File every product under its product type, once, in the database.
+
+WHY (31 Dec 2026)
+
+Type pages showed Amazon stock from data/amazon-types.json: a committed list
+of ASINs per type, rebuilt from TODAY'S discounts. Every price move changed
+the file, every changed file changed the type pages, and the pages were stale
+the moment prices moved again. The gate kept catching pages "rebuilt and not
+committed" because the build could never be reproduced an hour later.
+
+A product's type is a fact about the product, not about today's price. So it
+is decided here, once, and stored as catalog_items.product_type. The page
+asks the live table for "deals of this type, now", and the rules -- in stock,
+15%+ off, proven above 70% -- are applied live, in one place, by deals_live.
+
+WHAT IS STORED
+
+Only our classification (a type slug) against the product's id. Amazon titles
+are read from the 24-hour price table, used to decide the type, and dropped,
+exactly as build-amazon-types.py always did (Operating Agreement 2(h)).
+
+Only rows whose type changed are sent, through the ingest door (GitHub's own
+signed identity -- no secret stored anywhere). A product the classifier can no
+longer place has its type cleared, so nothing lingers on the wrong page.
+"""
+import json
+import os
+import pathlib
+import sys
+import urllib.request
+from collections import Counter
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import product_types as pt   # noqa: E402
+import ingest                # noqa: E402
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+BASE = "https://ncdmhmgkurfphdrjvhin.supabase.co/rest/v1"
+KEY = os.environ.get("SUPABASE_PUBLISHABLE_KEY", "sb_publishable_JlZwPcWeKy6vgN8LH8jSFw_zXZUx_2j")
+PAGE = 1000
+# Types with at least this many classified products get a type page. Counted
+# on the catalogue, not on today's discounts, so the set of pages moves only
+# when the catalogue does.
+MIN_FOR_PAGE = 8
+TYPES_FILE = ROOT / "data" / "amazon-types.json"
+
+
+def get_all(path):
+    out, offset = [], 0
+    while True:
+        req = urllib.request.Request(BASE + path, headers={
+            "apikey": KEY, "Authorization": "Bearer " + KEY, "Accept": "application/json",
+            "Range-Unit": "items", "Range": "%d-%d" % (offset, offset + PAGE - 1)})
+        with urllib.request.urlopen(req, timeout=120) as r:
+            rows = json.loads(r.read().decode("utf-8"))
+        out.extend(rows)
+        if len(rows) < PAGE or offset > 400000:
+            return out
+        offset += PAGE
+
+
+def main():
+    dry = "--dry-run" in sys.argv
+    # --list-only: write the type page list, send nothing (for a local build;
+    # the database write needs GitHub's identity and happens in the workflow)
+    list_only = "--list-only" in sys.argv
+    # titles live 24 hours in live_prices; the catalogue holds the shelf
+    titles = {(r["store"], r["external_id"]): r["title"]
+              for r in get_all("/live_prices?select=store,external_id,title&title=not.is.null&order=store,external_id")}
+    cat = get_all("/catalog_items?select=store,external_id,category,subcategory,product_type&order=store,external_id")
+    print("  %d catalogue rows, %d with a fresh title" % (len(cat), len(titles)))
+
+    changes, status, counts = [], Counter(), Counter()
+    for c in cat:
+        title = titles.get((c["store"], c["external_id"]))
+        if not title:
+            # no fresh title: keep what we decided before, never guess
+            if c.get("product_type") and c["store"] == "Amazon":
+                counts[c["product_type"]] += 1
+            status["no title"] += 1
+            continue
+        got = pt.classify_type(title, c.get("category") or None, c.get("subcategory") or None, c["store"])
+        new = got["type"] if got and got.get("status") in ("ok", "provisional") else None
+        status[(got or {}).get("status") or "none"] += 1
+        # the page list is for pages carried by the live Amazon band, so it
+        # counts Amazon products; feed types get pages from their own pools
+        if new and c["store"] == "Amazon":
+            counts[new] += 1
+        if new != c.get("product_type"):
+            changes.append({"store": c["store"], "external_id": c["external_id"], "product_type": new})
+
+    print("  classified: %s" % dict(status))
+    print("  %d product(s) changed type" % len(changes))
+    if dry:
+        for ch in changes[:15]:
+            print("     ", ch)
+    elif list_only:
+        print("  --list-only: database not written")
+    elif changes:
+        n = ingest.send("catalog_items.upsert", changes)
+        print("  written: %d" % n)
+
+    # The page list: types with enough classified products. Sorted, no counts,
+    # so this file changes only when a type crosses the line.
+    pages = sorted(t for t, n in counts.items() if n >= MIN_FOR_PAGE and t in pt.TYPES)
+    doc = {"note": ("Product types that have a page because enough products in the catalogue "
+                    "are filed under them. No prices, no titles, no ASINs: each page reads its "
+                    "deals live from the database. Changes only when a type crosses "
+                    + str(MIN_FOR_PAGE) + " products."),
+           "min_products": MIN_FOR_PAGE, "types": pages}
+    text = json.dumps(doc, indent=1) + "\n"
+    if not dry and (not TYPES_FILE.exists() or TYPES_FILE.read_text(encoding="utf-8") != text):
+        TYPES_FILE.write_text(text, encoding="utf-8")
+        print("  type page list now %d type(s)" % len(pages))
+    else:
+        print("  type page list unchanged (%d)" % len(pages))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

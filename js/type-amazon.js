@@ -1,40 +1,55 @@
-/* More of this type, from Amazon, loaded live.
+/* More of this type, from Amazon, read live from the database.
  * ---------------------------------------------------------------------------
- * THE GAP THIS CLOSES, measured 24 Dec 2026
+ * WHAT CHANGED, 31 Dec 2026
  *
- * build-type-pages.py reads four pool files and Amazon is in none of them, so
- * not one of Amazon's 20,282 products could reach a /type/ page. 122 types had
- * nothing at all while the stock to fill them was already fetched, already
- * discounted, sitting in the database. The shelves were not empty because we
- * have nothing; they were empty because nothing joined the two halves.
+ * This used to fetch data/amazon-types.json -- a committed list of ASINs per
+ * type, rebuilt from that day's discounts -- and then look each ASIN up. The
+ * list went stale the moment prices moved, and rebuilding it changed every
+ * type page, so the pages were never current and never reproducible.
  *
- * WHY THE DATA FILE HOLDS ONLY ASINS
+ * Now each product's type is filed once, as a fact, in catalog_items
+ * (scripts/stamp-product-types.py), and this asks deals_live -- the one table
+ * every page reads -- for "Amazon deals of this type, right now". The site's
+ * rules apply in that one place: in stock, 15% off or more, proven above 70%,
+ * price fresh, deal not ended. Nothing about a deal is baked into the page.
  *
- * Amazon's Operating Agreement 2(h) allows a 24-hour cache of titles, prices
- * and images; ASINs indefinitely. This repository is the live website root, so
- * anything written into it is published and kept -- the breach undone on
- * 20 Dec. scripts/build-amazon-types.py therefore reads titles, decides the
- * type, and throws the titles away. Everything a shopper reads here is fetched
- * live, now, in their browser.
- *
- * That is also why Amazon cannot simply be added to POOLS: the builder writes
- * whatever title and price it is handed into static HTML.
+ * Amazon's Operating Agreement: titles, prices and images are fetched live
+ * here and never stored in the site; the time the prices were read is shown
+ * under the cards (clause 2(i)).
  *
  * WHAT IT WILL NOT DO
  *
- * If the feed is silent, slow or broken, the block removes itself and the page
- * is exactly what the builder wrote. A heading with nothing under it is worse
- * than no heading -- the same rule the everyday-items band follows.
+ * If the database is silent, slow or has too few deals, the band removes
+ * itself and the page is exactly what the builder wrote. A heading with
+ * nothing under it is worse than no heading.
  */
 (function () {
   'use strict';
 
-  var FEED = '/data/amazon-types.json';
   var MIN_ITEMS = 3;     // fewer than this reads as a mistake, not a shelf
-  /* 50, not 24. MJ, 24 Dec: "every subcategory gets the 50, it pulls in
-     50 automatic, right?" The shelf band already took 50; this one was
-     still on the old 24 and the two disagreed on the same question. */
+  /* 50: MJ, 24 Dec -- "every subcategory gets the 50". */
   var MAX_ITEMS = 50;
+
+  var cfg = window.EBF_SUPABASE || {};
+  var BASE = (cfg.url || 'https://ncdmhmgkurfphdrjvhin.supabase.co') + '/rest/v1/deals_live';
+  var KEY = cfg.publishableKey || 'sb_publishable_JlZwPcWeKy6vgN8LH8jSFw_zXZUx_2j';
+  var COLS = 'store,external_id,title,image_url,affiliate_url,price,original_price,pct_off,' +
+             'fetched_at,deal_badge,deal_ends,coupon_label,family';
+
+  function priceStamp(host, rows) {
+    var oldest = null;
+    rows.forEach(function (r) {
+      if (r.fetched_at && (!oldest || r.fetched_at < oldest)) oldest = r.fetched_at;
+    });
+    if (!oldest) return;
+    var p = document.createElement('p');
+    p.className = 'amz-stamp';
+    var d = new Date(oldest);
+    p.textContent = 'Amazon prices checked ' +
+      d.toLocaleString(undefined, { hour: 'numeric', minute: '2-digit', day: 'numeric', month: 'long' }) +
+      '. Prices and availability are accurate as of that time and may change.';
+    host.appendChild(p);
+  }
 
   function start() {
     var host = document.getElementById('type-amazon-body');
@@ -42,41 +57,39 @@
     var slug = (document.body.getAttribute('data-ptype') || '').trim();
     var band = host.closest('.type-amazon');
     function giveUp() { if (band) band.remove(); }
+    if (!slug || !/^[a-z0-9-]+$/.test(slug) || !window.EBFCard || !window.EBFCard.live) return giveUp();
 
-    if (!slug) return giveUp();
-    var feed = window.EBFAmazon;
-    if (!feed || typeof feed.rowsByIds !== 'function') return giveUp();
-
-    fetch(FEED, { cache: 'no-cache' })
+    var q = BASE + '?select=' + COLS + '&store=eq.Amazon&product_type=eq.' + encodeURIComponent(slug) +
+            '&order=pct_off.desc,saving.desc&limit=' + (MAX_ITEMS * 2);
+    fetch(q, { headers: { apikey: KEY, accept: 'application/json' } })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (data) {
-        var asins = data && data.types && data.types[slug];
-        if (!asins || asins.length < MIN_ITEMS) return giveUp();
-        return feed.rowsByIds(asins.slice(0, MAX_ITEMS)).then(function (rows) {
-          var live = (rows || []).filter(function (r) { return r.in_stock !== false; });
-          if (live.length < MIN_ITEMS) return giveUp();
-
-          var grid = document.createElement('div');
-          grid.className = 'deals-grid';
-          live.forEach(function (r) {
-            grid.appendChild(window.EBFCard.make(feed.toDeal(r)));
-          });
-          host.appendChild(grid);
-          if (band) band.hidden = false;
-
-          /* The page was written before anyone knew whether Amazon would
-             answer, so it says we have nothing from our own feeds. Now we
-             know otherwise, correct it -- a page showing fifty live deals
-             must not also be telling the shopper it has nothing. */
-          var sf = document.getElementById('type-standfirst');
-          if (sf) {
-            sf.textContent = 'Live from Amazon, biggest discounts first. '
-              + 'Prices and stock are checked the moment this page opens.';
-          }
-          if (window.EBFCard && typeof window.EBFCard.upgrade === 'function') {
-            try { window.EBFCard.upgrade(host); } catch (e) {}
-          }
+      .then(function (rows) {
+        if (!rows) return giveUp();
+        /* one card per product family: sizes and colours of one item are one deal */
+        var seen = {}, live = [];
+        rows.forEach(function (r) {
+          var f = r.family || r.external_id;
+          if (seen[f] || live.length >= MAX_ITEMS) return;
+          seen[f] = 1; live.push(r);
         });
+        if (live.length < MIN_ITEMS) return giveUp();
+
+        var grid = document.createElement('div');
+        grid.className = 'deals-grid';
+        live.forEach(function (r) { grid.appendChild(window.EBFCard.live(r)); });
+        host.appendChild(grid);
+        priceStamp(host, live);
+        if (window.EBFCard.paint) { try { window.EBFCard.paint(host); } catch (e) {} }
+        if (band) band.hidden = false;
+
+        /* The page was written before anyone knew whether Amazon would answer,
+           so it may say we have nothing from our own feeds. Now we know
+           otherwise -- a page showing live deals must not also say it has none. */
+        var sf = document.getElementById('type-standfirst');
+        if (sf) {
+          sf.textContent = 'Live from Amazon, biggest discounts first. ' +
+            'Prices and stock are checked continuously and shown with the time they were read.';
+        }
       })
       .catch(giveUp);
   }

@@ -96,10 +96,9 @@ POOLS = ["catalog.json", "products.json", "rakuten-products.json",
 # A type needs this many confidently-typed products before it gets a page.
 # Below it the page is one card and reads as a mistake.
 MIN_PRODUCTS = 3
-# A page carried by the live band alone needs enough to look like a
-# shelf. js/type-amazon.js refuses to draw fewer than 3; 8 is the
-# point where the grid fills its first row on a phone and a desktop.
-MIN_AMAZON = 8
+# A page carried by the live band alone needs enough to look like a shelf:
+# 8 products filed under the type (MIN_FOR_PAGE in stamp-product-types.py,
+# which writes the list this reads). js/type-amazon.js draws nothing below 3.
 # A type that has been empty this long is not "temporarily out of stock", it
 # is gone. At that point a redirect to its department is the honest signal to
 # a search engine, and a better landing for a shopper, than a page that has
@@ -591,9 +590,10 @@ def page(type_slug, spec, items, history, stamp, siblings, matches):
 
 {subscribe_block.block()}
 
-  <!-- Filled live by js/type-amazon.js from data/amazon-types.json, which
-       holds ASINs and nothing else: Amazon allows a 24-hour cache of titles
-       and prices and this repo is the live web root. Starts hidden -- a
+  <!-- Filled live by js/type-amazon.js from the database (deals_live, by
+       product type). Nothing about a deal is written into this page: Amazon
+       allows a 24-hour cache of titles and prices, and a baked list would go
+       stale the moment prices moved. Starts hidden -- a
        heading with nothing under it is worse than no heading, so the script
        removes the whole band if the feed is silent, slow or thin. -->
   <section class="section type-amazon" id="type-amazon" hidden>
@@ -623,7 +623,7 @@ def page(type_slug, spec, items, history, stamp, siblings, matches):
 {subscribe_block.script_tag()}
 <script src="/js/ebf-card.js?v=ca92f3ca" defer></script><script src="/js/keep-fresh.js?v=9e7865bb" defer></script><script src="/js/deal-timer.js?v=41437134" defer></script>
 <script src="/js/amazon-feed.js?v=1c9a7dae" defer></script>
-<script src="/js/type-amazon.js?v=f3a8429e" defer></script>
+<script src="/js/type-amazon.js?v=ae968ba6" defer></script>
 </body>
 </html>
 """
@@ -1230,7 +1230,7 @@ def out_of_stock_page(type_slug, spec, stamp, siblings,
 {subscribe_block.script_tag()}
 <script src="/js/ebf-card.js?v=ca92f3ca" defer></script><script src="/js/keep-fresh.js?v=9e7865bb" defer></script>
 <script src="/js/amazon-feed.js?v=1c9a7dae" defer></script>
-<script src="/js/type-amazon.js?v=f3a8429e" defer></script>
+<script src="/js/type-amazon.js?v=ae968ba6" defer></script>
 </body>
 </html>
 """
@@ -1318,14 +1318,22 @@ def main() -> int:
     # band and are empty to a crawler, and build-sitemap.py leaves anything
     # noindexed out -- which is what stops Search Console emailing about
     # submitted-but-blocked URLs, the thing MJ asked me not to repeat.
+    # data/amazon-types.json is the list of types with enough products FILED
+    # under them in the catalogue (scripts/stamp-product-types.py) -- not a
+    # list of today's discounted ASINs. It changes only when a type crosses
+    # the line, so the set of pages built here no longer moves with prices,
+    # and the deals on each page are read live by js/type-amazon.js.
     amazon_only = []
     try:
         amz = json.loads((ROOT / "data" / "amazon-types.json")
-                         .read_text(encoding="utf-8")).get("types", {})
+                         .read_text(encoding="utf-8")).get("types", [])
     except (OSError, ValueError):
-        amz = {}
-    for slug, asins in amz.items():
-        if slug in pt.TYPES and slug not in eligible and len(asins) >= MIN_AMAZON:
+        amz = []
+    if isinstance(amz, dict):          # the old per-ASIN format, never again
+        raise SystemExit("data/amazon-types.json is in the old ASIN format; "
+                         "run scripts/stamp-product-types.py")
+    for slug in amz:
+        if slug in pt.TYPES and slug not in eligible:
             amazon_only.append(slug)
     print("types carried by Amazon stock alone: %d" % len(amazon_only))
     order = sorted(eligible, key=lambda t: pt.TYPES[t]["name"])

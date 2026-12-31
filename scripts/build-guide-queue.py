@@ -23,7 +23,7 @@ genuinely good, and a shopper has a decision to make. The score is:
 because a page with 60 real deals at 40% off is worth writing about and a page
 scraping eight is not, however interesting the category.
 
-It reads prices from live_prices_fresh at run time and writes NO Amazon title,
+It reads live deals from deals_live at run time and writes NO Amazon title,
 price or image to disk -- only our own slugs and counts. Operating Agreement
 2(h) allows ASINs to be kept indefinitely and nothing else, and this
 repository is the live site.
@@ -46,7 +46,6 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
 SUPABASE_URL = "https://ncdmhmgkurfphdrjvhin.supabase.co"
-VIEW = "/rest/v1/live_prices_fresh"
 
 # How many to put in front of a writer at once. Three is what one person can
 # write properly in a sitting; the point of the whole exercise is that these
@@ -72,27 +71,23 @@ def key():
     sys.exit("build-guide-queue: no SUPABASE_PUBLISHABLE_KEY and none in js/")
 
 
-def fetch(asins, apikey):
-    """Live rows for these ASINs. Read, used, and never written to disk."""
-    out = []
-    for i in range(0, len(asins), 100):
-        chunk = asins[i:i + 100]
-        ids = ",".join('"%s"' % a for a in chunk)
-        q = urllib.parse.urlencode({
-            "store": "eq.Amazon",
-            "external_id": "in.(%s)" % ids,
-            "select": "external_id,discount,in_stock",
-        })
+def fetch_typed(apikey):
+    """Every live Amazon deal that has a product type: type and percent off.
+    Read from deals_live, used, and never written to disk."""
+    out, offset = [], 0
+    while True:
+        q = urllib.parse.urlencode({"store": "eq.Amazon", "product_type": "not.is.null",
+                                    "select": "product_type,pct_off", "order": "external_id"})
         req = urllib.request.Request(
-            SUPABASE_URL + VIEW + "?" + q,
-            headers={"apikey": apikey, "Authorization": "Bearer " + apikey},
-        )
-        try:
-            with urllib.request.urlopen(req, timeout=60) as r:
-                out.extend(json.loads(r.read().decode("utf-8")))
-        except (urllib.error.URLError, ValueError, TimeoutError) as e:
-            print("  feed did not answer for a chunk (%s); carrying on" % e)
-    return out
+            SUPABASE_URL + "/rest/v1/deals_live?" + q,
+            headers={"apikey": apikey, "Authorization": "Bearer " + apikey,
+                     "Range-Unit": "items", "Range": "%d-%d" % (offset, offset + 999)})
+        with urllib.request.urlopen(req, timeout=90) as r:
+            page = json.loads(r.read().decode("utf-8"))
+        out.extend(page)
+        if len(page) < 1000:
+            return out
+        offset += 1000
 
 
 def main():
@@ -110,25 +105,28 @@ def main():
     except (OSError, ValueError):
         written = set()
 
+    # live deals per type, from the one table every page reads
     apikey = key()
+    by_type = {}
+    for r in fetch_typed(apikey):
+        by_type.setdefault(r["product_type"], []).append(int(r.get("pct_off") or 0))
+
     rows = []
-    for slug, asins in sorted(types.items()):
-        if slug in written or slug not in pt.TYPES or len(asins) < MIN_LIVE:
+    for slug in sorted(types):
+        if slug in written or slug not in pt.TYPES:
             continue
-        live = fetch(list(asins), apikey)
-        in_stock = [r for r in live if r.get("in_stock")]
-        if len(in_stock) < MIN_LIVE:
+        discounts = by_type.get(slug, [])
+        if len(discounts) < MIN_LIVE:
             continue
-        discounts = [int(r.get("discount") or 0) for r in in_stock]
         deep = [d for d in discounts if d >= 25]
         best = max(discounts) if discounts else 0
         # stock gives it weight, depth of discount gives it a reason
-        score = len(in_stock) * (1 + len(deep) / max(len(in_stock), 1))
+        score = len(discounts) * (1 + len(deep) / max(len(discounts), 1))
         rows.append({
             "slug": slug,
             "name": pt.TYPES[slug]["name"],
             "departments": pt.TYPES[slug]["depts"],
-            "live_in_stock": len(in_stock),
+            "live_in_stock": len(discounts),
             "at_25_or_more": len(deep),
             "best_discount": best,
             "score": round(score, 1),

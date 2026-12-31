@@ -187,7 +187,7 @@ def main() -> int:
               not deal_score.has_ended({"deal_ends": iso}), want)
     for name in ("fetch-amazon-all.py", "shelf-gap-report.py",
                  "post-to-facebook.py", "build-amazon-subcats.py",
-                 "build-amazon-types.py", "build-everyday-items.py"):
+                 "build-everyday-items.py"):
         text = (ROOT / "scripts" / name).read_text(encoding="utf-8")
         check(f"{name}: the rule is applied", "has_ended(r" in text, True)
         check(f"{name}: deal_ends is asked for", ",deal_ends" in text, True)
