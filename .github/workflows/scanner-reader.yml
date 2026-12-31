@@ -112,6 +112,16 @@ jobs:
                       if isinstance(child, Node):
                           yield from child.walk()
           
+              def walk_visible(self):
+                  if (self.tag in ("script", "style", "template") or "hidden" in self.attrs
+                          or (self.attrs.get("aria-hidden") or "").lower() == "true"
+                          or re.search(r"display\s*:\s*none|visibility\s*:\s*hidden", self.attrs.get("style") or "", re.I)):
+                      return
+                  yield self
+                  for child in self.children:
+                      if isinstance(child, Node):
+                          yield from child.walk_visible()
+          
               def text(self):
                   if (self.tag in ("script", "style", "template") or "hidden" in self.attrs
                           or (self.attrs.get("aria-hidden") or "").lower() == "true"
@@ -156,28 +166,29 @@ jobs:
                   return None
           
           
-          def parse_tiles(html):
+          def parse_tiles(html, include_checks=False):
               tree = Tree()
               tree.feed(html)
-              results = {}
-              for tile in tree.root.walk():
+              results, checked = {}, set()
+              for tile in tree.root.walk_visible():
                   if not (tile.has("s-result-item") or tile.attrs.get("data-component-type") == "s-search-result"):
                       continue
                   asin = tile.attrs.get("data-asin", "")
                   if not re.fullmatch(r"[A-Z0-9]{10}", asin):
                       continue
-                  nodes = list(tile.walk())
+                  nodes = list(tile.walk_visible())
                   title = next((n.text() for n in nodes if n.tag == "h2" and n.text()), "")
                   prices, lists = [], []
                   for node in nodes:
                       if not node.has("a-price"):
                           continue
-                      off = next((x.text() for x in node.walk() if x.has("a-offscreen")), "")
+                      off = next((x.text() for x in node.walk_visible() if x.has("a-offscreen")), "")
                       value = money(off)
                       if value is not None:
                           (lists if node.has("a-text-price") else prices).append(value)
                   if not title or not prices or prices[0] <= 0:
                       continue
+                  checked.add(asin)
                   offers = []
                   for node in nodes:
                       ident = " ".join(str(node.attrs.get(k, "")) for k in ("class", "id", "data-cy"))
@@ -206,13 +217,14 @@ jobs:
                       results[asin] = {"asin": asin, "title": title[:300], "price": prices[0],
                                        "list_price": lists[0] if lists else None, "kind": kind,
                                        "value": value, "conditions": conditions}
-              return list(results.values())
+              return (list(results.values()), sorted(checked)) if include_checks else list(results.values())
           
           
           def run(work, get=request, sleep=time.sleep, limit=20):
               claim = work("claim", {"limit": limit})
               if claim.get("busy"):
-                  return {"busy": True, "pages": 0}
+                  return {"busy": True, "pages": 0, "reason": claim.get("reason", "unspecified"),
+                          "until": claim.get("until")}
               lease, terms = claim["lease"], claim["terms"]
               counts = {"pages": 0, "blocked": 0, "coupons": 0, "stopped": False}
               def fetch_allowed(url, term=None):
@@ -227,10 +239,12 @@ jobs:
                   status, body = get(url)
                   html = body.decode("utf-8", "replace")
                   blocked = status != 200 or bool(re.search(r"captcha|robot[-\s]+check|enter the characters|automated access", html, re.I))
-                  items = [] if blocked or term is None else parse_tiles(html)
+                  items, checked = ([], []) if blocked or term is None else parse_tiles(html, include_checks=True)
+                  page_state = "blocked" if blocked else "robots" if term is None else "usable" if checked else "unknown"
                   receipt = work("report", {"lease": lease, "request_id": permit["request_id"],
-                                            "http_status": status, "bytes": len(body), "blocked": blocked, "items": items})
-                  return html, blocked, receipt
+                                            "http_status": status, "bytes": len(body), "blocked": blocked, "items": items,
+                                            "page_state": page_state, "checked_asins": checked})
+                  return html, blocked, receipt, page_state
               try:
                   result = fetch_allowed(ROOT + "/robots.txt")
                   if result is None or result[1] or "user-agent:" not in result[0].lower():
@@ -247,12 +261,16 @@ jobs:
                       if result is None:
                           counts["stopped"] = True
                           break
-                      _, blocked, receipt = result
+                      _, blocked, receipt, page_state = result
                       counts["pages"] += 1
                       counts["coupons"] += receipt.get("accepted", 0)
                       if blocked:
                           counts["blocked"] += 1
                           counts["stopped"] = True
+                          break
+                      if page_state == "unknown":
+                          counts["stopped"] = True
+                          counts["reason"] = "no usable product tiles"
                           break
                   counts["coupons_per_page"] = counts["coupons"] / counts["pages"] if counts["pages"] else 0
                   return counts
