@@ -42,6 +42,19 @@ const VAPID = {
    stay available to the next run. */
 const MAX_PER_WATCHER = 3;
 
+/* How many NEW items a watcher may be told about per window, by cadence.
+   Without a window the sweep would either repeat the same top three forever
+   (they are already claimed, so nothing new ever goes out -- the first
+   scheduled run showed exactly that: alreadyTold 9, claimed 0) or, skipping
+   those, drip three more every 15 minutes: 288 a day to someone who asked
+   about headphones. "Instant" means quickly when something good appears,
+   not a feed. */
+const WINDOW: Record<string, { hours: number; cap: number }> = {
+  instant: { hours: 6,   cap: 3 },
+  daily:   { hours: 20,  cap: 6 },
+  weekly:  { hours: 156, cap: 6 },
+};
+
 /* The sign-up form offers broad departments; the site has finer shelves.
    "Electronics" on the form has to include the computer and gaming shelves,
    or the person who asked for "a laptop" under Electronics never hears about
@@ -201,6 +214,29 @@ Deno.serve(async (req) => {
     }>>("watchers?select=id,user_id,keyword,category,max_price,frequency&active=is.true");
     log.watchers = watchers.length;
 
+    /* what each watcher has already been told, and how much lately */
+    const told = new Map<number, Set<string>>();
+    const recent = new Map<number, number>();
+    const byId = new Map(watchers.map((w) => [w.id, w]));
+    if (watchers.length) {
+      const ids = watchers.map((w) => w.id).join(",");
+      for (let from = 0; from < 500000; from += PAGE) {
+        const r = await rest(`watcher_sends?watcher_id=in.(${ids})&select=watcher_id,product_key,sent_at&order=id.asc`,
+          { headers: { "Range-Unit": "items", Range: `${from}-${from + PAGE - 1}` } });
+        if (!r.ok) throw new Error(`watcher_sends -> ${r.status} ${await r.text()}`);
+        const rows: Array<{ watcher_id: number; product_key: string; sent_at: string }> = await r.json();
+        for (const x of rows) {
+          if (!told.has(x.watcher_id)) told.set(x.watcher_id, new Set());
+          told.get(x.watcher_id)!.add(x.product_key);
+          const win = WINDOW[byId.get(x.watcher_id)?.frequency ?? "instant"] ?? WINDOW.instant;
+          if (Date.now() - new Date(x.sent_at).getTime() < win.hours * 3600_000) {
+            recent.set(x.watcher_id, (recent.get(x.watcher_id) ?? 0) + 1);
+          }
+        }
+        if (rows.length < PAGE) break;
+      }
+    }
+
     type Match = { watcher: typeof watchers[number]; d: Deal };
     const chosen: Match[] = [];
     const perWatcherMatches: Record<number, number> = {};
@@ -228,10 +264,17 @@ Deno.serve(async (req) => {
         const at = d.title.search(m.phrase);
         tiers[at < 0 ? 2 : at < 70 ? 0 : 1].push(d);
       }
-      const families = new Set<string>();
+      const already = told.get(w.id) ?? new Set<string>();
+      const win = WINDOW[w.frequency] ?? WINDOW.instant;
+      const room = Math.min(MAX_PER_WATCHER, Math.max(0, win.cap - (recent.get(w.id) ?? 0)));
+      const ranked = tiers.flat();
+      // a family already told about counts as told: no second listing of it
+      const families = new Set<string>(ranked.filter((d) => already.has(d.external_id))
+                                            .map((d) => d.family || d.external_id));
       let picked = 0;
-      for (const d of tiers.flat()) {
-        if (picked >= MAX_PER_WATCHER) break;
+      for (const d of ranked) {
+        if (picked >= room) break;
+        if (already.has(d.external_id)) continue;   // never tell anyone twice
         const fam = d.family || d.external_id;
         if (families.has(fam)) continue;
         families.add(fam); chosen.push({ watcher: w, d }); picked++;
