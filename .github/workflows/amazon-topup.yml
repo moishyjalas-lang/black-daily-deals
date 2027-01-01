@@ -164,6 +164,13 @@ jobs:
       # !cancelled() rather than always(): a step killed by its own timeout
       # reports failure and its work is worth keeping, but a run a person
       # cancelled by hand should stop where it was told to.
+      # Discovery commits this file while the sweep reads Amazon. Without this
+      # the rebase conflicts, publish.sh yields, and the whole sweep is thrown
+      # away in a green run: 689 new products on 1 Jan, run 53174891472.
+      - name: Carry this run's finds onto the newest main
+        if: steps.guard.outputs.skip != 'yes' && !cancelled()
+        run: python3 scripts/merge-amazon-seed.py
+
       - name: Refuse to publish a file that lost products
         if: steps.guard.outputs.skip != 'yes' && !cancelled()
         run: |
