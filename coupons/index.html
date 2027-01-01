@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Coupon codes &mdash; Everyday Black Friday</title>
-<meta name="description" content="Every working coupon code we hold: 4 store-wide codes plus Amazon clip coupons, checked 1 January 2027, 09:24 UTC.">
+<meta name="description" content="Every working coupon code we hold: 4 store-wide codes plus Amazon clip coupons, checked 1 January 2027, 12:24 UTC.">
 <link rel="canonical" href="https://www.blackfridaydealseveryday.com/coupons/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="icon" type="image/png" href="/assets/favicon-32.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Coupon codes">
-<meta property="og:description" content="Every working coupon code we hold: 4 store-wide codes plus Amazon clip coupons, checked 1 January 2027, 09:24 UTC.">
+<meta property="og:description" content="Every working coupon code we hold: 4 store-wide codes plus Amazon clip coupons, checked 1 January 2027, 12:24 UTC.">
 <meta property="og:url" content="https://www.blackfridaydealseveryday.com/coupons/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -93,13 +93,13 @@ footer a{color:var(--gold);}
          alt="Coupons here &mdash; copy a code, save a little more"
          width="1600" height="533" fetchpriority="high">
     <p class="cp-hero-sub">
-      <span class="cp-hero-count">261</span> working codes
+      <span class="cp-hero-count">243</span> working codes
       right now. Tap one to copy it, then paste it at the checkout.
       We drop a code the day it expires rather than leaving it here to
       waste your time.
     </p>
   </section>
-  <div class="updated">Checked 1 January 2027, 09:24 UTC</div>
+  <div class="updated">Checked 1 January 2027, 12:24 UTC</div>
 
   <h2>Store-wide codes</h2>
   <p class="sub">These work across the whole shop, not on one product.</p>
@@ -129,7 +129,7 @@ footer a{color:var(--gold);}
                 aria-label="Copy coupon code DH2027JANSAVE8"
                 title="Copy this code"><img src="/assets/design/card/coupon-pill-wide.webp" srcset="/assets/design/card/coupon-pill-wide.webp 380w, /assets/design/card/coupon-pill@2x.webp 760w" sizes="(max-width: 640px) 90vw, 330px" alt="Coupon" width="380" height="115" decoding="async"></button>
         <div class="cp-ends">Ends 31 January 2027</div>
-        <a class="cp-go" href="https://www.tkqlhce.com/click-101933046-17414579-1798737029000" target="_blank" rel="sponsored nofollow noopener">Shop DHGate</a>
+        <a class="cp-go" href="https://www.jdoqocy.com/click-101933046-17414579-1798737029000" target="_blank" rel="sponsored nofollow noopener">Shop DHGate</a>
       </li>
       <li class="cp-card">
         <div class="cp-store">SwitchBot</div>
@@ -138,7 +138,7 @@ footer a{color:var(--gold);}
                 aria-label="Copy coupon code SWITCHBOT20OFF"
                 title="Copy this code"><img src="/assets/design/card/coupon-pill-wide.webp" srcset="/assets/design/card/coupon-pill-wide.webp 380w, /assets/design/card/coupon-pill@2x.webp 760w" sizes="(max-width: 640px) 90vw, 330px" alt="Coupon" width="380" height="115" decoding="async"></button>
         <div class="cp-ends">Ends 30 October 2027</div>
-        <a class="cp-go" href="https://www.jdoqocy.com/click-101933046-15310710-1765904904000" target="_blank" rel="sponsored nofollow noopener">Shop SwitchBot</a>
+        <a class="cp-go" href="https://www.kqzyfj.com/click-101933046-15310710-1765904904000" target="_blank" rel="sponsored nofollow noopener">Shop SwitchBot</a>
       </li>
     </ul>
 
@@ -3494,56 +3494,6 @@ footer a{color:var(--gold);}
       </a>
   </div>
 
-  <h2>Amazon clip coupons</h2>
-  <p class="sub">18 products with a
-  coupon to tick on Amazon's own page &mdash; no code to type. Amazon withdraws
-  these without notice, so we drop any we have not re-checked within
-  6 hours.</p>
-  <div class="deals-grid" id="cp-amazon"></div>
-  <p class="cp-note" id="cp-amazon-note">Loading today's prices&hellip;</p>
-
-  <script>
-  /* Prices and titles are NOT stored in this page. Amazon's Operating
-     Agreement allows a 24-hour cache; this repository is the live website
-     root, so anything written here is published and kept. Only the ASINs are
-     in the file -- those may be kept indefinitely -- and everything a shopper
-     reads arrives from live_prices_fresh when the page opens. */
-  /* Runs on DOMContentLoaded, not inline: amazon-feed.js is loaded at the
-     end of <body>, so window.EBFAmazon does not exist yet at this point in
-     the document. Caught by rendering the page before shipping it -- the
-     section was simply empty, with no error anywhere. */
-  document.addEventListener('DOMContentLoaded', function () {
-    var ASINS = ["125034493X", "B07H34S51S", "B07RX69KR8", "B0BG2DWKRH", "B0F4X317MT", "B0F6N88NHD", "B0FS1XZFD9", "B0GT2G58NQ", "B0GVY5P395", "B0GXFFC8G5", "B0HFJ3VDP5", "B0HFW9CQ1R", "B0HG12C8WR", "B0HN7NQ3NQ", "B0HPLTZ7T5", "B0HPS466XM", "B0HSJ9F7H8", "B0HT5Q9CQB"];
-    var grid = document.getElementById('cp-amazon');
-    var note = document.getElementById('cp-amazon-note');
-    function give_up(msg) { if (note) note.textContent = msg; }
-    if (!window.EBFAmazon || !grid) return give_up('');
-    /* rowsByIds, not load(): load() returns the best 600 by discount and a
-       product with a clip coupon need not be among them. Asking for the
-       exact ASINs is both correct and smaller. */
-    window.EBFAmazon.rowsByIds(ASINS).then(function (rows) {
-      var deals = (rows || []).map(function (r) {
-        return window.EBFAmazon.toDeal(r);
-      });
-      if (!deals.length) return give_up(
-        'Those coupons are being re-checked. The deals they belong to are on the shelves.');
-      deals.forEach(function (d) {
-        /* data-id must be the bare ASIN: amazonCoupon() in ebf-card.js looks
-           the coupon up by exactly that, and reads it from
-           /data/amazon-coupons.json at run time, inside that file's own
-           freshness window. Nothing about the coupon is written into this
-           page -- which is the point, because a static file would outlive
-           the 24 hours Amazon's terms allow. */
-        d.id = d.asin;
-        grid.appendChild(window.EBFCard.make(d));
-      });
-      window.EBFCard.upgrade(grid);
-      note.textContent = '';
-    }).catch(function () {
-      give_up('Could not reach the price feed just now.');
-    });
-  });
-  </script>
 
   <footer>
     Codes come from each store's own affiliate feed and are re-read on every
