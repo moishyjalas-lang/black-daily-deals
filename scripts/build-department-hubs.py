@@ -3001,7 +3001,11 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
         "name": meta["heading"], "numberOfItems": len(shown),
         "itemListElement": [
             {"@type": "ListItem", "position": n,
-             "url": f"{SITE}/deal/{slug(i.get('title') or 'deal')}-{i.get('id')}",
+             # A hand-picked listing has no deal page of its own; its card
+             # links straight to the retailer. Pointing the list at
+             # /deal/<slug> gave search engines 51 links that answer 404
+             # (1 Jan 2027). Same link the card uses.
+             "url": i.get("offsite_url") or f"{SITE}/deal/{slug(i.get('title') or 'deal')}-{i.get('id')}",
              "name": (i.get("title") or "Deal")[:110]}
             for n, i in enumerate(shown, 1)
         ],

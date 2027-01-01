@@ -65,6 +65,7 @@ HREF = re.compile(r"""(?:href|action)\s*=\s*["']([^"']+)["']""", re.I)
 # The first run of this checker reported all twelve as dead pages. A checker
 # that fails every build is a checker somebody switches off, so they are cut
 # out before anything is matched.
+JSONLD = re.compile(r"(?is)<script[^>]+application/ld\+json[^>]*>(.*?)</script>")
 SCRIPTY = re.compile(r"(?is)<(script|style|template|noscript)\b.*?</\1\s*>")
 
 # A leftover placeholder from any templating language is not a path either.
@@ -142,11 +143,18 @@ def internal_links(page: pathlib.Path) -> set[str]:
         text = page.read_text(encoding="utf-8", errors="replace")
     except OSError:
         return set()
+    # Structured data (JSON-LD) is read by search engines, and its links are
+    # as real to them as any href. It sits inside <script>, which is skipped
+    # below, so it is collected first. 1 Jan 2027: department item lists
+    # named 51 /deal/ pages that had never existed and nothing noticed.
+    out: set[str] = set()
+    for block in JSONLD.findall(text):
+        for u in re.findall(r'"(?:url|item)"\s*:\s*"https://www\.blackfridaydealseveryday\.com(/[^"]*)"', block):
+            out.add(u)
     text = SCRIPTY.sub(" ", text)
     here = "/" + page.relative_to(ROOT).as_posix()
     base = here.rsplit("/", 1)[0] + "/"
 
-    out: set[str] = set()
     for raw in HREF.findall(text):
         v = html.unescape(raw).strip()
         if not v or v.startswith("#"):
