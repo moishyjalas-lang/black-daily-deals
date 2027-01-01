@@ -378,7 +378,15 @@ Deno.serve(async (req: Request) => {
     }
   } catch (e) {
     failed++;
-    note += `error: ${e instanceof Error ? e.message : String(e)}`.slice(0, 300);
+    /* Supabase errors are plain objects, not Error instances, so this used
+       to log "error: [object Object]" (31 Dec: 18:15, 14:25, 06:45) and the
+       cause was lost. Keep their message, code and hint. */
+    const o = e as { message?: string; code?: string; details?: string; hint?: string };
+    const msg = e instanceof Error ? e.message
+      : (o && typeof o === "object" && (o.message || o.code))
+        ? [o.code, o.message, o.details, o.hint].filter(Boolean).join(" | ")
+        : JSON.stringify(e);
+    note += `error: ${msg}`.slice(0, 300);
   }
 
   // give back what was granted and not spent, and report any throttle
@@ -403,3 +411,4 @@ Deno.serve(async (req: Request) => {
     { headers: { "Content-Type": "application/json" } },
   );
 });
+

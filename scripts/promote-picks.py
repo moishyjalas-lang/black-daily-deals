@@ -335,7 +335,47 @@ def tracking() -> str:
              "that would earn nothing.")
 
 
+# Everything the picks need. collected_at is asked for separately because the
+# export view did not carry it at first; see fetch_inbox().
+COLUMNS = "category,item_id,title,price,image_id,units_sold,discount_shown"
+
+
+def seen_on(row):
+    """The day somebody last actually saw this listing, or None if unknown.
+
+    This used to be date.today(), so every rebuild relabelled every listing
+    "price checked today" when nobody had looked at it since it was collected.
+    The date is printed beside the price, so it has to be the real one, and
+    no date at all is better than an invented one.
+    """
+    stamp = str(row.get("collected_at") or "")[:10]
+    try:
+        return date.fromisoformat(stamp).isoformat()
+    except ValueError:
+        return None
+
+
 def fetch_inbox() -> list:
+    """The inbox with collection dates, or without them if the view has none.
+
+    PostgREST answers 400 when a requested column does not exist. Only that
+    answer triggers the retry; any other failure still stops the run.
+    """
+    try:
+        return read_view(COLUMNS + ",collected_at")
+    except urllib.error.HTTPError as e:
+        body = e.read()[:300]
+        if e.code != 400 or b"collected_at" not in body:
+            sys.exit(f"inbox read failed: {e.code} {body!r}")
+    print("::warning::pick_inbox_export has no collected_at column, so eBay "
+          "cards will show no 'price checked' date.")
+    try:
+        return read_view(COLUMNS)
+    except urllib.error.HTTPError as e:
+        sys.exit(f"inbox read failed: {e.code} {e.read()[:300]!r}")
+
+
+def read_view(columns: str) -> list:
     """Read the export view, in pages. PostgREST caps a response at 1,000
     rows, so a plain select silently returns part of the inbox -- the same
     trap that made alerts-sweep think half the catalogue was brand new."""
@@ -343,7 +383,7 @@ def fetch_inbox() -> list:
     for start in range(0, 100_000, page):
         url = (f"{SUPABASE}/rest/v1/pick_inbox_export"
                f"?source=eq.ebay"
-               f"&select=category,item_id,title,price,image_id,units_sold,discount_shown"
+               f"&select={columns}"
                f"&order=category.asc,item_id.asc")
         req = urllib.request.Request(url, headers={
             "apikey": PUBLISHABLE,
@@ -351,11 +391,8 @@ def fetch_inbox() -> list:
             "Range-Unit": "items",
             "Range": f"{start}-{start + page - 1}",
         })
-        try:
-            with urllib.request.urlopen(req, timeout=60) as r:
-                batch = json.loads(r.read().decode("utf-8"))
-        except urllib.error.HTTPError as e:
-            sys.exit(f"inbox read failed: {e.code} {e.read()[:300]!r}")
+        with urllib.request.urlopen(req, timeout=60) as r:
+            batch = json.loads(r.read().decode("utf-8"))
         rows.extend(batch)
         if len(batch) < page:
             break
@@ -421,22 +458,23 @@ def main() -> int:
         return 0
 
     chosen, dropped = choose(rows)
-    today = date.today().isoformat()
-
     picks = []
     for cat in sorted(chosen):
         for it in chosen[cat]:
             if not (it.get("image_id") and it.get("item_id")):
                 continue
-            picks.append({
+            pick = {
                 "id": it["item_id"],
                 "title": it["title"],
                 "price": it["price"],
                 "img": f"https://i.ebayimg.com/images/g/{it['image_id']}/s-l500.jpg",
                 "category": cat,
                 "url": f"https://www.ebay.com/itm/{it['item_id']}?{track}",
-                "checked": today,
-            })
+            }
+            seen = seen_on(it)
+            if seen:
+                pick["checked"] = seen
+            picks.append(pick)
 
     if len(picks) < 20:
         sys.exit(f"only {len(picks)} picks survived filtering -- refusing to "
