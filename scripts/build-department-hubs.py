@@ -3186,7 +3186,7 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
 <script src="/js/deal-swap.js?v=5b43e37d" defer></script>
 <script src="/js/amazon-live.js?{_v("js/amazon-live.js")}" defer></script>
 <script src="/js/subcat-amazon.js?{_v("js/subcat-amazon.js")}" defer></script>
-{PAGE_JS}<script src="/js/ebf-card.js?v=76d563f3" defer></script><script src="/js/keep-fresh.js?v=9e7865bb" defer></script><script src="/js/deal-timer.js?v=41437134" defer></script><script src="/js/rotate.js?v=6b1bf0c4" defer></script>
+{PAGE_JS}<script src="/js/ebf-card.js?v=76d563f3" defer></script><script src="/js/keep-fresh.js?v=05c1b984" defer></script><script src="/js/deal-timer.js?v=41437134" defer></script><script src="/js/rotate.js?v=6b1bf0c4" defer></script>
 </body>
 </html>
 """

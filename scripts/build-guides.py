@@ -143,7 +143,7 @@ def page(title, description, slug, updated, body, back_label="All guides", back_
   </footer>
 </div>
 {subscribe_block.script_tag(prefix="../")}
-<script src="/js/ebf-card.js?v=76d563f3" defer></script><script src="/js/keep-fresh.js?v=9e7865bb" defer></script><script src="/js/deal-timer.js?v=41437134" defer></script>
+<script src="/js/ebf-card.js?v=76d563f3" defer></script><script src="/js/keep-fresh.js?v=05c1b984" defer></script><script src="/js/deal-timer.js?v=41437134" defer></script>
 </body>
 </html>
 """

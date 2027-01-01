@@ -195,11 +195,72 @@
     return refreshPrices().catch(function () { return 0; });
   }
 
+  /* Tell the price engine which Amazon cards a shopper actually had on
+     screen (MJ, 1 Jan: the deals people click must be the fresh ones). Only
+     product numbers go up -- nothing about the visitor. The database puts any
+     of these last checked over an hour ago at the front of Amazon's queue
+     (public.ebf_seen, engine_due_ids). Cards are collected as they scroll
+     into view and sent in one small batch, at most every ten minutes. */
+  var SEEN_API = 'https://ncdmhmgkurfphdrjvhin.supabase.co/rest/v1/rpc/ebf_seen';
+  var SEEN_KEY = 'sb_publishable_JlZwPcWeKy6vgN8LH8jSFw_zXZUx_2j';  // public by design
+  var seenWaiting = {}, seenSent = {}, seenObserver = null;
+
+  function asinOf(el) {
+    var raw = el.getAttribute('data-id') || '';
+    var asin = raw.indexOf('amz-') === 0 ? raw.slice(4) : raw;
+    return /^[A-Z0-9]{10}$/.test(asin) ? asin : '';
+  }
+
+  function watchCards() {
+    if (!('IntersectionObserver' in window)) return;
+    if (!seenObserver) {
+      seenObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          var a = asinOf(e.target);
+          if (a && !seenSent[a]) seenWaiting[a] = true;
+          seenObserver.unobserve(e.target);
+        });
+      }, { threshold: 0.5 });
+    }
+    var cards = document.querySelectorAll('[data-id]:not([data-seen-watch])');
+    for (var i = 0; i < cards.length; i++) {
+      if (!asinOf(cards[i])) continue;
+      cards[i].setAttribute('data-seen-watch', '');
+      seenObserver.observe(cards[i]);
+    }
+  }
+
+  function sendSeen() {
+    if (document.hidden) return;
+    watchCards();                 // cards drawn since the last look
+    var ids = Object.keys(seenWaiting).slice(0, 200);
+    if (!ids.length) return;
+    ids.forEach(function (a) { delete seenWaiting[a]; seenSent[a] = true; });
+    try {
+      fetch(SEEN_API, {
+        method: 'POST', keepalive: true,
+        headers: { apikey: SEEN_KEY, 'content-type': 'application/json' },
+        body: JSON.stringify({ p_ids: ids })
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  function startSeen() {
+    watchCards();
+    setTimeout(watchCards, 3000);           // live cards arrive after the page
+    setTimeout(sendSeen, 8000);             // what the first screen showed
+    setTimeout(sendSeen, 45000);            // and the first scroll
+    setInterval(sendSeen, 10 * 60 * 1000);  // and what came into view since
+  }
+
   window.EBFKeepFresh = { pass: pass, recheck: recheck, EVERY: EVERY };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', start);
+    document.addEventListener('DOMContentLoaded', startSeen);
   } else {
     start();
+    startSeen();
   }
 }());
