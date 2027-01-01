@@ -66,35 +66,27 @@ MIN_PRICED_SHARE = 0.55
 MIN_ROWS = 50
 
 
-def get(path):
-    req = urllib.request.Request(
-        BASE + path,
-        headers={"apikey": KEY, "accept": "application/json",
-                 "prefer": "count=exact"},
-    )
-    with urllib.request.urlopen(req, timeout=45) as r:
-        # PostgREST puts the exact count in Content-Range: 0-24/1234
-        rng = r.headers.get("Content-Range", "")
-        total = int(rng.split("/")[-1]) if "/" in rng and rng.split("/")[-1].isdigit() else None
-        return json.loads(r.read().decode()), total
-
-
 def main():
+    import site_counts
     try:
-        _, serving = get("/live_prices_fresh?select=external_id&limit=1")
-    except (urllib.error.URLError, OSError, ValueError) as e:
-        # The site's own data endpoint being unreachable is itself the alarm:
-        # every live price on every page is failing back to the build-time
-        # one right now.
-        print("Could not reach the price endpoint the site itself reads:")
+        counts = site_counts.read()
+    except Exception as e:                                   # noqa: BLE001
+        # Three tries failed: the database itself is not answering, which
+        # is also what the site's live prices depend on.
+        print("Could not read the site's counts from the database (3 tries):")
         print("   ", str(e)[:300])
-        print("While this is true, every card on the site is showing its")
-        print("build-time price instead of a live one.")
+        print("While this is true, cards fall back to their build-time prices.")
         return 1
-
-    if serving is None:
-        print("The endpoint answered without a row count; nothing to judge.")
-        return 0
+    if not counts or counts.get("age_minutes") is None:
+        print("The database has no counts yet (ebf-site-counts has not run).")
+        return 1
+    if counts["age_minutes"] > site_counts.STALE_MINUTES:
+        print("The database's counts are %d minutes old; the 5-minute counter"
+              " (cron ebf-site-counts) has stopped." % counts["age_minutes"])
+        return 1
+    # Amazon ASINs carried vs Amazon ASINs priced: the old count mixed every
+    # store into the numerator and read 135%, which could never alarm.
+    serving = counts["priced_amazon"]
 
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     try:

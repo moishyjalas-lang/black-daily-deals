@@ -120,15 +120,11 @@ def check_prices():
     say()
     say("PRICES")
     try:
-        rows = rest("/live_prices_fresh?select=external_id&limit=1")
-        # a count, cheaply
-        req = urllib.request.Request(
-            BASE_REST + "/live_prices_fresh?select=external_id",
-            headers={"apikey": REST_KEY, "Authorization": "Bearer " + REST_KEY,
-                     "Prefer": "count=exact", "Range": "0-0"})
-        with urllib.request.urlopen(req, timeout=40) as r:
-            rng = r.headers.get("Content-Range", "")
-        total = rng.split("/")[-1] if "/" in rng else "?"
+        # The database counts every 5 minutes (scripts/site_counts.py); an
+        # exact count through the API hit the 3-second limit on slow moments.
+        import site_counts
+        counts = site_counts.read()
+        total = str(counts["priced_total"]) if counts else "?"
         say("  %s products carrying a price inside Amazon's 24-hour window" % total)
         try:
             n = int(total)

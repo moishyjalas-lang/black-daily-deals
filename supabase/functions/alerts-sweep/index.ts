@@ -192,11 +192,18 @@ Deno.serve(async (req) => {
 
     /* An empty deals_live is a fault upstream, not "no matches". A count
        (no rows sent) keeps that check without downloading the table. */
-    const head = await rest("deals_live?select=external_id",
-      { method: "HEAD", headers: { Prefer: "count=exact", "Range-Unit": "items", Range: "0-0" } });
-    const total = Number((head.headers.get("content-range") ?? "").split("/")[1] ?? 0);
+    /* The database counts deals_live every 5 minutes (ops.site_counts); an
+       exact count over the whole view timed out on slow moments (09:01 UTC,
+       1 Jan). A count older than 20 minutes means the counter stopped. */
+    const cr = await rest("rpc/site_counts", { method: "POST", body: "{}",
+      headers: { "Content-Type": "application/json" } });
+    const counts = cr.ok ? await cr.json() : null;
+    const total = Number(counts?.deals_live ?? 0);
     log.deals = total;
-    if (!head.ok || !total) throw new Error(`deals_live returned no rows (${head.status})`);
+    if (!cr.ok || !total) throw new Error(`deals_live count unavailable (${cr.status})`);
+    if (Number(counts?.age_minutes ?? 999) > 20) {
+      throw new Error(`deals_live count is ${counts?.age_minutes} minutes old; ebf-site-counts stopped`);
+    }
 
     const patterns = [...new Set(watchers.flatMap((w) =>
       (w.keyword || "").toLowerCase().split(/[^a-z0-9]+/).filter((x) => x && !STOP.has(x))
