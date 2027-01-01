@@ -3177,7 +3177,7 @@ def build(key, meta, items, all_depts, stamp, only_sub=None):
 {subscribe_block.script_tag()}
 <script src="/js/deal-score.js?{_v("js/deal-score.js")}" defer></script>
 <script src="/js/shelf-more.js?{_v("js/shelf-more.js")}" defer></script>
-<script src="/js/amazon-feed.js?v=1c9a7dae" defer></script>
+<script src="/js/amazon-feed.js?v=16c597e3" defer></script>
 <!-- Hides a card whose Amazon deal has actually ended, checked live when
      the page opens. It retires a card ONLY on proof -- out of stock, or
      the price climbed back up -- and refuses the whole pass if the feed

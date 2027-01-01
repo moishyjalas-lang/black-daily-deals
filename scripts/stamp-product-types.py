@@ -30,6 +30,7 @@ import re
 import pathlib
 import sys
 import urllib.parse
+import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from collections import Counter
@@ -52,14 +53,30 @@ MIN_FOR_PAGE = 8
 TYPES_FILE = ROOT / "data" / "amazon-types.json"
 
 
+def _read(req):
+    # A 500/502/503/504 is the database failing to finish a normally fast
+    # read (run 53147937856, 1 Jan: a 13 ms count hit the 3 s limit while the
+    # database was busy). Reading is safe to repeat, so try twice more before
+    # letting the run fail. A 4xx is a real fault and fails at once.
+    import time
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=120) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            if e.code not in (500, 502, 503, 504) or attempt == 2:
+                raise
+            print("  read answered %d, retrying in %ds" % (e.code, (5, 15)[attempt]))
+            time.sleep((5, 15)[attempt])
+
+
 def get_all(path):
     out, offset = [], 0
     while True:
         req = urllib.request.Request(BASE + path, headers={
             "apikey": KEY, "Authorization": "Bearer " + KEY, "Accept": "application/json",
             "Range-Unit": "items", "Range": "%d-%d" % (offset, offset + PAGE - 1)})
-        with urllib.request.urlopen(req, timeout=120) as r:
-            rows = json.loads(r.read().decode("utf-8"))
+        rows = _read(req)
         out.extend(rows)
         if len(rows) < PAGE or offset > 400000:
             return out

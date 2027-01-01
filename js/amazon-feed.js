@@ -80,6 +80,12 @@
       original_price: was > price ? was : 0,
       discount: off,
       image: row.image_url || '',
+      /* data/deals.json rows name their link affiliate_url, and EBF.dealCard
+         reads that name. This row only carried `url`, so on search.html every
+         live Amazon card linked to the literal address "undefined" (found by
+         the daily self-check, 1 Jan). Both names now, same value. */
+      affiliate_url: row.affiliate_url ||
+           ('https://www.amazon.com/dp/' + row.external_id),
       url: row.affiliate_url ||
            ('https://www.amazon.com/dp/' + row.external_id),
       category: (where && where.category) || '',

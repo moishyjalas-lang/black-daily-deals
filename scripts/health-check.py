@@ -427,6 +427,13 @@ def check_data_files() -> None:
         except json.JSONDecodeError as e:
             check(f"{name} is valid JSON", False, str(e))
             continue
+        if name == "data/ebay-picks.json":
+            # Empty on purpose when no eBay listing was collected in the last
+            # 7 days (scripts/promote-picks.py, MAX_AGE_DAYS): stale listings
+            # are kept off the site rather than shown as "checked today".
+            check(f"{name} parses as a list", isinstance(obj, list),
+                  "expected a JSON list, got " + type(obj).__name__)
+            continue
         check(f"{name} parses and has content", bool(obj),
               "parsed but empty")
 

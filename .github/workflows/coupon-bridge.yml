@@ -56,8 +56,18 @@ jobs:
                 if(!r.ok) throw Error('GitHub identity unavailable');
                 token=(await r.json()).value;
               }
-              const r=await fetcher(EBF_INGEST,{method:'POST',headers:{'content-type':'application/json',
-                'x-github-oidc':token},body:JSON.stringify({op,...body}),signal:AbortSignal.timeout(60000)});
+              // 502/503/504 mean the request never reached a finished answer
+              // (a busy database or a worker restarting), not a refusal. Every
+              // op here is idempotent, so the same request is sent again, twice
+              // at most, after a short wait. Any other status fails at once.
+              let r;
+              for(let attempt=0;;attempt++) {
+                r=await fetcher(EBF_INGEST,{method:'POST',headers:{'content-type':'application/json',
+                  'x-github-oidc':token},body:JSON.stringify({op,...body}),signal:AbortSignal.timeout(60000)});
+                if(r.ok || ![502,503,504].includes(r.status) || attempt>=2) break;
+                console.warn('::warning::EBF ingest answered '+r.status+' for '+op+'; retrying');
+                await new Promise(res=>setTimeout(res,[5000,15000][attempt]));
+              }
               if(!r.ok) throw Error('EBF ingest failed: '+r.status);
               const data=await r.json(); if(!data.ok) throw Error('EBF rejected request'); return data;
             }
