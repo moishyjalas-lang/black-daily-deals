@@ -37,7 +37,7 @@ import re
 import sys
 import urllib.error
 import urllib.request
-from datetime import date
+from datetime import date, timedelta
 from urllib.parse import parse_qsl, urlsplit
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -335,6 +335,10 @@ def tracking() -> str:
              "that would earn nothing.")
 
 
+# eBay listings older than this are not shown (MJ, 1 Jan 2027).
+MAX_AGE_DAYS = 7
+
+
 # Everything the picks need. collected_at is asked for separately because the
 # export view did not carry it at first; see fetch_inbox().
 COLUMNS = "category,item_id,title,price,image_id,units_sold,discount_shown"
@@ -456,6 +460,25 @@ def main() -> int:
     if not rows:
         print("inbox is empty -- nothing to promote, nothing written.")
         return 0
+
+    # FRESH ONLY (MJ, 1 Jan 2027). eBay listings end and change price, and we
+    # cannot re-read them from a server. A listing not seen in the last
+    # MAX_AGE_DAYS is not shown; one with no known date cannot prove it is
+    # fresh, so it is not shown either. On 1 Jan every one of the 22,071 open
+    # listings had been collected on 29-30 Nov, so this empties the eBay cards
+    # until fresh ones are collected with the bookmark. That is the point: an
+    # empty shelf is honest, a month-old price labelled as today's is not.
+    cutoff = (date.today() - timedelta(days=MAX_AGE_DAYS)).isoformat()
+    fresh = [r for r in rows if (seen_on(r) or "") >= cutoff]
+    if not fresh:
+        write_json(OUT, [])
+        print(f"::notice::none of the {len(rows)} inbox listings was collected in the "
+              f"last {MAX_AGE_DAYS} days -- eBay cards are off until fresh ones are "
+              "collected with the bookmark. Wrote an empty ebay-picks.json.")
+        return 0
+    if len(fresh) < len(rows):
+        print(f"  {len(rows) - len(fresh)} listing(s) older than {MAX_AGE_DAYS} days left out")
+    rows = fresh
 
     chosen, dropped = choose(rows)
     picks = []

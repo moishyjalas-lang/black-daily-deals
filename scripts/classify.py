@@ -271,10 +271,26 @@ _overrides = [(re.compile(p, re.I), d) for p, d in TITLE_BEATS_CATEGORY]
 
 
 def _known_departments():
+    """Departments the site HAS, from the category tree, plus any stocked one.
+
+    1 Jan 2027: this read only data/departments.json, which lists departments
+    that currently have stock. When the eBay cards came off, business-
+    industrial and mattresses were empty for a day, dropped out of that file,
+    and this check called the category map broken -- a department being
+    empty today is not the same as it not existing.
+    """
+    known = set()
     try:
-        return set(json.loads((ROOT / "data" / "departments.json").read_text(encoding="utf-8")))
+        tree = json.loads((ROOT / "data" / "category-tree.json").read_text(encoding="utf-8"))
+        known |= {d.get("slug") for d in tree.get("departments", []) if isinstance(d, dict)}
     except Exception:
-        return set()
+        pass
+    try:
+        known |= set(json.loads((ROOT / "data" / "departments.json").read_text(encoding="utf-8")))
+    except Exception:
+        pass
+    known.discard(None)
+    return known
 
 
 def check_rules():

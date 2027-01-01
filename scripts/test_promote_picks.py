@@ -38,13 +38,17 @@ def written(inbox):
 
 class CheckedDate(unittest.TestCase):
     def test_uses_the_day_it_was_collected(self):
-        picks = written(rows(collected_at="2026-11-29T18:00:00+00:00"))
-        self.assertEqual({p["checked"] for p in picks}, {"2026-11-29"})
+        day = (promote.date.today() - promote.timedelta(days=2)).isoformat()
+        picks = written(rows(collected_at=day + "T18:00:00+00:00"))
+        self.assertEqual({p["checked"] for p in picks}, {day})
 
-    def test_unknown_date_is_left_out_not_invented(self):
-        picks = written(rows())
-        self.assertTrue(picks)
-        self.assertTrue(all("checked" not in p for p in picks))
+    def test_listings_older_than_the_limit_are_not_shown(self):
+        # MJ, 1 Jan 2027: a month-old eBay price is not shown at all.
+        old = (promote.date.today() - promote.timedelta(days=promote.MAX_AGE_DAYS + 1)).isoformat()
+        self.assertEqual(written(rows(collected_at=old + "T18:00:00+00:00")), [])
+
+    def test_unknown_date_cannot_prove_it_is_fresh(self):
+        self.assertEqual(written(rows()), [])
 
     def test_view_without_the_column_still_works(self):
         missing = http_error(400, b'column collected_at does not exist')
