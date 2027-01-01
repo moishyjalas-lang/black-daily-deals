@@ -30,12 +30,11 @@ on:
       budget:
         description: "searches this run"
         required: false
-        default: "120"
-  schedule:
-    # Every three hours, at :23 past. Off the hour deliberately: everything in
-    # the world queues on the hour, and a run that waits twenty minutes for a
-    # runner overlaps the next sweep.
-    - cron: "23 */3 * * *"
+        default: "150"
+  # No GitHub schedule. GitHub ran this 2 or 3 times a day instead of 8
+  # (checked 1 Jan), so new deals came in a third as fast as planned. Supabase
+  # Cron fires it instead: ebf-discover, every three hours at :23, through
+  # ops.fire_workflow, like every other job that must not be dropped.
   push:
     branches: [main]
     paths:
@@ -70,7 +69,7 @@ jobs:
         env:
           AMAZON_CREATORS_CLIENT_ID: ${{ secrets.AMAZON_CREATORS_CLIENT_ID }}
           AMAZON_CREATORS_CLIENT_SECRET: ${{ secrets.AMAZON_CREATORS_CLIENT_SECRET }}
-          DISCOVER_BUDGET: ${{ github.event.inputs.budget || '120' }}
+          DISCOVER_BUDGET: ${{ github.event.inputs.budget || '150' }}
         run: python3 scripts/discover-amazon.py
 
       # New ASINs are of no use sitting in a file. The price engine reads the

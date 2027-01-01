@@ -31,24 +31,11 @@
 name: Top up Amazon deals
 
 on:
-  schedule:
-    # 07:43 UTC, a little after midnight Pacific, when Amazon's own daily
-    # quota window has rolled over and the site is quiet. The odd minute is
-    # deliberate: everything on the hour queues behind everything else.
-    - cron: "43 7 * * *"
-    # A second slot, because GitHub's scheduler is not a promise. This
-    # workflow was added on 20 Dec and its 07:43 slot did not fire on the
-    # 21st at all, while refresh-geekbuying fired the same morning -- a new
-    # schedule can take a day to register, and a busy repo drops runs. MJ:
-    # "it should be automatic thing that Amazon should every single day."
-    # The guard in the first step means the later slot costs nothing on a
-    # day the morning one worked.
-    - cron: "19 16 * * *"
-    # MJ, 28 Dec: "I want it to have at least three times a day because our
-    # website is picking up." A third slot, so the three sit about eight hours
-    # apart: 07:43, 16:19, 00:11. A full sweep measured 110 minutes over 641
-    # shelves (run 52372363536), so three never overlap.
-    - cron: "11 0 * * *"
+  # No GitHub schedule. Its three slots fired unreliably (a slot can take a
+  # day to register and a busy repo drops runs), so Supabase Cron fires this
+  # instead: ebf-amazon-topup at 07:43, 15:43 and 23:43 UTC, eight hours
+  # apart, through ops.fire_workflow. The six-hour guard below still stops two
+  # runs landing back to back.
   workflow_dispatch:
 
 permissions:

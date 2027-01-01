@@ -74,6 +74,10 @@ WATCHED = {
     # six-hour guard, so eight hours apart is the shape; twenty hours late
     # means two slots in a row did nothing.
     "amazon-topup.yml":      (8,  20),
+    # The job that finds Amazon products we do not have yet. Supabase Cron
+    # fires it every three hours since 1 Jan; eight hours silent means two
+    # runs in a row did not start.
+    "discover.yml":          (3,  8),
 }
 
 # HOW STALE IS THE DATA ITSELF, which is a different question from whether a
