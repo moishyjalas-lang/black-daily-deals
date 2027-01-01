@@ -228,7 +228,14 @@ jobs:
       # products.json. Skip this and the deal pages and feeds rebuild from a
       # stale catalogue -- the exact failure this file was meant to end.
       - name: Rebuild the master catalogue, departments, deal pages and feeds
-        if: steps.changed.outputs.changed == 'yes'
+        # 31 Dec: this said `if: steps.changed.outputs.changed == 'yes'`, but
+        # no step has had `id: changed` since 21 Dec, so the condition was
+        # always false and this rebuild NEVER ran: every CJ refresh committed
+        # new products.json over a catalogue, deal pages and feeds built from
+        # the old one, until some other job happened to rebuild. That is what
+        # left type/software stale and turned MJ's next three pushes red.
+        # Not gated, like the commit step below; check-workflows.py now
+        # refuses any reference to a step id that does not exist.
         run: |
           # ONE rebuild, shared by every store's refresh. The 30-step list
           # and the reason each step sits where it does now live in

@@ -294,6 +294,14 @@ jobs:
                       return json.load(response)
               result = run(work, limit=min(45, max(1, int(os.environ.get("READER_LIMIT", "20")))))
               print(json.dumps(result, sort_keys=True))
+              # Switched off on purpose in the scanner project (its stop
+              # button) is not a failure: say so and finish green, so a
+              # deliberate pause sends no "Run failed" email (31 Dec, run
+              # 53056557175 emailed MJ for exactly this). Blocked, stopped
+              # early or busy for any other reason still fails.
+              if result.get("busy") and result.get("reason") == "disabled":
+                  print("::notice::The scanner is switched off in its own project; nothing was read.")
+                  return
               if result.get("stopped") or result.get("busy"):
                   raise SystemExit(1)
           

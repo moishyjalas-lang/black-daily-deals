@@ -188,5 +188,39 @@ def check_parse():
     return 1 if bad else 0
 
 
+def check_step_refs():
+    """Every `steps.<id>.outputs` a job reads must name a step in that job.
+
+    31 Dec 2026: refresh-products.yml gated its whole site rebuild on
+    `steps.changed.outputs.changed == 'yes'`. No step had `id: changed`
+    after 21 Dec, so GitHub read the missing output as empty, the condition
+    was false, and the rebuild silently never ran on any CJ refresh for ten
+    days. A reference to a step that does not exist is never what anyone
+    means, and GitHub will not warn about it.
+    """
+    try:
+        import yaml
+    except ImportError:
+        return 0          # check_parse already failed loudly on this
+    bad = 0
+    for path in sorted((ROOT / ".github" / "workflows").glob("*.yml")):
+        try:
+            doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        except yaml.YAMLError:
+            continue      # reported by check_parse
+        for name, job in (doc.get("jobs") or {}).items():
+            steps = [st for st in (job or {}).get("steps") or [] if isinstance(st, dict)]
+            ids = {st.get("id") for st in steps if st.get("id")}
+            text = yaml.safe_dump(job)
+            for ref in sorted(set(re.findall(r"steps\.([A-Za-z0-9_-]+)\.(?:outputs|outcome|conclusion)", text))):
+                if ref not in ids:
+                    print(f"FAIL  {path.name} job '{name}' reads steps.{ref}, but no step there "
+                          f"has id: {ref} -- the value is always empty")
+                    bad += 1
+    if not bad:
+        print("OK  every steps.<id> a workflow reads names a real step")
+    return 1 if bad else 0
+
+
 if __name__ == "__main__":
-    sys.exit(main() or check_concurrency() or check_parse())
+    sys.exit(main() or check_concurrency() or check_parse() or check_step_refs())
