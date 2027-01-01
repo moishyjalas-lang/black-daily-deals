@@ -198,8 +198,13 @@ jobs:
               sys.exit(f"REFUSING: lost {before - len(now)} ASINs.")
           if not now:
               sys.exit("REFUSING: the file is empty.")
+          # asin and department are required. The shelf (subcategory) is not:
+          # since 31 Dec a product's shelves live in the database
+          # (catalog_items.shelves) and discovery's glitch finds arrive with a
+          # department only, to be placed there. Demanding a subcategory here
+          # refused every top-up once 175 such finds existed (1 Jan).
           bad = [a for a in now
-                 if not (a.get("asin") and a.get("category") and a.get("subcategory"))]
+                 if not (a.get("asin") and a.get("category"))]
           if bad:
               sys.exit(f"REFUSING: {len(bad)} entries are missing a field.")
           print("OK")

@@ -206,7 +206,7 @@ def main() -> int:
     for r in rows:
         cat = seen.get(r["asin"])
         if cat:
-            votes[cat][(r["category"], r["subcategory"])] += 1
+            votes[cat][(r["category"], r.get("subcategory"))] += 1
 
     table: dict[str, tuple[str, str]] = {}
     unsure: dict[str, dict] = {}
@@ -228,7 +228,7 @@ def main() -> int:
             continue
         tally = votes[cat]
         total = sum(tally.values())
-        mine = (r["category"], r["subcategory"])
+        mine = (r["category"], r.get("subcategory"))
         top, n = tally.most_common(1)[0]
         if mine == top:
             agreed += 1
@@ -276,7 +276,7 @@ def main() -> int:
             if r["asin"] in by_asin:
                 r["category"], r["subcategory"] = by_asin[r["asin"]]
         doc["counts"] = dict(Counter(
-            f'{r["category"]}/{r["subcategory"]}' for r in doc["asins"]))
+            f'{r["category"]}/{r.get("subcategory") or ""}' for r in doc["asins"]))
         ASINS.write_text(json.dumps(doc, indent=1), encoding="utf-8")
         print(f"moved {len(moves):,} products in {ASINS.relative_to(ROOT)}")
     elif moves:
